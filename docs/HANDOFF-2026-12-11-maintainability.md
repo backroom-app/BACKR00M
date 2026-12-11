@@ -1,56 +1,95 @@
-# Hand-off: keeping Backroom easy to maintain (Dec 11)
+# Hand-off: keeping Backroom easy to maintain (Dec 11, updated that evening)
 
-Branch: `claude/back-room-history-versioning-2phpu7`. All current work is here; `main` is far behind and stale.
+Branch: `claude/back-room-history-versioning-2phpu7`. All current work is here. Commit and push only there. No pull requests unless the owner asks.
 
-## What the owner wants (Dec 11, their words)
+## What the owner wants (their words)
 
 - "I want the app to be easy to maintain. No sloppy code. No patches. Forever. Minimal intervention from me."
 - "Claude rules don't do shit": a rule counts only when the compiler or CI stops the wrong thing.
 - "Comments on code usually are Claude explaining why it wrote sloppy code": no code comments.
 - "Some files kinda have to be huge": big files are fine when they have to be.
+- Work as if a lead dev who rarely opens the code will read it, point out everything big and small, and hand back a month-long to-do list. That lead dev is very picky about maintainability.
+- The measure, checked in a month: how many times the owner had to say "we fixed this a week ago", "I thought cache/thread/state was fixed and unified" or "don't we have an existing thing for this". Target: zero.
+- Don't change how anything looks while restructuring. The picture cards (`Backroom/Views/Shared/PictureCardLooks.swift`) are done and approved.
+- The owner can't read code or judge numbers, only what shows on the phone: show pictures. Short, plain replies.
 
 ## The plan the owner agreed to
 
-1. GitHub checks every push ("if GitHub is ok with it"). A Linux job runs the whole gate. The Mac IPA job builds the app and runs only what needs a Mac (iOS frameworks, Xcode tools, unit tests). Mac minutes cost more, so keep the Mac job small.
-2. Pictures of the screen: Debug builds save a picture of whatever screen the owner is on ("if you can extract pictures of any view while I use the app on any screen regardless of what u screenshot go for it"). Helper chat `session_017c3W6sEA9MA19adFduSUYw` is building it on branch `claude/debug-screen-capture`. Merge it once it is done and green.
-3. Make the wrong thing impossible ("Exactly"): types instead of grep guards and baselines. Example: a padding modifier that takes only `Design` values cannot be given a raw number, so no guard is needed.
-4. Strict split of logic and screens ("Sure"): views show state and send actions. Logic lives in Foundation-only types whose tests run on Linux, so CI checks them.
-5. One branch, one queue ("Sure"): no parallel branches that need a rename script after every merge.
+1. GitHub checks every push. A Linux job runs the whole gate. The Mac IPA job builds the app and runs only what needs a Mac.
+2. Pictures of the screen, so the agent sees what the owner sees. The owner then raised it: "it should be able to capture any view, like with the app in the background."
+3. Make the wrong thing impossible: types instead of grep guards and baselines.
+4. Strict split: views only show state and send actions. Logic lives in Foundation-only types whose tests run on Linux.
+5. One branch, one queue: no parallel branches, no rename scripts.
 
-## The gate on Linux today
+## Where it stands
 
-The gate stops at line 13: `scripts/private-symbols.sh` needs `reverse/wave/ios27-exports.txt`, which was only on the wiped Mac. Running every `|| exit 1` line on its own (with the Linux tools below) gave these failures; every other line passed:
+Done:
 
-| gate.sh line | Step | Why |
-|---|---|---|
-| 13 | `scripts/private-symbols.sh` | exports file was on the Mac |
-| 68 | install-stamp test | PlistBuddy |
-| 80, 81, 83, 85, 275 | lyric-retry, lyric-late, saved-match, history-core tests, `tdd-check.sh` | CryptoKit |
-| 82 | dead-link test | AVFoundation |
-| 158, 203, 206, 231, 255 | search-glass, pin-menu, song-row-badge, page-swipe, meaning-pages tests | SwiftUI |
-| 274 | duplicate-library test | Combine |
-| 167 | apple-store-lookup test | Swift 6.1 sendability error on `[[String: Any]]` |
-| 172 | module-fetch-bridge test | "a reply whose text is not its exact bytes loses its bytes" |
-| 178 | lyric-sidecar test | "a cleared file is moved aside, not deleted" |
-| 236 | library-jump test | `sed -i` written for macOS sed |
-| 276 | swiftlint | 12 real errors: 11 `no_raw_font_size`, 1 `no_number_offset`, added since Dec 8 when no Mac ran the gate |
-| 281 | `scripts/mcui-strict-check.sh` | xcrun, taskpolicy |
-| 283 | `scripts/app-typecheck.sh` | `/usr/bin/lockf`, Xcode |
+- The gate's steps are data: `scripts/gate/portable.txt` (every machine) and `scripts/gate/mac.txt` (Mac only). `gate.sh` runs them in parallel, prints every failure and the count, and refuses a step listed twice.
+- `.github/workflows/gate.yml` runs the portable list on every push in the `swift:6.2.4-noble` container; tools come from `scripts/ci-tools.sh`. First green run: 48864471369 (commit 37c1656d, 355 steps). A step that skips for a missing tool fails in CI (`scripts/skip-step.sh`).
+- `.github/workflows/ipa.yml` runs on every push to any branch, builds the app, runs the Mac list, then packages the IPA. No workflow names a branch.
+- Debug screen pictures are merged: every screen the owner visits is saved (see the Screen pictures section of TODO.md). The UIKit side has not been compiled for iOS yet.
 
-The SwiftUI, Combine and CryptoKit tests are where point 4 pays off: once their logic is in Foundation-only types, they run on Linux too.
+Not done:
+
+- No Mac job has run since about 17:30 UTC on Dec 11. GitHub drops them after 15 minutes with "The job was not acquired by Runner of type hosted" and "Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times". The repository is public, so this is not billing; there is nothing for the owner to click. Check the newest IPA run before each unit.
+- So nothing after run 48799807616 (14:12 UTC, Dec 11) has been compiled for iOS: the Mac step list, the screen pictures, and `scripts/private-symbols.sh` reading Apple's exports from the Xcode SDK.
+- Points 3, 4 and 5 below.
+
+The owner's new Mac (Apple silicon, 32 GB) arrives within days. Linux is temporary.
+
+## One writer at a time
+
+Only one session writes to the branch at any moment. The long work runs in its own cloud session, so a message from the owner in the main chat cannot stop it. The main chat reviews and talks to the owner. Before pushing, fetch and merge if the branch moved; never force-push.
+
+## Target shape
+
+- `Backroom/Core/`: every piece of logic that needs only Foundation. A `Package.swift` at the repository root builds this folder as the `BackroomCore` target, with tests in `Tests/BackroomCoreTests/` (swift-testing). The gate runs `swift build` and `swift test` on Linux. A Core file that imports SwiftUI, UIKit, Combine or AVFoundation does not compile there, so no guard is needed to keep logic Foundation-only. The iOS app compiles the same files as part of the app (xcodegen picks up everything under `Backroom/`), so nothing in the app changes and nothing needs `public`.
+- `Backroom/Backend/`: code tied to Apple frameworks (player, artwork decoding, Keychain, StoreKit). It calls Core.
+- `Backroom/Views/`: screens. A screen shows a state value and sends actions; the state and the actions are Core types with tests.
+- One wrong-thing-stopper per rule, picked in this order: a type (the only way to make the value is the approved function), `private` next to the one approved entry point, a module fence, one SwiftLint rule with an empty baseline. Bespoke grep scripts, their tests and their baseline files go away as each rule moves.
+- Behavior is proven by tests that run code. A test that greps source text for a spelling is replaced by a type or a behavior test, then deleted.
+- CLAUDE.md's rule table shrinks with every rule the compiler takes over.
+
+## Order of work
+
+Each unit ends pushed with the Gate run green. Say in the commit what was proven and how.
+
+Stage 1 needs no Mac (what the iOS build compiles does not change):
+
+1. Delete the guards the map marks DELETE, after checking each is dead (0 live hits, nothing reads its output). `scripts/design-map.sh` stays: the owner uses the design map page.
+2. Root `Package.swift`, `Backroom/Core/`, `Tests/BackroomCoreTests/`, one gate step that builds and tests it. Move in the first Foundation-only files (moves inside `Backroom/` cannot change the iOS build; fix every path that scripts and notes name). `.build/` goes in `.gitignore`; the gate step builds in its own temp folder like every other test.
+3. The test-first check follows the tests: `scripts/tdd-red.sh` and `scripts/tdd-check.sh` accept a test file in `Tests/BackroomCoreTests/`, so a bug fix there still needs its red proof.
+4. Convert the 32 tests the map lists as ready (`docs/maintainability-map/SUMMARY.md`, section 3) from hand-rolled `main.swift` files to swift-testing cases; delete each old script, its folder and its line in the step list. Keep every check: the count of checks per test must not drop, and for each converted test plant one bug in the code under test and see the new test fail.
+5. The 59 tests that compile code and also grep: move the compiled half the same way. A grep check stays where it is until its replacement (type or behavior test) lands.
+6. Run the TrackerKit package tests in the gate.
+7. Keep `docs/maintainability-map/ledger.tsv` current: one row per guard, lint rule and test with its state (old, moved, replaced by a type, deleted) and the commit.
+
+Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runners return, or the owner's Mac arrives):
+
+8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11.
+9. Run the 83 `BackroomTests` files on a simulator in the Mac job. They have never run in CI.
+10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
+11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
+12. Burn the SwiftLint baseline down to zero (162 entries: 57 fixed sleeps, 26 settings reads, 15 font sizes, 14 raw colors, 11 offsets, 9 delayed calls). Each fixed sleep is a timing patch: replace it with the event it was waiting for, with a test.
+13. Stop keeping `Backroom.xcodeproj` in git if xcodegen always regenerates it (check what reads the committed copy first).
+
+Stage 3 needs the owner's Mac:
+
+14. Pictures of any screen without the owner opening it: a Mac drives the app in the simulator through every screen and saves the pictures. Check first that the app runs in the simulator.
+15. Split screens from logic one screen at a time (622 `.shared` lines in 102 view files, 32 model classes inside view files, one reducer today: `LibraryState.apply`). Before and after pictures of the screen must match.
+
+## Open decisions
+
+- Should the app import Core as a real module (every used name becomes `public`, and module fences can replace about ten more guards), or keep compiling the same files into the app? Recommended: keep the same files until a fence would delete a guard; then try one folder on the Mac and count the cost.
+- One branch: `main` has nothing this branch lacks (0 ahead, 286 behind), so it can be moved up to this branch without force. 21 of the 29 other branches hold nothing new; 8 hold one or two commits (`claude/focus-album`, `claude/debug-screen-capture`, `review/dataB-base`, `review/uiA-base`, `spike/lnpopup-native-morph-unsplit`, `worktree-agent-af49894e39df2c3a9`, `review/dataB`, `review/uiA`). The default branch is still `spike/lnpopup-native-morph`. Moving `main`, changing the default and deleting branches wait for the owner's OK. `scripts/rename-to-backroom.py` can go once no old branch will be merged.
+
+## The map
+
+`docs/maintainability-map/` holds a survey of commit 47224973: every guard, lint rule, test and source file, each with its class and proposed fix. `SUMMARY.md` has the numbers and the guard families (A to F). Lines marked [unverified] were not checked by running code. Delete the folder when the work is done.
 
 ## Linux tools
 
-- Swift 6.1: `swift-6.1-RELEASE-ubuntu24.04` from download.swift.org.
-- SwiftLint 0.65.1, Linux build from the realm/SwiftLint releases, with `LINUX_SOURCEKIT_LIB_PATH=<swift>/usr/lib`.
-- `scripts/linux/setup.sh <folder>` builds the CoreGraphics stand-in (`scripts/linux/CoreGraphics.swift`) and prints a bin folder whose `swiftc` links it. Put that folder first in `PATH`.
-- `AMR_GATE_LOCKED=1` skips the macOS `lockf` at the top of gate.sh.
-- `scripts/mac-only.sh <command>` runs the command on macOS and prints "skipped off macOS" elsewhere. Nothing uses it yet. Wrap the Mac-only steps with it, and have the Mac job run the full gate, so no step is skipped on both.
-
-## IPA builds
-
-`.github/workflows/ipa.yml` builds on every push to this branch; it moved from `macos-15-intel` to `macos-15` on Dec 11. Since about 17:30 UTC on Dec 11, Mac jobs sit queued with no runner. The last good run is 48799807616 (14:12); 48852476841 is the queued one. The likely cause is Actions minutes or the spending limit on the backroom-app organization; a session cannot read the billing API.
-
-## Done and approved: picture cards
-
-Every boxed picture's size, gaps and fonts live in `Backroom/Views/Shared/PictureCardLooks.swift`. `scripts/picture-cards.py` writes `docs/PICTURE-CARDS.md` from it, and `scripts/picture-card-guard.py` stops new cards that skip it. The owner approved the look ("All good finally"); visualizer: https://claude.ai/artifact/Rqkm3GPFF9Mru9qkQEC2SK. It is the pattern for the rest: one file of values, a generated list, a check. Don't change how anything looks while restructuring.
+- Swift 6.2.4 (the version Xcode 26.3 on GitHub's Mac image ships): `https://download.swift.org/swift-6.2.4-release/ubuntu2404/swift-6.2.4-RELEASE/swift-6.2.4-RELEASE-ubuntu24.04.tar.gz`, unpacked anywhere, its `usr/bin` first in `PATH`.
+- Everything else: `scripts/ci-tools.sh` (SwiftLint 0.65.1, Deno, Node, zsh, rsync, Postgres). SwiftLint needs `LINUX_SOURCEKIT_LIB_PATH=<swift>/usr/lib`.
+- `./gate.sh` then runs the portable list: 356 steps in under two minutes.
