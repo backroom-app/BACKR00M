@@ -882,12 +882,9 @@ struct OnlineArtistView: View {
                                 .font(.system(size: Design.TextSize.title3, weight: .bold))
                                 .foregroundStyle(.white)
                             Spacer()
-                            Button { showFullBio.toggle() } label: {
-                                Text(showFullBio ? "LESS" : "MORE")
-                                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
-                                    .foregroundStyle(ModSettings.themePink)
-                            }
-                            .buttonStyle(.plain)
+                            Text(showFullBio ? "LESS" : "MORE")
+                                .font(.footnote.weight(.semibold))
+                                .foregroundStyle(ModSettings.themePink)
                         }
                         .padding(.horizontal, Design.Page.side)
                         .padding(.top, Design.Page.sectionTop)
@@ -911,6 +908,9 @@ struct OnlineArtistView: View {
                         factRow(label: "Genre", value: genre)
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture { withAnimation(.snappy) { showFullBio.toggle() } }
             }
         }
     }
