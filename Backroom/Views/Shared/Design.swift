@@ -482,6 +482,7 @@ enum Design {
         static let glassFieldHeight: CGFloat = 44
         static let glassSwitcherCorner: CGFloat = 22
         static let glassSwitcherOptionHeight: CGFloat = 36
+        static let initialLetterShare: CGFloat = 0.42
         static let listFirstBoxTop: CGFloat = 3
         static let pageCardGap: CGFloat = 28
         static let popoverGlassCorner: CGFloat = 32
