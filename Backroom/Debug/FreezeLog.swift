@@ -42,7 +42,7 @@ enum FreezeLog {
             append(FreezeEntry.opening(started, stack: [], recent: TouchLog.recentLines()))
         }
         Task { @MainActor in
-            append(FreezeEntry.closing(started, lasted: milliseconds, screen: screen()))
+            append(FreezeEntry.closing(started, lasted: milliseconds, screen: ScreenFacts.current().summary))
         }
     }
 
@@ -75,11 +75,6 @@ enum FreezeLog {
             .sorted()
             .map { DatabaseStore.folder.appendingPathComponent($0) }
         return result
-    }
-
-    @MainActor
-    static func screen() -> String {
-        ScreenFacts.current().summary
     }
 
     private static func append(_ text: String) {
