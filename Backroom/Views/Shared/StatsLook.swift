@@ -33,6 +33,15 @@ struct StatNumberRow: View {
     }
 }
 
+struct NotCountedMark: View {
+    var body: some View {
+        Image(icon: "forward.fill")
+            .font(.caption2)
+            .foregroundStyle(.secondary)
+            .accessibilityLabel("Not counted: played under \(Int(PlayCount.shortest)) seconds")
+    }
+}
+
 struct StatsSectionTitle: View {
     let title: String
 
