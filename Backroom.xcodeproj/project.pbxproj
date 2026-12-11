@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */; };
 		4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */; };
 		B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */; };
 		935F178992A7D32848CB791E /* PausingClock.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1467695E66A350FBB1FE8BCF /* PausingClock.swift */; };
@@ -556,6 +557,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDockPath.swift; sourceTree = "<group>"; };
 		8B068ADC4A8669588CDCE2EB /* ArtistShelves.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistShelves.swift; sourceTree = "<group>"; };
 		E2ADCD238A252929D1622AF2 /* ArtistSectionOrder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSectionOrder.swift; sourceTree = "<group>"; };
 		1467695E66A350FBB1FE8BCF /* PausingClock.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PausingClock.swift; sourceTree = "<group>"; };
@@ -1619,6 +1621,7 @@
 		92ECCBE75B1362BA37B8F7D1 /* Album */ = {
 			isa = PBXGroup;
 			children = (
+				20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */,
 				E5ACB028DB3B56194764F910 /* AlbumActionMenu.swift */,
 				8034984F15B5642DCCF7192A /* AlbumActionRow.swift */,
 				694EB2F486895AB9F928104D /* AlbumArtistsPopover.swift */,
@@ -2202,6 +2205,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */,
 				4EFF26C0BDB1DF4D068E50D7 /* ArtistShelves.swift in Sources */,
 				B747C28829723BD6E619AD74 /* ArtistSectionOrder.swift in Sources */,
 				935F178992A7D32848CB791E /* PausingClock.swift in Sources */,
