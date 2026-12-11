@@ -1,0 +1,8 @@
+test: scripts/tests/library-import.test.sh
+time: 2026-12-11T14:09:50Z
+head: ed94ccdb28514fefea80b407942bf1cf81a36f6b
+exit: 1
+failure:
+FAIL Settings' Import Audio is not two buttons with Import Library on the right
+FAIL the empty Library does not offer Import Library
+FAIL Settings' Import Library does not open the import page

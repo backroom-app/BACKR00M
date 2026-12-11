@@ -1,0 +1,161 @@
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct ImportLibraryView: View {
+    var body: some View {
+        Form {
+            ImportStatusSections()
+            Section {
+                ForEach(ImportService.allCases) { service in
+                    NavigationLink { ImportServiceView(service: service) } label: {
+                        Label(service.rawValue, icon: "music.note.list")
+                            .foregroundStyle(.white)
+                    }
+                }
+            } footer: {
+                Text("Your playlists and saved songs come over as Backroom playlists. Each song is matched with Apple's catalog; songs already on your phone use your copy.")
+            }
+        }
+        .listBoxGap()
+        .navigationTitle("Import Library")
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesToolbarBackground()
+    }
+}
+
+private struct ImportServiceView: View {
+    let service: ImportService
+    @ObservedObject private var importer = LibraryImporter.shared
+    @State private var reading = false
+
+    private static let largestFile = 20_000_000
+
+    var body: some View {
+        Form {
+            ImportStatusSections()
+            Section("How") {
+                ForEach(Array(service.steps.enumerated()), id: \.offset) { index, step in
+                    Text("\(index + 1). \(step)")
+                        .font(.subheadline)
+                        .foregroundStyle(.white)
+                }
+            }
+            ListActionSection {
+                VStack(spacing: Design.Space.m) {
+                    if service.readsPhone {
+                        Button("Import from Music App") { importPhone() }
+                            .buttonStyle(.universal)
+                    }
+                    if service.readsLink {
+                        Button("Paste Playlist Link") { importLink() }
+                            .buttonStyle(.universal)
+                    }
+                    Button("Choose Export File") { chooseFiles() }
+                        .buttonStyle(.universal)
+                }
+                .disabled(reading || importer.isWorking)
+            }
+        }
+        .listBoxGap()
+        .navigationTitle(service.rawValue)
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesToolbarBackground()
+    }
+
+    private func importPhone() {
+        reading = true
+        Task {
+            let lists = await importer.phoneLists()
+            reading = false
+            guard let lists else {
+                Toast.show("Allow Backroom to see your Music library in iOS Settings › Apps › Backroom.")
+                return
+            }
+            importer.start(lists)
+        }
+    }
+
+    private func importLink() {
+        guard let id = UIPasteboard.general.string.flatMap(LibraryImportFile.spotifyPlaylistID) else {
+            Toast.show("Copy a Spotify playlist link first (Share › Copy Link).")
+            return
+        }
+        reading = true
+        Task {
+            let list = await SpotifyClient.shared.playlist(id)
+            reading = false
+            guard let list else {
+                Toast.show(SpotifyClient.shared.lastError ?? "Couldn't read that playlist. Only public playlists can be read.")
+                return
+            }
+            importer.start([list])
+        }
+    }
+
+    private func chooseFiles() {
+        FilePicker.present(types: [.commaSeparatedText, .tabSeparatedText, .json, .plainText], multiple: true) { urls in
+            guard !urls.isEmpty else { return }
+            reading = true
+            Task {
+                let limit = Self.largestFile
+                let lists = await Work.background(.userInitiated) {
+                    urls.flatMap { url -> [ImportedList] in
+                        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                        guard url.isFileURL, size <= limit, let data = try? Data(contentsOf: url) else { return [] }
+                        return LibraryImportFile.lists(data, fileName: url.lastPathComponent)
+                    }
+                }
+                reading = false
+                importer.start(lists)
+            }
+        }
+    }
+}
+
+private struct ImportStatusSections: View {
+    @ObservedObject private var importer = LibraryImporter.shared
+
+    private static let shownMisses = 100
+
+    var body: some View {
+        switch importer.phase {
+        case .idle:
+            EmptyView()
+        case .working(let done, let total):
+            Section {
+                Text("Importing… \(done) of \(total) songs")
+                    .foregroundStyle(.white)
+            } footer: {
+                Text("You can leave this page; the import keeps going while Backroom is open.")
+            }
+        case .stopped(let left, let reason):
+            Section {
+                Text(reason)
+                    .foregroundStyle(.white)
+            }
+            if left > 0 {
+                ListActionSection {
+                    Button("Continue (\(left) left)") { importer.resume() }
+                        .buttonStyle(.universal)
+                }
+            }
+        case .finished(let summary):
+            Section {
+                Text("\(summary.lists == 1 ? "1 playlist" : "\(summary.lists) playlists") made · \(summary.found) of \(summary.total) songs found")
+                    .foregroundStyle(.white)
+            } footer: {
+                if !summary.missed.isEmpty { Text("Not found in Apple's catalog:") }
+            }
+            if !summary.missed.isEmpty {
+                Section {
+                    ForEach(Array(summary.missed.prefix(Self.shownMisses).enumerated()), id: \.offset) { _, song in
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                            Text(song.title).foregroundStyle(.white)
+                            Text(song.artist).font(.footnote).foregroundStyle(.secondary)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

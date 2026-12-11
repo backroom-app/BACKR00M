@@ -85,6 +85,51 @@ final class SpotifyClient: ObservableObject {
         }
     }
 
+    private struct PlaylistPage: Decodable {
+        struct Entry: Decodable {
+            struct Track: Decodable {
+                struct Named: Decodable { let name: String? }
+                let name: String?
+                let artists: [Named]?
+                let album: Named?
+            }
+            let track: Track?
+        }
+        let items: [Entry]?
+        let next: String?
+    }
+
+    private struct PlaylistHead: Decodable {
+        let name: String?
+    }
+
+    private static let playlistPage = 100
+    private static let playlistPageCap = 100
+
+    func playlist(_ id: String) async -> ImportedList? {
+        guard let head = await request(path: "v1/playlists/\(id)", query: [URLQueryItem(name: "fields", value: "name")]),
+              let name = (try? JSONDecoder().decode(PlaylistHead.self, from: head))?.name else { return nil }
+        var songs: [ImportedSong] = []
+        var offset = 0
+        for _ in 0..<Self.playlistPageCap {
+            guard let data = await request(path: "v1/playlists/\(id)/tracks", query: [
+                URLQueryItem(name: "fields", value: "items(track(name,artists(name),album(name))),next"),
+                URLQueryItem(name: "limit", value: String(Self.playlistPage)),
+                URLQueryItem(name: "offset", value: String(offset)),
+            ]), let page = try? JSONDecoder().decode(PlaylistPage.self, from: data) else { return nil }
+            for entry in page.items ?? [] {
+                guard let track = entry.track, let title = track.name, !title.isEmpty else { continue }
+                let artist = (track.artists ?? []).compactMap(\.name).joined(separator: ", ")
+                guard !artist.isEmpty else { continue }
+                songs.append(ImportedSong(title: title, artist: artist, album: track.album?.name))
+            }
+            guard page.next != nil else { break }
+            offset += Self.playlistPage
+        }
+        lastError = nil
+        return ImportedList(name: name, songs: songs)
+    }
+
     private func invalidateToken() {
         token = nil
     }
