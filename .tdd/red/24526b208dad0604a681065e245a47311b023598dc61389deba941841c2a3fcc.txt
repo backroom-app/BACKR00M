@@ -1,6 +1,10 @@
 test: scripts/tests/picture-shape.test.sh
-time: 2026-12-11T04:20:48Z
-head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+time: 2026-12-11T13:30:28Z
+head: beda40222262c0a0787d7d076ae367146eac2325
 exit: 1
 failure:
-<unknown>:0: error: error opening input file 'Backroom/Views/Shared/Picture.swift' (No such file or directory)
+FAIL: art in a list box never gets rounder than a fifth of its side, even when the box corner minus the inset is bigger (owner: it shouldn't be able to become so round)
+FAIL: no picture's corner is more than a fifth of its side (inBox(inset: 0.0))
+FAIL: no picture's corner is more than a fifth of its side (inBox(inset: 8.0))
+FAIL: no picture's corner is more than a fifth of its side (inCard(corner: 40.0, inset: 4.0))
+4 failed
