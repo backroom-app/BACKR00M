@@ -47,9 +47,9 @@ private struct StatsToolbar: ToolbarContent {
             TopBarButton(systemName: graph ? "chart.bar.fill" : "chart.bar",
                          label: graph ? "Hide Graph" : "Show Graph", action: toggleGraph)
                 .opacity(hidden ? 0 : 1)
-            TopBarButton(systemName: "clock.arrow.circlepath", label: "History", action: openHistory)
+            TopBarButton(systemName: "clock.arrow.circlepath", label: "Sessions", action: openHistory)
                 .opacity(hidden ? 0 : 1)
-            TopBarButton(systemName: "square.and.arrow.up", label: "Share Stats", action: share)
+            TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
                 .opacity(hidden ? 0 : 1)
@@ -88,6 +88,8 @@ struct RadioView: View {
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
     @State private var playError: String?
+    @State private var playsShown = Self.playsPage
+    private static let playsPage = 50
     private static let playLog = Logger(subsystem: "backroom", category: "stats-play")
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
@@ -137,7 +139,7 @@ struct RadioView: View {
 
     private func title(of page: Page) -> String {
         switch page {
-        case .overview: "Stats"
+        case .overview: "History"
         case .artists: "Artists"
         case .albums: "Albums"
         case .songs: "Songs"
@@ -147,11 +149,6 @@ struct RadioView: View {
     @ViewBuilder
     private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let playError {
-                Text(playError)
-                    .font(.footnote).foregroundStyle(.orange)
-                    .padding(.horizontal, Design.Page.side)
-            }
             switch page {
             case .overview: overviewPage(summary)
             case .artists: artistsPage(summary)
@@ -263,6 +260,7 @@ struct RadioView: View {
             }
         }
         .tint(nil)
+        .toast($playError)
     }
 
     private func pageKey(_ shown: Page) -> StatsPageKey {
@@ -274,8 +272,9 @@ struct RadioView: View {
         }
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
                             summary: summaryVersion, graph: graphOn, history: history.statsRevision,
-                            library: LibraryState.shared.contentVersion, playError: playError,
-                            linked: shown == .overview && isStatsAccountLinked)
+                            library: LibraryState.shared.contentVersion,
+                            linked: shown == .overview && isStatsAccountLinked,
+                            plays: shown == .overview ? playsShown : 0)
     }
 
     private struct StatsKey: Equatable {
@@ -454,17 +453,9 @@ struct RadioView: View {
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
     private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
-        HStack(spacing: Design.Space.l) {
-            headerStat(value: "\(summary.totalStreams)", label: "Scrobbles")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueArtists)", label: "Artists")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueAlbums)", label: "Albums")
-                .frame(maxWidth: .infinity, alignment: .leading)
-            headerStat(value: "\(summary.uniqueSongs)", label: "Tracks")
-                .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .padding(.horizontal, Design.Page.side)
+        StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
+                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
+            .padding(.horizontal, Design.Page.side)
     }
 
 
@@ -701,20 +692,26 @@ struct RadioView: View {
     /// format (56 art, 15.0/12.6 texts, white dots), with the played time
     /// trailing ahead of the dots.
     private var recentPlays: some View {
-        let recent = Array(history.entries.prefix(50))
+        let recent = Array(history.plays.prefix(playsShown))
         return VStack(alignment: .leading, spacing: Design.Space.ml) {
             StatsSectionTitle("Recently Played")
 
             if recent.isEmpty {
                 emptyHint("Songs you play will show up here.")
             } else {
-                VStack(spacing: 0) {
+                LazyVStack(spacing: 0) {
                     ForEach(recent) { entry in
                         recentRow(entry)
+                            .onAppear { if entry.id == recent.last?.id { showMorePlays() } }
                     }
                 }
             }
         }
+    }
+
+    private func showMorePlays() {
+        guard playsShown < history.plays.count else { return }
+        playsShown += Self.playsPage
     }
 
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
@@ -735,6 +732,7 @@ struct RadioView: View {
                             .lineLimit(1)
                     }
                     Spacer(minLength: 8)
+                    if !entry.isCounted { NotCountedMark() }
                     TimelineView(.everyMinute) { context in
                         Text(relativePlayedString(entry.playedAt, now: context.date))
                             .font(.system(size: Design.TextSize.caption2))
@@ -788,8 +786,8 @@ nonisolated private struct StatsPageKey: Equatable, Sendable {
     let graph: Bool
     let history: Int
     let library: Int
-    let playError: String?
     let linked: Bool
+    let plays: Int
 }
 
 private struct StatsPageBody<Content: View>: View, Equatable {

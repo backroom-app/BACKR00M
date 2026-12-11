@@ -18,33 +18,41 @@ final class ListenClockTests: XCTestCase {
         XCTAssertEqual(clock.heard, 10.2, accuracy: 0.01)
     }
 
-    func testScrubbingToTheEndIsNotAListen() {
+    func testScrubbingToTheEndDoesNotCount() {
         var clock = ListenClock()
         clock.jumped(to: 180)
         clock.played(to: 180.2)
-        XCTAssertNil(clock.take(duration: 200))
+        XCTAssertFalse(PlayCount.counts(clock.take() ?? 0))
     }
 
-    func testASongHeardPastHalfCountsOnce() {
+    func testAPlayIsTakenOnce() {
         var clock = ListenClock()
         listened(&clock, from: 0, to: 150)
-        XCTAssertEqual(clock.take(duration: 200) ?? 0, 150, accuracy: 0.01)
-        XCTAssertNil(clock.take(duration: 200))
+        XCTAssertEqual(clock.take() ?? 0, 150, accuracy: 0.01)
+        XCTAssertNil(clock.take())
     }
 
-    func testASongHeardUnderHalfDoesNotCount() {
+    func testAPlayUnderTenSecondsIsKeptButDoesNotCount() {
         var clock = ListenClock()
-        listened(&clock, from: 0, to: 60)
-        XCTAssertNil(clock.take(duration: 200))
+        listened(&clock, from: 0, to: 9)
+        let heard = clock.take()
+        XCTAssertNotNil(heard)
+        XCTAssertFalse(PlayCount.counts(heard ?? 0))
     }
 
-    func testFourMinutesCountsForALongSong() {
+    func testTenSecondsCounts() {
         var clock = ListenClock()
-        listened(&clock, from: 0, to: 241)
-        XCTAssertNotNil(clock.take(duration: 1200))
+        listened(&clock, from: 0, to: 10.5)
+        XCTAssertTrue(PlayCount.counts(clock.take() ?? 0))
     }
 
-    func testThresholdIsHalfTheSongOrFourMinutes() {
+    func testASongNeverHeardIsNotAPlay() {
+        var clock = ListenClock()
+        clock.jumped(to: 60)
+        XCTAssertNil(clock.take())
+    }
+
+    func testLastFMThresholdIsHalfTheSongOrFourMinutes() {
         XCTAssertEqual(PlaybackRules.listenThreshold(duration: 200), 100)
         XCTAssertEqual(PlaybackRules.listenThreshold(duration: 1200), 240)
     }

@@ -19,8 +19,8 @@ struct ListenClock {
         last = newPosition
     }
 
-    mutating func take(duration: TimeInterval?) -> TimeInterval? {
-        guard !taken, heard >= PlaybackRules.listenThreshold(duration: duration) else { return nil }
+    mutating func take() -> TimeInterval? {
+        guard !taken, heard > 0 else { return nil }
         taken = true
         return heard
     }

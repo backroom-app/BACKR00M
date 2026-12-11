@@ -15,6 +15,10 @@ struct ArtworkView: View {
     var keepsOnDisk: Bool = false
 
     static func corner(_ size: CGFloat) -> CGFloat { size * 0.04 }
+
+    static func corner(_ size: CGFloat, inBox inset: CGFloat) -> CGFloat {
+        min(size / 2, max(corner(size), Design.List.boxCorner - inset))
+    }
     private var radius: CGFloat { cornerRadius ?? Self.corner(size) }
 
     @State private var loadedImage: UIImage?
