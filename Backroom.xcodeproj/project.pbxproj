@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		2AB9BF6267D4A608212ED366 /* StatsGraphHold.swift in Sources */ = {isa = PBXBuildFile; fileRef = 79382CA235729C6BA227857E /* StatsGraphHold.swift */; };
 		8039B38BFD74E3A6850506BB /* HistorySessionPlays.swift in Sources */ = {isa = PBXBuildFile; fileRef = 40D85E3AA62A876D3976C233 /* HistorySessionPlays.swift */; };
 		1BED941C16BBA4AFF6137752 /* PlaySessions.swift in Sources */ = {isa = PBXBuildFile; fileRef = A6483A30747D0224FF1DECA5 /* PlaySessions.swift */; };
 		62B8CE19834BB9F0F57C4199 /* ToastTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = F2D2CA50C772388B7A278257 /* ToastTop.swift */; };
@@ -567,6 +568,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		79382CA235729C6BA227857E /* StatsGraphHold.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatsGraphHold.swift; sourceTree = "<group>"; };
 		40D85E3AA62A876D3976C233 /* HistorySessionPlays.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HistorySessionPlays.swift; sourceTree = "<group>"; };
 		A6483A30747D0224FF1DECA5 /* PlaySessions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaySessions.swift; sourceTree = "<group>"; };
 		F2D2CA50C772388B7A278257 /* ToastTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastTop.swift; sourceTree = "<group>"; };
@@ -1487,6 +1489,7 @@
 		5FA4371F11384E75FFE364F7 /* Stats */ = {
 			isa = PBXGroup;
 			children = (
+				79382CA235729C6BA227857E /* StatsGraphHold.swift */,
 				4831AF5F1A2F8BDF7985DB1B /* RadioView.swift */,
 				05A31C00C92127F0EFC12814 /* StatsPageDots.swift */,
 				5A7C0D1E2F3A4B5C6D7E8F90 /* StatsGraph.swift */,
@@ -2236,6 +2239,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2AB9BF6267D4A608212ED366 /* StatsGraphHold.swift in Sources */,
 				8039B38BFD74E3A6850506BB /* HistorySessionPlays.swift in Sources */,
 				1BED941C16BBA4AFF6137752 /* PlaySessions.swift in Sources */,
 				62B8CE19834BB9F0F57C4199 /* ToastTop.swift in Sources */,
