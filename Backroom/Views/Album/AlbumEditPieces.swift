@@ -33,7 +33,7 @@ struct CoverEditButtons: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: Design.Album.coverEditPillCorner)
+            RoundedRectangle(cornerRadius: Design.Album.coverEditPillCorner, style: .continuous)
                 .fill(.ultraThinMaterial)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: onClose)

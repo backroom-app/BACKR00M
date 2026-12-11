@@ -347,9 +347,9 @@ struct SearchView: View {
                             .frame(maxWidth: .infinity, minHeight: Design.Search.genreCardHeight, alignment: .topLeading)
                             .background(
                                 LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: Design.Corner.card)
+                                in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
                             )
-                            .contentShape(RoundedRectangle(cornerRadius: Design.Corner.card))
+                            .contentShape(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous))
                         }
                         .buttonStyle(.plain)
                     }

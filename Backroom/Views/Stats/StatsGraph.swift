@@ -155,7 +155,7 @@ struct StatsGraphView: View {
         GeometryReader { geo in
             HStack(alignment: .bottom, spacing: Self.barGap) {
                 ForEach(days) { day in
-                    UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2)
+                    UnevenRoundedRectangle(topLeadingRadius: 2, topTrailingRadius: 2, style: .continuous)
                         .fill(held == day.id ? Color.white : Color(uiColor: .systemGray4))
                         .frame(maxWidth: .infinity)
                         .frame(height: max(3, geo.size.height * CGFloat(day.seconds / maxSeconds)))
@@ -229,7 +229,7 @@ struct StatsGraphView: View {
         let arrowY = above ? -Self.cardGap : Self.barsHeight + Self.cardGap
         let fill = Color(uiColor: .systemGray5)
         return ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: Design.Stats.graphArrowCorner)
+            RoundedRectangle(cornerRadius: Design.Stats.graphArrowCorner, style: .continuous)
                 .fill(fill)
                 .frame(width: Self.arrowSide, height: Self.arrowSide)
                 .rotationEffect(.degrees(45))

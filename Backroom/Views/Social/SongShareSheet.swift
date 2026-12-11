@@ -230,9 +230,9 @@ struct SongCodeCard: View {
                     Palette.controlBackground
                 }
             }
-            .picture(Self.coverSide, .inCard(corner: Design.Corner.card, inset: Design.Space.s))
-            .padding(Design.Space.s)
-            .background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white))
+            .picture(Self.coverSide, .card)
+            .padding(Picture.card(Self.coverSide).padding)
+            .background(RoundedRectangle(cornerRadius: Picture.card(Self.coverSide).container, style: .continuous).fill(.white))
         }
     }
 }

@@ -6,3 +6,6 @@ swiftc -o "$tmpdir/picture-shape-test" Backroom/Views/Shared/Picture.swift Backr
 grep -q 'fit: \.person' Backroom/Views/Artist/ArtistPhotoView.swift || { print "artist pictures round like profile pictures (PictureFit.person)"; exit 1 }
 [[ $(grep -c '\.picture(side, \.person)' Backroom/Views/Shared/AvatarImage.swift) == 2 ]] || { print "profile photos and initial pictures round at the profile corner (PictureFit.person)"; exit 1 }
 grep -q '\.picture(Self.faceSide, \.person)' Backroom/Views/Social/SocialProfileCode.swift || { print "the QR code's face rounds at the profile corner (PictureFit.person)"; exit 1 }
+python3 scripts/continuous-corners.py . || exit 1
+grep -q '\.picture(Self.coverSide, \.card)' Backroom/Views/Social/SongShareSheet.swift && grep -q 'Picture.card(Self.coverSide)' Backroom/Views/Social/SongShareSheet.swift || { print "the song code card's cover sits in its white box like every picture card (Picture.card)"; exit 1 }
+grep -q 'Picture.card(Self.faceSide)' Backroom/Views/Social/SocialProfileCode.swift || { print "the profile code card's face sits in its white box like every picture card (Picture.card)"; exit 1 }
