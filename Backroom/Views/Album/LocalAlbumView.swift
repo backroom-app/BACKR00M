@@ -624,12 +624,8 @@ struct LocalAlbumView: View {
         let plan = SongVideoChoice.shared.queue(given, tapped: index)
         let tracks = plan.items
         guard let start = plan.tapped, tracks.indices.contains(start) else { return }
-        Task {
-            do {
-                try await player.play(tracks[start], queue: tracks)
-            } catch {
-                playbackError = playFailureMessage(error, tracks: tracks)
-            }
+        StartPlayback.song(tracks[start], in: tracks) { error in
+            playbackError = playFailureMessage(error, tracks: tracks)
         }
     }
 

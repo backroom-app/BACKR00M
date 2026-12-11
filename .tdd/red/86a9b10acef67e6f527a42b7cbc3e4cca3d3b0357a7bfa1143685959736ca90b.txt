@@ -1,0 +1,12 @@
+test: scripts/tests/scrub-snap.test.sh
+time: 2026-12-11T04:42:41Z
+head: 39d8e77c2893c0d37b69948343d53ccdfbc108bd
+exit: 1
+failure:
+FAIL the scrubber does not snap back to where the drag started (ScrubSnap)
+FAIL snapping back to the start point gives no buzz
+FAIL the scrubber holds its released position for a fixed time (lingering) instead of following the player
+FAIL songs (not only music videos) do not play at the finger while scrubbing
+FAIL scrubbing pauses the audio, or only music videos follow the finger
+FAIL the scrub snap test does not build:
+<unknown>:0: error: error opening input file '/home/user/BACKR00M/.claude/worktrees/agent-a67c77c1620a9845d/Backroom/Views/NowPlaying/ScrubSnap.swift' (No such file or directory)

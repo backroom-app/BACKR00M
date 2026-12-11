@@ -86,10 +86,7 @@ struct SocialRecap {
 @MainActor
 enum SocialPlay {
     static func play(_ song: SocialSong) {
-        Task {
-            guard let item = await item(for: song) else { return }
-            try? await MusicBackend.shared.player.play(item, queue: [item])
-        }
+        StartPlayback.found(title: song.title, artist: song.artist) { await item(for: song) }
     }
 
     static func item(for song: SocialSong) async -> MediaItem? {
@@ -101,7 +98,7 @@ enum SocialPlay {
     }
 
     static func play(_ item: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+        StartPlayback.song(item)
     }
 }
 
@@ -291,6 +288,7 @@ struct SocialCover: View {
             .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: side, height: side)
             .artworkOutline(size: side, cornerRadius: radius)
+            .songLoading(title: song.title, artist: song.artist)
     }
 }
 

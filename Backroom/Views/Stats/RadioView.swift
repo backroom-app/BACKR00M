@@ -174,14 +174,11 @@ struct RadioView: View {
 
     private func playStatsSong(_ track: MediaItem, queue: [MediaItem]) {
         playError = nil
-        Task {
-            do { try await MusicBackend.shared.player.play(track, queue: queue) }
-            catch {
-                let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                    ?? error.localizedDescription
-                Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
-                playError = reason
-            }
+        StartPlayback.song(track, in: queue) { error in
+            let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
+                ?? error.localizedDescription
+            Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
+            playError = reason
         }
     }
 
@@ -391,6 +388,11 @@ struct RadioView: View {
 
     /// The local album a history/cached track belongs to, if it is still in
     /// the library — drives the dots menu's Go to Album item.
+    private func libraryAlbum(of track: MediaItem) -> LocalAlbum? {
+        guard HistoryStore.isAvailable(track) else { return nil }
+        return localAlbum(titled: track.albumTitle, artist: track.libraryArtist)
+    }
+
     private func localAlbum(titled title: String?, artist: String) -> LocalAlbum? {
         guard let title, !title.isEmpty else { return nil }
         let named = library.albums.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
@@ -403,12 +405,12 @@ struct RadioView: View {
     /// add to playlist), trailing every stats song row.
     private func trackDotsMenu(_ track: MediaItem) -> some View {
         NativeDotsMenu(
-            hasAlbum: localAlbum(titled: track.albumTitle, artist: track.libraryArtist) != nil,
+            hasAlbum: libraryAlbum(of: track) != nil,
             onPlay: {
-                playStatsSong(track, queue: [track])
+                StartPlayback.song(track)
             },
             onGoToAlbum: {
-                if let album = localAlbum(titled: track.albumTitle, artist: track.libraryArtist) {
+                if let album = libraryAlbum(of: track) {
                     goToAlbum = album
                     showGoToAlbum = true
                 }
@@ -638,6 +640,7 @@ struct RadioView: View {
                     } label: {
                         HStack(spacing: Design.Space.l) {
                             ArtworkView(url: row.track.artworkURL, size: 56)
+                                .songLoading(row.track.id)
                             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                                 Text(row.track.displayTitle)
                                     .font(.system(size: Design.TextSize.subheadline))
@@ -714,10 +717,11 @@ struct RadioView: View {
     private func recentRow(_ entry: PlayHistoryEntry) -> some View {
         HStack(spacing: Design.Space.l) {
             Button {
-                playStatsSong(entry.item, queue: [entry.item])
+                StartPlayback.song(entry.item)
             } label: {
                 HStack(spacing: Design.Space.l) {
                     ArtworkView(url: entry.item.artworkURL, size: 56)
+                        .songLoading(entry.item.id)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(entry.item.displayTitle)
                             .font(.system(size: Design.TextSize.subheadline))

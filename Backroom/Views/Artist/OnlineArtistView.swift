@@ -402,6 +402,7 @@ struct OnlineArtistView: View {
     private func topSongRow(_ song: MediaItem) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
+                .songLoading(song.id)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title).foregroundStyle(.white).lineLimit(1)
@@ -1035,7 +1036,7 @@ struct OnlineArtistView: View {
     }
 
     private func play(_ song: MediaItem) {
-        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+        StartPlayback.song(song, in: songs)
     }
 
     /// Fetch every image this screen is about to draw, while its payload is
@@ -1082,7 +1083,7 @@ struct OnlineArtistView: View {
 
     private func playFirst() {
         if let first = songs.first {
-            Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
+            StartPlayback.song(first, in: songs)
         } else if let tracks = library?.tracks, !tracks.isEmpty {
             StartPlayback.album(tracks, shuffled: false)
         }

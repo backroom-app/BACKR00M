@@ -31,6 +31,8 @@ struct ProgressBarView: View {
     /// tap or a stray landing never teleports the knob to the touch point.
     @State private var dragStartProgress: CGFloat?
     @State private var dragStartX: CGFloat = 0
+    @State private var snap: ScrubSnap?
+    @State private var snaps = 0
 
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
@@ -127,9 +129,17 @@ struct ProgressBarView: View {
                             if dragStartProgress == nil {
                                 dragStartProgress = progress
                                 dragStartX = value.location.x
+                                snap = commit == nil ? nil : ScrubSnap(start: Double(progress),
+                                                                       reach: Double(Design.NowPlaying.scrubSnapReach / (expandedWidth + 16)))
                             }
                             let delta = (value.location.x - dragStartX) / (expandedWidth + 16)
-                            let p = min(max((dragStartProgress ?? 0) + delta, 0), 1)
+                            var p = min(max((dragStartProgress ?? 0) + delta, 0), 1)
+                            if var held = snap {
+                                let step = held.follow(Double(p))
+                                snap = held
+                                p = CGFloat(step.value)
+                                if step.buzz { snaps += 1 }
+                            }
                             // FIX(time-flip): on touch-down the expansion flip carries
                             // the bar's spring — a same-transaction number change
                             // inherits it (time-label crossfade). Deferring the first
@@ -145,6 +155,7 @@ struct ProgressBarView: View {
                             scrubActive?.wrappedValue = false
                             dragStartProgress = nil
                             dragStartX = 0
+                            snap = nil
                             if commit != nil {
                                 // Play bar: commitScrub seeks, collapses, and glides.
                                 commit?(progress)
@@ -154,6 +165,7 @@ struct ProgressBarView: View {
                             }
                         }
                 )
+                .sensoryFeedback(.selection, trigger: snaps)
         }
     }
 }
@@ -346,13 +358,9 @@ struct PlaybackBarRow: View {
         let seconds = fraction * duration
         let landing = onLiveScrub == nil ? seconds.rounded() : seconds
         onScrub(landing)
-        scrub = landing
+        scrub = nil
         withAnimation(spring) {
             playExpanded = false
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
-            guard !isScrubbing else { return } // grabbed again before it settled
-            scrub = nil // live position (already at the snapped seek) takes over
         }
     }
 }

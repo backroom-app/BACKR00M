@@ -1,0 +1,11 @@
+test: scripts/tests/dot-ring.test.sh
+time: 2026-12-11T04:26:33Z
+head: 26d915c496035bcf6553888705a408fb76688dd3
+exit: 1
+failure:
+dot-ring: ok
+FAIL: the music bar's buttons change while a song loads (the ring sat where fast-forward is and the buttons vanished after it): play/pause and forward stay plain buttons, the ring goes on the art
+FAIL: the music bar's art does not get the loading ring (MiniBarLoading.install in the bar customizer)
+FAIL: the music bar's loading ring does not sit on the bar's art (bar.imageView)
+FAIL: the music bar's loading ring does not come from the shared songLoading piece
+FAIL: PlaybackCoordinator.loadingTrackID is not read from the shared SongLoading state
