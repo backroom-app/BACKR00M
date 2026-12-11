@@ -129,6 +129,8 @@ struct NowPlayingView: View {
     private static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
     private static let space = "NowPlaying"
     @State private var paneBottom: CGFloat = .infinity
+    @State private var artRest: CGRect = .zero
+    private var queueArtShift: CGSize { NowPlayingPlacement.queueArtShift(artRest: artRest) }
     private var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }
@@ -1055,11 +1057,7 @@ struct NowPlayingView: View {
                              : (isPlaying ? 342.0 / 249.33 : 1)) * artScaleFactor)
                 // Owner: a basic SwiftUI bounce on pause/unpause.
                 .animation(.bouncy, value: isPlaying)
-                // Queue state: the big art shrinks to 72pt and flies up-left into
-                // the compact header slot (32..104 x, 79..151 y). Layout slot is
-                // reserved so nothing below ever moves. Centers: big (195, 251),
-                // header (68, 115) -> offset (-127, -136).
-                .offset(x: showQueue ? -127 : 0, y: showQueue ? -136 : 0)
+                .offset(x: showQueue ? queueArtShift.width : 0, y: showQueue ? queueArtShift.height : 0)
                 // Vitrine entry: a plain tap on the cover opens the animated
                 // fullscreen art + synced lyrics. Guarded to the Now Playing
                 // state (queue owns taps while open) and to real tracks.
@@ -1113,6 +1111,7 @@ struct NowPlayingView: View {
             dragBar
             artFlight
                 .overlay { nativeArtSource }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { artRest = $0 }
                 .padding(.top, Design.NowPlaying.artTop - Self.commentsArtLift)
 
             titleRow()
