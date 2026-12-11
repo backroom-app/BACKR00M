@@ -30,8 +30,5 @@ check(near(AlbumDockPath.labelShare(1), 0), "docked, only the glyph is left")
 check(AlbumDockPath.labelShare(0.3) < 1 && AlbumDockPath.labelShare(0.3) > 0, "the text fades while the glass shrinks")
 check(near(AlbumDockPath.labelShare(-0.2), 1) && near(AlbumDockPath.labelShare(1.2), 0), "overshoot keeps the text share between none and all")
 
-check(near(AlbumDockPath.emergeOpacity(0), 0), "the Edit glass starts hidden inside the Play pill")
-check(near(AlbumDockPath.emergeOpacity(1), 1), "docked, the Edit glass is fully there")
-check(AlbumDockPath.emergeOpacity(0.5) == 1, "the glass is solid well before it settles, so it never vanishes at the end")
 
 if failures > 0 { exit(1) }

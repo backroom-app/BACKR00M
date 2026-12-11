@@ -18,8 +18,4 @@ enum AlbumDockPath {
     static func labelShare(_ progress: CGFloat) -> CGFloat {
         min(max(1 - progress / 0.6, 0), 1)
     }
-
-    static func emergeOpacity(_ progress: CGFloat) -> CGFloat {
-        min(max(progress / 0.25, 0), 1)
-    }
 }
