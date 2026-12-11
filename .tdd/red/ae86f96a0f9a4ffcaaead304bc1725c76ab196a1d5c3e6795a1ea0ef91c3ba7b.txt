@@ -1,0 +1,13 @@
+test: scripts/tests/session-page.test.sh
+time: 2026-12-11T01:27:48Z
+head: 1488a7e64a6eca31dc8ac14cdd8fa7676858ce73
+exit: 1
+failure:
+FAIL the session page does not take the left-in-queue wording from HistoryText.queueLeft
+FAIL the session page still names its unplayed queue in its own words
+FAIL the session page test does not build:
+scripts/tests/session-page/main.swift:8:24: error: type 'HistoryText' has no member 'queueLeft'
+   |                        `- error: type 'HistoryText' has no member 'queueLeft'
+scripts/tests/session-page/main.swift:14:20: error: type 'HistoryText' has no member 'queueLeft'
+   |                    `- error: type 'HistoryText' has no member 'queueLeft'
+scripts/tests/session-page/main.swift:15:20: error: type 'HistoryText' has no member 'queueLeft'

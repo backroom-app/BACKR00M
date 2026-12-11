@@ -18,6 +18,13 @@ struct SessionPlay: Codable, Equatable, Sendable {
     var heard: TimeInterval
 }
 
+struct SessionPlace: Codable, Equatable, Sendable {
+    static let fresh: TimeInterval = 15 * 60
+
+    let name: String
+    let at: Date
+}
+
 struct ListeningSession: Codable, Identifiable, Equatable, Sendable {
     let id: UUID
     var parent: UUID?
@@ -33,6 +40,8 @@ struct ListeningSession: Codable, Identifiable, Equatable, Sendable {
     var repeatMode = SessionRepeat.off
     var plays: [SessionPlay] = []
     var edits = 0
+    var startPlace: SessionPlace?
+    var endPlace: SessionPlace?
     var schema = HistorySchema.version
 
     var playedIDs: [String] { plays.map(\.id) }
@@ -50,6 +59,8 @@ struct SessionHeader: Codable, Identifiable, Equatable, Sendable {
     var songs: Int
     var played: Int
     var artworkID: String?
+    var startPlace: SessionPlace?
+    var endPlace: SessionPlace?
     var chunk: String
 
     init(_ session: ListeningSession, chunk: String) {
@@ -62,6 +73,8 @@ struct SessionHeader: Codable, Identifiable, Equatable, Sendable {
         songs = session.queue.count
         played = Set(session.playedIDs).count
         artworkID = session.plays.first?.id ?? session.current
+        startPlace = session.startPlace
+        endPlace = session.endPlace
         self.chunk = chunk
     }
 }
@@ -154,6 +167,13 @@ struct SessionTracker: Sendable {
         return closed
     }
 
+    mutating func place(_ place: SessionPlace, end: Bool, for id: UUID) -> Bool {
+        guard var session = active, session.id == id else { return false }
+        if end { session.endPlace = place } else { session.startPlace = place }
+        active = session
+        return true
+    }
+
     mutating func close() -> ListeningSession? {
         defer {
             active = nil
@@ -208,7 +228,19 @@ enum SessionCalendar {
         }
     }
 
-    static func title(_ header: SessionHeader, calendar: Calendar = .current) -> String {
+    static func place(_ header: SessionHeader) -> String? {
+        let start = header.startPlace?.name
+        let end = header.endPlace.flatMap { header.endedAt.timeIntervalSince($0.at) <= SessionPlace.fresh ? $0.name : nil }
+        switch (start, end) {
+        case let (start?, end?) where start != end: return "\(start) to \(end)"
+        case let (start?, _): return start
+        case let (nil, end?): return end
+        case (nil, nil): return nil
+        }
+    }
+
+    static func title(_ header: SessionHeader, places: Bool = false, calendar: Calendar = .current) -> String {
+        if places, let place = place(header) { return place }
         if let origin = header.origin, !origin.name.isEmpty { return origin.name }
         return "\(period(of: header.startedAt, calendar: calendar).rawValue) Session"
     }

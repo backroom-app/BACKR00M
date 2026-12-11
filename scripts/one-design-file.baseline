@@ -16,10 +16,6 @@ Backroom/Views/History/HistoryMonthView.swift	LazyVGrid(columns: Array(repeating
 Backroom/Views/History/HistoryMonthView.swift	LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: 7), spacing: 6) {
 Backroom/Views/History/HistoryMonthView.swift	VStack(spacing: 10) {
 Backroom/Views/History/HistoryMonthView.swift	VStack(spacing: 2) {
-Backroom/Views/History/HistoryPieces.swift	.padding(.leading, 18)
-Backroom/Views/History/HistoryPieces.swift	.padding(.trailing, 8)
-Backroom/Views/History/HistoryPieces.swift	.padding(.vertical, 8)
-Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 4) {
@@ -47,7 +43,6 @@ Backroom/Views/History/LibraryChangesView.swift	static let badgeOverhang: CGFloa
 Backroom/Views/History/PlaylistHistoryView.swift	.background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
 Backroom/Views/History/PlaylistHistoryView.swift	HStack(spacing: 12) {
 Backroom/Views/History/PlaylistHistoryView.swift	VStack(alignment: .leading, spacing: 2) {
-Backroom/Views/History/PlaylistHistoryView.swift	static let inset: CGFloat = 8
 Backroom/Views/History/PlaylistHistoryView.swift	static let insets = EdgeInsets(top: inset, leading: inset, bottom: inset, trailing: 16)
 Backroom/Views/History/PlaylistHistoryView.swift	static let side: CGFloat = 44
 Backroom/Views/History/SessionDetailView.swift	VStack(alignment: .leading, spacing: 2) {
