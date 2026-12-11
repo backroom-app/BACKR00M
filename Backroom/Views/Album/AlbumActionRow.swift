@@ -355,9 +355,12 @@ private struct WheelSlot: ViewModifier, Animatable {
         let behind: Double = max(0, front - depth) * ActionWheel.radius
         let scale: Double = ActionWheel.camera / (ActionWheel.camera + behind)
         let lean: Double = (spin + facing) * .pi / 180
-        let x: Double = (ActionWheel.radius * sin(radians) + shift * cos(lean)) * scale
-        let y: Double = -max(0, front - depth) * ActionWheel.lift
-        let width: Double = (wide ? 160 : 48) * scale
+        let around: Double = Double(ActionWheel.radius) * sin(radians)
+        let slide: Double = Double(shift) * cos(lean)
+        let x: Double = (around + slide) * scale
+        let y: Double = -max(0, front - depth) * Double(ActionWheel.lift)
+        let side: Double = wide ? 160 : 48
+        let width: Double = side * scale
         let height: Double = 48 * scale
         let outline = TiltedCapsule(lean: lean)
         content
