@@ -47,6 +47,7 @@ struct BackendSettingsView: View {
                     NavigationLink { ModulesScreen() } label: { settingsTile("Modules", icon: "puzzlepiece.extension.fill") }
                     #if DEBUG
                     settingsPage("Social", icon: "person.2.fill") { SocialSettingsSections() }
+                    settingsPage("Debug", icon: "timer") { FreezeLogSections() }
                     #endif
                 }
                 Section {

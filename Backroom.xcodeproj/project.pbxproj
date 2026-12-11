@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		628BE9B9BC4AC7685796A7B1 /* FreezeLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = B76961DAD82EC2234CF339D0 /* FreezeLog.swift */; };
+		76A3D839226A8837A00217CD /* FreezeEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9879BBD416EF7634B86C0F36 /* FreezeEntry.swift */; };
 		BB17979E963EB241316E44C8 /* SearchGenres.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35625E4232CD955C3C6AAF03 /* SearchGenres.swift */; };
 		841DA561F68E7053FB78D175 /* TipRule.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AD13EFB4DB89406C70E82A9 /* TipRule.swift */; };
 		4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */; };
@@ -559,6 +561,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		B76961DAD82EC2234CF339D0 /* FreezeLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreezeLog.swift; sourceTree = "<group>"; };
+		9879BBD416EF7634B86C0F36 /* FreezeEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FreezeEntry.swift; sourceTree = "<group>"; };
 		35625E4232CD955C3C6AAF03 /* SearchGenres.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchGenres.swift; sourceTree = "<group>"; };
 		7AD13EFB4DB89406C70E82A9 /* TipRule.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TipRule.swift; sourceTree = "<group>"; };
 		20D8503D533EB13E2D9997D2 /* AlbumDockPath.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AlbumDockPath.swift; sourceTree = "<group>"; };
@@ -2003,6 +2007,8 @@
 		E9A09001FB961732842D7FB5 /* Debug */ = {
 			isa = PBXGroup;
 			children = (
+				B76961DAD82EC2234CF339D0 /* FreezeLog.swift */,
+				9879BBD416EF7634B86C0F36 /* FreezeEntry.swift */,
 				192F0278AD98A9A94FFD03FC /* FrameHitchMeter.swift */,
 				BD9792E491EADA43A1B0DC3F /* LaunchHooks.swift */,
 				6B9DC0FAC07EA6A206B34549 /* MenuHealth.swift */,
@@ -2211,6 +2217,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				628BE9B9BC4AC7685796A7B1 /* FreezeLog.swift in Sources */,
+				76A3D839226A8837A00217CD /* FreezeEntry.swift in Sources */,
 				BB17979E963EB241316E44C8 /* SearchGenres.swift in Sources */,
 				841DA561F68E7053FB78D175 /* TipRule.swift in Sources */,
 				4BE8342439398CB0DED58D75 /* AlbumDockPath.swift in Sources */,

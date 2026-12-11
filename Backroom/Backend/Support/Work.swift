@@ -110,6 +110,7 @@ enum Work {
     static func watchMainThread(
         limit: TimeInterval,
         interval: TimeInterval,
+        hangAfter: TimeInterval = 2,
         onHang: (@Sendable () -> Void)? = nil,
         onStall: @escaping @Sendable (_ lagMilliseconds: Int) -> Void
     ) {
@@ -119,7 +120,7 @@ enum Work {
                 let done = DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { done.signal() }
                 if let onHang {
-                    if done.wait(timeout: .now() + 2) == .timedOut {
+                    if done.wait(timeout: .now() + hangAfter) == .timedOut {
                         onHang()
                         done.wait()
                     }
