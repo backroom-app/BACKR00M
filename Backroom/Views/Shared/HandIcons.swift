@@ -15,6 +15,23 @@ enum HandIcons {
         let full = folder + "/" + name
         return UIImage(named: full) != nil ? full : nil
     }
+
+    static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white) -> UIImage? {
+        guard let asset = asset(name), let base = UIImage(named: asset) else { return nil }
+        let symbol = (base.applyingSymbolConfiguration(configuration) ?? base).withTintColor(color)
+        guard symbol.size.width > 0 else {
+            TouchLog.log("hand icon \(name) has no size")
+            return nil
+        }
+        return UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+    }
+
+    @MainActor static func drawBackArrow() {
+        guard let asset = asset("chevron.left"), let arrow = UIImage(named: asset) else { return }
+        let bar = UINavigationBar.appearance()
+        bar.backIndicatorImage = arrow
+        bar.backIndicatorTransitionMaskImage = arrow
+    }
 }
 
 extension Image {
@@ -29,12 +46,19 @@ extension Image {
 
 extension Image {
     init(barIcon name: String) {
-        let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .large)
-        if let asset = HandIcons.asset(name),
-           let symbol = UIImage(named: asset, in: nil, with: config)?.withTintColor(.white),
-           symbol.size.width > 0 {
-            let drawn = UIGraphicsImageRenderer(size: symbol.size).image { _ in symbol.draw(at: .zero) }
+        if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(textStyle: .body, scale: .large)) {
             self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+        } else {
+            self.init(systemName: name)
+        }
+    }
+
+    init(menuIcon name: String, color: UIColor? = nil) {
+        let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .medium)
+        if let drawn = HandIcons.drawn(name, config, color: color ?? .white) {
+            self.init(uiImage: drawn.withRenderingMode(color == nil ? .alwaysTemplate : .alwaysOriginal))
+        } else if let color, let symbol = UIImage(systemName: name, withConfiguration: config) {
+            self.init(uiImage: symbol.withTintColor(color, renderingMode: .alwaysOriginal))
         } else {
             self.init(systemName: name)
         }
