@@ -27,7 +27,7 @@ struct HistorySessionsTests {
         return SessionHeader(made, chunk: SessionCalendar.chunk(for: start))
     }
 
-    @Test func sessions() {
+    @Test func sessions() throws {
         let gym = saved(at(11, 7), at(11, 8), origin: "Gym")
         let road = saved(at(9, 18), at(9, 19), origin: "Road Trip", parent: gym.id)
         let plays = [
@@ -43,7 +43,7 @@ struct HistorySessionsTests {
         ]
 
         let grouped = PlaySessions.group(plays, headers: [gym, road])
-        #expect(grouped.count == 4, "plays fall into four sessions: the evening, the gym, the road trip and the old night")
+        try #require(grouped.count == 4, "plays fall into four sessions: the evening, the gym, the road trip and the old night")
         #expect(grouped.map(\.plays.count) == [3, 3, 1, 2], "every play is in exactly one session, newest session first")
         #expect(grouped.reduce(0) { $0 + $1.plays.count } == plays.count, "no play is lost or shown twice")
         #expect(grouped[1].header?.id == gym.id && grouped[2].header?.id == road.id, "plays inside a saved session go to it, also one saved a few minutes after it ended")
@@ -87,6 +87,7 @@ struct HistorySessionsTests {
         #expect(HistoryText.sessionLine(start: at(11, 20), songs: 3, heard: 355, now: now, calendar: calendar).hasSuffix(" · 3 songs · 6 min"), "a session line ends in its songs and time")
 
         let newest = PlaySessions.order(grouped, by: .newest)
+        try #require(newest.count == 4, "ordering the sessions keeps all four")
         let dec11 = DateInterval(start: at(11, 0), end: at(12, 0))
         #expect(PlaySessions.jump(newest, to: dec11) == newest[0].id, "holding a day's bar jumps to that day's first session in the list")
         #expect(PlaySessions.jump(newest, to: DateInterval(start: at(9, 0), end: at(10, 0))) == road.id.uuidString, "holding Dec 9 jumps to the road trip")
