@@ -1,0 +1,7 @@
+test: scripts/tests/artist-photo.test.sh
+time: 2026-12-11T02:30:35Z
+head: a24a2167d89b3a2f5baf82db28f36ba90a1160a3
+exit: 1
+failure:
+ok: artist photo rules
+FAIL an artist picture whose own lookup found no photo keeps showing album art after another place (a pinned tile) finds the photo: ArtistPhotoView follows ArtistPhotos.finds(of:)
