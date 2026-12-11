@@ -1,0 +1,6 @@
+test: scripts/tests/gate-runner.test.sh
+time: 2026-12-11T22:38:18Z
+head: cd2b259758f760d7cc3bcba0641fb0fbc10cc193
+exit: 1
+failure:
+FAIL: a stopped step's child process is still running

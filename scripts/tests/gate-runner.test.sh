@@ -4,7 +4,8 @@ t=$(mktemp -d); trap 'rm -rf $t' EXIT
 fail=0
 mkdir -p $t/scripts/gate
 cp $here/gate.sh $t/
-print -r -- 'sleep 20' > $t/slow.sh
+nap=20.$$
+print -r -- "sleep $nap" > $t/slow.sh
 print -r -- 'echo boom; exit 3' > $t/bad.sh
 run() { (cd $t && AMR_STEP_SECONDS=${limit:-900} sh gate.sh "$@" 2>&1) }
 
@@ -21,6 +22,7 @@ limit=
 [[ $out == *"FAILED (exit 142"*"sh slow.sh"* && $out == *"stopped after 2 s"* ]] || { print -r -- "FAIL: the stopped step is not named with its limit: $out"; fail=1 }
 [[ $out == *"FAILED (exit 3"*"sh bad.sh"*boom* ]] || { print -r -- "FAIL: a failing step's log is not shown: $out"; fail=1 }
 [[ $out == *"gate: 3 steps ran, 2 failed"* ]] || { print -r -- "FAIL: wrong count: $out"; fail=1 }
+pgrep -f "sleep $nap" >/dev/null && { print "FAIL: a stopped step's child process is still running"; pkill -f "sleep $nap"; fail=1 }
 
 print -r -- 'sh -c "[ -z \"$AMR_GATE_DIR$AMR_GATE_COPY\" ]"' > $t/scripts/gate/portable.txt
 print -r -- 'echo mac' > $t/scripts/gate/mac.txt
