@@ -70,11 +70,12 @@ var filling = LibraryHomeShelves(pins: [LibraryPin(kind: .album, key: "x1")], pi
 expect(filling.pick(shelf((1...12).map { ("x\($0)", ["x\($0)"]) }), pinnedAs: .album, limit: 9), (2...10).map { "x\($0)" }, "a shelf fills its places with what isn't shown yet")
 
 let nothingPinned = LibraryHomeShelves(pins: [], pinnedSongs: [])
-expect(header(nothingPinned.playlists([], limit: 9)), ["add"], "no playlists: the header offers + and nothing to see")
-expect(header(nothingPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", "p1", "p2"], "playlists show with the arrow to see them all")
+expect(header(nothingPinned.playlists([], limit: 9)), ["add", LibraryHomeShelves.favorites], "no playlists: the header offers + and the shelf shows Favorites")
+expect(header(nothingPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", LibraryHomeShelves.favorites, "p1", "p2"], "Favorites comes first, then the playlists, with the arrow to see them all")
+expect(header(nothingPinned.playlists(["p1", "p2", "p3"], limit: 3)), ["seeAll", LibraryHomeShelves.favorites, "p1", "p2"], "Favorites takes one of the shelf's places")
 let playlistPinned = LibraryHomeShelves(pins: [LibraryPin(kind: .playlist, key: "p1")], pinnedSongs: [])
-expect(header(playlistPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", "p2"], "a pinned playlist is not repeated under Playlists")
-expect(header(playlistPinned.playlists(["p1"], limit: 9)), ["hidden"], "Playlists hides when its only playlists are pinned")
+expect(header(playlistPinned.playlists(["p1", "p2"], limit: 9)), ["seeAll", LibraryHomeShelves.favorites, "p2"], "a pinned playlist is not repeated under Playlists")
+expect(header(playlistPinned.playlists(["p1"], limit: 9)), ["seeAll", LibraryHomeShelves.favorites], "Playlists still shows Favorites when its only playlists are pinned")
 
 expect(LibraryHomeShelves.home(recentlyAdded: 9).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "with fewer than 10 Recently Added, the home hides Artists and Songs")
 expect(LibraryHomeShelves.home(recentlyAdded: 1).map(\.rawValue), ["pinned", "playlists", "recentlyAdded"], "one single shows no Artists or Songs shelf")
