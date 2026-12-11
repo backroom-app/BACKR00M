@@ -22,4 +22,10 @@ else
   print "FAIL with no playlists, the Playlists header offers to see all of nothing: show + (AddToPlaylist.presentNew())"
   failed=1
 fi
+if grep -q 'LibraryHomeShelves(' $home; then
+  print "ok   Library's home shows each thing once and hides shelves that add nothing new (LibraryHomeShelves)"
+else
+  print "FAIL Library's home shows one single under Songs, Recently Added, Artists and Pinned: pick each shelf through LibraryHomeShelves"
+  failed=1
+fi
 exit $failed

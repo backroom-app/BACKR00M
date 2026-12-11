@@ -605,7 +605,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryHome** (`Library/LibraryHome.swift`)
 
-- padding 8: `Design.Space.m` (line 195)
+- padding 8: `Design.Space.m` (line 222)
 
 **LibrarySectionHeader** (`Library/LibraryHome.swift`)
 
@@ -616,10 +616,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibrarySongRow** (`Library/LibraryHome.swift`)
 
-- spacing 12: `Design.Space.l` (line 440)
-- spacing 2: `Design.Space.xxs` (line 442)
-- spacing 6: `Design.Space.s` (line 443)
-- padding 4: `Design.Space.xs` (line 454)
+- spacing 12: `Design.Space.l` (line 465)
+- spacing 2: `Design.Space.xxs` (line 467)
+- spacing 6: `Design.Space.s` (line 468)
+- padding 4: `Design.Space.xs` (line 479)
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
