@@ -8,6 +8,7 @@ enum ScreenPictureBook {
     static let limits = Limits(pictures: 400, bytes: 150 * 1024 * 1024)
     static let settingKey = "amr.keepScreenPictures"
     private static let longestPart = 40
+    private static let changedShareStillSame = 0.001
 
     struct Limits: Sendable {
         var pictures: Int
@@ -107,8 +108,10 @@ enum ScreenPictureBook {
         pictures(in: folder).filter { $0.name.hasSuffix(".jpg") }.count
     }
 
-    static func same(_ old: [UInt8], _ new: [UInt8]) -> Bool {
-        !old.isEmpty && old == new
+    static func looksSame(_ old: [UInt8], _ new: [UInt8]) -> Bool {
+        guard !old.isEmpty, old.count == new.count else { return false }
+        let changed = zip(old, new).count { $0 != $1 }
+        return Double(changed) <= Double(old.count) * changedShareStillSame
     }
 
     private static func makeOutOfBackups(_ folder: URL) {
