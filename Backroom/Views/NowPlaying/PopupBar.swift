@@ -70,6 +70,7 @@ enum MiniBarLoading {
         guard Self.art !== art else { return }
         Self.art = art
         let host = UIHostingController(rootView: Color.clear.songLoadingOfTappedSong())
+        host.safeAreaRegions = []
         host.view.backgroundColor = .clear
         host.view.isUserInteractionEnabled = false
         host.view.frame = art.bounds
