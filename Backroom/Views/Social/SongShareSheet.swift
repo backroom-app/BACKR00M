@@ -175,7 +175,7 @@ struct SongSendFace: View {
                             .frame(width: Design.Social.songSendFaceBadgeSide, height: Design.Social.songSendFaceBadgeSide)
                             .background(Circle().fill(ModSettings.accent))
                             .overlay(Circle().stroke(.black, lineWidth: 2))
-                            .offset(x: 2, y: 2)
+                            .offset(x: Design.Social.songSendFaceBadgeOverhang, y: Design.Social.songSendFaceBadgeOverhang)
                     }
                 }
             Text(person.firstName)

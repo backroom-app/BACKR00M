@@ -34,8 +34,8 @@ custom_rules:
   no_raw_font_size:
     excluded: "Views/MCUI/|Views/Settings/Chroma/"
     name: "Hard-coded font size"
-    regex: "\\.system\\(size:"
-    message: "Use a system text style (.body, .headline...) so text sizes stay consistent."
+    regex: "\\.system\\(size:[^,)]*(?<![\\w.])[0-9]"
+    message: "Font sizes come from Design.swift (Design.TextSize or the screen's section), never a number."
     severity: error
   no_fixed_nonce:
     name: "Fixed encryption nonce"
