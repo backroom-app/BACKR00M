@@ -5,18 +5,21 @@ import pathlib
 import random
 import sys
 
-import numpy
-import pymupdf
-from skimage import measure
-
 STYLES = {
-    "HandDrawnA": dict(seed=7, layers=[(1.1, 60.0), (0.65, 15.0), (0.38, 3.0)], grow=-0.05, grow_amp=0.45),
-    "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0, grow_amp=0.85),
+    "HandDrawnA": dict(seed=7, layers=[(1.1, 60.0), (0.65, 15.0), (0.38, 3.0)], grow=-0.05),
+    "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0),
 }
-SCALE = 8
-STEP = 1.2
 LEFT = 1400.0
-NOT_ICONS = {"2h", "a", "left"}
+HALF_STROKE = 4.5
+MIN_GAP = 6.5
+MIN_WEIGHT = 7.0
+REACH = 30.0
+SMOOTH = 4
+ROOM = 4.0
+CURVE = 0.04
+CELL = 5.0
+NEAR = 3
+CORNER = 8
 
 
 def waves(rng, wave):
@@ -31,92 +34,118 @@ def noise(ws, x, y):
     return sum(math.sin(math.tau * (x * c + y * s) / w + p) for c, s, w, p in ws) / math.sqrt(len(ws))
 
 
-def trace(pdf):
-    page = pymupdf.open(pdf)[0]
-    baseline, left = None, None
-    for block in page.get_text("rawdict")["blocks"]:
-        for ln in block.get("lines", []):
-            for span in ln["spans"]:
-                for ch in span["chars"]:
-                    if ch["c"] == "H":
-                        baseline, left = ch["origin"][1], ch["bbox"][2]
-    clip = pymupdf.Rect(left, 0, page.rect.width, page.rect.height)
-    pix = page.get_pixmap(matrix=pymupdf.Matrix(SCALE, SCALE), clip=clip, colorspace=pymupdf.csGRAY)
-    ink = 1 - numpy.frombuffer(pix.samples, dtype=numpy.uint8).reshape(pix.height, pix.width) / 255.0
-    ink = numpy.pad(ink, 2)
-    contours = []
-    for c in measure.find_contours(ink, 0.5):
-        pts = [((col - 2) / SCALE, (row - 2) / SCALE + 0) for row, col in c]
-        if abs(area(pts)) < 0.4:
-            continue
-        contours.append((resample(pts), toward_white(ink, c)))
-    top = clip.y0
-    return [([(x, y + top - baseline) for x, y in pts], side) for pts, side in contours], page.rect.width - left
+def outlines(icon):
+    return [([tuple(map(float, p.split(","))) for p in c["points"].split()], c["side"]) for c in icon["contours"]]
 
 
-def resample(pts):
-    out, carry = [pts[0]], 0.0
-    for a, b in zip(pts, pts[1:]):
-        seg = math.dist(a, b)
-        t = STEP - carry
-        while t <= seg:
-            out.append((a[0] + (b[0] - a[0]) * t / seg, a[1] + (b[1] - a[1]) * t / seg))
-            t += STEP
-        carry = seg - (t - STEP)
-    if len(out) > 3 and math.dist(out[-1], out[0]) < STEP * 0.5:
-        out.pop()
+class Points:
+    def __init__(self, contours):
+        self.grid = {}
+        for ci, (pts, _) in enumerate(contours):
+            for i, (x, y) in enumerate(pts):
+                self.grid.setdefault((math.floor(x / CELL), math.floor(y / CELL)), []).append(((ci, i), (x, y)))
+
+    def ball(self, p, n, skip):
+        best, touch = REACH / 2, None
+        gx, gy = math.floor(p[0] / CELL), math.floor(p[1] / CELL)
+        span = math.ceil(REACH / CELL)
+        for cx in range(gx - span, gx + span + 1):
+            for cy in range(gy - span, gy + span + 1):
+                for key, q in self.grid.get((cx, cy), ()):
+                    if key in skip:
+                        continue
+                    dx, dy = q[0] - p[0], q[1] - p[1]
+                    toward = dx * n[0] + dy * n[1]
+                    if toward <= 0:
+                        continue
+                    r = (dx * dx + dy * dy) / (2 * toward)
+                    if r < best:
+                        best, touch = r, key
+        return (2 * best, touch) if touch else (math.inf, None)
+
+
+def calm(values, k=SMOOTH):
+    n = len(values)
+    if n < 2 * k + 1:
+        low = min(values)
+        return [low] * n
+    lows = [min(values[(i + j) % n] for j in range(-k, k + 1)) for i in range(n)]
+    return [sum(lows[(i + j) % n] for j in range(-k, k + 1)) / (2 * k + 1) for i in range(n)]
+
+
+def measure(contours):
+    points = Points(contours)
+    balls = {}
+    for ci, (pts, side) in enumerate(contours):
+        n = len(pts)
+        for i in range(n):
+            p, q = pts[i - NEAR], pts[(i + NEAR) % n]
+            tx, ty = q[0] - p[0], q[1] - p[1]
+            tl = math.hypot(tx, ty) or 1
+            o = (-ty / tl * side, tx / tl * side)
+            width, across = points.ball(pts[i], (-o[0], -o[1]), {(ci, (i + k) % n) for k in range(-NEAR, NEAR + 1)})
+            gap, _ = points.ball(pts[i], o, {(ci, (i + k) % n) for k in range(-CORNER, CORNER + 1)})
+            balls[(ci, i)] = (o, width, gap, across)
+    out = []
+    for ci, (pts, _) in enumerate(contours):
+        rows = []
+        for i in range(len(pts)):
+            o, width, gap, across = balls[(ci, i)]
+            far = balls[across][2] if across else math.inf
+            rows.append((o, min(width, REACH), gap, far))
+        out.append(rows)
     return out
 
 
-def toward_white(ink, c):
-    votes = 0
-    n = len(c)
-    for i in range(0, n, max(1, n // 12)):
-        r0, c0 = c[i - 1]
-        r1, c1 = c[(i + 1) % n]
-        tr, tc = r1 - r0, c1 - c0
-        tl = math.hypot(tr, tc) or 1
-        nr, nc = tc / tl * 2.5, -tr / tl * 2.5
-        r, cc = c[i]
-        a = sample(ink, r + nr, cc + nc)
-        b = sample(ink, r - nr, cc - nc)
-        votes += 1 if a < b else -1
-    return 1 if votes >= 0 else -1
+def room(gap):
+    return min(max(0.0, (gap - MIN_GAP) / 2), ROOM)
 
 
-def sample(ink, r, c):
-    r = min(max(int(round(r)), 0), ink.shape[0] - 1)
-    c = min(max(int(round(c)), 0), ink.shape[1] - 1)
-    return ink[r, c]
+def ease(a, out, back):
+    if a >= 0:
+        return out * math.tanh(a / out) if out > 0 else 0.0
+    if back == math.inf:
+        return a
+    return -back * math.tanh(-a / back) if back > 0 else 0.0
 
 
-def area(pts):
-    return sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1])) / 2
-
-
-def hand(pts, side, style, fields):
-    *layers, growf = fields
-    n = len(pts)
+def hand(pts, rows, style, bends, grain):
+    near = calm([room(g) for _, _, g, _ in rows])
+    far = calm([room(f) for _, _, _, f in rows])
+    reach = sum(amp for amp, _ in bends) or 1.0
+    limits = []
+    for i in range(len(pts)):
+        width = rows[i][1]
+        want = max(style["grow"], (MIN_WEIGHT - width) / 2)
+        g = min(want, near[i])
+        left = near[i] - max(g, 0.0)
+        back = far[i] - max(min(want, far[i]), 0.0) + max(0.0, width - 2 * HALF_STROKE)
+        limits.append((g, left, back))
+    scales = calm([min(1.0, min(left, back) / reach) for _, left, back in limits], 2 * SMOOTH)
     out = []
     for i, (x, y) in enumerate(pts):
-        px, py = pts[i - 1]
-        qx, qy = pts[(i + 1) % n]
-        tx, ty = qx - px, qy - py
-        tl = math.hypot(tx, ty) or 1
-        nx, ny = -ty / tl, tx / tl
-        g = side * (style["grow"] + style["grow_amp"] * noise(growf, x, y))
-        dx = sum(amp * noise(wx, x, y) for (amp, _), (wx, _) in zip(style["layers"], layers)) + nx * g
-        dy = sum(amp * noise(wy, x, y) for (amp, _), (_, wy) in zip(style["layers"], layers)) + ny * g
-        out.append((x + dx, y + dy))
+        o, width, _, _ = rows[i]
+        g, left, back = limits[i]
+        depth = min(width / 2, HALF_STROKE)
+        cx, cy = x - o[0] * depth, y - o[1] * depth
+        dx = scales[i] * sum(amp * noise(fx, cx, cy) for amp, (fx, _) in bends)
+        dy = scales[i] * sum(amp * noise(fy, cx, cy) for amp, (_, fy) in bends)
+        a = dx * o[0] + dy * o[1]
+        across = ease(a, left, back)
+        t = ease(sum(amp * noise(fx, x, y) for amp, (fx, _) in grain), max(0.0, left - max(across, 0.0)), math.inf)
+        shift = across - a + g + t
+        out.append((x + dx + o[0] * shift, y + dy + o[1] * shift))
     return out
 
 
-def svg(contours, width, style, name):
+def svg(contours, rows, width, style, name):
     rng = random.Random(f"{style['seed']}:{name}")
-    fields = [(waves(rng, w), waves(rng, w)) for _, w in style["layers"]] + [waves(rng, 40.0)]
+    fields = [(min(amp, CURVE * (wave / math.tau) ** 2), wave, (waves(rng, wave), waves(rng, wave))) for amp, wave in style["layers"]]
+    bends = [(amp, f) for amp, wave, f in fields if wave >= 2 * HALF_STROKE]
+    grain = [(amp, f) for amp, wave, f in fields if wave < 2 * HALF_STROKE]
     d = []
-    for pts, side in contours:
-        moved = hand(pts, side, style, fields)
+    for (pts, _), r in zip(contours, rows):
+        moved = hand(pts, r, style, bends, grain)
         d.append("M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in moved) + "Z")
     guides = "".join(
         f'<line id="{name}" style="fill:none;stroke:#27AAE1;stroke-width:0.5" x1="263" x2="3036" y1="{y}" y2="{y}"/>'
@@ -143,20 +172,26 @@ def write_json(path, value):
 
 
 def main():
-    pdfs = sorted(p for p in pathlib.Path(sys.argv[1]).glob("*.pdf") if p.stem not in NOT_ICONS)
+    traced = json.loads(pathlib.Path(sys.argv[1]).read_text())
     assets = pathlib.Path(sys.argv[2])
-    traced = {pdf.stem: trace(pdf) for pdf in pdfs}
+    only = set(sys.argv[3].split(",")) if len(sys.argv) > 3 else None
+    shapes = {}
+    for name, icon in traced.items():
+        if only and name not in only:
+            continue
+        contours = outlines(icon)
+        if not contours:
+            print("no outline:", name)
+            continue
+        shapes[name] = (contours, measure(contours), icon["width"])
     for folder, style in STYLES.items():
         root = assets / folder
         root.mkdir(parents=True, exist_ok=True)
         write_json(root / "Contents.json", {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": True}})
-        for name, (contours, width) in traced.items():
-            if not contours:
-                print("no outline:", name)
-                continue
+        for name, (contours, rows, width) in shapes.items():
             box = root / f"{name}.symbolset"
             box.mkdir(exist_ok=True)
-            (box / f"{name}.svg").write_text(svg(contours, width, style, name))
+            (box / f"{name}.svg").write_text(svg(contours, rows, width, style, name))
             write_json(box / "Contents.json", {"info": {"author": "xcode", "version": 1},
                                                "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]})
         print(folder, len(list(root.glob("*.symbolset"))))

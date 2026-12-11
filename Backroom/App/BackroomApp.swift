@@ -11,6 +11,7 @@ struct BackroomApp: App {
     init() {
         LaunchProbe.mark("app init")
         TouchLog.begin()
+        HandIcons.drawBackArrow()
         #if DEBUG
         FreezeLog.listenForHangReports()
         #endif
