@@ -730,10 +730,10 @@ extension CreateService {
         return found.list
     }
 
-    func saveSocialProfile(song: SocialFriends.Song?, favorites: [SocialFriends.Song]) async throws {
+    func saveSocialProfile(favorites: [SocialFriends.Song]) async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
         _ = try await call(try Self.checked(SocialFriends.ownRowPath("profiles", column: "id", me: me)), method: "PATCH",
-                           body: SocialFriends.profileChange(song: song, favorites: favorites))
+                           body: SocialFriends.profileChange(favorites: favorites))
     }
 
     func shareListening(title: String, artist: String) async throws {

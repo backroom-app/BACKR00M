@@ -423,32 +423,30 @@ private struct SettingsAccountCard: View {
         }
     }
 
-    private var initial: String? {
-        guard service.isSignedIn, let name = person?.displayName?.trimmingCharacters(in: .whitespaces),
-              let first = name.first else { return nil }
-        return String(first).uppercased()
+    private var initialName: String? {
+        guard service.isSignedIn, let name = person?.displayName, !InitialLetter.of(name).isEmpty else { return nil }
+        return name
     }
 
     private var avatar: some View {
         AvatarImage(path: service.isSignedIn ? photo.path : nil, side: 60) { initialCircle }
     }
 
-    private var initialCircle: some View {
-        Circle()
-            .fill(.quaternary)
-            .frame(width: Design.Settings.accountAvatarSize, height: Design.Settings.accountAvatarSize)
-            .overlay {
-                if let initial {
-                    Text(initial)
-                        .font(.title2.weight(.semibold))
-                        .foregroundStyle(.white)
-                } else {
+    @ViewBuilder private var initialCircle: some View {
+        if let initialName {
+            InitialCircle(name: initialName, fill: .quaternary, side: Design.Settings.accountAvatarSize)
+                .circleArtworkOutline()
+        } else {
+            Circle()
+                .fill(.quaternary)
+                .frame(width: Design.Settings.accountAvatarSize, height: Design.Settings.accountAvatarSize)
+                .overlay {
                     Image(icon: "person.fill")
                         .font(.system(size: Design.Settings.accountPersonIcon))
                         .foregroundStyle(.secondary)
                 }
-            }
-            .circleArtworkOutline()
+                .circleArtworkOutline()
+        }
     }
 
     private var title: String {

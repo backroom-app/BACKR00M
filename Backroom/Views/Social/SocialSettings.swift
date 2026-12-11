@@ -66,7 +66,6 @@ struct SocialSettingsSections: View {
     @FileStorage("socialSchool") private var school = SocialSample.school
     @FileStorage(SocialSettingsSync.requestsKey) private var requests = SocialFriendRequests.needOK.rawValue
     @FileStorage(SocialSettingsSync.messagesKey) private var messages = SocialMessagesFrom.friends.rawValue
-    @FileStorage("socialProfileSong") private var profileSong = SocialSample.espresso.id
     @FileStorage("socialFavoriteFour") private var favorites = SocialSample.defaultFavorites.map(\.id).joined(separator: "\n")
 
     private var settings: SocialFriends.Settings {
@@ -105,11 +104,7 @@ struct SocialSettingsSections: View {
                     ForEach(SocialMessagesFrom.allCases) { Text($0.title).tag($0.rawValue) }
                 }
                 .pickerStyle(.navigationLink)
-                Picker("Profile song", selection: Binding(get: { profileSong }) { profileSong = $0; saveProfile(song: $0, favorites: favorites) }) {
-                    ForEach(SocialSample.pickable) { Text($0.title).tag($0.id) }
-                }
-                .pickerStyle(.navigationLink)
-                NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(song: profileSong, favorites: $0) }) } label: {
+                NavigationLink { SocialFavoriteFourPage(saved: Binding(get: { favorites }) { favorites = $0; saveProfile(favorites: $0) }) } label: {
                     LabeledContent("Favorite four", value: "Edit")
                 }
             }
@@ -147,13 +142,12 @@ struct SocialSettingsSections: View {
         }
     }
 
-    private func saveProfile(song: String, favorites: String) {
+    private func saveProfile(favorites: String) {
         let account = CreateService.shared
         guard account.socialUserID != nil else { return }
         let songs = SocialSample.pickable
-        let profile = songs.first { $0.id == song }?.backend
         let picked = favorites.split(separator: "\n").compactMap { id in songs.first { $0.id == String(id) }?.backend }
-        Task { try? await account.saveSocialProfile(song: profile, favorites: picked) }
+        Task { try? await account.saveSocialProfile(favorites: picked) }
     }
 }
 

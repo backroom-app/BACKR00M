@@ -224,6 +224,23 @@ struct GlassFieldBox<Field: View>: View {
     }
 }
 
+struct GlassSearchField: View {
+    let prompt: String
+    @Binding var text: String
+
+    var body: some View {
+        GlassFieldBox {
+            TextField(prompt, text: $text)
+                .submitLabel(.search)
+                .textInputAutocapitalization(.never)
+                .autocorrectionDisabled()
+        }
+        .padding(GlassField.inset)
+        .frame(height: GlassField.barHeight)
+        .glassCardSurface(cornerRadius: GlassField.barHeight / 2)
+    }
+}
+
 struct GlassSwitcher<Option: Hashable & Identifiable>: View {
     let options: [Option]
     let selection: Option

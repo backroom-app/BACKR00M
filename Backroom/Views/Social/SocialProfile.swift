@@ -17,8 +17,102 @@ struct SocialProfileSheet: View {
             }
         }
         .tint(nil)
-        .sheetHeights([.large])
-        .preferredColorScheme(.dark)
+        .socialSheet()
+    }
+}
+
+struct SocialSheetCloser {
+    let close: @MainActor () -> Void
+}
+
+extension EnvironmentValues {
+    @Entry var socialSheetCloser: SocialSheetCloser?
+}
+
+struct SocialSheet: ViewModifier {
+    @Environment(\.dismiss) private var dismiss
+
+    func body(content: Content) -> some View {
+        content
+            .environment(\.socialSheetCloser, SocialSheetCloser(close: { dismiss() }))
+            .sheetHeights([.medium, .large])
+            .preferredColorScheme(.dark)
+    }
+}
+
+extension View {
+    func socialSheet() -> some View {
+        modifier(SocialSheet())
+    }
+}
+
+enum FriendSymbol {
+    static func icon(_ state: SocialFriends.State) -> String {
+        switch state {
+        case .none, .incoming: "person.badge.plus"
+        case .requested: "person.badge.clock"
+        case .friends: "person.fill.checkmark"
+        }
+    }
+
+    static func label(_ state: SocialFriends.State) -> String {
+        switch state {
+        case .none: "Add Friend"
+        case .incoming: "Accept Friend Request"
+        case .requested: "Requested, tap to cancel"
+        case .friends: "Friends"
+        }
+    }
+}
+
+struct SocialIcon: View {
+    let icon: String
+
+    var body: some View {
+        Image(icon: icon)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: Design.Social.iconButton, height: Design.Social.iconButton)
+            .contentShape(Circle())
+            .glassEffect(.regular.interactive(), in: .circle)
+    }
+}
+
+struct SocialIconButton: View {
+    let icon: String
+    let label: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) { SocialIcon(icon: icon) }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
+    }
+}
+
+struct SocialFriendButton: View {
+    let state: SocialFriends.State
+    let action: () -> Void
+
+    var body: some View {
+        SocialIconButton(icon: FriendSymbol.icon(state), label: FriendSymbol.label(state), action: action)
+    }
+}
+
+struct SocialProfileHeader<Info: View, Trailing: View>: View {
+    let person: SocialPerson
+    @ViewBuilder let info: () -> Info
+    @ViewBuilder let trailing: () -> Trailing
+
+    var body: some View {
+        HStack(spacing: Design.Space.l) {
+            SocialAvatar(person: person, side: Design.Social.profileAvatar)
+            VStack(alignment: .leading, spacing: Design.Space.xs) {
+                TileLabel(text: person.name, font: .title2.weight(.bold), color: .white)
+                info()
+            }
+            trailing()
+        }
     }
 }
 
@@ -62,6 +156,9 @@ struct SocialFindFriends: View {
     @State private var busy: Set<String> = []
     @State private var problem: String?
     @State private var searching = false
+    @State private var opened: SocialFriends.Person?
+    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * Design.Search.searchScopeInset,
+                                              bottom: 0, trailing: GlassField.inset * Design.Search.searchScopeInset)
 
     private var me: String? { account.socialUserID }
     private var typed: Bool { SocialFriends.cleaned(query).count >= 2 }
@@ -76,32 +173,37 @@ struct SocialFindFriends: View {
         NavigationStack {
             List {
                 if let problem, listed {
-                    Section { Text(problem).font(.footnote).foregroundStyle(Palette.secondaryText) }
+                    Section {
+                        Text(problem).font(.footnote).foregroundStyle(Palette.secondaryText)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(Self.rowInsets)
+                    }
                 }
                 if typed {
-                    if !found.isEmpty {
-                        Section("People") { ForEach(found) { row($0) } }
-                    }
+                    section("People", found)
                 } else {
                     section("Friend Requests", people(.incoming))
                     section("Friends", people(.friends))
                     section("Requested", people(.requested))
                 }
             }
-            .overlay { emptyState }
-            .listBoxGap()
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(Color.black)
+            .scrollDismissesKeyboard(.immediately)
+            .overlay { emptyState }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                GlassSearchField(prompt: "Search names", text: $query)
+                    .padding(.horizontal, Design.Search.searchBarSide)
+            }
             .navigationTitle("Find Friends")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search names")
+            .navigationDestination(item: $opened) { SocialLiveProfile(person: $0) }
             .task(id: me) { await reload() }
             .task(id: query) { await search() }
             .refreshable { await reload() }
         }
         .tint(nil)
-        .sheetHeights([.large])
-        .preferredColorScheme(.dark)
+        .socialSheet()
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -121,49 +223,52 @@ struct SocialFindFriends: View {
 
     @ViewBuilder private func section(_ title: String, _ list: [SocialFriends.Person]) -> some View {
         if !list.isEmpty {
-            Section(title) { ForEach(list) { row($0) } }
+            Section {
+                ForEach(list) { row($0) }
+            } header: {
+                Text(title).listRowInsets(Self.rowInsets)
+            }
         }
     }
 
     private func row(_ person: SocialFriends.Person) -> some View {
         let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
         return HStack(spacing: Design.Space.l) {
-            NavigationLink { SocialLiveProfile(person: person) } label: {
+            Button { opened = person } label: {
                 HStack(spacing: Design.Space.l) {
-                    SocialAvatar(person: shown, side: 40)
+                    SocialAvatar(person: shown, side: Design.Social.findFace)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                        Text(person.name).font(.body.weight(.semibold)).foregroundStyle(.white)
+                        TileLabel(text: person.name, font: .subheadline, color: .white)
                         if let handle = person.handle, person.displayName != nil {
-                            Text("@\(handle)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                            TileLabel(text: "@\(handle)", font: .footnote, color: Palette.secondaryText)
                         }
                     }
-                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(person.name)
             action(for: person)
         }
+        .padding(.vertical, Design.Space.ml)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(Self.rowInsets)
     }
 
     @ViewBuilder private func action(for person: SocialFriends.Person) -> some View {
         if let me {
-            switch SocialFriends.state(of: person.id, me: me, in: rows) {
-            case .none:
-                Button("Add") { change(person) { try await account.requestFriend(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .requested:
-                Button("Requested") { change(person) { try await account.endFriendship(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .incoming:
-                Button("Accept") { change(person) { try await account.acceptFriend(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .friends:
-                EmptyView()
+            let state = SocialFriends.state(of: person.id, me: me, in: rows)
+            SocialFriendButton(state: state) {
+                switch state {
+                case .none: change(person) { try await account.requestFriend(person.id) }
+                case .requested: change(person) { try await account.endFriendship(person.id) }
+                case .incoming: change(person) { try await account.acceptFriend(person.id) }
+                case .friends: opened = person
+                }
             }
+            .disabled(busy.contains(person.id))
         }
     }
 
@@ -347,12 +452,11 @@ struct SocialMyProfile: View {
     var body: some View {
         List {
             Section {
-                VStack(spacing: Design.Space.s) {
-                    SocialAvatar(person: .myself(photo: photo.path), side: 96)
-                    Text(SocialSample.me.name).font(.title2.weight(.bold)).foregroundStyle(.white)
-                    Text("\(SocialSample.myFriends) friends").font(.body).foregroundStyle(Palette.secondaryText)
+                SocialProfileHeader(person: .myself(photo: photo.path)) {
+                    Text("\(SocialSample.myFriends) friends").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                } trailing: {
+                    EmptyView()
                 }
-                .frame(maxWidth: .infinity)
                 .listRowBackground(Color.clear)
             }
             Section {
@@ -366,7 +470,7 @@ struct SocialMyProfile: View {
         }
         .listBoxGap()
         .scrollContentBackground(.hidden)
-        .background(Color.black)
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let me = account.socialUserID {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -381,43 +485,40 @@ struct SocialProfilePage: View {
     let profile: SocialProfile
     var fromChat = false
     @State private var requested = false
-    private static let favoriteSide = (TileGrid.side(columns: 4))
+    @State private var pickingFriend = false
+    @State private var openedFriend: SocialPerson?
+    @Environment(\.socialSheetCloser) private var closer
+    private static let favoriteSide = TileGrid.side(columns: 4)
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
-                header
-                Group {
-                    if let id = profile.liveID {
-                        SocialLiveFriendButton(id: id, person: profile.person, fromChat: fromChat)
-                    } else if profile.isFriend {
-                        SocialMessageButton(person: profile.person, fromChat: fromChat)
-                    } else {
-                        Button(requested ? "Requested" : "Add Friend") {
-                            Haptics.success()
-                            requested.toggle()
-                        }
-                        .buttonStyle(.glassPill)
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                SocialProfileHeader(person: profile.person) {
+                    info
+                } trailing: {
+                    friendButton
                 }
                 .padding(.horizontal, TileGrid.inset)
-                if let song = profile.song {
-                    section("Profile song") { songCard(song) }
-                }
+                .padding(.top, Design.Space.l)
                 if !profile.favorites.isEmpty {
-                section("Favorites") {
-                    HStack(spacing: TileGrid.columnGap) {
+                    LibrarySeeAllHeader(title: "Favorites")
+                    HStack(alignment: .top, spacing: TileGrid.columnGap) {
                         ForEach(profile.favorites) { song in
-                            Button { SocialPlay.play(song) } label: { SocialCover(song: song, side: Self.favoriteSide) }
-                                .buttonStyle(.plain)
+                            Button { SocialPlay.playAndOpen(song, closing: closer?.close) } label: {
+                                GridTile(title: song.title, subtitle: song.artist, side: Self.favoriteSide) {
+                                    SocialCover(song: song, side: Self.favoriteSide)
+                                }
+                            }
+                            .buttonStyle(.plain)
                         }
                     }
-                }
+                    .padding(.horizontal, TileGrid.inset)
                 }
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
+        .navigationBarTitleDisplayMode(.inline)
+        .navigationDestination(item: $openedFriend) { SocialProfilePage(profile: SocialSample.profile($0)) }
         .toolbar {
             if let id = profile.liveID {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -427,66 +528,53 @@ struct SocialProfilePage: View {
         }
     }
 
-    private var header: some View {
-        VStack(spacing: Design.Space.m) {
-            SocialAvatar(person: profile.person, side: 120)
-                .padding(Design.Space.xs)
-                .background(Circle().fill(.black))
-            Text(profile.person.name).font(.largeTitle.weight(.bold)).foregroundStyle(.white)
-            if profile.opensSchool {
-                NavigationLink { SocialSchoolPage() } label: {
-                    Text(profile.knownFor).font(.subheadline).foregroundStyle(.white.opacity(0.75))
-                }
-                .buttonStyle(.plain)
-            } else if !profile.knownFor.isEmpty {
-                Text(profile.knownFor).font(.subheadline).foregroundStyle(.white.opacity(0.75))
+    @ViewBuilder private var info: some View {
+        if profile.opensSchool {
+            NavigationLink { SocialSchoolPage() } label: {
+                TileLabel(text: profile.knownFor, font: .subheadline, color: Palette.secondaryText)
             }
-            if !profile.shared.isEmpty {
-                HStack(spacing: Design.Space.m) {
-                    SocialFaces(people: profile.shared, side: 26)
-                    Text(sharedText).font(.footnote.weight(.semibold)).foregroundStyle(.white)
+            .buttonStyle(.plain)
+        } else if !profile.knownFor.isEmpty {
+            TileLabel(text: profile.knownFor, font: .subheadline, color: Palette.secondaryText)
+        }
+        if !profile.shared.isEmpty {
+            Button { pickingFriend = true } label: {
+                HStack(spacing: Design.Space.s) {
+                    SocialFaces(people: profile.shared, side: Design.Social.mutualFace)
+                    TileLabel(text: sharedText, font: .footnote.weight(.semibold), color: .white)
                 }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Mutual friends: \(sharedText)")
+            .popover(isPresented: $pickingFriend) {
+                PickListPopover(items: profile.shared, name: { $0.name }, caption: "Mutual friend",
+                                picture: { SocialAvatar(person: $0, side: PickList.pictureSide) },
+                                onPick: { person in
+                                    pickingFriend = false
+                                    openedFriend = person
+                                })
+                .presentationCompactAdaptation(.popover)
             }
         }
-        .frame(maxWidth: .infinity)
-        .padding(.top, Design.Space.xxxl)
-        .padding(.bottom, Design.Space.xxl)
-        .background(profile.song?.colors.first ?? .black)
+    }
+
+    @ViewBuilder private var friendButton: some View {
+        if let id = profile.liveID {
+            SocialLiveFriendButton(id: id, person: profile.person, fromChat: fromChat)
+        } else if profile.isFriend {
+            SocialMessageButton(person: profile.person, fromChat: fromChat)
+        } else {
+            SocialFriendButton(state: requested ? SocialFriends.State.requested : .none) {
+                Haptics.success()
+                requested.toggle()
+            }
+        }
     }
 
     private var sharedText: String {
         let names = profile.shared.map(\.firstName).joined(separator: ", ")
         return profile.sharedMore > 0 ? "\(names) and \(profile.sharedMore) more friends" : names
-    }
-
-    private func songCard(_ song: SocialSong) -> some View {
-        HStack(spacing: Design.Social.coverTextGap) {
-            SocialCover(song: song, side: 64)
-            VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                Text(song.title).font(.headline).foregroundStyle(.white)
-                Text(song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText)
-            }
-            Spacer(minLength: 0)
-            Button { SocialPlay.play(song) } label: {
-                Image(icon: "play.fill")
-                    .font(.title3)
-                    .foregroundStyle(.black)
-                    .frame(width: Design.Control.tap, height: Design.Control.tap)
-                    .background(Circle().fill(.white))
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Play")
-        }
-        .padding(Design.Space.ml)
-        .glassEffect(.regular, in: .rect(cornerRadius: Design.Social.songCardCorner))
-    }
-
-    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
-        VStack(alignment: .leading, spacing: Design.Space.m) {
-            Text(title).font(.headline).foregroundStyle(Palette.secondaryText)
-            content()
-        }
-        .padding(.horizontal, TileGrid.inset)
     }
 }
 
@@ -507,11 +595,11 @@ struct SocialMessageButton: View {
 
     var body: some View {
         if fromChat {
-            Button("Message") { dismiss() }
-                .buttonStyle(.glassPill)
+            SocialIconButton(icon: "bubble", label: "Message") { dismiss() }
         } else {
-            NavigationLink("Message") { SocialChatPage(person: person, fromProfile: true) }
-                .buttonStyle(.glassPill)
+            NavigationLink { SocialChatPage(person: person, fromProfile: true) } label: { SocialIcon(icon: "bubble") }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Message")
         }
     }
 }
@@ -532,22 +620,23 @@ struct SocialLiveFriendButton: View {
 
     var body: some View {
         Group {
-            switch state {
-            case .friends:
+            if state == .friends {
                 SocialMessageButton(person: person, fromChat: fromChat)
-            case .none:
-                Button("Add Friend") { change { try await account.requestFriend(id) } }
-                    .buttonStyle(.glassPill)
-            case .requested:
-                Button("Requested") { change { try await account.endFriendship(id) } }
-                    .buttonStyle(.glassPill)
-            case .incoming:
-                Button("Accept") { change { try await account.acceptFriend(id) } }
-                    .buttonStyle(.glassPill)
+            } else {
+                SocialFriendButton(state: state) { act() }
             }
         }
         .disabled(busy || !loaded)
         .task { await reload() }
+    }
+
+    private func act() {
+        switch state {
+        case .none: change { try await account.requestFriend(id) }
+        case .requested: change { try await account.endFriendship(id) }
+        case .incoming: change { try await account.acceptFriend(id) }
+        case .friends: break
+        }
     }
 
     private func reload() async {
@@ -570,11 +659,21 @@ struct SocialFaces: View {
     let side: CGFloat
 
     var body: some View {
-        HStack(spacing: -side * 0.3) {
-            ForEach(people) { person in
+        HStack(spacing: -side * Design.Social.facesOverlap) {
+            ForEach(Array(people.enumerated()), id: \.element.id) { index, person in
                 SocialAvatar(person: person, side: side)
-                    .padding(Design.Social.facesRing)
-                    .background(Circle().fill(.black))
+                    .mask {
+                        ZStack {
+                            Rectangle()
+                            if index < people.count - 1 {
+                                Circle()
+                                    .frame(width: side + Design.Social.facesRing * 2, height: side + Design.Social.facesRing * 2)
+                                    .offset(x: side * (1 - Design.Social.facesOverlap))
+                                    .blendMode(.destinationOut)
+                            }
+                        }
+                        .compositingGroup()
+                    }
             }
         }
     }
@@ -584,36 +683,36 @@ struct SocialSchoolPage: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text("\(SocialSample.schoolSize) students · week of \(SocialSample.week)")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .frame(maxWidth: .infinity)
-                    .padding(.bottom, Design.Space.l)
-                NavigationLink { SocialTop50Page() } label: {
-                    HStack {
-                        Text("Top songs").font(.headline).foregroundStyle(Palette.secondaryText)
-                        Image(icon: "chevron.right").font(.subheadline.weight(.semibold)).foregroundStyle(Palette.secondaryText)
-                    }
-                }
-                .buttonStyle(.plain)
-                .padding(.horizontal, TileGrid.inset)
-                ForEach(Array(SocialSample.top50.prefix(3).enumerated()), id: \.element.id) { index, row in
+                LibrarySeeAllHeader(title: "Top Songs") { SocialTop50Page() }
+                ForEach(Array(SocialSample.top50.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: false, extraOnly: true)
                 }
-                Text("Top artists and their #1 listener")
-                    .font(.headline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.horizontal, TileGrid.inset)
-                    .padding(.top, Design.Space.xl)
-                ForEach(Array(SocialSample.artists.enumerated()), id: \.element.id) { index, artist in
+                LibrarySeeAllHeader(title: "Top Artists") { SocialTopArtistsPage() }
+                ForEach(Array(SocialSample.artists.prefix(SocialSchoolList.shown).enumerated()), id: \.element.id) { index, artist in
                     SocialSchoolArtistRow(rank: index + 1, artist: artist)
                 }
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle(SocialSample.school)
+        .navigationSubtitle("\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+enum SocialSchoolList {
+    static let shown = 3
+}
+
+struct SocialRank: View {
+    let rank: Int
+
+    var body: some View {
+        Text("\(rank)")
+            .font(.subheadline)
+            .dynamicTypeSize(.large)
+            .foregroundStyle(.white)
+            .scaleEffect(Design.Album.dividerNumberFontSize / Design.TextSize.subheadline)
     }
 }
 
@@ -627,20 +726,21 @@ struct SocialChartRow: View {
         Button { SocialPlay.play(row.song) } label: {
             HStack(spacing: Design.Space.l) {
                 VStack(spacing: Design.Space.xxs) {
-                    Text("\(rank)").font(.title3.weight(.bold)).foregroundStyle(.white)
+                    SocialRank(rank: rank)
                     if showsMove { move }
                 }
                 .frame(width: Design.Social.rankWidth)
-                SocialCover(song: row.song, side: 52)
+                SocialCover(song: row.song, side: Design.Social.chartArt)
                 VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                    Text(row.song.title).font(.body).foregroundStyle(.white).lineLimit(1)
-                    Text(row.song.artist).font(.subheadline).foregroundStyle(Palette.secondaryText).lineLimit(1)
+                    TileLabel(text: row.song.title, font: .body, color: .white)
+                    TileLabel(text: row.song.artist, font: .subheadline, color: Palette.secondaryText)
                 }
-                Spacer(minLength: 8)
-                SocialFaces(people: row.listeners, side: 26)
-                Text(extraOnly ? "+\(row.plays - row.listeners.count)" : "\(row.plays)")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
+                HStack(spacing: Design.Social.facesCountGap) {
+                    SocialFaces(people: row.listeners, side: Design.Social.chartFace)
+                    Text(extraOnly ? "+\(row.plays - row.listeners.count)" : "\(row.plays)")
+                        .font(.subheadline)
+                        .foregroundStyle(Palette.secondaryText)
+                }
             }
             .padding(.horizontal, TileGrid.inset)
             .padding(.vertical, Design.Space.s)
@@ -678,31 +778,32 @@ struct SocialSchoolArtistRow: View {
             HStack(spacing: Design.Space.l) {
                 NavigationLink { SocialListenersPage(artist: artist) } label: {
                     HStack(spacing: Design.Space.l) {
-                        ArtistPhotoView(name: artist.name, size: 52)
+                        SocialRank(rank: rank)
+                            .frame(width: Design.Social.rankWidth)
+                        ArtistPhotoView(name: artist.name, size: Design.Social.chartArt)
                         VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                            Text("\(rank). \(artist.name)").font(.body).foregroundStyle(.white).lineLimit(1)
+                            TileLabel(text: artist.name, font: .body, color: .white)
                             HStack(spacing: Design.Space.xs) {
-                                Text("#1")
-                                SocialAvatar(person: top.person, side: 16)
-                                Text("\(top.person.name) · \(top.plays) plays").lineLimit(1)
+                                Text("#1").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                                SocialAvatar(person: top.person, side: Design.Social.topListenerFace)
+                                TileLabel(text: "\(top.person.name) · \(top.plays) plays", font: .subheadline, color: Palette.secondaryText)
                             }
-                            .font(.subheadline)
-                            .foregroundStyle(Palette.secondaryText)
                         }
-                        Spacer(minLength: 8)
                     }
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 if SocialSample.friends.contains(top.person) {
-                    NavigationLink("Friends") { SocialProfilePage(profile: SocialSample.profile(top.person)) }
-                        .buttonStyle(.glassPillCompact)
+                    NavigationLink { SocialProfilePage(profile: SocialSample.profile(top.person)) } label: {
+                        SocialIcon(icon: FriendSymbol.icon(.friends))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel(FriendSymbol.label(.friends))
                 } else {
-                    Button(requested ? "Requested" : "Add") {
+                    SocialFriendButton(state: requested ? SocialFriends.State.requested : .none) {
                         Haptics.success()
                         requested.toggle()
                     }
-                    .buttonStyle(.glassPillCompact)
                 }
             }
             .padding(.horizontal, TileGrid.inset)
@@ -715,18 +816,32 @@ struct SocialTop50Page: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                Text("Week of \(SocialSample.week) · updates Sunday")
-                    .font(.subheadline)
-                    .foregroundStyle(Palette.secondaryText)
-                    .padding(.bottom, Design.Space.l)
                 ForEach(Array(SocialSample.top50.enumerated()), id: \.element.id) { index, row in
                     SocialChartRow(rank: index + 1, row: row, showsMove: true)
                 }
             }
+            .padding(.top, Design.Space.s)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle("\(SocialSample.school.components(separatedBy: " ").first ?? SocialSample.school) Top 50")
+        .navigationSubtitle("Week of \(SocialSample.week) · updates Sunday")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+struct SocialTopArtistsPage: View {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                ForEach(Array(SocialSample.artists.enumerated()), id: \.element.id) { index, artist in
+                    SocialSchoolArtistRow(rank: index + 1, artist: artist)
+                }
+            }
+            .padding(.top, Design.Space.s)
+            .padding(.bottom, Design.Space.xxxl)
+        }
+        .navigationTitle("Top Artists")
+        .navigationSubtitle("Week of \(SocialSample.week)")
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -749,7 +864,6 @@ struct SocialListenersPage: View {
             .padding(.horizontal, TileGrid.inset)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .background(Color.black)
         .navigationTitle(artist.name)
         .navigationBarTitleDisplayMode(.inline)
     }
