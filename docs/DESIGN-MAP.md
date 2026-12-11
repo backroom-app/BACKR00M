@@ -21,8 +21,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.List.side` | 16 | 3 | Shared |
 | `Design.List.boxGap` | 10 | 1 | Album |
-| `Design.List.rowInset` | 8 | 2 | History, Shared |
-| `Design.List.boxCorner` | 26 | 1 | Shared |
+| `Design.List.rowInset` | 8 | 1 | Shared |
+| `Design.List.boxCorner` | 26 | 3 | Shared |
 
 ### Control
 
@@ -591,10 +591,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 44: `Design.Control.tap` (line 144)
 - padding 10: `Design.Space.ml` (line 150)
 - padding 20: `Design.Page.side` (line 151)
-
-**VersionRow** (`History/PlaylistHistoryView.swift`)
-
-- constant 8: `Design.List.rowInset` (line 143)
 
 **SessionDetailView** (`History/SessionDetailView.swift`)
 
@@ -1446,8 +1442,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - spacing 14: `Design.Settings.accountGap` (line 365)
 - spacing 2: `Design.Space.xxs` (line 367)
-- other 60: `Design.Settings.accountAvatarSize` (line 391)
-- other 60: `Design.Settings.accountAvatarSize` (line 391)
+- padding 60: `Design.Settings.accountAvatarSize` (line 391)
+- padding 60: `Design.Settings.accountAvatarSize` (line 391)
 - other 60: `Design.Settings.accountAvatarSize` (line 413)
 - other 60: `Design.Settings.accountAvatarSize` (line 414)
 
@@ -1533,24 +1529,24 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 375)
-- constant 90: `Design.Shared.artworkBarPixels` (line 409)
+- constant 90: `Design.Shared.artworkBarPixels` (line 350)
+- constant 90: `Design.Shared.artworkBarPixels` (line 384)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 222)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 197)
 
 **PictureCard** (`Shared/ArtworkView.swift`)
 
-- spacing 10: `Design.Space.ml` (line 69)
+- spacing 10: `Design.Space.ml` (line 44)
 
 **PictureEdge** (`Shared/ArtworkView.swift`)
 
-- other 2: `Design.Shared.pictureGlassRim` (line 127)
+- other 2: `Design.Shared.pictureGlassRim` (line 102)
 
 **View** (`Shared/ArtworkView.swift`)
 
-- other 16: `Design.List.side` (line 114)
+- other 16: `Design.List.side` (line 89)
 
 **InitialPicture** (`Shared/AvatarImage.swift`)
 
@@ -1592,12 +1588,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 26: `Design.List.boxCorner` (line 24)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 26)
 - other 0.2237: `Design.Shared.pictureCornerCap` (line 30)
-- other 0.2237: `Design.Shared.pictureCornerCap` (line 39)
-- other 8: `Design.Shared.picturePadding` (line 43)
-- other 44: `Design.Shared.picturePaddingSide` (line 43)
-- other 8: `Design.Shared.picturePadding` (line 47)
+- other 26: `Design.List.boxCorner` (line 39)
+- other 26: `Design.List.boxCorner` (line 43)
 - other 8: `Design.Shared.picturePadding` (line 47)
 - other 44: `Design.Shared.picturePaddingSide` (line 47)
+- other 8: `Design.Shared.picturePadding` (line 51)
+- other 8: `Design.Shared.picturePadding` (line 51)
+- other 44: `Design.Shared.picturePaddingSide` (line 51)
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 

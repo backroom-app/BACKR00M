@@ -388,7 +388,7 @@ private struct SettingsAccountCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .pictureBoxRow(Design.Settings.accountAvatarSize, .only, trailing: Picture.card(Design.Settings.accountAvatarSize).padding)
+        .pictureBoxRow(Design.Settings.accountAvatarSize, trailing: Picture.padding(Design.Settings.accountAvatarSize))
         .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).fittedSheetHeights() }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {

@@ -18,8 +18,8 @@ struct ArchiveView: View {
             } else {
                 deleteAllFloating(List(selection: $selection) {
                     Section {
-                        ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
-                            row(file, place: .of(index, count: files.count))
+                        ForEach(files) { file in
+                            row(file)
                                 .deleteSwipeAction { confirmDelete = [file.id] }
                                 .iconSwipeAction("Recover", icon: "arrow.uturn.backward", edge: .leading,
                                                  tint: ModSettings.accent) { putBack([file.id]) }
@@ -87,7 +87,7 @@ struct ArchiveView: View {
         }
     }
 
-    private func row(_ file: LibraryScanner.ArchivedAudioFile, place: BoxRowPlace) -> some View {
+    private func row(_ file: LibraryScanner.ArchivedAudioFile) -> some View {
         let info = tags[file.id]
         return SettingsSongRow(
             artwork: info?.artworkURL,

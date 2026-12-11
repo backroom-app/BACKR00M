@@ -271,7 +271,7 @@ struct SocialSentSongCard: View {
 
     var body: some View {
         PictureCard(side: Design.Social.sentSongArt, fill: .tintedGlass(.white.opacity(0.18))) {
-            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt, fit: .person)
+            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt)
                 .songLoading(item.id)
         } content: {
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
