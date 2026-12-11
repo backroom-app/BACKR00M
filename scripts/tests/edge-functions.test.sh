@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 deno=${DENO:-$(command -v deno 2>/dev/null)}
 [[ -z $deno && -x $HOME/.deno/bin/deno ]] && deno=$HOME/.deno/bin/deno
-[[ -n $deno ]] || { print -r -- "edge functions: skipped, deno not installed"; exit 0 }
+[[ -n $deno ]] || { scripts/skip-step.sh "edge functions: skipped, deno not installed"; exit }
 fail=0
 for f in supabase/functions/*/index.ts; do
   out=$($deno check --no-lock --quiet $f 2>&1) || { print -r -- "edge functions: $f does not type-check:"; print -r -- "$out" | tail -15; fail=1 }
