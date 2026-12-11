@@ -141,6 +141,7 @@ private struct NewArtistGroupSheet: View {
                 }
             }
             .listBoxGap()
+            .fittedSheetHeights()
             .environment(\.editMode, .constant(.active))
             .controlAccent()
             .navigationTitle("New Group")
