@@ -59,6 +59,18 @@ out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: No-test trailer did not close the bug"; fail=1 }
 [[ -z $out ]] || { print -r -- "FAIL: reminded after the bug was closed: $out"; fail=1 }
 
+owner 2026-01-01T00:12:00Z "the queue order is wrong after a skip" >> $t/tr.jsonl
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: queue bug not added ('$(bugs)' open)"; fail=1 }
+mkdir -p $t/Backroom/Core $t/Tests/BackroomCoreTests
+print e > $t/Backroom/Core/Queue.swift
+print -r -- 'struct QueueTests {}' > $t/Tests/BackroomCoreTests/QueueTests.swift
+h=$(shasum -a 256 < $t/Tests/BackroomCoreTests/QueueTests.swift | cut -d' ' -f1)
+print proof > $t/.tdd/red/$h.txt
+commit $((day+800)) "Queue order test" "Closes-bug: queue order is wrong after a skip"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: a red-proved Core test quoting the bug did not close it ('$(bugs)' open)"; fail=1 }
+
 other=tdo$$$RANDOM
 trap 'rm -rf $t "$tmpdir"' EXIT
 owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl

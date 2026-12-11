@@ -90,5 +90,46 @@ since=0000000000000000000000000000000000000000
 out=$(check); expect fail "a new branch's push checks its newest commit" $? "$out" "scripts/tests/f.test.sh"
 since=
 
+g reset -q --hard $base
+if command -v swift >/dev/null 2>&1; then
+  print -r -- '// swift-tools-version: 6.2
+import PackageDescription
+let package = Package(name: "Fixture", targets: [
+  .target(name: "BackroomCore", path: "Backroom/Core"),
+  .testTarget(name: "BackroomCoreTests", dependencies: ["BackroomCore"], path: "Tests/BackroomCoreTests"),
+])' > $t/Package.swift
+  mkdir -p $t/Backroom/Core $t/Tests/BackroomCoreTests
+  print -r -- 'func answer() -> Int { 41 }' > $t/Backroom/Core/Answer.swift
+  print -r -- 'import Testing
+@testable import BackroomCore
+struct AnswerTests {
+  @Test func answerIsFortyTwo() { #expect(answer() == 42) }
+}' > $t/Tests/BackroomCoreTests/AnswerTests.swift
+  out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect pass "red record for a failing Core test" $? "$out"
+  cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'Tests/BackroomCoreTests/AnswerTests.swift' || { print "FAIL: red record misses the Core test path"; fail=1 }
+  cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'answer() → 41' || { print "FAIL: red record misses the Core test's failure"; fail=1 }
+  print -r -- 'func answer() -> Int { 42 }' > $t/Backroom/Core/Answer.swift
+  out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect fail "red refuses a passing Core test" $? "$out" "not red"
+  g add -A && g commit -qm "answer fixed with a Core test"
+  since=$base
+  out=$(check); expect pass "Core test with matching red proof" $? "$out"
+  print -r -- 'import Testing
+@testable import BackroomCore
+struct AnswerTests {
+  @Test func answerIsFortyTwo() { #expect(answer() == 42) }
+  @Test func answerIsEven() { #expect(answer() % 2 == 0) }
+}' > $t/Tests/BackroomCoreTests/AnswerTests.swift
+  g add -A && g commit -qm "Core test grown without proof"
+  out=$(check); expect fail "Core test changed without red proof" $? "$out" "Tests/BackroomCoreTests/AnswerTests.swift"
+  print -r -- 'import Testing
+struct Elsewhere {
+  @Test func nothing() { #expect(Bool(false)) }
+}' > $t/Tests/BackroomCoreTests/Misnamed.swift
+  out=$(red Tests/BackroomCoreTests/Misnamed.swift); expect fail "red refuses a Core file whose suite is not named after it" $? "$out" "struct Misnamed"
+  since=
+else
+  $here/skip-step.sh "tdd-check test: no swift, Core test cases skipped" || fail=1
+fi
+
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail

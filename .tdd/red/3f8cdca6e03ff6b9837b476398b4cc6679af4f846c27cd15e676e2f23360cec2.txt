@@ -1,0 +1,10 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-11T20:45:07Z
+head: 3ac6d49c71002d29b5df81aecf57f4bf3a9a89f9
+exit: 1
+failure:
+FAIL: red record for a failing Core test: expected pass, got exit 1: not red: Tests/BackroomCoreTests/AnswerTests.swift passes, so it doesn't catch the bug. Make it fail for the bug first.
+FAIL: red record misses the Core test path
+FAIL: red record misses the Core test's failure
+FAIL: Core test changed without red proof: expected fail, got exit 0: 
+FAIL: red refuses a Core file whose suite is not named after it: output lacks 'struct Misnamed': not red: Tests/BackroomCoreTests/Misnamed.swift passes, so it doesn't catch the bug. Make it fail for the bug first.
