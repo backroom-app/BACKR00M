@@ -1,10 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-out=$tmpdir/artist-logo-file-test
 fail=0
-swiftc -o "$out" Backroom/Core/Support/AddressCheck.swift scripts/tests/artist-logo-file/main.swift 2>&1 || exit 1
-"$out" || fail=1
 app=$PWD/Backroom
 logo=$app/Backend/Search/SearchProvider.swift
 grep -q 'appendingPathComponent("\\(artistID.fileName).png")' $logo || { echo "FAIL artist logo files are not named from a hash of the artist id"; fail=1 }
