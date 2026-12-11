@@ -71,6 +71,14 @@ commit $((day+800)) "Queue order test" "Closes-bug: queue order is wrong after a
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: a red-proved Core test quoting the bug did not close it ('$(bugs)' open)"; fail=1 }
 
+owner 2026-01-01T00:14:00Z "I will come back in a month and tell you how many times I said we fixed this, I can't think up on the fly" >> $t/tr.jsonl
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: the owner's measure was not logged as a report ('$(bugs)' open)"; fail=1 }
+commit $((day+900)) "Hand-off" "Not-a-bug: tell you how many times I said, the owner's measure for the work"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: Not-a-bug did not close the report ('$(bugs)' open)"; fail=1 }
+grep -q '"not a bug"' $t/.tdd/open-bugs.json || { print "FAIL: the report is not marked as not a bug"; fail=1 }
+
 other=tdo$$$RANDOM
 trap 'rm -rf $t "$tmpdir"' EXIT
 owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl
