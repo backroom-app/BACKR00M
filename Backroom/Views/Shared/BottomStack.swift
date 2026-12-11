@@ -110,9 +110,9 @@ enum BottomStack {
         }
     }
 
-    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
+    static func insets(lane: Lane, page: CGRect) -> Insets? {
         guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
-        return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+        return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
     static let sheetGap: CGFloat = Design.Space.ml
@@ -123,46 +123,6 @@ enum BottomStack {
             return Insets(leading: Design.List.side, trailing: Design.List.side, bottom: sheetGap)
         }
         return Insets(leading: box.minX - page.minX, trailing: page.maxX - box.maxX, bottom: sheetGap)
-    }
-
-    struct Margins: Equatable {
-        var top: CGFloat
-        var left: CGFloat
-        var bottom: CGFloat
-        var right: CGFloat
-    }
-
-    static func slidingListMargins(kept: Margins, safe: Margins, side: CGFloat) -> Margins {
-        Margins(top: max(.zero, kept.top - safe.top), left: side,
-                bottom: max(.zero, kept.bottom - safe.bottom), right: side)
-    }
-
-    struct LiftCopies {
-        private var order: [UUID] = []
-        private var frames: [UUID: CGRect] = [:]
-        private var shownCopies: Set<UUID> = []
-
-        var current: UUID? { order.last }
-        var frame: CGRect { current.flatMap { frames[$0] } ?? .null }
-        var pageShown: Bool { current.map(shownCopies.contains) ?? false }
-
-        mutating func arrive(_ copy: UUID) {
-            if !order.contains(copy) { order.append(copy) }
-        }
-
-        mutating func leave(_ copy: UUID) {
-            order.removeAll { $0 == copy }
-            frames[copy] = nil
-            shownCopies.remove(copy)
-        }
-
-        mutating func place(_ newFrame: CGRect, for copy: UUID) {
-            frames[copy] = newFrame
-        }
-
-        mutating func setShown(_ shown: Bool, for copy: UUID) {
-            if shown { shownCopies.insert(copy) } else { shownCopies.remove(copy) }
-        }
     }
 
     private static func shown(_ frame: CGRect) -> Bool {
