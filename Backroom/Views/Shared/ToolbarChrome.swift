@@ -77,10 +77,15 @@ extension View {
 
 enum TopBarSize {
     static let glass: CGFloat = Design.Control.tap
+    static let gap: CGFloat = Design.Space.m
+
+    static func cluster(_ slots: Int) -> CGFloat {
+        CGFloat(slots) * glass + CGFloat(max(0, slots - 1)) * gap
+    }
 }
 
 enum TopBarLook {
-    case system, plain, clearGlass, blueGlass
+    case system, plain, clearGlass, blueGlass, sliding
 }
 
 struct TopBarButton: View {
@@ -94,6 +99,16 @@ struct TopBarButton: View {
         if look == .system {
             Button(action: action) { Image(barIcon: systemName).foregroundStyle(.white) }
                 .accessibilityLabel(label)
+        } else if look == .sliding {
+            Button(action: action) {
+                Image(barIcon: systemName)
+                    .foregroundStyle(.white)
+                    .frame(width: TopBarSize.glass, height: TopBarSize.glass)
+                    .contentShape(Circle())
+                    .glassEffect(.regular.interactive(), in: Circle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(label)
         } else {
             Button(action: action) {
                 TopBarGlyph(systemName: systemName, tint: tint, look: look)
@@ -177,7 +192,7 @@ private struct TopBarGlyph: View {
             .font(.footnote.weight(.semibold))
             .foregroundStyle(tint)
         switch look {
-        case .system, .plain:
+        case .system, .plain, .sliding:
             icon.frame(width: Design.Shared.topBarGlyphWidth, height: Design.Shared.topBarGlyphHeight, alignment: .trailing)
         case .clearGlass:
             icon.frame(width: Design.Shared.topBarGlassSize, height: Design.Shared.topBarGlassSize).contentShape(Circle())
