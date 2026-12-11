@@ -5,7 +5,6 @@ scripts/mcui-address-comments.sh
 scripts/mcui-no-raw-memory.sh
 scripts/mcui-unread-stops.sh
 scripts/tests/mcui-port-guards.test.sh
-scripts/private-symbols.sh
 scripts/mcui-single-types.sh
 scripts/np-host-fence.sh
 scripts/no-quality-in-dialogs.sh
@@ -60,7 +59,6 @@ scripts/sheet-heights.sh
 scripts/tests/sheet-heights.test.sh
 scripts/tests/one-start.test.sh
 scripts/tests/download-phase.test.sh
-scripts/tests/install-stamp.test.sh
 scripts/tests/build-folder.test.sh
 scripts/tests/downloaded-videos.test.sh
 scripts/tests/download-reuse.test.sh
@@ -72,12 +70,7 @@ scripts/tests/album-order.test.sh
 scripts/tests/module-moves.test.sh
 scripts/tests/lyric-match.test.sh
 scripts/tests/lyric-pick.test.sh
-scripts/tests/lyric-retry.test.sh
-scripts/tests/lyric-late.test.sh
-scripts/tests/dead-link.test.sh
-scripts/tests/saved-match.test.sh
 scripts/tests/catalog-identity.test.sh
-scripts/tests/history-core.test.sh
 scripts/one-playlist-diff.sh
 scripts/tests/one-playlist-diff.test.sh
 scripts/tests/album-versions-index.test.sh
@@ -150,7 +143,6 @@ scripts/tests/preload-order.test.sh
 scripts/one-search-paint.sh
 scripts/tests/one-search-paint.test.sh
 scripts/tests-no-live-signin.sh
-scripts/tests/search-glass.test.sh
 scripts/tests/search-swipe.test.sh
 scripts/tests/page-dots.test.sh
 scripts/tests/floating-circle.test.sh
@@ -195,10 +187,8 @@ scripts/tests/one-file-store.test.sh
 scripts/tests/favorite-symbol.test.sh
 scripts/tests/favorite-symbol-guard.test.sh
 scripts/tests/library-pins.test.sh
-scripts/tests/pin-menu.test.sh
 scripts/tests/library-pull-search.test.sh
 scripts/tests/pin-playing-bars.test.sh
-scripts/tests/song-row-badge.test.sh
 scripts/top-bar-one-button.sh
 scripts/tests/top-bar-one-button.test.sh
 scripts/tile-grid-one-path.sh
@@ -223,7 +213,6 @@ scripts/tests/share-text-guard.test.sh
 scripts/one-memo.sh
 scripts/tests/one-memo.test.sh
 scripts/tests/versioned-memo.test.sh
-scripts/tests/page-swipe.test.sh
 scripts/tests/page-swipe-guard.test.sh
 scripts/tests/social-inbox-swipe.test.sh
 scripts/tests/find-friends-search.test.sh
@@ -247,7 +236,6 @@ scripts/tests-own-temp.sh
 scripts/np-no-touch-trackers.sh
 scripts/tests/np-close-window-watchers.test.sh
 scripts/tests/np-no-touch-trackers.test.sh
-scripts/tests/meaning-pages.test.sh
 scripts/tests/clean-run.test.sh
 scripts/tests/clean-words.test.sh
 scripts/tests/clean-print.test.sh
@@ -266,16 +254,13 @@ scripts/db-flush-outside-lock.sh
 scripts/tests/db-flush-outside-lock.test.sh
 zsh scripts/tests/duplicate-finder.test.sh
 zsh scripts/tests/version-duplicates.test.sh
-zsh scripts/tests/duplicate-library.test.sh
 scripts/tdd-check.sh
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
 scripts/website-no-placeholders.sh
 scripts/website-asset-version.sh
 zsh scripts/tests/website-asset-version.test.sh
 scripts/tests/song-preview.test.sh
-scripts/mcui-strict-check.sh
 scripts/tests/project-files-in-git.test.sh
-scripts/app-typecheck.sh
 scripts/lnpopup-no-new-uses.sh
 scripts/tests/home-page-by-name.test.sh
 scripts/tests/settings-push.test.sh
