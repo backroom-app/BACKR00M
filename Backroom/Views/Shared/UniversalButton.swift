@@ -44,7 +44,7 @@ struct GlassPillButtonStyle: PrimitiveButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
             configuration.label
-                .foregroundStyle(configuration.role == .destructive ? Color.red : Color.white)
+                .foregroundStyle(.white)
                 .frame(maxWidth: useFullWidth ? .infinity : nil)
         }
         .buttonStyle(.glass)
@@ -70,8 +70,14 @@ struct DestructiveButton: View {
     var body: some View {
         Button(role: .destructive, action: action) {
             Label(title, icon: "exclamationmark.triangle")
+                .font(.body.bold())
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.glassPill)
+        .buttonStyle(.glassProminent)
+        .buttonBorderShape(.capsule)
+        .controlSize(.large)
+        .tint(Palette.destructive)
     }
 }
 
