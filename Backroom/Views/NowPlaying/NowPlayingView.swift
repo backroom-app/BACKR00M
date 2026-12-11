@@ -1271,7 +1271,7 @@ struct NowPlayingView: View {
         .opacity(nativeMorphActive && nativeMorph?.state.style != .fullScreen ? 0 : 1)
         // Landed = open AND the measured flight position at the top (the
         // `transitioning` flag lags a few frames, which flashed before).
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
         .overlay { nativeArtFollower }
         // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
