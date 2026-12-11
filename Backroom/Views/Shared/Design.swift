@@ -285,7 +285,6 @@ enum Design {
         static let commentRowVertical: CGFloat = 9
         static let commentsOpenDrop: CGFloat = 125
         static let commentsPaneHeight: CGFloat = 481
-        static let commentTimeSide: CGFloat = 9
         static let commentWaveExpandedHeight: CGFloat = 48
         static let commentWaveHeight: CGFloat = 40
         static let controlRowAirplayGap: CGFloat = 81.1
