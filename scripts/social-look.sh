@@ -20,6 +20,6 @@ if [[ "$mode" == write ]]; then
 fi
 new=$(comm -13 <(sort -u "$baseline") <(print -r -- "$current") | grep -v '^$')
 if [[ -n "$new" ]]; then
-  print -r -- "Social screens: names fade out with TileLabel instead of ending in dots, friend states are FriendSymbol icons (never the words), Social sheets open half height first (.socialSheet()), and pages use the sheet's own background, not a hard-coded black:"
+  print -r -- "Social screens: names fade out with TileLabel instead of ending in dots, friend states are FriendSymbol icons (never the words), Social sheets never open full screen, and pages use the sheet's own background, not a hard-coded black:"
   print -r -- "$new"; exit 1
 fi
