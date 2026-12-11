@@ -325,8 +325,15 @@ final class PlaybackCoordinator: ObservableObject {
         defer { finishResolving(myGen) }
         loadingWatch = nil
         loadingTrackID = savedOnPhone(track) ? nil : track.id
+        pausedByUser = false
+        isPlaying = true
         var engineStarted = false
-        defer { if !engineStarted, myGen == playGeneration { endLoading() } }
+        defer {
+            if !engineStarted, myGen == playGeneration {
+                endLoading()
+                isPlaying = avPlayer?.timeControlStatus == .playing
+            }
+        }
         if let shuffle { isShuffled = shuffle }
         if let newQueue {
             SessionRecorder.shared.queueReplaced()
@@ -750,9 +757,10 @@ final class PlaybackCoordinator: ObservableObject {
                              startAt: TimeInterval = 0) async throws {
         try configureAudioSession()
         let previous = currentTrack
+        let wantsPause = pausedByUser
         pauseEngineOnly()
         forgetLiveScrub()
-        pausedByUser = false
+        pausedByUser = wantsPause
         if let previous { recordListen(of: previous) }
         currentTrack = track
         revalidateCurrentTrack()
@@ -911,37 +919,37 @@ final class PlaybackCoordinator: ObservableObject {
 
 
     func togglePlayPause() {
+        setPlaying(!isPlaying)
+    }
+
+    func setPlaying(_ playing: Bool) {
         guard !currentTrackMissing else { return }
+        if playing { resumePlaying() } else { pause() }
+        SessionRecorder.shared.checkpoint(self)
+    }
+
+    private func resumePlaying() {
         forgetLiveScrub()
+        pausedByUser = false
+        isPlaying = true
+        guard resolvingPlayGeneration == nil else { return }
         guard let player = avPlayer else {
             resumeRestoredTrack()
             return
         }
-        if player.timeControlStatus != .paused {
-            pausedByUser = true
-            player.pause()
-            overlap?.incoming.pause()
-            isPlaying = false
-            endLoadingOfCurrentSong()
-            updateNowPlayingInfo(rate: 0)
-        } else {
-            pausedByUser = false
-            player.playImmediately(atRate: playbackRate)
-            overlap?.incoming.playImmediately(atRate: playbackRate)
-            isPlaying = true
-            updateNowPlayingInfo(rate: playbackRate)
-        }
-        SessionRecorder.shared.checkpoint(self)
+        player.playImmediately(atRate: playbackRate)
+        overlap?.incoming.playImmediately(atRate: playbackRate)
+        updateNowPlayingInfo(rate: playbackRate)
     }
 
     func pause() {
         pausedByUser = true
         forgetLiveScrub()
         endLoadingOfCurrentSong()
-        guard isPlaying, let player = avPlayer else { return }
+        isPlaying = false
+        guard let player = avPlayer else { return }
         player.pause()
         overlap?.incoming.pause()
-        isPlaying = false
         updateNowPlayingInfo(rate: 0)
         persistSession()
     }
@@ -1220,10 +1228,6 @@ final class PlaybackCoordinator: ObservableObject {
         schedulePreload()
     }
 
-    func setPlaying(_ playing: Bool) {
-        if playing != isPlaying { togglePlayPause() }
-    }
-
     func toggleCrossfade() {
         isCrossfadeEnabled.toggle()
         FileDefaults.shared.set(isCrossfadeEnabled, forKey: Self.crossfadeKey)
@@ -1305,15 +1309,16 @@ final class PlaybackCoordinator: ObservableObject {
     private func tick() {
         guard currentTrack != nil else { return }
         guard let player = avPlayer else { return }
-        let playing: Bool
+        let engine: PlaybackRules.Engine
         switch player.timeControlStatus {
-        case .playing, .waitingToPlayAtSpecifiedRate:
-            playing = true
-        case .paused:
-            playing = false
-        @unknown default:
-            playing = player.timeControlStatus == .playing
+        case .playing: engine = .playing
+        case .waitingToPlayAtSpecifiedRate: engine = .waiting
+        case .paused: engine = .paused
+        @unknown default: engine = .paused
         }
+        let playing = PlaybackRules.showsPlaying(engine: engine,
+                                                 starting: resolvingPlayGeneration != nil || loadingTrackID != nil,
+                                                 pausedByUser: pausedByUser)
         if playing != isPlaying { isPlaying = playing }
         if let tapAt = timingTapAt, player.timeControlStatus != .playing {
             amrTimingLog("tick \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms waiting: \(player.reasonForWaitingToPlay?.rawValue ?? "paused")")
