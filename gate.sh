@@ -303,6 +303,7 @@ scripts/tests/sheet-button-glass.test.sh || exit 1
 python3 scripts/top-bar-icons.py || exit 1
 scripts/tests/top-bar-icons.test.sh || exit 1
 scripts/tests/sheet-fit.test.sh || exit 1
+scripts/tests/sheet-fit-settles.test.sh || exit 1
 scripts/tests/new-playlist-one-sheet.test.sh || exit 1
 python3 scripts/menu-icons.py || exit 1
 scripts/tests/menu-icons.test.sh || exit 1
