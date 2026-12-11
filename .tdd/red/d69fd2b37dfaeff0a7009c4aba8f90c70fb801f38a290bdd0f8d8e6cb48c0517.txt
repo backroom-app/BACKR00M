@@ -1,0 +1,11 @@
+test: scripts/tests/stats-graph-hold.test.sh
+time: 2026-12-11T04:50:54Z
+head: 
+exit: 1
+failure:
+FAIL the graph hold is a SwiftUI gesture inside the page's scroll view, which loses the finger as soon as it slides
+FAIL the graph hold is not one UIKit long press (it keeps the finger once it begins, so the scroll view and the page swipe stay out)
+FAIL sliding the held finger does not move the card
+FAIL the held bar is not picked by StatsGraphHold.bar
+FAIL the card is not placed by StatsGraphHold.cardLeft
+FAIL there is no Foundation-only graph hold rule at /tmp/claude-0/s/089597002577/scratchpad/hist22/redroot2/Backroom/Views/Stats/StatsGraphHold.swift
