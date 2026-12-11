@@ -1131,8 +1131,9 @@ extension MCUI {
     struct NowPlayingExpansionGlyph: View {
         @Environment(NPVM.Presentation.self) var presentation
         var body: some View {
-            Image(_internalSystemName: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185c38..0x1ce185c6c
-                .animation(nil, value: presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward") // 0x1ce185cb4..0x1ce185cd4
+            let name = presentation.overrideIcon ?? "arrow.down.backward.and.arrow.up.forward" // 0x1ce185c38..0x1ce185c6c
+            (HandIcons.asset(name).map { Image($0) } ?? Image(_internalSystemName: name))
+                .animation(nil, value: name) // 0x1ce185cb4..0x1ce185cd4
         }
     }
 

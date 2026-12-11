@@ -600,13 +600,13 @@ struct SongCommentRow: View {
             Button {
                 UIPasteboard.general.string = comment.text
             } label: {
-                Label("Copy", systemImage: "doc.on.doc")
+                Label("Copy", icon: "doc.on.doc")
             }
             if comment.isMine {
                 Button(role: .destructive) {
                     comments.delete(comment.id)
                 } label: {
-                    Label("Delete", systemImage: "trash")
+                    Label("Delete", icon: "trash")
                 }
             }
         }

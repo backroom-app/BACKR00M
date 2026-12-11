@@ -758,7 +758,7 @@ extension MCUI {
             let centerIsEnabled = viewModel.availabilityOverride?.center ?? true   // 0x1ce034130, 0x1ce034268
             Button(action: { controller.togglePlayback() }) {   // 0x1ce03a528, 0x1ce035770
                 Rectangle().mask(alignment: .center) { // 0x1cdee1b1c
-                    Image(systemName: "play.fill").hidden() // 0x1cdedf9ec
+                    Image(icon: "play.fill").hidden() // 0x1cdedf9ec
                         .overlay(alignment: .center) {
                             // 0x1cdeef728
                             MCUI.CAPackageView(packageName: "NowPlaying.PlayPauseStop", selectedState: selectedState, loggingContext: "MiniPlayer")

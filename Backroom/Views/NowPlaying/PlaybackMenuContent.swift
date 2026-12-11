@@ -87,7 +87,7 @@ struct DotMenuButton: UIViewRepresentable {
         let config = plain
             ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
             : UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
-        button.setImage(UIImage(systemName: "ellipsis", withConfiguration: config), for: .normal)
+        button.setImage(UIImage.icon(systemName: "ellipsis", withConfiguration: config), for: .normal)
         // Single tap opens the menu (default UIButton behavior needs a
         // long-press when a menu is set).
         button.showsMenuAsPrimaryAction = true
@@ -136,7 +136,7 @@ struct DotMenuButton: UIViewRepresentable {
         func children() -> [UIMenuElement] {
             // Ours first (top): extras, low priority for one-handed use.
             var rows: [UIMenuElement] = SliderMenuBuilder.children()
-            let info = UIAction(title: "Track Info", image: UIImage(systemName: "info.circle")) { _ in self.onTrackInfo() }
+            let info = UIAction(title: "Track Info", image: UIImage.icon(systemName: "info.circle")) { _ in self.onTrackInfo() }
             rows.append(UIMenu(options: .displayInline, children: [info]))
 
             // The reference app's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
@@ -144,21 +144,21 @@ struct DotMenuButton: UIViewRepresentable {
             var strip: [UIMenuElement] = []
             if let track {
                 let inLibrary = track.source.isLocalFile
-                strip.append(UIAction(title: "Add", image: UIImage(systemName: "plus.circle.fill"),
+                strip.append(UIAction(title: "Add", image: UIImage.icon(systemName: "plus.circle.fill"),
                                       attributes: inLibrary ? .disabled : []) { _ in
                     DatabaseStore.addToLibrary([track]) })
             }
             strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
-                                  image: UIImage(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
+                                  image: UIImage.icon(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
             if let track {
-                strip.append(UIAction(title: "Share", image: UIImage(systemName: "square.and.arrow.up.fill")) { _ in
+                strip.append(UIAction(title: "Share", image: UIImage.icon(systemName: "square.and.arrow.up.fill")) { _ in
                     ShareKit.song(track) })
             }
             let palette = UIMenu(options: .displayInline, children: strip)
             palette.preferredElementSize = .medium
             rows.append(palette)
             rows.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: "Add to Playlist", image: UIImage(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
+                UIAction(title: "Add to Playlist", image: UIImage.icon(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
             ]))
             if let nav = navRows?(), !nav.isEmpty {
                 rows.append(UIMenu(options: .displayInline, children: nav))

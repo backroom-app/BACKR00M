@@ -135,7 +135,7 @@ struct QueueHeaderOverlay: View {
                             favorites.toggle(track)
                         }
                     } label: {
-                        Image(systemName: FavoriteSymbol.state(isFav))
+                        Image(icon: FavoriteSymbol.state(isFav))
                             .font(.system(size: Design.NowPlaying.queueFavoriteIcon))
                             .foregroundStyle(.white)
                             // Queue star = Now Playing star: 17.5pt glyph in
@@ -362,7 +362,7 @@ extension QueueHeaderOverlay {
                     Text(title)
                         .font(.system(size: Design.TextSize.caption, weight: .semibold))
                 }
-                Image(systemName: icon)
+                Image(icon: icon)
                     .font(.system(size: Design.TextSize.caption2, weight: .semibold))
             }
             .foregroundStyle(color)
@@ -385,7 +385,7 @@ extension QueueHeaderOverlay {
 
     private func clearHistoryButton() -> some View {
         Button(action: onClearHistory) {
-            Label("Clear", systemImage: "trash")
+            Label("Clear", icon: "trash")
         }
         .buttonStyle(.universalCompact)
         .accessibilityLabel("Clear history")
@@ -528,7 +528,7 @@ extension QueueHeaderOverlay {
     private func modePill(icon: String, size: CGFloat, height: CGFloat,
                           active: Bool, label: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: icon)
+            Image(icon: icon)
                 .font(.system(size: size, weight: active ? .semibold : .regular))
                 .foregroundStyle(active ? .white : .white.opacity(0.5))
                 .frame(width: Design.NowPlaying.queueModePillWidth, height: height)

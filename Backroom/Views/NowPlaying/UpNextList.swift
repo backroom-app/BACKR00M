@@ -237,7 +237,7 @@ struct UpNextRow: View {
                     RoundedRectangle(cornerRadius: Design.NowPlaying.upNextArtCorner)
                         .fill(Palette.controlBackground)
                         .frame(width: Design.NowPlaying.upNextArtSide, height: Design.NowPlaying.upNextArtSide)
-                        .overlay(Image(systemName: "music.note")
+                        .overlay(Image(icon: "music.note")
                             .font(.system(size: 48 * 0.3))
                             .foregroundStyle(.white.opacity(0.4)))
                         .artworkOutline(size: 48, cornerRadius: Design.NowPlaying.upNextArtCorner)
@@ -272,7 +272,7 @@ struct UpNextRow: View {
             Spacer(minLength: 0)
 
             // drag handle (≡) — right edge 35pt from the screen edge
-            Image(systemName: "line.3.horizontal")
+            Image(icon: "line.3.horizontal")
                 .font(.system(size: Design.NowPlaying.upNextHandleIcon))
                 .foregroundStyle(.white.opacity(0.35))
                 .frame(width: Design.NowPlaying.upNextHandleWidth, height: Design.NowPlaying.upNextHandleHeight)
@@ -387,7 +387,7 @@ private struct UpNextInteractiveRow: View {
                     onOpenChange(false)
                     onDelete()
                 } label: {
-                    Image(systemName: "trash.fill")
+                    Image(icon: "trash.fill")
                         .font(.system(size: Design.NowPlaying.upNextTrashIcon, weight: .semibold))
                         .foregroundStyle(.white)
                         .frame(width: Design.NowPlaying.upNextDeleteWidth, height: Design.NowPlaying.upNextDeleteHeight)
