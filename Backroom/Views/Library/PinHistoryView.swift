@@ -22,9 +22,9 @@ struct PinHistoryView: View {
                         .padding(.horizontal, Design.Page.side)
                         .padding(.top, Design.Space.m)
                 }
-                LibrarySeeAllHeader(title: "Pinned · \(current.count) of \(LibraryPinList.limit)")
+                LibrarySectionHeader(title: "Pinned · \(current.count) of \(LibraryPinList.limit)")
                 rows(current, pinned: true, empty: "Nothing pinned.")
-                LibrarySeeAllHeader(title: "Earlier")
+                LibrarySectionHeader(title: "Earlier")
                 rows(earlier, pinned: false, empty: "Nothing here yet.")
             }
             .padding(.bottom, Design.Space.xxxl)
