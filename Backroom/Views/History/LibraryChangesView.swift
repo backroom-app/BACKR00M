@@ -5,8 +5,23 @@ struct LibraryChangesView: View {
     @State private var deletedCovers: [UUID: [MediaItem]] = [:]
     @State private var groups: [ChangeDay]?
     @State private var wanted = Self.page
+    @State private var clearing: Clearing?
 
     private static let page = 50
+
+    private enum Clearing {
+        case sessions, changes
+
+        var title: String {
+            self == .changes ? "Clear Library Changes?" : "Clear Listening Sessions?"
+        }
+
+        var message: String {
+            self == .changes
+                ? "Earlier versions of your playlists and the changes list are erased. Your playlists stay as they are now."
+                : "Saved session names, places and queues are erased. Your plays in History stay as they are."
+        }
+    }
 
     struct ChangeDay: Sendable {
         let day: Date
@@ -71,6 +86,31 @@ struct LibraryChangesView: View {
         }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
+        .background(Color.black.ignoresSafeArea())
+        .navigationTitle("Library Changes")
+        .navigationBarTitleDisplayMode(.inline)
+        .hidesToolbarBackground()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
+                    Button("Clear Library Changes…", menuIcon: "trash", role: .destructive) { clearing = .changes }
+                    Button("Clear Listening Sessions…", menuIcon: "trash", role: .destructive) { clearing = .sessions }
+                }
+            }
+        }
+        .alert(clearing?.title ?? "", isPresented: Binding(get: { clearing != nil }, set: { if !$0 { clearing = nil } })) {
+            Button("Clear", role: .destructive) {
+                switch clearing {
+                case .sessions: history.eraseSessions()
+                case .changes: history.eraseLibraryHistory()
+                case nil: break
+                }
+                clearing = nil
+            }
+            Button("Cancel", role: .cancel) { clearing = nil }
+        } message: {
+            Text(clearing?.message ?? "")
+        }
         .overlay {
             if !history.isLoaded || groups == nil {
                 ProgressView()
