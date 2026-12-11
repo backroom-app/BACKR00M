@@ -13,18 +13,21 @@ enum LyricSidecar {
 
     static func setAsideAll(in music: URL, into backup: URL) -> Int {
         let files = FileManager.default
-        guard let walk = files.enumerator(at: music, includingPropertiesForKeys: nil,
-                                          options: [.skipsHiddenFiles, .producesRelativePathURLs]) else { return 0 }
-        var found: [URL] = []
-        for case let url as URL in walk {
-            if url.lastPathComponent == backup.lastPathComponent { walk.skipDescendants() }
-            if url.pathExtension.lowercased() == "lrc" { found.append(url) }
+        guard let walk = files.enumerator(atPath: music.path) else { return 0 }
+        var found: [String] = []
+        for case let path as String in walk {
+            let file = URL(fileURLWithPath: path, relativeTo: music)
+            if file.lastPathComponent.hasPrefix(".") || file.lastPathComponent == backup.lastPathComponent {
+                walk.skipDescendants()
+            } else if file.pathExtension.lowercased() == "lrc" {
+                found.append(path)
+            }
         }
-        return found.filter { url in
-            let target = backup.appendingPathComponent(url.relativePath)
+        return found.filter { path in
+            let target = backup.appendingPathComponent(path)
             do {
                 try files.createDirectory(at: target.deletingLastPathComponent(), withIntermediateDirectories: true)
-                try files.moveItem(at: url, to: target)
+                try files.moveItem(at: music.appendingPathComponent(path), to: target)
                 return true
             } catch {
                 return false
