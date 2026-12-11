@@ -294,6 +294,19 @@ extension ImageStore {
         return thumbnail(source, maxPixel: maxPixel)
     }
 
+    static func colors(of data: Data, side: Int) -> [UInt8]? {
+        guard let image = decode(data, maxPixel: side)?.cgImage else { return nil }
+        var bytes = [UInt8](repeating: 0, count: side * side * 4)
+        let drawn = bytes.withUnsafeMutableBytes { raw -> Bool in
+            guard let context = CGContext(data: raw.baseAddress, width: side, height: side, bitsPerComponent: 8,
+                                          bytesPerRow: side * 4, space: CGColorSpaceCreateDeviceRGB(),
+                                          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
+            context.draw(image, in: CGRect(x: 0, y: 0, width: side, height: side))
+            return true
+        }
+        return drawn ? bytes : nil
+    }
+
     static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage? {
         guard let source = CGImageSourceCreateWithURL(URL(fileURLWithPath: path) as CFURL, nil),
               isWithinCeiling(source) else { return nil }

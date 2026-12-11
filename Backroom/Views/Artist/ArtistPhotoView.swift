@@ -16,7 +16,7 @@ struct ArtistPhotoView: View {
     }
 
     private var album: URL? {
-        fallback ?? LibraryListsMemo.shared.artistLookup(state).firstSong(named: name)?.artworkURL
+        fallback ?? ArtistPhotoRules.albumCover(LibraryListsMemo.shared.artistLookup(state).songs(named: name).map(\.artworkURL))
     }
 
     var body: some View {
