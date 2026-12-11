@@ -285,6 +285,9 @@ scripts/tests/tab-bar-follows-page.test.sh || exit 1
 scripts/tests/np-fits-screen.test.sh || exit 1
 scripts/tests/mini-bar-menu.test.sh || exit 1
 scripts/tests/np-glass-buttons.test.sh || exit 1
+scripts/tests/np-title-actions-tap.test.sh || exit 1
+scripts/tests/np-placement.test.sh || exit 1
+scripts/tests/np-queue-header.test.sh || exit 1
 scripts/tests/comment-row-top.test.sh || exit 1
 scripts/tests/dot-ring.test.sh || exit 1
 scripts/tests/real-playing-bars.test.sh || exit 1
