@@ -500,8 +500,7 @@ struct LocalAlbumView: View {
         .sheet(isPresented: editPanelShown) {
             if let editDraft {
                 AlbumEditPanel(draft: editDraft, onReset: { endEditing() })
-                    .sheetHeights([.medium, .large])
-                    .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+                    .panelSheetHeights()
             }
         }
         .overlay {
@@ -518,11 +517,11 @@ struct LocalAlbumView: View {
         }
         .popover(item: $editingTrack) { track in
             TagEditorPopoverView(mode: .track(track))
-                .sheetHeights([.large])
+                .fittedSheetHeights()
         }
         .sheet(item: $infoTrack) { track in
             TrackInfoPopoverView(track: track, in: AlbumPresentation.canonicalOrder(currentAlbum.tracks))
-                .sheetHeights([.height(380), .large])
+                .fittedSheetHeights()
         }
     }
 

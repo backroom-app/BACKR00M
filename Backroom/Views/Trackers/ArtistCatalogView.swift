@@ -752,7 +752,6 @@ private struct EraDownloadConfirmView: View {
                 }
                 .padding(.bottom, Design.Trackers.scrollBottom)
             }
-            .background(Color.black)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
@@ -775,7 +774,7 @@ private struct EraDownloadConfirmView: View {
             }
         }
         .tint(nil)
-        .sheetHeights([.medium, .large])
+        .fittedSheetHeights()
         .preferredColorScheme(.dark)
     }
 

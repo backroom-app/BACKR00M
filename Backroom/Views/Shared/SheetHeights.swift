@@ -1,47 +1,86 @@
 import SwiftUI
 
 enum SheetFit {
-    struct Measure: Equatable {
-        var content: CGFloat
-        var shown: CGFloat
+    enum Heights: Equatable {
+        case measuring
+        case fits(CGFloat)
+        case grows
 
-        var grows: Bool { shown > 0 && content > shown + 1 }
+        var showsDragBar: Bool { self == .grows }
     }
 
-    static func showsDragBar(heights: Int, reachesFull: Bool) -> Bool {
-        heights > 1 && reachesFull
+    static func need(sheet: CGFloat, overflow: CGFloat?) -> CGFloat {
+        sheet + (overflow ?? 0)
+    }
+
+    static func heights(after old: Heights, need: CGFloat, full: CGFloat) -> Heights {
+        guard need > 0, full > 0 else { return old }
+        if need > full + 1 { return .grows }
+        if case .fits(let shown) = old, abs(shown - need) < 1 { return old }
+        return .fits(min(need.rounded(.up), full))
     }
 }
 
 extension View {
-    func sheetHeights(_ detents: Set<PresentationDetent>) -> some View {
-        let halfToFull = SheetFit.showsDragBar(heights: detents.count, reachesFull: detents.contains(.large))
-        return presentationDetents(detents)
-            .presentationDragIndicator(halfToFull ? .visible : .hidden)
+    func fittedSheetHeights(_ fitted: Bool = true) -> some View {
+        modifier(FittedSheetHeights(fitted: fitted, measured: nil))
     }
 
-    func fittedSheetHeights(_ fitted: Bool = true) -> some View {
-        modifier(FittedSheetHeights(fitted: fitted))
+    func fittedSheetHeights(content: CGFloat?) -> some View {
+        modifier(FittedSheetHeights(fitted: true, measured: content))
+    }
+
+    func panelSheetHeights() -> some View {
+        presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+            .presentationBackgroundInteraction(.enabled(upThrough: .medium))
+            .presentationContentInteraction(.resizes)
     }
 }
 
 private struct FittedSheetHeights: ViewModifier {
     let fitted: Bool
-    @State private var grows = false
+    let measured: CGFloat?
+    @State private var sheet: CGFloat = 0
+    @State private var overflow: CGFloat?
+    @State private var heights = SheetFit.Heights.measuring
 
     func body(content: Content) -> some View {
         if fitted {
             content
-                .onScrollGeometryChange(for: SheetFit.Measure.self) { geometry in
-                    SheetFit.Measure(content: geometry.contentSize.height,
-                                     shown: geometry.containerSize.height - geometry.contentInsets.top)
-                } action: { _, measure in
-                    if measure.grows { grows = true }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { sheet = $0; refit() }
+                .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                    geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+                        - geometry.containerSize.height
+                } action: { _, over in
+                    overflow = over
+                    refit()
                 }
-                .sheetHeights(grows ? [.medium, .large] : [.medium])
+                .onChange(of: measured) { refit() }
+                .presentationDetents(detents)
+                .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
+                .presentationContentInteraction(.resizes)
         } else {
             content
         }
+    }
+
+    private var detents: Set<PresentationDetent> {
+        switch heights {
+        case .measuring: [.medium]
+        case .fits(let height): [.height(height)]
+        case .grows: [.medium, .large]
+        }
+    }
+
+    private func refit() {
+        let need = measured ?? SheetFit.need(sheet: sheet, overflow: overflow)
+        heights = SheetFit.heights(after: heights, need: need, full: Self.full)
+    }
+
+    private static var full: CGFloat {
+        guard let window = UIApplication.shared.appKeyWindow else { return 0 }
+        return window.bounds.height - window.safeAreaInsets.top
     }
 }
 
@@ -70,7 +109,7 @@ enum FittedSheet {
         host.sizingOptions = .preferredContentSize
         host.modalPresentationStyle = .pageSheet
         if let sheet = host.sheetPresentationController {
-            sheet.prefersGrabberVisible = SheetFit.showsDragBar(heights: 1, reachesFull: false)
+            sheet.prefersGrabberVisible = false
             sheet.detents = [.custom(identifier: FittedSheetHost.fitted) { [weak host] context in
                 min(context.maximumDetentValue, max(1, host?.preferredContentSize.height ?? 0))
             }]

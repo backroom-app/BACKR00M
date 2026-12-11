@@ -302,7 +302,7 @@ struct LibraryView: View {
                 .sharedBackgroundVisibility(.hidden)
                 LibraryTrailingToolbar(page: toolbarPage, chrome: chrome, editing: $pinEdit.editing) { showSettings = true }
             }
-            .sheet(isPresented: $showSettings) { BackendSettingsView() }
+            .sheet(isPresented: $showSettings) { BackendSettingsView().fittedSheetHeights() }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
