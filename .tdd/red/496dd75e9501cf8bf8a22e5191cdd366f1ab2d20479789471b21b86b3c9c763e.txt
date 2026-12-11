@@ -1,0 +1,9 @@
+test: scripts/tests/tracker-artist-download.test.sh
+time: 2026-12-11T04:21:09Z
+head: 49d3fd3573644bed69a127766c82beb2055a2dd1
+exit: 1
+failure:
+the tracker artist page still has a ••• menu (owner, Dec 11: it becomes a download button)
+the tracker artist page has no top-bar download button
+the top-bar download doesn't go through OfflineDownloadManager.downloadBatch
+Refresh left with the ••• menu and has no new home (pull down to refresh)

@@ -16,6 +16,8 @@ BAR = re.compile(r'\.toolbar\s*[({]|\bToolbarItem(Group)?\s*\(|some ToolbarConte
 BUTTON = re.compile(r'\bButton\s*(?=[({])')
 TOGGLE = re.compile(r'\bToggle\s*(?=\()')
 UIACTION = re.compile(r'\bUIAction\s*\(')
+TEXT = re.compile(r'(?<![.\w])Text\s*\(')
+WRAPS = re.compile(r'\b(Button|Toggle|Label|Picker|Slider|Stepper|ShareLink|Section|Menu)\s*(?=[({])')
 ICON_ARG = re.compile(r'\b(icon|menuIcon|systemImage|image):')
 ICONISH = re.compile(r'\bLabel\s*[({]|\bImage\s*\(|\b[A-Z]\w*Label\s*\(')
 NAMED = re.compile(r'\bImage\(\s*icon:|\bicon:(?!\s*\{)|\bUIImage\.icon\(')
@@ -23,6 +25,7 @@ REF = re.compile(r'\b([A-Za-z_][A-Za-z0-9_]*)\b')
 TYPE_REF = re.compile(r'\b([A-Z][A-Za-z0-9_]*)\s*\(')
 
 NO_ICON = 'a menu item with no icon: give it one (Label with icon, or Button(_, icon:))'
+TEXT_LINE = 'a plain text line in a menu has no icon: make it a Label with an icon (menuIcon: in a top-bar menu)'
 BLANK = 'a hand-drawn icon in a top-bar menu draws blank: use menuIcon: or Image(menuIcon:) (drawn ahead, like the top-bar buttons)'
 
 
@@ -240,6 +243,33 @@ for rel, text in sources.items():
                 top_menus.append((rel, s, e))
                 break
 
+wrapped_cache = {}
+
+
+def wrapped(rel):
+    if rel in wrapped_cache:
+        return wrapped_cache[rel]
+    text = sources[rel]
+    spans = []
+    for m in WRAPS.finditer(text):
+        args, closures, _ = call_parts(text, m.end())
+        kind = m.group(1)
+        if args and kind != 'Section':
+            spans.append((args[0], args[1]))
+        for name, cs, ce in closures:
+            if kind == 'Menu' and name != 'label':
+                continue
+            if kind == 'Section' and name not in ('header', 'footer'):
+                continue
+            spans.append((cs, ce))
+        if kind == 'Section' and args:
+            inner = text[args[0]:args[1]]
+            if not re.search(r'\bcontent:', inner):
+                spans.append((args[0], args[1]))
+    wrapped_cache[rel] = spans
+    return spans
+
+
 checked = set()
 for rel, s, e in expand(menus):
     if os.path.basename(rel) in SHARED:
@@ -261,6 +291,12 @@ for rel, s, e in expand(menus):
         args, closures, _ = call_parts(text, m.end())
         if not label_has_icon(text, args, [c for c in closures if c[0] == 'label']):
             hit(rel, m.start(), NO_ICON)
+    for m in TEXT.finditer(text, s, e):
+        if (rel, m.start()) in checked:
+            continue
+        checked.add((rel, m.start()))
+        if not any(ws <= m.start() < we for ws, we in wrapped(rel)):
+            hit(rel, m.start(), TEXT_LINE)
     for m in TOGGLE.finditer(text, s, e):
         if (rel, m.start()) in checked:
             continue

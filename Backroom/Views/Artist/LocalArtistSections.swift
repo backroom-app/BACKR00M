@@ -10,6 +10,7 @@ struct LocalArtistSection: Identifiable, Equatable, Sendable, Codable {
     let tracks: [MediaItem]
     let group: ArtistAlbumGroup
     let albumID: String?
+    var online: OnlineAlbum? = nil
 }
 
 struct LocalArtistSections: Equatable, Sendable, Codable {

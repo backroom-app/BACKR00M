@@ -21,12 +21,12 @@ struct SongCommentCountButton: View {
                     .minimumScaleFactor(0.8)
             }
             .frame(width: Self.width, height: Design.Control.small)
-            .playerGlass(in: Capsule(), on: isOn)
+            .playerGlyph(in: Capsule())
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
         .accessibilityLabel(isOn ? "Close comments" : String(comments.count) + " comments")
-        .animation(.easeOut(duration: 0.2), value: isOn)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
     }
 
     static func label(_ count: Int) -> String {

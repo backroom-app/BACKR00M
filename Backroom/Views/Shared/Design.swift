@@ -94,7 +94,6 @@ enum Design {
         static let dividerSubtitleGap: CGFloat = 1.67
         static let dividerTopPadNoSubtitle: CGFloat = 16.36
         static let dividerTopPadSubtitle: CGFloat = 14.2
-        static let dividerVideoIconSize: CGFloat = 15
         static let dockFlyerSide: CGFloat = 48
         static let downloadControlMark: CGFloat = 9.3
         static let downloadControlMarkCorner: CGFloat = 3
@@ -131,10 +130,6 @@ enum Design {
         static let popoverMaxHeight: CGFloat = 360
         static let popoverWidth: CGFloat = 300
         static let relatedRailArtSide: CGFloat = 120
-        static let relatedRailPlaceholderCorner: CGFloat = 5
-        static let relatedRailPlaceholderLineHeight: CGFloat = 10
-        static let relatedRailPlaceholderLong: CGFloat = 100
-        static let relatedRailPlaceholderShort: CGFloat = 70
         static let relatedRailTop: CGFloat = 18
         static let relatedRowTop: CGFloat = 17
         static let rowPitch: CGFloat = 52
@@ -215,7 +210,6 @@ enum Design {
         static let eraCoverSide: CGFloat = 320
         static let favoritesEmptyIcon: CGFloat = 34
         static let favoritesEmptyInset: CGFloat = 40
-        static let homeCircleIconGap: CGFloat = 1
         static let importButtonGap: CGFloat = 14
         static let newPlaylistIcon: CGFloat = 34
         static let pageDotsPillHeight: CGFloat = 23
@@ -313,7 +307,6 @@ enum Design {
         static let miniArtSide: CGFloat = 30
         static let miniTrailingInset: CGFloat = 2
         static let miniTransportFont: CGFloat = 19
-        static let nowPlayingViewMaxHeight: CGFloat = 844
         static let nowPlayingViewPadding: CGFloat = 8
         static let nowPlayingViewTrailingPadding: CGFloat = 4
         static let playGlyphHeight: CGFloat = 35.7
@@ -328,7 +321,6 @@ enum Design {
         static let progressLabelTop: CGFloat = 5.73
         static let progressTimeColumn: CGFloat = 40
         static let progressTimeHeight: CGFloat = 14.133
-        static let queueCut: CGFloat = 523
         static let queueEmptyTextTop: CGFloat = 106
         static let queueFavoriteIcon: CGFloat = 17.5
         static let queueGlyphFont: CGFloat = 21
@@ -347,6 +339,7 @@ enum Design {
         static let queueSubheadTop: CGFloat = 20.3
         static let queueTextLineHeight: CGFloat = 16
         static let scrubCatcherReach: CGFloat = 26
+        static let scrubSnapReach: CGFloat = 5
         static let songCommentRowPadding: CGFloat = 6
         static let speakerIconFont: CGFloat = 14.2
         static let speakerIconHeight: CGFloat = 12.3
@@ -459,7 +452,6 @@ enum Design {
     enum Settings {
         static let accountAvatarSize: CGFloat = 60
         static let accountGap: CGFloat = 14
-        static let artworkCheckSize: CGFloat = 20
         static let artworkTileSize: CGFloat = 100
         static let directoryRowInsetV: CGFloat = 4.33
         static let directoryRowLeading: CGFloat = 9.5
@@ -476,7 +468,6 @@ enum Design {
         static let artworkViewPadding: CGFloat = 6
         static let explicitBadgeListCorner: CGFloat = 2
         static let explicitBadgeNowPlayingCorner: CGFloat = 3
-        static let floatingPillPadding: CGFloat = 14
         static let glassFieldHeight: CGFloat = 44
         static let glassSwitcherCorner: CGFloat = 22
         static let glassSwitcherOptionHeight: CGFloat = 36
@@ -484,6 +475,7 @@ enum Design {
         static let listFirstBoxTop: CGFloat = 3
         static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
+        static let loadingRingLargest: CGFloat = 56
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
         static let pictureCornerCap: CGFloat = 0.45
@@ -544,6 +536,7 @@ enum Design {
         static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
+        static let reactionSheetCover: CGFloat = 200
         static let recapCorner: CGFloat = 24
         static let recapInset: CGFloat = 14
         static let repliedArt: CGFloat = 40

@@ -3,14 +3,16 @@ import SwiftUI
 struct GoodScreen: View {
     @State private var merging = false
     @State private var doc: String?
+    @State private var settings = false
 
     var body: some View {
         Text("Album")
             .sheet(isPresented: $merging) { MergePicker() }
             .sheet(item: $doc) { doc in
                 NavigationStack { Text(doc) }
-                    .sheetHeights([.large])
+                    .fittedSheetHeights()
             }
+            .sheet(isPresented: $settings) { SettingsPage().fittedSheetHeights() }
             .onAppear { HostedSheet.present(SmallSheet()) }
     }
 }
@@ -26,7 +28,17 @@ struct MergePicker: View {
 
 struct SmallSheet: View {
     var body: some View {
-        Text("Name").sheetHeights([.medium])
+        Text("Name").fittedSheetHeights()
+    }
+}
+
+struct SettingsPage: View {
+    @State private var signing = false
+
+    var body: some View {
+        List { Text("Account") }
+            .background(.clear)
+            .sheet(isPresented: $signing) { Text("Sign In").fittedSheetHeights() }
     }
 }
 

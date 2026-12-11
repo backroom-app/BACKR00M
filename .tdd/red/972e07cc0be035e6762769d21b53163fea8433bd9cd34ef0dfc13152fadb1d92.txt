@@ -1,0 +1,30 @@
+test: scripts/tests/one-start-path.test.sh
+time: 2026-12-11T04:22:23Z
+head: 3e9a2412093bad82734c69b1c5322dbd72fb0c0a
+exit: 1
+failure:
+the app starts songs outside StartPlayback:
+Songs start only through StartPlayback (album, song(_:in:), song(_:) for a lone song, found(_:) for a looked-up one), so every start gets the same queue, error toast and lock-screen controls. No player.play(...) and no one-song queue outside it:
+Backroom/Views/NowPlaying/NativeNowPlaying.swift:229:                    Task { try? await player.play(item) }
+Backroom/Views/Trackers/ArtistCatalogView.swift:664:                try await MusicBackend.shared.player.play(item, queue: queueItems)
+Backroom/Views/Album/OnlineAlbumView.swift:235:                try await player.play(item, queue: plan.items)
+Backroom/Views/Album/LocalAlbumView.swift:629:                try await player.play(tracks[start], queue: tracks)
+Backroom/Views/Stats/RadioView.swift:178:            do { try await MusicBackend.shared.player.play(track, queue: queue) }
+Backroom/Views/Stats/RadioView.swift:408:                playStatsSong(track, queue: [track])
+Backroom/Views/Stats/RadioView.swift:717:                playStatsSong(entry.item, queue: [entry.item])
+Backroom/Views/Settings/DirectoryListingView.swift:118:        Task { try? await MusicBackend.shared.player.play(queue[index], queue: queue) }
+Backroom/Views/Search/SearchView.swift:934:                try await MusicBackend.shared.player.play(song, queue: queue)
+Backroom/Views/Search/SearchView.swift:946:            do { try await MusicBackend.shared.player.play(song, queue: queue) }
+Backroom/Views/Library/FavoritesView.swift:85:        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
+Backroom/Views/Library/LocalArtistCatalogView.swift:484:                Task { try? await player.play(track, queue: sectionTracks) }
+Backroom/Views/Library/LibraryListsView.swift:213:        Task { try? await player.play(song, queue: queue) }
+Backroom/Views/Library/OnlinePlaylistView.swift:126:        Task { try? await MusicBackend.shared.player.play(tracks[index], queue: tracks) }
+Backroom/Views/Library/PlaylistsView.swift:195:        Task { try? await MusicBackend.shared.player.play(items[index], queue: items) }
+Backroom/Views/Library/LibraryHome.swift:307:                    Task { try? await player.play(song, queue: queue) }
+Backroom/Views/Artist/OnlineArtistView.swift:1029:        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+Backroom/Views/Artist/OnlineArtistView.swift:1076:            Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
+Backroom/Views/Artist/AppleSeeAllViews.swift:89:        Task { try? await MusicBackend.shared.player.play(song, queue: songs) }
+Backroom/Views/Create/CreateView.swift:548:                Task { try? await player.play(items[index], queue: items) }
+Backroom/Views/Social/SocialSample.swift:91:            try? await MusicBackend.shared.player.play(item, queue: [item])
+Backroom/Views/Social/SocialSample.swift:104:        Task { try? await MusicBackend.shared.player.play(item, queue: [item]) }
+Backroom/Backend/Search/CatalogProviders.swift:181:        try? await MusicBackend.shared.player.play(item, queue: [item])
