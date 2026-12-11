@@ -270,10 +270,8 @@ struct SocialLinkProfile: View {
         NavigationStack {
             page
         }
-        .tint(nil)
         .task(id: account.socialUserID) { await look() }
-        .sheetHeights([.large])
-        .preferredColorScheme(.dark)
+        .socialSheet()
     }
 
     @ViewBuilder private var page: some View {

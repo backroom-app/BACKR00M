@@ -485,6 +485,7 @@ enum Design {
         static let initialLetterShare: CGFloat = 0.42
         static let listFirstBoxTop: CGFloat = 3
         static let pageCardGap: CGFloat = 28
+        static let pickListPicture: CGFloat = 44
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let slidingTitleEdgeFade: CGFloat = 28
@@ -512,10 +513,13 @@ enum Design {
         static let codeFaceSide: CGFloat = 58
         static let codeSheetGap: CGFloat = 14
         static let coverTextGap: CGFloat = 14
+        static let facesOverlap: CGFloat = 0.3
         static let facesRing: CGFloat = 1.5
+        static let iconButton: CGFloat = 40
         static let linkBarGap: CGFloat = 7
         static let linkBarInset: CGFloat = 14
         static let listenersRankVertical: CGFloat = 3
+        static let mutualFace: CGFloat = 20
         static let noteAvatar: CGFloat = 32
         static let noteHang: CGFloat = 10
         static let noteSide: CGFloat = 84
@@ -526,6 +530,7 @@ enum Design {
         static let podiumSignCorner: CGFloat = 22
         static let podiumSignGap: CGFloat = 14
         static let podiumSignInset: CGFloat = 14
+        static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
         static let recapCorner: CGFloat = 24
@@ -537,7 +542,6 @@ enum Design {
         static let socialSentSongMaxWidth: CGFloat = 260
         static let socialSentSongPlaySide: CGFloat = 30
         static let socialSentSongTextGap: CGFloat = 1
-        static let songCardCorner: CGFloat = 22
         static let songCodeCardCoverSide: CGFloat = 58
         static let songSendFaceBadgeSide: CGFloat = 22
         static let songSendFaceSide: CGFloat = 56
