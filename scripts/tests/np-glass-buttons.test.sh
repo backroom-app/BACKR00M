@@ -14,6 +14,7 @@ need "$(block $np/PlaybackMenuContent.swift 'struct PlayerDotMenuButton')" '.pla
 need "$(block $np/NowPlayingView.swift 'private var titleActions')" '.playerGlass(in: Circle())' "Now Playing's star and •••"
 [[ $(block $np/NowPlayingView.swift 'private var titleActions' | grep -cF '.playerGlass(in: Circle())') -ge 2 ]] || { print -r -- "FAIL: both Now Playing's star and ••• sit in the Now Playing glass"; fail=1 }
 need "$(awk '/^struct SongCommentCountButton/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np/SongCommentsViews.swift)" '.playerGlass(in: Capsule(), on: isOn)' "the comment button"
+need "$(awk '/^struct SongCommentTimeButton/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np/SongCommentsViews.swift)" '.playerGlass(in: Capsule(), on: attached != nil)' "the comment bar's time button (the comment button's look)"
 need "$(block $np/SongCommentsViews.swift 'private var composer: some View')" '.playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous))' "the add-comment bar"
 flat=$(for f in $np/QueueListView.swift $np/SongCommentsViews.swift $np/NowPlayingView.swift $np/PlaybackMenuContent.swift; do
   awk -v f="$f" '/func chipLook\(\)/ { skip = 1 } !skip && !/opacity\(glow\)/ && /\.background\((Circle|Capsule|RoundedRectangle)\([^)]*\)\.fill\(\.white\.opacity/ { print f ":" NR ": " $0 } skip && /^    }$/ { skip = 0 }' "$f"

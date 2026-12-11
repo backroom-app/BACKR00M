@@ -1,0 +1,6 @@
+test: scripts/tests/np-glass-buttons.test.sh
+time: 2026-12-11T01:36:38Z
+head: 1e92f7df0f3d5fe8f935dfab435acc33a4901bfd
+exit: 1
+failure:
+FAIL: the comment bar's time button (the comment button's look) uses the Now Playing glass (.playerGlass(in: Capsule(), on: attached != nil))

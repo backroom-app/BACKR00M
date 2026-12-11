@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-531 values, 1395 uses.
+530 values, 1395 uses.
 
 ## Shared values
 
@@ -45,7 +45,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 41 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.l` | 12 | 92 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.l` | 12 | 93 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 24 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
 | `Design.Space.xxl` | 20 | 4 | Artist, Social |
 | `Design.Space.xxxl` | 24 | 19 | Create, Library, NowPlaying, Onboarding, Shared, Social |
@@ -818,7 +818,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-142 values of its own (`Design.NowPlaying`).
+141 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -1074,28 +1074,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongCommentRow** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 10: `Design.Space.ml` (line 427)
-- spacing 3: `Design.NowPlaying.commentRowGap` (line 429)
-- padding 7: `Design.NowPlaying.commentReplyVertical` (line 445)
-- padding 9: `Design.NowPlaying.commentRowVertical` (line 445)
-- corner 12: `Design.Corner.card` (line 447)
-- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 447)
-- padding 40: `Design.NowPlaying.commentReplyIndent` (line 460)
-- spacing 6: `Design.Space.s` (line 467)
-- spacing 4: `Design.Space.xs` (line 471)
-- spacing 6: `Design.Space.s` (line 479)
-- spacing 3: `Design.NowPlaying.iconGap` (line 504)
-- spacing 16: `Design.Space.xl` (line 540)
-- padding 2: `Design.Space.xxs` (line 558)
-- spacing 1: `Design.NowPlaying.commentLikeGap` (line 573)
-- size 34: `Design.NowPlaying.commentLikeWidth` (line 584)
-- size 40: `Design.NowPlaying.commentLikeHeight` (line 584)
+- spacing 10: `Design.Space.ml` (line 419)
+- spacing 3: `Design.NowPlaying.commentRowGap` (line 421)
+- padding 7: `Design.NowPlaying.commentReplyVertical` (line 437)
+- padding 9: `Design.NowPlaying.commentRowVertical` (line 437)
+- corner 12: `Design.Corner.card` (line 439)
+- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 439)
+- padding 40: `Design.NowPlaying.commentReplyIndent` (line 452)
+- spacing 6: `Design.Space.s` (line 459)
+- spacing 4: `Design.Space.xs` (line 463)
+- spacing 6: `Design.Space.s` (line 471)
+- spacing 3: `Design.NowPlaying.iconGap` (line 496)
+- spacing 16: `Design.Space.xl` (line 532)
+- padding 2: `Design.Space.xxs` (line 550)
+- spacing 1: `Design.NowPlaying.commentLikeGap` (line 565)
+- size 34: `Design.NowPlaying.commentLikeWidth` (line 576)
+- size 40: `Design.NowPlaying.commentLikeHeight` (line 576)
 
 **SongCommentTimeButton** (`NowPlaying/SongCommentsViews.swift`)
 
 - spacing 4: `Design.Space.xs` (line 386)
-- padding 9: `Design.NowPlaying.commentTimeSide` (line 400)
-- size 32: `Design.Control.small` (line 401)
+- padding 12: `Design.Space.l` (line 399)
+- size 32: `Design.Control.small` (line 400)
 
 **SongCommentsPane** (`NowPlaying/SongCommentsViews.swift`)
 
@@ -1132,8 +1132,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **View** (`NowPlaying/SongCommentsViews.swift`)
 
-- padding 8: `Design.Space.m` (line 617)
-- size 22: `Design.NowPlaying.commentBadgeHeight` (line 618)
+- padding 8: `Design.Space.m` (line 609)
+- size 22: `Design.NowPlaying.commentBadgeHeight` (line 610)
 
 **TrackInfoBody** (`NowPlaying/TrackInfoPopoverView.swift`)
 
