@@ -488,6 +488,7 @@ enum Design {
         static let pictureCornerShare: CGFloat = 0.0459
         static let picturePadding: CGFloat = 8
         static let picturePaddingSide: CGFloat = 44
+        static let placeholderNoteShare: CGFloat = 0.3
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let slidingTitleEdgeFade: CGFloat = 28
@@ -553,6 +554,7 @@ enum Design {
         static let socialSentSongPlaySide: CGFloat = 30
         static let socialSentSongTextGap: CGFloat = 1
         static let songCodeCardCoverSide: CGFloat = 58
+        static let songSendFaceBadgeOverhang: CGFloat = 2
         static let songSendFaceBadgeSide: CGFloat = 22
         static let songSendFaceSide: CGFloat = 56
         static let songShareComposerTop: CGFloat = 18
