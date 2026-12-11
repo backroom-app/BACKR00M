@@ -687,7 +687,7 @@ struct OnlineArtistView: View {
     private func railCard(_ album: OnlineAlbum) -> some View {
         VStack(alignment: .leading, spacing: Design.Space.xs) {
             ArtworkView(url: album.artworkURL, size: 155)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: 155 * 0.04)
+                .animatedCover(album: album.title, artist: album.artistName, side: 155)
             HStack(spacing: Design.Space.s) {
                 Text(album.title)
                     .font(.system(size: Design.TextSize.caption))
@@ -761,10 +761,8 @@ struct OnlineArtistView: View {
     @ViewBuilder
     private func pageVideoCell(_ card: ApplePageCard) -> some View {
         let art = VStack(alignment: .leading, spacing: Design.Space.xs) {
-            ArtworkView(url: card.artworkURL, size: 155)
-                .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
-                .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
+            ArtworkView(url: card.artworkURL, size: Design.Artist.cardWidth, fit: .cell)
+                .picture(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
             Text(card.title)
                 .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)
@@ -794,10 +792,8 @@ struct OnlineArtistView: View {
     @ViewBuilder
     private func videoCard(_ video: OnlineVideo) -> some View {
         let card = VStack(alignment: .leading, spacing: Design.Space.xs) {
-            ArtworkView(url: video.artworkURL, size: 155)
-                .frame(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
-                .clipped()
-                .clipShape(RoundedRectangle(cornerRadius: Design.Artist.videoCorner))
+            ArtworkView(url: video.artworkURL, size: Design.Artist.cardWidth, fit: .cell)
+                .picture(width: Design.Artist.cardWidth, height: Design.Artist.videoArtHeight)
             Text(video.title)
                 .font(.system(size: Design.TextSize.caption))
                 .foregroundStyle(.white)

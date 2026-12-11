@@ -12,9 +12,7 @@ struct AvatarImage<Fallback: View>: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .frame(width: side, height: side)
-                    .clipShape(Circle())
-                    .circleArtworkOutline()
+                    .picture(side)
             } else {
                 fallback()
             }
@@ -27,23 +25,31 @@ struct AvatarImage<Fallback: View>: View {
     }
 }
 
-struct InitialCircle<Fill: ShapeStyle>: View {
-    let name: String
+struct InitialPicture<Fill: ShapeStyle>: View {
+    let name: String?
     let fill: Fill
     let side: CGFloat
 
     var body: some View {
-        Circle()
+        Rectangle()
             .fill(fill)
-            .frame(width: side, height: side)
-            .overlay {
-                Text(InitialLetter.of(name))
-                    .font(.largeTitle.weight(.semibold))
-                    .dynamicTypeSize(.large)
-                    .foregroundStyle(.white)
-                    .fixedSize()
-                    .scaleEffect(InitialLetter.size(for: side) / Design.TextSize.largeTitle)
+            .overlay { mark }
+            .picture(side)
+    }
+
+    @ViewBuilder private var mark: some View {
+        let letter = InitialLetter.of(name ?? "")
+        Group {
+            if letter.isEmpty {
+                Image(icon: "person.fill").foregroundStyle(.secondary)
+            } else {
+                Text(letter).foregroundStyle(.white)
             }
+        }
+        .font(.largeTitle.weight(.semibold))
+        .dynamicTypeSize(.large)
+        .fixedSize()
+        .scaleEffect(InitialLetter.size(for: side) / Design.TextSize.largeTitle)
     }
 }
 
