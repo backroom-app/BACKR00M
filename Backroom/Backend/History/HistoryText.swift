@@ -27,9 +27,22 @@ enum HistoryText {
         date.formatted(date: .omitted, time: .shortened)
     }
 
+    static func minutes(_ seconds: TimeInterval) -> Int {
+        max(1, Int((seconds / 60).rounded()))
+    }
+
     static func duration(_ seconds: TimeInterval) -> String {
-        let minutes = max(1, Int((seconds / 60).rounded()))
+        let minutes = minutes(seconds)
         return minutes >= 60 ? "\(minutes / 60) hr \(minutes % 60) min" : "\(minutes) min"
+    }
+
+    static func numbers(_ session: ListeningSession, artists: Int) -> [(value: String, label: String)] {
+        [("\(minutes(session.heard))", "Minutes"), ("\(session.plays.count)", "Played"), ("\(artists)", "Artists"), ("\(session.queue.count)", "In Queue")]
+    }
+
+    static func span(_ start: Date, _ end: Date, now: Date = Date(), calendar: Calendar = .current) -> String {
+        let last = calendar.isDate(start, inSameDayAs: end) ? time(end) : stamp(end, now: now, calendar: calendar)
+        return "\(stamp(start, now: now, calendar: calendar)) to \(last)"
     }
 
     static func sessionLine(_ header: SessionHeader) -> String {

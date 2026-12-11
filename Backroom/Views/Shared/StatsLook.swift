@@ -20,6 +20,19 @@ struct StatNumber: View {
     }
 }
 
+struct StatNumberRow: View {
+    let numbers: [(value: String, label: String)]
+
+    var body: some View {
+        HStack(spacing: Design.Space.l) {
+            ForEach(numbers.indices, id: \.self) { index in
+                StatNumber(value: numbers[index].value, label: numbers[index].label)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+}
+
 struct StatsSectionTitle: View {
     let title: String
 
