@@ -275,4 +275,16 @@ lift.setShown(true, for: secondCopy)
 lift.leave(secondCopy)
 check(lift.current == nil && !lift.pageShown && lift.frame.isNull, "with every copy gone nothing is lifted")
 
+let underBars = BottomStack.Margins(top: 103, left: 0, bottom: 83, right: 0)
+let offscreenSettings = BottomStack.Margins(top: 111, left: 8, bottom: 91, right: 418)
+let restingSettings = BottomStack.Margins(top: 111, left: 16, bottom: 91, right: 16)
+check(BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16)
+        == BottomStack.Margins(top: 8, left: 16, bottom: 8, right: 16),
+      "Settings sliding in from Social keeps its list's side margins, not the ones it took while it sat beside the screen")
+check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 16)
+        == BottomStack.slidingListMargins(kept: offscreenSettings, safe: underBars, side: 16),
+      "Settings' list has the same width mid-swipe as after the swipe lands")
+check(BottomStack.slidingListMargins(kept: restingSettings, safe: underBars, side: 20).left == 20,
+      "a phone with wider system margins keeps its own side margin")
+
 exit(failed ? 1 : 0)
