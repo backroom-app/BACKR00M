@@ -32,8 +32,6 @@ private struct StatsTitleItem: View {
 private struct StatsToolbar: ToolbarContent {
     let title: String
     let hidden: Bool
-    let graph: Bool
-    let toggleGraph: () -> Void
     let openHistory: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
@@ -44,9 +42,6 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
-            TopBarButton(systemName: graph ? "chart.bar.fill" : "chart.bar",
-                         label: graph ? "Hide Graph" : "Show Graph", action: toggleGraph)
-                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "clock.arrow.circlepath", label: "Library Changes", action: openHistory)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
@@ -81,8 +76,6 @@ struct RadioView: View {
     @State private var talliedWindow: PlayHistoryStore.StatsWindow?
     @State private var summaryVersion = 0
     @State private var days: [StatsDay] = []
-    @FileStorage("statsGraph") private var graphRaw = ""
-    private var graphOn: Bool { graphRaw == "on" }
     @State private var window: PlayHistoryStore.StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
@@ -154,11 +147,8 @@ struct RadioView: View {
         }
     }
 
-    @ViewBuilder
     private func graphBlock(_ page: Page) -> some View {
-        if graphOn {
-            StatsGraphView(days: days, kind: graphKind(of: page), window: window)
-        }
+        StatsGraphView(days: days, kind: graphKind(of: page), window: window)
     }
 
     private func graphKind(of page: Page) -> StatsGraphKind {
@@ -191,19 +181,23 @@ struct RadioView: View {
                 ForEach(Page.allCases, id: \.self) { shown in
                     let isCurrent = shown == page
                     let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
-                    ScrollView(showsIndicators: false) {
-                        StatsPageBody(key: pageKey(shown)) {
-                            currentPage(summary, shown)
-                                .frame(maxWidth: .infinity, alignment: .leading)
+                    VStack(spacing: Design.Stats.historyRowGap) {
+                        if shown == .overview {
+                            StatsGraphView(days: days, kind: .overview, window: window,
+                                           onHold: { HistoryJump.shared.range = $0.range })
                         }
-                        .equatable()
+                        ScrollView(showsIndicators: false) {
+                            StatsPageBody(key: pageKey(shown)) {
+                                currentPage(summary, shown)
+                                    .frame(maxWidth: .infinity, alignment: .leading)
+                            }
+                            .equatable()
+                        }
+                        .onScrollGeometryChange(for: CGFloat.self) {
+                            $0.contentOffset.y + $0.contentInsets.top
+                        } action: { _, offset in if isCurrent { setToolbarScrolled(offset > 4) } }
+                        .scrollDisabled(!isCurrent)
                     }
-                    // On the scroll view ITSELF: attached to a view inside it, this
-                    // watched nothing (that's why the toolbar never faded).
-                    .onScrollGeometryChange(for: CGFloat.self) {
-                        $0.contentOffset.y + $0.contentInsets.top
-                    } action: { _, offset in if isCurrent { setToolbarScrolled(offset > 4) } }
-                    .scrollDisabled(!isCurrent)
                     .allowsHitTesting(isCurrent)
                     .pageSwipeShift(swipe, side: side)
                     .transition(.identity)
@@ -225,8 +219,6 @@ struct RadioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
-                             graph: graphOn,
-                             toggleGraph: { graphRaw = graphOn ? "" : "on" },
                              openHistory: { showHistory = true },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
@@ -264,7 +256,7 @@ struct RadioView: View {
         case .songs: songsLayout
         }
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
-                            summary: summaryVersion, graph: graphOn, history: history.statsRevision,
+                            summary: summaryVersion, history: history.statsRevision,
                             library: LibraryState.shared.contentVersion,
                             linked: shown == .overview && isStatsAccountLinked)
     }
@@ -322,20 +314,8 @@ struct RadioView: View {
         }
     }
 
-    /// Ranked-page header: the two headline numbers (Scrobbles + the page's
-    /// unit) above a row with the List/Grid segmented control and the
-    /// period menu trailing it.
-    private func rankedHeader(scrobbles: Int,
-                              unitCount: Int,
-                              unitName: String,
-                              layout: Binding<PageLayout>) -> some View {
+    private func rankedHeader(layout: Binding<PageLayout>) -> some View {
         VStack(alignment: .leading, spacing: Design.Space.l) {
-            if !graphOn {
-                HStack(spacing: Design.Stats.headerStatGap) {
-                    headerStat(value: "\(scrobbles)", label: "Scrobbles")
-                    headerStat(value: "\(unitCount)", label: unitName)
-                }
-            }
             HStack(spacing: Design.Space.ml) {
                 Picker("Layout", selection: layout) {
                     ForEach(PageLayout.allCases) { option in
@@ -347,10 +327,6 @@ struct RadioView: View {
             }
         }
         .padding(.horizontal, Design.Page.side)
-    }
-
-    private func headerStat(value: String, label: String) -> some View {
-        StatNumber(value: value, label: label)
     }
 
     /// Search's row chevron, local copy — `chevron()` itself is private to
@@ -430,7 +406,7 @@ struct RadioView: View {
     /// newest-first in the search-row format.
     private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
-                if graphOn { graphBlock(.overview) } else { overviewHeader(summary) }
+                overviewHeader(summary)
                 if history.plays.isEmpty {
                     emptyHint("Songs you play will show up here.")
                 } else {
@@ -465,10 +441,7 @@ struct RadioView: View {
     @ViewBuilder
     private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(scrobbles: summary.totalStreams,
-                             unitCount: summary.uniqueArtists,
-                             unitName: "Artists",
-                             layout: $artistsLayout)
+                rankedHeader(layout: $artistsLayout)
                 graphBlock(.artists)
                 if summary.topArtists.isEmpty {
                     emptyHint("Listen to songs to see your top artists.")
@@ -526,10 +499,7 @@ struct RadioView: View {
     @ViewBuilder
     private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(scrobbles: summary.totalStreams,
-                             unitCount: summary.uniqueAlbums,
-                             unitName: "Albums",
-                             layout: $albumsLayout)
+                rankedHeader(layout: $albumsLayout)
                 graphBlock(.albums)
                 if summary.topAlbums.isEmpty {
                     emptyHint("Your most-played albums will rank here.")
@@ -614,10 +584,7 @@ struct RadioView: View {
     @ViewBuilder
     private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
-                rankedHeader(scrobbles: summary.totalStreams,
-                             unitCount: summary.uniqueSongs,
-                             unitName: "Tracks",
-                             layout: $songsLayout)
+                rankedHeader(layout: $songsLayout)
                 graphBlock(.songs)
                 if summary.topSongs.isEmpty {
                     emptyHint("Your most-played tracks will rank here.")
@@ -759,7 +726,6 @@ nonisolated private struct StatsPageKey: Equatable, Sendable {
     let layout: String?
     let window: String
     let summary: Int
-    let graph: Bool
     let history: Int
     let library: Int
     let linked: Bool

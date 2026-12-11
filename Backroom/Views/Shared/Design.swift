@@ -580,6 +580,7 @@ enum Design {
         static let periodPillHeight: CGFloat = 32
         static let periodPillPadX: CGFloat = 12
         static let rankedPageGap: CGFloat = 14
+        static let sessionArt: CGFloat = 56
     }
 
     enum Trackers {

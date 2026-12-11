@@ -90,4 +90,15 @@ check(folds.isOpen("a", end: at(11, 20), now: now, calendar: calendar), "tapping
 
 check(HistoryText.sessionLine(start: at(11, 20), songs: 3, heard: 355, now: now, calendar: calendar).hasSuffix(" · 3 songs · 6 min"), "a session line ends in its songs and time")
 
+let newest = PlaySessions.order(grouped, by: .newest)
+let dec11 = DateInterval(start: at(11, 0), end: at(12, 0))
+check(PlaySessions.jump(newest, to: dec11) == newest[0].id, "holding a day's bar jumps to that day's first session in the list")
+check(PlaySessions.jump(newest, to: DateInterval(start: at(9, 0), end: at(10, 0))) == road.id.uuidString, "holding Dec 9 jumps to the road trip")
+check(PlaySessions.jump(newest, to: DateInterval(start: at(5, 0), end: at(6, 0))) == newest[3].id, "a day with no plays jumps to the nearest session")
+check(PlaySessions.jump([PlaySession<Play>](), to: dec11) == nil, "an empty list has nowhere to jump")
+let heads = PlaySessions.dayHeads(newest, order: .newest, calendar: calendar)
+check(heads[newest[0].id] == at(11, 0) && heads[newest[1].id] == nil, "the first session of a day starts that day's heading, the next one doesn't")
+check(heads[newest[2].id] == at(9, 0) && heads[newest[3].id] == at(1, 0), "every other day gets its own heading")
+check(PlaySessions.dayHeads(newest, order: .listening, calendar: calendar).isEmpty, "sessions sorted by listening time have no day headings")
+
 exit(failures == 0 ? 0 : 1)

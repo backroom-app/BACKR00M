@@ -14,6 +14,10 @@ nonisolated struct StatsDay: Identifiable, Sendable, Equatable {
     let artists: [StatsRanked]
     let albums: [StatsRanked]
     let songs: [StatsRanked]
+
+    var range: DateInterval {
+        DateInterval(start: start, end: Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end)
+    }
 }
 
 nonisolated enum StatsDaily {
@@ -85,6 +89,7 @@ struct StatsGraphView: View {
     let days: [StatsDay]
     let kind: StatsGraphKind
     let window: PlayHistoryStore.StatsWindow
+    var onHold: ((StatsDay) -> Void)?
 
     @State private var held: Int?
     @State private var barsTop: CGFloat = 0
@@ -171,7 +176,9 @@ struct StatsGraphView: View {
                     guard let x else { return release() }
                     ReorderLock.held = true
                     let bar = StatsGraphHold.bar(at: x, width: width, count: days.count)
-                    if bar != held { held = bar }
+                    guard bar != held else { return }
+                    held = bar
+                    if let bar, days.indices.contains(bar) { onHold?(days[bar]) }
                 })
             if let held, days.indices.contains(held) {
                 card(for: days[held], width: width)
