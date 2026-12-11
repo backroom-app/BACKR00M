@@ -211,6 +211,7 @@ struct NowPlayingScreen: View {
                 duration: player.duration,
                 // Scrub commit: seek to the snapped whole second.
                 onScrub: { player.seek(to: $0) },
+                onLiveScrub: player.videoPlayer == nil ? nil : { player.scrubLive(to: $0) },
                 // Volume bar: real device output volume.
                 volumeProgress: Binding(
                     get: { CGFloat(player.volume) },

@@ -169,6 +169,7 @@ struct PlaybackBarRow: View {
     let duration: TimeInterval
     let isPlaying: Bool
     let onScrub: (TimeInterval) -> Void
+    var onLiveScrub: ((TimeInterval) -> Void)? = nil
     var audioFileURL: URL? = nil
     var songKey: String = ""
     var showsComments = false
@@ -219,7 +220,11 @@ struct PlaybackBarRow: View {
                 ProgressBarView(
                     progress: Binding(
                         get: { playFraction },
-                        set: { scrub = Double($0) * duration }
+                        set: { fraction in
+                            let seconds = Double(fraction) * duration
+                            scrub = seconds
+                            onLiveScrub?(seconds)
+                        }
                     ),
                     expanded: $playExpanded,
                     width: 326,
@@ -339,9 +344,9 @@ struct PlaybackBarRow: View {
     private func commitScrub(fraction: CGFloat) {
         guard duration > 0 else { return }
         let seconds = fraction * duration
-        let snapped = seconds.rounded()
-        onScrub(snapped)
-        scrub = snapped
+        let landing = onLiveScrub == nil ? seconds.rounded() : seconds
+        onScrub(landing)
+        scrub = landing
         withAnimation(spring) {
             playExpanded = false
         }

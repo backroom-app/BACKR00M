@@ -21,6 +21,9 @@ final class PlaybackCoordinator: ObservableObject {
     @Published private(set) var isPlaying = false
     @Published private(set) var loadingTrackID: String?
     private var loadingWatch: AnyCancellable?
+    private var scrubTarget: CMTime?
+    private var scrubSeeking = false
+    private var scrubResumes: Bool?
     let clock = PlaybackClock()
     var currentTime: TimeInterval { clock.time }
     @Published private(set) var duration: TimeInterval = 0
@@ -749,6 +752,7 @@ final class PlaybackCoordinator: ObservableObject {
         try configureAudioSession()
         let previous = currentTrack
         pauseEngineOnly()
+        forgetLiveScrub()
         pausedByUser = false
         if let previous { recordListen(of: previous) }
         currentTrack = track
@@ -909,6 +913,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func togglePlayPause() {
         guard !currentTrackMissing else { return }
+        forgetLiveScrub()
         guard let player = avPlayer else {
             resumeRestoredTrack()
             return
@@ -932,6 +937,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     func pause() {
         pausedByUser = true
+        forgetLiveScrub()
         endLoadingOfCurrentSong()
         guard isPlaying, let player = avPlayer else { return }
         player.pause()
@@ -950,12 +956,49 @@ final class PlaybackCoordinator: ObservableObject {
         }
         cancelOverlap()
         let clamped = max(0, min(time, ceiling))
-        player.seek(to: CMTime(seconds: clamped, preferredTimescale: 600))
+        let target = CMTime(seconds: clamped, preferredTimescale: 600)
+        if let resume = scrubResumes {
+            forgetLiveScrub()
+            player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+            if resume {
+                player.playImmediately(atRate: playbackRate)
+                isPlaying = true
+            }
+        } else {
+            player.seek(to: target)
+        }
         clock.time = clamped
         listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
         updateNowPlayingInfo(rate: player.rate)
+    }
+
+    func scrubLive(to time: TimeInterval) {
+        guard let player = avPlayer, currentTrack?.isMusicVideo == true else { return }
+        if scrubResumes == nil {
+            scrubResumes = player.timeControlStatus != .paused
+            player.pause()
+        }
+        scrubTarget = CMTime(seconds: max(0, time), preferredTimescale: 600)
+        chaseScrub()
+    }
+
+    private func chaseScrub() {
+        guard !scrubSeeking, let target = scrubTarget, let player = avPlayer else { return }
+        scrubTarget = nil
+        scrubSeeking = true
+        Task { [weak self] in
+            _ = await player.seek(to: target, toleranceBefore: .zero, toleranceAfter: .zero)
+            guard let self else { return }
+            self.scrubSeeking = false
+            self.chaseScrub()
+        }
+    }
+
+    private func forgetLiveScrub() {
+        scrubResumes = nil
+        scrubTarget = nil
     }
 
     func setVolume(_ newValue: Float) {
