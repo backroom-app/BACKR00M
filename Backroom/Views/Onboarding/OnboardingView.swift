@@ -433,6 +433,7 @@ struct LegalAgreementText: View {
             .sheet(item: $legalDoc) { doc in
                 NavigationStack { LegalDocView(doc: doc) }
                 .tint(nil)
+                .sheetHeights([.large])
             }
     }
 }

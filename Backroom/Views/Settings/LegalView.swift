@@ -22,6 +22,24 @@ enum LegalDoc: String, CaseIterable, Identifiable {
     }
 }
 
+enum LegalLine: Equatable {
+    case title, heading, dated, body
+
+    init(_ block: String) {
+        if block.hasPrefix("# ") {
+            self = .title
+        } else if block.hasPrefix("#") {
+            self = .heading
+        } else if block.hasPrefix("Effective ") {
+            self = .dated
+        } else {
+            self = .body
+        }
+    }
+
+    var secondary: Bool { self == .dated }
+}
+
 struct LegalListView: View {
     var body: some View {
         List(LegalDoc.allCases) { doc in
@@ -60,15 +78,21 @@ struct LegalDocView: View {
             VStack(alignment: .leading, spacing: Design.Space.l) {
                 ForEach(Array(lines.enumerated()), id: \.offset) { _, block in
                     // Headings bold; everything else as inline markdown (bold, links, lists stay readable).
-                    if block.hasPrefix("#") {
+                    switch LegalLine(block) {
+                    case .title, .heading:
                         Text(block.drop { $0 == "#" }.trimmingCharacters(in: .whitespaces))
                             .font(block.hasPrefix("# ") ? .title2.bold() : .headline)
                             .padding(.top, Design.Space.s)
-                    } else {
+                    case .dated:
+                        Text(LocalizedStringKey(block))
+                            .foregroundStyle(.secondary)
+                    case .body:
                         Text(LocalizedStringKey(block))
                     }
                 }
             }
+            .font(.body)
+            .foregroundStyle(.primary)
             .padding()
             .frame(maxWidth: .infinity, alignment: .leading)
         }

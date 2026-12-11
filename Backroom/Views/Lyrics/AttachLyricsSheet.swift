@@ -39,6 +39,32 @@ struct AttachLyricsSheet: View {
                 }
 
                 Section {
+                    TextEditor(text: $pastedText)
+                        .frame(minHeight: Design.Lyrics.attachLyricsEditorMinHeight)
+                        .font(.system(size: Design.TextSize.footnote, design: .monospaced))
+                }
+
+                ListActionSection {
+                    HStack(spacing: Design.Space.m) {
+                        Button("Paste") {
+                            if let clip = UIPasteboard.general.string {
+                                pastedText = clip
+                            }
+                        }
+                        .buttonStyle(.glassPill)
+                        Button("Save") {
+                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
+                                attach(parsed)
+                            } else {
+                                errorMessage = "Couldn't parse any lyric lines from the text."
+                            }
+                        }
+                        .buttonStyle(.glassPill)
+                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+                    }
+                }
+
+                Section {
                     TextField("Song Title", text: $searchTitle)
                     TextField("Artist", text: $searchArtist)
                 } header: {
@@ -89,34 +115,6 @@ struct AttachLyricsSheet: View {
                                 }
                             }
                         }
-                    }
-                }
-
-                Section {
-                    TextEditor(text: $pastedText)
-                        .frame(minHeight: Design.Lyrics.attachLyricsEditorMinHeight)
-                        .font(.system(size: Design.TextSize.footnote, design: .monospaced))
-                } header: {
-                    Text("Paste LRC / TTML / Plain Text")
-                }
-
-                ListActionSection {
-                    HStack(spacing: Design.Space.m) {
-                        Button("Paste from Clipboard") {
-                            if let clip = UIPasteboard.general.string {
-                                pastedText = clip
-                            }
-                        }
-                        .buttonStyle(.glassPill)
-                        Button("Save Pasted Lyrics") {
-                            if let parsed = LyricsService.parseUserAttachedText(pastedText, sourceLabel: "Attached") {
-                                attach(parsed)
-                            } else {
-                                errorMessage = "Couldn't parse any lyric lines from the text."
-                            }
-                        }
-                        .buttonStyle(.glassPill)
-                        .disabled(pastedText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                     }
                 }
 
