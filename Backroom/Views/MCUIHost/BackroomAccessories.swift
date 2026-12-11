@@ -7,13 +7,13 @@ enum TrackNavMenuRows {
         var rows: [UIMenuElement] = []
         if let album = track.albumTitle, !album.isEmpty {
             rows.append(UIAction(title: "Go to Album", subtitle: album,
-                                 image: UIImage(systemName: albumSymbol) ?? UIImage(systemName: "square.stack")) { _ in
+                                 image: UIImage.icon(systemName: albumSymbol) ?? UIImage.icon(systemName: "square.stack")) { _ in
                 Task { LibraryJump.shared.open(await TrackDestination.album(for: track)) }
             })
         }
         rows.append(UIAction(title: "Go to Artist", subtitle: track.artistName,
-                             image: UIImage(systemName: "microphone.dynamic.on.stand")
-                                ?? UIImage(systemName: "music.mic")) { _ in
+                             image: UIImage.icon(systemName: "microphone.dynamic.on.stand")
+                                ?? UIImage.icon(systemName: "music.mic")) { _ in
             Task { LibraryJump.shared.open(await TrackDestination.artist(for: track)) }
         })
         return rows
@@ -34,10 +34,10 @@ typealias BackroomToggle = MCUI.NowPlayingHostedContentToggleButton<MCUI._NowPla
 
 @MainActor enum BackroomToggles {
     static let lyrics = BackroomToggle(.lookup(BackroomItem.lyricsButton), presenting: BackroomItem.lyrics, title: "Lyrics") {
-        Image(systemName: "quote.bubble")
+        Image(icon: "quote.bubble")
     }
     static let queue = BackroomToggle(.lookup(BackroomItem.queueButton), presenting: BackroomItem.queue, title: "Queue") {
-        Image(systemName: "list.bullet")
+        Image(icon: "list.bullet")
     }
 }
 
@@ -114,7 +114,7 @@ struct BackroomFavoriteButton: View {
         Button {
             if let track = player.currentTrack { favorites.toggle(track) }
         } label: {
-            Label(FavoriteSymbol.actionTitle(favorited), systemImage: FavoriteSymbol.state(favorited))
+            Label(FavoriteSymbol.actionTitle(favorited), icon: FavoriteSymbol.state(favorited))
                 .labelStyle(.iconOnly)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
