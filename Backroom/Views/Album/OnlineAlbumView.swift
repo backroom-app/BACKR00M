@@ -95,16 +95,16 @@ struct OnlineAlbumView: View {
         guard !tracks.isEmpty else { return [] }
         var actions: [AlbumMenuAction] = []
         if !inLibrary {
-            actions.append(AlbumMenuAction(title: "Add to Library", systemImage: "plus.square") {
+            actions.append(AlbumMenuAction(title: "Add to Library", icon: "plus.square") {
                 DatabaseStore.addToLibrary(tracks)
             })
         }
-        actions.append(AlbumMenuAction(title: "Download Offline", systemImage: DownloadMenuSymbol.name) {
+        actions.append(AlbumMenuAction(title: "Download Offline", icon: DownloadMenuSymbol.name) {
             let items = tracks
             let title = album.title
             Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
         })
-        actions.append(AlbumMenuAction(title: "Add to Playlist…", systemImage: "text.badge.plus") {
+        actions.append(AlbumMenuAction(title: "Add to Playlist…", icon: "text.badge.plus") {
             AddToPlaylist.present(tracks)
         })
         return actions
