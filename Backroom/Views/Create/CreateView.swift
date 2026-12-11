@@ -52,7 +52,6 @@ private struct CreateSignInView: View {
     var body: some View {
         ZStack {
             ArtMarquee().ignoresSafeArea()
-            ScreenVignette()
             // 7 between the two pills; 14 (twice that) above them.
             VStack(spacing: Design.Create.signInGap) {
                 Text("Create").font(.largeTitle.bold())
@@ -313,39 +312,20 @@ private struct CodeSheet: View {
     }
 }
 
-private struct ScreenVignette: View {
-    private let radius = (UIScreen.main.value(forKey: "_displayCornerRadius") as? CGFloat) ?? 47
-    // Inset == blur: ~100% black exactly at the edge, clear ~24pt in, no solid band.
-    private let inset: CGFloat = Design.Create.vignetteInset
-    private let blur: CGFloat = 12
-
-    var body: some View {
-        Color.black
-            .mask {
-                ZStack {
-                    Rectangle()
-                    RoundedRectangle(cornerRadius: max(radius - inset, 0), style: .continuous)
-                        .padding(inset)
-                        .blur(radius: blur)
-                        .blendMode(.destinationOut)
-                }
-                .compositingGroup()
-            }
-            .ignoresSafeArea()
-            .allowsHitTesting(false)
-            .accessibilityHidden(true)
-    }
-}
-
 /// Rows of placeholder album squares drifting left and right (sign-in backdrop).
 private struct ArtMarquee: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var onScreen = false
+    @State private var clock = PausingClock()
     private let size: CGFloat = Design.Create.artMarqueeSide
     private let gap: CGFloat = Design.Space.ml
 
+    private var moving: Bool { onScreen && scenePhase == .active && !reduceMotion }
+
     var body: some View {
-        TimelineView(.animation(paused: reduceMotion)) { timeline in
-            let t = timeline.date.timeIntervalSinceReferenceDate
+        TimelineView(.animation(paused: !moving)) { timeline in
+            let t = clock.time(at: timeline.date.timeIntervalSinceReferenceDate)
             GeometryReader { geo in
                 let step = size + gap
                 let count = Int(geo.size.width * 1.4 / step) + 3
@@ -370,6 +350,11 @@ private struct ArtMarquee: View {
         .scaleEffect(1.25)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
+        .onAppear { onScreen = true }
+        .onDisappear { onScreen = false }
+        .onChange(of: moving, initial: true) { _, on in
+            clock.run(on, at: Date.now.timeIntervalSinceReferenceDate)
+        }
     }
 }
 
