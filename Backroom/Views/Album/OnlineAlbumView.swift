@@ -297,13 +297,8 @@ enum ShelfItem: Identifiable, Equatable {
         }
     }
 
-    static func releases(_ items: [ShelfItem]) -> [ShelfItem] {
-        AlbumShelfOrder.releases(items, id: \.id) { item in
-            guard case .album(let album) = item, let versions = album.versions, versions.count > 1 else {
-                return [item.plain]
-            }
-            return versions.map { ShelfItem.album($0).plain }
-        }
+    static func shelf(_ items: [ShelfItem]) -> [ShelfItem] {
+        AlbumShelfOrder.releases(items.map(\.plain), id: \.id) { [$0] }
     }
 
     var plain: ShelfItem {
@@ -326,7 +321,7 @@ struct ShelfPager: View {
     }
 
     static func opening(_ item: ShelfItem, in items: [ShelfItem]) -> ShelfPager {
-        let shelf = ShelfItem.releases(items)
+        let shelf = ShelfItem.shelf(items)
         return ShelfPager(AlbumShelf(shelf, opening: item.plain.id, by: \.id) ?? AlbumShelf([item], at: 0),
                           arrows: true)
     }
@@ -358,6 +353,18 @@ private struct ShelfItemPage: View {
         case .album(let album): OnlineAlbumView(album: album)
         case .playlist(let playlist): OnlinePlaylistView(playlist: playlist)
         case .library(let album): LocalAlbumView(album: album)
+        }
+    }
+}
+
+extension OnlineAlbum {
+    static func releases(_ albums: [OnlineAlbum]) -> [OnlineAlbum] {
+        AlbumShelfOrder.releases(albums, id: \.id) { album in
+            (album.versions.flatMap { $0.count > 1 ? $0 : nil } ?? [album]).map { version in
+                var plain = version
+                plain.versions = nil
+                return plain
+            }
         }
     }
 }
