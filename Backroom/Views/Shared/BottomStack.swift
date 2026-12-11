@@ -125,6 +125,18 @@ enum BottomStack {
         return Insets(leading: box.minX - page.minX, trailing: page.maxX - box.maxX, bottom: sheetGap)
     }
 
+    struct Margins: Equatable {
+        var top: CGFloat
+        var left: CGFloat
+        var bottom: CGFloat
+        var right: CGFloat
+    }
+
+    static func slidingListMargins(kept: Margins, safe: Margins, side: CGFloat) -> Margins {
+        Margins(top: max(.zero, kept.top - safe.top), left: side,
+                bottom: max(.zero, kept.bottom - safe.bottom), right: side)
+    }
+
     struct LiftCopies {
         private var order: [UUID] = []
         private var frames: [UUID: CGRect] = [:]

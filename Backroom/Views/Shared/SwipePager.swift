@@ -470,6 +470,53 @@ extension View {
     func tabBarFollowsShownPage(_ page: Int) -> some View {
         background(ShownPageScrollTracker(page: page))
     }
+
+    func holdsListSidesWhileSliding() -> some View {
+        background(SlidingListSides())
+    }
+}
+
+private struct SlidingListSides: UIViewRepresentable {
+    func makeUIView(context: Context) -> Probe { Probe() }
+
+    func updateUIView(_ view: Probe, context: Context) {}
+
+    final class Probe: UIView {
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            isUserInteractionEnabled = false
+        }
+
+        required init?(coder: NSCoder) { nil }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            setNeedsLayout()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard window != nil, let list = enclosingScrollView, list.preservesSuperviewLayoutMargins,
+                  list.insetsLayoutMarginsFromSafeArea, let side = Self.systemSide(of: list) else { return }
+            let kept = list.layoutMargins
+            let safe = list.safeAreaInsets
+            let held = BottomStack.slidingListMargins(
+                kept: BottomStack.Margins(top: kept.top, left: kept.left, bottom: kept.bottom, right: kept.right),
+                safe: BottomStack.Margins(top: safe.top, left: safe.left, bottom: safe.bottom, right: safe.right),
+                side: side)
+            list.preservesSuperviewLayoutMargins = false
+            list.layoutMargins = UIEdgeInsets(top: held.top, left: held.left, bottom: held.bottom, right: held.right)
+        }
+
+        private static func systemSide(of view: UIView) -> CGFloat? {
+            var responder: UIResponder? = view
+            while let next = responder?.next {
+                if let controller = next as? UIViewController { return controller.systemMinimumLayoutMargins.leading }
+                responder = next
+            }
+            return nil
+        }
+    }
 }
 
 private struct ShownPageScrollTracker: UIViewRepresentable {
