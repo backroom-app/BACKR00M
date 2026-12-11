@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-np=Backroom/Views/NowPlaying
+app=Backroom
+np=$app/Views/NowPlaying
 fail=0
 block() { awk -v start="$2" 'index($0, start) { inside = 1 } inside { print } inside && /^    }$/ { exit }' "$1" }
 need() {
