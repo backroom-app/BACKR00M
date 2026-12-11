@@ -134,7 +134,7 @@ struct SwipePager<Page: View>: View {
         .pageSwipe(pageCount: count, axis: axis, rowsSwipe: cards, catching: { swipe.sliding }, hasPage: axis == .vertical ? { hasPage(toward: $0) } : nil,
                    onChanged: swipeChanged, onEnded: swipeEnded)
         .overlay {
-            if dots && count > 1 { StatsPageDots(count: count, index: swipe.pending ?? page) }
+            if dots && count > 1 { StatsPageDots(count: count, index: page, swipe: swipe) }
         }
         .onGeometryChange(for: CGSize.self) { [axis = axis] proxy in
             CGSize(width: PageSwipeShift.length(along: axis, size: proxy.size, insets: proxy.safeAreaInsets), height: proxy.size.height)
