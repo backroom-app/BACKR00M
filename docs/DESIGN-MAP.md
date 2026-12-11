@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-532 values, 1398 uses.
+534 values, 1402 uses.
 
 ## Shared values
 
@@ -78,7 +78,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Album
 
-95 values of its own (`Design.Album`).
+97 values of its own (`Design.Album`).
 
 **AlbumDownloadControl** (`Album/AlbumActionMenu.swift`)
 
@@ -320,19 +320,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **EqualizerBars** (`Album/AlbumSongRow.swift`)
 
-- spacing 1: `Design.Album.equalizerBarGap` (line 265)
-- corner 1: `Design.Album.equalizerBarCorner` (line 267)
-- size 2: `Design.Album.equalizerBarWidth` (line 269)
-- size 14: `Design.Album.equalizerWidth` (line 272)
-- size 16: `Design.Album.equalizerHeight` (line 272)
+- spacing 1: `Design.Album.equalizerBarGap` (line 270)
+- corner 1: `Design.Album.equalizerBarCorner` (line 272)
+- size 2: `Design.Album.equalizerBarWidth` (line 274)
+- size 14: `Design.Album.equalizerWidth` (line 277)
+- size 16: `Design.Album.equalizerHeight` (line 277)
+- other 5: `Design.Album.equalizerRestHeight` (line 288)
+- other 10.5: `Design.Album.equalizerStillHeight` (line 289)
+- other 5: `Design.Album.equalizerRestHeight` (line 290)
+- other 16: `Design.Album.equalizerHeight` (line 291)
 
 **SongFooter** (`Album/AlbumSongRow.swift`)
 
-- font 15.67: `Design.Album.songFooterFontSize` (line 288)
-- size 11.33: `Design.Album.songFooterHeight` (line 290)
-- padding 19.67: `Design.Album.songFooterTopPad` (line 293)
-- padding 8: `Design.Space.m` (line 294)
-- padding 21: `Design.Album.songFooterLeadingInset` (line 295)
+- font 15.67: `Design.Album.songFooterFontSize` (line 301)
+- size 11.33: `Design.Album.songFooterHeight` (line 303)
+- padding 19.67: `Design.Album.songFooterTopPad` (line 306)
+- padding 8: `Design.Space.m` (line 307)
+- padding 21: `Design.Album.songFooterLeadingInset` (line 308)
 
 **SongRow** (`Album/AlbumSongRow.swift`)
 
@@ -357,7 +361,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **TrackTitleLabel** (`Album/AlbumSongRow.swift`)
 
-- font 16: `Design.Album.trackTitleFontSize` (line 304)
+- font 16: `Design.Album.trackTitleFontSize` (line 317)
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
@@ -869,17 +873,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PlaybackBarRow** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 40: `Design.NowPlaying.commentWaveHeight` (line 197)
-- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 198)
-- constant 28.18: `Design.NowPlaying.progressBarTop` (line 199)
-- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 200)
-- constant 326: `Design.NowPlaying.progressBarWidth` (line 201)
-- constant 40: `Design.NowPlaying.progressTimeColumn` (line 202)
-- font 12: `Design.TextSize.caption` (line 276)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 291)
-- font 12: `Design.TextSize.caption` (line 294)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 301)
-- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 309)
+- constant 40: `Design.NowPlaying.commentWaveHeight` (line 198)
+- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 199)
+- constant 28.18: `Design.NowPlaying.progressBarTop` (line 200)
+- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 201)
+- constant 326: `Design.NowPlaying.progressBarWidth` (line 202)
+- constant 40: `Design.NowPlaying.progressTimeColumn` (line 203)
+- font 12: `Design.TextSize.caption` (line 278)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 293)
+- font 12: `Design.TextSize.caption` (line 296)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 303)
+- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 311)
 
 **ProgressBarView** (`NowPlaying/NowPlayingProgressBars.swift`)
 
@@ -889,11 +893,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **WaveformScrubBarView** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- size 44: `Design.Control.tap` (line 414)
+- size 44: `Design.Control.tap` (line 416)
 
 **WaveformShape** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 2: `Design.NowPlaying.waveBarGap` (line 460)
+- constant 2: `Design.NowPlaying.waveBarGap` (line 462)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 

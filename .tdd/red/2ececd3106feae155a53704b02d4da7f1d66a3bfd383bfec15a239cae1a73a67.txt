@@ -1,0 +1,15 @@
+test: scripts/tests/real-playing-bars.test.sh
+time: 2026-12-11T01:59:50Z
+head: 12c54aee05ac8af8acff03d18b2eb4907dfde912
+exit: 1
+failure:
+<unknown>:0: error: error opening input file 'Backroom/Backend/Playback/SongLoudness.swift' (No such file or directory)
+FAIL: the playing bars' loudness (Backroom/Backend/Playback/SongLoudness.swift) does not build on its own
+FAIL: EqualizerBars draws the song's real loudness (SongLoudness.bars(at:))
+23:        return 5 + 11 * CGFloat((sin(t) + 1) / 2)
+FAIL: EqualizerBars has no made-up motion (no sine or random bars)
+FAIL: the playback coordinator tells SongLoudness about the playing song (SongLoudness.shared.follow()
+FAIL: the playback coordinator tells SongLoudness about the playing song (SongLoudness.shared.saved()
+FAIL: the playback coordinator tells SongLoudness about the playing song (SongLoudness.shared.clear())
+FAIL: AudioEnvelope keeps the song's loudness over time
+FAIL: the Now Playing waveform reads the same shared loudness
