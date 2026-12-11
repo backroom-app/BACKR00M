@@ -16,7 +16,7 @@ $hits"
 
 grep -q 'enum AddToPlaylist {' $sheet || fail "AddToPlaylist (the one way to open the Add to Playlist sheet) is missing from PlaylistsView.swift"
 grep -q 'HostedSheet.present(AddToPlaylistSheet(' $sheet || fail "AddToPlaylist.present must show AddToPlaylistSheet through HostedSheet"
-grep -q 'sheetHeights(\[\.medium, \.large\])' $sheet || fail "AddToPlaylistSheet lost its half-height sheet"
+grep -q '\.fittedSheetHeights()' $sheet || fail "AddToPlaylistSheet lost its half-height sheet (it opens at half and grows to full only when the list does not fit)"
 
 grep -q 'enum HostedSheet {' $heights || fail "HostedSheet missing from SheetHeights.swift"
 grep -A12 'enum HostedSheet {' $heights | grep -q 'TopController.shown' || fail "HostedSheet must present from the controller on top of everything (menus closing, Search, Now Playing, another sheet)"

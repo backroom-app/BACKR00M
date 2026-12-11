@@ -1,0 +1,15 @@
+test: scripts/tests/new-playlist-one-sheet.test.sh
+time: 2026-12-11T01:47:41Z
+head: 44692bf0d7a33abcc36a314ca83e95bc4e7715ff
+exit: 1
+failure:
+New Playlist names the playlist in the same half sheet (AddToPlaylist.presentNew), never in a second pop-up:
+Backroom/Views/Library/PlaylistsView.swift:46:        .alert("New Playlist", isPresented: $creating) {
+Backroom/Views/Library/PlaylistsView.swift:351:            .alert("New Playlist", isPresented: $creating) {
+Backroom/Views/Library/LibraryView.swift:304:            .alert("New Playlist", isPresented: $creatingPlaylist) {
+AddToPlaylist.presentNew() is missing from Backroom/Views/Library/PlaylistsView.swift
+Backroom/Views/Library/LibraryView.swift: New Playlist must open AddToPlaylist.presentNew()
+Backroom/Views/Library/PlaylistsView.swift: New Playlist must open AddToPlaylist.presentNew()
+Add to Playlist's top bar has a + button for a new playlist
+Add to Playlist's + makes the playlist in one tap: no "New" menu
+Add to Playlist names the new playlist in a focused field in the sheet, and Return makes it
