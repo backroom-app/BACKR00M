@@ -1,0 +1,27 @@
+import Foundation
+
+var failures = 0
+func check(_ ok: Bool, _ what: String) {
+    if !ok { print("FAIL: \(what)"); failures += 1 }
+}
+
+let dock = CGRect(x: 300, y: 40, width: 44, height: 44)
+check(AlbumDockPath.start(CGPoint(x: 100, y: 300), dock: dock) == CGPoint(x: 100, y: 300),
+      "a wheel button below the top bar starts from where it is")
+check(AlbumDockPath.start(CGPoint(x: 100, y: -200), dock: dock) == CGPoint(x: 100, y: 62),
+      "a wheel button scrolled above the top bar starts level with its dock, never above it")
+
+let from = CGPoint(x: 100, y: 300)
+let to = CGPoint(x: 322, y: 62)
+check(AlbumDockPath.point(from: from, to: to, progress: 0) == from, "at rest on the wheel the button sits on the wheel")
+check(AlbumDockPath.point(from: from, to: to, progress: 1) == to, "docked, the button sits on its top-bar spot")
+check(AlbumDockPath.point(from: from, to: to, progress: 0.5) == CGPoint(x: 211, y: 181), "halfway is halfway")
+
+let scrolled = CGPoint(x: 100, y: 340)
+for p in [0.0, 0.25, 0.5, 0.75] {
+    let moved = AlbumDockPath.point(from: scrolled, to: to, progress: p).y - AlbumDockPath.point(from: from, to: to, progress: p).y
+    check(abs(moved - 40 * (1 - p)) < 0.0001, "mid-flight the button follows the wheel as the page scrolls (p=\(p))")
+}
+
+if failures > 0 { exit(1) }
+print("album dock path ok")

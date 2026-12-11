@@ -109,6 +109,7 @@ struct DockedDownloadGlyph: View {
     }
 }
 
+@Observable
 final class DockHomeRow {
     var rect: CGRect = .zero
 }
@@ -124,24 +125,80 @@ extension View {
     }
 }
 
-struct AlbumDockFlyer<Glyph: View>: View {
+struct AlbumDockFlyer<Glyph: View>: View, Animatable {
     let from: CGPoint
     let to: CGPoint
-    let progress: CGFloat
+    var progress: CGFloat
     let emerges: Bool
     @ViewBuilder let glyph: () -> Glyph
 
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
     var body: some View {
         let grow = emerges ? 0.4 + 0.6 * progress : 1
+        let start = Design.Album.dockFlyerSide / TopBarSize.glass
         glyph()
             .font(.body.weight(.semibold))
             .foregroundStyle(.white)
-            .frame(width: Design.Album.dockFlyerSide, height: Design.Album.dockFlyerSide)
-            .background(Circle().fill(Palette.controlBackground).opacity(emerges ? 0 : 1 - progress))
-            .scaleEffect((1 - 0.375 * progress) * grow)
+            .frame(width: TopBarSize.glass, height: TopBarSize.glass)
+            .glassEffect(.clear, in: Circle())
+            .scaleEffect((start + (1 - start) * progress) * grow)
             .opacity(emerges ? progress : 1)
-            .position(x: from.x + (to.x - from.x) * progress,
-                      y: from.y + (to.y - from.y) * progress)
+            .position(AlbumDockPath.point(from: from, to: to, progress: progress))
+    }
+}
+
+struct AlbumDockFlight<Glyph: View>: View {
+    let homeRow: DockHomeRow
+    let slots: [Int]
+    let dockFrames: [Int: CGRect]
+    let target: CGFloat
+    let home: (Int, CGRect) -> CGPoint
+    let onSettled: (CGFloat) -> Void
+    @ViewBuilder let glyph: (Int) -> Glyph
+    @State private var progress: CGFloat
+
+    init(homeRow: DockHomeRow, slots: [Int], dockFrames: [Int: CGRect], target: CGFloat,
+         home: @escaping (Int, CGRect) -> CGPoint, onSettled: @escaping (CGFloat) -> Void,
+         @ViewBuilder glyph: @escaping (Int) -> Glyph) {
+        self.homeRow = homeRow
+        self.slots = slots
+        self.dockFrames = dockFrames
+        self.target = target
+        self.home = home
+        self.onSettled = onSettled
+        self.glyph = glyph
+        _progress = State(initialValue: 1 - target)
+    }
+
+    var body: some View {
+        let row = homeRow.rect
+        GeometryReader { proxy in
+            let origin = proxy.frame(in: .global).origin
+            ForEach(slots, id: \.self) { slot in
+                let frame = dockFrames[slot] ?? .zero
+                let from = AlbumDockPath.start(home(slot, row), dock: frame)
+                AlbumDockFlyer(from: CGPoint(x: from.x - origin.x, y: from.y - origin.y),
+                               to: CGPoint(x: frame.midX - origin.x, y: frame.midY - origin.y),
+                               progress: progress,
+                               emerges: slot == 1) { glyph(slot) }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+        .onAppear { fly(to: target) }
+        .onChange(of: target) { _, end in fly(to: end) }
+    }
+
+    private func fly(to end: CGFloat) {
+        withAnimation(.spring(duration: 0.5, bounce: 0.2), completionCriteria: .logicallyComplete) {
+            progress = end
+        } completion: {
+            onSettled(end)
+        }
     }
 }
 

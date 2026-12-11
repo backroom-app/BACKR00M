@@ -163,12 +163,27 @@ struct ArtistMenu: View {
         let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
-            Button { StartPlayback.album(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
-            Button { StartPlayback.album(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
-            Divider()
-            PinMenuItem(pin: pin, spot: .pin)
-            PinMenuItem(pin: pin, spot: .unpin)
-            if managesPins { PinManageMenuItems(pin: pin) }
+            Button { play(songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
+            Button { play(songs, shuffled: true) } label: { Label("Shuffle", icon: "shuffle") }
+            if !songs.isEmpty {
+                Divider()
+                PinMenuItem(pin: pin, spot: .pin)
+                PinMenuItem(pin: pin, spot: .unpin)
+                if managesPins { PinManageMenuItems(pin: pin) }
+            }
+        }
+    }
+
+    private func play(_ songs: [MediaItem], shuffled: Bool) {
+        guard songs.isEmpty else {
+            StartPlayback.album(songs, shuffled: shuffled)
+            return
+        }
+        let artist = name
+        Task { @MainActor in
+            guard let found = await ArtistPageLink.find(artist),
+                  let content = try? await SearchService.shared.artistContent(for: found) else { return }
+            StartPlayback.album(content.songs, shuffled: shuffled)
         }
     }
 }

@@ -158,7 +158,7 @@ struct LyricsPane: View {
         }
         .opacity(refreshing ? 0.4 : 1.0)
         .disabled(track == nil || refreshing)
-        .popoverTip(lyricTips.currentTip as? LyricsReloadTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsReloadTip, works: track != nil && !refreshing)
     }
 
     /// Star: pin the on-screen sheet for this track forever (e.g. the
@@ -178,7 +178,7 @@ struct LyricsPane: View {
             }
         }
         .disabled(track == nil || lyrics == nil)
-        .popoverTip(lyricTips.currentTip as? LyricsStarTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsStarTip, works: track != nil && lyrics != nil)
     }
 
     private var isOfflineTrack: Bool { track?.localFileURL != nil }
@@ -194,7 +194,7 @@ struct LyricsPane: View {
             showAttachLyrics = true
         }
         .disabled(track == nil)
-        .popoverTip(lyricTips.currentTip as? LyricsAttachTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsAttachTip, works: track != nil)
     }
 
     /// Per-track lyric timing offset button (`±s`).
@@ -218,7 +218,7 @@ struct LyricsPane: View {
         .buttonStyle(.plain)
         .disabled(track == nil || lyrics == nil)
         .accessibilityLabel("Adjust lyric timing offset")
-        .popoverTip(lyricTips.currentTip as? LyricsOffsetTip, arrowEdge: .top)
+        .anchoredTip(lyricTips.currentTip as? LyricsOffsetTip, works: track != nil && lyrics != nil)
     }
 
     private func openMeaning(at index: Int) {
@@ -299,7 +299,7 @@ struct LyricsPane: View {
                         let firstMeaning = lyrics.lines.firstIndex { $0.meaning != nil }
                         ForEach(Array(lyrics.lines.enumerated()), id: \.element.id) { index, line in
                             lyricLine(line, index: index, isActive: index == active)
-                                .popoverTip(index == firstMeaning ? LyricMeaningTip() : nil, arrowEdge: .top)
+                                .anchoredTip(index == firstMeaning ? LyricMeaningTip() : nil)
                                 .id(index)
                         }
                     }

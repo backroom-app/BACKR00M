@@ -42,6 +42,12 @@ struct OnlineArtistView: View {
     /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
     @State private var logoImage: UIImage?
+    @ObservedObject private var shelves = ArtistSectionStore.shared
+    @ObservedObject private var customStore = ArtistCustomGroups.shared
+    @State private var library: LocalArtistSections?
+    @State private var editingSections = false
+    @State private var showsAll = false
+    private let state = LibraryState.shared
 
     private static func logoKey(_ file: URL) -> ImageKey {
         ImageKey(source: ImageSource(file), pixels: 0, variant: .plain)
@@ -49,7 +55,9 @@ struct OnlineArtistView: View {
 
     init(artist: OnlineArtist) {
         self.artist = artist
-        let saved = SearchService.shared.cachedArtistContent(for: artist).value
+        _library = State(initialValue: LocalArtistSectionsCache.peek(artist: artist.name, state: LibraryState.shared))
+        if artist.isLibraryOnly { _isLoading = State(initialValue: false) }
+        let saved = artist.isLibraryOnly ? nil : SearchService.shared.cachedArtistContent(for: artist).value
         #if DEBUG
         TouchLog.log("artist init cached=\(saved != nil)")
         #endif
@@ -123,10 +131,10 @@ struct OnlineArtistView: View {
 
     var body: some View {
         Group {
-            if isLoading {
+            if isLoading && !hasLibrary {
                 // No spinner: the page fills in when the payload lands.
                 Color.clear.frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else if let failure {
+            } else if let failure, !hasLibrary {
                 ContentUnavailableView("Artist unavailable",
                                         icon: "exclamationmark.triangle",
                                         description: Text(failure))
@@ -135,22 +143,32 @@ struct OnlineArtistView: View {
                     LazyVStack(alignment: .leading, spacing: 0) {
                         header
                         latestReleaseBlock
-                        topSongsSection
-                        essentialSection
-                        albumsSection
-                        videosSection
-                        pageRailSection(title: "Artist Playlists", cards: pageCards("Artist Playlists"))
-                        singlesSection
-                        pageRailSection(title: "Appears On", cards: pageCards("Appears On"))
-                        pageRailSection(title: "More To Hear", cards: pageCards("More To Hear"))
-                        aboutFooter
-                        similarSection
+                        ForEach(shelves.order, id: \.self) { shelf in
+                            shelfSection(shelf)
+                        }
                         Spacer(minLength: 40)
                     }
                 }
                 .scrollContentBackground(.hidden)
                 .background(Color.black.ignoresSafeArea())
             }
+        }
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
+                    if hasLibrary {
+                        Button { showsAll = true } label: { Label("See All", menuIcon: "square.stack") }
+                    }
+                    Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
+                }
+                .plainMenuTint()
+            }
+        }
+        .navigationDestination(isPresented: $showsAll) { LocalArtistCatalogView(artistName: artist.name) }
+        .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
+        .task(id: "\(state.contentVersion)|\(artist.name)") {
+            let name = artist.name
+            library = await LocalArtistSectionsCache.load(artist: name, state: state)
         }
         // The `item:` form serves the `openAlbum` state — the row menus set
         // it, and the search list's rows do too. Album cards push through
@@ -175,7 +193,32 @@ struct OnlineArtistView: View {
     /// the site's ambient player uses, muted loop, poster behind), still art
     /// otherwise. Name inside at ~26pt, red 44pt play FAB trailing 20pt
     /// floating 22pt above the banner's bottom edge. Bleeds under status bar.
+    @ViewBuilder
     private var header: some View {
+        if showsAvatarHeader { avatarHeader } else { bannerHeader }
+    }
+
+    private var showsAvatarHeader: Bool {
+        artist.isLibraryOnly || (!isLoading && page?.headerVideoURL == nil && headerArtworkURL == nil)
+    }
+
+    private var avatarHeader: some View {
+        VStack(spacing: Design.Space.l) {
+            ArtistPhotoView(name: artist.name, size: Design.Artist.avatarSide)
+            Text(artist.name)
+                .font(.title.bold())
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
+            if canPlay {
+                ArtistPlayButton { playFirst() }
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.horizontal, Design.Page.side)
+        .padding(.top, Design.Artist.avatarTop)
+    }
+
+    private var bannerHeader: some View {
         GeometryReader { geo in
             let width = geo.size.width
             ZStack(alignment: .bottomLeading) {
@@ -225,7 +268,7 @@ struct OnlineArtistView: View {
                 }
             }
             .overlay(alignment: .bottomTrailing) {
-                if !songs.isEmpty {
+                if canPlay {
                     ArtistPlayButton { playFirst() }
                     .padding(.trailing, Design.Page.side)
                     .padding(.bottom, Design.Artist.playButtonBottom)
@@ -249,6 +292,15 @@ struct OnlineArtistView: View {
             .foregroundStyle(.white)
             .padding(.horizontal, Design.Page.side)
             .padding(.top, Design.Page.sectionTop)
+    }
+
+    @ViewBuilder
+    private func shelfTitle(_ text: String, seeAll: ArtistPage?) -> some View {
+        if let seeAll {
+            sectionHeaderLink(text) { LocalArtistCatalogView(artistName: artist.name, start: seeAll) }
+        } else {
+            sectionHeader(text)
+        }
     }
 
     /// Section header with the trace's chevron, and somewhere to go: the same
@@ -402,7 +454,7 @@ struct OnlineArtistView: View {
     private var albumsSection: some View {
         Group {
             if !albumCards.isEmpty {
-                sectionHeader("Albums")
+                shelfTitle("Albums", seeAll: seeAllPage(.albums))
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(albumCards, id: \.self) { card in
@@ -415,17 +467,19 @@ struct OnlineArtistView: View {
                 }
                 .scrollTargetBehavior(.viewAligned)
             } else if !fullLengths.isEmpty {
-                railSection(title: "Albums", albums: fullLengths)
+                railSection(title: "Albums", albums: fullLengths, seeAll: seeAllPage(.albums))
+            } else {
+                libraryRail(title: "Albums", sections: libraryAlbums([.albums]), seeAll: seeAllPage(.albums))
             }
         }
     }
 
     /// 155 cards, rx ~7, one-line title with inline E, year below. Release
     /// settles on the closest card, never parked between two.
-    private func railSection(title: String, albums: [OnlineAlbum]) -> some View {
+    private func railSection(title: String, albums: [OnlineAlbum], seeAll: ArtistPage? = nil) -> some View {
         Group {
             if !albums.isEmpty {
-                sectionHeader(title)
+                shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(albums) { album in
@@ -447,19 +501,125 @@ struct OnlineArtistView: View {
     private var singlesSection: some View {
         Group {
             if !singleCards.isEmpty {
-                pageRailSection(title: "Singles & EPs", cards: singleCards)
+                pageRailSection(title: "Singles & EPs", cards: singleCards, seeAll: seeAllPage(.singles))
             } else if !singlesEPs.isEmpty {
-                railSection(title: "Singles & EPs", albums: singlesEPs)
+                railSection(title: "Singles & EPs", albums: singlesEPs, seeAll: seeAllPage(.singles))
+            } else {
+                libraryRail(title: "Singles & EPs", sections: libraryAlbums([.singles]), seeAll: seeAllPage(.singles))
             }
+        }
+    }
+
+    private var appearsOnSection: some View {
+        Group {
+            if !pageCards("Appears On").isEmpty {
+                pageRailSection(title: "Appears On", cards: pageCards("Appears On"), seeAll: seeAllPage(.appearsOn))
+            } else {
+                libraryRail(title: "Appears On", sections: libraryAlbums([.featured, .compilations]),
+                            seeAll: seeAllPage(.appearsOn))
+            }
+        }
+    }
+
+    private var groupsSection: some View {
+        ForEach(customStore.groups(for: artist.name)) { group in
+            let ids = Set(group.albumIDs)
+            libraryRail(title: group.name,
+                        sections: (library?.sections ?? []).filter { $0.albumID.map(ids.contains) ?? false },
+                        seeAll: .custom(group.id))
+        }
+    }
+
+    @ViewBuilder
+    private func shelfSection(_ shelf: ArtistShelf) -> some View {
+        switch shelf {
+        case .topSongs: topSongsSection
+        case .essentials: essentialSection
+        case .albums: albumsSection
+        case .groups: groupsSection
+        case .videos: videosSection
+        case .playlists: pageRailSection(title: "Artist Playlists", cards: pageCards("Artist Playlists"))
+        case .singles: singlesSection
+        case .appearsOn: appearsOnSection
+        case .moreToHear: pageRailSection(title: "More To Hear", cards: pageCards("More To Hear"))
+        case .about: aboutFooter
+        case .similar: similarSection
+        }
+    }
+
+    private var hasLibrary: Bool {
+        !(library?.sections.isEmpty ?? true)
+    }
+
+    private var canPlay: Bool {
+        !songs.isEmpty || !(library?.tracks.isEmpty ?? true)
+    }
+
+    private func libraryAlbums(_ groups: Set<ArtistAlbumGroup>) -> [LocalArtistSection] {
+        (library?.sections ?? []).filter { $0.albumID != nil && groups.contains($0.group) }
+    }
+
+    private func seeAllPage(_ shelf: ArtistShelf) -> ArtistPage? {
+        let present = Set(libraryAlbums(Set(ArtistAlbumGroup.allCases)).map(\.group))
+        switch ArtistSectionOrder.libraryPage(for: shelf) {
+        case .albums: return present.contains(.albums) ? .group(.albums) : nil
+        case .singles: return present.contains(.singles) ? .group(.singles) : nil
+        case .featured:
+            if present.contains(.featured) { return .group(.featured) }
+            return present.contains(.compilations) ? .group(.compilations) : nil
+        case .groups, .compilations, nil: return nil
+        }
+    }
+
+    private func libraryRail(title: String, sections: [LocalArtistSection], seeAll: ArtistPage?) -> some View {
+        Group {
+            if !sections.isEmpty {
+                shelfTitle(title, seeAll: seeAll)
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(alignment: .top, spacing: Design.Space.l) {
+                        ForEach(sections) { section in
+                            libraryCard(section)
+                        }
+                    }
+                    .padding(.horizontal, Design.Page.side)
+                    .padding(.vertical, Design.Space.xs)
+                    .scrollTargetLayout()
+                }
+                .scrollTargetBehavior(.viewAligned)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func libraryCard(_ section: LocalArtistSection) -> some View {
+        let card = VStack(alignment: .leading, spacing: Design.Space.xs) {
+            ArtworkView(url: section.coverURL, size: Design.Artist.cardWidth)
+            Text(section.name)
+                .font(.caption)
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .frame(width: Design.Artist.cardWidth, alignment: .leading)
+            if let year = section.tracks.compactMap(\.year).first {
+                Text(String(year))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .contentShape(Rectangle())
+        if let id = section.albumID, let album = state.album(id) {
+            NavigationLink { AlbumVersionsPage(album: album) } label: { card }
+                .buttonStyle(.plain)
+        } else {
+            card
         }
     }
 
     /// Generic page-shelf rail (Artist Playlists styled like Albums, Appears
     /// On, More To Hear): album-ID cards open in-app, the rest open the store page.
-    private func pageRailSection(title: String, cards: [ApplePageCard]) -> some View {
+    private func pageRailSection(title: String, cards: [ApplePageCard], seeAll: ArtistPage? = nil) -> some View {
         Group {
             if !cards.isEmpty {
-                sectionHeader(title)
+                shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
                         ForEach(cards, id: \.self) { card in
@@ -788,6 +948,7 @@ struct OnlineArtistView: View {
     // MARK: - Loading & playback
 
     private func load() async {
+        guard !artist.isLibraryOnly else { isLoading = false; return }
         if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil { isLoading = true }
         failure = nil
         do {
@@ -911,8 +1072,11 @@ struct OnlineArtistView: View {
     }
 
     private func playFirst() {
-        guard let first = songs.first else { return }
-        Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
+        if let first = songs.first {
+            Task { try? await MusicBackend.shared.player.play(first, queue: songs) }
+        } else if let tracks = library?.tracks, !tracks.isEmpty {
+            StartPlayback.album(tracks, shuffled: false)
+        }
     }
 }
 

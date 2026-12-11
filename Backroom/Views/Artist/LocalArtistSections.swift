@@ -196,6 +196,10 @@ enum LocalArtistSectionsCache {
         return built
     }
 
+    static func peek(artist: String, state: LibraryState) -> LocalArtistSections? {
+        store.cached(key(artist, state.contentVersion, "")).value
+    }
+
     static func load(artist: String, state: LibraryState) async -> LocalArtistSections {
         let version = state.contentVersion
         let id = key(artist, version, "")

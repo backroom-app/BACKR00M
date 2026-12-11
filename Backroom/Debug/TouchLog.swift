@@ -6,7 +6,8 @@ import UIKit
 /// is lost while something is closing. No-ops in Release.
 enum TouchLog {
     #if DEBUG
-    private static let lock = Locked<Void>(())
+    private static let lock = Locked<[String]>([])
+    private static let keptLines = 40
     private static let start = CFAbsoluteTimeGetCurrent()
     private static let maxLogBytes: UInt64 = 8 * 1024 * 1024
     private static let keptTailBytes: UInt64 = 4 * 1024 * 1024
@@ -37,10 +38,20 @@ enum TouchLog {
         #endif
     }
 
+    static func recentLines() -> [String] {
+        #if DEBUG
+        return lock.current
+        #else
+        return []
+        #endif
+    }
+
     static func log(_ line: String) {
         #if DEBUG
-        lock.withLock { _ in
+        lock.withLock { recent in
             let text = String(format: "%8.3f ", CFAbsoluteTimeGetCurrent() - start) + line + "\n"
+            recent.append(text)
+            if recent.count > keptLines { recent.removeFirst(recent.count - keptLines) }
             print("[touch] " + line)
             guard let handle else { return print("[touch] log file unavailable") }
             do {

@@ -157,6 +157,8 @@ enum Design {
     }
 
     enum Artist {
+        static let avatarSide: CGFloat = 160
+        static let avatarTop: CGFloat = 12
         static let cardWidth: CGFloat = 155
         static let circleCardWidth: CGFloat = 99
         static let heroHeight: CGFloat = 390
@@ -191,7 +193,6 @@ enum Design {
         static let sendArrowSize: CGFloat = 16
         static let signInGap: CGFloat = 7
         static let signInTextBottom: CGFloat = 7
-        static let vignetteInset: CGFloat = 12
     }
 
     enum Library {

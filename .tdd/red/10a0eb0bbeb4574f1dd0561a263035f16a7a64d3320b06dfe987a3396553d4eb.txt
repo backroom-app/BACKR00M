@@ -1,0 +1,6 @@
+test: scripts/tests/freeze-log.test.sh
+time: 2026-12-11T02:02:57Z
+head: 6d5672862ab277dcd5ff6317eccb23b1ef6fb8bd
+exit: 1
+failure:
+the freeze watchdog runs only when AMR_STALLS is set

@@ -301,4 +301,23 @@ python3 scripts/menu-icons.py || exit 1
 scripts/tests/menu-icons.test.sh || exit 1
 scripts/tests/legal-text.test.sh || exit 1
 scripts/tests/attach-lyrics-sheet.test.sh || exit 1
+scripts/tests/session-page.test.sh || exit 1
+scripts/one-toast.sh || exit 1
+scripts/tests/one-toast.test.sh || exit 1
+scripts/tests/session-places.test.sh || exit 1
+scripts/search-keeps-top-bar.sh || exit 1
+scripts/tests/search-keeps-top-bar.test.sh || exit 1
+scripts/tests/create-backdrop.test.sh || exit 1
+scripts/tests/pausing-clock.test.sh || exit 1
+scripts/tests/artist-hold-menu.test.sh || exit 1
+scripts/tests/artist-chips.test.sh || exit 1
+scripts/tests/artist-section-order.test.sh || exit 1
+scripts/tests/album-dock-flight.test.sh || exit 1
+scripts/tip-anchor-one-path.sh || exit 1
+scripts/tests/tip-anchor-one-path.test.sh || exit 1
+scripts/tests/tip-rule.test.sh || exit 1
+scripts/tests/search-open-light.test.sh || exit 1
+scripts/tests/freeze-log.test.sh || exit 1
+scripts/hand-icons-one-path.sh || exit 1
+scripts/tests/hand-icons-one-path.test.sh || exit 1
 touch .gate-passed || exit 1

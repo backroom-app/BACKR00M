@@ -118,7 +118,62 @@ private struct CenteredTipCard: View {
             configuration.tip.invalidate(reason: .tipClosed)
             dismiss()
         }
-        .onDisappear { configuration.tip.invalidate(reason: .tipClosed) }
+        .onDisappear {
+            if !TipParking.isParked(configuration.tip.id) { configuration.tip.invalidate(reason: .tipClosed) }
+        }
+    }
+}
+
+@MainActor
+enum TipParking {
+    private static var ids: Set<String> = []
+
+    static func park(_ id: String) { ids.insert(id) }
+    static func unpark(_ id: String) { ids.remove(id) }
+    static func isParked(_ id: String) -> Bool { ids.contains(id) }
+}
+
+@MainActor
+enum TipArea {
+    static var screen: CGRect { UIApplication.shared.appKeyWindow?.bounds ?? .null }
+    static var top: CGFloat { UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0 }
+    static var bottomBars: [CGRect] { [MiniBarFrame.shared.frame, MiniBarFrame.shared.tabFrame] }
+}
+
+extension View {
+    func anchoredTip(_ tip: (any Tip)?, works: Bool = true, arrowEdge: Edge = .top) -> some View {
+        modifier(AnchoredTip(tip: tip, works: works, arrowEdge: arrowEdge))
+    }
+
+    fileprivate func parkedTip(_ tip: (any Tip)?, showing: Bool, arrowEdge: Edge) -> some View {
+        popoverTip(showing ? tip : nil, arrowEdge: arrowEdge)
+            .onChange(of: showing) { _, now in
+                guard let id = tip?.id else { return }
+                if now { TipParking.unpark(id) } else { TipParking.park(id) }
+            }
+    }
+}
+
+private struct AnchoredTip: ViewModifier {
+    let tip: (any Tip)?
+    let works: Bool
+    let arrowEdge: Edge
+    @State private var fits = false
+
+    func body(content: Content) -> some View {
+        let active = tip != nil
+        let screen = active ? TipArea.screen : .null
+        let top = TipArea.top
+        let bars = active ? TipArea.bottomBars : []
+        content
+            .onGeometryChange(for: Bool.self) { [active, screen, top, bars] proxy in
+                guard active else { return false }
+                let frame = proxy.frame(in: .global)
+                let scrolled = proxy.bounds(of: .scrollView).map { $0.offsetBy(dx: frame.minX, dy: frame.minY) }
+                let clear = TipRule.clearArea(screen: screen, top: top, bottomBars: bars, within: scrolled)
+                return TipRule.mayShow(target: frame, clear: clear, works: true)
+            } action: { fits = $0 }
+            .parkedTip(tip, showing: fits && works && active, arrowEdge: arrowEdge)
     }
 }
 
@@ -291,15 +346,15 @@ struct MiniBarTipAnchor: View {
     let enabled: Bool
 
     var body: some View {
+        let frame = bar.frame.isNull ? CGRect.zero : bar.frame
+        let showing = enabled && frame.width > 40 && TipRule.mayShow(target: frame, clear: TipArea.screen, works: true)
         GeometryReader { geo in
             let origin = geo.frame(in: .global).origin
-            if enabled, !bar.frame.isNull, bar.frame.width > 40 {
-                Color.clear
-                    .frame(width: bar.frame.width, height: bar.frame.height)
-                    .position(x: bar.frame.midX - origin.x, y: bar.frame.midY - origin.y)
-                    .allowsHitTesting(false)
-                    .popoverTip(MiniBarTip(), arrowEdge: .bottom)
-            }
+            Color.clear
+                .frame(width: frame.width, height: frame.height)
+                .position(x: frame.midX - origin.x, y: frame.midY - origin.y)
+                .allowsHitTesting(false)
+                .parkedTip(MiniBarTip(), showing: showing, arrowEdge: .bottom)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
