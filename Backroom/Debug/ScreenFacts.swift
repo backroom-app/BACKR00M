@@ -8,7 +8,7 @@ struct ScreenFacts: Sendable, Equatable {
     var pages: [String]
     var top: String
     var title: String?
-    var sheetOpen: Bool
+    var presentedOnTop: Bool
 
     var summary: String {
         "\(tab) tab; Now Playing \(nowPlayingOpen ? "open" : "closed"); shown: \(shown.joined(separator: " > "))"

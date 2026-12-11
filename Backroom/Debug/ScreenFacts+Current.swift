@@ -23,7 +23,7 @@ extension ScreenFacts {
             },
             top: top.map(className(of:)) ?? "none",
             title: title.isEmpty ? nil : title,
-            sheetOpen: chain.count > 1)
+            presentedOnTop: chain.count > 1)
     }
 
     @MainActor
