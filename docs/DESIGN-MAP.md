@@ -719,9 +719,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 8: `Design.Space.m` (line 4)
 - constant 23: `Design.Library.pageDotsPillHeight` (line 5)
-- other 7: `Design.Stats.pageDotSize` (line 23)
-- other 7: `Design.Stats.pageDotGap` (line 23)
-- other 7: `Design.Stats.pageDotSize` (line 24)
+- other 7: `Design.Stats.pageDotSize` (line 34)
+- other 7: `Design.Stats.pageDotGap` (line 34)
+- other 7: `Design.Stats.pageDotSize` (line 35)
 
 **PinHistoryView** (`Library/PinHistoryView.swift`)
 
@@ -1550,12 +1550,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 72)
-- constant 10: `Design.Space.ml` (line 118)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.List.side` (line 123)
-- other 16: `Design.List.side` (line 123)
+- constant 10: `Design.Space.ml` (line 121)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.List.side` (line 126)
+- other 16: `Design.List.side` (line 126)
 
 **DotRingLoader** (`Shared/DotRing.swift`)
 
@@ -2114,13 +2114,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **StatsPageDots** (`Stats/StatsPageDots.swift`)
 
-- spacing 7: `Design.Stats.pageDotGap` (line 18)
-- size 7: `Design.Stats.pageDotSize` (line 22)
-- size 7: `Design.Stats.pageDotSize` (line 22)
-- size 7: `Design.Stats.pageDotSize` (line 28)
-- size 7: `Design.Stats.pageDotSize` (line 28)
-- other 7: `Design.Stats.pageDotSize` (line 29)
-- other 7: `Design.Stats.pageDotGap` (line 29)
+- spacing 7: `Design.Stats.pageDotGap` (line 27)
+- size 7: `Design.Stats.pageDotSize` (line 31)
+- size 7: `Design.Stats.pageDotSize` (line 31)
+- size 7: `Design.Stats.pageDotSize` (line 37)
+- size 7: `Design.Stats.pageDotSize` (line 37)
+- other 7: `Design.Stats.pageDotSize` (line 38)
+- other 7: `Design.Stats.pageDotGap` (line 38)
 
 ### Trackers
 
