@@ -1591,30 +1591,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Shared.glassFieldHeight` (line 170)
-- constant 8: `Design.Space.m` (line 171)
-- constant 3: `Design.Shared.listFirstBoxTop` (line 174)
+- constant 44: `Design.Shared.glassFieldHeight` (line 208)
+- constant 8: `Design.Space.m` (line 209)
+- constant 3: `Design.Shared.listFirstBoxTop` (line 212)
 
 **GlassFieldBox** (`Shared/ToolbarChrome.swift`)
 
-- padding 16: `Design.Space.xl` (line 183)
+- padding 16: `Design.Space.xl` (line 221)
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 203)
-- padding 4: `Design.Space.xs` (line 215)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 224)
-- padding 4: `Design.Space.xs` (line 227)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 230)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 241)
+- padding 4: `Design.Space.xs` (line 253)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 262)
+- padding 4: `Design.Space.xs` (line 265)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 268)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
-- size 22: `Design.Shared.topBarGlyphWidth` (line 143)
-- size 21: `Design.Shared.topBarGlyphHeight` (line 143)
-- size 30: `Design.Shared.topBarGlassSize` (line 145)
-- size 30: `Design.Shared.topBarGlassSize` (line 145)
-- size 30: `Design.Shared.topBarGlassSize` (line 148)
-- size 30: `Design.Shared.topBarGlassSize` (line 148)
+- size 22: `Design.Shared.topBarGlyphWidth` (line 181)
+- size 21: `Design.Shared.topBarGlyphHeight` (line 181)
+- size 30: `Design.Shared.topBarGlassSize` (line 183)
+- size 30: `Design.Shared.topBarGlassSize` (line 183)
+- size 30: `Design.Shared.topBarGlassSize` (line 186)
+- size 30: `Design.Shared.topBarGlassSize` (line 186)
 
 **TopBarSize** (`Shared/ToolbarChrome.swift`)
 
