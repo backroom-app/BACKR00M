@@ -1,7 +1,7 @@
 kind	name	state	commit	note
 guard	scripts/notes-check.sh	old	47224973	
 guard	scripts/no-folder-locks.sh	old	47224973	
-guard	scripts/mcui-parse.sh	deleted	ccbfcb2	dead or compiler-enforced; see decisions.tsv
+guard	scripts/mcui-parse.sh	deleted	ccbfcb2	no-op on Linux; replaced by swift-parse in unit0
 guard	scripts/mcui-address-comments.sh	old	47224973	
 guard	scripts/mcui-no-raw-memory.sh	old	47224973	
 guard	scripts/mcui-unread-stops.sh	old	47224973	
@@ -435,3 +435,5 @@ grep-test	core-package	new	unit2	probe: UI imports fail core-package
 lint	swiftlint-path-scopes	old	unit2	scope regex reads (Backend|Core)/
 grep-test	tdd-check	old	unit3	covers Tests/BackroomCoreTests; red proof against the old scripts
 grep-test	tdd-open-bugs	old	unit3	covers Tests/BackroomCoreTests; red proof against the old scripts
+guard	scripts/swift-parse.sh	new	unit0	parses every Backroom Swift file on Linux
+grep-test	swift-parse	new	unit0	probe: an unparsable file fails swift-parse

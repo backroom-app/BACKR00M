@@ -5,17 +5,22 @@ head=$(git rev-parse HEAD 2>/dev/null) || exit 0
 mkdir -p .tdd
 lists=(${=AMR_GATE_LISTS:?run through gate.sh, which names the step lists for this machine})
 if [[ -n $AMR_TDD_SINCE ]]; then
-  marker=$AMR_TDD_SINCE
-  git merge-base --is-ancestor $marker $head 2>/dev/null || marker=$(git rev-parse $head^)
+  if git merge-base --is-ancestor $AMR_TDD_SINCE $head 2>/dev/null; then
+    range=($AMR_TDD_SINCE..$head)
+  else
+    others=(${(f)"$(git for-each-ref --format='%(refname)' refs/remotes | grep -v '/HEAD$' | grep -vxF "refs/remotes/origin/${AMR_TDD_BRANCH:-}")"})
+    range=($head --not $others)
+  fi
 else
   marker=$(cat .tdd/checked 2>/dev/null)
   if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
     print -r -- $head > .tdd/checked; exit 0
   fi
+  range=($marker..$head)
 fi
 fail=0
 typeset -A seen
-for c in $(git rev-list --reverse --no-merges $marker..$head); do
+for c in $(git rev-list --reverse --no-merges $range); do
   short=$(git rev-parse --short $c)
   body=$(git log -1 --format=%B $c)
   why=$(print -r -- "$body" | sed -n 's/^No-test:[[:space:]]*//p' | head -1)
@@ -36,7 +41,11 @@ done
 for p in ${(k)seen}; do
   [[ -f $p ]] || continue
   [[ $p == Tests/BackroomCoreTests/* ]] && continue
-  awk -v p=$p '$NF == p { found = 1 } END { exit !found }' $lists 2>/dev/null || continue
+  if ! awk -v p=$p '$NF == p { found = 1 } END { exit !found }' $lists 2>/dev/null; then
+    awk -v p=$p '$NF == p { found = 1 } END { exit !found }' scripts/gate/*.txt 2>/dev/null && continue
+    print -r -- "tdd: $p is in no gate step list (scripts/gate/*.txt), so it never runs. Add it to the list of the machine it runs on."
+    fail=1; continue
+  fi
   out=$(zsh $p 2>&1) && continue
   print -r -- "tdd: $p fails at HEAD:"; print -r -- "$out" | tail -10
   fail=1
