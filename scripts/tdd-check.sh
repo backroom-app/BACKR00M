@@ -20,7 +20,7 @@ for c in $(git rev-list --reverse --no-merges $marker..$head); do
   body=$(git log -1 --format=%B $c)
   why=$(print -r -- "$body" | sed -n 's/^No-test:[[:space:]]*//p' | head -1)
   [[ -n $why ]] && print -r -- "tdd: $short fixed a bug without a test: $why"
-  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh')"})
+  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift')"})
   [[ ${#tests} -eq 0 ]] && continue
   edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
   for p in $tests; do
@@ -35,6 +35,7 @@ for c in $(git rev-list --reverse --no-merges $marker..$head); do
 done
 for p in ${(k)seen}; do
   [[ -f $p ]] || continue
+  [[ $p == Tests/BackroomCoreTests/* ]] && continue
   awk -v p=$p '$NF == p { found = 1 } END { exit !found }' $lists 2>/dev/null || continue
   out=$(zsh $p 2>&1) && continue
   print -r -- "tdd: $p fails at HEAD:"; print -r -- "$out" | tail -10

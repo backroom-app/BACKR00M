@@ -42,7 +42,7 @@ def quotes(bug, message):
 
 
 def red_proved(c):
-    for p in git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", c, "--", "scripts/tests/*.test.sh").split():
+    for p in git("diff-tree", "--root", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", c, "--", "scripts/tests/*.test.sh", "Tests/BackroomCoreTests/*.swift").split():
         blob = subprocess.run(["git", "-C", root, "show", "%s:%s" % (c, p)], capture_output=True).stdout
         if os.path.exists(os.path.join(root, ".tdd", "red", hashlib.sha256(blob).hexdigest() + ".txt")):
             return True
