@@ -1,0 +1,27 @@
+test: scripts/tests/hand-icons-one-path.test.sh
+time: 2026-12-11T02:11:24Z
+head: 7558296f7813c8db923c19cc77322f5a8fc8ac2e
+exit: 1
+failure:
+Icons are hand-drawn everywhere (Settings > General > Icons): draw them through Views/Shared/HandIcons.swift (Image(icon:), Image(barIcon:), Label(_:icon:), Button(_:icon:), Menu(_:icon:), UIImage.icon(systemName:)), never Image(systemName:), UIImage(systemName:) or systemImage:.
+Backroom/Views/Album/AlbumDetailPieces.swift	init(id: String? = nil, title: String, systemImage: String,
+Backroom/Views/Album/AlbumDetailPieces.swift	let systemImage: String
+Backroom/Views/Album/LocalAlbumView.swift	systemImage: "pencil") {
+Backroom/Views/Album/LocalAlbumView.swift	systemImage: "square.and.arrow.up") {
+Backroom/Views/Album/LocalAlbumView.swift	systemImage: "text.badge.plus") {
+Backroom/Views/Album/LocalAlbumView.swift	systemImage: "text.line.first.and.arrowtriangle.forward") {
+Backroom/Views/Album/LocalAlbumView.swift	systemImage: "trash",
+Backroom/Views/Album/OnlineAlbumView.swift	actions.append(AlbumMenuAction(title: "Add to Library", systemImage: "plus.square") {
+Backroom/Views/Album/OnlineAlbumView.swift	actions.append(AlbumMenuAction(title: "Add to Playlist…", systemImage: "text.badge.plus") {
+Backroom/Views/Album/OnlineAlbumView.swift	actions.append(AlbumMenuAction(title: "Download Offline", systemImage: DownloadMenuSymbol.name) {
+Backroom/Views/Create/CreateView.swift	AlbumMenuAction(title: "Rename", systemImage: "pencil") { draftTitle = title; renaming = true },
+Backroom/Views/Create/CreateView.swift	AlbumMenuAction(title: "Upload Tracks", systemImage: "square.and.arrow.up") { importing = true },
+Backroom/Views/Library/OnlinePlaylistView.swift	systemImage: "plus.square") {
+Backroom/Views/Library/OnlinePlaylistView.swift	systemImage: "square.and.arrow.up") {
+Backroom/Views/Library/OnlinePlaylistView.swift	systemImage: "text.badge.plus") {
+Backroom/Views/Library/OnlinePlaylistView.swift	systemImage: DownloadMenuSymbol.name) {
+Backroom/Views/Library/PlaylistsView.swift	AlbumMenuAction(title: "History", systemImage: "clock.arrow.circlepath") {
+Backroom/Views/Library/PlaylistsView.swift	AlbumMenuAction(title: "Rename", systemImage: "pencil") {
+Backroom/Views/Library/PlaylistsView.swift	systemImage: "trash",
+Backroom/Views/Settings/Chroma/SGRMenuRow.swift	_glyph.image = UIImage(systemName: symbol as String)
+Backroom/Vitrine/VitrineFullscreenPlayer.swift	Image(systemName: "chevron.down")

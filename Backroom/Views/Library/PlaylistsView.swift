@@ -140,15 +140,15 @@ struct PlaylistDetailView: View {
                         onShuffle: { start(items, shuffled: true) },
                         onSelectSong: { index in playAt(items, index) },
                         menuActions: [
-                            AlbumMenuAction(title: "Rename", systemImage: "pencil") {
+                            AlbumMenuAction(title: "Rename", icon: "pencil") {
                                 draftName = playlistName
                                 renaming = true
                             },
-                            AlbumMenuAction(title: "History", systemImage: "clock.arrow.circlepath") {
+                            AlbumMenuAction(title: "History", icon: "clock.arrow.circlepath") {
                                 showHistory = true
                             },
                             AlbumMenuAction(title: "Delete Playlist",
-                                            systemImage: "trash",
+                                            icon: "trash",
                                             role: .destructive) {
                                 confirmDelete = true
                             }

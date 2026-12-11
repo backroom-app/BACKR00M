@@ -156,7 +156,7 @@ struct VitrineFullscreenPlayer: View {
             VStack {
                 HStack {
                     Button(action: { onClose?() }) {
-                        Image(systemName: "chevron.down")
+                        Image(icon: "chevron.down")
                             .font(.title2).foregroundStyle(.white)
                             .padding(12).background(.ultraThinMaterial, in: Circle())
                     }

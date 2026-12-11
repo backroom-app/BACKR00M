@@ -147,15 +147,15 @@ struct AlbumDescription: View {
 struct AlbumMenuAction: Identifiable {
     let id: String
     let title: String
-    let systemImage: String
+    let icon: String
     var role: ButtonRole? = nil
     let action: () -> Void
 
-    init(id: String? = nil, title: String, systemImage: String,
+    init(id: String? = nil, title: String, icon: String,
          role: ButtonRole? = nil, action: @escaping () -> Void) {
         self.id = id ?? title
         self.title = title
-        self.systemImage = systemImage
+        self.icon = icon
         self.role = role
         self.action = action
     }

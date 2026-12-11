@@ -557,8 +557,8 @@ private struct CreateDropView: View {
                 Task { try? await player.play(items[index], queue: items) }
             },
             menuActions: [
-                AlbumMenuAction(title: "Upload Tracks", systemImage: "square.and.arrow.up") { importing = true },
-                AlbumMenuAction(title: "Rename", systemImage: "pencil") { draftTitle = title; renaming = true },
+                AlbumMenuAction(title: "Upload Tracks", icon: "square.and.arrow.up") { importing = true },
+                AlbumMenuAction(title: "Rename", icon: "pencil") { draftTitle = title; renaming = true },
             ],
             onReportSong: { song in
                 // sourceID is "create.<track id>" (see mediaItem)
