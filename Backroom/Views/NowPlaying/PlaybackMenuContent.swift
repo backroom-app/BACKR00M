@@ -19,7 +19,7 @@ struct SpeedPitchMenuContent: View {
         // Native adaptive Slider: the menu host renders track + thumb and
         // keeps the menu open while scrubbing. Pitch rides the speed
         // (varispeed tape/slowed/nightcore).
-        Section("Speed") {
+        Section(String(format: "Speed %.2fx", player.playbackRate)) {
             Slider(
                 value: Binding(
                     get: { Double(player.playbackRate) },
@@ -34,9 +34,6 @@ struct SpeedPitchMenuContent: View {
             } maximumValueLabel: {
                 Text("2x")
             }
-            Text(String(format: "%.2fx", player.playbackRate))
-                .font(.system(size: Design.TextSize.footnote, weight: .semibold))
-                .foregroundStyle(.secondary)
         }
     }
 }
