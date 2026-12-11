@@ -1,0 +1,7 @@
+test: scripts/tests/dot-ring.test.sh
+time: 2026-12-11T14:13:35Z
+head: 3ea13361b7030923742c8b79f0864112eb0727be
+exit: 1
+failure:
+dot-ring: ok
+FAIL: the loading ring has a shaded circle behind it: the dots show on their own

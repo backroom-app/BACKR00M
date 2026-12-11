@@ -5,9 +5,25 @@ struct PictureEdge: View {
     var fit: PictureFit = .alone
 
     var body: some View {
+        let corner = Picture.corner(side, fit)
         Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit)))
+            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner))
+            .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
             .allowsHitTesting(false)
+    }
+}
+
+struct PictureRim: Shape {
+    let corner: CGFloat
+    let width: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        var path = RoundedRectangle(cornerRadius: corner).path(in: rect)
+        let inner = rect.insetBy(dx: width, dy: width)
+        if inner.width > 0, inner.height > 0 {
+            path.addPath(RoundedRectangle(cornerRadius: max(0, corner - width)).path(in: inner))
+        }
+        return path
     }
 }
 
