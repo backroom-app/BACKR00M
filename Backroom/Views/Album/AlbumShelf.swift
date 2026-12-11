@@ -41,4 +41,26 @@ enum AlbumShelfOrder {
         }
         return ordered
     }
+
+    static func oneEach<Item>(_ items: [Item], keeping kept: Set<String>, id: (Item) -> String,
+                              name: (Item) -> String, isExplicit: (Item) -> Bool) -> [Item] {
+        let keptNames = Set(items.filter { kept.contains(id($0)) }.map(name))
+        var slots: [Item] = []
+        var extra: [String: Int] = [:]
+        for item in items {
+            if kept.contains(id(item)) {
+                slots.append(item)
+                continue
+            }
+            let key = name(item)
+            if keptNames.contains(key) { continue }
+            if let slot = extra[key] {
+                if isExplicit(item) && !isExplicit(slots[slot]) { slots[slot] = item }
+            } else {
+                extra[key] = slots.count
+                slots.append(item)
+            }
+        }
+        return slots
+    }
 }

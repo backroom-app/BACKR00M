@@ -123,7 +123,7 @@ struct OnlineArtistView: View {
     }
 
     private func releasedCards(_ cards: [ApplePageCard]) -> [ApplePageCard] {
-        AlbumShelfOrder.releases(cards, id: { $0.storeID ?? $0.title }) { card in
+        let released = AlbumShelfOrder.releases(cards, id: { $0.storeID ?? $0.title }) { card in
             guard let id = card.storeID, let versions = albumIndex.group(storeID: id, title: card.title)?.versions,
                   versions.contains(where: { $0.albumID == id }) else { return [card] }
             return versions.map { version in
@@ -136,6 +136,10 @@ struct OnlineArtistView: View {
                     storeID: version.albumID)
             }
         }
+        return AlbumShelfOrder.oneEach(released, keeping: Set(cards.map { $0.storeID ?? $0.title }),
+                                       id: { $0.storeID ?? $0.title },
+                                       name: { CatalogMerge.folded($0.title).lowercased() },
+                                       isExplicit: \.isExplicit)
     }
 
     private func year(from subtitle: String?) -> Int? {
