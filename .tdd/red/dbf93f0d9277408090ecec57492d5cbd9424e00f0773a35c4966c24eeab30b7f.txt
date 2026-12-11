@@ -1,0 +1,7 @@
+test: scripts/tests/screen-pictures.test.sh
+time: 2026-12-11T19:30:38Z
+head: baec34dc6503ae1f72b176f3814aaea0baa3ae86
+exit: 1
+failure:
+FAIL: after the clock moves back, the older picture still goes first
+FAIL: the time in a name is UTC, whatever the phone's time zone

@@ -25,7 +25,7 @@ enum ScreenPictureBook {
 
     static func stamp(_ date: Date) -> String {
         var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = .current
+        calendar.timeZone = .gmt
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute, .second, .nanosecond], from: date)
         let milliseconds = (parts.nanosecond ?? 0) / 1_000_000
         return String(format: "%04d%02d%02d-%02d%02d%02d-%03d",
