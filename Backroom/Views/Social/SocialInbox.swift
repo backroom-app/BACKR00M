@@ -70,6 +70,7 @@ struct SocialReactionSheet: View {
         .fittedSheetHeights()
         .preferredColorScheme(.dark)
         .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
+        .pushesSocialPagesFromSheet()
     }
 }
 

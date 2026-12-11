@@ -3,7 +3,8 @@ import Foundation
 struct Song: Identifiable, Hashable {
     /// Stable across rebuilds (was a fresh UUID each time, so every rebuild tore
     /// down and recreated every row). The backend id when there is one.
-    var id: String { sourceID.map { "s:\($0)" } ?? "n:\(discNumber ?? 0):\(number):\(title)" }
+    var id: String { rowID ?? trackKey }
+    var trackKey: String { sourceID.map { "s:\($0)" } ?? "n:\(discNumber ?? 0):\(number):\(title)" }
     let number: Int
     let title: String
     let durationSeconds: Int
@@ -58,6 +59,16 @@ struct Song: Identifiable, Hashable {
     /// and counts the album as downloaded in the header.
     var isOffline: Bool = false
     var coverInRow: Bool = false
+    var rowID: String? = nil
+
+    static func rows(_ songs: [Song]) -> [Song] {
+        let ids = ListRowIDs.distinct(songs.map(\.trackKey))
+        return zip(songs, ids).map { song, id in
+            var row = song
+            row.rowID = id == song.trackKey ? nil : id
+            return row
+        }
+    }
 }
 
 struct Album: Identifiable {

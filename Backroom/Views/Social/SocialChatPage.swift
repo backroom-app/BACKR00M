@@ -78,7 +78,6 @@ struct SocialChatPage: View {
             withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
         })
         .safeAreaInset(edge: .bottom) { composer }
-        .background { Color.black.ignoresSafeArea() }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {

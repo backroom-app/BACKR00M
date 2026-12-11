@@ -61,7 +61,7 @@ struct AlbumDescription: View {
             // reference and line 1 wrapped before "roughly" (ref 14.00pt ink).
             // Leading 1.97 holds the reference's own 20.00 line pitch.
             .font(.system(size: Design.Album.descriptionFont))
-            .seeThrough(color)
+            .foregroundStyle(color)
             .lineSpacing(Design.Album.descriptionLineSpacing)
             // -0.041: removes the accumulated rightward drift along line 1.
             .tracking(-0.041)
@@ -70,24 +70,27 @@ struct AlbumDescription: View {
     }
 
     var body: some View {
-        // Preview + MORE are ONE target (system plain style = the reference app's press
-        // dim), opening the full notes in a popover whose arrow points at
-        // the block's centre.
-        if !truncated {
-            preview // nothing more to show: plain text, never a greyed button
-        } else {
-            Button { showFull = true } label: { preview }
-            .buttonStyle(.plain)
-            .popover(isPresented: $showFull) {
-                ScrollView {
-                    copy(lines: nil, color: .white) // popover body is white, like the reference's
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(Design.Space.xl)
+        Group {
+            // Preview + MORE are ONE target (system plain style = the reference app's press
+            // dim), opening the full notes in a popover whose arrow points at
+            // the block's centre.
+            if !truncated {
+                preview // nothing more to show: plain text, never a greyed button
+            } else {
+                Button { showFull = true } label: { preview }
+                .buttonStyle(.plain)
+                .popover(isPresented: $showFull) {
+                    ScrollView {
+                        copy(lines: nil, color: .white) // popover body is white, like the reference's
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(Design.Space.xl)
+                    }
+                    .frame(idealWidth: Design.Album.descriptionPopoverWidth, maxHeight: Design.Album.descriptionPopoverMaxHeight)
+                    .arrowPopoverStyle(padding: 0)
                 }
-                .frame(idealWidth: Design.Album.descriptionPopoverWidth, maxHeight: Design.Album.descriptionPopoverMaxHeight)
-                .arrowPopoverStyle(padding: 0)
             }
         }
+        .seeThrough(Palette.rowDots)
     }
 
     private var preview: some View {
