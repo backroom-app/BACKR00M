@@ -1,0 +1,15 @@
+test: scripts/tests/settings-push.test.sh
+time: 2026-12-11T13:35:40Z
+head: 15e5854c036eb527b5ef792035870b8366cdaf6b
+exit: 1
+failure:
+FAIL LibraryView.swift opens Settings as a sheet: push it with .navigationDestination(isPresented: $showSettings), so it slides in full screen with the back arrow
+FAIL RadioView.swift opens Settings as a sheet: push it with .navigationDestination(isPresented: $showSettings), so it slides in full screen with the back arrow
+FAIL Settings is still shown in a sheet, where the fitted height measures its long list and resizes the sheet while it measures:
+Backroom/Views/Trackers/HomeExploreView.swift-72-            .sheet(isPresented: $showSettings) {
+Backroom/Views/Trackers/HomeExploreView.swift-74-                    .fittedSheetHeights()
+Backroom/Views/Stats/RadioView.swift-247-            .sheet(isPresented: $showSettings) {
+Backroom/Views/Stats/RadioView.swift-249-                    .fittedSheetHeights()
+Backroom/Views/Library/LibraryView.swift:297:            .sheet(isPresented: $showSettings) { BackendSettingsView().fittedSheetHeights() }
+FAIL BackendSettingsView builds its own NavigationStack: a pushed page uses the stack it is pushed on
+FAIL Import Audio is still placed as a sheet's button: use floatingUniversalButton, which sits above the music bar

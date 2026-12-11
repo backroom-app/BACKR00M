@@ -21,15 +21,15 @@ else
   print "ok   no bell anywhere"
 fi
 if grep -qE 'embedded|importing: Binding' $app/Views/Settings/BackendSettingsView.swift; then
-  print "FAIL Settings is still built as a swipe page (embedded): it is only the sheet Library's gear opens"
+  print "FAIL Settings is still built as a swipe page (embedded): it is only the page Library's gear pushes"
   failed=1
 else
-  print "ok   Settings is only the gear's sheet, which keeps Import Audio"
+  print "ok   Settings is only the gear's page, which keeps Import Audio"
 fi
-if grep -q 'floatingSheetButton("Import Audio"' $app/Views/Settings/BackendSettingsView.swift; then
-  print "ok   Import Audio stays reachable from the gear's Settings sheet"
+if grep -q 'floatingUniversalButton("Import Audio"' $app/Views/Settings/BackendSettingsView.swift; then
+  print "ok   Import Audio stays reachable from the gear's Settings page"
 else
-  print "FAIL Import Audio has no place once the circle is gone: keep it as the Settings sheet's floating button"
+  print "FAIL Import Audio has no place once the circle is gone: keep it as the Settings page's floating button"
   failed=1
 fi
 if grep -q 'router.select(' $app/App/ContentView.swift && grep -q 'tappedAgain.send' $app/Views/Onboarding/Tour.swift && grep -q 'HomePage.tapAgain' $app/Views/Library/LibraryView.swift; then
