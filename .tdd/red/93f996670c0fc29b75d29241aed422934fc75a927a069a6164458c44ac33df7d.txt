@@ -1,0 +1,13 @@
+test: scripts/tests/favorites-pinned-playlist.test.sh
+time: 2026-12-11T17:26:30Z
+head: de02cd0f47c0d2a517cc209677d8f58e06b88af2
+exit: 1
+failure:
+Add to Playlist always opens the sheet (Favorites is always in it), even with no playlists
+Add to Playlist's Favorites row shows the favorite star (FavoriteSymbol.state)
+Add to Playlist's Favorites row favorites (or unfavorites) through LibraryState.apply(.favorite(...)), like the star
+Favorites is the first row of Add to Playlist
+Favorites is the first tile of Playlists
+The Favorites tile in Playlists opens FavoritesView and has no menu (no delete, rename or pin)
+The Favorites tile on the Library home opens FavoritesView and has no menu or pin drag
+The Library home Playlists shelf shows the Favorites tile (LibraryHomeShelves.favorites)

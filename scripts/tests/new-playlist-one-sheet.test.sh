@@ -17,7 +17,7 @@ shared=$(awk '/^enum AddToPlaylist/ {on=1} on {print} on && /^}/ {exit}' $src)
 new=$(print -r -- "$shared" | awk '/static func presentNew\(\)/ {on=1} on {print} on && /^    }/ {exit}')
 [[ $new == *'askName('* && $new != *'HostedSheet'* ]] || { print -r -- "presentNew() shows the New Playlist alert, never a sheet"; fail=1 }
 pick=$(print -r -- "$shared" | awk '/static func present\(/ {on=1} on {print} on && /^    }/ {exit}')
-[[ $pick == *'playlistIDs.isEmpty'* && $pick == *'askName('* && $pick == *'HostedSheet.present(AddToPlaylistSheet'* ]] || { print -r -- "With no playlists, Add to Playlist goes straight to the New Playlist alert; otherwise it opens the half sheet"; fail=1 }
+[[ $pick == *'HostedSheet.present(AddToPlaylistSheet'* && $pick != *'askName('* ]] || { print -r -- "Add to Playlist always opens the half sheet (Favorites is always in it), also with no playlists; its + makes a new playlist"; fail=1 }
 sheet=$(awk '/^struct AddToPlaylistSheet/ {on=1} on {print} on && /^}/ {exit}' $src)
 [[ $sheet == *'TopBarButton(systemName: "plus", label: "New Playlist")'* && $sheet == *'AddToPlaylist.askName('* ]] || { print -r -- "Add to Playlist's + in the top bar shows the New Playlist alert"; fail=1 }
 [[ $sheet != *'TextField('* && $sheet != *'.focused('* && $sheet != *'naming'* ]] || { print -r -- "Add to Playlist opens with no keyboard: no name field in the sheet"; fail=1 }
