@@ -442,3 +442,6 @@ grep-test	no-raw-font-size	new	c50467b5	lint probe for no_raw_font_size
 grep-test	no-placeholder-sections	old	482bd536	scope widened to Backroom/Core; planted probe caught
 grep-test	play-history	old	482bd536	scope widened to Backroom/Core; planted probe caught
 swift-test	trackerkit	new	0a591390	TrackerKit XCTest suite in the Mac list; unproven until a Mac runs it
+grep-test	mutations-tool	new	0b	runner test: killed, survivor and stale cases
+swift-test	PagerPagesTests	new	0b	edge cases the review's plants slipped past
+swift-test	RecordingPickTests	new	0b	edge cases the review's plants slipped past
