@@ -31,4 +31,4 @@ for step in "$work"/*.step; do
 done
 echo "gate: $ran steps ran, $failed failed"
 [ "$failed" = 0 ] || exit 1
-touch .gate-passed
+[ $# -gt 0 ] || touch .gate-passed
