@@ -5,11 +5,15 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 mkdir -p $tmpdir/Backroom
 mkdir -p $tmpdir/Backroom/Resources
 cp Package.swift $tmpdir/ && cp -R Backroom/Core $tmpdir/Backroom/ && cp -R Tests $tmpdir/ && cp Backroom/Resources/PlaceNames.tsv $tmpdir/Backroom/Resources/ || exit 1
-for module in SwiftUI UIKit Combine AVFoundation; do
-  print -r -- "import $module" > $tmpdir/Backroom/Core/ZZProbe.swift
-  AMR_GUARD_ROOT=$tmpdir scripts/core-package.sh >/dev/null 2>&1 && { print "core-package let a Core file import $module"; exit 1 }
-done
-rm $tmpdir/Backroom/Core/ZZProbe.swift
+if [[ $(uname) == Darwin ]]; then
+  scripts/skip-step.sh "core-package test: the UI-import probe runs on Linux only (macOS has SwiftUI and Combine, so only the Linux Gate job can show Core is Foundation-only); the rest of this test runs" || exit 1
+else
+  for module in SwiftUI UIKit Combine AVFoundation; do
+    print -r -- "import $module" > $tmpdir/Backroom/Core/ZZProbe.swift
+    AMR_GUARD_ROOT=$tmpdir scripts/core-package.sh >/dev/null 2>&1 && { print "core-package let a Core file import $module"; exit 1 }
+  done
+  rm $tmpdir/Backroom/Core/ZZProbe.swift
+fi
 AMR_GUARD_ROOT=$tmpdir scripts/core-package.sh >/dev/null || { print "core-package failed on an unchanged copy of Core"; exit 1 }
 print -r -- 'import Testing
 struct ZZProbeTests {
