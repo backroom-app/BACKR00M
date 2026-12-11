@@ -5,9 +5,8 @@ out=$tmpdir/library-pins-test
 swiftc -o "$out" Backroom/Backend/Library/LibraryPinList.swift scripts/tests/library-pins/main.swift 2>&1 || exit 1
 failed=0
 "$out" || failed=1
-home=Backroom/Views/Library/LibraryHome.swift
-header=$(awk '/^struct LibrarySectionHeader/ { on = 1 } on { print } on && /^}/ { exit }' $home)
-if grep -rq 'LibrarySeeAllHeader' Backroom || grep -q 'Text("See All")' $home; then
+header=$(awk '/^struct LibrarySectionHeader/ { on = 1 } on { print } on && /^}/ { exit }' Backroom/Views/Library/LibraryHome.swift)
+if grep -rq 'LibrarySeeAllHeader' Backroom || grep -q 'Text("See All")' Backroom/Views/Library/LibraryHome.swift; then
   print "FAIL Library's section headers still say See All: the title and an arrow open the list (LibrarySectionHeader)"
   failed=1
 elif [[ $(print -r -- "$header" | grep -c 'NavigationLink') -lt 2 ]]; then
@@ -16,13 +15,13 @@ elif [[ $(print -r -- "$header" | grep -c 'NavigationLink') -lt 2 ]]; then
 else
   print "ok   Library section headers are the title and an arrow, and both open the list"
 fi
-if grep -q 'AddToPlaylist.presentNew()' $home; then
+if grep -q 'AddToPlaylist.presentNew()' Backroom/Views/Library/LibraryHome.swift; then
   print "ok   with no playlists, the Playlists header shows + for a new playlist"
 else
   print "FAIL with no playlists, the Playlists header offers to see all of nothing: show + (AddToPlaylist.presentNew())"
   failed=1
 fi
-if grep -q 'LibraryHomeShelves(' $home; then
+if grep -q 'LibraryHomeShelves(' Backroom/Views/Library/LibraryHome.swift; then
   print "ok   Library's home shows each thing once and hides shelves that add nothing new (LibraryHomeShelves)"
 else
   print "FAIL Library's home shows one single under Songs, Recently Added, Artists and Pinned: pick each shelf through LibraryHomeShelves"
