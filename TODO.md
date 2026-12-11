@@ -162,6 +162,10 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Kanye's artist banner still shows Apple's art as is (a black banner is not replaced by the Commons photo; only artist pictures are) (31).
 - [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
+## Screen pictures (Dec 11, same branch)
+- [ ] (?) Debug builds keep a picture of each screen (Application Support/amr-screens, out of backups and the Files app; JPEG at 2x, index.txt with time, top screen, title, whether anything (sheet or alert) is presented on top, Now Playing and the last touch; newest 400 and at most 150 MB): drawn on the next main-thread turn after every touch ends (all fingers up) and after any screen appears (viewDidAppear), without waiting for a screen update; the 96x208 gray copy, the unchanged check and the JPEG are made on Work.io. Settings › Debug: Keep Screen Pictures (on by default) and Share Screen Pictures (one zip). Written on Linux (rules tested, UIKit only parse-checked), not compiled. Owner to check on phone: no stutter after taps or while scrolling; the folder fills; the zip shares. Unproven: the folder is kept out of backups (isExcludedFromBackup is a no-op on Linux), UIImage handed to the background (Sendable in the iOS SDK), the zip from NSFileCoordinator's .forUploading, and the swizzled sendEvent / viewDidAppear.
+- [ ] Measure on the phone how long one screen picture holds the main thread (DebugSnapshot.image at 2x with afterScreenUpdates false, then ScreenFacts.current()), for example with a signpost around ScreenPictures.take() in Instruments; not measured yet.
+
 ## Corners (Dec 11, same branch)
 - [ ] (?) Picture cards (owner, Dec 11, pick C in the visualizer https://claude.ai/artifact/Rqkm3GPFF9Mru9qkQEC2SK): a small picture's corner is 22.37% of its side and the box around it is that corner plus the padding (tighter than Apple's 26; list boxes again draw their first and last row's corners); big art keeps Library's 4.59% inside a 26 box; padding is 8 at a 44 pt picture and grows with the square root of the picture; every rounded corner in the app is continuous (squircle) like Apple's (`scripts/continuous-corners.py`); the song and profile QR code cards' center picture sits in its white box the same way (`Picture.card`, `PictureFit.card`, `PictureCard`, `.pictureBoxRow`). Written on Linux, not compiled. Owner to check chips, chat cards, list rows, account card and recap on phone.
 - [ ] Settings › Debug hangs on the owner's phone (Dec 11; no crash file, iOS closes the stuck app). Cause not proven: waiting for the build label at the bottom of Settings.
@@ -170,8 +174,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] The gate passes from a clean Linux clone (stops at line 13 today; failing steps listed in the hand-off).
 - [ ] A Linux GitHub job runs the whole gate on every push; the Mac IPA job runs only the Mac steps (`scripts/mac-only.sh`) and the unit tests.
 - [ ] IPA builds run again (Mac jobs queued with no runner since about 17:30 UTC Dec 11).
-- [ ] Debug screen pictures: merge `claude/debug-screen-capture` once its chat is done.
+- [ ] Debug screen pictures are merged (see Screen pictures above; the phone side has not been compiled for iOS yet). Next: pictures of any screen without the owner opening it, taken by a Mac driving the app (owner, Dec 11: "it should be able to capture any view, like with the app in the background"); waits for the new Mac.
 - [ ] Types instead of grep guards; logic in Foundation-only types tested on Linux; one branch, one queue.
+- [ ] The owner's measure (Dec 11), checked in a month: how many times the owner had to say "we fixed this a week ago", "I thought cache/thread/state was fixed and unified" or "don't we have an existing thing for this". Target: zero.
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
