@@ -83,13 +83,16 @@ enum BottomStack {
         let bar = spans(bar, screen) ? bar : .null
         guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
         let kept = remembered.flatMap { $0.screenWidth == screen.width && $0.floats ? $0 : nil }
-        let edgeBar = bar.width < screen.width - 1 ? bar : .null
-        let moving = measuredGap(bar: edgeBar, tabBar: tabBar).map {
-            Rest(minX: edgeBar.minX, maxX: edgeBar.maxX, gap: $0, screenWidth: screen.width)
+        if shown(bar), bar.width < screen.width - 1 {
+            let gap = rest(bar: bar, tabBar: tabBar, screen: screen)?.gap ?? kept?.gap ?? unmeasuredGap
+            return Lane(minX: bar.minX, maxX: bar.maxX, maxY: top - gap)
         }
-        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving
-                ?? glassRest(tabGlass, screen: screen) else { return nil }
+        guard let edges = kept ?? glassRest(tabGlass, screen: screen) else { return nil }
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
+    }
+
+    static func followsBar(from placed: Lane?) -> Bool {
+        placed != nil
     }
 
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {

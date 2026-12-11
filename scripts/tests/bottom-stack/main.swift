@@ -60,15 +60,18 @@ for d in devices {
     }
 
     let docked = CGRect(x: d.barInset + 70, y: tab.minY + 7, width: 140, height: 48)
-    check(keepsBarEdges(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
-          "\(d.name): with the music bar docked in the tab bar the row keeps the music bar's edges, one stack gap above the tab bar")
+    func followsBar(_ lane: BottomStack.Lane?, _ small: CGRect, above y: CGFloat, gap: CGFloat) -> Bool {
+        lane.map { near($0.minX, small.minX) && near($0.maxX, small.maxX) && near($0.maxY, y - gap) } == true
+    }
+    check(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: seen), docked, above: tab.minY, gap: d.stackGap),
+          "\(d.name): with the music bar shrunk into the tab bar the row and dots take the small bar's edges, one stack gap above the tab bar")
 
     check(keepsBarEdges(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: seen), above: tab.minY),
           "\(d.name): with nothing playing the row keeps the music bar's edges, one stack gap above the tab bar")
 
     let sinking = CGRect(x: d.barInset + 37, y: tab.minY - 20, width: bar.width - 50, height: 48)
-    check(keepsBarEdges(BottomStack.lane(bar: sinking, tabBar: tab, screen: screen, remembered: seen), above: sinking.minY),
-          "\(d.name): while the music bar slides into the tab bar the row follows it down without changing width")
+    check(followsBar(BottomStack.lane(bar: sinking, tabBar: tab, screen: screen, remembered: seen), sinking, above: sinking.minY, gap: d.stackGap),
+          "\(d.name): while the music bar slides into the tab bar the row and dots follow its own edges down")
 
     let nearlyDown = CGRect(x: d.barInset + 20, y: tab.minY - 49, width: bar.width - 33, height: 48)
     check(BottomStack.rest(bar: nearlyDown, tabBar: tab, screen: screen) == nil,
@@ -76,8 +79,8 @@ for d in devices {
 
     check(BottomStack.lane(bar: .null, tabBar: tab, screen: screen, remembered: nil) == nil,
           "\(d.name): before any music bar was seen the row is not stretched to the full-width tab bar")
-    check(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil) == nil,
-          "\(d.name): a docked music bar never seen at rest does not stretch the row either")
+    check(followsBar(BottomStack.lane(bar: docked, tabBar: tab, screen: screen, remembered: nil), docked, above: tab.minY, gap: BottomStack.unmeasuredGap),
+          "\(d.name): a shrunk music bar never seen at rest still gives the row its own edges, never the full-width tab bar")
 
     let tabGlass = CGRect(x: d.barInset, y: tab.minY, width: d.size.width - 2 * d.barInset, height: d.tabHeight)
     let tabIcon = CGRect(x: tabGlass.minX + 12, y: tabGlass.minY + 6, width: 60, height: 50)
@@ -240,5 +243,11 @@ check(BottomStack.sheetInsets(box: listBox, page: sheetPage)
 check(BottomStack.sheetInsets(box: .null, page: sheetPage)
         == BottomStack.Insets(leading: Design.List.side, trailing: Design.List.side, bottom: BottomStack.sheetGap),
       "before the list's boxes are measured it keeps the list's usual side margin")
+
+let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
+check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
 
 exit(failed ? 1 : 0)
