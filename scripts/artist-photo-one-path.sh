@@ -8,3 +8,10 @@ if [[ -n "$hits" ]]; then
   print -r -- "$hits"
   exit 1
 fi
+sources=(${(f)"$(find "$root" -name '*.swift' ! -name 'ArtistPhotos.swift' ! -name 'ArtistPhotoRules.swift')"})
+hits=$(grep -nE 'wikidata\.org|wikimedia\.org|ArtistPhotoFind\(|\.artistPhoto\(artistID:' $sources /dev/null)
+if [[ -n "$hits" ]]; then
+  print -r -- "Artist photos are found only in ArtistPhotos (Backend/Search/ArtistPhotos.swift): Apple's photo, then a free Wikimedia Commons photo, then album art. No other photo source:"
+  print -r -- "$hits"
+  exit 1
+fi

@@ -24,6 +24,7 @@ struct OnlineArtistView: View {
     @State private var bannerURL: URL?
     @State private var page: AppleArtistPage?
     @State private var showFullBio = false
+    @State private var photoCredit: String?
     @State private var isLoading = true
     @State private var failure: String?
     @State private var openAlbum: OnlineAlbum?
@@ -869,7 +870,7 @@ struct OnlineArtistView: View {
     /// bio-opener parse behind that; the rows render whenever any of them
     /// has real data, bio or not.
     private var aboutFooter: some View {
-        Group {
+        ZStack {
             if hasFooterContent {
                 VStack(alignment: .leading, spacing: Design.Space.m) {
                     if let bio = page?.bio, !bio.isEmpty {
@@ -906,8 +907,15 @@ struct OnlineArtistView: View {
                     if let genre = topGenre {
                         factRow(label: "Genre", value: genre)
                     }
+                    if let photoCredit {
+                        factRow(label: "Photo", value: photoCredit)
+                    }
                 }
             }
+        }
+        .task(id: artist.name) {
+            _ = await ArtistPhotos.photo(artist.name)
+            photoCredit = ArtistPhotos.credit(artist.name)
         }
     }
 
@@ -915,7 +923,7 @@ struct OnlineArtistView: View {
     private var hasFooterContent: Bool {
         if let bio = page?.bio, !bio.isEmpty { return true }
         if page?.bornFacts.born != nil || page?.bornFacts.from != nil { return true }
-        return topGenre != nil
+        return topGenre != nil || photoCredit != nil
     }
 
     /// Page `"genre"` first (the ⓘ facts' own value), lookup tags behind.
