@@ -142,7 +142,7 @@ struct QueueHeaderOverlay: View {
                             // centered.
                             .offset(y: -0.75)
                             .frame(width: Design.Control.small, height: Design.Control.small)
-                            .playerGlass(in: Circle())
+                            .playerGlyph(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(currentTrack == nil)
