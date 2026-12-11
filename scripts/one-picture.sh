@@ -21,6 +21,13 @@ current=$( (( ${#files} )) && awk '
   line ~ /Image\(uiImage:|Image\(decorative:|AsyncImage\(|Image\(cgImage:/ && line !~ /UIImage\(cgImage:/ { raw = 1 }
   line ~ /\.picture\(/ { raw = 0 }
 ' $files | sort -u)
+shared=$root/Views/Shared/ArtworkView.swift
+if [[ -f $shared ]]; then
+  edge=$(awk '/^struct PictureEdge/ { on = 1 } on { print } on && /^}/ { exit }' $shared)
+  if [[ $edge != *'.glassEffect('* || $edge == *strokeBorder* || $edge == *LinearGradient* ]]; then
+    current=$(print -r -- "$current"; print -r -- "$shared	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect over the picture, no hand-drawn gradient line)")
+  fi
+fi
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi
