@@ -1130,14 +1130,12 @@ struct AlbumDetailView: View {
                     ActionPill(icon: "checkmark", title: "Save", transparent: true, action: editCart.onSave)
                 }
                 .transition(.blurReplace)
-            } else if let editCart, hasThirdButton {
+            } else if let editCart, hasThirdButton || editCart.onUpload != nil {
                 ActionWheel(carts: [
                     WheelCart(left: AnyView(CircleActionButton(icon: "shuffle") { onShuffle?() }.hiddenWhile(flightLive)),
                               center: AnyView(ActionPill(icon: "play.fill", title: "Play") { onPlay?() }),
-                              right: AnyView(thirdButton.hiddenWhile(flightLive))),
-                    WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork)),
-                              center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
-                              right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
+                              right: hasThirdButton ? AnyView(thirdButton.hiddenWhile(flightLive)) : nil),
+                    editSide(editCart)
                 ], startsOnSecond: editCart.startsOnEditSide)
                 .transition(.blurReplace)
             } else {
@@ -1153,6 +1151,16 @@ struct AlbumDetailView: View {
             homeRow.rect = $0
             updateWheelDock(midY: $0.midY + 9.17)
         }
+    }
+
+    private func editSide(_ editCart: AlbumEditCart) -> WheelCart {
+        if let upload = editCart.onUpload {
+            return WheelCart(left: AnyView(CircleActionButton(icon: "square.and.arrow.up", action: upload)),
+                             center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)))
+        }
+        return WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork)),
+                         center: AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit)),
+                         right: AnyView(CircleActionButton(icon: "arrow.triangle.merge", action: editCart.onMerge)))
     }
 
     @ViewBuilder
