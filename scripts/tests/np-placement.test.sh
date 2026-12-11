@@ -4,7 +4,7 @@ app=Backroom
 np=$app/Views/NowPlaying
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 failed=0
-if [[ -f $np/NowPlayingPlacement.swift ]] && swiftc -o "$tmpdir/np-placement" Backroom/Views/Shared/Design.swift $np/NowPlayingPlacement.swift scripts/tests/np-placement/main.swift 2>&1; then
+if [[ -f $np/NowPlayingPlacement.swift ]] && swiftc -o "$tmpdir/np-placement" Backroom/Core/Shared/Design.swift $np/NowPlayingPlacement.swift scripts/tests/np-placement/main.swift 2>&1; then
   "$tmpdir/np-placement" || failed=1
 else
   print "FAIL Now Playing's placement math (NowPlayingPlacement.swift) is missing or does not build"
@@ -18,7 +18,7 @@ else
   print "FAIL the queue overlay's bottom is a fixed number while the waveform moves with the comments layout: measure the scrubber row (paneBottom = NowPlayingPlacement.paneBottom(barRowTop:)) and end the overlay there (frame(maxHeight: paneBottom, alignment: .top))"
   failed=1
 fi
-if grep -q 'queueCut' $np/NowPlayingView.swift Backroom/Views/Shared/Design.swift; then
+if grep -q 'queueCut' $np/NowPlayingView.swift Backroom/Core/Shared/Design.swift; then
   print "FAIL the fixed queue cut (queueCut) is gone: the overlay ends at the measured scrubber"
   failed=1
 fi

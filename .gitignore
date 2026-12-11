@@ -62,3 +62,5 @@ scripts/toolbar-video/results/
 scripts/trace-compare/output/
 scripts/search-snapshots/results/
 .gate-passed
+.build/
+.swiftpm/

@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}" || exit 1
-root=${1:-Backroom/Backend}
-hits=$(find "$root" -name '*.swift' -print0 | xargs -0 awk '
+roots=("$@")
+(( $#roots )) || roots=(Backroom/Backend Backroom/Core)
+hits=$(find $roots -name '*.swift' -print0 | xargs -0 awk '
   FNR == 1 { depth = 0; inside = 0 }
   {
     line = $0

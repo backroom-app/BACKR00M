@@ -1,0 +1,6 @@
+test: scripts/tests/core-package.test.sh
+time: 2026-12-11T20:27:51Z
+head: ccbfcb2faa4c680b95208f1ae2673bc6a25dd8b2
+exit: 1
+failure:
+core-package let a Core file import SwiftUI

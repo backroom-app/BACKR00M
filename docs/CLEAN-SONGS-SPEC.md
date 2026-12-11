@@ -185,9 +185,9 @@ only (the [E] tap and the ••• menu's Make Clean / Play Explicit / Play Cle
   30 ms ramps), AAC writer, and `CleanPrint.make`.
 - `Backend/Clean/CleanListener.swift`: `SpeechAnalyzer` on the vocals, whole
   song or only around a map's fades (the spot check).
-- `Backend/Clean/CleanPlan.swift`, `WorkSafeWords.swift`: words → fades, the
+- `Core/Clean/CleanPlan.swift`, `WorkSafeWords.swift`: words → fades, the
   lyrics help, "couldn't hear clearly" parts, the spot check rule.
-- `Backend/Clean/CleanPrint.swift`: our own sound print (10 ms loudness +
+- `Core/Clean/CleanPrint.swift`: our own sound print (10 ms loudness +
   16 bands every 0.1 s) and the same-recording check (offset, length within
   0.1 s after the offset, loudness and band gaps after removing a level
   change). Thresholds are first guesses: tune on the phone.

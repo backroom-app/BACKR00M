@@ -3,7 +3,7 @@ cd "${0:A:h}/../.."
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/lyric-retry-test
 swiftc -swift-version 6 -o "$out" \
-  Backroom/Backend/Models/MusicModels.swift Backroom/Backend/Lyrics/LyricMatch.swift Backroom/Backend/Lyrics/LyricLookup.swift \
+  Backroom/Core/Models/MusicModels.swift Backroom/Core/Lyrics/LyricMatch.swift Backroom/Backend/Lyrics/LyricLookup.swift \
   Backroom/Backend/Store/Store.swift Backroom/Backend/Support/Hex.swift Backroom/Backend/Store/StoreDisk.swift Backroom/Backend/Store/Locked.swift Backroom/Backend/Store/LRUCache.swift \
   Backroom/Backend/Support/Work.swift Backroom/Backend/Support/WorkActivity.swift Backroom/Backend/Support/Cancellation.swift \
   scripts/tests/lyric-retry/main.swift 2>&1 || exit 1

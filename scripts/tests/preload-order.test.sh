@@ -17,7 +17,7 @@ need $coordinator 'didSet { if pausedByUser, !oldValue, bufferingItem != nil { p
 need $network 'path.isConstrained' "preloading does not know about Low Data Mode"
 need $network 'PlaybackRules.mayPreload(wifiOnly: wifiOnly, metered: expensive.current, lowData: lowData.current)' "the network check does not use PlaybackRules.mayPreload"
 out=$tmpdir/preload-order-test
-if ! swiftc -swift-version 6 -o "$out" $app/Backend/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/preload-order/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/Backend/Playback/PlaybackRules.swift scripts/tests/preload-order/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the preload order test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1
