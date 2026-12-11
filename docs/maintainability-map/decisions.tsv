@@ -1,0 +1,10 @@
+date	unit	decision	why	evidence
+2026-12-11	setup	Run without the pstack plugin	Installing the third-party plugin was refused by the session's permission check; the same discipline is kept by hand: a decision row per choice, each unit proven by running it	plugin install refused at setup
+2026-12-11	1	Delete mcui-parse	Runs xcrun, so on Linux it greps nothing and passes; on the Mac the app build parses every Now Playing port file first	gate portable list ran it as a no-op
+2026-12-11	1	Delete mcui-single-types	The only PlayerStyle is nested in MCUINowPlayingViewModel; a second top-level one is an invalid redeclaration, a nested one in another type is legal and harmless	swiftc probe: invalid redeclaration of 'PlayerStyle'
+2026-12-11	1	Delete favorites-one-path	FavoritesStore declares only toggle(_ item:); toggle(songID:) does not compile	grep finds 0 uses; swiftc probe: extraneous argument label 'songID:'
+2026-12-11	1	Delete header-trailing-icon-one-path and header-icon-glass-search-only	HeaderTrailingIcon and HeaderTrailingGlyph are gone (0 hits); raw frame numbers are already stopped by one-design-file	grep HeaderTrailing and the 22x21 frame: 0 hits
+2026-12-11	1	Delete action-pill-one-path	A second top-level ActionPill is an invalid redeclaration; the old Play Folder labels are gone	swiftc probe: invalid redeclaration of 'ActionPill'; grep Play Folder: 0 hits
+2026-12-11	1	Delete mcui-strict-check	The IPA job builds the app in Swift 6 language mode (project.yml SWIFT_VERSION 6.0) right before the Mac step list, so a data-race error in the port already fails that job	ipa.yml builds, then runs scripts/gate/mac.txt
+2026-12-11	1	Keep shared-pieces-left	Not dead: it checks the TODO.md count against four live baselines; it goes with the last baseline	TODO.md Cache section states 1 place left
+2026-12-11	1	Keep design-map	The owner uses the design map page	hand-off

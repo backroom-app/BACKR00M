@@ -84,6 +84,12 @@ Stage 3 needs the owner's Mac:
 - Should the app import Core as a real module (every used name becomes `public`, and module fences can replace about ten more guards), or keep compiling the same files into the app? Recommended: keep the same files until a fence would delete a guard; then try one folder on the Mac and count the cost.
 - One branch: `main` has nothing this branch lacks (0 ahead, 286 behind), so it can be moved up to this branch without force. 21 of the 29 other branches hold nothing new; 8 hold one or two commits (`claude/focus-album`, `claude/debug-screen-capture`, `review/dataB-base`, `review/uiA-base`, `spike/lnpopup-native-morph-unsplit`, `worktree-agent-af49894e39df2c3a9`, `review/dataB`, `review/uiA`). The default branch is still `spike/lnpopup-native-morph`. Moving `main`, changing the default and deleting branches wait for the owner's OK. `scripts/rename-to-backroom.py` can go once no old branch will be merged.
 
+## Progress on the order of work
+
+`docs/maintainability-map/ledger.tsv` has the state of every guard, lint rule and test (commit column: the unit, then the hash once known). `docs/maintainability-map/decisions.tsv` has every choice made and why.
+
+- Unit 1 done: seven dead or compiler-enforced guards deleted (mcui-parse, mcui-single-types, favorites-one-path, header-trailing-icon-one-path, header-icon-glass-search-only, action-pill-one-path, mcui-strict-check). shared-pieces-left stays until the last baseline goes; design-map stays.
+
 ## The map
 
 `docs/maintainability-map/` holds a survey of commit 47224973: every guard, lint rule, test and source file, each with its class and proposed fix. `SUMMARY.md` has the numbers and the guard families (A to F). Lines marked [unverified] were not checked by running code. Delete the folder when the work is done.
@@ -92,4 +98,5 @@ Stage 3 needs the owner's Mac:
 
 - Swift 6.2.4 (the version Xcode 26.3 on GitHub's Mac image ships): `https://download.swift.org/swift-6.2.4-release/ubuntu2404/swift-6.2.4-RELEASE/swift-6.2.4-RELEASE-ubuntu24.04.tar.gz`, unpacked anywhere, its `usr/bin` first in `PATH`.
 - Everything else: `scripts/ci-tools.sh` (SwiftLint 0.65.1, Deno, Node, zsh, rsync, Postgres). SwiftLint needs `LINUX_SOURCEKIT_LIB_PATH=<swift>/usr/lib`.
-- `./gate.sh` then runs the portable list: 356 steps in under two minutes.
+- `./gate.sh` then runs the portable list in under two minutes and prints the step count.
+- `dpkg` may stop on zsh's config prompt inside `scripts/ci-tools.sh`; `dpkg --force-confold --configure -a` and a second run of the script finish it.
