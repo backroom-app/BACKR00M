@@ -5,7 +5,7 @@ fail=0
 out=$(SOCIAL_LOOK_BASELINE=$dir/empty.baseline scripts/social-look.sh $dir/good 2>&1) || { print -r -- "good fixtures were flagged:"; print -r -- "$out"; fail=1 }
 out=$(SOCIAL_LOOK_BASELINE=$dir/empty.baseline scripts/social-look.sh $dir/bad 2>&1)
 if [[ $? -eq 0 ]]; then print -r -- "bad fixtures passed the guard"; fail=1; fi
-for f in Dots.swift FriendWords.swift FullSheet.swift BlackPage.swift; do
+for f in Dots.swift FriendWords.swift FullSheet.swift BlackPage.swift BlackUnderKeyboard.swift BlackBlock.swift; do
   print -r -- "$out" | grep -q "$f" || { print -r -- "guard missed $f"; fail=1 }
 done
 out=$(SOCIAL_LOOK_BASELINE=$dir/listed.baseline scripts/social-look.sh $dir/listed 2>&1) || { print -r -- "a baselined line was flagged:"; print -r -- "$out"; fail=1 }
@@ -36,10 +36,8 @@ need Backroom/Views/Social/SocialProfile.swift '\.navigationSubtitle\(' "the sch
 if grep 'SocialSample\.schoolSize\|SocialSample\.week' Backroom/Views/Social/SocialProfile.swift | grep -qv 'navigationSubtitle'; then
   print -r -- "FAIL the school's size and week show only under the page title"; fail=1
 fi
-inset=$(grep -n 'safeAreaInset(edge: .bottom)' Backroom/Views/Social/SocialChatPage.swift | head -1 | cut -d: -f1)
-black=$(grep -n 'background { Color.black.ignoresSafeArea() }' Backroom/Views/Social/SocialChatPage.swift | head -1 | cut -d: -f1)
-if [[ -z $inset || -z $black || $black -le $inset ]]; then
-  print -r -- "FAIL Messages: one black background runs under the message bar and the keyboard (set after the bar, ignoring the keyboard)"; fail=1
+if grep -nE 'Color\.black|\.background' Backroom/Views/Social/SocialChatPage.swift; then
+  print -r -- "FAIL Messages has no background of its own: the pushed page's own background runs under the message bar and the keyboard"; fail=1
 fi
 need Backroom/Views/Social/SocialChatPage.swift 'contentShape\(\.contextMenuPreview' "holding a message lifts the bubble in its own shape"
 need Backroom/Views/Social/SocialChatPage.swift 'ArtworkView\.corner\([^)]*inCard:' "a replied song's art follows its card's curve"
