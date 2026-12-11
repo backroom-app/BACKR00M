@@ -20,10 +20,8 @@ struct SongCommentCountButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
             .frame(width: Self.width, height: Design.Control.small)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.16)))
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .dynamicTypeSize(...DynamicTypeSize.large)
@@ -242,11 +240,9 @@ struct SongCommentsPane: View {
                         .frame(width: Design.NowPlaying.commentEqualizerWidth, height: Design.NowPlaying.commentEqualizerHeight)
                 }
             }
-            .foregroundStyle(isOn ? Color.black : Color.white)
             .padding(.horizontal, Design.Space.l)
             .frame(height: Design.Control.small)
-            .background(Capsule().fill(.white.opacity(isOn ? 0.92 : 0.12)))
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: isOn)
         }
         .buttonStyle(.plain)
         .accessibilityAddTraits(isOn ? .isSelected : [])
@@ -331,9 +327,8 @@ struct SongCommentsPane: View {
                     } label: {
                         Image(icon: "xmark")
                             .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
                             .frame(width: Design.NowPlaying.commentReplyX, height: Design.NowPlaying.commentReplyX)
-                            .background(Circle().fill(.white.opacity(0.14)))
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Stop replying")
@@ -367,7 +362,7 @@ struct SongCommentsPane: View {
             .padding(.leading, Design.Space.xl)
             .padding(.trailing, Design.Space.s)
             .frame(minHeight: Design.Control.tap)
-            .background(RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous).fill(.white.opacity(0.1)))
+            .playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous))
         }
     }
 
@@ -401,17 +396,9 @@ struct SongCommentTimeButton: View {
             }
             .font(.footnote.weight(.semibold))
             .monospacedDigit()
-            .foregroundStyle(attached == nil ? Color.white.opacity(0.85) : Color.black)
-            .padding(.horizontal, Design.NowPlaying.commentTimeSide)
+            .padding(.horizontal, Design.Space.l)
             .frame(height: Design.Control.small)
-            .background {
-                if attached == nil {
-                    Capsule().strokeBorder(.white.opacity(0.28), lineWidth: 1)
-                } else {
-                    Capsule().fill(.white.opacity(0.92))
-                }
-            }
-            .contentShape(Capsule())
+            .playerGlass(in: Capsule(), on: attached != nil)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(attached == nil ? "Attach the current time" : "Remove the time")
@@ -426,11 +413,19 @@ struct SongCommentRow: View {
     var onSeek: (TimeInterval) -> Void = { _ in }
 
     @ObservedObject private var comments = SongComments.shared
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    private var nameCapTop: CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(typeSize))
+        let font = UIFont.preferredFont(forTextStyle: comment.isDeleted ? .subheadline : .footnote, compatibleWith: traits)
+        return font.ascender - font.capHeight
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .top, spacing: Design.Space.ml) {
                 SongCommentAvatar(comment: comment, side: isReply ? 24 : 32)
+                    .padding(.top, nameCapTop)
                 VStack(alignment: .leading, spacing: Design.NowPlaying.commentRowGap) {
                     if comment.isDeleted {
                         Text("Comment deleted")
@@ -445,6 +440,7 @@ struct SongCommentRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if !comment.isDeleted {
                     likeButton
+                        .padding(.top, nameCapTop)
                 }
             }
             .padding(.vertical, isReply ? Design.NowPlaying.commentReplyVertical : Design.NowPlaying.commentRowVertical)
@@ -471,7 +467,9 @@ struct SongCommentRow: View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: Design.Space.s) {
                 names
-                chip
+                if comment.version != nil {
+                    chip.frame(height: 0)
+                }
             }
             VStack(alignment: .leading, spacing: Design.Space.xs) {
                 names
@@ -600,13 +598,13 @@ struct SongCommentRow: View {
             Button {
                 UIPasteboard.general.string = comment.text
             } label: {
-                Label("Copy", systemImage: "doc.on.doc")
+                Label("Copy", icon: "doc.on.doc")
             }
             if comment.isMine {
                 Button(role: .destructive) {
                     comments.delete(comment.id)
                 } label: {
-                    Label("Delete", systemImage: "trash")
+                    Label("Delete", icon: "trash")
                 }
             }
         }

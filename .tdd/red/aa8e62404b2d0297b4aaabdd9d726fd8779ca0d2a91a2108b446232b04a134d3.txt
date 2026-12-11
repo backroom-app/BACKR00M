@@ -1,0 +1,16 @@
+test: scripts/tests/music-video-player.test.sh
+time: 2026-12-11T02:10:05Z
+head: d07b1a6992443366436d2f5254a3d9c1dde268ea
+exit: 1
+failure:
+FAIL: music videos open through MusicVideoScreen (Views/NowPlaying/NowPlayingView.swift)
+FAIL: a music video opens in the system's own player (AVPlayerViewController)
+FAIL: the system player opens full screen
+FAIL: the system player leaves the lock screen's song info to Backroom
+FAIL: tapping the music video in Now Playing opens it full screen
+FAIL: the full-screen player follows the next video, or closes when a song comes next
+FAIL: dragging Now Playing's bar on a music video moves the video under the finger (onLiveScrub)
+FAIL: letting go plays from the frame that was shown, not the nearest whole second
+FAIL: Now Playing seeks live only for music videos
+FAIL: PlaybackCoordinator.scrubLive(to:) seeks the video while the finger moves
+FAIL: live scrubbing lands on the exact frame
