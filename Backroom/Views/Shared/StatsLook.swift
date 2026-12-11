@@ -141,10 +141,11 @@ enum TileGrid {
 
 struct TileGridView<Content: View>: View {
     var columns = 3
+    var labels = true
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        LazyVGrid(columns: TileGrid.columns(columns), spacing: TileGrid.rowGap, content: content)
+        LazyVGrid(columns: TileGrid.columns(columns), spacing: labels ? TileGrid.rowGap : TileGrid.columnGap, content: content)
             .padding(.horizontal, TileGrid.inset)
     }
 }

@@ -218,7 +218,6 @@ enum Design {
         static let eraCoverSide: CGFloat = 320
         static let favoritesEmptyIcon: CGFloat = 34
         static let favoritesEmptyInset: CGFloat = 40
-        static let homeCircleIconGap: CGFloat = 1
         static let importButtonGap: CGFloat = 14
         static let newPlaylistIcon: CGFloat = 34
         static let pageDotsPillHeight: CGFloat = 23
@@ -481,7 +480,6 @@ enum Design {
         static let artworkViewPadding: CGFloat = 6
         static let explicitBadgeListCorner: CGFloat = 2
         static let explicitBadgeNowPlayingCorner: CGFloat = 3
-        static let floatingPillPadding: CGFloat = 14
         static let glassFieldHeight: CGFloat = 44
         static let glassSwitcherCorner: CGFloat = 22
         static let glassSwitcherOptionHeight: CGFloat = 36

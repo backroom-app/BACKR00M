@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-552 values, 1469 uses.
+550 values, 1468 uses.
 
 ## Shared values
 
@@ -44,7 +44,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xxs` | 2 | 61 | Album, Artist, Create, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 62 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 81 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 82 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 43 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 96 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 26 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
@@ -609,7 +609,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Library
 
-33 values of its own (`Design.Library`).
+32 values of its own (`Design.Library`).
 
 **FavoritesView** (`Library/FavoritesView.swift`)
 
@@ -621,7 +621,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryHome** (`Library/LibraryHome.swift`)
 
-- padding 8: `Design.Space.m` (line 222)
+- padding 8: `Design.Space.m` (line 223)
 
 **LibrarySectionHeader** (`Library/LibraryHome.swift`)
 
@@ -632,10 +632,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibrarySongRow** (`Library/LibraryHome.swift`)
 
-- spacing 12: `Design.Space.l` (line 457)
-- spacing 2: `Design.Space.xxs` (line 459)
-- spacing 6: `Design.Space.s` (line 460)
-- padding 4: `Design.Space.xs` (line 471)
+- spacing 12: `Design.Space.l` (line 459)
+- spacing 2: `Design.Space.xxs` (line 461)
+- spacing 6: `Design.Space.s` (line 462)
+- padding 4: `Design.Space.xs` (line 473)
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
@@ -661,23 +661,19 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 12: `Design.Space.l` (line 5)
 
-**HomeCircleIcon** (`Library/LibraryView.swift`)
-
-- spacing 1: `Design.Library.homeCircleIconGap` (line 196)
-
 **LibraryView** (`Library/LibraryView.swift`)
 
-- spacing 6: `Design.Space.s` (line 392)
-- font 44: `Design.Library.emptyAlbumsIcon` (line 394)
-- padding 8: `Design.Space.m` (line 396)
-- spacing 14: `Design.Library.importButtonGap` (line 404)
-- size 132: `Design.Library.emptyButtonWidth` (line 407)
-- size 21: `Design.Library.emptyButtonHeight` (line 407)
-- size 132: `Design.Library.emptyButtonWidth` (line 412)
-- size 21: `Design.Library.emptyButtonHeight` (line 412)
-- padding 18: `Design.Library.emptyButtonsTop` (line 417)
-- padding 120: `Design.Library.emptyStateTop` (line 420)
-- padding 32: `Design.Page.messageSide` (line 421)
+- spacing 6: `Design.Space.s` (line 368)
+- font 44: `Design.Library.emptyAlbumsIcon` (line 370)
+- padding 8: `Design.Space.m` (line 372)
+- spacing 14: `Design.Library.importButtonGap` (line 380)
+- size 132: `Design.Library.emptyButtonWidth` (line 383)
+- size 21: `Design.Library.emptyButtonHeight` (line 383)
+- size 132: `Design.Library.emptyButtonWidth` (line 388)
+- size 21: `Design.Library.emptyButtonHeight` (line 388)
+- padding 18: `Design.Library.emptyButtonsTop` (line 393)
+- padding 120: `Design.Library.emptyStateTop` (line 396)
+- padding 32: `Design.Page.messageSide` (line 397)
 
 **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
 
@@ -729,9 +725,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 8: `Design.Space.m` (line 4)
 - constant 23: `Design.Library.pageDotsPillHeight` (line 5)
-- other 7: `Design.Stats.pageDotSize` (line 72)
-- other 7: `Design.Stats.pageDotGap` (line 72)
-- other 7: `Design.Stats.pageDotSize` (line 73)
+- other 7: `Design.Stats.pageDotSize` (line 34)
+- other 7: `Design.Stats.pageDotGap` (line 34)
+- other 7: `Design.Stats.pageDotSize` (line 35)
 
 **PinHistoryView** (`Library/PinHistoryView.swift`)
 
@@ -1295,26 +1291,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
-- size 44: `Design.Onboarding.pressRippleSize` (line 295)
-- size 44: `Design.Onboarding.pressRippleSize` (line 295)
-- size 18: `Design.Onboarding.pressDotSize` (line 297)
-- size 18: `Design.Onboarding.pressDotSize` (line 297)
+- size 44: `Design.Onboarding.pressRippleSize` (line 304)
+- size 44: `Design.Onboarding.pressRippleSize` (line 304)
+- size 18: `Design.Onboarding.pressDotSize` (line 306)
+- size 18: `Design.Onboarding.pressDotSize` (line 306)
 
 **TourOverlay** (`Onboarding/Tour.swift`)
 
-- corner 22: `Design.Onboarding.spotlightCorner` (line 223)
-- spacing 14: `Design.Onboarding.tourCardStack` (line 238)
-- font 26: `Design.Onboarding.tourIconSize` (line 240)
-- size 56: `Design.Onboarding.tourIconTile` (line 241)
-- size 56: `Design.Onboarding.tourIconTile` (line 241)
-- spacing 6: `Design.Space.s` (line 243)
-- spacing 6: `Design.Space.s` (line 251)
-- padding 24: `Design.Space.xxxl` (line 260)
-- size 340: `Design.Onboarding.tourCardMaxWidth` (line 261)
-- padding 120: `Design.Onboarding.tourEdgeRoom` (line 268)
-- padding 20: `Design.Page.side` (line 269)
-- padding 62: `Design.Onboarding.tourTopRoom` (line 283)
-- padding 20: `Design.Page.side` (line 284)
+- corner 22: `Design.Onboarding.spotlightCorner` (line 232)
+- spacing 14: `Design.Onboarding.tourCardStack` (line 247)
+- font 26: `Design.Onboarding.tourIconSize` (line 249)
+- size 56: `Design.Onboarding.tourIconTile` (line 250)
+- size 56: `Design.Onboarding.tourIconTile` (line 250)
+- spacing 6: `Design.Space.s` (line 252)
+- spacing 6: `Design.Space.s` (line 260)
+- padding 24: `Design.Space.xxxl` (line 269)
+- size 340: `Design.Onboarding.tourCardMaxWidth` (line 270)
+- padding 120: `Design.Onboarding.tourEdgeRoom` (line 277)
+- padding 20: `Design.Page.side` (line 278)
+- padding 62: `Design.Onboarding.tourTopRoom` (line 292)
+- padding 20: `Design.Page.side` (line 293)
 
 ### QueueTab
 
@@ -1447,20 +1443,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 248)
-- size 29: `Design.Settings.settingsIconTile` (line 252)
-- size 29: `Design.Settings.settingsIconTile` (line 252)
-- corner 7: `Design.Settings.settingsIconCorner` (line 253)
+- spacing 12: `Design.Space.l` (line 238)
+- size 29: `Design.Settings.settingsIconTile` (line 242)
+- size 29: `Design.Settings.settingsIconTile` (line 242)
+- corner 7: `Design.Settings.settingsIconCorner` (line 243)
 
 **SettingsAccountCard** (`Settings/BackendSettingsView.swift`)
 
-- spacing 14: `Design.Settings.accountGap` (line 391)
-- spacing 2: `Design.Space.xxs` (line 393)
-- padding 6: `Design.Space.s` (line 414)
-- other 60: `Design.Settings.accountAvatarSize` (line 444)
-- size 60: `Design.Settings.accountAvatarSize` (line 449)
-- size 60: `Design.Settings.accountAvatarSize` (line 449)
-- font 28: `Design.Settings.accountPersonIcon` (line 452)
+- spacing 14: `Design.Settings.accountGap` (line 381)
+- spacing 2: `Design.Space.xxs` (line 383)
+- padding 6: `Design.Space.s` (line 404)
+- other 60: `Design.Settings.accountAvatarSize` (line 434)
+- size 60: `Design.Settings.accountAvatarSize` (line 439)
+- size 60: `Design.Settings.accountAvatarSize` (line 439)
+- font 28: `Design.Settings.accountPersonIcon` (line 442)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1519,7 +1515,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-29 values of its own (`Design.Shared`).
+28 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1561,12 +1557,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 72)
-- constant 10: `Design.Space.ml` (line 118)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.Space.xl` (line 119)
-- other 16: `Design.List.side` (line 123)
-- other 16: `Design.List.side` (line 123)
+- constant 10: `Design.Space.ml` (line 121)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.List.side` (line 126)
+- other 16: `Design.List.side` (line 126)
 
 **DotRingLoader** (`Shared/DotRing.swift`)
 
@@ -1594,10 +1590,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GridTile** (`Shared/StatsLook.swift`)
 
-- spacing 6: `Design.Space.s` (line 163)
-- spacing 4: `Design.Space.xs` (line 165)
-- spacing 4: `Design.Space.xs` (line 180)
-- padding 6: `Design.Space.s` (line 191)
+- spacing 6: `Design.Space.s` (line 164)
+- spacing 4: `Design.Space.xs` (line 166)
+- spacing 4: `Design.Space.xs` (line 181)
+- padding 6: `Design.Space.s` (line 192)
 
 **StatNumber** (`Shared/StatsLook.swift`)
 
@@ -1637,11 +1633,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PageCard** (`Shared/SwipePager.swift`)
 
-- constant 28: `Design.Shared.pageCardGap` (line 292)
+- constant 28: `Design.Shared.pageCardGap` (line 286)
 
 **SlidingPageTitle** (`Shared/SwipePager.swift`)
 
-- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 427)
+- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 423)
 
 **View** (`Shared/Theme.swift`)
 
@@ -1665,38 +1661,35 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Shared.glassFieldHeight` (line 192)
-- constant 8: `Design.Space.m` (line 193)
-- constant 3: `Design.Shared.listFirstBoxTop` (line 196)
+- constant 44: `Design.Shared.glassFieldHeight` (line 207)
+- constant 8: `Design.Space.m` (line 208)
+- constant 3: `Design.Shared.listFirstBoxTop` (line 211)
 
 **GlassFieldBox** (`Shared/ToolbarChrome.swift`)
 
-- padding 16: `Design.Space.xl` (line 205)
+- padding 16: `Design.Space.xl` (line 220)
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 242)
-- padding 4: `Design.Space.xs` (line 254)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 263)
-- padding 4: `Design.Space.xs` (line 266)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 269)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 257)
+- padding 4: `Design.Space.xs` (line 269)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 278)
+- padding 4: `Design.Space.xs` (line 281)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 284)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
-- size 22: `Design.Shared.topBarGlyphWidth` (line 165)
-- size 21: `Design.Shared.topBarGlyphHeight` (line 165)
-- size 30: `Design.Shared.topBarGlassSize` (line 167)
-- size 30: `Design.Shared.topBarGlassSize` (line 167)
-- size 30: `Design.Shared.topBarGlassSize` (line 170)
-- size 30: `Design.Shared.topBarGlassSize` (line 170)
+- size 22: `Design.Shared.topBarGlyphWidth` (line 180)
+- size 21: `Design.Shared.topBarGlyphHeight` (line 180)
+- size 30: `Design.Shared.topBarGlassSize` (line 182)
+- size 30: `Design.Shared.topBarGlassSize` (line 182)
+- size 30: `Design.Shared.topBarGlassSize` (line 185)
+- size 30: `Design.Shared.topBarGlassSize` (line 185)
 
 **TopBarSize** (`Shared/ToolbarChrome.swift`)
 
 - constant 44: `Design.Control.tap` (line 79)
-
-**FloatingMorphFace** (`Shared/UniversalButton.swift`)
-
-- constant 14: `Design.Shared.floatingPillPadding` (line 246)
+- constant 8: `Design.Space.m` (line 80)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
@@ -1704,8 +1697,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **View** (`Shared/UniversalButton.swift`)
 
-- padding 6: `Design.Space.s` (line 159)
-- padding 6: `Design.Space.s` (line 159)
+- padding 6: `Design.Space.s` (line 138)
+- padding 6: `Design.Space.s` (line 138)
 
 ### Social
 
@@ -2128,13 +2121,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **StatsPageDots** (`Stats/StatsPageDots.swift`)
 
-- spacing 7: `Design.Stats.pageDotGap` (line 22)
-- size 7: `Design.Stats.pageDotSize` (line 26)
-- size 7: `Design.Stats.pageDotSize` (line 26)
-- size 7: `Design.Stats.pageDotSize` (line 32)
-- size 7: `Design.Stats.pageDotSize` (line 32)
-- other 7: `Design.Stats.pageDotSize` (line 33)
-- other 7: `Design.Stats.pageDotGap` (line 33)
+- spacing 7: `Design.Stats.pageDotGap` (line 27)
+- size 7: `Design.Stats.pageDotSize` (line 31)
+- size 7: `Design.Stats.pageDotSize` (line 31)
+- size 7: `Design.Stats.pageDotSize` (line 37)
+- size 7: `Design.Stats.pageDotSize` (line 37)
+- other 7: `Design.Stats.pageDotSize` (line 38)
+- other 7: `Design.Stats.pageDotGap` (line 38)
 
 ### Trackers
 
