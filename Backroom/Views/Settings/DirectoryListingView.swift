@@ -44,9 +44,9 @@ struct DirectoryListingView: View {
                         Button {
                             playFile(at: index)
                         } label: {
-                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent, place: nil)
+                            SettingsSongRow(artwork: item.artworkURL, title: item.title, subtitle: fileURL.lastPathComponent, boxed: false)
                         }
-                        .pictureBoxRow(SettingsArtRow<EmptyView, EmptyView>.artSide, .of(index, count: audioFiles.count), trailing: Design.Page.side)
+                        .pictureBoxRow(SettingsArtRow<EmptyView, EmptyView>.artSide, trailing: Design.Page.side)
                     }
                 }
             }
