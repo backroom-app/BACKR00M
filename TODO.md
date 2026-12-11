@@ -154,6 +154,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Defaults used until the owner says otherwise: dangerous buttons keep the warning triangle (13); disc selection is the album edit's disc picker (14); the not-counted History mark stays, smaller and gray, only on plays under 10 s (16); Library Artists 6 across (30).
 - [ ] Release: tracker data as a song source and for artist photos needs a license check (39); Wikimedia Commons photos only with free licenses and a credit (31).
 - [ ] Onboarding explains that Inbox opens by pulling down on Social or tapping the Library tab on Social (68).
+- [ ] (?) Reactions: the two word reactions became 🚫 (was NO) and 🤯 (was 🧠⚡); owner may pick others (4).
+- [ ] (?) History: the List / Calendar / Graph switch and the calendar were dropped (the graph is behind Stats' chart button); say if the calendar should come back (19).
+- [ ] (?) The not-counted mark showing on every song (16) had no cause in the History rows (only the session page used its own 30 s rule, now fixed); if it still shows on every play, the phone's history file is needed.
+- [ ] (?) Kanye's artist banner still shows Apple's art as is (a black banner is not replaced by the Commons photo; only artist pictures are) (31).
+- [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
@@ -200,7 +205,6 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [x] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus): they now brighten the album color like Apple Music (7ee66538).
 - [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
 - [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
-- [ ] Debug builds add 2 placeholder pages to every artist page for testing the swipe (ArtistPagePlaceholders); remove when done.
 - [ ] (?) Now Playing artwork / mini bar skip swipe has its own rule (Now Playing chat owns it).
 - [ ] After the next install (rides with the other chats' build): pull the phone touch log, rerun the Stats swipe replay, and look for "page swipe lost" lines (sideways swipes that never started).
 - [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
