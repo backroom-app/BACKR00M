@@ -144,6 +144,8 @@ private struct NewArtistGroupSheet: View {
 struct ArtistTabBar: View {
     let titles: [String]
     let index: Int
+    var deletable: Set<Int> = []
+    var onDelete: (Int) -> Void = { _ in }
     let onSelect: (Int) -> Void
     @Namespace private var chips
 
@@ -168,6 +170,13 @@ struct ArtistTabBar: View {
                                 .glassEffect(.regular.interactive(), in: .capsule)
                                 .contentShape(Capsule())
                                 .onTapGesture { onSelect(i) }
+                                .contextMenu {
+                                    if deletable.contains(i) {
+                                        Button(role: .destructive) { onDelete(i) } label: {
+                                            Label("Delete Group", icon: "trash")
+                                        }
+                                    }
+                                }
                                 .accessibilityAddTraits(i == index ? [.isButton, .isSelected] : .isButton)
                                 .id(i)
                         }
@@ -302,6 +311,12 @@ struct LocalArtistCatalogView: View {
         }
     }
 
+    private func deleteGroup(_ page: ArtistPage) {
+        guard let id = page.customID else { return }
+        customStore.remove(id: id, for: artistName)
+        if selected == page { selected = .all }
+    }
+
     private var albumChoices: [ArtistGroupAlbumChoice] {
         all.sections.compactMap { section in
             section.albumID.map { ArtistGroupAlbumChoice(id: $0, title: section.name, subtitle: section.subtitle) }
@@ -364,7 +379,6 @@ struct LocalArtistCatalogView: View {
     var body: some View {
         let list = pages
         let index = list.firstIndex(of: selected) ?? 0
-        let shown: ArtistPage? = list.indices.contains(index) ? list[index] : nil
         let shownSections = LocalArtistSectionsCache.searched(all, artist: artistName, search: filter).sections
         let pagesStack = ZStack {
             if list.isEmpty {
@@ -383,7 +397,11 @@ struct LocalArtistCatalogView: View {
         return pagesStack
         .safeAreaInset(edge: .top, spacing: 0) {
             if list.count > 1 {
-                ArtistTabBar(titles: list.map(title(of:)), index: index) { selected = list[$0] }
+                ArtistTabBar(titles: list.map(title(of:)),
+                             index: index,
+                             deletable: Set(list.indices.filter { list[$0].customID != nil }),
+                             onDelete: { deleteGroup(list[$0]) },
+                             onSelect: { selected = list[$0] })
             }
         }
         .task(id: "\(state.contentVersion)|\(artistName)") {
@@ -399,18 +417,7 @@ struct LocalArtistCatalogView: View {
                 TopBarButton(systemName: "plus", label: "New Group") { showNewGroup = true }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button { editingSections = true } label: { Label("Edit Sections", menuIcon: "arrow.up.arrow.down") }
-                    if let customID = shown?.customID {
-                        Button(role: .destructive) {
-                            customStore.remove(id: customID, for: artistName)
-                            selected = .all
-                        } label: {
-                            Label("Delete Group", menuIcon: "trash")
-                        }
-                    }
-                }
-                .plainMenuTint()
+                Button("Edit") { editingSections = true }
             }
         }
         .sheet(isPresented: $editingSections) { ArtistSectionsSheet() }
