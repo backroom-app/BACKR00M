@@ -416,12 +416,19 @@ struct LibraryAlbumTile: View {
         GridTile(title: album.title, subtitle: titleOnly ? nil : album.artistName, side: side, nowPlaying: nowPlaying) {
             ArtworkView(url: album.artworkURL, size: side)
                 .animatedCover(album: album.title, artist: album.artistName, side: side)
+                .albumCoverBeforeOpen(album)
                 .albumZoomSource(album, in: zoom, side: side)
         } badge: {
             AlbumDownloadIcon(tracks: album.tracks, label: album.title)
         }
         .frame(width: side, alignment: .leading)
         .albumZoomTap(album, in: opensOnTap ? zoom : nil)
+    }
+}
+
+extension View {
+    func albumCoverBeforeOpen(_ album: LocalAlbum) -> some View {
+        task(id: album.artworkURL == nil ? album.id : nil) { await AlbumFactsStore.fillCover(of: album) }
     }
 }
 

@@ -399,6 +399,7 @@ struct LibraryAlbumCell: View {
         VStack(alignment: .leading, spacing: tight ? 4 : 0) {
             ArtworkView(url: album.artworkURL, size: width)
                 .animatedCover(album: album.title, artist: album.artistName, side: width)
+                .albumCoverBeforeOpen(album)
                 .albumZoomSource(album, in: zoom, side: width)
             if showLabels {
                 // Library is where download lives (not the album screen);
