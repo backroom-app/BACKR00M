@@ -163,16 +163,16 @@ lint	one_html_text	old	47224973
 lint	no_public_personal_log	old	47224973	
 swift-test	artist-photo	old	47224973	
 swift-test	artist-index	old	47224973	
-swift-test	download-phase	old	47224973	
-swift-test	downloaded-videos	old	47224973	
-swift-test	download-reuse	old	47224973	
+swift-test	download-phase	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	downloaded-videos	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	download-reuse	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	download-map-cache	old	47224973	
-swift-test	track-downloader-file	old	47224973	
+swift-test	track-downloader-file	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
 swift-test	lead-credit	old	47224973	
-swift-test	registry-prune	old	47224973	
-swift-test	album-order	old	47224973	
-swift-test	module-moves	old	47224973	
-swift-test	lyric-match	old	47224973	
+swift-test	registry-prune	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	album-order	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	module-moves	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	lyric-match	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	lyric-pick	old	47224973	
 swift-test	lyric-retry	old	47224973	
 swift-test	lyric-late	old	47224973	
@@ -182,13 +182,13 @@ swift-test	catalog-identity	old	47224973
 swift-test	history-core	old	47224973	
 swift-test	album-versions-index	old	47224973	
 swift-test	social-friends	old	47224973	
-swift-test	backroom-link	old	47224973	
+swift-test	backroom-link	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	module-origin	old	47224973	
 swift-test	module-settings	old	47224973	
 swift-test	module-settings-sealed	old	47224973	
 swift-test	zip-limits	old	47224973	
 swift-test	song-length-range	old	47224973	
-swift-test	flac-cut-short	old	47224973	
+swift-test	flac-cut-short	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	social-people-decode	old	47224973	
 swift-test	album-cover-address	old	47224973	
 swift-test	album-notes-text	old	47224973	
@@ -196,16 +196,16 @@ swift-test	apple-music-link	old	47224973
 swift-test	artist-logo-file	old	47224973	
 swift-test	artwork-file-inside	old	47224973	
 swift-test	stream-gated-host	old	47224973	
-swift-test	track-downloader-size	old	47224973	
+swift-test	track-downloader-size	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
 swift-test	ranged-download-size	old	47224973	
 swift-test	module-reload-id	old	47224973	
 swift-test	module-song-length	old	47224973	
-swift-test	tracker-length	old	47224973	
+swift-test	tracker-length	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	saved-json-numbers	old	47224973	
 swift-test	app-data-registry	old	47224973	
 swift-test	tag-text	old	47224973	
-swift-test	title-feature	old	47224973	
-swift-test	artist-credits	old	47224973	
+swift-test	title-feature	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	artist-credits	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	sound-match-limits	old	47224973	
 swift-test	email-code	old	47224973	
 swift-test	artwork-limits	old	47224973	
@@ -213,19 +213,19 @@ swift-test	play-history	old	47224973
 swift-test	artwork-download	old	47224973	
 swift-test	motion-cover	old	47224973	
 swift-test	network-path-builds	old	47224973	
-swift-test	safe-log	old	47224973	
+swift-test	safe-log	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	sealed-place	old	47224973	
 swift-test	lantern	old	47224973	
 swift-test	library-twin	old	47224973	
 swift-test	queue-rows	old	47224973	
 swift-test	preload-order	old	47224973	
 swift-test	search-glass	old	47224973	
-swift-test	search-swipe	old	47224973	
+swift-test	search-swipe	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	page-dots	old	47224973	
 swift-test	floating-circle	old	47224973	
 swift-test	bottom-stack	old	47224973	
 swift-test	swipe-no-chase	old	47224973	
-swift-test	search-repeat	old	47224973	
+swift-test	search-repeat	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	apple-store-lookup	old	47224973	
 swift-test	store-restore	old	47224973	
 swift-test	search-order	old	47224973	
@@ -234,33 +234,33 @@ swift-test	artist-page-parse	old	47224973
 swift-test	module-fetch-bridge	old	47224973	
 swift-test	artist-albums	old	47224973	
 swift-test	lyric-file-read	old	47224973	
-swift-test	artist-page-kept	old	47224973	
-swift-test	album-facts-kept	old	47224973	
+swift-test	artist-page-kept	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	album-facts-kept	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	album-facts-file	old	47224973	
 swift-test	lyric-sidecar	old	47224973	
-swift-test	archive-title	old	47224973	
-swift-test	favorite-symbol	old	47224973	
+swift-test	archive-title	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	favorite-symbol	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	library-pins	old	47224973	
 swift-test	pin-menu	old	47224973	
 swift-test	song-row-badge	old	47224973	
-swift-test	music-folder-change	old	47224973	
+swift-test	music-folder-change	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	folder-watch-rescan	old	47224973	
 swift-test	favorites-file	old	47224973	
-swift-test	music-models	old	47224973	
+swift-test	music-models	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	library-decode	old	47224973	
 swift-test	scan-progress	old	47224973	
 swift-test	library-commit	old	47224973	
-swift-test	tracker-text	old	47224973	
-swift-test	share-text	old	47224973	
-swift-test	versioned-memo	old	47224973	
+swift-test	tracker-text	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	share-text	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	versioned-memo	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	page-swipe	old	47224973	
 swift-test	tests-leave-app-tree-alone	old	47224973	
 swift-test	meaning-pages	old	47224973	
-swift-test	clean-run	old	47224973	
-swift-test	clean-words	old	47224973	
-swift-test	clean-print	old	47224973	
-swift-test	demucs-layout	old	47224973	
-swift-test	duplicate-finder	old	47224973	
+swift-test	clean-run	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	clean-words	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	clean-print	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	demucs-layout	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+swift-test	duplicate-finder	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	version-duplicates	old	47224973	
 swift-test	duplicate-library	old	47224973	
 swift-test	library-import	old	47224973	
@@ -289,7 +289,7 @@ swift-test	artist-song-source	old	47224973
 swift-test	tracker-artist-photo	old	47224973	
 swift-test	artist-release-list	old	47224973	
 swift-test	picture-shape	old	47224973	
-swift-test	picture-nest	old	47224973	
+swift-test	picture-nest	moved	unit4	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 swift-test	picture-address	old	47224973	
 swift-test	artist-photo-sources	old	47224973	
 swift-test	toast-top-bar	old	47224973	
@@ -430,10 +430,10 @@ grep-test	scripts/tests/picture-card-guard.test.sh	old	47224973
 grep-test	scripts/tests/album-cover-before-open.test.sh	old	47224973	
 grep-test	scripts/tests/selection-border-only.test.sh	old	47224973	
 grep-test	scripts/tests/reaction-sheet.test.sh	old	47224973	
-guard	scripts/core-package.sh	new	unit2	Core builds with Foundation alone
+guard	scripts/core-package.sh	old	unit4	now also runs every Core test (swift test)
 grep-test	core-package	new	unit2	probe: UI imports fail core-package
 lint	swiftlint-path-scopes	old	unit2	scope regex reads (Backend|Core)/
 grep-test	tdd-check	old	unit3	covers Tests/BackroomCoreTests; red proof against the old scripts
 grep-test	tdd-open-bugs	old	unit3	covers Tests/BackroomCoreTests; red proof against the old scripts
-guard	scripts/swift-parse.sh	new	unit0	parses every Backroom Swift file on Linux
+guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Linux
 grep-test	swift-parse	new	unit0	probe: an unparsable file fails swift-parse

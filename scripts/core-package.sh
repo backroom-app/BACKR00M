@@ -10,3 +10,14 @@ swift build --scratch-path "$tmpdir" -Xswiftc -warnings-as-errors > "$tmpdir/bui
   tail -5 "$tmpdir/build.log"
   exit 1
 }
+[ -d Tests/BackroomCoreTests ] || exit 0
+swift test --scratch-path "$tmpdir" -Xswiftc -warnings-as-errors > "$tmpdir/test.log" 2>&1
+code=$?
+ran=$(sed -n 's/.*Test run with \([0-9][0-9]*\) tests\{0,1\} .*/\1/p' "$tmpdir/test.log" | tail -1)
+if [ $code -ne 0 ] || [ "${ran:-0}" -eq 0 ]; then
+  echo "Backroom/Core tests (swift test) failed or ran nothing:"
+  grep -E 'error:|recorded an issue|✘|^ *↳ ' "$tmpdir/test.log" | grep -vE '↳ (Testing Library Version|Target Platform)' | head -60
+  tail -5 "$tmpdir/test.log"
+  exit 1
+fi
+echo "core-package: $ran tests passed"
