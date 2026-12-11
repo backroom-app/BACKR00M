@@ -4,6 +4,7 @@ struct SessionDetailView: View {
     let sessionID: UUID
     private let history = HistoryStore.shared
     @ObservedObject private var plays = PlayHistoryStore.shared
+    @ObservedObject private var mod = ModSettings.shared
     @Environment(\.dismiss) private var dismiss
     @State private var session: ListeningSession?
     @State private var missing = false
@@ -45,7 +46,7 @@ struct SessionDetailView: View {
         .listBoxGap()
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle(header.map { SessionCalendar.title($0) } ?? "Session")
+        .navigationTitle(header.map { SessionCalendar.title($0, places: mod.sessionPlaces) } ?? "Session")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .overlay {
@@ -139,7 +140,7 @@ struct SessionDetailView: View {
                     NavigationLink {
                         SessionDetailView(sessionID: parent.id)
                     } label: {
-                        relatedRow("Resumed from \(SessionCalendar.title(parent)), \(HistoryText.shortDay(parent.startedAt))", parent)
+                        relatedRow("Resumed from \(SessionCalendar.title(parent, places: mod.sessionPlaces)), \(HistoryText.shortDay(parent.startedAt))", parent)
                     }
                     if let original = ancestry.last, ancestry.count > 1 {
                         NavigationLink {
