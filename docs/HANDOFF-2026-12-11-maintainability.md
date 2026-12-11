@@ -92,6 +92,13 @@ Stage 3 needs the owner's Mac:
 - Unit 2 done: root `Package.swift` (target `BackroomCore`, path `Backroom/Core`, no test target yet: unit 4 adds it with the first converted tests), 33 Foundation-only files moved from `Backend/<area>/` to `Core/<area>/` and from `Views/Shared` or `Views/Search` to `Core/Shared` and `Core/Search`. `scripts/core-package.sh` builds it with `-warnings-as-errors` in a temp folder; `scripts/tests/core-package.test.sh` proves a SwiftUI, UIKit, Combine or AVFoundation import fails it. Path-scoped checks were widened so no moved file left a guard's sight: SwiftLint `included`/`excluded` read `(Backend|Core)/`, and design-map, one-design-file, release-nslog, db-flush-outside-lock, artwork-download-one-path, create-own-session, search-glass-one-path and two grep tests now read Core too. How that was proven: every gate step ran under strace before and after the move, and the files each step opened were compared (`grep -r` opens by bare name, so names were matched too); every step that lost a moved file was fixed and checked with a planted violation in Core. Checks that look only for SwiftUI code (tile-grid, tab-bar-follows-page) were left on Views: such code cannot build in Core. Reuse that trace for every later move.
 - Unit 3 done: `scripts/test-run.sh` runs one test of either kind (a Swift file runs as `swift test --filter 'BackroomCoreTests\.<Name>/'`, so its tests sit in `struct <Name>`); `scripts/tdd-red.sh` uses it, and `scripts/tdd-check.sh` and `scripts/hooks/tdd-open-bugs.py` count a changed `Tests/BackroomCoreTests/*.swift` like a changed shell test. tdd-check does not rerun Core tests at HEAD: the gate's Core step runs all of them.
 
+- Unit 0 (the review of the gate commits, from the main chat): see the list below.
+
+### Unit 0: review findings
+1. Done: `scripts/swift-parse.sh` parses every Swift file under Backroom with `swiftc -parse` on Linux (3 s); the old mcui-parse did nothing on Linux.
+2. Done: tdd-check fails on a changed test that is in no step list; `module-storage-sealed.test.sh` (never listed since it was added) is in the portable list.
+3. Done: CI passes the head of the branch's last green Gate run (`scripts/ci-last-green.sh`); with none, every commit no other remote branch has is checked. A cancelled run's commits are checked by the next run.
+
 ## The map
 
 `docs/maintainability-map/` holds a survey of commit 47224973: every guard, lint rule, test and source file, each with its class and proposed fix. `SUMMARY.md` has the numbers and the guard families (A to F). Lines marked [unverified] were not checked by running code. Delete the folder when the work is done.

@@ -1,0 +1,8 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-11T20:54:01Z
+head: b1bb283f14f9931d7f60ece7b3752e37444c5400
+exit: 1
+failure:
+FAIL: a new branch's first push checks every commit, not only its newest: expected fail, got exit 0: 
+FAIL: a push whose base is unknown checks every commit no other branch has: expected fail, got exit 0: 
+FAIL: a test in no step list never runs: expected fail, got exit 0: 
