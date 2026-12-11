@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-detail=Backroom/Views/Album/AlbumDetailView.swift
-pieces=Backroom/Views/Album/AlbumRowDownloads.swift
+app_root=Backroom
+detail=$app_root/Views/Album/AlbumDetailView.swift
+pieces=$app_root/Views/Album/AlbumRowDownloads.swift
 grep -q "flightHome" $detail && { print "the way back flies to where the wheel was when the flight started, not where it is now (flightHome)"; exit 1 }
 flyer=$(sed -n '/^struct AlbumDockFlyer/,/^}/p' $pieces)
 print -r -- "$flyer" | grep -q "Animatable" || { print "AlbumDockFlyer is not Animatable, so it can't follow the wheel while it flies"; exit 1 }
