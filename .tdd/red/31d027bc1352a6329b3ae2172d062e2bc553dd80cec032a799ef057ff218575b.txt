@@ -1,7 +1,45 @@
 test: scripts/tests/dot-ring.test.sh
-time: 2026-12-11T14:13:35Z
-head: 3ea13361b7030923742c8b79f0864112eb0727be
+time: 2026-12-11T14:14:32Z
+head: accf112513f67039026509f411a5949481dfd714
 exit: 1
 failure:
-dot-ring: ok
-FAIL: the loading ring has a shaded circle behind it: the dots show on their own
+FAIL: the ring stays centered in its box at 4.05 (middle -0.07437277862636638, 0.07437277862636626)
+FAIL: the ring stays centered in its box at 4.1000000000000005 (middle -0.06060491622495523, 0.0557658093950672)
+FAIL: the ring stays centered in its box at 4.15 (middle -0.08416879415745937, 0.052115489494496015)
+FAIL: the ring stays centered in its box at 4.2 (middle -0.07231311695690845, 0.05520838708091813)
+FAIL: the ring stays centered in its box at 4.25 (middle -0.08924326120440634, 0.025369022028796928)
+FAIL: the ring stays centered in its box at 4.3 (middle -0.07995553417862322, 0.047981906224482784)
+FAIL: the ring stays centered in its box at 4.3500000000000005 (middle -0.09048275489791424, 0.00942046987959061)
+FAIL: the ring stays centered in its box at 4.4 (middle -0.08179896676360099, 0.022698165733038123)
+FAIL: the ring stays centered in its box at 4.45 (middle -0.08838985549004541, 0.002981917953625901)
+FAIL: the ring stays centered in its box at 4.5 (middle -0.07796274851351431, -5.551115123125783e-17)
+FAIL: the ring stays centered in its box at 4.55 (middle -0.0838105281405947, -0.002670346539740409)
+FAIL: the ring stays centered in its box at 4.6000000000000005 (middle -0.07619378955454398, -0.01933548603249935)
+FAIL: the ring stays centered in its box at 4.65 (middle -0.07785292846181785, -0.007071928691970986)
+FAIL: the ring stays centered in its box at 4.7 (middle -0.0749795508392726, -0.036159151005569434)
+FAIL: the ring stays centered in its box at 4.75 (middle -0.07125814384804574, -0.018132858894707837)
+FAIL: the ring stays centered in its box at 4.800000000000001 (middle -0.07375360490209742, -0.05173941937851684)
+FAIL: the ring stays centered in its box at 4.8500000000000005 (middle -0.06389832227526804, -0.03623131162105886)
+FAIL: the ring stays centered in its box at 4.9 (middle -0.07151415050798404, -0.0666971037426024)
+FAIL: the ring stays centered in its box at 4.95 (middle -0.05472201276931554, -0.05472201276931554)
+FAIL: the ring stays centered in its box at 5.0 (middle -0.06714908562959249, -0.07209962505379441)
+FAIL: the ring stays centered in its box at 5.050000000000001 (middle -0.0420634403034309, -0.07257289529408195)
+FAIL: the ring stays centered in its box at 5.1000000000000005 (middle -0.059947721697914014, -0.07634143882583194)
+FAIL: the ring stays centered in its box at 5.15 (middle -0.024168431511663424, -0.08715028075943021)
+FAIL: the ring stays centered in its box at 5.2 (middle -0.05010868855163786, -0.07908178317683992)
+FAIL: the ring stays centered in its box at 5.25 (middle -0.009841209539812046, -0.09527902003105371)
+FAIL: the ring stays centered in its box at 5.300000000000001 (middle -0.02900067408497725, -0.08182429122203733)
+FAIL: the ring stays centered in its box at 5.3500000000000005 (middle -0.0032983256282435036, -0.0954286194533914)
+FAIL: the ring stays centered in its box at 5.4 (middle 2.220446049250313e-16, -0.08376643098787606)
+FAIL: the ring stays centered in its box at 5.45 (middle 0.0027794699617924024, -0.08959934845374529)
+FAIL: the ring stays centered in its box at 5.5 (middle 0.029752286412226325, -0.07475846700013786)
+FAIL: the ring stays centered in its box at 5.550000000000001 (middle 0.004661612811610316, -0.08119558777915686)
+FAIL: the ring stays centered in its box at 5.6000000000000005 (middle 0.02792852443704713, -0.06754787766306944)
+FAIL: the ring stays centered in its box at 5.65 (middle 0.03358013651471381, -0.055692785981438675)
+FAIL: the ring stays centered in its box at 5.7 (middle 0.022141676705387636, -0.06088297036312415)
+FAIL: the ring stays centered in its box at 5.75 (middle 0.03651053613663813, -0.03754158057525084)
+FAIL: the ring stays centered in its box at 5.800000000000001 (middle 0.02974176087948932, -0.04562421572353359)
+FAIL: the ring stays centered in its box at 5.8500000000000005 (middle 0.02695103760643669, -0.02695103760643669)
+FAIL: the ring stays centered in its box at 5.9 (middle 0.036012024839819023, -0.029854995675383855)
+FAIL: the ring stays centered in its box at 5.95 (middle 0.022878243532808124, -0.02244620834535549)
+FAIL: the ring stays centered in its box at 6.0 (middle 0.029415610815995252, -0.005194579327491233)
