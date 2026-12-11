@@ -22,7 +22,7 @@ struct ArtistPhotoView: View {
     var body: some View {
         let photo = self.photo
         ArtworkView(url: ArtistPhotoRules.shown(photo: photo, album: photo == nil ? album : nil),
-                    size: size, keepsOnDisk: known == nil && photo != nil)
+                    size: size, fit: .person, keepsOnDisk: known == nil && photo != nil)
             .task(id: name) {
                 guard known == nil else { return }
                 found = (name, await ArtistPhotos.photo(name))

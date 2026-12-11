@@ -26,5 +26,11 @@ check(near(Picture.corner(80, .inCard(corner: 20, inset: 8)), 12), "art in a car
 check(near(Picture.ring(around: 60, padding: 4), Picture.corner(60) + 4), "a ring around a picture keeps its corner the padding wider")
 check(Picture.corner(80, .cell) == 0, "a quarter of a mosaic has no corner of its own")
 
+for side in [20, 26, 32, 56, 58, 60, 84, 120] as [CGFloat] {
+    check(near(Picture.corner(side, .person), side * 0.2237), "a profile, initial or artist picture rounds at 22.37% of its side, the owner's pick C (\(side) pt)")
+}
+check(sides.allSatisfy { Picture.corner($0, .person) < $0 / 2 }, "a profile or artist picture is never a circle")
+check(near(Picture.ring(around: 60, padding: 4, .person), Picture.corner(60, .person) + 4), "a ring around a profile picture follows the profile corner")
+
 if failed > 0 { print("\(failed) failed"); exit(1) }
 print("picture-shape: all passed")

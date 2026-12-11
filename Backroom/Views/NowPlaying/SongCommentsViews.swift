@@ -131,7 +131,7 @@ struct SongCommentAvatar: View {
 
     var body: some View {
         if comment.isDeleted {
-            Rectangle().fill(.white.opacity(0.12)).picture(side)
+            Rectangle().fill(.white.opacity(0.12)).picture(side, .person)
         } else {
             InitialPicture(name: comment.isMine ? "You" : comment.user,
                            fill: comment.isMine ? Palette.commentMine : Self.color(for: comment.user), side: side)

@@ -5,6 +5,7 @@ enum PictureFit: Hashable, Sendable {
     case inBox(inset: CGFloat)
     case inCard(corner: CGFloat, inset: CGFloat)
     case cell
+    case person
 }
 
 enum Picture {
@@ -19,10 +20,12 @@ enum Picture {
             return min(side * Design.Shared.pictureCornerCap, max(own, card - inset))
         case .cell:
             return 0
+        case .person:
+            return side * Design.Shared.personCornerShare
         }
     }
 
-    static func ring(around side: CGFloat, padding: CGFloat) -> CGFloat {
-        corner(side) + padding
+    static func ring(around side: CGFloat, padding: CGFloat, _ fit: PictureFit = .alone) -> CGFloat {
+        corner(side, fit) + padding
     }
 }
