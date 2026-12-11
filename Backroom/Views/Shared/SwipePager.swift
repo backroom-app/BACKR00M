@@ -43,8 +43,11 @@ struct SwipePager<Page: View>: View {
     private var neighborIndex: Int? { swipe.neighbor }
 
     private var builtPages: [Int] {
-        guard count > 0 else { return [] }
-        return Array(max(0, page - 1)...min(count - 1, page + 1))
+        PagerPages.built(around: page, count: count)
+    }
+
+    private var shownPage: Int {
+        PagerPages.shown(page, count: count)
     }
 
     private func swipeChanged(_ dx: CGFloat) {
@@ -105,25 +108,25 @@ struct SwipePager<Page: View>: View {
             ForEach(builtPages, id: \.self) { index in
                 if cards {
                     content(index)
-                        .environment(\.pagerShowsPage, index == page)
+                        .environment(\.pagerShowsPage, index == shownPage)
                         .environment(\.pagerDrawsBackground, background != nil)
                         .environment(\.pagerGate, gate)
-                        .allowsHitTesting(index == page)
-                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - page), height: pageHeight,
+                        .allowsHitTesting(index == shownPage)
+                        .modifier(PageCard(drag: swipe.drag, side: CGFloat(index - shownPage), height: pageHeight,
                                            towardPage: swipe.neighbor != nil))
                 } else {
                     content(index)
-                        .allowsHitTesting(index == page)
-                        .pageSwipeShift(swipe, side: CGFloat(index - page), axis: axis)
+                        .allowsHitTesting(index == shownPage)
+                        .pageSwipeShift(swipe, side: CGFloat(index - shownPage), axis: axis)
                 }
             }
         }
         .clipShape(SidesOnlyClip())
         .background {
-            if let background {
+            if let background, count > 0 {
                 ZStack {
-                    background(page)
-                    if let neighbor = shown.neighbor {
+                    background(shownPage)
+                    if let neighbor = shown.neighbor, (0..<count).contains(neighbor) {
                         background(neighbor).opacity(shown.fraction)
                     }
                 }

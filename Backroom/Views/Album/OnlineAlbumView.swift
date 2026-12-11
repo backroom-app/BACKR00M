@@ -258,23 +258,13 @@ struct OnlineAlbumView: View {
 
 struct OnlineAlbumVersionsPage: View {
     let album: OnlineAlbum
-    @State private var page: Int
-
-    init(album: OnlineAlbum) {
-        self.album = album
-        _page = State(initialValue: album.versions?.firstIndex { $0.id == album.id } ?? 0)
-    }
 
     var body: some View {
-        if let versions = album.versions, versions.count > 1 {
-            SwipePager(count: versions.count, page: $page, cards: true,
-                       background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) }) { index in
-                OnlineAlbumView(album: versions[index])
-            }
-            .environment(\.albumVersionsShown, versions)
-        } else {
-            OnlineAlbumView(album: album)
-        }
+        let versions = album.versions.flatMap { $0.count > 1 ? $0 : nil } ?? [album]
+        ShelfPager(AlbumShelf(versions.map(ShelfItem.album), opening: album.id, by: \.id)
+                   ?? AlbumShelf([.album(album)], at: 0),
+                   arrows: false)
+            .environment(\.albumVersionsShown, versions.count > 1 ? versions : [])
     }
 
     static func tracks(of versions: [OnlineAlbum]) async -> [MediaItem] {
@@ -286,6 +276,100 @@ struct OnlineAlbumVersionsPage: View {
     }
 }
 
+enum ShelfItem: Identifiable, Equatable {
+    case album(OnlineAlbum)
+    case playlist(OnlinePlaylist)
+    case library(LocalAlbum)
+
+    var id: String {
+        switch self {
+        case .album(let album): album.id
+        case .playlist(let playlist): "playlist.\(playlist.id)"
+        case .library(let album): "library.\(album.id)"
+        }
+    }
+
+    var artworkURL: URL? {
+        switch self {
+        case .album(let album): album.artworkURL
+        case .playlist(let playlist): playlist.artworkURL
+        case .library(let album): album.artworkURL
+        }
+    }
+
+    static func shelf(_ items: [ShelfItem]) -> [ShelfItem] {
+        AlbumShelfOrder.releases(items.map(\.plain), id: \.id) { [$0] }
+    }
+
+    var plain: ShelfItem {
+        guard case .album(var album) = self else { return self }
+        album.versions = nil
+        return .album(album)
+    }
+}
+
+struct ShelfPager: View {
+    let items: [ShelfItem]
+    let arrows: Bool
+    @State private var page: Int
+    @State private var neighborsReady = false
+
+    init(_ shelf: AlbumShelf<ShelfItem>, arrows: Bool) {
+        items = shelf.entries
+        self.arrows = arrows
+        _page = State(initialValue: shelf.index)
+    }
+
+    static func opening(_ item: ShelfItem, in items: [ShelfItem]) -> ShelfPager {
+        let shelf = ShelfItem.shelf(items)
+        return ShelfPager(AlbumShelf(shelf, opening: item.plain.id, by: \.id) ?? AlbumShelf([item], at: 0),
+                          arrows: true)
+    }
+
+    var body: some View {
+        if items.count > 1 {
+            SwipePager(count: items.count, page: $page, cards: true,
+                       background: { AnyView(AlbumBackdrop(url: items[$0].artworkURL)) },
+                       onProgress: { if $0.neighbor != nil, !neighborsReady { neighborsReady = true } }) { index in
+                if index == page || neighborsReady {
+                    ShelfItemPage(item: items[index])
+                        .environment(\.pagerArrows, arrows ? PagerArrows.at(index, count: items.count) : PagerArrows.none)
+                } else {
+                    Color.clear
+                }
+            }
+            .background(TransitionEndProbe { neighborsReady = true })
+        } else if let only = items.first {
+            ShelfItemPage(item: only)
+        }
+    }
+}
+
+private struct ShelfItemPage: View {
+    let item: ShelfItem
+
+    var body: some View {
+        switch item {
+        case .album(let album): OnlineAlbumView(album: album)
+        case .playlist(let playlist): OnlinePlaylistView(playlist: playlist)
+        case .library(let album): LocalAlbumView(album: album)
+        }
+    }
+}
+
+extension OnlineAlbum {
+    static func releases(_ albums: [OnlineAlbum]) -> [OnlineAlbum] {
+        AlbumShelfOrder.releases(albums, id: \.id) { album in
+            (album.versions.flatMap { $0.count > 1 ? $0 : nil } ?? [album]).map { version in
+                var plain = version
+                plain.versions = nil
+                return plain
+            }
+        }
+    }
+}
+
 extension EnvironmentValues {
     @Entry var albumVersionsShown: [OnlineAlbum] = []
+    @Entry var pagerArrows = PagerArrows.none
 }
