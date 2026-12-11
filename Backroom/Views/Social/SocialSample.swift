@@ -291,13 +291,14 @@ struct SocialAvatar: View {
 struct SocialCover: View {
     let song: SocialSong
     let side: CGFloat
+    var corner: CGFloat?
 
     var body: some View {
-        let corner = TileGrid.corner(side)
-        RoundedRectangle(cornerRadius: corner)
+        let radius = corner ?? TileGrid.corner(side)
+        RoundedRectangle(cornerRadius: radius)
             .fill(LinearGradient(colors: song.colors, startPoint: .topLeading, endPoint: .bottomTrailing))
             .frame(width: side, height: side)
-            .artworkOutline(size: side, cornerRadius: corner)
+            .artworkOutline(size: side, cornerRadius: radius)
     }
 }
 
