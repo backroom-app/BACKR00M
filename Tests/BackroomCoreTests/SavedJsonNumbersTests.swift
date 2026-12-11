@@ -9,7 +9,7 @@ struct SavedJsonNumbersTests {
         var plays: [Double]
     }
 
-    @Test func numbersThatAreNotReal() {
+    @Test func numbersThatAreNotReal() throws {
         let odd = Row(title: "A", duration: .infinity, plays: [.nan, -.infinity, 1.5])
         let data = try? StableJSON.encoder().encode(odd)
         #expect(data != nil, "a saved row with a length that is not a real number still encodes")
@@ -22,9 +22,10 @@ struct SavedJsonNumbersTests {
         }
 
         let plain = Row(title: "B", duration: 205, plays: [1, 2.5])
-        let ours = try! StableJSON.encoder().encode(plain)
+        let ours = try StableJSON.encoder().encode(plain)
         let stock: JSONEncoder = { let e = JSONEncoder(); e.outputFormatting = [.sortedKeys]; return e }()
-        #expect(ours == (try! stock.encode(plain)), "normal values are written exactly as before")
+        let stockBytes = try stock.encode(plain)
+        #expect(ours == stockBytes, "normal values are written exactly as before")
         #expect((try? StableJSON.decoder().decode(Row.self, from: ours)) == plain, "normal values read back")
     }
 }

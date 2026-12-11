@@ -79,8 +79,8 @@ guard	scripts/one-enclosing-scroll.sh	old	47224973
 guard	scripts/one-sliding-title.sh	old	47224973	
 guard	scripts/mcui-no-placeholder-fields.sh	old	47224973	
 guard	scripts/db-flush-outside-lock.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/tdd-check.sh	old	47224973	
-guard	swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json	old	47224973	
+guard	scripts/tdd-check.sh	old	e6236c02	starts from every green Gate head; prints every trailer
+guard	scripts/swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json	old	47224973	
 guard	scripts/website-no-placeholders.sh	old	47224973	
 guard	scripts/website-asset-version.sh	old	47224973	
 guard	scripts/mcui-strict-check.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
@@ -161,287 +161,285 @@ lint	no_comments_in_cleaned_files	old	47224973
 lint	one_artwork_template	old	47224973	
 lint	one_html_text	old	47224973	
 lint	no_public_personal_log	old	47224973	
-swift-test	artist-photo	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artist-index	old	47224973	
-swift-test	download-phase	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	downloaded-videos	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	download-reuse	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	download-map-cache	old	47224973	
-swift-test	track-downloader-file	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
-swift-test	lead-credit	old	47224973	
-swift-test	registry-prune	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	album-order	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	module-moves	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	lyric-match	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	lyric-pick	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	lyric-retry	old	47224973	
-swift-test	lyric-late	old	47224973	
-swift-test	dead-link	old	47224973	
-swift-test	saved-match	old	47224973	
-swift-test	catalog-identity	old	47224973	
-swift-test	history-core	old	47224973	
-swift-test	album-versions-index	old	47224973	
-swift-test	social-friends	old	47224973	
-swift-test	backroom-link	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	module-origin	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	module-settings	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	module-settings-sealed	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	zip-limits	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	song-length-range	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	flac-cut-short	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	social-people-decode	old	47224973	
-swift-test	album-cover-address	old	47224973	
-swift-test	album-notes-text	old	47224973	
-swift-test	apple-music-link	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artist-logo-file	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artwork-file-inside	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	stream-gated-host	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	track-downloader-size	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
-swift-test	ranged-download-size	old	47224973	
-swift-test	module-reload-id	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	module-song-length	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	tracker-length	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	saved-json-numbers	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	app-data-registry	old	47224973	
-swift-test	tag-text	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	title-feature	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	artist-credits	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	sound-match-limits	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	email-code	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artwork-limits	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	play-history	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artwork-download	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	motion-cover	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	network-path-builds	old	47224973	
-swift-test	safe-log	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	sealed-place	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	lantern	old	47224973	
-swift-test	library-twin	old	47224973	
-swift-test	queue-rows	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
-swift-test	preload-order	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
-swift-test	search-glass	old	47224973	
-swift-test	search-swipe	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	page-dots	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	floating-circle	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	bottom-stack	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	swipe-no-chase	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	search-repeat	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	apple-store-lookup	old	47224973	
-swift-test	store-restore	old	47224973	
-swift-test	search-order	old	47224973	
-swift-test	library-search	old	47224973	
-swift-test	artist-page-parse	old	47224973	
-swift-test	module-fetch-bridge	old	47224973	
-swift-test	artist-albums	old	47224973	
-swift-test	lyric-file-read	old	47224973	
-swift-test	artist-page-kept	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	album-facts-kept	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	album-facts-file	old	47224973	
-swift-test	lyric-sidecar	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	archive-title	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	favorite-symbol	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	library-pins	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	pin-menu	old	47224973	
-swift-test	song-row-badge	old	47224973	
-swift-test	music-folder-change	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	folder-watch-rescan	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	favorites-file	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	music-models	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	library-decode	old	47224973	
-swift-test	scan-progress	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	library-commit	old	47224973	
-swift-test	tracker-text	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	share-text	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	versioned-memo	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	page-swipe	old	47224973	
-swift-test	tests-leave-app-tree-alone	old	47224973	
-swift-test	meaning-pages	old	47224973	
-swift-test	clean-run	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	clean-words	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	clean-print	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	demucs-layout	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	duplicate-finder	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	version-duplicates	old	47224973	
-swift-test	duplicate-library	old	47224973	
-swift-test	library-import	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	np-placement	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	dot-ring	old	47224973	
-swift-test	real-playing-bars	old	47224973	
-swift-test	sheet-fit	old	47224973	
-swift-test	sheet-fit-settles	old	47224973	
-swift-test	legal-text	old	47224973	
-swift-test	session-page	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	session-places	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	pausing-clock	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artist-section-order	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	album-dock-flight	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	album-open-safety	old	47224973	
-swift-test	album-shelf	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	album-dock-morph	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	tip-rule	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	freeze-log	old	47224973	waits: compiles Debug files with -D DEBUG
-swift-test	drop-upload	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	initial-letter	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	play-tap	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
-swift-test	song-loading	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
-swift-test	scrub-snap	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artist-song-source	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	tracker-artist-photo	old	47224973	waits: TrackerKit on Linux (unit 8b)
-swift-test	artist-release-list	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	picture-shape	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	picture-nest	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-swift-test	picture-address	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	artist-photo-sources	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	toast-top-bar	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	history-sessions	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-swift-test	stats-graph-hold	moved	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-grep-test	scripts/tests/mcui-port-guards.test.sh	old	47224973	
-grep-test	scripts/tests/tap-zone.test.sh	old	47224973	
-grep-test	scripts/tests/artist-photo-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/delete-swipe.test.sh	old	47224973	
-grep-test	scripts/tests/no-press-shrink.test.sh	old	47224973	
-grep-test	scripts/tests/amr-env-debug-only.test.sh	old	47224973	
-grep-test	scripts/tests/native-segmented.test.sh	old	47224973	
-grep-test	scripts/tests/text-button.test.sh	old	47224973	
-grep-test	scripts/tests/sheet-no-accent.test.sh	old	47224973	
-grep-test	scripts/tests/lone-button-section.test.sh	old	47224973	
-grep-test	scripts/tests/button-outside-box.test.sh	old	47224973	
-grep-test	scripts/tests/no-done-button.test.sh	old	47224973	
-grep-test	scripts/tests/download-ring-only.test.sh	old	47224973	
-grep-test	scripts/tests/one-explicit-badge.test.sh	old	47224973	
-grep-test	scripts/tests/download-status-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/see-through-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/sheet-heights.test.sh	old	47224973	
-grep-test	scripts/tests/one-start.test.sh	old	47224973	
-grep-test	scripts/tests/install-stamp.test.sh	old	47224973	
-grep-test	scripts/tests/build-folder.test.sh	old	47224973	
-grep-test	scripts/tests/one-playlist-diff.test.sh	old	47224973	
-grep-test	scripts/tests/supabase-rules.test.sh	old	47224973	
-grep-test	scripts/tests/haiku-relay.test.sh	old	47224973	
-grep-test	scripts/tests/icon-lab-receive.test.sh	old	47224973	
-grep-test	scripts/tests/ota-serve.test.sh	old	47224973	
-grep-test	scripts/tests/edge-functions.test.sh	old	47224973	
-grep-test	scripts/tests/function-deploy.test.sh	old	47224973	
-grep-test	scripts/tests/create-song-length.test.sh	old	47224973	
-grep-test	scripts/tests/artwork-download-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/no-public-personal-log.test.sh	old	47224973	
-grep-test	scripts/tests/release-nslog.test.sh	old	47224973	
-grep-test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973	
-grep-test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
-grep-test	scripts/tests/create-own-session.test.sh	old	47224973	
-grep-test	scripts/tests/module-secret-field.test.sh	old	47224973	
-grep-test	scripts/tests/one-keychain.test.sh	old	47224973	
-grep-test	scripts/tests/lantern-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/lantern-key.test.sh	old	47224973	
-grep-test	scripts/tests/boot-time-reason.test.sh	old	47224973	
-grep-test	scripts/tests/release-strip.test.sh	old	47224973	
-grep-test	scripts/tests/one-search-paint.test.sh	old	47224973	
-grep-test	scripts/tests/floating-row-one-layout.test.sh	old	47224973	
-grep-test	scripts/tests/list-action-row.test.sh	old	47224973	
-grep-test	scripts/tests/list-box-gap.test.sh	old	47224973	
-grep-test	scripts/tests/popover-no-universal.test.sh	old	47224973	
-grep-test	scripts/tests/artist-header.test.sh	old	47224973	
-grep-test	scripts/tests/artist-play.test.sh	old	47224973	
-grep-test	scripts/tests/toolbar-no-tint.test.sh	old	47224973	
-grep-test	scripts/tests/one-store.test.sh	old	47224973	
-grep-test	scripts/tests/one-design-file.test.sh	old	47224973	
-grep-test	scripts/tests/design-map.test.sh	old	47224973	
-grep-test	scripts/tests/toolbar-button-plain.test.sh	old	47224973	
-grep-test	scripts/tests/one-file-store.test.sh	old	47224973	
-grep-test	scripts/tests/favorite-symbol-guard.test.sh	old	47224973	
-grep-test	scripts/tests/library-pull-search.test.sh	old	47224973	
-grep-test	scripts/tests/pin-playing-bars.test.sh	old	47224973	
-grep-test	scripts/tests/top-bar-one-button.test.sh	old	47224973	
-grep-test	scripts/tests/tile-grid-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/one-song-length.test.sh	old	47224973	
-grep-test	scripts/tests/song-pages.test.sh	old	47224973	
-grep-test	scripts/tests/queue-file-rows.test.sh	old	47224973	
-grep-test	scripts/tests/download-one-write.test.sh	old	47224973	
-grep-test	scripts/tests/library-load-off-main.test.sh	old	47224973	
-grep-test	scripts/tests/share-text-guard.test.sh	old	47224973	
-grep-test	scripts/tests/one-memo.test.sh	old	47224973	
-grep-test	scripts/tests/page-swipe-guard.test.sh	old	47224973	
-grep-test	scripts/tests/social-inbox-swipe.test.sh	old	47224973	
-grep-test	scripts/tests/find-friends-search.test.sh	old	47224973	
-grep-test	scripts/tests/inbox-title-fade.test.sh	old	47224973	
-grep-test	scripts/tests/library-jump.test.sh	old	47224973	
-grep-test	scripts/tests/add-to-playlist-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/workflow-hooks.test.sh	old	47224973	
-grep-test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973	
-grep-test	scripts/tests/one-work.test.sh	old	47224973	
-grep-test	scripts/tests/one-local-id.test.sh	old	47224973	
-grep-test	scripts/tests/shared-pieces-left.test.sh	old	47224973	
-grep-test	scripts/tests/one-state.test.sh	old	47224973	
-grep-test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
-grep-test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
-grep-test	scripts/tests/one-sliding-title.test.sh	old	47224973	
-grep-test	scripts/tests/one-enclosing-scroll.test.sh	old	47224973	
-grep-test	scripts/tests/no-build-wait-loops.test.sh	old	47224973	
-grep-test	scripts/tests/tests-own-temp.test.sh	old	47224973	
-grep-test	scripts/tests/mcui-no-placeholder-fields.test.sh	old	47224973	
-grep-test	scripts/tests/tdd-check.test.sh	old	47224973	
-grep-test	scripts/tests/tdd-open-bugs.test.sh	old	47224973	
-grep-test	scripts/tests/db-flush-outside-lock.test.sh	old	47224973	
-grep-test	scripts/tests/website-asset-version.test.sh	old	47224973	
-grep-test	scripts/tests/song-preview.test.sh	old	47224973	
-grep-test	scripts/tests/project-files-in-git.test.sh	old	47224973	
-grep-test	scripts/tests/home-page-by-name.test.sh	old	47224973	
-grep-test	scripts/tests/settings-push.test.sh	old	47224973	
-grep-test	scripts/tests/tab-bar-follows-page.test.sh	old	47224973	
-grep-test	scripts/tests/np-fits-screen.test.sh	old	47224973	
-grep-test	scripts/tests/mini-bar-menu.test.sh	old	47224973	
-grep-test	scripts/tests/np-glass-buttons.test.sh	old	47224973	
-grep-test	scripts/tests/np-title-actions-tap.test.sh	old	47224973	
-grep-test	scripts/tests/np-queue-header.test.sh	old	47224973	
-grep-test	scripts/tests/comment-row-top.test.sh	old	47224973	
-grep-test	scripts/tests/one-scrubber.test.sh	old	47224973	
-grep-test	scripts/tests/music-video-player.test.sh	old	47224973	
-grep-test	scripts/tests/one-destructive-button.test.sh	old	47224973	
-grep-test	scripts/tests/sheet-button-glass.test.sh	old	47224973	
-grep-test	scripts/tests/top-bar-icons.test.sh	old	47224973	
-grep-test	scripts/tests/new-playlist-one-sheet.test.sh	old	47224973	
-grep-test	scripts/tests/favorites-pinned-playlist.test.sh	old	47224973	
-grep-test	scripts/tests/menu-icons.test.sh	old	47224973	
-grep-test	scripts/tests/attach-lyrics-sheet.test.sh	old	47224973	
-grep-test	scripts/tests/one-toast.test.sh	old	47224973	
-grep-test	scripts/tests/search-keeps-top-bar.test.sh	old	47224973	
-grep-test	scripts/tests/create-backdrop.test.sh	old	47224973	
-grep-test	scripts/tests/artist-hold-menu.test.sh	old	47224973	
-grep-test	scripts/tests/artist-chips.test.sh	old	47224973	
-grep-test	scripts/tests/album-description-see-through.test.sh	old	47224973	
-grep-test	scripts/tests/video-row-number.test.sh	old	47224973	
-grep-test	scripts/tests/tip-anchor-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/search-open-light.test.sh	old	47224973	
-grep-test	scripts/tests/hand-icons-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/hand-icons-even.test.sh	old	47224973	
-grep-test	scripts/tests/social-look.test.sh	old	47224973	
-grep-test	scripts/tests/song-menu-one-path.test.sh	old	47224973	
-grep-test	scripts/tests/create-drop-wheel.test.sh	old	47224973	
-grep-test	scripts/tests/one-start-path.test.sh	old	47224973	
-grep-test	scripts/tests/history-only-song.test.sh	old	47224973	
-grep-test	scripts/tests/tracker-artist-download.test.sh	old	47224973	
-grep-test	scripts/tests/no-placeholder-sections.test.sh	old	47224973	
-grep-test	scripts/tests/artist-see-all-top-bar.test.sh	old	47224973	
-grep-test	scripts/tests/artist-about-tap.test.sh	old	47224973	
-grep-test	scripts/tests/similar-artists-in-place.test.sh	old	47224973	
-grep-test	scripts/tests/artist-album-hold.test.sh	old	47224973	
-grep-test	scripts/tests/one-picture.test.sh	old	47224973	
-grep-test	scripts/tests/picture-card-guard.test.sh	old	47224973	
-grep-test	scripts/tests/album-cover-before-open.test.sh	old	47224973	
-grep-test	scripts/tests/selection-border-only.test.sh	old	47224973	
-grep-test	scripts/tests/reaction-sheet.test.sh	old	47224973	
+test	scripts/tests/artist-photo.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-index.test.sh	old	47224973	
+test	scripts/tests/download-phase.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/downloaded-videos.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/download-reuse.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/download-map-cache.test.sh	old	47224973	
+test	scripts/tests/track-downloader-file.test.sh	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
+test	scripts/tests/lead-credit.test.sh	old	47224973	
+test	scripts/tests/registry-prune.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-order.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/module-moves.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/lyric-match.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/lyric-pick.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/lyric-retry.test.sh	old	47224973	
+test	scripts/tests/lyric-late.test.sh	old	47224973	
+test	scripts/tests/dead-link.test.sh	old	47224973	
+test	scripts/tests/saved-match.test.sh	old	47224973	
+test	scripts/tests/catalog-identity.test.sh	old	47224973	
+test	scripts/tests/history-core.test.sh	old	47224973	
+test	scripts/tests/album-versions-index.test.sh	old	47224973	
+test	scripts/tests/social-friends.test.sh	old	47224973	
+test	scripts/tests/backroom-link.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/module-origin.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-settings.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-settings-sealed.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/zip-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/song-length-range.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/flac-cut-short.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/social-people-decode.test.sh	old	47224973	
+test	scripts/tests/album-cover-address.test.sh	old	47224973	
+test	scripts/tests/album-notes-text.test.sh	old	47224973	
+test	scripts/tests/apple-music-link.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-logo-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artwork-file-inside.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/stream-gated-host.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/track-downloader-size.test.sh	old	47224973	TrackerKit test; waits for TrackerKit on Linux (swift-crypto, Stage 2)
+test	scripts/tests/ranged-download-size.test.sh	old	47224973	
+test	scripts/tests/module-reload-id.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/module-song-length.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tracker-length.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/saved-json-numbers.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/app-data-registry.test.sh	old	47224973	
+test	scripts/tests/tag-text.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/title-feature.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/artist-credits.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/sound-match-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/email-code.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artwork-limits.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/play-history.test.sh	split	482bd536	scope widened to Backroom/Core; planted probe caught
+test	scripts/tests/artwork-download.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/motion-cover.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/network-path-builds.test.sh	old	47224973	
+test	scripts/tests/safe-log.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/sealed-place.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/lantern.test.sh	old	47224973	
+test	scripts/tests/library-twin.test.sh	old	47224973	
+test	scripts/tests/queue-rows.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/preload-order.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/search-glass.test.sh	old	47224973	
+test	scripts/tests/search-swipe.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/page-dots.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/floating-circle.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/bottom-stack.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/swipe-no-chase.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/search-repeat.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/apple-store-lookup.test.sh	old	47224973	
+test	scripts/tests/store-restore.test.sh	old	47224973	
+test	scripts/tests/search-order.test.sh	old	47224973	
+test	scripts/tests/library-search.test.sh	old	47224973	
+test	scripts/tests/artist-page-parse.test.sh	old	47224973	
+test	scripts/tests/module-fetch-bridge.test.sh	old	47224973	
+test	scripts/tests/artist-albums.test.sh	old	47224973	
+test	scripts/tests/lyric-file-read.test.sh	old	47224973	
+test	scripts/tests/artist-page-kept.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-facts-kept.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/album-facts-file.test.sh	old	47224973	
+test	scripts/tests/lyric-sidecar.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/archive-title.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/favorite-symbol.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/library-pins.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/pin-menu.test.sh	old	47224973	
+test	scripts/tests/song-row-badge.test.sh	old	47224973	
+test	scripts/tests/music-folder-change.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/folder-watch-rescan.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/favorites-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/music-models.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/library-decode.test.sh	old	47224973	
+test	scripts/tests/scan-progress.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/library-commit.test.sh	old	47224973	
+test	scripts/tests/tracker-text.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/share-text.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/versioned-memo.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/page-swipe.test.sh	old	47224973	
+test	scripts/tests/tests-leave-app-tree-alone.test.sh	old	47224973	
+test	scripts/tests/meaning-pages.test.sh	old	47224973	
+test	scripts/tests/clean-run.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/clean-words.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/clean-print.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/demucs-layout.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/duplicate-finder.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/version-duplicates.test.sh	old	47224973	
+test	scripts/tests/duplicate-library.test.sh	old	47224973	
+test	scripts/tests/library-import.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/np-placement.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/dot-ring.test.sh	old	47224973	
+test	scripts/tests/real-playing-bars.test.sh	old	47224973	
+test	scripts/tests/sheet-fit.test.sh	old	47224973	
+test	scripts/tests/sheet-fit-settles.test.sh	old	47224973	
+test	scripts/tests/legal-text.test.sh	old	47224973	
+test	scripts/tests/session-page.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/session-places.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/pausing-clock.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-section-order.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-dock-flight.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-open-safety.test.sh	old	47224973	
+test	scripts/tests/album-shelf.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/album-dock-morph.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tip-rule.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/freeze-log.test.sh	old	47224973	waits: compiles Debug files with -D DEBUG
+test	scripts/tests/drop-upload.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/initial-letter.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/play-tap.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/song-loading.test.sh	old	47224973	waits: PlaybackRules names PlaybackCoordinator.RepeatMode (Stage 2)
+test	scripts/tests/scrub-snap.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-song-source.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/tracker-artist-photo.test.sh	old	47224973	waits: TrackerKit on Linux (unit 8b)
+test	scripts/tests/artist-release-list.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/picture-shape.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/picture-nest.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
+test	scripts/tests/picture-address.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/artist-photo-sources.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/toast-top-bar.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/history-sessions.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/stats-graph-hold.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
+test	scripts/tests/mcui-port-guards.test.sh	old	47224973	
+test	scripts/tests/tap-zone.test.sh	old	47224973	
+test	scripts/tests/artist-photo-one-path.test.sh	old	47224973	
+test	scripts/tests/delete-swipe.test.sh	old	47224973	
+test	scripts/tests/no-press-shrink.test.sh	old	47224973	
+test	scripts/tests/amr-env-debug-only.test.sh	old	47224973	
+test	scripts/tests/native-segmented.test.sh	old	47224973	
+test	scripts/tests/text-button.test.sh	old	47224973	
+test	scripts/tests/sheet-no-accent.test.sh	old	47224973	
+test	scripts/tests/lone-button-section.test.sh	old	47224973	
+test	scripts/tests/button-outside-box.test.sh	old	47224973	
+test	scripts/tests/no-done-button.test.sh	old	47224973	
+test	scripts/tests/download-ring-only.test.sh	old	47224973	
+test	scripts/tests/one-explicit-badge.test.sh	old	47224973	
+test	scripts/tests/download-status-one-path.test.sh	old	47224973	
+test	scripts/tests/see-through-one-path.test.sh	old	47224973	
+test	scripts/tests/sheet-heights.test.sh	old	47224973	
+test	scripts/tests/one-start.test.sh	old	47224973	
+test	scripts/tests/install-stamp.test.sh	old	47224973	
+test	scripts/tests/build-folder.test.sh	old	47224973	
+test	scripts/tests/one-playlist-diff.test.sh	old	47224973	
+test	scripts/tests/supabase-rules.test.sh	old	47224973	
+test	scripts/tests/haiku-relay.test.sh	old	47224973	
+test	scripts/tests/icon-lab-receive.test.sh	old	47224973	
+test	scripts/tests/ota-serve.test.sh	old	47224973	
+test	scripts/tests/edge-functions.test.sh	old	47224973	
+test	scripts/tests/function-deploy.test.sh	old	47224973	
+test	scripts/tests/create-song-length.test.sh	old	47224973	
+test	scripts/tests/artwork-download-one-path.test.sh	old	47224973	
+test	scripts/tests/no-public-personal-log.test.sh	old	47224973	
+test	scripts/tests/release-nslog.test.sh	old	47224973	
+test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973	
+test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
+test	scripts/tests/create-own-session.test.sh	old	47224973	
+test	scripts/tests/module-secret-field.test.sh	old	47224973	
+test	scripts/tests/one-keychain.test.sh	old	47224973	
+test	scripts/tests/lantern-one-path.test.sh	old	47224973	
+test	scripts/tests/lantern-key.test.sh	old	47224973	
+test	scripts/tests/boot-time-reason.test.sh	old	47224973	
+test	scripts/tests/release-strip.test.sh	old	47224973	
+test	scripts/tests/one-search-paint.test.sh	old	47224973	
+test	scripts/tests/floating-row-one-layout.test.sh	old	47224973	
+test	scripts/tests/list-action-row.test.sh	old	47224973	
+test	scripts/tests/list-box-gap.test.sh	old	47224973	
+test	scripts/tests/popover-no-universal.test.sh	old	47224973	
+test	scripts/tests/artist-header.test.sh	old	47224973	
+test	scripts/tests/artist-play.test.sh	old	47224973	
+test	scripts/tests/toolbar-no-tint.test.sh	old	47224973	
+test	scripts/tests/one-store.test.sh	old	47224973	
+test	scripts/tests/one-design-file.test.sh	old	47224973	
+test	scripts/tests/design-map.test.sh	old	47224973	
+test	scripts/tests/toolbar-button-plain.test.sh	old	47224973	
+test	scripts/tests/one-file-store.test.sh	old	47224973	
+test	scripts/tests/favorite-symbol-guard.test.sh	old	47224973	
+test	scripts/tests/library-pull-search.test.sh	old	47224973	
+test	scripts/tests/pin-playing-bars.test.sh	old	47224973	
+test	scripts/tests/top-bar-one-button.test.sh	old	47224973	
+test	scripts/tests/tile-grid-one-path.test.sh	old	47224973	
+test	scripts/tests/one-song-length.test.sh	old	47224973	
+test	scripts/tests/song-pages.test.sh	old	47224973	
+test	scripts/tests/queue-file-rows.test.sh	old	47224973	
+test	scripts/tests/download-one-write.test.sh	old	47224973	
+test	scripts/tests/library-load-off-main.test.sh	old	47224973	
+test	scripts/tests/share-text-guard.test.sh	old	47224973	
+test	scripts/tests/one-memo.test.sh	old	47224973	
+test	scripts/tests/page-swipe-guard.test.sh	old	47224973	
+test	scripts/tests/social-inbox-swipe.test.sh	old	47224973	
+test	scripts/tests/find-friends-search.test.sh	old	47224973	
+test	scripts/tests/inbox-title-fade.test.sh	old	47224973	
+test	scripts/tests/library-jump.test.sh	old	47224973	
+test	scripts/tests/add-to-playlist-one-path.test.sh	old	47224973	
+test	scripts/tests/workflow-hooks.test.sh	old	47224973	
+test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973	
+test	scripts/tests/one-work.test.sh	old	47224973	
+test	scripts/tests/one-local-id.test.sh	old	47224973	
+test	scripts/tests/shared-pieces-left.test.sh	old	47224973	
+test	scripts/tests/one-state.test.sh	old	47224973	
+test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
+test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
+test	scripts/tests/one-sliding-title.test.sh	old	47224973	
+test	scripts/tests/one-enclosing-scroll.test.sh	old	47224973	
+test	scripts/tests/no-build-wait-loops.test.sh	old	47224973	
+test	scripts/tests/tests-own-temp.test.sh	old	47224973	
+test	scripts/tests/mcui-no-placeholder-fields.test.sh	old	47224973	
+test	scripts/tests/tdd-check.test.sh	old	e6236c02	no-build and no-test refusals, every trailer printed, green heads as the start
+test	scripts/tests/tdd-open-bugs.test.sh	old	e6236c02	a closing quote must sit on the trailer line
+test	scripts/tests/db-flush-outside-lock.test.sh	old	47224973	
+test	scripts/tests/website-asset-version.test.sh	old	47224973	
+test	scripts/tests/song-preview.test.sh	old	47224973	
+test	scripts/tests/project-files-in-git.test.sh	old	47224973	
+test	scripts/tests/home-page-by-name.test.sh	old	47224973	
+test	scripts/tests/settings-push.test.sh	old	47224973	
+test	scripts/tests/tab-bar-follows-page.test.sh	old	47224973	
+test	scripts/tests/np-fits-screen.test.sh	old	47224973	
+test	scripts/tests/mini-bar-menu.test.sh	old	47224973	
+test	scripts/tests/np-glass-buttons.test.sh	old	47224973	
+test	scripts/tests/np-title-actions-tap.test.sh	old	47224973	
+test	scripts/tests/np-queue-header.test.sh	old	47224973	
+test	scripts/tests/comment-row-top.test.sh	old	47224973	
+test	scripts/tests/one-scrubber.test.sh	old	47224973	
+test	scripts/tests/music-video-player.test.sh	old	47224973	
+test	scripts/tests/one-destructive-button.test.sh	old	47224973	
+test	scripts/tests/sheet-button-glass.test.sh	old	47224973	
+test	scripts/tests/top-bar-icons.test.sh	old	47224973	
+test	scripts/tests/new-playlist-one-sheet.test.sh	old	47224973	
+test	scripts/tests/favorites-pinned-playlist.test.sh	old	47224973	
+test	scripts/tests/menu-icons.test.sh	old	47224973	
+test	scripts/tests/attach-lyrics-sheet.test.sh	old	47224973	
+test	scripts/tests/one-toast.test.sh	old	47224973	
+test	scripts/tests/search-keeps-top-bar.test.sh	old	47224973	
+test	scripts/tests/create-backdrop.test.sh	old	47224973	
+test	scripts/tests/artist-hold-menu.test.sh	old	47224973	
+test	scripts/tests/artist-chips.test.sh	old	47224973	
+test	scripts/tests/album-description-see-through.test.sh	old	47224973	
+test	scripts/tests/video-row-number.test.sh	old	47224973	
+test	scripts/tests/tip-anchor-one-path.test.sh	old	47224973	
+test	scripts/tests/search-open-light.test.sh	old	47224973	
+test	scripts/tests/hand-icons-one-path.test.sh	old	47224973	
+test	scripts/tests/hand-icons-even.test.sh	old	47224973	
+test	scripts/tests/social-look.test.sh	old	47224973	
+test	scripts/tests/song-menu-one-path.test.sh	old	47224973	
+test	scripts/tests/create-drop-wheel.test.sh	old	47224973	
+test	scripts/tests/one-start-path.test.sh	old	47224973	
+test	scripts/tests/history-only-song.test.sh	old	47224973	
+test	scripts/tests/tracker-artist-download.test.sh	old	47224973	
+test	scripts/tests/no-placeholder-sections.test.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
+test	scripts/tests/artist-see-all-top-bar.test.sh	old	47224973	
+test	scripts/tests/artist-about-tap.test.sh	old	47224973	
+test	scripts/tests/similar-artists-in-place.test.sh	old	47224973	
+test	scripts/tests/artist-album-hold.test.sh	old	47224973	
+test	scripts/tests/one-picture.test.sh	old	47224973	
+test	scripts/tests/picture-card-guard.test.sh	old	47224973	
+test	scripts/tests/album-cover-before-open.test.sh	old	47224973	
+test	scripts/tests/selection-border-only.test.sh	old	47224973	
+test	scripts/tests/reaction-sheet.test.sh	old	47224973	
 guard	scripts/core-package.sh	old	3139e39f	now also runs every Core test (swift test)
-grep-test	core-package	new	3ac6d49c	probe: UI imports fail core-package
+test	scripts/tests/core-package.test.sh	new	bdc27b28	UI-import probe skipped on a Mac
 lint	swiftlint-path-scopes	old	3ac6d49c	scope regex reads (Backend|Core)/
-grep-test	tdd-check	old	b1bb283f	covers Tests/BackroomCoreTests; red proof against the old scripts
-grep-test	tdd-open-bugs	old	091b793d	Not-a-bug trailer case
 guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Linux
-grep-test	swift-parse	new	4ad7f671	probe: an unparsable file fails swift-parse
-grep-test	gate-runner	new	c50467b5	runner: time limit, immediate failures, skipped count, duplicates, empty list
-grep-test	no-raw-font-size	new	c50467b5	lint probe for no_raw_font_size
-grep-test	no-placeholder-sections	old	482bd536	scope widened to Backroom/Core; planted probe caught
-grep-test	play-history	old	482bd536	scope widened to Backroom/Core; planted probe caught
-swift-test	trackerkit	new	0a591390	TrackerKit XCTest suite in the Mac list; unproven until a Mac runs it
-grep-test	mutations-tool	new	0b	runner test: killed, survivor and stale cases
-swift-test	PagerPagesTests	new	0b	edge cases the review's plants slipped past
-swift-test	RecordingPickTests	new	0b	edge cases the review's plants slipped past
+test	scripts/tests/swift-parse.test.sh	new	4ad7f671	probe: an unparsable file fails swift-parse
+test	scripts/tests/gate-runner.test.sh	new	eb01f16b	a stopped step leaves no child running
+test	scripts/tests/no-raw-font-size.test.sh	new	c50467b5	lint probe for no_raw_font_size
+test	scripts/tests/trackerkit.test.sh	new	0a591390	TrackerKit XCTest suite in the Mac list; unproven until a Mac runs it
+test	scripts/tests/mutations-tool.test.sh	new	181bad93	the mutation runner on a fixture: killed, survivor, stale
+test	Tests/BackroomCoreTests/PagerPagesTests.swift	new	181bad93	kills the pager off-by-one plant
+test	Tests/BackroomCoreTests/RecordingPickTests.swift	new	181bad93	kills the length-slack and empty-album plants
+guard	scripts/mutations.sh	new	181bad93	plants every row of scripts/mutations.tsv; nightly workflow
+guard	scripts/test-run.sh	new	e6236c02	runs one test; refuses a Swift test that does not build or runs none
