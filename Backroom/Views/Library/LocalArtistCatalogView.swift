@@ -31,6 +31,27 @@ struct ArtistCustomGroup: Codable, Identifiable, Equatable {
     var albumIDs: [String]
 }
 
+struct ArtistAppleReleases: Equatable {
+    var albums: [OnlineAlbum] = []
+    var singles: [OnlineAlbum] = []
+    var featured: [OnlineAlbum] = []
+
+    var groups: Set<ArtistAlbumGroup> {
+        var found: Set<ArtistAlbumGroup> = []
+        if !albums.isEmpty { found.insert(.albums) }
+        if !singles.isEmpty { found.insert(.singles) }
+        if !featured.isEmpty { found.insert(.featured) }
+        return found
+    }
+
+    func releases(in group: ArtistAlbumGroup?) -> [(album: OnlineAlbum, group: ArtistAlbumGroup)] {
+        let all: [(album: OnlineAlbum, group: ArtistAlbumGroup)] = albums.map { (album: $0, group: ArtistAlbumGroup.albums) }
+            + singles.map { (album: $0, group: ArtistAlbumGroup.singles) }
+            + featured.map { (album: $0, group: ArtistAlbumGroup.featured) }
+        return all.filter { group == nil || $0.group == group }
+    }
+}
+
 enum ArtistPage: Hashable {
     case all
     case group(ArtistAlbumGroup)
@@ -242,13 +263,16 @@ struct LocalArtistCatalogView: View {
     @State private var showNewGroup = false
     @State private var editingSections = false
     @State private var swipe = PageSwipeState()
+    @State private var appleTracks: [String: [MediaItem]] = [:]
+    private let apple: ArtistAppleReleases
 
     @State private var model: (artist: String, sections: LocalArtistSections)?
 
     private typealias EraSection = LocalArtistSection
 
-    init(artistName: String, start: ArtistPage = .all) {
+    init(artistName: String, start: ArtistPage = .all, apple: ArtistAppleReleases = ArtistAppleReleases()) {
         self.artistName = artistName
+        self.apple = apple
         _selected = State(initialValue: start)
     }
 
@@ -260,7 +284,7 @@ struct LocalArtistCatalogView: View {
     }
 
     private var pages: [ArtistPage] {
-        let present = Set(all.sections.map(\.group))
+        let present = Set(all.sections.map(\.group)).union(apple.groups)
         let ordered = ArtistSectionOrder.libraryPages(shelves.order).flatMap { page -> [ArtistPage] in
             switch page {
             case .albums: present.contains(.albums) ? [.group(.albums)] : []
@@ -276,25 +300,42 @@ struct LocalArtistCatalogView: View {
     private func sections(for page: ArtistPage, in all: [EraSection]) -> [EraSection] {
         switch page {
         case .all:
-            return newestFirst(all)
+            return releases(library: all, apple: appleSections(nil))
         case .group(let group):
-            return newestFirst(all.filter { $0.group == group })
+            return releases(library: all.filter { $0.group == group }, apple: appleSections(group))
         case .custom(let id):
             let ids = Set(customStore.groups(for: artistName).first { $0.id == id }?.albumIDs ?? [])
-            return newestFirst(all.filter { $0.albumID.map(ids.contains) ?? false })
+            return releases(library: all.filter { $0.albumID.map(ids.contains) ?? false }, apple: [])
         }
     }
 
     private func year(of section: EraSection) -> Int? {
-        section.tracks.compactMap(\.year).first
+        section.online?.year ?? section.tracks.compactMap(\.year).first
     }
 
-    private func newestFirst(_ list: [EraSection]) -> [EraSection] {
-        list.enumerated().sorted { a, b in
-            let ya = year(of: a.element) ?? Int.min
-            let yb = year(of: b.element) ?? Int.min
-            return ya != yb ? ya > yb : a.offset < b.offset
-        }.map(\.element)
+    private func releases(library: [EraSection], apple: [EraSection]) -> [EraSection] {
+        let entry = { (section: EraSection) in ArtistReleaseList.Entry(title: section.name, year: year(of: section), item: section) }
+        return ArtistReleaseList.merged(library: library.map(entry), apple: apple.map(entry))
+    }
+
+    private func appleSections(_ group: ArtistAlbumGroup?) -> [EraSection] {
+        let needle = filter.trimmingCharacters(in: .whitespacesAndNewlines)
+        return apple.releases(in: group).compactMap { release -> EraSection? in
+            let album = release.album
+            guard needle.isEmpty || album.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil else { return nil }
+            let tracks = appleTracks[album.id] ?? []
+            let count = tracks.isEmpty ? album.trackCount : tracks.count
+            let sub = [album.year.map(String.init), count.map { "\($0) \($0 == 1 ? "song" : "songs")" }]
+                .compactMap { $0 }.joined(separator: " · ")
+            return EraSection(id: "apple.\(album.id)", name: album.title, subtitle: sub, coverURL: album.artworkURL,
+                              tracks: tracks, group: release.group, albumID: nil, online: album)
+        }
+    }
+
+    private func loadTracks(of section: EraSection) async {
+        guard let album = section.online, appleTracks[album.id] == nil else { return }
+        guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
+        appleTracks[album.id] = AlbumPresentation.canonicalOrder(tracks)
     }
 
     private func title(of page: ArtistPage) -> String {
@@ -452,6 +493,7 @@ struct LocalArtistCatalogView: View {
                              Task { await OfflineDownloadManager.shared.downloadBatch(streams, label: section.name) }
                          })
         }
+        .task(id: section.id) { await loadTracks(of: section) }
 
         ForEach(Array(section.tracks.enumerated()), id: \.element.id) { idx, track in
             trackRow(track: track, indexInEra: idx, sectionTracks: section.tracks)

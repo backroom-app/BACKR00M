@@ -1,0 +1,8 @@
+test: scripts/tests/artist-release-list.test.sh
+time: 2026-12-11T04:27:20Z
+head: 590e52dc920b596ffa195e9e983e5f9eea1ab5b4
+exit: 1
+failure:
+artist release list: ok
+the artist See All lists only library albums (owner, Dec 11: library and Apple)
+the artist page's See All doesn't hand over Apple's albums
