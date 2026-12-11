@@ -43,12 +43,12 @@ struct HistorySongSection: View {
             Section {
                 ForEach(Array(shown.enumerated()), id: \.offset) { offset, line in
                     row(line)
-                        .pictureBoxRow(VersionRow.side, .of(offset, count: shown.count, more: note != nil))
+                        .pictureBoxRow(.historyRow, .of(offset, count: shown.count, more: note != nil))
                 }
                 if let note {
                     Text(note)
                         .foregroundStyle(.secondary)
-                        .pictureBoxRow(VersionRow.side, shown.isEmpty ? .only : .last)
+                        .pictureBoxRow(.historyRow, shown.isEmpty ? .only : .last)
                 }
             } header: {
                 HStack {

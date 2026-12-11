@@ -187,12 +187,12 @@ struct SocialRepliedCard: View {
     let person: SocialPerson
 
     var body: some View {
-        PictureCard(side: Design.Social.repliedArt, fill: .tintedGlass(.white.opacity(0.18))) {
-            SocialCover(song: song, side: Design.Social.repliedArt, fit: .card)
+        PictureCard(look: .replied, fill: .tintedGlass(.white.opacity(0.18))) {
+            SocialCover(song: song, side: PictureCardLook.replied.side, fit: .card)
         } content: {
-            VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
-                Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
-                Text("Replied to \(person.firstName)’s listen").font(.caption).foregroundStyle(.white.opacity(0.75))
+            VStack(alignment: .leading, spacing: PictureCardLook.replied.textGap) {
+                Text(song.title).font(PictureCardLook.replied.title).foregroundStyle(.white)
+                Text("Replied to \(person.firstName)’s listen").font(PictureCardLook.replied.subtitle).foregroundStyle(.white.opacity(0.75))
             }
         }
     }

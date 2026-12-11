@@ -1,7 +1,7 @@
 Backroom/Views/Social/SocialInbox.swift	hard-coded black	.background(Color.black)
 Backroom/Views/Social/SocialInbox.swift	hard-coded black	.background(shape.fill(recap.song.colors.first ?? .black))
 Backroom/Views/Social/SocialInbox.swift	name ends in dots	.lineLimit(1)
-Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text(song.title).font(.footnote.weight(.medium)).foregroundStyle(.white).lineLimit(1)
+Backroom/Views/Social/SocialProfile.swift	name ends in dots	Text(song.title).font(PictureCardLook.chips.title).foregroundStyle(.white).lineLimit(1)
 Backroom/Views/Social/SocialProfileCode.swift	hard-coded black	let renderer = ImageRenderer(content: card.padding(Design.Social.codeExportInset).background(Color.black))
 Backroom/Views/Social/SocialProfileCode.swift	name ends in dots	.lineLimit(1)
 Backroom/Views/Social/SocialRecapReveal.swift	name ends in dots	Text("\(track.song.artist) · \(track.plays) plays").font(.subheadline).foregroundStyle(.white.opacity(0.75)).lineLimit(1)

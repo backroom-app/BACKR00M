@@ -34,7 +34,7 @@ struct PlaylistHistoryView: View {
                             }
                             Button("Remove Name", icon: "tag.slash", role: .destructive) { history.removeSnapshot(snapshot.id) }
                         }
-                        .pictureBoxRow(VersionRow.side, .of(offset, count: snapshots.count))
+                        .pictureBoxRow(.versionRow, .of(offset, count: snapshots.count))
                     }
                 }
             }
@@ -52,12 +52,12 @@ struct PlaylistHistoryView: View {
                         }
                     }
                     }
-                    .pictureBoxRow(VersionRow.side, .of(offset, count: revisions.count, more: !versionsLoaded))
+                    .pictureBoxRow(.versionRow, .of(offset, count: revisions.count, more: !versionsLoaded))
                 }
                 if !versionsLoaded, !revisions.isEmpty {
                     ProgressView()
                         .frame(maxWidth: .infinity)
-                        .pictureBoxRow(VersionRow.side, .last)
+                        .pictureBoxRow(.versionRow, .last)
                 }
             }
         }
@@ -139,7 +139,7 @@ struct PlaylistHistoryView: View {
 }
 
 struct VersionRow: View {
-    static let side: CGFloat = 44
+    static let side: CGFloat = PictureCardLook.versionRow.side
     let icon: String
     let title: String
     let line: String
@@ -153,19 +153,20 @@ struct VersionRow: View {
     }
 
     var body: some View {
-        HStack(spacing: 12) {
+        HStack(spacing: PictureCardLook.versionRow.spacing) {
             Image(icon: icon)
-                .font(.body.weight(.semibold))
+                .font(PictureCardLook.versionRow.detail)
                 .foregroundStyle(tone ?? Color.white)
                 .frame(width: Self.side, height: Self.side)
                 .background(RoundedRectangle(cornerRadius: Picture.corner(Self.side, .card), style: .continuous).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
-            VStack(alignment: .leading, spacing: 2) {
+            VStack(alignment: .leading, spacing: PictureCardLook.versionRow.textGap) {
                 Text(title)
-                    .font(.body.weight(current ? .semibold : .regular))
+                    .font(PictureCardLook.versionRow.title)
+                    .fontWeight(current ? .semibold : .regular)
                     .foregroundStyle(dimmed ? Color.secondary : Color.primary)
                     .lineLimit(1)
                 Text(line)
-                    .font(.subheadline)
+                    .font(PictureCardLook.versionRow.subtitle)
                     .foregroundStyle(.secondary)
                     .lineLimit(1)
             }
