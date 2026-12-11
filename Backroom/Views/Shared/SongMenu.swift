@@ -1,19 +1,13 @@
 import SwiftUI
 
-struct SongMenu: View {
+enum SongMenu {
     enum Source {
         case item(MediaItem)
         case lookup(@MainActor () async -> MediaItem?)
     }
 
-    let source: Source
-
-    var body: some View {
-        Button("Add to Playlist…", icon: "text.badge.plus") { run { AddToPlaylist.present([$0]) } }
-        Button("Share…", icon: "square.and.arrow.up") { run { ShareKit.song($0) } }
-    }
-
-    private func run(_ action: @escaping @MainActor (MediaItem) -> Void) {
+    @MainActor
+    static func run(_ source: Source, _ action: @escaping @MainActor (MediaItem) -> Void) {
         switch source {
         case .item(let item):
             action(item)
@@ -27,12 +21,18 @@ struct SongMenu: View {
 
 extension View {
     func songMenu(_ song: MediaItem) -> some View {
-        contextMenu { SongMenu(source: .item(song)) }
-            .plainMenuTint()
+        songMenu(source: .item(song))
     }
 
     func songMenu(finding find: @escaping @MainActor () async -> MediaItem?) -> some View {
-        contextMenu { SongMenu(source: .lookup(find)) }
-            .plainMenuTint()
+        songMenu(source: .lookup(find))
+    }
+
+    private func songMenu(source: SongMenu.Source) -> some View {
+        self.contextMenu {
+            Button("Add to Playlist…", icon: "text.badge.plus") { SongMenu.run(source) { AddToPlaylist.present([$0]) } }
+            Button("Share…", icon: "square.and.arrow.up") { SongMenu.run(source) { ShareKit.song($0) } }
+        }
+        .plainMenuTint()
     }
 }
