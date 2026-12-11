@@ -515,6 +515,7 @@ enum Design {
         static let coverTextGap: CGFloat = 14
         static let facesOverlap: CGFloat = 0.3
         static let facesRing: CGFloat = 1.5
+        static let findFace: CGFloat = 56
         static let iconButton: CGFloat = 40
         static let linkBarGap: CGFloat = 7
         static let linkBarInset: CGFloat = 14

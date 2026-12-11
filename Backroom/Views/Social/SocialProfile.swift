@@ -156,6 +156,9 @@ struct SocialFindFriends: View {
     @State private var busy: Set<String> = []
     @State private var problem: String?
     @State private var searching = false
+    @State private var opened: SocialFriends.Person?
+    private static let rowInsets = EdgeInsets(top: 0, leading: GlassField.inset * Design.Search.searchScopeInset,
+                                              bottom: 0, trailing: GlassField.inset * Design.Search.searchScopeInset)
 
     private var me: String? { account.socialUserID }
     private var typed: Bool { SocialFriends.cleaned(query).count >= 2 }
@@ -170,32 +173,37 @@ struct SocialFindFriends: View {
         NavigationStack {
             List {
                 if let problem, listed {
-                    Section { Text(problem).font(.footnote).foregroundStyle(Palette.secondaryText) }
+                    Section {
+                        Text(problem).font(.footnote).foregroundStyle(Palette.secondaryText)
+                            .listRowBackground(Color.clear)
+                            .listRowInsets(Self.rowInsets)
+                    }
                 }
                 if typed {
-                    if !found.isEmpty {
-                        Section("People") { ForEach(found) { row($0) } }
-                    }
+                    section("People", found)
                 } else {
                     section("Friend Requests", people(.incoming))
                     section("Friends", people(.friends))
                     section("Requested", people(.requested))
                 }
             }
-            .overlay { emptyState }
-            .listBoxGap()
+            .listStyle(.plain)
             .scrollContentBackground(.hidden)
-            .background(Color.black)
+            .scrollDismissesKeyboard(.immediately)
+            .overlay { emptyState }
+            .safeAreaInset(edge: .top, spacing: 0) {
+                GlassSearchField(prompt: "Search names", text: $query)
+                    .padding(.horizontal, Design.Search.searchBarSide)
+            }
             .navigationTitle("Find Friends")
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search names")
+            .navigationDestination(item: $opened) { SocialLiveProfile(person: $0) }
             .task(id: me) { await reload() }
             .task(id: query) { await search() }
             .refreshable { await reload() }
         }
         .tint(nil)
-        .sheetHeights([.large])
-        .preferredColorScheme(.dark)
+        .socialSheet()
     }
 
     @ViewBuilder private var emptyState: some View {
@@ -215,49 +223,52 @@ struct SocialFindFriends: View {
 
     @ViewBuilder private func section(_ title: String, _ list: [SocialFriends.Person]) -> some View {
         if !list.isEmpty {
-            Section(title) { ForEach(list) { row($0) } }
+            Section {
+                ForEach(list) { row($0) }
+            } header: {
+                Text(title).listRowInsets(Self.rowInsets)
+            }
         }
     }
 
     private func row(_ person: SocialFriends.Person) -> some View {
         let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
         return HStack(spacing: Design.Space.l) {
-            NavigationLink { SocialLiveProfile(person: person) } label: {
+            Button { opened = person } label: {
                 HStack(spacing: Design.Space.l) {
-                    SocialAvatar(person: shown, side: 40)
+                    SocialAvatar(person: shown, side: Design.Social.findFace)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                        Text(person.name).font(.body.weight(.semibold)).foregroundStyle(.white)
+                        TileLabel(text: person.name, font: .subheadline, color: .white)
                         if let handle = person.handle, person.displayName != nil {
-                            Text("@\(handle)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                            TileLabel(text: "@\(handle)", font: .footnote, color: Palette.secondaryText)
                         }
                     }
-                    Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(person.name)
             action(for: person)
         }
+        .padding(.vertical, Design.Space.ml)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+        .listRowInsets(Self.rowInsets)
     }
 
     @ViewBuilder private func action(for person: SocialFriends.Person) -> some View {
         if let me {
-            switch SocialFriends.state(of: person.id, me: me, in: rows) {
-            case .none:
-                Button("Add") { change(person) { try await account.requestFriend(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .requested:
-                Button("Requested") { change(person) { try await account.endFriendship(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .incoming:
-                Button("Accept") { change(person) { try await account.acceptFriend(person.id) } }
-                    .buttonStyle(.glassPillCompact)
-                    .disabled(busy.contains(person.id))
-            case .friends:
-                EmptyView()
+            let state = SocialFriends.state(of: person.id, me: me, in: rows)
+            SocialFriendButton(state: state) {
+                switch state {
+                case .none: change(person) { try await account.requestFriend(person.id) }
+                case .requested: change(person) { try await account.endFriendship(person.id) }
+                case .incoming: change(person) { try await account.acceptFriend(person.id) }
+                case .friends: opened = person
+                }
             }
+            .disabled(busy.contains(person.id))
         }
     }
 

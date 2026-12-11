@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-536 values, 1396 uses.
+537 values, 1401 uses.
 
 ## Shared values
 
@@ -44,7 +44,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 76 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.ml` | 10 | 40 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.ml` | 10 | 41 | Album, Artist, Create, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 94 | Album, Artist, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 24 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
@@ -1609,11 +1609,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 193)
-- padding 4: `Design.Space.xs` (line 205)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 214)
-- padding 4: `Design.Space.xs` (line 217)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 220)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 210)
+- padding 4: `Design.Space.xs` (line 222)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 231)
+- padding 4: `Design.Space.xs` (line 234)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 237)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
@@ -1643,7 +1643,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Social
 
-50 values of its own (`Design.Social`).
+51 values of its own (`Design.Social`).
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
@@ -1703,32 +1703,37 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
-- spacing 12: `Design.Space.l` (line 716)
-- spacing 2: `Design.Space.xxs` (line 717)
-- size 30: `Design.Social.rankWidth` (line 721)
-- spacing 2: `Design.Space.xxs` (line 723)
-- padding 6: `Design.Space.s` (line 734)
+- spacing 12: `Design.Space.l` (line 727)
+- spacing 2: `Design.Space.xxs` (line 728)
+- size 30: `Design.Social.rankWidth` (line 732)
+- spacing 2: `Design.Space.xxs` (line 734)
+- padding 6: `Design.Space.s` (line 745)
 
 **SocialChips** (`Social/SocialProfile.swift`)
 
-- spacing 6: `Design.Space.s` (line 874)
-- spacing 6: `Design.Space.s` (line 877)
-- padding 4: `Design.Space.xs` (line 881)
-- padding 10: `Design.Space.ml` (line 882)
-- padding 4: `Design.Space.xs` (line 883)
+- spacing 6: `Design.Space.s` (line 885)
+- spacing 6: `Design.Space.s` (line 888)
+- padding 4: `Design.Space.xs` (line 892)
+- padding 10: `Design.Space.ml` (line 893)
+- padding 4: `Design.Space.xs` (line 894)
 
 **SocialFaces** (`Social/SocialProfile.swift`)
 
-- spacing 0.3: `Design.Social.facesOverlap` (line 651)
-- size 1.5: `Design.Social.facesRing` (line 659)
-- size 1.5: `Design.Social.facesRing` (line 659)
-- other 0.3: `Design.Social.facesOverlap` (line 660)
+- spacing 0.3: `Design.Social.facesOverlap` (line 662)
+- size 1.5: `Design.Social.facesRing` (line 670)
+- size 1.5: `Design.Social.facesRing` (line 670)
+- other 0.3: `Design.Social.facesOverlap` (line 671)
 
 **SocialFindFriends** (`Social/SocialProfile.swift`)
 
-- spacing 12: `Design.Space.l` (line 224)
-- spacing 12: `Design.Space.l` (line 226)
-- spacing 2: `Design.Space.xxs` (line 228)
+- padding 2: `Design.Search.searchScopeInset` (line 160)
+- other 2: `Design.Search.searchScopeInset` (line 161)
+- padding 12: `Design.Search.searchBarSide` (line 196)
+- spacing 12: `Design.Space.l` (line 236)
+- spacing 12: `Design.Space.l` (line 238)
+- other 56: `Design.Social.findFace` (line 239)
+- spacing 2: `Design.Space.xxs` (line 240)
+- padding 10: `Design.Space.ml` (line 253)
 
 **SocialIcon** (`Social/SocialProfile.swift`)
 
@@ -1737,18 +1742,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialListenersPage** (`Social/SocialProfile.swift`)
 
-- spacing 18: `Design.Social.sectionGap` (line 827)
-- spacing 8: `Design.Space.m` (line 828)
-- padding 24: `Design.Space.xxxl` (line 838)
-- spacing 12: `Design.Space.l` (line 846)
-- padding 8: `Design.Space.m` (line 850)
-- padding 3: `Design.Social.listenersRankVertical` (line 851)
-- padding 12: `Design.Space.l` (line 853)
-- spacing 6: `Design.Space.s` (line 856)
+- spacing 18: `Design.Social.sectionGap` (line 838)
+- spacing 8: `Design.Space.m` (line 839)
+- padding 24: `Design.Space.xxxl` (line 849)
+- spacing 12: `Design.Space.l` (line 857)
+- padding 8: `Design.Space.m` (line 861)
+- padding 3: `Design.Social.listenersRankVertical` (line 862)
+- padding 12: `Design.Space.l` (line 864)
+- spacing 6: `Design.Space.s` (line 867)
 
 **SocialMoveLabel** (`Social/SocialProfile.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 752)
+- spacing 2: `Design.Space.xxs` (line 763)
 
 **SocialProfileHeader** (`Social/SocialProfile.swift`)
 
@@ -1758,29 +1763,29 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialProfilePage** (`Social/SocialProfile.swift`)
 
-- padding 12: `Design.Space.l` (line 491)
-- padding 24: `Design.Space.xxxl` (line 507)
-- spacing 6: `Design.Space.s` (line 531)
-- other 20: `Design.Social.mutualFace` (line 532)
+- padding 12: `Design.Space.l` (line 502)
+- padding 24: `Design.Space.xxxl` (line 518)
+- spacing 6: `Design.Space.s` (line 542)
+- other 20: `Design.Social.mutualFace` (line 543)
 
 **SocialSchoolArtistRow** (`Social/SocialProfile.swift`)
 
-- spacing 12: `Design.Space.l` (line 766)
-- spacing 12: `Design.Space.l` (line 768)
-- spacing 2: `Design.Space.xxs` (line 770)
-- spacing 4: `Design.Space.xs` (line 772)
-- padding 6: `Design.Space.s` (line 797)
+- spacing 12: `Design.Space.l` (line 777)
+- spacing 12: `Design.Space.l` (line 779)
+- spacing 2: `Design.Space.xxs` (line 781)
+- spacing 4: `Design.Space.xs` (line 783)
+- padding 6: `Design.Space.s` (line 808)
 
 **SocialSchoolPage** (`Social/SocialProfile.swift`)
 
-- padding 12: `Design.Space.l` (line 679)
-- padding 16: `Design.Space.xl` (line 695)
-- padding 24: `Design.Space.xxxl` (line 700)
+- padding 12: `Design.Space.l` (line 690)
+- padding 16: `Design.Space.xl` (line 706)
+- padding 24: `Design.Space.xxxl` (line 711)
 
 **SocialTop50Page** (`Social/SocialProfile.swift`)
 
-- padding 12: `Design.Space.l` (line 809)
-- padding 24: `Design.Space.xxxl` (line 814)
+- padding 12: `Design.Space.l` (line 820)
+- padding 24: `Design.Space.xxxl` (line 825)
 
 **BackroomCodeCard** (`Social/SocialProfileCode.swift`)
 
