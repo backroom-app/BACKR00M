@@ -148,6 +148,13 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] Module scripts run on the main thread (`@MainActor ModuleEngine`): a slow module freezes the app. The Debug freeze log (Settings › Debug) shows it if so.
 - [ ] Now Playing tips in NowPlayingView and UpNextList should move to `.anchoredTip` (in `scripts/tip-anchor-one-path.baseline`).
 
+## Bug list round 2 (Dec 11, same branch; docs/BUGS-2026-12-11-round2.md)
+- [ ] 70 owner reports after build 4401a180, fixed by ten helpers (Pictures, Icons, Sheets, Home, Playback, Now Playing, Artist, Album, History, Social); 32 (Spotify import) is an idea only, not built.
+- [ ] (?) Crash opening a Kanye Essentials album (50): owner to send amr-crash.txt (Files › On My iPhone › Backroom).
+- [ ] (?) Defaults used until the owner says otherwise: dangerous buttons keep the warning triangle (13); disc selection is the album edit's disc picker (14); the not-counted History mark stays, smaller and gray, only on plays under 10 s (16); Library Artists 6 across (30).
+- [ ] Release: tracker data as a song source and for artist photos needs a license check (39); Wikimedia Commons photos only with free licenses and a credit (31).
+- [ ] Onboarding explains that Inbox opens by pulling down on Social or tapping the Library tab on Social (68).
+
 ## Design values (Dec 10, same branch; docs/DESIGN-MAP.md)
 - [x] Compiled for iOS on the IPA job (run 48670962416, Dec 10): 1,399 padding, spacing, corner, font size and frame numbers in 85 view files now read from `Backroom/Views/Shared/Design.swift` (each swap kept the same number, so nothing should look different). Written on Linux: Design.swift type-checks, the views were only parse-checked.
 - [ ] (?) Owner: connect the dots on the design map page (values that should be the same); each link then becomes one value.
