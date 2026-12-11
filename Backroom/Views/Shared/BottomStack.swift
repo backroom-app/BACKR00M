@@ -83,13 +83,16 @@ enum BottomStack {
         let bar = spans(bar, screen) ? bar : .null
         guard let top = [bar, tabBar].filter(shown).map(\.minY).min() else { return nil }
         let kept = remembered.flatMap { $0.screenWidth == screen.width && $0.floats ? $0 : nil }
-        let edgeBar = bar.width < screen.width - 1 ? bar : .null
-        let moving = measuredGap(bar: edgeBar, tabBar: tabBar).map {
-            Rest(minX: edgeBar.minX, maxX: edgeBar.maxX, gap: $0, screenWidth: screen.width)
+        if shown(bar), bar.width < screen.width - 1 {
+            let gap = rest(bar: bar, tabBar: tabBar, screen: screen)?.gap ?? kept?.gap ?? unmeasuredGap
+            return Lane(minX: bar.minX, maxX: bar.maxX, maxY: top - gap)
         }
-        guard let edges = rest(bar: bar, tabBar: tabBar, screen: screen) ?? kept ?? moving
-                ?? glassRest(tabGlass, screen: screen) else { return nil }
+        guard let edges = kept ?? glassRest(tabGlass, screen: screen) else { return nil }
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
+    }
+
+    static func followsBar(from placed: Lane?) -> Bool {
+        placed != nil
     }
 
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
@@ -110,9 +113,9 @@ enum BottomStack {
         }
     }
 
-    static func insets(lane: Lane, page: CGRect, push: CGFloat) -> Insets? {
+    static func insets(lane: Lane, page: CGRect) -> Insets? {
         guard lane.maxX <= page.width + 0.5, lane.maxY <= page.maxY + 0.5, lane.maxY > page.minY else { return nil }
-        return Insets(leading: lane.minX + push, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
+        return Insets(leading: lane.minX, trailing: page.width - lane.maxX, bottom: page.maxY - lane.maxY)
     }
 
     static let sheetGap: CGFloat = Design.Space.ml
@@ -123,46 +126,6 @@ enum BottomStack {
             return Insets(leading: Design.List.side, trailing: Design.List.side, bottom: sheetGap)
         }
         return Insets(leading: box.minX - page.minX, trailing: page.maxX - box.maxX, bottom: sheetGap)
-    }
-
-    struct Margins: Equatable {
-        var top: CGFloat
-        var left: CGFloat
-        var bottom: CGFloat
-        var right: CGFloat
-    }
-
-    static func slidingListMargins(kept: Margins, safe: Margins, side: CGFloat) -> Margins {
-        Margins(top: max(.zero, kept.top - safe.top), left: side,
-                bottom: max(.zero, kept.bottom - safe.bottom), right: side)
-    }
-
-    struct LiftCopies {
-        private var order: [UUID] = []
-        private var frames: [UUID: CGRect] = [:]
-        private var shownCopies: Set<UUID> = []
-
-        var current: UUID? { order.last }
-        var frame: CGRect { current.flatMap { frames[$0] } ?? .null }
-        var pageShown: Bool { current.map(shownCopies.contains) ?? false }
-
-        mutating func arrive(_ copy: UUID) {
-            if !order.contains(copy) { order.append(copy) }
-        }
-
-        mutating func leave(_ copy: UUID) {
-            order.removeAll { $0 == copy }
-            frames[copy] = nil
-            shownCopies.remove(copy)
-        }
-
-        mutating func place(_ newFrame: CGRect, for copy: UUID) {
-            frames[copy] = newFrame
-        }
-
-        mutating func setShown(_ shown: Bool, for copy: UUID) {
-            if shown { shownCopies.insert(copy) } else { shownCopies.remove(copy) }
-        }
     }
 
     private static func shown(_ frame: CGRect) -> Bool {
