@@ -71,11 +71,11 @@ struct SongRow: View {
                 // rows stay blank.
                 Group {
                     if song.coverInRow {
-                        ArtworkView(url: song.artworkURL, size: 40, showsAnyCachedSizeFirst: true)
+                        ArtworkView(url: song.artworkURL, size: 40)
                             .overlay {
                                 if isActive {
                                     ZStack {
-                                        RoundedRectangle(cornerRadius: Design.Album.dividerPlayingCorner)
+                                        RoundedRectangle(cornerRadius: Picture.corner(40))
                                             .fill(.black.opacity(0.45))
                                         EqualizerBars(playing: isPlaying)
                                     }

@@ -78,7 +78,7 @@ struct SocialProfileCodeCard: View {
         BackroomCodeCard(link: link, title: person.name, caption: caption, label: "QR code for \(person.name)") {
             middle
                 .padding(Design.Space.s)
-                .background(Circle().fill(.white))
+                .background(.white, in: RoundedRectangle(cornerRadius: Picture.ring(around: Self.faceSide, padding: Design.Space.s)))
         }
     }
 
@@ -87,10 +87,9 @@ struct SocialProfileCodeCard: View {
             Image(uiImage: face)
                 .resizable()
                 .aspectRatio(contentMode: .fill)
-                .frame(width: Self.faceSide, height: Self.faceSide)
-                .clipShape(Circle())
+                .picture(Self.faceSide)
         } else {
-            InitialCircle(name: person.name, fill: person.color.gradient, side: Self.faceSide)
+            InitialPicture(name: person.name, fill: person.color.gradient, side: Self.faceSide)
         }
     }
 }

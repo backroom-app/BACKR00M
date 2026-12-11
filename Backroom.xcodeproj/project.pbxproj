@@ -88,6 +88,7 @@
 		0EB506FC09AF77C5B4AEB3FF /* LNPopupUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = E178B7B725B569139D95A983 /* LNPopupUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		0F009C7CBD51A88134193495 /* TrailingFade.swift in Sources */ = {isa = PBXBuildFile; fileRef = 705490F76E7987B5DAA36424 /* TrailingFade.swift */; };
 		B7B7B7B7B7B7B7B7B7B7B822 /* AvatarImage.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */; };
+		A1C7E0B1D2F3A4B5C6D7E802 /* Picture.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C7E0B1D2F3A4B5C6D7E801 /* Picture.swift */; };
 		F24BA600207AE3C21ADA59C4 /* InitialLetter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 924408F2A7AA51ED5E037FE3 /* InitialLetter.swift */; };
 		0F2D260CD708FB20C1A512DE /* MCUIWindowPropertiesGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BC1CB78F400CB9E8328A34 /* MCUIWindowPropertiesGeometry.swift */; };
 		129D40EA3C2C4DA8BC88A771 /* AudioEnvelopeTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 191B6360B8F56DEC07762B76 /* AudioEnvelopeTests.swift */; };
@@ -330,6 +331,7 @@
 		88E965D0AAD637B2C22DD952 /* PageDotsPlacement.swift in Sources */ = {isa = PBXBuildFile; fileRef = E67342C0C6385CECFAF1B8B9 /* PageDotsPlacement.swift */; };
 		88EF57A06E7D89408DA954F7 /* ArchiveView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6942B3AC8483C058B20018B8 /* ArchiveView.swift */; };
 		88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */; };
+		A1C7E0B1D2F3A4B5C6D7E804 /* PictureAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1C7E0B1D2F3A4B5C6D7E803 /* PictureAddress.swift */; };
 		8903423AF79D26E65C679E83 /* TERMS.md in Resources */ = {isa = PBXBuildFile; fileRef = 165A31089528CCEA1F40ECE8 /* TERMS.md */; };
 		8945A69D20FD6D28BB8E05C6 /* AlbumOpenCloseTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B709FE6BC430A7E771D8766B /* AlbumOpenCloseTests.swift */; };
 		8B9DF4A97B883D761D9FD652 /* ModuleRegistry.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5649ADCD79C392A44393B26 /* ModuleRegistry.swift */; };
@@ -754,6 +756,7 @@
 		382A79470429C2D6372A1899 /* SwipePager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SwipePager.swift; sourceTree = "<group>"; };
 		3953F8DB0ADE5CD8C515CDA8 /* PlaybackRulesTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlaybackRulesTests.swift; sourceTree = "<group>"; };
 		39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtworkCache.swift; sourceTree = "<group>"; };
+		A1C7E0B1D2F3A4B5C6D7E803 /* PictureAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PictureAddress.swift; sourceTree = "<group>"; };
 		39EEFAF76D6939E198D69BA7 /* ResolverMatchTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ResolverMatchTests.swift; sourceTree = "<group>"; };
 		39F5D4691CA0C99524AD06EB /* QuartzCorePrivate.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = QuartzCorePrivate.h; sourceTree = "<group>"; };
 		3B6E27FE3ADD07BB9485EAAD /* PageSwipeLanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PageSwipeLanding.swift; sourceTree = "<group>"; };
@@ -870,6 +873,7 @@
 		A2DC3FC548BD1EFAD01F926A /* LyricVideoStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LyricVideoStore.swift; sourceTree = "<group>"; };
 		705490F76E7987B5DAA36424 /* TrailingFade.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrailingFade.swift; sourceTree = "<group>"; };
 		B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AvatarImage.swift; sourceTree = "<group>"; };
+		A1C7E0B1D2F3A4B5C6D7E801 /* Picture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Picture.swift; sourceTree = "<group>"; };
 		924408F2A7AA51ED5E037FE3 /* InitialLetter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitialLetter.swift; sourceTree = "<group>"; };
 		730985D2D2E894138752E449 /* AppleStoreLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookupTests.swift; sourceTree = "<group>"; };
 		745A2F4347523D5D09F128E0 /* LockScreenSlotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenSlotTests.swift; sourceTree = "<group>"; };
@@ -1390,6 +1394,7 @@
 			children = (
 				ADBB0F3975D003A77DF8F2ED /* AnimatedArtworkService.swift */,
 				39B7E1BB6BB7BAEE62159DF6 /* ArtworkCache.swift */,
+				A1C7E0B1D2F3A4B5C6D7E803 /* PictureAddress.swift */,
 				67AD1609C1C09780FF77D64A /* ArtworkDownload.swift */,
 				6DB81D05EED682806AB104D2 /* ArtworkLimits.swift */,
 				C8B9C282F8329D51E89C7F27 /* ArtworkStore.swift */,
@@ -1982,6 +1987,7 @@
 				62A0890522300EB56B68B9AE /* ToolbarChrome.swift */,
 				705490F76E7987B5DAA36424 /* TrailingFade.swift */,
 				B7B7B7B7B7B7B7B7B7B7B821 /* AvatarImage.swift */,
+				A1C7E0B1D2F3A4B5C6D7E801 /* Picture.swift */,
 				924408F2A7AA51ED5E037FE3 /* InitialLetter.swift */,
 				2B6A46FB99E3CB78E137C4EF /* UniversalButton.swift */,
 			);
@@ -2367,6 +2373,7 @@
 				F73B5C6DB5691DB8BDF7F5DF /* ArtistPhotos.swift in Sources */,
 				07C18EF8C86BE154FE6322B6 /* ArtistSectionHeader.swift in Sources */,
 				88F60B038F57D1D43BAE89EF /* ArtworkCache.swift in Sources */,
+				A1C7E0B1D2F3A4B5C6D7E804 /* PictureAddress.swift in Sources */,
 				2D813C1279CEE4EF68899278 /* ArtworkDownload.swift in Sources */,
 				9F7199779C92A422647E6E05 /* ArtworkLimits.swift in Sources */,
 				95125199EEC7F60926BFC270 /* ArtworkManagerView.swift in Sources */,
@@ -2692,6 +2699,7 @@
 				0081753C1CDF6B61D9AEAA68 /* TrackerArtistMatch.swift in Sources */,
 				0F009C7CBD51A88134193495 /* TrailingFade.swift in Sources */,
 				B7B7B7B7B7B7B7B7B7B7B822 /* AvatarImage.swift in Sources */,
+				A1C7E0B1D2F3A4B5C6D7E802 /* Picture.swift in Sources */,
 				F24BA600207AE3C21ADA59C4 /* InitialLetter.swift in Sources */,
 				90E5C259384D8225D3AAF1E9 /* TrimManagerView.swift in Sources */,
 				9E57DD7EC38CE4D993D3414E /* UniversalButton.swift in Sources */,

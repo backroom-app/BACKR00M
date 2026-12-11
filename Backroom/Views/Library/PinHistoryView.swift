@@ -100,7 +100,6 @@ struct PinHistoryView: View {
             ArtworkView(url: album(pin)?.artworkURL, size: 44)
         case .playlist:
             MosaicArtworkView(items: state.playlistSongs(pin.key), size: 44)
-                .clipShape(RoundedRectangle(cornerRadius: ArtworkView.corner(44)))
         case .artist:
             ArtistPhotoView(name: pin.key, size: 44)
         }

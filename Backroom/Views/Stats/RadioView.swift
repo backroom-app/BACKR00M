@@ -488,7 +488,7 @@ struct RadioView: View {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
                     ArtworkGridTile(url: artist.artworkURL, title: artist.artistName,
-                                    subtitle: "\(artist.playCount) scrobbles", side: cell, round: true)
+                                    subtitle: "\(artist.playCount) scrobbles", side: cell, artist: true)
                 }
                 .buttonStyle(.plain)
             }

@@ -878,13 +878,6 @@ struct NowPlayingView: View {
             .allowsHitTesting(!showQueue)
     }
 
-    /// Queue-header roundness: the flight shrinks the art by 72/249.33,
-    /// which would shrink its 10pt corners to ~2.9 (square-ish). Compensate
-    /// so the header art keeps the same 10pt look — the shrink flipped to
-    /// the same proportions. Exact in every orientation: the queue keeps
-    /// the portrait stack (isLandscapeNP is false while it is open).
-    private var queueHeaderCornerRadius: CGFloat { 10 * 249.33 / 72 }
-
     private var artSlot: some View {
         Group {
             if let videoPlayer {
@@ -899,15 +892,14 @@ struct NowPlayingView: View {
                     .disabled(true)
                     .frame(width: Design.NowPlaying.artSlotSide, height: Design.NowPlaying.artSlotSide)
                     .background(Color.black)
-                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? queueHeaderCornerRadius : 10))
+                    .picture(Design.NowPlaying.artSlotSide)
             } else if let artworkURL {
-                ArtworkView(url: artworkURL, size: 249.33,
-                            cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
+                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide)
                     // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
                                    artist: currentTrack?.albumArtistName ?? currentTrack?.artistName,
-                                   cornerRadius: showQueue ? queueHeaderCornerRadius : 10,
+                                   side: Design.NowPlaying.artSlotSide,
                                    fetch: true,
                                    // Crossfade static -> animated as the player opens, back on close.
                                    // Always on once loaded: the flight mirrors this art (portal), so
@@ -921,9 +913,7 @@ struct NowPlayingView: View {
             } else {
                 // Neutral placeholder via the shared view (nil URL) — a
                 // single call, no inference load, never the debug asset.
-                ArtworkView(url: nil, size: 249.33,
-                            cornerRadius: showQueue ? queueHeaderCornerRadius : nil)
-                    .artworkOutline(size: 249.33, cornerRadius: showQueue ? queueHeaderCornerRadius : 10)
+                ArtworkView(url: nil, size: Design.NowPlaying.artSlotSide)
             }
         }
     }
@@ -951,10 +941,6 @@ struct NowPlayingView: View {
                         artSlot
                             .scaleEffect(g.size.width / 249.33)
                             .frame(width: g.size.width, height: g.size.height)
-                            // The slot's own radius scales with it (~1pt at mini size); keep at
-                            // least the mini player's 6pt, the full radius once it is big.
-                            .clipShape(RoundedRectangle(cornerRadius: max(6, 10 * g.size.width / 249.33),
-                                                        style: .continuous))
                     }
                 }
                 .shadow(color: .black.opacity(m.state.style == .fullScreen ? 0.4 : 0), radius: 30, y: 10)
@@ -1246,7 +1232,7 @@ struct NowPlayingView: View {
                             Color.black.opacity(showQueue ? 1 : 0)
                         }
                     }
-                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? 10 : 0))
+                    .clipShape(RoundedRectangle(cornerRadius: showQueue ? Picture.corner(r.width) : 0))
                     .offset(x: r.minX, y: r.minY)
                     .opacity(showQueue && queueCollapsed || tallExiting ? 0 : 1)
                     // New identity per video (its player is @StateObject: without this the next

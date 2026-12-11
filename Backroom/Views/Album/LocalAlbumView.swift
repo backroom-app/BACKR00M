@@ -474,23 +474,10 @@ struct LocalAlbumView: View {
             page.setDeletable(found, revision: revision)
         }
         .task(id: album.id) {
-            // Saved from search: the rows still carry the iTunes track id.
-            let id = album.tracks.lazy.compactMap { track -> String? in
-                if case .catalogTrack("itunes", let id, _) = track.source { return id }
-                return nil
-            }.first
             let t0 = CFAbsoluteTimeGetCurrent()
-            let needsFetch = AlbumFactsStore.needsFetch(title: album.title, artist: album.artistName)
-            if !needsFetch {
-                amrTimingLog("album facts \"\(album.title)\": cached")
-            }
-            guard let id, needsFetch,
-                  let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id),
-                  !Task.isCancelled else { return }
+            guard let fetched = await AlbumFactsStore.fetch(for: album) else { return }
             amrTimingLog("album facts \"\(album.title)\": fetched in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
             page.setFacts(fetched)
-            AlbumFactsStore.save(fetched, title: album.title, artist: album.artistName)
-            await AlbumFactsStore.applyArtwork(fetched, title: album.title, artist: album.artistName)
         }
     }
 

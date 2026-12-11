@@ -13,26 +13,34 @@ final class ArtworkCache {
         max(1, Int((points * UIScreen.main.scale).rounded()))
     }
 
-    nonisolated private static func key(_ url: URL, pixels: Int) -> ImageKey {
-        ImageKey(source: .remote(url), pixels: pixels, variant: .plain)
+    nonisolated static func source(_ url: URL) -> ImageSource {
+        .remote(PictureAddress.same(url))
+    }
+
+    nonisolated static func key(_ url: URL, pixels: Int) -> ImageKey {
+        ImageKey(source: source(url), pixels: PictureAddress.pixels(pixels, for: url), variant: .plain)
     }
 
     func image(for url: URL?) -> UIImage? {
         guard let url else { return nil }
-        return ImageStore.shared.largest(.remote(url), .plain)?.payload.image
+        return ImageStore.shared.largest(Self.source(url), .plain)?.payload.image
     }
 
     private func storedPixels(for url: URL) -> Int {
-        ImageStore.shared.largestPixels(.remote(url), .plain) ?? 0
+        ImageStore.shared.largestPixels(Self.source(url), .plain) ?? 0
+    }
+
+    private func has(_ url: URL, _ pixels: Int) -> Bool {
+        storedPixels(for: url) >= PictureAddress.pixels(pixels, for: url)
     }
 
     func isCached(_ url: URL, minPixels: Int) -> Bool {
-        storedPixels(for: url) >= minPixels
+        has(url, minPixels)
     }
 
     func remember(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async {
-        guard storedPixels(for: url) < pixels else { return }
-        if let running = ImageStore.shared.runningAny(.remote(url), .plain, atLeast: pixels) {
+        guard !has(url, pixels) else { return }
+        if let running = ImageStore.shared.runningAny(Self.source(url), .plain, atLeast: PictureAddress.pixels(pixels, for: url)) {
             _ = await running.value
             return
         }
@@ -45,8 +53,8 @@ final class ArtworkCache {
         var previous: Task<ImagePayload?, Never>?
         var seen = Set<URL>()
         for url in urls where !url.isFileURL && seen.insert(url).inserted {
-            if storedPixels(for: url) >= pixels { continue }
-            if let running = ImageStore.shared.runningAny(.remote(url), .plain, atLeast: pixels) {
+            if has(url, pixels) { continue }
+            if let running = ImageStore.shared.runningAny(Self.source(url), .plain, atLeast: PictureAddress.pixels(pixels, for: url)) {
                 previous = running
                 continue
             }
@@ -63,7 +71,7 @@ final class ArtworkCache {
 
     func prefetch(_ urls: [URL], pixels: Int) async {
         let wanted = urls.filter {
-            !$0.isFileURL && storedPixels(for: $0) < pixels && !claimed.contains($0)
+            !$0.isFileURL && !has($0, pixels) && !claimed.contains($0)
         }
         guard !wanted.isEmpty else { return }
         claimed.formUnion(wanted)

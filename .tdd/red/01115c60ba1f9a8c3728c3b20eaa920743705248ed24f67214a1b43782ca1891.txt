@@ -1,0 +1,45 @@
+test: scripts/tests/artist-photo-sources.test.sh
+time: 2026-12-11T04:45:56Z
+head: aa9c51157b22489dd9d88ac5501d7b0271aaa507
+exit: 1
+failure:
+
+scripts/tests/artist-photo-sources/main.swift:48:25: error: type 'ArtistPhotoRules' has no member 'commonsImage'
+46 | expect(ArtistPhotoRules.commonsImage(inInfo: info(thumb, "Public domain", nil))?.license, "Public domain", "a public domain photo needs no author")
+47 | expect(ArtistPhotoRules.commonsImage(inInfo: info(thumb, "CC0", nil))?.license, "CC0", "a CC0 photo needs no author")
+48 | expect(ArtistPhotoRules.commonsImage(inInfo: info("https://example.com/K.jpg", "CC0", nil)), nil, "photos come only from upload.wikimedia.org")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'commonsImage'
+49 | expect(ArtistPhotoRules.commonsImage(inInfo: info("http://upload.wikimedia.org/K.jpg", "CC0", nil)), nil, "photos come only over https")
+50 | 
+
+scripts/tests/artist-photo-sources/main.swift:49:25: error: type 'ArtistPhotoRules' has no member 'commonsImage'
+47 | expect(ArtistPhotoRules.commonsImage(inInfo: info(thumb, "CC0", nil))?.license, "CC0", "a CC0 photo needs no author")
+48 | expect(ArtistPhotoRules.commonsImage(inInfo: info("https://example.com/K.jpg", "CC0", nil)), nil, "photos come only from upload.wikimedia.org")
+49 | expect(ArtistPhotoRules.commonsImage(inInfo: info("http://upload.wikimedia.org/K.jpg", "CC0", nil)), nil, "photos come only over https")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'commonsImage'
+50 | 
+51 | expect(ArtistPhotoRules.credit(author: "David Shankbone", license: "CC BY-SA 2.0"), "David Shankbone, CC BY-SA 2.0, Wikimedia Commons", "the credit names the author, license and Commons")
+
+scripts/tests/artist-photo-sources/main.swift:51:25: error: type 'ArtistPhotoRules' has no member 'credit'
+49 | expect(ArtistPhotoRules.commonsImage(inInfo: info("http://upload.wikimedia.org/K.jpg", "CC0", nil)), nil, "photos come only over https")
+50 | 
+51 | expect(ArtistPhotoRules.credit(author: "David Shankbone", license: "CC BY-SA 2.0"), "David Shankbone, CC BY-SA 2.0, Wikimedia Commons", "the credit names the author, license and Commons")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'credit'
+52 | expect(ArtistPhotoRules.credit(author: nil, license: "Public domain"), "Public domain, Wikimedia Commons", "a public domain credit has no author")
+53 | 
+
+scripts/tests/artist-photo-sources/main.swift:52:25: error: type 'ArtistPhotoRules' has no member 'credit'
+50 | 
+51 | expect(ArtistPhotoRules.credit(author: "David Shankbone", license: "CC BY-SA 2.0"), "David Shankbone, CC BY-SA 2.0, Wikimedia Commons", "the credit names the author, license and Commons")
+52 | expect(ArtistPhotoRules.credit(author: nil, license: "Public domain"), "Public domain, Wikimedia Commons", "a public domain credit has no author")
+   |                         `- error: type 'ArtistPhotoRules' has no member 'credit'
+53 | 
+54 | if failures > 0 { exit(1) }
+
+scripts/tests/artist-photo-sources/main.swift:52:40: error: 'nil' requires a contextual type
+50 | 
+51 | expect(ArtistPhotoRules.credit(author: "David Shankbone", license: "CC BY-SA 2.0"), "David Shankbone, CC BY-SA 2.0, Wikimedia Commons", "the credit names the author, license and Commons")
+52 | expect(ArtistPhotoRules.credit(author: nil, license: "Public domain"), "Public domain, Wikimedia Commons", "a public domain credit has no author")
+   |                                        `- error: 'nil' requires a contextual type
+53 | 
+54 | if failures > 0 { exit(1) }

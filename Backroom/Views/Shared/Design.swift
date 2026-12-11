@@ -91,7 +91,6 @@ enum Design {
         static let dividerNumberGap: CGFloat = 13
         static let dividerNumberTop: CGFloat = 0.1
         static let dividerNumberWidth: CGFloat = 14
-        static let dividerPlayingCorner: CGFloat = 2
         static let dividerSubtitleGap: CGFloat = 1.67
         static let dividerTopPadNoSubtitle: CGFloat = 16.36
         static let dividerTopPadSubtitle: CGFloat = 14.2
@@ -118,7 +117,6 @@ enum Design {
         static let genreLineLosslessGap: CGFloat = 2.67
         static let genreLineMetricsSpacing: CGFloat = 8.67
         static let genreLineTop: CGFloat = 9.97
-        static let headerArtCorner: CGFloat = 9
         static let headerArtistFont: CGFloat = 19.9
         static let headerArtistHeight: CGFloat = 18
         static let headerArtistTop: CGFloat = 15.2
@@ -170,7 +168,6 @@ enum Design {
         static let songBadgeGap: CGFloat = 7
         static let topSongsDividerInset: CGFloat = 80
         static let videoArtHeight: CGFloat = 87
-        static let videoCorner: CGFloat = 7
     }
 
     enum Create {
@@ -192,7 +189,6 @@ enum Design {
 
     enum Library {
         static let addPlaylistArt: CGFloat = 48
-        static let addPlaylistArtCorner: CGFloat = 5
         static let addPlaylistRowGap: CGFloat = 13
         static let albumCellLabelTop: CGFloat = 7
         static let artistMenuIcon: CGFloat = 16
@@ -363,7 +359,6 @@ enum Design {
         static let transportSkipHeight: CGFloat = 22.7
         static let transportSkipWidth: CGFloat = 39.7
         static let transportTop: CGFloat = 42.64
-        static let upNextArtCorner: CGFloat = 8.5
         static let upNextArtSide: CGFloat = 48
         static let upNextDeleteHeight: CGFloat = 46
         static let upNextDeleteReveal: CGFloat = 74
@@ -430,7 +425,6 @@ enum Design {
     }
 
     enum QueueTab {
-        static let duplicateCardArtCorner: CGFloat = 18
         static let duplicateCardCorner: CGFloat = 28
         static let duplicateEmptyInset: CGFloat = 40
         static let duplicateReviewInset: CGFloat = 32
@@ -458,8 +452,6 @@ enum Design {
     enum Settings {
         static let accountAvatarSize: CGFloat = 60
         static let accountGap: CGFloat = 14
-        static let accountPersonIcon: CGFloat = 28
-        static let artworkDiscCorner: CGFloat = 9
         static let artworkTileSize: CGFloat = 100
         static let directoryRowInsetV: CGFloat = 4.33
         static let directoryRowLeading: CGFloat = 9.5
@@ -486,6 +478,9 @@ enum Design {
         static let loadingRingLargest: CGFloat = 56
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
+        static let pictureCornerCap: CGFloat = 0.45
+        static let pictureCornerShare: CGFloat = 0.0459
+        static let pictureEdge: CGFloat = 0.75
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let slidingTitleEdgeFade: CGFloat = 28

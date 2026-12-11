@@ -402,10 +402,7 @@ struct ArtistCatalogView: View {
                 // Album-view header art treatment (REQ: square banner, same
                 // corner radius as AlbumDetailView's 254pt art, hairline
                 // outline, same shadow) — the 320pt banner sits centered.
-                ArtworkView(url: cover, size: 320)
-                    .frame(width: Design.Trackers.versionBannerArt, height: Design.Trackers.versionBannerArt)
-                    .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
-                    .artworkOutline(size: 320, cornerRadius: Design.Corner.large)
+                ArtworkView(url: cover, size: Design.Trackers.versionBannerArt)
                     .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                     .frame(maxWidth: .infinity)
                     .padding(.top, Design.Trackers.versionBannerTop)
@@ -682,9 +679,7 @@ private struct EraDownloadConfirmView: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
                     if let coverURL {
-                        ArtworkView(url: coverURL, size: 254)
-                            .artworkOutline(size: 254, cornerRadius: Design.Corner.large)
-                            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.large))
+                        ArtworkView(url: coverURL, size: ArtworkView.albumHeaderSide)
                             .shadow(color: .black.opacity(0.5), radius: 20, y: 8)
                             .padding(.top, Design.Trackers.eraCoverTop)
                     }

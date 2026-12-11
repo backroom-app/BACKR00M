@@ -130,15 +130,12 @@ struct SongCommentAvatar: View {
     let side: CGFloat
 
     var body: some View {
-        Group {
-            if comment.isDeleted {
-                Circle().fill(.white.opacity(0.12))
-            } else {
-                InitialCircle(name: comment.isMine ? "You" : comment.user,
-                              fill: comment.isMine ? Palette.commentMine : Self.color(for: comment.user), side: side)
-            }
+        if comment.isDeleted {
+            Rectangle().fill(.white.opacity(0.12)).picture(side)
+        } else {
+            InitialPicture(name: comment.isMine ? "You" : comment.user,
+                           fill: comment.isMine ? Palette.commentMine : Self.color(for: comment.user), side: side)
         }
-        .frame(width: side, height: side)
     }
 
     static func color(for user: String) -> Color {
