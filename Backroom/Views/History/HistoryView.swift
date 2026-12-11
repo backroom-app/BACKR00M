@@ -36,8 +36,8 @@ struct HistoryView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis", label: "More") {
-                    Button("Clear Listening Sessions…", icon: "trash", role: .destructive) { clearing = .sessions }
-                    Button("Clear Library Changes…", icon: "trash", role: .destructive) { clearing = .changes }
+                    Button("Clear Listening Sessions…", menuIcon: "trash", role: .destructive) { clearing = .sessions }
+                    Button("Clear Library Changes…", menuIcon: "trash", role: .destructive) { clearing = .changes }
                 }
             }
         }

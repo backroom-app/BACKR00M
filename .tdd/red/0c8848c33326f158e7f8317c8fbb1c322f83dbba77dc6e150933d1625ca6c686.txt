@@ -1,0 +1,7 @@
+test: scripts/tests/sheet-button-glass.test.sh
+time: 2026-12-11T01:32:26Z
+head: 1488a7e64a6eca31dc8ac14cdd8fa7676858ce73
+exit: 1
+failure:
+Sheet buttons (.glassPill) must be the system glass button, the same glass iOS draws for top-bar buttons: build GlassPillButtonStyle on .buttonStyle(.glass).
+GlassPillButtonStyle draws its own glass; sheet buttons use the system glass of the top-bar buttons.

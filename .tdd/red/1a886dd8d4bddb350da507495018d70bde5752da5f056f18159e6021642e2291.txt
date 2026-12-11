@@ -1,0 +1,6 @@
+test: scripts/tests/attach-lyrics-sheet.test.sh
+time: 2026-12-11T02:10:04Z
+head: be86c5592cbfc2f26bb1bef1d05699d0d4eecefa
+exit: 1
+failure:
+Manual Online Search (and its results) sits at the bottom of Attach Lyrics, below Paste
