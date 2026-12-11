@@ -136,4 +136,17 @@ check(topButtons(.library, editing: true, covered: true).isEmpty && topButtons(.
         && topButtons(.library, covered: true).isEmpty,
       "under Search no top-right glass shows")
 
+func dot(_ page: Int, _ dragX: CGFloat, count: Int = 3) -> CGFloat {
+    PageDotsPlacement.activeDot(page: page, dragX: dragX, pageWidth: 390, count: count)
+}
+check(dot(0, 0) == 0 && dot(2, 0) == 2, "at rest the bright dot sits on the page shown")
+check(abs(dot(0, -195) - 0.5) < 0.001, "halfway through a swipe the bright dot is halfway to the next dot (got \(dot(0, -195)))")
+check(abs(dot(0, -97.5) - 0.25) < 0.001 && abs(dot(1, 97.5) - 0.75) < 0.001,
+      "the bright dot follows the finger both ways, not jumping when the page changes")
+check(abs(dot(0, -390) - dot(1, 0)) < 0.001, "landing on the next page leaves the bright dot where the slide put it")
+check(dot(0, 40) == 0 && dot(2, -40) == 2, "pulling past the first or last page keeps the bright dot on the end dot")
+check(PageDotsPlacement.dotShade(1, active: 1) == 0, "the dim dot under the bright one is hidden, so the bright dot looks the same as before")
+check(PageDotsPlacement.dotShade(0, active: 0.5) == 1 && PageDotsPlacement.dotShade(1, active: 0.5) == 1,
+      "between two dots both dim dots show in full")
+
 exit(failed ? 1 : 0)

@@ -62,6 +62,17 @@ enum PageDotsPlacement {
         return container.minX + spot.center.x + turnedBounds(pillSize(count: count), degrees: spot.degrees).width / 2
     }
 
+    static func activeDot(page: Int, dragX: CGFloat, pageWidth: CGFloat, count: Int) -> CGFloat {
+        guard count > 1 else { return 0 }
+        let moved = pageWidth > 0 ? -dragX / pageWidth : 0
+        return min(CGFloat(count - 1), max(0, CGFloat(page) + moved))
+    }
+
+    static func dotShade(_ dot: Int, active: CGFloat) -> CGFloat {
+        let pitch = Design.Stats.pageDotSize + Design.Stats.pageDotGap
+        return min(1, abs(CGFloat(dot) - active) * pitch / Design.Stats.pageDotSize)
+    }
+
     static func push(pillMaxX: CGFloat?, laneMinX: CGFloat) -> CGFloat {
         guard let pillMaxX else { return 0 }
         return max(0, pillMaxX + gap - laneMinX)

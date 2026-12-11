@@ -106,8 +106,6 @@ struct RadioView: View {
 
     private var pageIndex: Int { Page.allCases.firstIndex(of: page) ?? 0 }
 
-    private var pendingPage: Page? { swipe.pending.map { Page.allCases[$0] } }
-
     private func syncTitle() {
         PageTitleSwipe.stats.follow(.init(neighbor: swipe.neighbor, drag: swipe.drag)) { title(of: Page.allCases[$0]) }
     }
@@ -225,8 +223,7 @@ struct RadioView: View {
             // scroll view keeps vertical scrolling.
             .tabBarFollowsShownPage(pageIndex)
             .pageSwipe(pageCount: Page.allCases.count, onChanged: swipeChanged, onEnded: swipeEnded)
-            .overlay { StatsPageDots(count: Page.allCases.count,
-                                     index: Page.allCases.firstIndex(of: pendingPage ?? page) ?? 0) }
+            .overlay { StatsPageDots(count: Page.allCases.count, index: pageIndex, swipe: swipe) }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: {
                 swipe.drag.pageWidth = $0
                 PageTitleSwipe.stats.pageWidth = $0
