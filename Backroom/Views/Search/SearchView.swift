@@ -1307,13 +1307,7 @@ struct SearchView: View {
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
-        .contextMenu {
-            addToPlaylistButton([song])
-            Button { ShareKit.song(song) } label: {
-                Label("Share…", icon: "square.and.arrow.up")
-            }
-        }
-        .plainMenuTint()
+        .songMenu(song)
     }
 
     /// The catalog half of the list, in pieces. These were inline in
@@ -1355,13 +1349,7 @@ struct SearchView: View {
                     }
                     .buttonStyle(.plain)
                     .contentShape(Rectangle())
-                    .contextMenu {
-                        addToPlaylistButton([song])
-                        Button { ShareKit.song(song) } label: {
-                            Label("Share…", icon: "square.and.arrow.up")
-                        }
-                    }
-                    .plainMenuTint()
+                    .songMenu(song)
                 }
             }
         }

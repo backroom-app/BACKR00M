@@ -505,12 +505,13 @@ struct SocialProfilePage: View {
                     LibrarySectionHeader(title: "Favorites")
                     HStack(alignment: .top, spacing: TileGrid.columnGap) {
                         ForEach(profile.favorites) { song in
-                            Button { SocialPlay.playAndOpen(song, closing: closer?.close) } label: {
+                            Button { SocialPlay.play(song) } label: {
                                 GridTile(title: song.title, subtitle: song.artist, side: Self.favoriteSide) {
                                     SocialCover(song: song, side: Self.favoriteSide)
                                 }
                             }
                             .buttonStyle(.plain)
+                            .songMenu { await SocialPlay.item(for: song) }
                         }
                     }
                     .padding(.horizontal, TileGrid.inset)
