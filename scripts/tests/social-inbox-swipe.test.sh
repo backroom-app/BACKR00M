@@ -5,7 +5,7 @@ social=$app/Views/Social/SocialView.swift
 pager=$app/Views/Shared/SwipePager.swift
 bad=0
 fail() { print -r -- "FAIL: $1"; bad=1 }
-grep -qE 'SwipePager\(count: 2, page: [^,]+, axis: \.vertical\)' $social ||
+grep -qE 'SwipePager\(count: 2, page: [^,]+, axis: \.vertical[,)]' $social ||
   fail "$social: Social and Inbox switch through the shared SwipePager on the vertical axis (follows the finger, lands by PageSwipeLanding, can be swung back, cancelled and caught mid-slide)"
 grep -nE 'onScrollPhaseChange|onScrollGeometryChange|SocialEdgePull' $social | while IFS= read -r line; do
   fail "$social:$line (a pull past the list's edge that switches on release can't follow the finger; use the vertical SwipePager)"
