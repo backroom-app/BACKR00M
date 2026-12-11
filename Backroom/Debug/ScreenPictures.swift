@@ -62,12 +62,12 @@ enum ScreenPictures {
     nonisolated static let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         .appendingPathComponent(ScreenPictureBook.folderName, isDirectory: true)
     nonisolated private static let quality: CGFloat = 0.6
+    nonisolated private static let smallWidth = 96
+    nonisolated private static let smallHeight = 208
+    nonisolated(unsafe) private static var lastSmall: [UInt8] = []
     private static let scale: CGFloat = 2
-    private static let smallWidth = 96
-    private static let smallHeight = 208
     private static var started = false
     private static var booking = ScreenPictureBook.Booking()
-    private static var lastSmall: [UInt8] = []
     private static var lastTouch: CGPoint?
 
     static var isOn: Bool {
@@ -104,17 +104,22 @@ enum ScreenPictures {
     }
 
     private static func take() {
-        guard let image = DebugSnapshot.image(scale: scale) else { return }
-        let small = smallCopy(of: image)
-        guard !ScreenPictureBook.same(lastSmall, small) else { return }
-        lastSmall = small
+        guard let image = DebugSnapshot.image(scale: scale, afterScreenUpdates: false) else { return }
         let facts = ScreenFacts.current()
         let touch = lastTouch
         let now = Date()
-        Work.io.write { save(image, facts: facts, touch: touch, at: now) }
+        Work.io.write { saveIfChanged(image, facts: facts, touch: touch, at: now) }
     }
 
-    private static func smallCopy(of image: UIImage) -> [UInt8] {
+    nonisolated private static func saveIfChanged(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
+        let small = smallCopy(of: image)
+        guard !ScreenPictureBook.same(lastSmall, small) else { return }
+        lastSmall = small
+        guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
+        ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
+    }
+
+    nonisolated private static func smallCopy(of image: UIImage) -> [UInt8] {
         guard let picture = image.cgImage else { return [] }
         let width = smallWidth
         let height = smallHeight
@@ -128,11 +133,6 @@ enum ScreenPictures {
             return true
         }
         return drawn ? pixels : []
-    }
-
-    nonisolated private static func save(_ image: UIImage, facts: ScreenFacts, touch: CGPoint?, at date: Date) {
-        guard let jpeg = image.jpegData(compressionQuality: quality) else { return }
-        ScreenPictureBook.record(jpeg: jpeg, in: folder, at: date, facts: facts, touch: touch)
     }
 
     nonisolated static func zipped() -> URL? {
