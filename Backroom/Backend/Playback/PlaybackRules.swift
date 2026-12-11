@@ -91,4 +91,18 @@ enum PlaybackRules {
         if candidate < count { return candidate }
         return repeatMode == .all ? 0 : nil
     }
+
+    enum Engine: Equatable, Sendable { case none, paused, waiting, playing }
+
+    static func showsPlaying(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool {
+        switch engine {
+        case .playing: return true
+        case .waiting: return !pausedByUser
+        case .paused, .none: return starting && !pausedByUser
+        }
+    }
+
+    static func tapPlays(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool {
+        !showsPlaying(engine: engine, starting: starting, pausedByUser: pausedByUser)
+    }
 }
