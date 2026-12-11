@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 var failures = 0
 func check(_ ok: Bool, _ name: String) {
