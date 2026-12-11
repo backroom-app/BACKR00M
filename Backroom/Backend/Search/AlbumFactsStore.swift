@@ -113,6 +113,30 @@ enum AlbumFactsStore {
         fetchCoverIfMissing(facts, title: title, artist: artist)
     }
 
+    static func catalogTrackID(of album: LocalAlbum) -> String? {
+        album.tracks.lazy.compactMap { track -> String? in
+            if case .catalogTrack("itunes", let id, _) = track.source { return id }
+            return nil
+        }.first
+    }
+
+    static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts? {
+        guard let id = catalogTrackID(of: album), needsFetch(title: album.title, artist: album.artistName),
+              let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id),
+              !Task.isCancelled else { return nil }
+        save(fetched, title: album.title, artist: album.artistName)
+        await applyArtwork(fetched, title: album.title, artist: album.artistName)
+        return fetched
+    }
+
+    private static var factsTried: Set<String> = []
+
+    static func fillCover(of album: LocalAlbum) async {
+        guard album.artworkURL == nil, catalogTrackID(of: album) != nil,
+              factsTried.insert(key(title: album.title, artist: album.artistName)).inserted else { return }
+        _ = await fetch(for: album)
+    }
+
     private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)), AddressCheck.isAppleArtwork(remote),
               let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return }

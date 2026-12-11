@@ -1,0 +1,13 @@
+test: scripts/tests/album-cover-before-open.test.sh
+time: 2026-12-11T04:33:23Z
+head: 76f90c9ba2a8ef66bb6850fbc7615d6b12301573
+exit: 1
+failure:
+AlbumFactsStore.fetch(for:) is missing: the album page and the Library tiles share one Apple cover lookup
+AlbumFactsStore.fillCover(of:) is missing: a Library album without a cover looks it up before it is opened
+fillCover must look up only albums without a cover
+LocalAlbumView must get its facts from AlbumFactsStore.fetch(for:)
+Apple album facts fetched outside AlbumFactsStore.fetch(for:):
+Backroom/Views/Album/LocalAlbumView.swift
+Backroom/Views/Library/LibraryListsView.swift: a Library album tile without .albumCoverBeforeOpen(album) shows no cover until the album is opened
+Backroom/Views/Library/LibraryHome.swift: a Library album tile without .albumCoverBeforeOpen(album) shows no cover until the album is opened
