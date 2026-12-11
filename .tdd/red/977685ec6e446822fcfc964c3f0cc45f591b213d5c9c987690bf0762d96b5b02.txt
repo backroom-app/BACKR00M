@@ -1,0 +1,37 @@
+test: scripts/tests/social-look.test.sh
+time: 2026-12-11T04:28:25Z
+head: 
+exit: 1
+failure:
+Backroom/Views/Social/SocialView.swift:57:            .sheet(isPresented: $shown) { SocialProfileSheet(person: person, fromChat: fromChat) }
+Backroom/Views/Social/SocialProfile.swift:5:struct SocialProfileSheet: View {
+Backroom/Views/Social/SocialProfile.swift:20:        .socialSheet()
+Backroom/Views/Social/SocialProfile.swift:24:struct SocialSheetCloser {
+Backroom/Views/Social/SocialProfile.swift:29:    @Entry var socialSheetCloser: SocialSheetCloser?
+Backroom/Views/Social/SocialProfile.swift:37:            .environment(\.socialSheetCloser, SocialSheetCloser(close: { dismiss() }))
+Backroom/Views/Social/SocialProfile.swift:44:    func socialSheet() -> some View {
+Backroom/Views/Social/SocialProfile.swift:146:            .sheet(isPresented: $shown) { SocialProfileSheet(person: SocialSample.me) }
+Backroom/Views/Social/SocialProfile.swift:206:        .socialSheet()
+Backroom/Views/Social/SocialProfile.swift:491:    @Environment(\.socialSheetCloser) private var closer
+Backroom/Views/Social/SocialProfileCode.swift:275:        .socialSheet()
+FAIL profiles, Messages and the school page are pushed full pages, never sheets (owner, Dec 11 round 2)
+Backroom/Views/Social/SocialView.swift:87:                        NavigationLink { SocialChatPage(person: chat.person) } label: { SocialChatRow(chat: chat) }
+Backroom/Views/Social/SocialProfile.swift:535:            NavigationLink { SocialSchoolPage() } label: {
+Backroom/Views/Social/SocialProfile.swift:602:            NavigationLink { SocialChatPage(person: person, fromProfile: true) } label: { SocialIcon(icon: "bubble") }
+Backroom/Views/Social/SocialProfile.swift:781:                NavigationLink { SocialListenersPage(artist: artist) } label: {
+Backroom/Views/Social/SocialProfile.swift:799:                    NavigationLink { SocialProfilePage(profile: SocialSample.profile(top.person)) } label: {
+FAIL Social pages open through the push (SocialPage / SocialPageHost), so each page can push the next as a full page
+FAIL tapping a picture or name pushes that profile
+FAIL every Social page can push the next one
+FAIL Social pages and profile links push on the Library's own stack
+FAIL a profile link pushes the profile as a page
+FAIL a profile opened from a sheet closes the sheet and pushes the page
+FAIL a profile opened from a sheet closes the sheet and pushes the page
+FAIL a profile opened from a sheet closes the sheet and pushes the page
+Backroom/Views/Social/SocialProfile.swift:700:        .navigationSubtitle("\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
+Backroom/Views/Social/SocialProfile.swift:829:        .navigationSubtitle("Week of \(SocialSample.week) · updates Sunday")
+Backroom/Views/Social/SocialProfile.swift:846:        .navigationSubtitle("Week of \(SocialSample.week)")
+FAIL the school pages' title drops after the slide when the bar grows for a subtitle line: title and subtitle sit in one SocialPageTitle
+FAIL the school, Top 50 and Top Artists pages show their title and subtitle through SocialPageTitle
+FAIL the title and subtitle are one principal item, there from the first frame of the slide
+FAIL the school's size and week show only under the page title
