@@ -1262,14 +1262,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **TipCard** (`Onboarding/Tips.swift`)
 
-- spacing 12: `Design.Space.l` (line 133)
-- font 28: `Design.Onboarding.tipIconSize` (line 136)
-- size 34: `Design.Onboarding.tipIconWidth` (line 138)
-- spacing 3: `Design.Onboarding.textLineGap` (line 140)
-- font 13: `Design.Onboarding.tipCloseSize` (line 151)
-- padding 6: `Design.Space.s` (line 153)
-- padding 14: `Design.Onboarding.tipPadX` (line 158)
-- padding 18: `Design.Onboarding.tipPadY` (line 159)
+- spacing 12: `Design.Space.l` (line 132)
+- font 28: `Design.Onboarding.tipIconSize` (line 135)
+- size 34: `Design.Onboarding.tipIconWidth` (line 137)
+- spacing 3: `Design.Onboarding.textLineGap` (line 139)
+- font 13: `Design.Onboarding.tipCloseSize` (line 150)
+- padding 6: `Design.Space.s` (line 152)
+- padding 14: `Design.Onboarding.tipPadX` (line 157)
+- padding 18: `Design.Onboarding.tipPadY` (line 158)
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
