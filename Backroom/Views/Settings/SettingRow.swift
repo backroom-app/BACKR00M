@@ -33,12 +33,12 @@ struct SettingsSongRow<Trailing: View>: View {
     var body: some View {
         SettingsArtRow(title: title, subtitle: subtitle) {
             if let artwork {
-                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide)
+                ArtworkView(url: artwork, size: SettingsArtRow<EmptyView, EmptyView>.artSide, fit: SettingsArtRow<EmptyView, EmptyView>.artFit)
             } else {
                 Rectangle()
                     .fill(.quaternary)
                     .overlay(Image(icon: "music.note").foregroundStyle(.secondary))
-                    .picture(SettingsArtRow<EmptyView, EmptyView>.artSide)
+                    .picture(SettingsArtRow<EmptyView, EmptyView>.artSide, SettingsArtRow<EmptyView, EmptyView>.artFit)
             }
         } trailing: {
             trailing
@@ -71,7 +71,13 @@ struct SettingsArtRow<Art: View, Trailing: View>: View {
             trailing()
         }
         .frame(minHeight: Self.artSide)
-        .padding(.vertical, Design.Space.xs)
+        .padding(.vertical, CornerLook.shared.snug ? 0 : Design.Space.xs)
+        .listRowInsets(CornerLook.shared.snug ? EdgeInsets(top: Design.Space.xxl, leading: Design.Space.xxl, bottom: Design.Space.xxl, trailing: Design.Space.xl) : nil)
+    }
+
+    static var artFit: PictureFit {
+        guard CornerLook.shared.snug else { return .alone }
+        return .nested(corner: Picture.nest(artSide, .alone, padding: Design.Space.xxl, container: Design.List.boxCorner).picture)
     }
 }
 
