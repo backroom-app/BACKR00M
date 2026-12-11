@@ -144,8 +144,8 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
 | Apple artwork templates are filled only by `SearchHTTP.filled` (Backend Search, Modules, Create, Support) | swiftlint `one_artwork_template` |
 | Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |
-| Database rules (`supabase/tests`) pass on a throwaway local Postgres with every migration applied; a backend fix lands with a rule test there (skipped when the machine has no Postgres) | `scripts/supabase-rules.sh` + `scripts/tests/supabase-rules.test.sh` (gate) |
-| Edge Functions type-check and their Deno tests pass (skipped when the machine has no Deno; `npm i -g deno` or the Deno installer adds it) | `scripts/tests/edge-functions.test.sh` (gate) |
+| Database rules (`supabase/tests`) pass on a throwaway local Postgres with every migration applied; a backend fix lands with a rule test there (skipped when the machine has no Postgres, never in CI) | `scripts/supabase-rules.sh` + `scripts/tests/supabase-rules.test.sh` (gate) |
+| Edge Functions type-check and their Deno tests pass (skipped when the machine has no Deno, never in CI; `scripts/ci-tools.sh` installs it) | `scripts/tests/edge-functions.test.sh` (gate) |
 | Tests never touch the real Create sign-in: they build `CreateService(keychainPrefix:)` with a test prefix | `scripts/tests-no-live-signin.sh` (gate) |
 | Module text values are read with `JSValue.text` / `.property` (Backend/Modules/JSValueReading.swift), never `objectForKeyedSubscript(...).toString()` | swiftlint `one_js_text_read` |
 | Lists from modules are read with `ModuleEngine.rows(_:)`, so one bad entry is skipped instead of dropping the list | swiftlint `one_module_rows` |
