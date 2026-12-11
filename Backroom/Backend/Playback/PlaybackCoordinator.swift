@@ -231,6 +231,7 @@ final class PlaybackCoordinator: ObservableObject {
         cancelOverlap()
         pause()
         endLoading()
+        SongLoudness.shared.clear()
         currentTrack = nil
         currentTrackMissing = false
         isPlaying = false
@@ -447,6 +448,7 @@ final class PlaybackCoordinator: ObservableObject {
         avPlayer = st.incoming
         currentPlayerItem = st.incomingItem
         currentTrack = st.track
+        SongLoudness.shared.follow(st.track.id, playing: st.url)
         revalidateCurrentTrack()
         queuePosition = st.index
         duration = st.track.duration ?? 0
@@ -728,6 +730,7 @@ final class PlaybackCoordinator: ObservableObject {
                 return .skip
             }
             preloaded[track.id] = Preloaded(url: saved, asset: asset, at: Date())
+            SongLoudness.shared.saved(track.id, at: saved)
             let bytes = (try? saved.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
             Self.log.debug("Preload \(name, privacy: .private) cached to disk (\(Double(bytes) / 1_000_000) MB) +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
             await warmEnvelope(for: track)
@@ -756,6 +759,7 @@ final class PlaybackCoordinator: ObservableObject {
         listen = ListenClock(at: start)
 
         let (player, item) = attachEngine(url: url)
+        SongLoudness.shared.follow(track.id, playing: url)
         watchLink(item, track: track, url: url)
         await startAttached(player, at: start)
     }
