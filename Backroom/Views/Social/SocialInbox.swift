@@ -79,7 +79,7 @@ struct SocialRecapCard: View {
 
     var body: some View {
         PictureCard(side: 64, spacing: Design.Social.coverTextGap, fill: .color(recap.song.colors.first ?? .black)) {
-            SocialCover(song: recap.song, side: 64)
+            SocialCover(song: recap.song, side: 64, fit: .card)
                 .blur(radius: 8)
         } content: {
             VStack(alignment: .leading, spacing: Design.Space.xxs) {

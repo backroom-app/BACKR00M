@@ -20,7 +20,7 @@ struct CornersView: View {
         Form {
             Section {
             } footer: {
-                Text("Boxes take Apple's corner (26, or a pill when shorter than 52). Art inside keeps the Library album art corner. Padding is 8 at a 44 pt picture and grows with the square root of its size.")
+                Text("A small picture's corner is 22.37% of its side and its box's corner is that plus the padding, never rounder than Apple's 26. Big art keeps the Library album art corner. Padding is 8 at a 44 pt picture and grows with the square root of its size. All corners are continuous, like Apple's.")
             }
             social
             library

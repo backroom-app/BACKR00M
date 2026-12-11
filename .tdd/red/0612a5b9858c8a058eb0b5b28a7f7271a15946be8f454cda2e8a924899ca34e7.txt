@@ -1,20 +1,12 @@
 test: scripts/tests/picture-nest.test.sh
-time: 2026-12-11T18:17:42Z
-head: 30ec7e56ab489ef64ed41c56aabac017752d4066
+time: 2026-12-11T18:33:10Z
+head: e18ac9696ad0c2fdf97173617f3648aac266204d
 exit: 1
 failure:
-scripts/tests/picture-nest/main.swift:6:18: error: type 'Picture' has no member 'boxCorner'
- 4 | func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
- 5 | if !near(Picture.columnPadding(329), 20.47) { print("column card padding \(Picture.columnPadding(329))"); failures += 1 }
- 6 | if !near(Picture.boxCorner(height: 33.32), 16.66) || !near(Picture.boxCorner(height: 60), 26) { print("a box takes Apple's 26, or a pill when it is shorter than 52"); failures += 1 }
-   |                  `- error: type 'Picture' has no member 'boxCorner'
- 7 | 
- 8 | func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, container: CGFloat) {
-
-scripts/tests/picture-nest/main.swift:6:68: error: type 'Picture' has no member 'boxCorner'
- 4 | func near(_ a: CGFloat, _ b: CGFloat) -> Bool { abs(a - b) < 0.01 }
- 5 | if !near(Picture.columnPadding(329), 20.47) { print("column card padding \(Picture.columnPadding(329))"); failures += 1 }
- 6 | if !near(Picture.boxCorner(height: 33.32), 16.66) || !near(Picture.boxCorner(height: 60), 26) { print("a box takes Apple's 26, or a pill when it is shorter than 52"); failures += 1 }
-   |                                                                    `- error: type 'Picture' has no member 'boxCorner'
- 7 | 
- 8 | func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, container: CGFloat) {
+scripts/tests/picture-nest/main.swift:14:36: error: type 'PictureFit' has no member 'card'
+12 |         failures += 1
+13 |     }
+14 |     if !near(Picture.corner(side, .card), nest.picture) { print("\(name) art drawn in the card does not take the card's corner"); failures += 1 }
+   |                                    `- error: type 'PictureFit' has no member 'card'
+15 |     if !near(Picture.card(side * 4).padding, nest.padding * 2) { print("\(name) padding does not grow at half speed"); failures += 1 }
+16 | }
