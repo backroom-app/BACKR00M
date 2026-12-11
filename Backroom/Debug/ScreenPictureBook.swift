@@ -19,6 +19,7 @@ struct ScreenFacts: Sendable, Equatable {
 enum ScreenPictureBook {
     static let folderName = "amr-screens"
     static let indexName = "index.txt"
+    static let zipName = "Backroom screens.zip"
     static let kept = 400
     static let settingKey = "amr.keepScreenPictures"
     private static let longestPart = 40
