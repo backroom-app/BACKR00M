@@ -42,6 +42,6 @@ if [[ -z $inset || -z $black || $black -le $inset ]]; then
   print -r -- "FAIL Messages: one black background runs under the message bar and the keyboard (set after the bar, ignoring the keyboard)"; fail=1
 fi
 need Backroom/Views/Social/SocialChatPage.swift 'contentShape\(\.contextMenuPreview' "holding a message lifts the bubble in its own shape"
-need Backroom/Views/Social/SocialChatPage.swift 'ArtworkView\.corner\([^)]*inCard:' "a replied song's art follows its card's curve"
-need Backroom/Views/Social/SongShareSheet.swift 'ArtworkView\.corner\([^)]*inCard:' "a sent song's art follows its card's curve"
+need Backroom/Views/Social/SocialChatPage.swift '\.inCard\(corner:' "a replied song's art follows its card's curve"
+need Backroom/Views/Social/SongShareSheet.swift '\.inCard\(corner:' "a sent song's art follows its card's curve"
 exit $fail
