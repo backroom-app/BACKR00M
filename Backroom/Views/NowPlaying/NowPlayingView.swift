@@ -662,7 +662,7 @@ struct NowPlayingView: View {
                                 size: 32,
                                 font: .system(size: Design.NowPlaying.favoriteIconFont, weight: .semibold),
                                 offsetY: -0.75)
-                            .playerGlass(in: Circle())
+                            .playerGlyph(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
@@ -689,7 +689,7 @@ struct NowPlayingView: View {
                         navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: Design.Control.small, height: Design.Control.small)
-                .playerGlass(in: Circle())
+                .playerGlyph(in: Circle())
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
@@ -756,9 +756,9 @@ struct NowPlayingView: View {
                                     #endif
                                 }
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                    skipGate.badgeTapRect = $0
+                                    skipGate.tapRects[.badge] = $0
                                 }
-                                .onDisappear { skipGate.badgeTapRect = .null }
+                                .onDisappear { skipGate.tapRects[.badge] = nil }
                                 .padding(-Design.NowPlaying.nowPlayingViewPadding)
                         }
                     }
@@ -800,7 +800,7 @@ struct NowPlayingView: View {
                                 })
                                 // The skip-swipe band covers this line; it lets taps here through.
                                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
-                                    skipGate.artistTapRect = $0
+                                    skipGate.tapRects[.artist] = $0
                                 }
                         }
                 }
@@ -870,6 +870,9 @@ struct NowPlayingView: View {
                 Spacer(minLength: 0) // trace: text right edge 273pt, circles start 278pt -> 5pt gap
                 titleActions
                 .offset(y: 0.67) // circle centers 499pt vs text-block center 498.33pt
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    skipGate.tapRects[.titleActions] = $0
+                }
             }
             .padding(.leading, Design.NowPlaying.titleSide)
             .padding(.trailing, Design.NowPlaying.titleSide)
