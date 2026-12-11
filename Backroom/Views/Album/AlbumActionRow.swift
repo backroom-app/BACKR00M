@@ -204,11 +204,13 @@ struct WheelCart {
     let center: AnyView
     var right: AnyView?
     var hidesSides = false
+    var hidesCenter = false
 }
 
 struct ActionWheel: View {
     let carts: [WheelCart]
     var startsOnSecond = false
+    var onFace: ((Int) -> Void)?
     @State private var angle: Double = 0
     @State private var base: Double = 0
     @State private var heading: Double = 1
@@ -245,7 +247,7 @@ struct ActionWheel: View {
                 if let view = content(cart: cart, role: slot.role) {
                     view.modifier(WheelSlot(rest: slot.angle, spin: angle, wide: slot.wide, facing: Double(slot.group) * 180,
                                             shift: cart.right == nil ? Self.pairShift : 0,
-                                            glass: !(cart.hidesSides && slot.role != 1)))
+                                            glass: !(cart.hidesSides && slot.role != 1) && !(cart.hidesCenter && slot.role == 1)))
                 }
             }
         }
@@ -258,6 +260,11 @@ struct ActionWheel: View {
             holdSpinForCapture()
         }
         .onDisappear { driver.stop() }
+        .onChange(of: Self.face(angle), initial: true) { _, face in onFace?(face) }
+    }
+
+    static func face(_ angle: Double) -> Int {
+        abs(Int((angle / 180).rounded())) % 2
     }
 
     static func springCurve(_ t: Double) -> Double {

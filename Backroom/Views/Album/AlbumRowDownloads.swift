@@ -148,10 +148,7 @@ struct AlbumDockFlyer<Glyph: View>: View, Animatable {
         return (title as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
     }
 
-    var body: some View {
-        let size = AlbumDockPath.glass(from: startSize, to: CGSize(width: TopBarSize.glass, height: TopBarSize.glass),
-                                       progress: progress)
-        let share = AlbumDockPath.labelShare(progress)
+    private func label(_ share: CGFloat) -> some View {
         HStack(spacing: Design.Space.s * share) {
             glyph()
             if let title {
@@ -161,12 +158,22 @@ struct AlbumDockFlyer<Glyph: View>: View, Animatable {
                     .opacity(share)
             }
         }
+    }
+
+    var body: some View {
+        let size = AlbumDockPath.glass(from: startSize, to: CGSize(width: TopBarSize.glass, height: TopBarSize.glass),
+                                       progress: progress)
+        let share = AlbumDockPath.labelShare(progress)
+        let white = title == nil ? 0 : share
+        ZStack {
+            label(share).foregroundStyle(.white).opacity(1 - white)
+            label(share).foregroundStyle(.black).opacity(white)
+        }
         .font(.body.weight(.semibold))
-        .foregroundStyle(.white)
         .frame(width: size.width, height: size.height)
+        .background(Color.white.opacity(white), in: Capsule())
         .clipShape(Capsule())
         .glassEffect(.clear, in: Capsule())
-        .opacity(title == nil ? 1 : AlbumDockPath.emergeOpacity(progress))
         .position(AlbumDockPath.point(from: from, to: to, progress: progress))
     }
 }
