@@ -1,0 +1,36 @@
+test: scripts/tests/bottom-stack.test.sh
+time: 2026-12-11T04:30:02Z
+head: a9d000160560543c985e6dc484f41c27d5d76c1b
+exit: 1
+failure:
+scripts/tests/bottom-stack/main.swift:249:20: error: type 'BottomStack' has no member 'followsBar'
+247 | let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
+249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+    |                    `- error: type 'BottomStack' has no member 'followsBar'
+250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
+
+scripts/tests/bottom-stack/main.swift:249:37: error: 'nil' requires a contextual type
+247 | let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
+248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
+249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+    |                                     `- error: 'nil' requires a contextual type
+250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
+
+scripts/tests/bottom-stack/main.swift:250:19: error: type 'BottomStack' has no member 'followsBar'
+248 | let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
+249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+    |                   `- error: type 'BottomStack' has no member 'followsBar'
+251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
+252 | 
+
+scripts/tests/bottom-stack/main.swift:251:19: error: type 'BottomStack' has no member 'followsBar'
+249 | check(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+250 | check(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+251 | check(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
+    |                   `- error: type 'BottomStack' has no member 'followsBar'
+252 | 
+253 | exit(failed ? 1 : 0)

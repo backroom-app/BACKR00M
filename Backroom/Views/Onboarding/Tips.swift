@@ -263,23 +263,17 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private func update() {
-        guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else {
-            if !frame.isNull { frame = .null }
-            refreshStack()
-            return
-        }
-        let capsule = bar.musicBarCapsuleInWindow
-        let target = BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: capsule).integral
+        let target = shownBar
         guard target != frame || tabMoved else { return }
-        if frame.isNull {
+        withAnimation(BottomStack.followsBar(from: lane) ? Animation.smooth : nil) {
             frame = target
             refreshStack()
-        } else {
-            withAnimation(.smooth) {
-                frame = target
-                refreshStack()
-            }
         }
+    }
+
+    private var shownBar: CGRect {
+        guard let bar, bar.window != nil, BottomStack.shows(Self.layers(of: bar)) else { return .null }
+        return BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: bar.musicBarCapsuleInWindow).integral
     }
 
     private var tabMoved: Bool {
