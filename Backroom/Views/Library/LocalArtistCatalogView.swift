@@ -481,7 +481,7 @@ struct LocalArtistCatalogView: View {
     private func trackRow(track: MediaItem, indexInEra: Int, sectionTracks: [MediaItem]) -> some View {
         ZStack(alignment: .trailing) {
             Button {
-                Task { try? await player.play(track, queue: sectionTracks) }
+                StartPlayback.song(track, in: sectionTracks)
             } label: {
                 VStack(spacing: 0) {
                     HStack(spacing: Design.Library.artistTrackGap) {

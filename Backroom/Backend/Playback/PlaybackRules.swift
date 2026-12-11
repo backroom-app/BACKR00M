@@ -105,4 +105,8 @@ enum PlaybackRules {
     static func tapPlays(engine: Engine, starting: Bool, pausedByUser: Bool) -> Bool {
         !showsPlaying(engine: engine, starting: starting, pausedByUser: pausedByUser)
     }
+
+    static func playsList(_ list: [MediaItem], tapped id: String) -> Bool {
+        list.count > 1 && list.contains { $0.id == id }
+    }
 }

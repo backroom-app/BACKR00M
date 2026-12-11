@@ -545,7 +545,7 @@ private struct CreateDropView: View {
             onShuffle: { start(items, shuffled: true) },
             onSelectSong: { index in
                 guard items.indices.contains(index) else { return }
-                Task { try? await player.play(items[index], queue: items) }
+                StartPlayback.song(items[index], in: items)
             },
             menuActions: [
                 AlbumMenuAction(title: "Upload Tracks", icon: "square.and.arrow.up") { importing = true },
