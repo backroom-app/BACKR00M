@@ -251,7 +251,7 @@ struct AlbumDetailView: View {
         self.musicVideos = musicVideos
         self.featuredOn = featuredOn
         self.youMightAlsoLike = youMightAlsoLike
-        _songs = State(initialValue: album.songs)
+        _songs = State(initialValue: Song.rows(album.songs))
     }
 
     /// Album vs playlist mode: playlists remove rows through the owner
@@ -448,7 +448,7 @@ struct AlbumDetailView: View {
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .onChange(of: album.songs) { _, newSongs in
-            songs = newSongs
+            songs = Song.rows(newSongs)
         }
         .toolbar {
             if shownInPager {
