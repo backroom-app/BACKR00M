@@ -137,7 +137,6 @@ enum TileGrid {
         Array(repeating: GridItem(.flexible(), spacing: columnGap, alignment: .topLeading), count: count)
     }
 
-    static func corner(_ side: CGFloat) -> CGFloat { side * 0.04 + 1 }
 }
 
 struct TileGridView<Content: View>: View {
@@ -155,13 +154,13 @@ struct GridTile<Art: View, Badge: View>: View {
     let title: String
     let subtitle: String?
     let side: CGFloat
-    var round = false
+    var centered = false
     var nowPlaying: Bool?
     @ViewBuilder let art: () -> Art
     @ViewBuilder var badge: () -> Badge
 
     var body: some View {
-        if round {
+        if centered {
             VStack(spacing: Design.Space.s) {
                 art()
                 HStack(spacing: Design.Space.xs) {
@@ -222,8 +221,8 @@ struct TileLabel: View {
 }
 
 extension GridTile where Badge == EmptyView {
-    init(title: String, subtitle: String?, side: CGFloat, round: Bool = false, nowPlaying: Bool? = nil, @ViewBuilder art: @escaping () -> Art) {
-        self.init(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying, art: art) { EmptyView() }
+    init(title: String, subtitle: String?, side: CGFloat, centered: Bool = false, nowPlaying: Bool? = nil, @ViewBuilder art: @escaping () -> Art) {
+        self.init(title: title, subtitle: subtitle, side: side, centered: centered, nowPlaying: nowPlaying, art: art) { EmptyView() }
     }
 }
 
@@ -232,15 +231,15 @@ struct ArtworkGridTile: View {
     let title: String
     let subtitle: String?
     let side: CGFloat
-    var round = false
+    var artist = false
     var nowPlaying: Bool?
 
     var body: some View {
-        GridTile(title: title, subtitle: subtitle, side: side, round: round, nowPlaying: nowPlaying) {
-            if round {
+        GridTile(title: title, subtitle: subtitle, side: side, centered: artist, nowPlaying: nowPlaying) {
+            if artist {
                 ArtistPhotoView(name: title, size: side, fallback: url)
             } else {
-                ArtworkView(url: url, size: side, cornerRadius: TileGrid.corner(side))
+                ArtworkView(url: url, size: side)
             }
         }
     }

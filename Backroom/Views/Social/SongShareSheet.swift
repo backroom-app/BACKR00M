@@ -230,8 +230,7 @@ struct SongCodeCard: View {
                     Palette.controlBackground
                 }
             }
-            .frame(width: Self.coverSide, height: Self.coverSide)
-            .clipShape(RoundedRectangle(cornerRadius: Design.Corner.card - Design.Space.s, style: .continuous))
+            .picture(Self.coverSide, .inCard(corner: Design.Corner.card, inset: Design.Space.s))
             .padding(Design.Space.s)
             .background(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous).fill(.white))
         }
@@ -273,7 +272,7 @@ struct SocialSentSongCard: View {
     var body: some View {
         HStack(spacing: Design.Space.ml) {
             ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt,
-                        cornerRadius: ArtworkView.corner(Design.Social.sentSongArt, inCard: Design.Social.socialSentSongCorner, inset: Design.Space.m))
+                        fit: .inCard(corner: Design.Social.socialSentSongCorner, inset: Design.Space.m))
                 .songLoading(item.id)
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
                 TileLabel(text: item.title, font: .subheadline.weight(.semibold), color: .white)

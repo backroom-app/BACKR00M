@@ -192,7 +192,8 @@ extension View {
     /// A picture in a top-bar slot: presses with the same clear-glass give
     /// as the glass icon buttons beside it.
     func topBarPictureGlass() -> some View {
-        contentShape(Circle()).glassEffect(.clear.interactive(), in: Circle())
+        let shape = RoundedRectangle(cornerRadius: Picture.corner(TopBarSize.glass))
+        return contentShape(shape).glassEffect(.clear.interactive(), in: shape)
     }
 
     /// The one card surface: Liquid Glass in a 14 pt continuous rounded

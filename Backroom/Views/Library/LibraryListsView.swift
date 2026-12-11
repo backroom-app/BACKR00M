@@ -389,12 +389,10 @@ struct LibraryAlbumCell: View {
         // Labels shrink with the tile but not without limit: a 3-column tile
         // keeps ~9.8pt names instead of the raw ratio's 8.4pt.
         let labelScale = max(0.75, width / 169.0)
-        // The reference app's traced corner is +1pt rounder than the proportional ratio
-        // at 169pt (measured 19px vs our 16px on the top-left arc).
-        let corner = width * 0.04 + 1
         VStack(alignment: .leading, spacing: tight ? 4 : 0) {
-            ArtworkView(url: album.artworkURL, size: width, cornerRadius: corner)
-                .animatedCover(album: album.title, artist: album.artistName, cornerRadius: corner)
+            ArtworkView(url: album.artworkURL, size: width)
+                .animatedCover(album: album.title, artist: album.artistName, side: width)
+                .albumCoverBeforeOpen(album)
                 .albumZoomSource(album, in: zoom, side: width)
             if showLabels {
                 // Library is where download lives (not the album screen);

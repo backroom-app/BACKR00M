@@ -230,20 +230,7 @@ struct UpNextRow: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Group {
-                if let url = item.artworkURL {
-                    ArtworkView(url: url, size: 48)
-                } else {
-                    RoundedRectangle(cornerRadius: Design.NowPlaying.upNextArtCorner)
-                        .fill(Palette.controlBackground)
-                        .frame(width: Design.NowPlaying.upNextArtSide, height: Design.NowPlaying.upNextArtSide)
-                        .overlay(Image(icon: "music.note")
-                            .font(.system(size: 48 * 0.3))
-                            .foregroundStyle(.white.opacity(0.4)))
-                        .artworkOutline(size: 48, cornerRadius: Design.NowPlaying.upNextArtCorner)
-                }
-            }
-            .clipShape(RoundedRectangle(cornerRadius: Design.NowPlaying.upNextArtCorner))
+            ArtworkView(url: item.artworkURL, size: Design.NowPlaying.upNextArtSide)
 
             // FIX(queue-cutoff): bound the text column so long titles
             // truncate with … instead of overflowing under the drag

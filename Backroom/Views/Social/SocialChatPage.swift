@@ -189,7 +189,7 @@ struct SocialRepliedCard: View {
     var body: some View {
         HStack(spacing: Design.Space.ml) {
             SocialCover(song: song, side: Design.Social.repliedArt,
-                        corner: ArtworkView.corner(Design.Social.repliedArt, inCard: Design.Social.chatBubbleCorner, inset: Design.Space.m))
+                        fit: .inCard(corner: Design.Social.chatBubbleCorner, inset: Design.Space.m))
             VStack(alignment: .leading, spacing: Design.Social.repliedCardGap) {
                 Text(song.title).font(.subheadline.weight(.semibold)).foregroundStyle(.white)
                 Text("Replied to \(person.firstName)’s listen").font(.caption).foregroundStyle(.white.opacity(0.75))
