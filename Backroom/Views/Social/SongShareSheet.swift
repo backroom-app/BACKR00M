@@ -270,10 +270,10 @@ struct SocialSentSongCard: View {
     let item: MediaItem
 
     var body: some View {
-        HStack(spacing: Design.Space.ml) {
-            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt,
-                        fit: .inCard(corner: Design.Social.socialSentSongCorner, inset: Design.Space.m))
+        PictureCard(side: Design.Social.sentSongArt, fill: .tintedGlass(.white.opacity(0.18))) {
+            ArtworkView(url: item.artworkURL, size: Design.Social.sentSongArt, fit: .person)
                 .songLoading(item.id)
+        } content: {
             VStack(alignment: .leading, spacing: Design.Social.socialSentSongTextGap) {
                 TileLabel(text: item.title, font: .subheadline.weight(.semibold), color: .white)
                 TileLabel(text: item.artistName, font: .caption, color: .white.opacity(0.75))
@@ -284,17 +284,11 @@ struct SocialSentSongCard: View {
                 .frame(width: Design.Social.socialSentSongPlaySide, height: Design.Social.socialSentSongPlaySide)
                 .background(Circle().fill(.white))
         }
-        .padding(Design.Space.m)
         .frame(maxWidth: Design.Social.socialSentSongMaxWidth)
-        .glassEffect(.regular.tint(.white.opacity(0.18)).interactive(), in: .rect(cornerRadius: corner, style: .continuous))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("\(item.title), \(item.artistName)")
         .accessibilityHint("Plays the song.")
     }
 
-    private var corner: CGFloat {
-        guard CornerLook.shared.snug else { return Design.Social.socialSentSongCorner }
-        return Picture.nest(Design.Social.sentSongArt, .alone, padding: Design.Space.m, container: Design.Social.socialSentSongCorner).container
-    }
 }
 #endif

@@ -425,7 +425,6 @@ enum Design {
     }
 
     enum QueueTab {
-        static let duplicateCardCorner: CGFloat = 28
         static let duplicateEmptyInset: CGFloat = 40
         static let duplicateReviewInset: CGFloat = 32
         static let queueFileTrashSide: CGFloat = 40
@@ -481,6 +480,7 @@ enum Design {
         static let pickListPicture: CGFloat = 44
         static let pictureCornerCap: CGFloat = 0.2237
         static let pictureCornerShare: CGFloat = 0.0459
+        static let picturePaddingShare: CGFloat = 0.18
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
         static let slidingTitleEdgeFade: CGFloat = 28
@@ -537,14 +537,11 @@ enum Design {
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
         static let reactionSheetCover: CGFloat = 200
-        static let recapCorner: CGFloat = 24
-        static let recapInset: CGFloat = 14
         static let repliedArt: CGFloat = 40
         static let repliedCardGap: CGFloat = 1
         static let sectionGap: CGFloat = 18
         static let sentSongArt: CGFloat = 44
         static let socialMessageRowTrailingPadding: CGFloat = 4
-        static let socialSentSongCorner: CGFloat = 19
         static let socialSentSongMaxWidth: CGFloat = 260
         static let socialSentSongPlaySide: CGFloat = 30
         static let socialSentSongTextGap: CGFloat = 1

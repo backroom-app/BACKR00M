@@ -21,7 +21,7 @@ struct PlaylistHistoryView: View {
         List {
             if !snapshots.isEmpty {
                 Section("Named Versions") {
-                    ForEach(snapshots) { snapshot in
+                    ForEach(Array(snapshots.enumerated()), id: \.element.id) { offset, snapshot in
                         NavigationLink {
                             RevisionDetailView(revisionID: snapshot.revision, label: snapshot.name)
                         } label: {
@@ -34,12 +34,13 @@ struct PlaylistHistoryView: View {
                             }
                             Button("Remove Name", icon: "tag.slash", role: .destructive) { history.removeSnapshot(snapshot.id) }
                         }
+                        .pictureBoxRow(VersionRow.side, .of(offset, count: snapshots.count))
                     }
-                    .listRowInsets(VersionRow.insets)
                 }
             }
             Section(isDeleted ? "Versions Before It Was Deleted" : "Versions") {
                 ForEach(Array(revisions.enumerated()), id: \.element.id) { offset, revision in
+                    Group {
                     if revision.isDeleted {
                         VersionRow(icon: "trash", title: "Deleted",
                                    line: "\(HistoryText.shortDay(revision.at).capitalized) at \(HistoryText.time(revision.at))", dimmed: true)
@@ -50,11 +51,13 @@ struct PlaylistHistoryView: View {
                             revisionRow(revision, isCurrent: offset == 0)
                         }
                     }
+                    }
+                    .pictureBoxRow(VersionRow.side, .of(offset, count: revisions.count, more: !versionsLoaded))
                 }
-                .listRowInsets(VersionRow.insets)
                 if !versionsLoaded, !revisions.isEmpty {
                     ProgressView()
                         .frame(maxWidth: .infinity)
+                        .pictureBoxRow(VersionRow.side, .last)
                 }
             }
         }
@@ -138,10 +141,6 @@ struct PlaylistHistoryView: View {
 struct VersionRow: View {
     static let side: CGFloat = 44
     static let inset: CGFloat = Design.List.rowInset
-    static var insets: EdgeInsets {
-        let pad = CornerLook.shared.snug ? Picture.boxPadding(side, .inBox(inset: inset)) : inset
-        return EdgeInsets(top: pad, leading: pad, bottom: pad, trailing: Design.List.side)
-    }
     let icon: String
     let title: String
     let line: String
@@ -160,7 +159,7 @@ struct VersionRow: View {
                 .font(.body.weight(.semibold))
                 .foregroundStyle(tone ?? Color.white)
                 .frame(width: Self.side, height: Self.side)
-                .background(RoundedRectangle(cornerRadius: 6).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
+                .background(RoundedRectangle(cornerRadius: Picture.corner(Self.side, .person)).fill((tone ?? Color(uiColor: .systemGray3)).opacity(tone == nil ? 1 : 0.22)))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .font(.body.weight(current ? .semibold : .regular))
