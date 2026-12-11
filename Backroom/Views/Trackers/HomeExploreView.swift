@@ -112,7 +112,7 @@ struct HomeExploreView: View {
                                     ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                                 }
                                 .buttonStyle(.plain)
-                                .contextMenu { ArtistMenu(name: artist.baseName) }
+                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
                                 .plainMenuTint()
                             }
                         }

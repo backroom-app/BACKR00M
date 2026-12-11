@@ -1171,7 +1171,7 @@ struct SearchView: View {
                 }
             }
             .buttonStyle(.plain)
-            .contextMenu { ArtistMenu(name: item.title) }
+            .contextMenu { ArtistMenu(name: item.title, from: .search) }
             .plainMenuTint()
 
         case .ranked(let item) where item.kind == "playlist":

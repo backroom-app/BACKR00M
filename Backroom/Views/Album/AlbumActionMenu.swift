@@ -405,6 +405,75 @@ struct LocalAlbumMenu: View {
     }
 }
 
+struct OnlineAlbumMenu: View {
+    let album: OnlineAlbum
+    private let player = MusicBackend.shared.player
+
+    var body: some View {
+        Group {
+            Button { withTracks { StartPlayback.album($0, shuffled: false) } } label: { Label("Play", icon: "play.fill") }
+            Button { withTracks { player.playNext(SongVideoChoice.shared.queue($0).items) } } label: {
+                Label("Play Next", icon: "text.line.first.and.arrowtriangle.forward")
+            }
+            Button { withTracks { StartPlayback.album($0, shuffled: true) } } label: { Label("Shuffle", icon: "shuffle") }
+            Divider()
+            Button { withTracks { DatabaseStore.addToLibrary($0) } } label: { Label("Add to Library", icon: "plus.square") }
+            Button { withTracks { AddToPlaylist.present($0) } } label: { Label("Add to Playlist…", icon: "text.badge.plus") }
+            Button {
+                let title = album.title
+                withTracks { tracks in Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) } }
+            } label: {
+                Label("Download Offline", icon: DownloadMenuSymbol.name)
+            }
+            Button { ShareKit.present([ShareText.card(album.title, album.artistName)]) } label: {
+                Label("Share Album", icon: "square.and.arrow.up")
+            }
+        }
+    }
+
+    private func withTracks(_ use: @escaping @MainActor ([MediaItem]) -> Void) {
+        let album = album
+        Task { @MainActor in
+            guard let tracks = try? await SearchService.shared.tracks(for: album), !tracks.isEmpty else { return }
+            use(AlbumPresentation.canonicalOrder(tracks))
+        }
+    }
+}
+
+extension View {
+    func albumHoldMenu(_ album: OnlineAlbum) -> some View {
+        contextMenu { OnlineAlbumMenu(album: album) }
+            .plainMenuTint()
+    }
+
+    func albumHoldMenu(_ item: ShelfItem, deleting: Binding<LocalAlbum?>) -> some View {
+        modifier(ShelfItemHoldMenu(item: item, deleting: deleting))
+    }
+
+    func albumHoldMenu(_ album: LocalAlbum, deleting: Binding<LocalAlbum?>) -> some View {
+        contextMenu {
+            LocalAlbumMenu(album: album,
+                           onAddToPlaylist: { AddToPlaylist.present($0) },
+                           onDelete: { deleting.wrappedValue = $0 })
+        }
+        .plainMenuTint()
+    }
+}
+
+private struct ShelfItemHoldMenu: ViewModifier {
+    let item: ShelfItem
+    @Binding var deleting: LocalAlbum?
+
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        switch item {
+        case .album(let album): content.albumHoldMenu(album)
+        case .library(let album): content.albumHoldMenu(album, deleting: $deleting)
+        case .playlist: content
+        }
+    }
+}
+
 extension View {
     /// Confirm + perform "Delete from Library" for `pending`: file-backed
     /// albums move their files to Archive (never trashed); saved-from-search

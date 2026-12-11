@@ -1,0 +1,7 @@
+test: scripts/tests/tracker-artist-photo.test.sh
+time: 2026-12-11T04:20:41Z
+head: c1b5b68a7cff34f1f344ccf7b1f35bdecd22bc52
+exit: 1
+failure:
+tracker artist photo: ok
+artist pictures never try the tracker's photo
