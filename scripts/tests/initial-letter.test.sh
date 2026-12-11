@@ -7,7 +7,4 @@ if [[ -n "$hand" ]]; then
   print -r -- "$hand"
   fail=1
 fi
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/initial-letter-test" Backroom/Core/Shared/InitialLetter.swift Backroom/Core/Shared/Design.swift scripts/tests/initial-letter/main.swift 2>&1 || exit 1
-"$tmpdir/initial-letter-test" || fail=1
 exit $fail

@@ -1,9 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-out=$tmpdir/page-dots-test
-swiftc -D DEBUG -o "$out" Backroom/Core/Shared/BottomStack.swift Backroom/Core/Shared/Design.swift Backroom/Core/Library/PageDotsPlacement.swift scripts/tests/page-dots/main.swift 2>&1 || exit 1
-"$out" || exit 1
 toolbar=$(awk '/struct LibraryTrailingToolbar/ { inside = 1 } inside && /^}/ { inside = 0 } inside' Backroom/Views/Library/LibraryView.swift)
 if print -r -- "$toolbar" | grep -qE 'ToolbarItemGroup|ToolbarSpacer'; then
   print "FAIL Library's top-right buttons sit in system toolbar groups, whose glass joins Social's search and picture and swaps at half a swipe: draw them in SlidingTopBarButtons"

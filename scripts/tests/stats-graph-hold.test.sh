@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 graph=$app/Views/Stats/StatsGraph.swift
 rule=$app/Core/Stats/StatsGraphHold.swift
@@ -13,9 +12,4 @@ grep -qF 'StatsGraphHold.cardLeft(' $graph || { print -r -- "FAIL the card is no
 grep -qF 'ReorderLock.held = true' $graph || { print -r -- "FAIL the page swipe can start while the graph is held"; fail=1 }
 [[ -f $rule ]] || { print -r -- "FAIL there is no Foundation-only graph hold rule at $rule"; exit 1 }
 grep -vE '^import Foundation$|^$' $rule | grep -q '^import ' && { print -r -- "FAIL StatsGraphHold.swift imports more than Foundation"; fail=1 }
-out=$tmpdir/stats-graph-hold-test
-if ! swiftc -swift-version 6 -o "$out" $rule scripts/tests/stats-graph-hold/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the graph hold test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

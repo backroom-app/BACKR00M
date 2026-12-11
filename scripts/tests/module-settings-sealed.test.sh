@@ -1,16 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 engine=$app/Backend/Modules/ModuleEngine.swift
 keychain=$app/Backend/Support/KeychainStore.swift
 fail=0
-out=$tmpdir/module-settings-sealed-test
-if swiftc -o "$out" Backroom/Core/Modules/ModuleMoves.swift scripts/tests/module-settings-sealed/main.swift >$tmpdir/build.log 2>&1; then
-  "$out" || fail=1
-else
-  echo "FAIL the sealed module settings test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1
-fi
 awk '/static func setSettingValue\(/,/^    }$/' $engine | grep -q 'FileDefaults' && { echo "FAIL a module setting typed in Settings is still written to settings.json"; fail=1 }
 awk '/static func setSettingValue\(/,/^    }$/' $engine | grep -q 'KeychainStore\.' || { echo "FAIL a module setting typed in Settings is saved in the sealed store"; fail=1 }
 awk '/static func (saved|settingValue)\(/,/^    }$/' $engine | grep -q 'FileDefaults' && { echo "FAIL module settings are still read from settings.json"; fail=1 }

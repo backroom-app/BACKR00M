@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 body() {
@@ -143,9 +142,4 @@ need "$variants" 'ArtworkLimits.motionVariantSide' "the motion cover's variant l
 never "$(cat $motion)" 'maxLongEdge' "AnimatedArtworkService keeps its own variant limit next to ArtworkLimits"
 loose=$(grep -nF 'relativeTo:' $motion | grep -vF 'ArtworkLimits.playlistAddress(')
 [[ -z $loose ]] || { print -r -- "FAIL AnimatedArtworkService resolves a playlist line outside ArtworkLimits.playlistAddress:"; print -r -- "$loose"; fail=1 }
-out=$tmpdir/artwork-download-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Core/Artwork/ArtworkLimits.swift" scripts/tests/artwork-download/main.swift >$tmpdir/build.log 2>&1; then
-  echo "FAIL the artwork download test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

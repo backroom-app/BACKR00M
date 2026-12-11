@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 dir=scripts/tests/toast-top-bar
 app=$PWD/Backroom
 toast=$app/Views/Shared/Toast.swift
@@ -19,9 +18,4 @@ grep -qF 'ToastTop.y(' $toast || { print -r -- "FAIL the toast is not placed by 
 grep -qF 'Toast.shared.follow()' $toast || { print -r -- "FAIL a shown toast does not follow the top bar when it hides or comes back"; fail=1 }
 grep -cE 'ToastPlacement\.barBottom\(\)' $toast | grep -qx 2 || { print -r -- "FAIL the toast's top is worked out somewhere other than ToastPlacement.barBottom (show and follow)"; fail=1 }
 grep -rlE 'Toast\.shared\.(top|item)\b' $app --include='*.swift' | grep -vF "$toast" | grep -q . && { print -r -- "FAIL a screen places the toast itself"; fail=1 }
-out=$tmpdir/toast-top-test
-if ! swiftc -swift-version 6 -o "$out" $rule $dir/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the toast placement test does not build:"; grep -m3 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

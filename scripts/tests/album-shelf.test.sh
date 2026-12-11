@@ -9,6 +9,3 @@ grep -q "OnlineAlbum.releases(albums)" $artist || { print "the artist page's loo
 grep -q "AlbumShelfOrder.oneEach(" $artist || { print "an artist page shows Apple's clean twin of each album as a second card"; exit 1 }
 grep -q "AlbumShelfOrder.oneEach(" $app/Views/Album/OnlineAlbumView.swift || { print "the artist page's lookup rail shows Apple's clean twin of each album as a second card"; exit 1 }
 grep -q "pagerArrows" $app/Views/Album/AlbumDetailView.swift || { print "the album page shows no arrows for the directions it can be swiped"; exit 1 }
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/album-shelf" $app/Core/Album/AlbumShelf.swift $app/Core/Shared/PagerPages.swift scripts/tests/album-shelf/main.swift 2>&1 || exit 1
-"$tmpdir/album-shelf"

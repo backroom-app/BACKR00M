@@ -1,14 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
-out=$tmpdir/module-song-length-test
-if swiftc -swift-version 6 -o "$out" Backroom/Core/Shared/SongLength.swift scripts/tests/module-song-length/main.swift >$tmpdir/build.log 2>&1; then
-  SWIFT_BACKTRACE=enable=no "$out" 2>&1 || { echo "FAIL a module's song length out of range is kept"; fail=1 }
-else
-  echo "FAIL the module song length test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1
-fi
 awk '/func decodeTrack\(/,/^    }$/' $app/Backend/Modules/ModuleEngine.swift | grep -q 'SongLength\.reported(seconds: dict\["duration"\], milliseconds: dict\["durationMs"\])' \
   || { echo "FAIL a module's song length is kept only when it is in range"; fail=1 }
 hits=$(grep -rnE 'Int\(\(?[A-Za-z_.]+\.duration \?\? 0' $app --include='*.swift' | grep -v '/Views/MCUI/\|/Views/Settings/Chroma/')

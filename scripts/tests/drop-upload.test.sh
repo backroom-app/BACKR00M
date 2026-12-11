@@ -3,9 +3,6 @@ cd "${0:A:h}/../.."
 fail=0
 app=Backroom
 create=$app/Views/Create/CreateView.swift
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-swiftc -o "$tmpdir/drop-upload" Backroom/Core/Create/DropUpload.swift scripts/tests/drop-upload/main.swift 2>&1 || exit 1
-"$tmpdir/drop-upload" || fail=1
 if grep -n 'fileImporter' $create; then
   print -r -- "FAIL Create's upload doesn't use SwiftUI's .fileImporter: the window already has the Library's, and the pick never reached the drop"; fail=1
 fi

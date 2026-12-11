@@ -1,6 +1,5 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 h=$app/Backend/History
 c=$app/Core/History
@@ -15,10 +14,4 @@ row=$(awk '/^struct HistorySongRow: View \{$/ { on = 1 } on { print } on && /^}$
 print -r -- "$row" | grep -qE 'ArtworkView\(.*fit: \.card\)' || { print -r -- "FAIL song art in History boxes does not follow the box's corner (ArtworkView fit: .card)"; fail=1 }
 grep -A1 'case .inBox(let inset):' Backroom/Core/Shared/Picture.swift | grep -qF 'Design.List.boxCorner - inset' || { print -r -- "FAIL Picture.corner(_:.inBox) is not the list box's corner less the inset"; fail=1 }
 grep -qE 'pictureBoxRow\(\.historyRow' Backroom/Views/History/HistorySongSection.swift || { print -r -- "FAIL History rows take their padding from their own numbers instead of the shared row look (.pictureBoxRow(.historyRow))"; fail=1 }
-out=$tmpdir/session-page-test
-if ! swiftc -swift-version 6 -o "$out" $c/HistoryModels.swift $c/ListeningSession.swift $c/OperationText.swift $c/HistoryText.swift \
-  scripts/tests/session-page/main.swift >$tmpdir/build.log 2>&1; then
-  print -r -- "FAIL the session page test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
-fi
-SWIFT_BACKTRACE=enable=no "$out" || fail=1
 exit $fail

@@ -1,10 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
-out=$tmpdir/library-pins-test
-swiftc -o "$out" Backroom/Core/Library/LibraryPinList.swift scripts/tests/library-pins/main.swift 2>&1 || exit 1
 failed=0
-"$out" || failed=1
 header=$(awk '/^struct LibrarySectionHeader/ { on = 1 } on { print } on && /^}/ { exit }' Backroom/Views/Library/LibraryHome.swift)
 if grep -rq 'LibrarySeeAllHeader' Backroom || grep -q 'Text("See All")' Backroom/Views/Library/LibraryHome.swift; then
   print "FAIL Library's section headers still say See All: the title and an arrow open the list (LibrarySectionHeader)"

@@ -1,16 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 view=$app/Views/Library/LibraryView.swift
 watcher=$app/Backend/Library/MusicFolderWatch.swift
 fail=0
-out=$tmpdir/folder-watch-rescan-test
-if swiftc -swift-version 6 -o "$out" $app/Core/Library/MusicFolderChange.swift scripts/tests/folder-watch-rescan/main.swift >$tmpdir/build.log 2>&1; then
-  "$out" || fail=1
-else
-  echo "FAIL the folder watch test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1
-fi
 grep -q 'guard watch.turnOn() else { return false }' $watcher \
   || { echo "FAIL MusicFolderWatch.start() says whether the watcher was off"; fail=1 }
 grep -A1 'guard start(), watch.rescans(scannedOnce: MediaLibrary.shared.hasScannedOnce) else { return }' $watcher | grep -q 'refresh(forceScan: true)' \
