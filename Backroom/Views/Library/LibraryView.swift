@@ -143,13 +143,11 @@ private struct LibraryTrailingToolbar: ToolbarContent {
     }
 }
 
-private struct LibraryImportErrorText: View {
+private struct LibraryImportToasts: View {
     @ObservedObject private var library = MediaLibrary.shared
 
     var body: some View {
-        if let error = library.lastImportError {
-            Text(error).font(.footnote).foregroundStyle(.orange)
-        }
+        Color.clear.toast($library.lastImportError)
     }
 }
 
@@ -262,6 +260,7 @@ struct LibraryView: View {
                 HomeCircleIcon(swipe: circle)
             }
             .modifier(AudioImportPicker(isPresented: $importing))
+            .background(LibraryImportToasts())
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
@@ -339,8 +338,6 @@ struct LibraryView: View {
                 if library.albums.isEmpty, library.isFullyLoaded {
                     emptyAlbumsHint
                 } else {
-                    LibraryImportErrorText()
-                        .padding(.horizontal, TileGrid.inset)
                     LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },
                                 onDelete: { albumPendingDeletion = $0 })
                 }
@@ -419,7 +416,6 @@ struct LibraryView: View {
             }
             .fixedSize()
             .padding(.top, Design.Library.emptyButtonsTop)
-            LibraryImportErrorText()
         }
         .frame(maxWidth: .infinity)
         .padding(.top, Design.Library.emptyStateTop)

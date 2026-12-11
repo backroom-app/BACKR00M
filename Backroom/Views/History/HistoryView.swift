@@ -177,11 +177,7 @@ struct HistorySessionsView: View {
             graphDays = await Work.background(.utility) { StatsDaily.days(entries: entries, window: window) }
             graphPick = nil
         }
-        .alert("Session", isPresented: Binding(get: { notice != nil }, set: { if !$0 { notice = nil } })) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(notice ?? "")
-        }
+        .toast($notice)
     }
 
     private struct FilterKey: Equatable {
