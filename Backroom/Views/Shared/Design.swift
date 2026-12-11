@@ -482,8 +482,6 @@ enum Design {
         static let pictureCornerShare: CGFloat = 0.0459
         static let popoverGlassCorner: CGFloat = 32
         static let popoverStepPadY: CGFloat = 7
-        static let redGlassHeight: CGFloat = 50
-        static let redGlassPadX: CGFloat = 20
         static let slidingTitleEdgeFade: CGFloat = 28
         static let statsIconWidth: CGFloat = 28
         static let statsSectionSpacing: CGFloat = 22

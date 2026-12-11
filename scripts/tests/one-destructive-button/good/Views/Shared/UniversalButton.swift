@@ -11,13 +11,7 @@ struct DestructiveButton: View {
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
         }
-        .buttonStyle(.redGlass)
-    }
-}
-
-struct RedGlassButtonStyle: PrimitiveButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .glassEffect(.regular.tint(Palette.destructive).interactive(), in: Capsule())
+        .buttonStyle(.glassProminent)
+        .tint(Palette.destructive)
     }
 }
