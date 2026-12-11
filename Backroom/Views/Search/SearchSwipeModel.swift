@@ -1,4 +1,4 @@
-import CoreGraphics
+import Foundation
 
 enum SearchSwipeKind { case tabs, backEdge }
 
