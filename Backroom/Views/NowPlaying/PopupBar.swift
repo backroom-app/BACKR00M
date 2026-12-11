@@ -42,13 +42,20 @@ private struct PopupBarButtons: View {
         let minimized = watch.minimized || placement == .inline
         HStack(spacing: 0) {
             Button { player.togglePlayPause() } label: {
-                Image(systemName: player.isPlaying ? "pause.fill" : "play.fill")
-                    .foregroundStyle(.white)
-                    .frame(width: Design.Control.tap, height: Design.Control.tap)
+                Group {
+                    if player.loadingTrackID != nil {
+                        DotRingLoader()
+                    } else {
+                        Image(icon: player.isPlaying ? "pause.fill" : "play.fill")
+                            .foregroundStyle(.white)
+                    }
+                }
+                .frame(width: Design.Control.tap, height: Design.Control.tap)
+                .animation(.easeInOut(duration: 0.2), value: player.loadingTrackID == nil)
             }
             // Mini-bar skip: enabled exactly when an up-next song exists.
             Button { player.skipToNext() } label: {
-                Image(systemName: "forward.fill")
+                Image(icon: "forward.fill")
                     .foregroundStyle(.white)
                     .frame(width: Design.Control.tap, height: Design.Control.tap)
             }

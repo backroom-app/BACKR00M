@@ -57,6 +57,7 @@ struct NowPlayingView: View {
     /// Called when the user releases a scrub — receives the whole-second
     /// (snapped) target time so the player lands on the 1-second grid.
     var onScrub: (TimeInterval) -> Void = { _ in }
+    var onLiveScrub: ((TimeInterval) -> Void)? = nil
     /// 0...1 volume; setting applies to the real device volume.
     var volumeProgress: Binding<CGFloat> = .constant(0.5)
     let isOpen: Bool // drives marquee reset: bumping restarts the 4s rest delay
@@ -339,7 +340,7 @@ struct NowPlayingView: View {
     private func transportRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 Button(action: { firePulse(\.pulsePrev); onPrevious() }) {
-                    Image(systemName: "backward.fill")
+                    Image(icon: "backward.fill")
                         .font(.system(size: Design.NowPlaying.transportSkipFont))
                         .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
@@ -352,7 +353,7 @@ struct NowPlayingView: View {
                 .offset(y: -0.5)
                 .padding(.trailing, Design.NowPlaying.transportPrevGap) // gives the reference app's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
-                    Image(systemName: isPlaying ? "pause.fill" : "play.fill")
+                    Image(icon: isPlaying ? "pause.fill" : "play.fill")
                         // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
                         // 35.7 (no clip, layout-neutral). Play is smaller: the reference
                         // app's ink is 31.67 x 35.67, and 49 drew it 36 x 40.33.
@@ -382,7 +383,7 @@ struct NowPlayingView: View {
                 .buttonStyle(PlayCirclePressStyle())
                 .padding(.trailing, Design.NowPlaying.transportPlayGap) // gives the reference app's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
-                    Image(systemName: "forward.fill")
+                    Image(icon: "forward.fill")
                         .font(.system(size: Design.NowPlaying.transportSkipFont))
                         .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
@@ -410,7 +411,7 @@ struct NowPlayingView: View {
         if let track = currentTrack, track.isExplicit {
             let clean = CleanLibrary.shared.record(for: track.id)
             let title = clean == nil ? "Make Clean" : clean?.playClean == true ? "Play Explicit" : "Play Clean"
-            rows.append(UIAction(title: title, image: UIImage(systemName: "checkmark.shield")) { _ in
+            rows.append(UIAction(title: title, image: UIImage.icon(systemName: "checkmark.shield")) { _ in
                 cleanTrack = track
             })
         }
@@ -438,7 +439,7 @@ struct NowPlayingView: View {
     /// Volume row, split out of `body` (solver timeout).
     private func volumeRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
-                Image(systemName: "speaker.fill")
+                Image(icon: "speaker.fill")
                     .font(.system(size: Design.NowPlaying.speakerIconFont))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced reference-app behavior) — playback state only
@@ -463,7 +464,7 @@ struct NowPlayingView: View {
                 // which is what makes its own gaps read 14.7/13.0.
                 .padding(.leading, Design.Space.m)
                 .padding(.trailing, Design.NowPlaying.volumeTrailing)
-                Image(systemName: "speaker.wave.3.fill")
+                Image(icon: "speaker.wave.3.fill")
                     .font(.system(size: Design.NowPlaying.speakerWaveFont))
                     // FIX(speaker-white): full white whenever the volume bar is
                     // expanded (traced reference-app behavior) — playback state only
@@ -546,7 +547,7 @@ struct NowPlayingView: View {
 
     /// Semibold: the reference app's bubble stroke measured 1.34x ours at regular (IMG_0404).
     private func lyricsGlyph(_ name: String) -> some View {
-        Image(systemName: name)
+        Image(icon: name)
             .font(.system(size: Design.NowPlaying.lyricsGlyphFont, weight: .semibold))
             .frame(width: Design.NowPlaying.lyricsGlyphWidth, height: Design.NowPlaying.lyricsGlyphHeight)
     }
@@ -556,7 +557,7 @@ struct NowPlayingView: View {
                 // near-invisible (opacity keeps hit-testing alive) so the
                 // traced glyph stays pixel-exact.
                 ZStack {
-                    Image(systemName: "airplay.audio")
+                    Image(icon: "airplay.audio")
                         .font(.system(size: Design.NowPlaying.airplayFont))
                         .foregroundStyle(.white.opacity(0.56))
                         .blendMode(.plusLighter)
@@ -573,7 +574,7 @@ struct NowPlayingView: View {
 
     private var queueButton: some View {
                 Button(action: { showPane(.queue) }) {
-                    Image(systemName: "list.bullet")
+                    Image(icon: "list.bullet")
                         .font(.system(size: Design.NowPlaying.queueGlyphFont))
                         .foregroundStyle(showQueue && queueTab == .queue
                                          ? .black.opacity(0.75) : .white.opacity(0.45))
@@ -661,7 +662,7 @@ struct NowPlayingView: View {
                                 size: 32,
                                 font: .system(size: Design.NowPlaying.favoriteIconFont, weight: .semibold),
                                 offsetY: -0.75)
-                            .foregroundStyle(.white)
+                            .playerGlass(in: Circle())
                     }
                     .buttonStyle(.plain)
                     .disabled(songID == nil)
@@ -688,6 +689,7 @@ struct NowPlayingView: View {
                         navRows: { artistMenuRows(albumSymbol: "music.note.square") }
                     )
                 .frame(width: Design.Control.small, height: Design.Control.small)
+                .playerGlass(in: Circle())
                 // Original D5 presentation: a genuine SwiftUI popover with
                 // the view's own ideal size — single glass by nature.
                 // Item-based so it can never open empty.
@@ -1074,6 +1076,10 @@ struct NowPlayingView: View {
                 // Safe beside the skip layer: taps never travel far enough to
                 // arm a skip, and the art slot holds no other tap action.
                 .onTapGesture {
+                    if let videoPlayer, !showQueue {
+                        MusicVideoScreen.open(videoPlayer)
+                        return
+                    }
                     #if DEBUG
                     if currentTrack != nil && !showQueue { showVitrineFullscreen = true }
                     #endif
@@ -1132,6 +1138,7 @@ struct NowPlayingView: View {
             // just this row instead of the whole popup.
             PlaybackBarRow(clock: clock, duration: duration,
                            isPlaying: isPlaying, onScrub: onScrub,
+                           onLiveScrub: onLiveScrub,
                            audioFileURL: backdropAudioURL,
                            songKey: incomingKey,
                            showsComments: SongComments.enabled,
@@ -1202,6 +1209,7 @@ struct NowPlayingView: View {
                 Spacer(minLength: 0)
                 PlaybackBarRow(clock: clock, duration: duration,
                                isPlaying: isPlaying, onScrub: onScrub,
+                               onLiveScrub: onLiveScrub,
                                audioFileURL: backdropAudioURL,
                                songKey: incomingKey)
                 Spacer(minLength: 0)
@@ -1271,7 +1279,7 @@ struct NowPlayingView: View {
         .opacity(nativeMorphActive && nativeMorph?.state.style != .fullScreen ? 0 : 1)
         // Landed = open AND the measured flight position at the top (the
         // `transitioning` flag lags a few frames, which flashed before).
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
         .overlay { nativeArtFollower }
         // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
@@ -1310,6 +1318,9 @@ struct NowPlayingView: View {
                 tallExiting = false
                 tallCoverURL = found
             }
+        }
+        .onChange(of: videoPlayer.map(ObjectIdentifier.init)) { _, _ in
+            MusicVideoScreen.follow(videoPlayer)
         }
         .onChange(of: fullBleedActive, initial: true) { _, now in
             FrameVideoSource.fullBleedActive = now
@@ -1618,4 +1629,29 @@ struct NowPlayingView: View {
         }
     }
 
+}
+
+@MainActor
+enum MusicVideoScreen {
+    private static weak var shown: AVPlayerViewController?
+
+    static func open(_ player: AVPlayer) {
+        guard shown == nil, let top = TopController.shown else { return }
+        let screen = AVPlayerViewController()
+        screen.player = player
+        screen.updatesNowPlayingInfoCenter = false
+        screen.allowsPictureInPicturePlayback = false
+        screen.modalPresentationStyle = .fullScreen
+        shown = screen
+        top.present(screen, animated: true)
+    }
+
+    static func follow(_ player: AVPlayer?) {
+        guard let screen = shown, screen.player !== player else { return }
+        if let player {
+            screen.player = player
+        } else {
+            screen.dismiss(animated: true)
+        }
+    }
 }
