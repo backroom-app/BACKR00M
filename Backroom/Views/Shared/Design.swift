@@ -317,7 +317,6 @@ enum Design {
         static let miniArtSide: CGFloat = 30
         static let miniTrailingInset: CGFloat = 2
         static let miniTransportFont: CGFloat = 19
-        static let nowPlayingViewMaxHeight: CGFloat = 844
         static let nowPlayingViewPadding: CGFloat = 8
         static let nowPlayingViewTrailingPadding: CGFloat = 4
         static let playGlyphHeight: CGFloat = 35.7
@@ -332,7 +331,6 @@ enum Design {
         static let progressLabelTop: CGFloat = 5.73
         static let progressTimeColumn: CGFloat = 40
         static let progressTimeHeight: CGFloat = 14.133
-        static let queueCut: CGFloat = 523
         static let queueEmptyTextTop: CGFloat = 106
         static let queueFavoriteIcon: CGFloat = 17.5
         static let queueGlyphFont: CGFloat = 21

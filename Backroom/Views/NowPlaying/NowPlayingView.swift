@@ -127,7 +127,8 @@ struct NowPlayingView: View {
     private static let commentsTitleLift: CGFloat = SongComments.enabled ? 13 : 0
     private static let commentsBubbleRoom: CGFloat = SongComments.enabled ? 10 : 0
     private static let commentsOpenDrop: CGFloat = Design.NowPlaying.commentsOpenDrop
-    private static let queueCut: CGFloat = Design.NowPlaying.queueCut
+    private static let space = "NowPlaying"
+    @State private var paneBottom: CGFloat = .infinity
     private var fullBleedActive: Bool {
         tallCoverURL != nil && modSettings.animatedCovers && !isLandscapeNP && videoPlayer == nil
     }
@@ -247,20 +248,6 @@ struct NowPlayingView: View {
         songComments.show(id)
         queueTab = .comments
         showQueue = true
-    }
-
-    @ViewBuilder
-    private var queueOverlayCut: some View {
-        if SongComments.enabled && queueTab != .comments {
-            LinearGradient(stops: [
-                .init(color: .black, location: 0),
-                .init(color: .black, location: (Self.queueCut - 24) / Self.queueCut),
-                .init(color: .clear, location: 1),
-            ], startPoint: .top, endPoint: .bottom)
-            .frame(height: Self.queueCut)
-        } else {
-            Color.black
-        }
     }
 
     /// Whether the current track has lyrics, as far as the warmed cache knows:
@@ -1147,6 +1134,9 @@ struct NowPlayingView: View {
                            showsComments: SongComments.enabled,
                            hidesCommentBubble: showQueue,
                            onOpenComment: openComment)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minY } action: {
+                paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
+            }
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
@@ -1284,6 +1274,7 @@ struct NowPlayingView: View {
         // `transitioning` flag lags a few frames, which flashed before).
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
         .ignoresSafeArea()
+        .coordinateSpace(.named(Self.space))
         .overlay { nativeArtFollower }
         // Now Playing lives in LNPopup's own hosting controller: give its tips the style too.
         .tipViewStyle(CenteredIconTipStyle())
@@ -1409,13 +1400,6 @@ struct NowPlayingView: View {
         // transport, volume row and bottom row stay in place, so they're untouched.
         // FIX(queue-hit): pin to top and hug content so the overlay never
         // covers the bottom row — the queue button stays tappable to close.
-        // FIX(lyrics-hit): the overlay is a full-width VStack whose cells hug
-        // their CONTENT — but SwiftUI still hit-tests its FRAME, and the
-        // lyrics branch stretches that frame DOWN OVER the bottom row
-        // (play/transport/queue buttons read as lyric taps). Reclaim the
-        // bottom 104pt for the player controls: the overlay stops there and
-        // hits below fall through. The bottom row starts ~740pt on the
-        // traced 390x844 layout — 844-104 clears it completely.
         .overlay(alignment: .top) {
             QueueHeaderOverlay(
                 song: song,
@@ -1436,8 +1420,8 @@ struct NowPlayingView: View {
                 onComments: { showPane(.comments) },
                 onOpenFullHistory: { showFullHistory = true }
             )
-            .frame(maxHeight: Design.NowPlaying.nowPlayingViewMaxHeight - 104, alignment: .top)
-            .mask(alignment: .top) { queueOverlayCut }
+            .frame(maxHeight: paneBottom, alignment: .top)
+            .mask(alignment: .top) { Color.black }
             // Hidden queue state must never intercept: in landscape this
             // frame covers the whole screen and would eat every tap.
             .allowsHitTesting(showQueue)
