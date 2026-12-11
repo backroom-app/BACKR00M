@@ -5,8 +5,10 @@ struct PictureEdge: View {
     var fit: PictureFit = .alone
 
     var body: some View {
+        let corner = Picture.corner(side, fit)
         Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit)))
+            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner))
+            .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
             .allowsHitTesting(false)
     }
 }
