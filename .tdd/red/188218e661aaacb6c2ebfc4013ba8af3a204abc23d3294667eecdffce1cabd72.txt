@@ -1,0 +1,6 @@
+test: scripts/tests/album-shelf.test.sh
+time: 2026-12-11T04:25:44Z
+head: a8a85865bff6221256d5ca8574924e59c73f1262
+exit: 1
+failure:
+an artist page's Albums rail hides a deluxe the swipe can reach (Playboi Carti's MUSIC deluxe)

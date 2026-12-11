@@ -92,13 +92,13 @@ struct OnlineArtistView: View {
     /// Essential is the store page's own shelf now — never the old oldest-two
     /// heuristic, which put the wrong records on Uzi. Hidden when the page
     /// fetch misses rather than showing invented picks.
-    private var essentialCards: [ApplePageCard] { pageCards("Essential Albums") }
+    private var essentialCards: [ApplePageCard] { releasedCards(pageCards("Essential Albums")) }
 
     /// Albums rail: the page's Albums shelf when present (true release list
     /// incl. deluxe editions), else the iTunes lookup.
-    private var albumCards: [ApplePageCard] { pageCards("Albums") }
+    private var albumCards: [ApplePageCard] { releasedCards(pageCards("Albums")) }
 
-    private var singleCards: [ApplePageCard] { pageCards("Singles & EPs") }
+    private var singleCards: [ApplePageCard] { releasedCards(pageCards("Singles & EPs")) }
 
     /// A page card carrying an album store ID becomes a real album row, so
     /// the tap opens tracks through the existing lookup.
@@ -117,6 +117,22 @@ struct OnlineArtistView: View {
             shown.versions = versions.contains { $0.id == shown.id } ? versions : versions + [shown]
         }
         return shown
+    }
+
+    private func releasedCards(_ cards: [ApplePageCard]) -> [ApplePageCard] {
+        AlbumShelfOrder.releases(cards, id: { $0.storeID ?? $0.title }) { card in
+            guard let id = card.storeID, let versions = albumIndex.group(storeID: id, title: card.title)?.versions,
+                  versions.contains(where: { $0.albumID == id }) else { return [card] }
+            return versions.map { version in
+                version.albumID == id ? card : ApplePageCard(
+                    title: version.title,
+                    subtitle: version.year.map(String.init),
+                    artworkURL: version.artworkURL,
+                    url: URL(string: "https://music.apple.com/\(AppleStorefront.code)/album/\(version.albumID)"),
+                    isExplicit: version.isExplicit,
+                    storeID: version.albumID)
+            }
+        }
     }
 
     private func year(from subtitle: String?) -> Int? {
@@ -484,8 +500,9 @@ struct OnlineArtistView: View {
                 shelfTitle(title, seeAll: seeAll)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(alignment: .top, spacing: Design.Space.l) {
-                        let shelf = albums.map(ShelfItem.album)
-                        ForEach(albums) { album in
+                        let shown = OnlineAlbum.releases(albums)
+                        let shelf = shown.map(ShelfItem.album)
+                        ForEach(shown) { album in
                             NavigationLink { ShelfPager.opening(.album(album), in: shelf) } label: {
                                 railCard(album)
                             }
