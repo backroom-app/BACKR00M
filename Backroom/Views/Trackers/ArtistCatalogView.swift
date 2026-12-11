@@ -140,17 +140,17 @@ struct ArtistCatalogView: View {
                     Button {
                         refreshLinks()
                     } label: {
-                        Label("Refresh", icon: "arrow.clockwise")
+                        Label("Refresh", menuIcon: "arrow.clockwise")
                     }
                     .disabled(response == nil || !checkingComplete)
                     Divider()
                     ForEach(groups) { group in
-                        Button("Download era: \(group.name) (\(group.rows.count))") {
+                        Button("Download era: \(group.name) (\(group.rows.count))", menuIcon: "arrow.down.circle") {
                             stageRowsToLibrary(group.rows)
                         }
                     }
                     if groups.count > 1 {
-                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))") {
+                        Button("Download all eras (\(groups.reduce(0) { $0 + $1.rows.count }))", menuIcon: "arrow.down.circle") {
                             stageRowsToLibrary(groups.flatMap(\.rows))
                         }
                     }
