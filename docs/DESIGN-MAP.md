@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Views/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-543 values, 1442 uses.
+545 values, 1444 uses.
 
 ## Shared values
 
@@ -135,7 +135,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **WheelSlot** (`Album/AlbumActionRow.swift`)
 
-- size 48: `Design.Album.actionCircle` (line 365)
+- size 48: `Design.Album.actionCircle` (line 368)
 
 **AlbumBackdropContent** (`Album/AlbumBackdrop.swift`)
 
@@ -1498,7 +1498,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-32 values of its own (`Design.Shared`).
+34 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1681,14 +1681,19 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - constant 44: `Design.Control.tap` (line 79)
 - constant 8: `Design.Space.m` (line 80)
 
+**RedGlassButtonStyle** (`Shared/UniversalButton.swift`)
+
+- size 50: `Design.Shared.redGlassHeight` (line 84)
+- padding 20: `Design.Shared.redGlassPadX` (line 85)
+
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
-- constant 8: `Design.List.rowInset` (line 97)
+- constant 8: `Design.List.rowInset` (line 110)
 
 **View** (`Shared/UniversalButton.swift`)
 
-- padding 6: `Design.Space.s` (line 144)
-- padding 6: `Design.Space.s` (line 144)
+- padding 6: `Design.Space.s` (line 157)
+- padding 6: `Design.Space.s` (line 157)
 
 ### Social
 
