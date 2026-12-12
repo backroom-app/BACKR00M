@@ -30,6 +30,7 @@ HEADER = re.compile(r"[ \t]*" + ATTRS + MODS + r"(struct|class|enum|actor|protoc
 MEMBER = re.compile(r"[ \t]*" + ATTRS + "(" + MODS + r")(func|var|let|init|subscript)\b")
 CASE = re.compile(r"[ \t]*(?:indirect[ \t]+)?case[ \t]+")
 WORD = re.compile(r"[A-Za-z_]\w*")
+QUALIFIED = re.compile(r"\b([A-Z]\w*)[ \t]*\.[ \t]*([A-Z]\w*)")
 GENERICS = re.compile(r"\b(?:struct|class|enum|actor|protocol|func|init|typealias)[ \t]*[A-Za-z_]*[ \t]*<([^<>(){}]*)>")
 PRIVATE = re.compile(r"\b(?:private|fileprivate)\b(?!\()")
 
@@ -246,6 +247,7 @@ def parse_file(rel, raw):
                         part += ch
                 cases.extend((top[1], c) for c in names)
     words = Counter(WORD.findall(text))
+    words.update(a + "." + b for a, b in QUALIFIED.findall(text))
     return decls, members, cases, words
 
 
@@ -366,7 +368,8 @@ def job_view(jobs, files, types, file_words):
         for n in inside:
             simple = types[n]["simple"]
             for f, w in file_words.items():
-                if w.get(simple) and not in_folders(f, job["folders"]):
+                own = w.get(simple, 0) - sum(c for k, c in w.items() if "." in k and k.split(".")[0] == simple and k in handed)
+                if own > 0 and not in_folders(f, job["folders"]):
                     loose[f].append(n)
         job["inside"] = inside
         job["loose"] = {f: sorted(ns) for f, ns in sorted(loose.items())}
