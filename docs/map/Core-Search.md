@@ -1,8 +1,10 @@
 # Core-Search
 
-Folder `Backroom/Core/Search`: 8 files, 25 types, 131 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Search`: 9 files, 27 types, 143 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Search (22), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Store (1), Backend-Support (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
+Uses types from: Core-Support (1).
+
+Its types are used from: Backend-Search (24), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Support (1), Backend-Tracker (1), Backend-Work (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -12,6 +14,7 @@ Its types are used from: Backend-Search (22), Views-Album (5), Views-Artist (5),
 - `Core/Search/ArtistPhotoRules.swift`: ArtistPhotoFind, ArtistPhotoKind, ArtistPhotoRules, ArtistPhotoRules.CommonsImage
 - `Core/Search/CatalogIdentity.swift`: AlbumArtistTarget, AlbumEditions, CatalogMerge, LibraryTwin, LibraryTwin.Song, RecordingPick, RecordingPick.Result, RecordingPick.Song, SongVideoPairs
 - `Core/Search/CatalogRow.swift`: CatalogRow
+- `Core/Search/SearchLead.swift`: SearchLead, SearchLead.ShelfAlbum
 - `Core/Search/SearchRepeat.swift`: SearchRepeat
 - `Core/Search/SearchSwipeModel.swift`: SearchPullOutcome, SearchSwipeKind, SearchSwipeModel, SearchTapGuard, SearchTapGuardBox
 
@@ -194,7 +197,7 @@ Uses: ArtistPhotoFind, ArtistPhotoKind
 
 Declared: `Core/Search/CatalogIdentity.swift:3`; extended: `Backend/Search/CatalogMerge.swift:3`
 
-Used by 17 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 2, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 10, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
+Used by 18 files: `Backend/Import/LibraryImporter.swift` 3, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/StartPlayback.swift` 1, `Backend/Search/AppleSearchRanking.swift` 3, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 12, `Backend/Search/SpotifyClient.swift` 1, `Backend/Tracker/TrackerArtistMatch.swift` 1, `Core/Artist/ArtistReleaseList.swift` 1, `Core/Create/SocialSongFind.swift` 2, `Core/Import/LibraryImportFile.swift` 2, `Core/Search/SearchLead.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, LibraryTwin, MediaItem, OnlineAlbum, RecordingPick, RecordingPick.Result, SongVideoPairs
 
@@ -263,7 +266,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 
 Declared: `Core/Search/CatalogIdentity.swift:278`
 
-Used by 7 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Store/Locked.swift` 3, `Backend/Support/PrivateSymbol.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1
+Used by 7 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Support/PrivateSymbol.swift` 4, `Backend/Work/Locked.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, SongVideoPairs
 
@@ -283,6 +286,36 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 - `let artist: String` (Core/Search/CatalogIdentity.swift:273)
 - `var album: String?` (Core/Search/CatalogIdentity.swift:274)
 - `var duration: TimeInterval?` (Core/Search/CatalogIdentity.swift:275)
+
+### SearchLead (enum)
+
+Declared: `Core/Search/SearchLead.swift:3`
+
+Used by 2 files: `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/SearchService.swift` 4
+
+Uses: AddressCheck, CatalogMerge
+
+- `static func same(_ name: String, as query: String) -> Bool` (Core/Search/SearchLead.swift:13)
+- `static func shelfAlbums(pages: [[String: Any]]) -> [ShelfAlbum]` (Core/Search/SearchLead.swift:18)
+- `static func artistName(songArtists: [String], query: String) -> String?` (Core/Search/SearchLead.swift:44)
+- `static func needsAlbum(titles: [String], query: String) -> Bool` (Core/Search/SearchLead.swift:48)
+- `static func albumArtist(songs: [(artist: String, album: String)], query: String) -> String?` (Core/Search/SearchLead.swift:52)
+- `static func lead<Item>(_ items: [Item], artist: Item?, albums: [Item], query: String, kind: (Item) -> String, title: (Item) -> String, id: (Item) -> String) -> [Item]` (Core/Search/SearchLead.swift:70)
+
+### SearchLead.ShelfAlbum (struct)
+
+Declared: `Core/Search/SearchLead.swift:4`
+
+Used by: no other file.
+
+Uses: AddressCheck, CatalogMerge
+
+- `let id: String` (Core/Search/SearchLead.swift:5)
+- `let title: String` (Core/Search/SearchLead.swift:6)
+- `let artist: String` (Core/Search/SearchLead.swift:7)
+- `let url: URL?` (Core/Search/SearchLead.swift:8)
+- `let isExplicit: Bool` (Core/Search/SearchLead.swift:9)
+- `let artwork: Any?` (Core/Search/SearchLead.swift:10)
 
 ### SearchPullOutcome (enum)
 
@@ -395,12 +428,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:282`
+- SearchService: `Backend/Search/SearchService.swift:317`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
+
+### albumArtist (3 types)
+
+- ScrobbleItem: `Core/Models/MusicModels.swift:184`
+- SearchLead: `Core/Search/SearchLead.swift:52`
+- SongShown: `Core/SongState/SongState.swift:35`
 
 ### allows (2 types)
 
@@ -412,12 +451,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRow: `Core/Search/CatalogRow.swift:16`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:40`
 
-### artist (21 types)
+### artist (22 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
@@ -426,6 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
@@ -444,6 +484,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:80`
 - OnlineArtist: `Backend/Search/SearchProvider.swift:113`
 
+### artistName (13 types)
+
+- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
+- FileTags: `Core/Library/FileTags.swift:5`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
+- LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
+- MediaItem: `Core/Models/MusicModels.swift:25`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
+- ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:74`
+- PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
+- PlayHistoryStore.ArtistStats: `Backend/Library/PlayHistoryStore.swift:184`
+- SearchLead: `Core/Search/SearchLead.swift:44`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
+
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:79`
@@ -460,6 +516,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 
+### artwork (8 types)
+
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
+- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
+- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:21`
+
 ### author (2 types)
 
 - ArtistPhotoRules.CommonsImage: `Core/Search/ArtistPhotoRules.swift:74`
@@ -468,7 +535,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### bannerURL (2 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:18`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:350`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:385`
 
 ### begin (9 types)
 
@@ -571,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:553`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:552`
 - PlaySessions: `Core/History/PlaySessions.swift:60`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
@@ -596,17 +663,18 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isEmpty (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:14`
-- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:56`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:57`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:26`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
 
-### isExplicit (8 types)
+### isExplicit (9 types)
 
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:94`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
 - MediaItem: `Core/Models/MusicModels.swift:36`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
@@ -628,7 +696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
@@ -663,7 +731,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -674,6 +742,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
+
+### lead (2 types)
+
+- ArtistCredit: `Core/Search/ArtistCredit.swift:24`
+- SearchLead: `Core/Search/SearchLead.swift:70`
 
 ### lengthSlack (2 types)
 
@@ -761,7 +834,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:24`
+- Work.Lane: `Backend/Work/Work.swift:26`
 
 ### resolve (4 types)
 
@@ -775,6 +848,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecordingPick: `Core/Search/CatalogIdentity.swift:268`
 - SilenceTrimmer: `Backend/AudioFiles/SilenceTrimmer.swift:6`
 
+### same (2 types)
+
+- PictureAddress: `Core/Artwork/PictureAddress.swift:4`
+- SearchLead: `Core/Search/SearchLead.swift:13`
+
+### shelfAlbums (2 types)
+
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:190`
+- SearchLead: `Core/Search/SearchLead.swift:18`
+
 ### shouldSave (2 types)
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:132`
@@ -782,7 +865,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (20 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -813,7 +896,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`

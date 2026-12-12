@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SearchLeadTests.swift
+time: 2026-12-12T20:22:21Z
+tree: e853d507a574a9742705346c708b9ba930a0ab90
+exit: 1
+failure:
+◇ Test exactArtistLeadsWhenTheListHasNoArtist() started.
+◇ Test albumLookupOnlyWhenNoAlbumHasTheTitle() started.
+◇ Test albumLookupAsksTheArtistWithTheMostMatchingSongs() started.
+◇ Test exactAlbumLeadsTheAlbums() started.
+◇ Test exactAlbumFollowsTheArtistWhenNoAlbumIsListed() started.
+◇ Test storeShelfAlbumsAreRead() started.
+✘ Test exactArtistLeadsWhenTheListHasNoArtist() recorded an issue at SearchLeadTests.swift:41:9: Expectation failed: (lead(songs, artist: artist, query: "kanye west") → [BackroomCoreTests.SearchLeadTests.Row(kind: "song", id: "6842658450", title: "All We Got")]) == ([artist] + songs → [BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "2715720", title: "Kanye West"), BackroomCoreTests.SearchLeadTests.Row(kind: "song", id: "6842658450", title: "All We Got")])
+± removed [BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "2715720", title: "Kanye West")]
+✘ Test albumLookupOnlyWhenNoAlbumHasTheTitle() recorded an issue at SearchLeadTests.swift:115:9: Expectation failed: SearchLead.needsAlbum(titles: ["Eternal Atake 2", "Eternal Atake - Single"], query: "eternal atake")
+✘ Test albumLookupAsksTheArtistWithTheMostMatchingSongs() recorded an issue at SearchLeadTests.swift:120:9: Expectation failed: (SearchLead.albumArtist(songs: atakeSongs, query: "eternal atake") → nil) == "Lil Uzi Vert"
+◇ Test exactAlbumAlreadyShownStays() started.
+✘ Test albumLookupAsksTheArtistWithTheMostMatchingSongs() recorded an issue at SearchLeadTests.swift:122:9: Expectation failed: (SearchLead.albumArtist(songs: [("AcquiredTaste", "Eternal Atake - Single"), ("Vlex Beatz", "Eternal Atake - Single")],
+                                       query: "eternal atake") → nil) == "AcquiredTaste"
+✘ Test exactAlbumFollowsTheArtistWhenNoAlbumIsListed() recorded an issue at SearchLeadTests.swift:111:9: Expectation failed: (led → []) == ([artist, album] → [BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "1487173810", title: "Eternal Atake"), BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1501843464", title: "Eternal Atake")])
+± removed [BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "1487173810", title: "Eternal Atake"), BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1501843464", title: "Eternal Atake")]
+✘ Test exactAlbumLeadsTheAlbums() recorded an issue at SearchLeadTests.swift:94:9: Expectation failed: (led → [BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1502707380", title: "Eternal Atake (Deluxe) - LUV vs. The World 2"), BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "940710524", title: "Lil Uzi Vert"), BackroomCoreTests.SearchLeadTests.Row(kind: "song", id: "1501843466", title: "Baby Pluto"), BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1775850265", title: "Eternal Atake 2")]) == ([shelf[2]] + items → [BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1501843464", title: "Eternal Atake"), BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1502707380", title: "Eternal Atake (Deluxe) - LUV vs. The World 2"), BackroomCoreTests.SearchLeadTests.Row(kind: "artist", id: "940710524", title: "Lil Uzi Vert"), BackroomCoreTests.SearchLeadTests.Row(kind: "song", id: "1501843466", title: "Baby Pluto"), BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1775850265", title: "Eternal Atake 2")])
+± removed [BackroomCoreTests.SearchLeadTests.Row(kind: "album", id: "1501843464", title: "Eternal Atake")]
+✘ Test storeShelfAlbumsAreRead() recorded an issue at SearchLeadTests.swift:74:9: Expectation failed: (shelf.map(\.id) → []) == ["1502707380", "1501843464"]
+± removed ["1502707380", "1501843464"]
+✘ Test storeShelfAlbumsAreRead() recorded an issue at SearchLeadTests.swift:75:9: Expectation failed: (shelf.map(\.title) → []) == ["Eternal Atake (Deluxe) - LUV vs. The World 2", "Eternal Atake"]
+± removed ["Eternal Atake (Deluxe) - LUV vs. The World 2", "Eternal Atake"]
+✘ Test storeShelfAlbumsAreRead() recorded an issue at SearchLeadTests.swift:76:9: Expectation failed: (shelf.map(\.artist) → []) == ["Lil Uzi Vert", "Lil Uzi Vert"]
+± removed ["Lil Uzi Vert", "Lil Uzi Vert"]
+✔ Test storeArtistsAreKept() passed after 0.007 seconds.
+✘ Test exactArtistLeadsWhenTheListHasNoArtist() failed after 0.007 seconds with 1 issue.
+✘ Test albumLookupOnlyWhenNoAlbumHasTheTitle() failed after 0.007 seconds with 1 issue.
+✘ Test exactAlbumFollowsTheArtistWhenNoAlbumIsListed() failed after 0.007 seconds with 1 issue.
+✘ Test exactAlbumLeadsTheAlbums() failed after 0.007 seconds with 1 issue.
+✔ Test exactAlbumAlreadyShownStays() passed after 0.007 seconds.
+◇ Test exactArtistComesFromTheSongs() started.
+✘ Test exactArtistComesFromTheSongs() recorded an issue at SearchLeadTests.swift:32:9: Expectation failed: (SearchLead.artistName(songArtists: kanyeSongArtists, query: "kanye west") → nil) == "Kanye West"
+✘ Test storeShelfAlbumsAreRead() recorded an issue at SearchLeadTests.swift:77:9: Expectation failed: (shelf.map(\.isExplicit) → []) == [false, true]
+± removed [false, true]
+✘ Test exactArtistComesFromTheSongs() recorded an issue at SearchLeadTests.swift:33:9: Expectation failed: (SearchLead.artistName(songArtists: kanyeSongArtists, query: "  KANYE   west ") → nil) == "Kanye West"
+✘ Test storeShelfAlbumsAreRead() recorded an issue at SearchLeadTests.swift:78:9: Expectation failed: (shelf.last?.url?.absoluteString → nil) == "https://music.apple.com/us/album/eternal-atake/1501843464"
+✘ Test storeShelfAlbumsAreRead() failed after 0.007 seconds with 5 issues.
+✘ Test exactArtistComesFromTheSongs() failed after 0.001 seconds with 2 issues.
+✘ Test albumLookupAsksTheArtistWithTheMostMatchingSongs() failed after 0.007 seconds with 2 issues.
+✘ Suite SearchLeadTests failed after 0.008 seconds with 13 issues.
+✘ Test run with 9 tests in 1 suite failed after 0.008 seconds with 13 issues.

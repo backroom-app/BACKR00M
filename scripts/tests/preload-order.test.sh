@@ -11,7 +11,7 @@ network=$app/Backend/Playback/NetworkPath.swift
 need $coordinator 'PlaybackRules.cacheOrder(active: active, ahead: ahead, behind: behind, playing: isPlaying)' "preloading does not take its order from PlaybackRules.cacheOrder"
 need $coordinator 'publisher(for: \.isPlaybackLikelyToKeepUp)' "preloading does not wait for a new stream to buffer"
 need $coordinator 'guard !waitingForStreamBuffer else { return }' "new preloads start while the playing stream is still buffering"
-grep -A1 -F '.combineLatest(item.publisher(for: \.status))' $coordinator | grep -qF '.receive(on: DispatchQueue.main)' || { print -r -- "FAIL the buffer watch runs its check before moving to the main thread (the item's updates can come from any thread)"; fail=1 }
+grep -A1 -F '.combineLatest(item.publisher(for: \.status))' $coordinator | grep -qF '.receive(on: Work.main)' || { print -r -- "FAIL the buffer watch runs its check before moving to the main thread (the item's updates can come from any thread)"; fail=1 }
 need $coordinator 'guard !pausedByUser, let item = bufferingItem, item === currentPlayerItem else { return false }' "a song paused before its stream buffered keeps holding every preload"
 need $coordinator 'didSet { if pausedByUser, !oldValue, bufferingItem != nil { pumpCache() } }' "pausing a song that holds preloads does not start them"
 need $network 'path.isConstrained' "preloading does not know about Low Data Mode"

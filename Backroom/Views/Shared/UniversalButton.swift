@@ -128,7 +128,7 @@ struct ListBoxProbe: TouchlessRepresentable {
             guard window != nil, let cell = next, let list = cell.superview else { return }
             let box = CGRect(x: cell.frame.minX, y: 0, width: cell.frame.width, height: cell.frame.height)
             let page = CGRect(x: 0, y: 0, width: list.bounds.width, height: list.bounds.height)
-            DispatchQueue.main.async { ListBoxFrame.shared.set(box: box, list: page) }
+            Work.onMain { ListBoxFrame.shared.set(box: box, list: page) }
         }
     }
 }
