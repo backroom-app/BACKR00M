@@ -1581,7 +1581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
 
 ### center (3 types)
