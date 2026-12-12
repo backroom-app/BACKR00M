@@ -6,7 +6,7 @@ import os
 final class SpotifyClient: ObservableObject {
     static let shared = SpotifyClient()
 
-    @Published private(set) var lastError: String?
+    @Published private(set) var lastError: Notice?
 
     private struct TokenResponse: Decodable {
         let access_token: String
@@ -225,9 +225,9 @@ final class SpotifyClient: ObservableObject {
                      credentials: credentials)
     }
 
-    private func record(_ message: String) {
+    private func record(_ message: Notice) {
         if lastError != message {
-            os_log(.info, "[Spotify] %{public}@", message)
+            os_log(.info, "[Spotify] %{private}@", message.text)
         }
         lastError = message
     }

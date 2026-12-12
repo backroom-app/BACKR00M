@@ -82,7 +82,7 @@ final class SessionRecorder {
         }
         self.tracker = tracker
         store.saveActive(tracker.active)
-        if let ask, ModSettings.shared.sessionPlaces { SessionPlaceFinder.shared.find(end: ask.end, for: ask.id) }
+        if let ask { SessionPlaceFinder.shared.find(end: ask.end, for: ask.id) }
     }
 
     private func closedNow(_ session: ListeningSession) {
@@ -139,7 +139,7 @@ final class SessionRecorder {
     }
 
     struct Restored {
-        let message: String?
+        let message: Notice?
         let started: Bool
     }
 
@@ -165,7 +165,7 @@ final class SessionRecorder {
         if var tracker {
             if let closed = tracker.continueFrom(session.id, at: Date()) {
                 closedNow(closed)
-                if wasPlaying, ModSettings.shared.sessionPlaces { SessionPlaceFinder.shared.find(end: true, for: closed.id) }
+                if wasPlaying { SessionPlaceFinder.shared.find(end: true, for: closed.id) }
             }
             wasPlaying = false
             self.tracker = tracker
@@ -180,7 +180,7 @@ final class SessionRecorder {
             return Restored(message: nil, started: false)
         }
         let unavailable = present.filter { !$0 }.count + missing
-        return Restored(message: unavailable > 0 ? "\(OperationText.songs(unavailable)) from this session are unavailable." : nil,
-                        started: true)
+        guard unavailable > 0 else { return Restored(message: nil, started: true) }
+        return Restored(message: "\(OperationText.songCount(unavailable)) from this session are unavailable.", started: true)
     }
 }

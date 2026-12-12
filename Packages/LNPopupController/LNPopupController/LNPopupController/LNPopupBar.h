@@ -227,6 +227,8 @@ NS_SWIFT_UI_ACTOR
 /// when the bar has no glass on screen.
 - (CGRect)ln_amrCapsuleGlassFrameInWindow;
 
+- (nullable UIView*)ln_amrCapsuleGlassView;
+
 /// AMR (owner spec, round 8): fired by the framework at the EXACT gesture
 /// moment a transition begins (tap / drag start), with direction — the
 /// app-side driver flips its whole choreography on this notification

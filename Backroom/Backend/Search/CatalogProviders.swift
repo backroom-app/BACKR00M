@@ -37,6 +37,11 @@ struct ITunesProvider: SearchProvider {
         SearchHTTP.artworkSized(entry.string("artworkUrl100"), to: 1400)
     }
 
+    static func appIcon(_ entry: [String: Any], side: Int) -> (id: String, url: URL)? {
+        guard let icon = CatalogRow.appIcon(entry), let url = SearchHTTP.artworkSized(icon.art, to: side) else { return nil }
+        return (icon.id, url)
+    }
+
     private static func year(_ entry: [String: Any]) -> Int? {
         entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
     }
@@ -530,15 +535,7 @@ enum AppleArtistPageFetch {
 }
 
 fileprivate extension Dictionary where Key == String, Value == Any {
-    func string(_ key: String) -> String? {
-        if let text = self[key] as? String, !text.isEmpty { return text }
-        return nil
-    }
+    func string(_ key: String) -> String? { CatalogRow.text(self, key) }
 
-    func int(_ key: String) -> Int? {
-        if let number = self[key] as? Int { return number }
-        if let number = self[key] as? Double { return Int(number) }
-        if let text = self[key] as? String { return Int(text) }
-        return nil
-    }
+    func int(_ key: String) -> Int? { CatalogRow.number(self, key) }
 }

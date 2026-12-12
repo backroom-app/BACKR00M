@@ -1,0 +1,6 @@
+test: scripts/tests/text-button.test.sh
+time: 2026-12-12T12:33:48Z
+head: e9374146ee5ba63cf06100e55df73be26935c188
+exit: 1
+failure:
+a function named contextMenu written with two spaces after func was taken for a menu (review c, tests-9)

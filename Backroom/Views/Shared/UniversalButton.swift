@@ -106,7 +106,7 @@ final class ListBoxFrame: ObservableObject {
     }
 }
 
-struct ListBoxProbe: UIViewRepresentable {
+struct ListBoxProbe: TouchlessRepresentable {
     func makeUIView(context: Context) -> ProbeView { ProbeView() }
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}

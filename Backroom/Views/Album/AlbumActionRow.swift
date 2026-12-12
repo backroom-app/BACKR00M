@@ -444,7 +444,7 @@ struct TiltedCapsule: Shape {
     }
 }
 
-struct RowUnclip: UIViewRepresentable {
+struct RowUnclip: TouchlessRepresentable {
     func makeUIView(context: Context) -> UnclipView {
         UnclipView()
     }
@@ -456,45 +456,29 @@ struct RowUnclip: UIViewRepresentable {
     }
 
     final class UnclipView: TouchlessView {
-        private var release = ClipRelease<ObjectIdentifier>()
-        private let held = NSHashTable<UIView>.weakObjects()
+        private var hold = ClipHold<UIView>(clips: \.clipsToBounds, parent: { $0.superview },
+                                            isCell: { $0 is UICollectionViewCell || $0 is UITableViewCell })
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            putBack()
-            if window != nil { unclip() }
+            report(hold.moved(inWindow: window != nil, from: superview))
         }
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            unclip()
+            report(hold.unclip(from: superview))
         }
 
         func putBack() {
-            let back = Set(release.restore())
-            held.allObjects.filter { back.contains(ObjectIdentifier($0)) }.forEach { $0.clipsToBounds = true }
-            held.removeAllObjects()
+            hold.putBack()
         }
 
-        private func unclip() {
-            var chain: [UIView] = []
-            var next = superview
-            while let view = next {
-                chain.append(view)
-                next = view.superview
-            }
-            let links = chain.map {
-                ClipRelease<ObjectIdentifier>.Link(id: ObjectIdentifier($0), clips: $0.clipsToBounds,
-                                                   isCell: $0 is UICollectionViewCell || $0 is UITableViewCell)
-            }
-            let now = Set(release.release(up: links))
-            for view in chain where now.contains(ObjectIdentifier(view)) {
-                #if DEBUG
+        private func report(_ unclipped: [UIView]) {
+            #if DEBUG
+            for view in unclipped {
                 TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
-                #endif
-                view.clipsToBounds = false
-                held.add(view)
             }
+            #endif
         }
     }
 }

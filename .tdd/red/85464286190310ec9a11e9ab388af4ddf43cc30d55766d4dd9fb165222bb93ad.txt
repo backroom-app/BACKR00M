@@ -1,0 +1,24 @@
+test: Tests/BackroomCoreTests/CatalogRowTests.swift
+time: 2026-12-12T15:55:46Z
+tree: baa972ecb2f0393b33d33d926025a3880ee097a2
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 15:55:45.590
+Test Suite 'Selected tests' passed at 2026-12-12 15:55:45.591
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite CatalogRowTests started.
+◇ Test anAppIconTakesTheBigArtElseTheSmall() started.
+◇ Test numbersArriveAsNumbersOrText() started.
+◇ Test aNumberThatIsNoWholeIntIsNone() started.
+◇ Test emptyTextIsNone() started.
+✔ Test anAppIconTakesTheBigArtElseTheSmall() passed after 0.001 seconds.
+✔ Test emptyTextIsNone() passed after 0.001 seconds.
+✔ Test numbersArriveAsNumbersOrText() passed after 0.001 seconds.
+✘ Test aNumberThatIsNoWholeIntIsNone() recorded an issue at CatalogRowTests.swift:15:9: Expectation failed: (CatalogRow.number(["trackId": 284910350.5], "trackId") → 284910350) == nil
+↳ a number with a fraction is no catalog number
+✘ Test aNumberThatIsNoWholeIntIsNone() failed after 0.001 seconds with 1 issue.
+✘ Suite CatalogRowTests failed after 0.001 seconds with 1 issue.
+✘ Test run with 4 tests in 1 suite failed after 0.001 seconds with 1 issue.
