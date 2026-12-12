@@ -87,7 +87,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### automatic (2 types)
 
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:692`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:689`
 
 ### bitrate (3 types)
 
