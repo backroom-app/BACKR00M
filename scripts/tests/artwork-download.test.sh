@@ -37,13 +37,13 @@ need "$(sed -n '/func keep(from remote: URL/,/^    }$/p' $covers)" 'guard let da
 need "$(body fetch $covers)" 'return await ArtworkStore.fetchRemoteArtwork(from: url, request: request)' "an artist logo downloads with no size limit"
 never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover with a full-size decode"
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
-logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
-need "$logo" 'guard let data = await Covers.fetch(URLRequest(url: url)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
+logo=$(body load $app/Backend/Search/SearchProvider.swift)
+need "$logo" 'guard await Covers.load(url, pixels: pixels, keepsOnDisk: true) != nil else {' "an artist logo is saved from the web without the same size and pixel check as covers"
 never "$logo" 'URLSession' "an artist logo downloads around the capped download"
 never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
 need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
 shown=$(body loadLogoImage $app/Views/Artist/OnlineArtistView.swift)
-need "$shown" 'await Covers.load(file, pixels: 1200)' "the saved artist logo decodes at full size"
+need "$shown" 'await Covers.load(file, pixels: ArtistLogo.pixels, keepsOnDisk: true)' "the saved artist logo decodes at full size"
 never "$shown" 'UIImage(contentsOfFile:' "the saved artist logo decodes at full size"
 lock=$(body build $app/Backend/Artwork/NowPlayingArtwork.swift)
 need "$lock" 'ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel)' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
