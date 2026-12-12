@@ -17,6 +17,9 @@ grep -qE 'startUpdatingLocation|startMonitoringSignificantLocationChanges|reques
 grep -qF 'requestWhenInUseAuthorization()' $finder || { print -r -- "FAIL turning the switch on does not ask for location while using the app"; fail=1 }
 grep -qF 'applicationState == .active' $finder || { print -r -- "FAIL a place fix is taken while the app is closed"; fail=1 }
 grep -qF 'ModSettings.shared.sessionPlaces' $finder || { print -r -- "FAIL place fixes are taken with the switch off"; fail=1 }
+grep -qF 'steps.failed(failure, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active)' $finder || { print -r -- "FAIL a passing location error asks again without telling the steps whether the switch is on and the app is open (review B3)"; fail=1 }
+grep -A1 -F '.onChange(of: mod.sessionPlaces)' $app/Views/Settings/BackendSettingsView.swift | grep -qF 'else { SessionPlaceFinder.shared.turnedOff() }' || { print -r -- "FAIL turning Name Sessions by Place off does not tell the finder (SessionPlaceFinder.turnedOff), so sessions keep waiting for a place"; fail=1 }
+awk '/func turnedOff\(\)/ {on=1} on {print} on && /^    }/ {exit}' $finder | grep -qF 'steps.turnedOff()' || { print -r -- "FAIL SessionPlaceFinder.turnedOff does not forget the waiting sessions (steps.turnedOff)"; fail=1 }
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
 grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named"; fail=1 }
 grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -r -- "FAIL sessions never ask for their place"; fail=1 }
