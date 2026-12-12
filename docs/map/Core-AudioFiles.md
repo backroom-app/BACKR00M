@@ -96,7 +96,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### parse (5 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:188`, `Backend/Search/AppleSearchRanking.swift:192`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
@@ -120,7 +120,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### type (2 types)
 

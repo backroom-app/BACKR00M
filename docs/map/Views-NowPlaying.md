@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Backend-Support (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Store (3), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Album (2), Views-Lyrics (2), Backend-Playback (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -80,6 +80,8 @@ Declared: `Views/NowPlaying/AirPlayRoutePicker.swift:7`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
+Uses: Work
+
 - `var pressed: Bool` (Views/NowPlaying/AirPlayRoutePicker.swift:9)
 - `func makeCoordinator() -> Coordinator` (Views/NowPlaying/AirPlayRoutePicker.swift:18)
 - `func makeUIView(context: Context) -> AVRoutePickerView` (Views/NowPlaying/AirPlayRoutePicker.swift:20)
@@ -90,6 +92,8 @@ Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 Declared: `Views/NowPlaying/AirPlayRoutePicker.swift:11`
 
 Used by: not traced (another type has the same name).
+
+Uses: Work
 
 - `var pressed: Binding<Bool>` (Views/NowPlaying/AirPlayRoutePicker.swift:12)
 - `init(pressed: Binding<Bool>)` (Views/NowPlaying/AirPlayRoutePicker.swift:13)
@@ -655,14 +659,14 @@ Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Desi
 
 ### MusicVideoScreen (enum)
 
-Declared: `Views/NowPlaying/NowPlayingView.swift:1602`
+Declared: `Views/NowPlaying/NowPlayingView.swift:1601`
 
 Used by: no other file.
 
 Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
-- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1605)
-- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1616)
+- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1604)
+- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1615)
 
 ### NativeBackdrop (enum)
 
@@ -1036,7 +1040,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:179`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var clock: PlaybackClock` (Views/NowPlaying/NowPlayingProgressBars.swift:180)
 - `let duration: TimeInterval` (Views/NowPlaying/NowPlayingProgressBars.swift:181)
@@ -1182,7 +1186,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var progress: CGFloat` (Views/NowPlaying/NowPlayingProgressBars.swift:12)
 - `var expanded: Bool` (Views/NowPlaying/NowPlayingProgressBars.swift:14)
@@ -1812,7 +1816,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:282`
+- SearchService: `Backend/Search/SearchService.swift:317`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -1839,12 +1843,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 
-### artist (21 types)
+### artist (22 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
@@ -1853,6 +1857,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
@@ -1903,7 +1908,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Support/Work.swift:69`, `Backend/Support/Work.swift:78`
+- Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
 
 ### bars (2 types)
 
@@ -1941,7 +1946,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:144`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:804`
+- ArtistPageLink: `Backend/Search/SearchService.swift:839`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Store/ImageStore.swift:168`
@@ -2051,7 +2056,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -2192,7 +2197,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2264,13 +2269,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:22`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:40`
 
-### isExplicit (8 types)
+### isExplicit (9 types)
 
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:94`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
 - MediaItem: `Core/Models/MusicModels.swift:36`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
@@ -2422,7 +2428,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
 ### makeBody (7 types)
 
@@ -2550,7 +2556,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1605`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1604`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2564,7 +2570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:347`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2593,8 +2599,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:62`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:36`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -2704,7 +2710,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### run (11 types)
 
@@ -2743,7 +2749,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
@@ -2768,7 +2774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (20 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -2980,7 +2986,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:242`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

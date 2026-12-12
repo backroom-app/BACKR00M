@@ -156,13 +156,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListActionSection: `Views/Album/AlbumActionRow.swift:83`
 - PlaySession: `Core/History/PlaySessions.swift:5`
 
-### isExplicit (8 types)
+### isExplicit (9 types)
 
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:94`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
 - MediaItem: `Core/Models/MusicModels.swift:36`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
@@ -235,7 +236,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:66`
@@ -266,7 +267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -276,7 +277,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sourceID (4 types)
 
 - AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:66`
-- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:664`
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`
 

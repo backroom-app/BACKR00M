@@ -1,8 +1,8 @@
 # Views-Shared
 
-Folder `Backroom/Views/Shared`: 28 files, 113 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Shared`: 28 files, 113 types, 453 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (60), Backend-Artwork (5), Core-Artwork (5), Backend-Store (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Backend-Support (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (60), Backend-Artwork (5), Core-Artwork (5), Backend-Store (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Backend-Work (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Core-Create (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Album (66), Views-Social (60), Views-Library (52), Views-NowPlaying (42), Views-Settings (30), Views-Stats (25), Views-History (24), Debug (18), Views-Artist (17), Views-QueueTab (17), Views-Search (14), Views-Lyrics (9), Views-MCUIHost (9), Views-Trackers (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Core-Shared (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -45,7 +45,7 @@ Declared: `Views/Shared/UniversalButton.swift:82`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:83)
 - `var body: some View` (Views/Shared/UniversalButton.swift:85)
@@ -175,7 +175,7 @@ Declared: `Views/Shared/UniversalButton.swift:62`
 
 Used by 7 files: `Debug/CornersView.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/TagEditorPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 2, `Views/Settings/ModulesView.swift` 1
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let title: String` (Views/Shared/UniversalButton.swift:63)
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:64)
@@ -188,7 +188,7 @@ Declared: `Views/Shared/ExplicitBadge.swift:3`; extended: `Views/Shared/Explicit
 
 Used by 9 files: `Debug/CornersView.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/OnlineArtistView.swift` 3, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Search/SearchView.swift` 1
 
-Uses: CleanBadge, Design, Design.Shared, Palette, SongShown, TrailingSwipeMarker.View
+Uses: CleanBadge, Design, Design.Shared, Palette, TrailingSwipeMarker.View
 
 - `var width: CGFloat` (Views/Shared/ExplicitBadge.swift:6)
 - `var height: CGFloat` (Views/Shared/ExplicitBadge.swift:7)
@@ -199,10 +199,9 @@ Uses: CleanBadge, Design, Design.Shared, Palette, SongShown, TrailingSwipeMarker
 - `var letter` (Views/Shared/ExplicitBadge.swift:14)
 - `var body: some View` (Views/Shared/ExplicitBadge.swift:16)
 - `static func song(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:35)
-- `static func song(shown: SongShown?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:39)
-- `static func list(_ id: String? = nil) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:44)
-- `static func nowPlaying(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:50)
-- `static func nowPlaying(letter: String) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:54)
+- `static func list(_ id: String? = nil) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:40)
+- `static func nowPlaying(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:46)
+- `static func nowPlaying(letter: String) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:50)
 
 ### FilePicker (enum)
 
@@ -322,7 +321,7 @@ Declared: `Views/Shared/UniversalButton.swift:42`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var useFullWidth` (Views/Shared/UniversalButton.swift:43)
 - `func makeBody(configuration: Configuration) -> some View` (Views/Shared/UniversalButton.swift:45)
@@ -438,7 +437,7 @@ Declared: `Views/Shared/UniversalButton.swift:98`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Shared/UniversalButton.swift:99)
 - `private(set) var box: CGRect` (Views/Shared/UniversalButton.swift:100)
@@ -451,7 +450,7 @@ Declared: `Views/Shared/UniversalButton.swift:109`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `func makeUIView(context: Context) -> ProbeView` (Views/Shared/UniversalButton.swift:110)
 - `func updateUIView(_ uiView: ProbeView, context: Context)` (Views/Shared/UniversalButton.swift:112)
@@ -462,7 +461,7 @@ Declared: `Views/Shared/UniversalButton.swift:114`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `override func didMoveToWindow()` (Views/Shared/UniversalButton.swift:115)
 - `override func layoutSubviews()` (Views/Shared/UniversalButton.swift:120)
@@ -1029,7 +1028,7 @@ Declared: `Views/Shared/UniversalButton.swift:7`
 
 Used by 1 files: `Views/Create/CreateView.swift` 3
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var fill: Color` (Views/Shared/UniversalButton.swift:8)
 - `var text: Color` (Views/Shared/UniversalButton.swift:9)
@@ -1683,12 +1682,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:11`
 
-### artist (21 types)
+### artist (22 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
@@ -1697,6 +1696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
@@ -1724,7 +1724,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Support/Work.swift:69`, `Backend/Support/Work.swift:78`
+- Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
 
 ### barHeight (2 types)
 
@@ -1915,7 +1915,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -1954,8 +1954,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:40`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### frame (2 types)
@@ -2043,23 +2043,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassField: `Views/Shared/ToolbarChrome.swift:194`
 - TileGrid: `Views/Shared/StatsLook.swift:128`
 
-### item (20 types)
+### item (19 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
-- Song: `Backend/Models/Models.swift:64`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -2075,7 +2074,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:691`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -2099,7 +2098,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -2146,7 +2145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
@@ -2224,14 +2223,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### nowPlaying (10 types)
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:50`, `Views/Shared/ExplicitBadge.swift:54`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:46`, `Views/Shared/ExplicitBadge.swift:50`
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:208`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:306`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
-- LibraryState: `Backend/State/LibraryState.swift:322`
+- LibraryState: `Backend/State/LibraryState.swift:315`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2248,7 +2247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
 
 ### offset (6 types)
 
@@ -2291,7 +2290,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1605`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1604`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2317,7 +2316,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:347`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2438,7 +2437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
@@ -2507,12 +2506,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
@@ -2520,7 +2519,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:120`
+- LibraryWriter: `Backend/State/LibraryState.swift:116`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shape (3 types)
@@ -2542,9 +2541,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:154`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
-### shown (20 types)
+### shown (18 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -2555,13 +2554,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -2610,10 +2607,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -2670,7 +2667,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -2690,7 +2687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
@@ -2796,7 +2793,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Work/Work.swift:113`
 
 ### velocity (3 types)
 
