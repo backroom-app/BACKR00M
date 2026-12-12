@@ -28,7 +28,7 @@ struct SongShownTests {
                        _ state: SongShown.State = .init()) -> SongShown {
         let status = TrackDownloadStatus.make(isOffline: !item.source.isStream || saved,
                                               job: job, skipped: DownloadPlan.isPreviewOnly(item))
-        return SongShown.make(item, download: status, savedOnPhone: saved, audioGone: gone, in: state)
+        return SongShown.make(item, download: status, audioGone: gone, in: state)
     }
 
     @Test func halfDownloadedAlbumIsAnsweredSongBySong() {
@@ -38,7 +38,7 @@ struct SongShownTests {
             shown(catalog("3"))
         ]
         #expect(songs.map(\.download) == [.offline, .downloading(0.4), .notDownloaded], "each song keeps its own download answer")
-        #expect(songs.map(\.place) == [.saved, .online, .online], "only the finished song is saved on the phone")
+        #expect(songs.map(\.place) == [.online, .online, .online], "a catalog song stays online; only the download answer says saved")
         #expect(AlbumDownloadSummary.phase(songs.map(\.download)) == .downloading, "the album shows progress while one song runs")
     }
 
@@ -58,7 +58,7 @@ struct SongShownTests {
     @Test func aFileOnThePhoneWinsOverAFailedJob() {
         let song = shown(catalog("1"), job: job(0.6, error: "link expired"), saved: true)
         #expect(song.download == .offline, "a song saved on the phone shows downloaded even when its job failed")
-        #expect(song.place == .saved, "and it is saved")
+        #expect(song.place == .online, "where the audio is does not repeat the download answer")
     }
 
     @Test func fileDeletedOutsideTheApp() {
@@ -93,9 +93,8 @@ struct SongShownTests {
     @Test func regularEditionSavedThroughItsDeluxeTwin() {
         let regular = catalog("regular-1", trackID: "1001", album: "BULLY")
         let playbackRule = TrackDownloadStatus.make(isOffline: true, job: nil)
-        let song = SongShown.make(regular, download: playbackRule, savedOnPhone: true, in: .init())
+        let song = SongShown.make(regular, download: playbackRule, in: .init())
         #expect(song.download == .offline, "a regular song whose deluxe twin is saved shows downloaded, as playback plays it from the phone")
-        #expect(song.place == .saved, "the twin's file counts as saved")
     }
 
     @Test func streamCopyNextToAFile() {
@@ -105,7 +104,7 @@ struct SongShownTests {
         let fileSong = shown(local, saved: true, state)
         let streamSong = shown(streamCopy, saved: true, state)
         #expect(fileSong.place == .onPhone, "the file is on the phone")
-        #expect(streamSong.place == .saved, "the stream copy matched to the file is saved")
+        #expect(streamSong.download == .offline, "the stream copy matched to the file shows downloaded")
         #expect(fileSong.isFavorite && !streamSong.isFavorite, "favorites follow each copy's own key")
     }
 
@@ -125,15 +124,16 @@ struct SongShownTests {
     }
 
     @Test func appClosedMidDownload() {
-        let song = shown(catalog("1"), job: nil, saved: false)
-        #expect(song.download == .notDownloaded, "a job lost with the app and no file shows the arrow until the batch resumes")
-        #expect(song.place == .online, "nothing half written counts as saved")
+        let lost = shown(catalog("1"), job: nil, saved: false)
+        #expect(lost.download == .notDownloaded, "a job lost with the app shows the arrow until the resumed job starts")
+        #expect(shown(catalog("1"), job: job(0.2)).download == .downloading(0.2), "the resumed job shows its progress")
+        #expect(lost.place == .online, "nothing half written counts as on the phone")
     }
 
     @Test func downloadIsShownAsGiven() {
         let statuses: [TrackDownloadStatus] = [.offline, .downloading(0.3), .notDownloaded, .skipped]
         for status in statuses {
-            #expect(SongShown.make(catalog("1"), download: status, savedOnPhone: false, in: .init()).download == status,
+            #expect(SongShown.make(catalog("1"), download: status, in: .init()).download == status,
                     "the download answer is shown as the downloads owner gives it")
         }
     }
@@ -159,6 +159,38 @@ struct SongShownTests {
         let loading = SongShown.State(nowPlaying: .init(id: "2", showsPlaying: true), loadingID: "2")
         #expect(shown(catalog("2"), loading).playback == .loading, "a loading song shows the ring, not playing")
         #expect(shown(catalog("4"), .init(loadingID: nil)).playback == .idle, "a looked-up song with no id loads no row")
+    }
+
+    @Test func loadingMarksOnlyTheTappedRow() {
+        let item = file("/var/mobile/Music/a.m4a")
+        let twin = "local./private/var/mobile/Music/a.m4a"
+        #expect(shown(item, .init(loadingID: twin)).playback == .idle, "the ring marks the row that was tapped, not its twin under another spelling")
+        #expect(shown(item, .init(nowPlaying: .init(id: twin, showsPlaying: true), loadingID: twin)).playback == .playing,
+                "while the twin loads, this row follows playing by key")
+    }
+
+    @Test func listReadsTheStateOnce() {
+        let a = file("/private/var/mobile/Music/Album/a.m4a")
+        let b = catalog("2", explicit: true)
+        let c = file("/var/mobile/Music/Gone/c.m4a")
+        var asked = 0
+        let songs = SongShown.list(
+            [a, b, c],
+            download: { $0.id == "2" ? .downloading(0.5) : .offline },
+            audioGone: { $0.id == c.id },
+            inLibrary: { asked += 1; return $0 == SongKey.stable(a.id) },
+            isFavorite: { $0 == SongKey.stable(c.id) },
+            playsClean: { $0 == "2" },
+            copies: [a.id: []],
+            nowPlaying: .init(id: "local./var/mobile/Music/Album/a.m4a", showsPlaying: false),
+            loadingID: "2")
+        #expect(asked == 3, "each song asks the library once")
+        #expect(songs.map(\.place) == [.onPhone, .online, .gone], "each place from its own song")
+        #expect(songs.map(\.download) == [.offline, .downloading(0.5), .offline], "each download answer as given")
+        #expect(songs.map(\.isFavorite) == [false, false, true], "favorites by stable key")
+        #expect(songs.map(\.rating) == [.plain, .cleaned, .plain], "clean by id")
+        #expect(songs.map(\.copy) == [.sameAlbum, .single, .single], "copies from the one list answer")
+        #expect(songs.map(\.playback) == [.paused, .loading, .idle], "playing by key, loading by id")
     }
 
     @Test func passesWhatItIsThrough() {

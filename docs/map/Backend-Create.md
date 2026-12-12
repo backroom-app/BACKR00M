@@ -442,7 +442,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -513,7 +513,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:209`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
@@ -523,7 +523,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:239`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
-- SongShown.State: `Core/Library/SongShown.swift:23`
+- SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### fields (3 types)
 
@@ -558,13 +558,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPhoto: `Backend/Create/OwnAvatar.swift:6`
 - SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:5`
 
-### list (5 types)
+### list (6 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
+- SongShown: `Core/SongState/SongState.swift:72`
 
 ### listVersion (3 types)
 
@@ -596,13 +597,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### path (8 types)
+### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- SongKey.Place: `Core/Library/SongKey.swift:37`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`

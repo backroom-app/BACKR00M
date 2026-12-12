@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Library`: 14 files, 45 types, 390 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (21), Core-Library (20), Backend-State (12), Backend-Support (9), Core-Models (8), Backend-Albums (5), Backend-Artwork (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (23), Backend-Store (21), Backend-State (12), Backend-Support (9), Core-Models (8), Backend-Albums (5), Backend-Artwork (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (31), Views-Library (20), Backend-State (12), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Playback (7), Backend-Artwork (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Create (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), Backend-Store (4), App (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Import (1), Backend-Tracker (1).
+Its types are used from: Views-Album (31), Views-Library (20), Backend-State (13), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Playback (7), Backend-Artwork (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Create (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), Backend-Store (4), App (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Import (1), Backend-Tracker (1).
 
 ## Files
 
@@ -54,9 +54,9 @@ Uses: CoverShade, ImageStore, Store, StorePolicy, Work
 
 Declared: `Backend/Library/DatabaseStore.swift:5`
 
-Used by 37 files: `Backend/Albums/AlbumQuality.swift` 4, `Backend/Artwork/ArtworkStore.swift` 11, `Backend/Artwork/BakeSelfTest.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/History/HistoryStore.swift` 1, `Backend/Library/FavoritesStore.swift` 2, `Backend/Library/LibraryScanner.swift` 26, `Backend/Library/MediaLibrary.swift` 10, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Library/PlaylistStore.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Models/SourceState.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 4, `Backend/Search/AlbumFactsStore.swift` 9, `Backend/State/LibraryState.swift` 35, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/SavedFile.swift` 1, `Backend/Support/DebugSnapshot.swift` 1, `Backend/Support/KeychainStore.swift` 1, `Debug/FreezeLog.swift` 4, `Views/Album/AlbumActionMenu.swift` 4, `Views/Album/AlbumEditPanel.swift` 6, `Views/Album/AlbumMergerView.swift` 3, `Views/Album/OnlineAlbumView.swift` 5, `Views/Album/TagEditorPopoverView.swift` 4, `Views/Library/OnlinePlaylistView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 5, `Views/Search/SearchView.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/TrimManagerView.swift` 7, `Views/Trackers/ArtistCatalogView.swift` 4, `Views/Trackers/TrackerSongs.swift` 2
+Used by 37 files: `Backend/Albums/AlbumQuality.swift` 4, `Backend/Artwork/ArtworkStore.swift` 11, `Backend/Artwork/BakeSelfTest.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/History/HistoryStore.swift` 1, `Backend/Library/FavoritesStore.swift` 2, `Backend/Library/LibraryScanner.swift` 25, `Backend/Library/MediaLibrary.swift` 10, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Library/PlaylistStore.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Models/SourceState.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 4, `Backend/Search/AlbumFactsStore.swift` 9, `Backend/State/LibraryState.swift` 35, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/SavedFile.swift` 1, `Backend/Support/DebugSnapshot.swift` 1, `Backend/Support/KeychainStore.swift` 1, `Debug/FreezeLog.swift` 4, `Views/Album/AlbumActionMenu.swift` 4, `Views/Album/AlbumEditPanel.swift` 6, `Views/Album/AlbumMergerView.swift` 3, `Views/Album/OnlineAlbumView.swift` 5, `Views/Album/TagEditorPopoverView.swift` 4, `Views/Library/OnlinePlaylistView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 5, `Views/Search/SearchView.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/TrimManagerView.swift` 7, `Views/Trackers/ArtistCatalogView.swift` 4, `Views/Trackers/TrackerSongs.swift` 2
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
 - `static let folder: URL` (Backend/Library/DatabaseStore.swift:6)
 - `static let appFolderNames` (Backend/Library/DatabaseStore.swift:8)
@@ -73,58 +73,58 @@ Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, FileTags, Local
 - `nonisolated static func pathComponents(of path: String, under root: String) -> [String]?` (Backend/Library/DatabaseStore.swift:126)
 - `nonisolated static func localID(_ url: URL) -> String` (Backend/Library/DatabaseStore.swift:133)
 - `nonisolated static func rebasedToDocuments(_ item: MediaItem, documents: String) -> MediaItem` (Backend/Library/DatabaseStore.swift:137)
-- `static func tagOverride(for item: MediaItem) -> TagOverride?` (Backend/Library/DatabaseStore.swift:156)
-- `static func setTagOverrides(_ updates: [String: TagOverride?])` (Backend/Library/DatabaseStore.swift:160)
-- `static func writeTagOverridesFile(_ updates: [String: TagOverride?])` (Backend/Library/DatabaseStore.swift:165)
-- `static func applyOverridesToEntriesAndPersist()` (Backend/Library/DatabaseStore.swift:178)
-- `static func mutate(_ body: (inout [String: StoredEntry]) -> Void) -> Bool` (Backend/Library/DatabaseStore.swift:192)
-- `static var linkCacheURL: URL` (Backend/Library/DatabaseStore.swift:203)
-- `static func loadLinkCache() -> [String: LinkCache]` (Backend/Library/DatabaseStore.swift:214)
-- `static func linkCacheEntry(for artistID: String) -> LinkCache` (Backend/Library/DatabaseStore.swift:218)
-- `static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>)` (Backend/Library/DatabaseStore.swift:222)
-- `nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride?` (Backend/Library/DatabaseStore.swift:226)
-- `static func mergeAlbums(_ sourceAlbums: [LocalAlbum], intoTitle targetAlbumTitle: String, albumArtist targetAlbumArtist: String?)` (Backend/Library/DatabaseStore.swift:233)
-- `static var mergeGroupsURL: URL` (Backend/Library/DatabaseStore.swift:277)
-- `static func loadMergeRecords() -> [MergeRecord]` (Backend/Library/DatabaseStore.swift:283)
-- `static func saveMergeRecords(_ records: [MergeRecord])` (Backend/Library/DatabaseStore.swift:287)
-- `static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry]` (Backend/Library/DatabaseStore.swift:302)
-- `static var silenceCacheURL: URL` (Backend/Library/DatabaseStore.swift:306)
-- `static func loadSilenceCache() -> [String: SilenceCacheEntry]` (Backend/Library/DatabaseStore.swift:312)
-- `static func saveSilenceCache(_ cache: [String: SilenceCacheEntry])` (Backend/Library/DatabaseStore.swift:316)
-- `static func unmergeAlbums(recordID: String)` (Backend/Library/DatabaseStore.swift:324)
-- `static func unmergeEdits(recordID: String) -> [String: TagOverride?]` (Backend/Library/DatabaseStore.swift:333)
-- `static func fileTags(of item: MediaItem) -> FileTags?` (Backend/Library/DatabaseStore.swift:338)
-- `static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?]` (Backend/Library/DatabaseStore.swift:342)
-- `static func applyingOverride(to item: MediaItem, overrides: [String: TagOverride]? = nil, byFilename: [String: [String]]? = nil, fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> MediaItem` (Backend/Library/DatabaseStore.swift:357)
-- `static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem` (Backend/Library/DatabaseStore.swift:388)
-- `static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem` (Backend/Library/DatabaseStore.swift:395)
-- `static let databaseFormat` (Backend/Library/DatabaseStore.swift:408)
-- `nonisolated static func rebasedToDocuments(_ entries: [StoredEntry]) -> [StoredEntry]` (Backend/Library/DatabaseStore.swift:421)
-- `static func holdingWrites(_ body: () -> Void)` (Backend/Library/DatabaseStore.swift:432)
-- `static func migrateTrackNumberPrefixes()` (Backend/Library/DatabaseStore.swift:436)
-- `static func trackNumberCleanup(_ entries: [String: StoredEntry], overrides: [String: TagOverride]) -> [String: StoredEntry]?` (Backend/Library/DatabaseStore.swift:442)
-- `static func cachedTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:463)
-- `static func loadEntries() -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:467)
-- `static func addToLibrary(_ items: [MediaItem])` (Backend/Library/DatabaseStore.swift:488)
-- `static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool)` (Backend/Library/DatabaseStore.swift:534)
-- `static func cacheLibraryArtwork(ids: [String]) async` (Backend/Library/DatabaseStore.swift:542)
-- `static func missingTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:619)
-- `nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry], to fresh: [String: StoredEntry], fileExists: (String) -> Bool) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:626)
-- `static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async` (Backend/Library/DatabaseStore.swift:638)
-- `static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true)` (Backend/Library/DatabaseStore.swift:646)
-- `static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:657)
-- `static func regenerateDatabase()` (Backend/Library/DatabaseStore.swift:661)
+- `static func tagOverride(for item: MediaItem) -> TagOverride?` (Backend/Library/DatabaseStore.swift:153)
+- `static func setTagOverrides(_ updates: [String: TagOverride?])` (Backend/Library/DatabaseStore.swift:157)
+- `static func writeTagOverridesFile(_ updates: [String: TagOverride?])` (Backend/Library/DatabaseStore.swift:162)
+- `static func applyOverridesToEntriesAndPersist()` (Backend/Library/DatabaseStore.swift:175)
+- `static func mutate(_ body: (inout [String: StoredEntry]) -> Void) -> Bool` (Backend/Library/DatabaseStore.swift:189)
+- `static var linkCacheURL: URL` (Backend/Library/DatabaseStore.swift:200)
+- `static func loadLinkCache() -> [String: LinkCache]` (Backend/Library/DatabaseStore.swift:211)
+- `static func linkCacheEntry(for artistID: String) -> LinkCache` (Backend/Library/DatabaseStore.swift:215)
+- `static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>)` (Backend/Library/DatabaseStore.swift:219)
+- `nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride?` (Backend/Library/DatabaseStore.swift:223)
+- `static func mergeAlbums(_ sourceAlbums: [LocalAlbum], intoTitle targetAlbumTitle: String, albumArtist targetAlbumArtist: String?)` (Backend/Library/DatabaseStore.swift:230)
+- `static var mergeGroupsURL: URL` (Backend/Library/DatabaseStore.swift:274)
+- `static func loadMergeRecords() -> [MergeRecord]` (Backend/Library/DatabaseStore.swift:280)
+- `static func saveMergeRecords(_ records: [MergeRecord])` (Backend/Library/DatabaseStore.swift:284)
+- `static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry]` (Backend/Library/DatabaseStore.swift:299)
+- `static var silenceCacheURL: URL` (Backend/Library/DatabaseStore.swift:303)
+- `static func loadSilenceCache() -> [String: SilenceCacheEntry]` (Backend/Library/DatabaseStore.swift:309)
+- `static func saveSilenceCache(_ cache: [String: SilenceCacheEntry])` (Backend/Library/DatabaseStore.swift:313)
+- `static func unmergeAlbums(recordID: String)` (Backend/Library/DatabaseStore.swift:321)
+- `static func unmergeEdits(recordID: String) -> [String: TagOverride?]` (Backend/Library/DatabaseStore.swift:330)
+- `static func fileTags(of item: MediaItem) -> FileTags?` (Backend/Library/DatabaseStore.swift:335)
+- `static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?]` (Backend/Library/DatabaseStore.swift:339)
+- `static func applyingOverride(to item: MediaItem, overrides: [String: TagOverride]? = nil, byFilename: [String: [String]]? = nil, fileExists: (String) -> Bool = { FileManager.default.fileExists(atPath: $0) }) -> MediaItem` (Backend/Library/DatabaseStore.swift:354)
+- `static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem` (Backend/Library/DatabaseStore.swift:385)
+- `static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem` (Backend/Library/DatabaseStore.swift:392)
+- `static let databaseFormat` (Backend/Library/DatabaseStore.swift:405)
+- `nonisolated static func rebasedToDocuments(_ entries: [StoredEntry]) -> [StoredEntry]` (Backend/Library/DatabaseStore.swift:418)
+- `static func holdingWrites(_ body: () -> Void)` (Backend/Library/DatabaseStore.swift:429)
+- `static func migrateTrackNumberPrefixes()` (Backend/Library/DatabaseStore.swift:433)
+- `static func trackNumberCleanup(_ entries: [String: StoredEntry], overrides: [String: TagOverride]) -> [String: StoredEntry]?` (Backend/Library/DatabaseStore.swift:439)
+- `static func cachedTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:460)
+- `static func loadEntries() -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:464)
+- `static func addToLibrary(_ items: [MediaItem])` (Backend/Library/DatabaseStore.swift:485)
+- `static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool)` (Backend/Library/DatabaseStore.swift:531)
+- `static func cacheLibraryArtwork(ids: [String]) async` (Backend/Library/DatabaseStore.swift:539)
+- `static func missingTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:616)
+- `nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry], to fresh: [String: StoredEntry], fileExists: (String) -> Bool) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:623)
+- `static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async` (Backend/Library/DatabaseStore.swift:629)
+- `static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true)` (Backend/Library/DatabaseStore.swift:637)
+- `static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:648)
+- `static func regenerateDatabase()` (Backend/Library/DatabaseStore.swift:652)
 
 ### DatabaseStore.LinkCache (struct)
 
-Declared: `Backend/Library/DatabaseStore.swift:207`
+Declared: `Backend/Library/DatabaseStore.swift:204`
 
 Used by: no other file.
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
-- `var resolved: [String: String]` (Backend/Library/DatabaseStore.swift:208)
-- `var failed: [String]` (Backend/Library/DatabaseStore.swift:209)
+- `var resolved: [String: String]` (Backend/Library/DatabaseStore.swift:205)
+- `var failed: [String]` (Backend/Library/DatabaseStore.swift:206)
 
 ### DatabaseStore.MergeMember (struct)
 
@@ -132,7 +132,7 @@ Declared: `Backend/Library/DatabaseStore.swift:40`
 
 Used by: no other file.
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
 - `var key: String` (Backend/Library/DatabaseStore.swift:41)
 - `var previousAlbumTitle: String?` (Backend/Library/DatabaseStore.swift:42)
@@ -144,7 +144,7 @@ Declared: `Backend/Library/DatabaseStore.swift:46`
 
 Used by 2 files: `Backend/State/LibraryState.swift` 2, `Views/Album/AlbumMergerView.swift` 3
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
 - `var id: String` (Backend/Library/DatabaseStore.swift:47)
 - `var targetTitle: String` (Backend/Library/DatabaseStore.swift:48)
@@ -154,26 +154,26 @@ Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.L
 
 ### DatabaseStore.SilenceCacheEntry (struct)
 
-Declared: `Backend/Library/DatabaseStore.swift:293`
+Declared: `Backend/Library/DatabaseStore.swift:290`
 
 Used by 1 files: `Views/Settings/TrimManagerView.swift` 3
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
-- `var headCut: Double` (Backend/Library/DatabaseStore.swift:294)
-- `var tailCut: Double` (Backend/Library/DatabaseStore.swift:295)
-- `var duration: Double` (Backend/Library/DatabaseStore.swift:296)
-- `var fileSize: Int` (Backend/Library/DatabaseStore.swift:297)
-- `var modifiedAt: Double` (Backend/Library/DatabaseStore.swift:298)
-- `var rules: Int?` (Backend/Library/DatabaseStore.swift:299)
+- `var headCut: Double` (Backend/Library/DatabaseStore.swift:291)
+- `var tailCut: Double` (Backend/Library/DatabaseStore.swift:292)
+- `var duration: Double` (Backend/Library/DatabaseStore.swift:293)
+- `var fileSize: Int` (Backend/Library/DatabaseStore.swift:294)
+- `var modifiedAt: Double` (Backend/Library/DatabaseStore.swift:295)
+- `var rules: Int?` (Backend/Library/DatabaseStore.swift:296)
 
 ### DatabaseStore.StoredEntry (struct)
 
-Declared: `Backend/Library/DatabaseStore.swift:56`; extended: `Backend/Library/LibraryScanner.swift:787`
+Declared: `Backend/Library/DatabaseStore.swift:56`; extended: `Backend/Library/LibraryScanner.swift:778`
 
 Used by 2 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 3
 
-Uses: Activity, AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.TagOverride, DiskSpace, FLACTags, FileTags, ImageStore, LibraryScanner, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SameRecording, SavedFile, SavedFileFormat, SavedFiles, SavedFolder, ScanProgressList, SilenceTrimmer, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work, ZIPDirectory
+Uses: Activity, AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.TagOverride, DiskSpace, FLACTags, FileTags, ImageStore, LibraryScanner, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SameRecording, SavedFile, SavedFileFormat, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SilenceTrimmer, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work, ZIPDirectory
 
 - `let modified: TimeInterval` (Backend/Library/DatabaseStore.swift:57)
 - `let item: MediaItem` (Backend/Library/DatabaseStore.swift:58)
@@ -181,7 +181,7 @@ Uses: Activity, AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, Datab
 - `var originalCover: String?` (Backend/Library/DatabaseStore.swift:60)
 - `var ownTags: OwnTags?` (Backend/Library/DatabaseStore.swift:61)
 - `func with(item: MediaItem) -> StoredEntry` (Backend/Library/DatabaseStore.swift:63)
-- `var isFileBacked: Bool` (Backend/Library/LibraryScanner.swift:788)
+- `var isFileBacked: Bool` (Backend/Library/LibraryScanner.swift:779)
 
 ### DatabaseStore.TagOverride (struct)
 
@@ -189,7 +189,7 @@ Declared: `Backend/Library/DatabaseStore.swift:22`
 
 Used by 7 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Search/AlbumFactsStore.swift` 4, `Backend/State/LibraryState.swift` 15, `Views/Album/AlbumEditPanel.swift` 6, `Views/Album/TagEditorPopoverView.swift` 4, `Views/NowPlaying/TrackInfoPopoverView.swift` 1
 
-Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
+Uses: AppDataFile, AppDataRegistry, ArtworkLimits, ArtworkStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
 - `var title: String?` (Backend/Library/DatabaseStore.swift:23)
 - `var artistName: String?` (Backend/Library/DatabaseStore.swift:24)
@@ -263,7 +263,7 @@ Declared: `Backend/Library/LibraryScanner.swift:5`
 
 Used by 13 files: `Backend/Artwork/ArtworkStore.swift` 6, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 1, `Backend/Library/MediaLibrary.swift` 4, `Backend/Library/MusicFolderWatch.swift` 1, `Backend/Playback/MusicBackend.swift` 1, `Backend/Support/StorageBreakdown.swift` 1, `Views/Album/AlbumActionMenu.swift` 9, `Views/Album/LocalAlbumView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArchiveView.swift` 9, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
 - `static let lyricExtensions: Set<String>` (Backend/Library/LibraryScanner.swift:12)
 - `static let imageExtensions: Set<String>` (Backend/Library/LibraryScanner.swift:13)
@@ -277,26 +277,26 @@ Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.Stor
 - `static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool` (Backend/Library/LibraryScanner.swift:82)
 - `static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive` (Backend/Library/LibraryScanner.swift:86)
 - `static func scanIncremental( onPlanned: () async -> Void = {}, onProgress: ([MediaItem]) async -> Void = { _ in } ) async -> [MediaItem]` (Backend/Library/LibraryScanner.swift:127)
-- `static func mergingReparse(_ fresh: MediaItem, over old: MediaItem?, fallbackTitle: String) -> (item: MediaItem, fromOldRow: Bool)` (Backend/Library/LibraryScanner.swift:231)
-- `static func identityKey(_ item: MediaItem) -> String` (Backend/Library/LibraryScanner.swift:255)
-- `static func mergingProgress(_ shown: [MediaItem], with batch: [MediaItem]) -> [MediaItem]` (Backend/Library/LibraryScanner.swift:257)
-- `static func planScan(urls: [URL], modifiedTimes: [String: TimeInterval], oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan` (Backend/Library/LibraryScanner.swift:268)
-- `static func ensureVisibleFolder()` (Backend/Library/LibraryScanner.swift:293)
-- `static func importFile(from sourceURL: URL) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:313)
-- `static let reservedFolderNames: Set<String>` (Backend/Library/LibraryScanner.swift:338)
-- `static func isReserved(_ path: String, under root: String) -> Bool` (Backend/Library/LibraryScanner.swift:340)
-- `static func isGenreIdentifier(_ identifier: String) -> Bool` (Backend/Library/LibraryScanner.swift:374)
-- `static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:379)
-- `static func fileTrack(for url: URL, fallbackTitle: String) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:384)
-- `static func listArchivedFiles() -> [ArchivedAudioFile]` (Backend/Library/LibraryScanner.swift:499)
-- `static func restoreArchivedFile(_ url: URL) throws -> URL` (Backend/Library/LibraryScanner.swift:521)
-- `static func deleteArchivedFile(_ url: URL) throws` (Backend/Library/LibraryScanner.swift:529)
-- `static func archivedInfo(for archived: URL) -> MediaItem?` (Backend/Library/LibraryScanner.swift:545)
-- `static func loadArchivedInfo(for archived: URL) async -> MediaItem?` (Backend/Library/LibraryScanner.swift:549)
-- `static func emptyArchive() throws` (Backend/Library/LibraryScanner.swift:553)
-- `static func importAnyItem(from sourceURL: URL) async throws -> Int` (Backend/Library/LibraryScanner.swift:568)
-- `static func importFolderName(_ raw: String) -> String` (Backend/Library/LibraryScanner.swift:627)
-- `static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int` (Backend/Library/LibraryScanner.swift:634)
+- `static func mergingReparse(_ fresh: MediaItem, over old: MediaItem?, fallbackTitle: String) -> (item: MediaItem, fromOldRow: Bool)` (Backend/Library/LibraryScanner.swift:232)
+- `static func identityKey(_ item: MediaItem) -> String` (Backend/Library/LibraryScanner.swift:256)
+- `static func mergingProgress(_ shown: [MediaItem], with batch: [MediaItem]) -> [MediaItem]` (Backend/Library/LibraryScanner.swift:258)
+- `static func planScan(urls: [URL], modifiedTimes: [String: TimeInterval], oldEntries: [String: DatabaseStore.StoredEntry]) -> ScanPlan` (Backend/Library/LibraryScanner.swift:269)
+- `static func ensureVisibleFolder()` (Backend/Library/LibraryScanner.swift:284)
+- `static func importFile(from sourceURL: URL) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:304)
+- `static let reservedFolderNames: Set<String>` (Backend/Library/LibraryScanner.swift:329)
+- `static func isReserved(_ path: String, under root: String) -> Bool` (Backend/Library/LibraryScanner.swift:331)
+- `static func isGenreIdentifier(_ identifier: String) -> Bool` (Backend/Library/LibraryScanner.swift:365)
+- `static func track(for url: URL, fallbackTitle: String) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:370)
+- `static func fileTrack(for url: URL, fallbackTitle: String) async throws -> MediaItem` (Backend/Library/LibraryScanner.swift:375)
+- `static func listArchivedFiles() -> [ArchivedAudioFile]` (Backend/Library/LibraryScanner.swift:490)
+- `static func restoreArchivedFile(_ url: URL) throws -> URL` (Backend/Library/LibraryScanner.swift:512)
+- `static func deleteArchivedFile(_ url: URL) throws` (Backend/Library/LibraryScanner.swift:520)
+- `static func archivedInfo(for archived: URL) -> MediaItem?` (Backend/Library/LibraryScanner.swift:536)
+- `static func loadArchivedInfo(for archived: URL) async -> MediaItem?` (Backend/Library/LibraryScanner.swift:540)
+- `static func emptyArchive() throws` (Backend/Library/LibraryScanner.swift:544)
+- `static func importAnyItem(from sourceURL: URL) async throws -> Int` (Backend/Library/LibraryScanner.swift:559)
+- `static func importFolderName(_ raw: String) -> String` (Backend/Library/LibraryScanner.swift:618)
+- `static func extractZIPArchive(at zipURL: URL, into destinationFolder: URL) throws -> Int` (Backend/Library/LibraryScanner.swift:625)
 
 ### LibraryScanner.AlbumArchive (struct)
 
@@ -304,7 +304,7 @@ Declared: `Backend/Library/LibraryScanner.swift:104`
 
 Used by: no other file.
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
 - `let moved: [MediaItem]` (Backend/Library/LibraryScanner.swift:105)
 - `let emptiedFolders: [EmptiedFolder]` (Backend/Library/LibraryScanner.swift:106)
@@ -315,24 +315,24 @@ Declared: `Backend/Library/LibraryScanner.swift:99`
 
 Used by: no other file.
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
 - `let archivedURL: URL` (Backend/Library/LibraryScanner.swift:100)
 - `let emptiedFolder: EmptiedFolder?` (Backend/Library/LibraryScanner.swift:101)
 
 ### LibraryScanner.ArchivedAudioFile (struct)
 
-Declared: `Backend/Library/LibraryScanner.swift:491`
+Declared: `Backend/Library/LibraryScanner.swift:482`
 
 Used by 2 files: `Views/QueueTab/QueueFileRows.swift` 2, `Views/Settings/ArchiveView.swift` 3
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
-- `var id: String` (Backend/Library/LibraryScanner.swift:492)
-- `let url: URL` (Backend/Library/LibraryScanner.swift:493)
-- `let filename: String` (Backend/Library/LibraryScanner.swift:494)
-- `let byteSize: Int64` (Backend/Library/LibraryScanner.swift:495)
-- `let modifiedDate: Date` (Backend/Library/LibraryScanner.swift:496)
+- `var id: String` (Backend/Library/LibraryScanner.swift:483)
+- `let url: URL` (Backend/Library/LibraryScanner.swift:484)
+- `let filename: String` (Backend/Library/LibraryScanner.swift:485)
+- `let byteSize: Int64` (Backend/Library/LibraryScanner.swift:486)
+- `let modifiedDate: Date` (Backend/Library/LibraryScanner.swift:487)
 
 ### LibraryScanner.EmptiedFolder (struct)
 
@@ -340,7 +340,7 @@ Declared: `Backend/Library/LibraryScanner.swift:109`
 
 Used by 1 files: `Views/Album/AlbumActionMenu.swift` 4
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.ImportError, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
 - `let url: URL` (Backend/Library/LibraryScanner.swift:110)
 - `let contents: [String]` (Backend/Library/LibraryScanner.swift:111)
@@ -354,20 +354,20 @@ Declared: `Backend/Library/LibraryScanner.swift:6`
 
 Used by: no other file.
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ScanPlan, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
 Cases: unsupportedFormat, copyFailed, unreadable
 
 ### LibraryScanner.ScanPlan (struct)
 
-Declared: `Backend/Library/LibraryScanner.swift:263`
+Declared: `Backend/Library/LibraryScanner.swift:264`
 
 Used by: no other file.
 
-Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanProgressList, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
+Uses: Activity, AppDataRegistry, ArtworkStore, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, FLACTags, ImageStore, LibraryScanner.AlbumArchive, LibraryScanner.ArchiveResult, LibraryScanner.ArchivedAudioFile, LibraryScanner.EmptiedFolder, LibraryScanner.ImportError, MediaItem, OfflineDownloadManager, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
-- `let toParse: [URL]` (Backend/Library/LibraryScanner.swift:264)
-- `let removedPaths: [String]` (Backend/Library/LibraryScanner.swift:265)
+- `let toParse: [URL]` (Backend/Library/LibraryScanner.swift:265)
+- `let removedPaths: [String]` (Backend/Library/LibraryScanner.swift:266)
 
 ### LibrarySearch (struct)
 
@@ -434,7 +434,7 @@ Uses: CatalogRegroup.Output, LibrarySearch, LibrarySearch.Hit, LocalAlbum, Media
 
 Declared: `Backend/Library/MediaLibrary.swift:90`; extended: `Backend/Library/MediaLibrary.swift:662`, `Backend/Library/MediaLibrary.swift:754`
 
-Used by 33 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/Duplicates/SongCopies.swift` 1, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/LibraryAlbumIndex.swift` 4, `Backend/Library/LocalSearchIndex.swift` 1, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Lyrics/LyricsService.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateAlbums.swift` 1, `Backend/Store/LibraryFirstScreen.swift` 1, `Debug/LaunchHooks.swift` 12, `Debug/ScreenLaunch.swift` 2, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/LocalAlbumView.swift` 9, `Views/Album/OnlineAlbumView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 2, `Views/Library/LibraryView.swift` 3, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/TrimManagerView.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 34 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/Duplicates/SongCopies.swift` 1, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/LibraryAlbumIndex.swift` 4, `Backend/Library/LocalSearchIndex.swift` 1, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Lyrics/LyricsService.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateAlbums.swift` 1, `Backend/State/LibraryStateShown.swift` 1, `Backend/Store/LibraryFirstScreen.swift` 1, `Debug/LaunchHooks.swift` 12, `Debug/ScreenLaunch.swift` 2, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/LocalAlbumView.swift` 9, `Views/Album/OnlineAlbumView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 2, `Views/Library/LibraryView.swift` 3, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/TrimManagerView.swift` 2, `Views/Stats/RadioView.swift` 1
 
 Uses: Activity, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtistCredits, ArtworkStore, CatalogMerge, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -842,17 +842,17 @@ Extended in: `Backend/Library/FavoritesStore.swift:4`
 
 ### FileManager (a system type)
 
-Extended in: `Backend/Library/LibraryScanner.swift:749`
+Extended in: `Backend/Library/LibraryScanner.swift:740`
 
-- `func unusedURL(for url: URL, alsoTaken: (URL) -> Bool = { _ in false }) -> URL` (Backend/Library/LibraryScanner.swift:750)
-- `func importDestination(for source: URL, named name: String? = nil, in folder: URL) -> URL?` (Backend/Library/LibraryScanner.swift:763)
-- `func copyReplacing(from source: URL, to destination: URL) throws` (Backend/Library/LibraryScanner.swift:770)
+- `func unusedURL(for url: URL, alsoTaken: (URL) -> Bool = { _ in false }) -> URL` (Backend/Library/LibraryScanner.swift:741)
+- `func importDestination(for source: URL, named name: String? = nil, in folder: URL) -> URL?` (Backend/Library/LibraryScanner.swift:754)
+- `func copyReplacing(from source: URL, to destination: URL) throws` (Backend/Library/LibraryScanner.swift:761)
 
 ### MediaItem (from Core-Models)
 
-Extended in: `Backend/Library/DatabaseStore.swift:669`, `Backend/Library/MediaLibrary.swift:63`
+Extended in: `Backend/Library/DatabaseStore.swift:660`, `Backend/Library/MediaLibrary.swift:63`
 
-- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:670)
+- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:661)
 - `var libraryArtist: String` (Backend/Library/MediaLibrary.swift:64)
 
 ### PlayHistoryEntry (from Core-Library)
@@ -876,7 +876,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### addToLibrary (2 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:488`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:485`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:15`
 
 ### album (25 types)
@@ -902,7 +902,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/Library/SongShown.swift:34`
+- SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -949,7 +949,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### applyHistory (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:319`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:91`
 
 ### artistName (12 types)
@@ -993,7 +993,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### copies (3 types)
 
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
-- SongShown.State: `Core/Library/SongShown.swift:25`
+- SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### create (2 types)
@@ -1024,7 +1024,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
-- SongShown: `Core/Library/SongShown.swift:43`
+- SongShown: `Core/SongState/SongState.swift:43`
 
 ### duplicateCopies (2 types)
 
@@ -1033,7 +1033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -1073,13 +1073,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:209`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
 ### filename (2 types)
 
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:494`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:485`
 - TagOverrideMatch: `Backend/Library/TagOverrideMatch.swift:4`
 
 ### fingerprint (3 types)
@@ -1131,7 +1131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### headCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:294`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:291`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:12`
 
 ### heardSeconds (2 types)
@@ -1149,7 +1149,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### identityKey (2 types)
 
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:255`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:256`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:17`
 
 ### isCompleted (2 types)
@@ -1231,7 +1231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -1278,6 +1278,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
 
+### localID (2 types)
+
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:133`
+- SongKey: `Core/Library/SongKey.swift:28`
+
 ### localURL (3 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:123`
@@ -1318,6 +1323,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Backend/Library/PlayHistoryStore.swift:14`
 
+### modified (2 types)
+
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:57`
+- ScanDiff.Row: `Core/Library/ScanDiff.swift:7`
+
 ### move (6 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
@@ -1349,7 +1359,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### overrideKey (2 types)
 
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:97`
-- SongKey: `Core/Library/SongKey.swift:20`
+- SongKey: `Core/Library/SongKey.swift:19`
 
 ### playCount (4 types)
 
@@ -1429,10 +1439,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
-### rebased (2 types)
+### rebased (3 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:80`
 - SongCover: `Core/Artwork/SongCover.swift:72`
+- SongKey: `Core/Library/SongKey.swift:41`
 
 ### recentAlbums (2 types)
 
@@ -1517,7 +1528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### replaceArtwork (3 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:534`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:531`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:78`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:46`
 
@@ -1525,7 +1536,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:99`, `Backend/Search/AlbumFactsStore.swift:103`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:208`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 
 ### resume (4 types)
@@ -1538,7 +1549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rules (14 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:299`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - LongPressTip: `Views/Onboarding/Tips.swift:77`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:70`
@@ -1600,7 +1611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:293`
 
-### shown (17 types)
+### shown (18 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1611,6 +1622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
@@ -1682,8 +1694,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tailCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:295`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:292`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:13`
+
+### toParse (2 types)
+
+- LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:265`
+- ScanDiff.Plan: `Core/Library/ScanDiff.swift:11`
 
 ### toggle (4 types)
 
@@ -1699,7 +1716,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:379`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:370`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
@@ -1736,7 +1753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
-### version (14 types)
+### version (15 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1748,6 +1765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`

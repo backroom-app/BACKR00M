@@ -30,6 +30,11 @@ Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Trackers
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### holds (2 types)
+
+- LibraryState: `Backend/State/LibraryState.swift:289`
+- NewestAnswer: `Core/Work/Newest.swift:20`
+
 ### latest (3 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`

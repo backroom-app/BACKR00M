@@ -485,7 +485,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -611,7 +611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
-- SongShown: `Core/Library/SongShown.swift:42`
+- SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
 ### rebuild (2 types)
@@ -649,7 +649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:470`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:338`
 
-### removed (6 types)
+### removed (7 types)
 
 - HistorySongMark: `Views/History/HistorySongSection.swift:17`
 - ItemDelta: `Core/History/HistoryModels.swift:18`
@@ -657,6 +657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:82`
 - Palette: `Views/Shared/Theme.swift:6`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+- ScanDiff.Plan: `Core/Library/ScanDiff.swift:12`
 
 ### renameSnapshot (2 types)
 
