@@ -259,7 +259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canDecode (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:13`
-- ImageStore: `Backend/Artwork/ImageStore.swift:338`
+- ImageStore: `Backend/Artwork/ImageStore.swift:342`
 
 ### changes (4 types)
 
@@ -343,7 +343,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
 ### listCover (2 types)
 

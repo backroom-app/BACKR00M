@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Support`: 11 files, 27 types, 158 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Backend-Artwork (1), Core-Shared (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Artwork (5), App (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: Backend-Artwork (6), App (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -28,7 +28,7 @@ Declared: `Backend/Support/WorkActivity.swift:64`
 
 Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
 
-Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `static let limit` (Backend/Support/WorkActivity.swift:65)
 - `static let publishEvery: TimeInterval` (Backend/Support/WorkActivity.swift:66)
@@ -47,7 +47,7 @@ Declared: `Backend/Support/WorkActivity.swift:68`
 
 Used by: not traced (another type has the same name).
 
-Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `var running: [ActivityItem]` (Backend/Support/WorkActivity.swift:69)
 - `var recent: [ActivityItem]` (Backend/Support/WorkActivity.swift:70)
@@ -60,7 +60,7 @@ Declared: `Backend/Support/WorkActivity.swift:240`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 4
 
-Uses: Activity, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `static let shared` (Backend/Support/WorkActivity.swift:241)
 - `private(set) var running: [ActivityRow]` (Backend/Support/WorkActivity.swift:243)
@@ -78,7 +78,7 @@ Declared: `Backend/Support/WorkActivity.swift:27`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `let key: Key` (Backend/Support/WorkActivity.swift:34)
 - `var detail: String?` (Backend/Support/WorkActivity.swift:35)
@@ -92,7 +92,7 @@ Declared: `Backend/Support/WorkActivity.swift:28`
 
 Used by: not traced (another type has the same name).
 
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `let kind: ActivityKind` (Backend/Support/WorkActivity.swift:29)
 - `let tag: String` (Backend/Support/WorkActivity.swift:30)
@@ -104,7 +104,7 @@ Declared: `Backend/Support/WorkActivity.swift:4`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 Cases: scan, cache, artwork, saving, library, lyrics
 
@@ -114,7 +114,7 @@ Declared: `Backend/Support/WorkActivity.swift:203`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityScan, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `var id: String` (Backend/Support/WorkActivity.swift:204)
 - `let title: String` (Backend/Support/WorkActivity.swift:205)
@@ -128,7 +128,7 @@ Declared: `Backend/Support/WorkActivity.swift:52`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivitySubject, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivitySubject, CacheBook, CacheRow, Locked
 
 - `var folder: String?` (Backend/Support/WorkActivity.swift:53)
 - `var album: String?` (Backend/Support/WorkActivity.swift:54)
@@ -145,7 +145,7 @@ Declared: `Backend/Support/WorkActivity.swift:8`
 
 Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/State/LibraryState.swift` 1
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, Locked
 
 Cases: text, url, artwork
 
@@ -189,9 +189,9 @@ Uses: BoundedIntake, Locked
 
 Declared: `Backend/Support/WorkActivity.swift:220`
 
-Used by 1 files: `Backend/Store/Cache.swift` 2
+Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/Store/Cache.swift` 2
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Locked
 
 - `static func add(_ owner: AnyObject, _ row: () -> CacheRow)` (Backend/Support/WorkActivity.swift:228)
 - `static var rows: [CacheRow]` (Backend/Support/WorkActivity.swift:233)
@@ -202,7 +202,7 @@ Declared: `Backend/Support/WorkActivity.swift:211`
 
 Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 4
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Covers, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Locked
 
 - `var id: String` (Backend/Support/WorkActivity.swift:212)
 - `let name: String` (Backend/Support/WorkActivity.swift:213)
@@ -529,7 +529,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:170`
+- ImageStore: `Backend/Artwork/ImageStore.swift:174`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
@@ -721,7 +721,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Artwork/ImageStore.swift:60`
-- ImageStore: `Backend/Artwork/ImageStore.swift:181`
+- ImageStore: `Backend/Artwork/ImageStore.swift:185`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -772,7 +772,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
 ### nonce (2 types)
 
@@ -839,7 +839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### resolved (4 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:98`, `Backend/Search/AlbumFactsStore.swift:102`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:102`, `Backend/Search/AlbumFactsStore.swift:106`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
@@ -881,7 +881,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
-- ImageStore: `Backend/Artwork/ImageStore.swift:210`
+- ImageStore: `Backend/Artwork/ImageStore.swift:214`
 
 ### save (10 types)
 
@@ -968,7 +968,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

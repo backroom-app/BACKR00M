@@ -1563,7 +1563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:170`
+- ImageStore: `Backend/Artwork/ImageStore.swift:174`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
@@ -1824,7 +1824,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:6`
 - AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:26`
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
-- ScreenMark: `Core/Support/NamedScreen.swift:77`
+- ScreenMark: `Core/Support/NamedScreen.swift:80`
 
 ### item (20 types)
 
@@ -1909,7 +1909,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:243`
+- ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -2076,7 +2076,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
 - Covers: `Backend/Artwork/Covers.swift:213`
-- ImageStore: `Backend/Artwork/ImageStore.swift:356`
+- ImageStore: `Backend/Artwork/ImageStore.swift:360`
 
 ### path (9 types)
 
@@ -2423,7 +2423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2481,7 +2481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:181`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
-- ScreenRoute: `Core/Support/NamedScreen.swift:90`
+- ScreenRoute: `Core/Support/NamedScreen.swift:93`
 
 ### to (2 types)
 
