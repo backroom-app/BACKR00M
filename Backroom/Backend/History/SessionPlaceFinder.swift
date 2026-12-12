@@ -25,6 +25,10 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         perform(steps.turnedOn(Self.access(manager.authorizationStatus)))
     }
 
+    func turnedOff() {
+        steps.turnedOff()
+    }
+
     func find(end: Bool, for id: UUID) {
         guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active else { return }
         perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus)))
@@ -69,7 +73,9 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
         let failure: SessionPlaceSteps.Failure = (error as? CLError)?.code == .locationUnknown ? .passing : .lasting
-        Task { @MainActor in self.perform(self.steps.failed(failure)) }
+        Task { @MainActor in
+            self.perform(self.steps.failed(failure, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
+        }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

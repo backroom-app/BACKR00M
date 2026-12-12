@@ -68,19 +68,24 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
+    mutating func turnedOff() {}
+
     mutating func located(at fix: Date) -> [Wait] {
-        defer { (queue, tries) = ([], 0) }
+        defer { forget() }
         return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)
     }
 
-    mutating func failed(_ failure: Failure) -> [Step] {
+    mutating func failed(_ failure: Failure, on: Bool, open: Bool) -> [Step] {
         guard failure == .passing, tries < Self.retries, !queue.isEmpty else {
-            queue.removeAll()
-            tries = 0
+            forget()
             return []
         }
         tries += 1
         return [.locate]
+    }
+
+    private mutating func forget() {
+        (queue, tries) = ([], 0)
     }
 
     private mutating func ask(bySwitch: Bool) -> [Step] {

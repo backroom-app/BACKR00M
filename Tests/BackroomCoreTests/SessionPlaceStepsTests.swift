@@ -69,7 +69,7 @@ struct SessionPlaceStepsTests {
     @Test func aFailedFixForgetsTheWaitingSessions() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
-        #expect(steps.failed(.lasting).isEmpty)
+        #expect(steps.failed(.lasting, on: true, open: true).isEmpty)
         #expect(steps.located(at: now).isEmpty)
     }
 
@@ -83,32 +83,32 @@ struct SessionPlaceStepsTests {
     @Test func aPassingFailureTriesAgainAndKeepsTheSessions() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
-        #expect(steps.failed(.passing) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
         #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)], "the session still takes the next fix")
     }
 
     @Test func passingFailuresGiveUpAfterTwoTries() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
-        #expect(steps.failed(.passing) == [.locate])
-        #expect(steps.failed(.passing) == [.locate])
-        #expect(steps.failed(.passing).isEmpty, "no endless asking when the phone cannot find itself")
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
+        #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no endless asking when the phone cannot find itself")
         #expect(steps.located(at: now).isEmpty)
     }
 
     @Test func aFixTriesAgainFromTheStart() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
-        _ = steps.failed(.passing)
-        _ = steps.failed(.passing)
+        _ = steps.failed(.passing, on: true, open: true)
+        _ = steps.failed(.passing, on: true, open: true)
         _ = steps.located(at: now)
         _ = steps.find(end: false, for: second, at: now, access: .allowed)
-        #expect(steps.failed(.passing) == [.locate], "a good fix resets the tries")
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "a good fix resets the tries")
     }
 
     @Test func aPassingFailureWithNothingWaitingAsksNothing() {
         var steps = SessionPlaceSteps()
-        #expect(steps.failed(.passing).isEmpty)
+        #expect(steps.failed(.passing, on: true, open: true).isEmpty)
     }
 
     @Test func aLateFixSkipsSessionsThatWaitedTooLong() {
