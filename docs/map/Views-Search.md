@@ -171,19 +171,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
 
-### count (17 types)
+### count (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:60`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
-- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Shelf.swift:59`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -216,14 +218,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
 
-### peek (7 types)
+### peek (8 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
-- LRUCache: `Backend/Store/LRUCache.swift:24`
+- LRUCache: `Core/Shared/LRUCache.swift:34`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Store: `Backend/Store/Cache.swift:99`
+- Shelf: `Backend/Store/Shelf.swift:32`
+- Store: `Backend/Store/Cache.swift:101`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### phase (9 types)

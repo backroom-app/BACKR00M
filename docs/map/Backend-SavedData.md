@@ -304,7 +304,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataFile: `Backend/SavedData/AppDataRegistry.swift:4`
 - SavedFile: `Backend/SavedData/SavedFile.swift:255`
 
-### remove (13 types)
+### remove (14 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
@@ -317,14 +317,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
+- Shelf: `Backend/Store/Shelf.swift:47`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
-### removeAll (4 types)
+### removeAll (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- Shelf: `Backend/Store/Shelf.swift:51`, `Backend/Store/Shelf.swift:55`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### report (3 types)
@@ -368,9 +371,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
 
-### value (15 types)
+### value (16 types)
 
-- LRUCache: `Backend/Store/LRUCache.swift:17`
+- LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
@@ -378,9 +381,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
+- Shelf: `Backend/Store/Shelf.swift:24`, `Backend/Store/Shelf.swift:40`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:113`
+- Store: `Backend/Store/Cache.swift:115`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`

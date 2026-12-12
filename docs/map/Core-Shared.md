@@ -1,8 +1,8 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 24 files, 69 types, 727 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 25 files, 72 types, 745 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Backend-Artwork (10), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Store (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Playback (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Backend-Artwork (10), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (5), Backend-Store (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Playback (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -19,6 +19,7 @@ Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (
 - `Core/Shared/Hashing.swift`: Hashing, ModuleHash
 - `Core/Shared/Hex.swift`: Sequence (extension)
 - `Core/Shared/InitialLetter.swift`: InitialLetter
+- `Core/Shared/LRUCache.swift`: LRUCache, LRUCache (extension), LRUCache.Eviction, LRUEntry (extension)
 - `Core/Shared/LoadingRing.swift`: LoadingRing, LoadingRing.Light, LoadingRing.Point, LoadingRing.Pose, LoadingRing.Transform
 - `Core/Shared/Notice.swift`: Notice, Notice.StringInterpolation
 - `Core/Shared/PagerPages.swift`: ListRowIDs, PagerPages
@@ -27,7 +28,7 @@ Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (
 - `Core/Shared/ShareText.swift`: ShareText
 - `Core/Shared/SheetFit.swift`: SheetFit, SheetFit.BottomButtons, SheetFit.Fitter, SheetFit.Footer, SheetFit.Heights, SheetFit.Screen
 - `Core/Shared/SongLength.swift`: SongLength
-- `Core/Shared/StoreLookup.swift`: CacheMisses, StoreLookup
+- `Core/Shared/StoreLookup.swift`: CacheMisses, CacheMisses.Growth, StoreLookup
 - `Core/Shared/ToastTop.swift`: ToastTop
 - `Core/Shared/Unavailable.swift`: no types
 
@@ -238,15 +239,33 @@ Used by 5 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artw
 
 Uses: StoreLookup
 
-- `static let firstWait: TimeInterval` (Core/Shared/StoreLookup.swift:17)
-- `static let longestWait: TimeInterval` (Core/Shared/StoreLookup.swift:18)
-- `let firstWait: TimeInterval` (Core/Shared/StoreLookup.swift:20)
-- `let longestWait: TimeInterval` (Core/Shared/StoreLookup.swift:21)
-- `init(firstWait: TimeInterval = CacheMisses.firstWait, longestWait: TimeInterval = CacheMisses.longestWait)` (Core/Shared/StoreLookup.swift:24)
-- `func mayTry(_ key: String, now: Date) -> Bool` (Core/Shared/StoreLookup.swift:29)
-- `mutating func missed(_ key: String, now: Date)` (Core/Shared/StoreLookup.swift:34)
-- `mutating func found(_ key: String)` (Core/Shared/StoreLookup.swift:39)
-- `func wait(after count: Int) -> TimeInterval` (Core/Shared/StoreLookup.swift:43)
+- `static let firstWait: TimeInterval` (Core/Shared/StoreLookup.swift:23)
+- `static let longestWait: TimeInterval` (Core/Shared/StoreLookup.swift:24)
+- `let firstWait: TimeInterval` (Core/Shared/StoreLookup.swift:26)
+- `let longestWait: TimeInterval` (Core/Shared/StoreLookup.swift:27)
+- `let growth: Growth` (Core/Shared/StoreLookup.swift:28)
+- `let freeMisses: Int` (Core/Shared/StoreLookup.swift:29)
+- `let startsOverAfterWait: Bool` (Core/Shared/StoreLookup.swift:30)
+- `let limit: Int?` (Core/Shared/StoreLookup.swift:31)
+- `init(firstWait: TimeInterval = CacheMisses.firstWait, longestWait: TimeInterval = CacheMisses.longestWait, growth: Growth = .doubling, freeMisses: Int = 0, startsOverAfterWait: Bool = false, limit: Int? = nil)` (Core/Shared/StoreLookup.swift:34)
+- `static func flat(_ wait: TimeInterval, after freeMisses: Int = 0, startsOver: Bool = false, limit: Int? = nil) -> CacheMisses` (Core/Shared/StoreLookup.swift:48)
+- `static let untilForgotten` (Core/Shared/StoreLookup.swift:53)
+- `func mayTry(_ key: String, now: Date) -> Bool` (Core/Shared/StoreLookup.swift:55)
+- `func count(_ key: String) -> Int` (Core/Shared/StoreLookup.swift:60)
+- `mutating func missed(_ key: String, now: Date)` (Core/Shared/StoreLookup.swift:64)
+- `mutating func found(_ key: String)` (Core/Shared/StoreLookup.swift:76)
+- `mutating func forgetAll()` (Core/Shared/StoreLookup.swift:80)
+- `func wait(after count: Int) -> TimeInterval` (Core/Shared/StoreLookup.swift:84)
+
+### CacheMisses.Growth (enum)
+
+Declared: `Core/Shared/StoreLookup.swift:17`
+
+Used by: no other file.
+
+Uses: StoreLookup
+
+Cases: doubling, linear, flat
 
 ### ClipHold (struct)
 
@@ -1085,6 +1104,31 @@ Uses: Design, Design.Shared
 - `static func of(_ name: String) -> String` (Core/Shared/InitialLetter.swift:4)
 - `static func size(for side: CGFloat) -> CGFloat` (Core/Shared/InitialLetter.swift:9)
 
+### LRUCache (struct)
+
+Declared: `Core/Shared/LRUCache.swift:1`; extended: `Core/Shared/LRUCache.swift:88`
+
+Used by 2 files: `Backend/Store/Cache.swift` 3, `Backend/Store/Shelf.swift` 3
+
+- `private(set) var totalCost` (Core/Shared/LRUCache.swift:15)
+- `init(limit: Int, costLimit: Int? = nil, eviction: Eviction = .leastRecent)` (Core/Shared/LRUCache.swift:17)
+- `var count: Int` (Core/Shared/LRUCache.swift:23)
+- `var keys: [Key]` (Core/Shared/LRUCache.swift:25)
+- `mutating func value(for key: Key) -> Value?` (Core/Shared/LRUCache.swift:27)
+- `func peek(_ key: Key) -> Value?` (Core/Shared/LRUCache.swift:34)
+- `mutating func set(_ value: Value, for key: Key, cost: Int = 0)` (Core/Shared/LRUCache.swift:38)
+- `mutating func removeValue(forKey key: Key)` (Core/Shared/LRUCache.swift:47)
+- `mutating func removeAll()` (Core/Shared/LRUCache.swift:52)
+- `mutating func removeAll(where shouldRemove: (Key, Value) -> Bool)` (Core/Shared/LRUCache.swift:57)
+
+### LRUCache.Eviction (enum)
+
+Declared: `Core/Shared/LRUCache.swift:2`
+
+Used by 1 files: `Backend/Store/Shelf.swift` 1
+
+Cases: leastRecent, oldestAdded, everything
+
 ### ListRowIDs (enum)
 
 Declared: `Core/Shared/PagerPages.swift:15`
@@ -1356,7 +1400,7 @@ Declared: `Core/Shared/StoreLookup.swift:3`
 
 Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Search/SearchService.swift` 1, `Backend/Store/Cache.swift` 3, `Core/Create/SocialSongFind.swift` 1
 
-Uses: CacheMisses
+Uses: CacheMisses, CacheMisses.Growth
 
 Cases: fresh, stale, notReady
 
@@ -1377,6 +1421,11 @@ Used by 1 files: `Views/Shared/Toast.swift` 1
 Extended in: `Core/Shared/Cancellation.swift:3`
 
 - `var isCancellation: Bool` (Core/Shared/Cancellation.swift:4)
+
+### LRUEntry (a system type)
+
+Extended in: `Core/Shared/LRUCache.swift:97`
+
 
 ### Sequence (a system type)
 
@@ -1516,6 +1565,28 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.NowPlaying: `Core/Shared/Design.swift:289`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
+### count (19 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:60`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:195`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Shelf.swift:59`
+- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
+
 ### curve (2 types)
 
 - BarWatch: `Core/Shared/BarMotion.swift:51`
@@ -1586,7 +1657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### found (7 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:39`
+- CacheMisses: `Core/Shared/StoreLookup.swift:76`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
@@ -1653,17 +1724,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:163`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:79`
 
+### keys (6 types)
+
+- AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
+- AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:23`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:5`
+- FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:61`
+- LRUCache: `Core/Shared/LRUCache.swift:25`
+
 ### lane (3 types)
 
 - BottomStack: `Core/Shared/BottomStack.swift:81`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:245`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
 
-### limit (8 types)
+### limit (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- CacheMisses: `Core/Shared/StoreLookup.swift:31`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -1708,7 +1789,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### missed (2 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:34`
+- CacheMisses: `Core/Shared/StoreLookup.swift:64`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 
 ### motion (4 types)
@@ -1764,6 +1845,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Onboarding: `Core/Shared/Design.swift:409`
 - Design.Stats: `Core/Shared/Design.swift:592`
 
+### peek (8 types)
+
+- HistoryChunks: `Backend/History/HistoryChunks.swift:14`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
+- LRUCache: `Core/Shared/LRUCache.swift:34`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- SearchGenres: `Views/Search/SearchGenres.swift:12`
+- Shelf: `Backend/Store/Shelf.swift:32`
+- Store: `Backend/Store/Cache.swift:101`
+- VersionedMemo: `Core/Library/VersionedMemo.swift:19`
+
 ### picture (5 types)
 
 - FLACTags: `Core/AudioFiles/FLACTags.swift:47`
@@ -1798,6 +1890,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
+### removeAll (6 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- Shelf: `Backend/Store/Shelf.swift:51`, `Backend/Store/Shelf.swift:55`
+- StoreDisk: `Backend/Store/StoreDisk.swift:57`
+
 ### rest (2 types)
 
 - BottomStack: `Core/Shared/BottomStack.swift:66`
@@ -1812,7 +1913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:140`
+- Store: `Backend/Store/Cache.swift:142`
 
 ### ring (3 types)
 
@@ -1853,6 +1954,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Views/Stats/StatsGraph.swift:13`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+
+### set (11 types)
+
+- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:72`
+- LRUCache: `Core/Shared/LRUCache.swift:38`
+- LibraryShelf: `Backend/State/LibraryShelf.swift:45`
+- ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
+- Locked: `Backend/Work/Locked.swift:18`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
+- SocialInboxState: `Views/Social/SocialView.swift:14`
+- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### shown (23 types)
 
@@ -1985,9 +2100,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing: `Core/Shared/LoadingRing.swift:54`, `Core/Shared/LoadingRing.swift:58`, `Core/Shared/LoadingRing.swift:62`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:409`
 
-### value (15 types)
+### value (16 types)
 
-- LRUCache: `Backend/Store/LRUCache.swift:17`
+- LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
@@ -1995,9 +2110,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
+- Shelf: `Backend/Store/Shelf.swift:24`, `Backend/Store/Shelf.swift:40`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:113`
+- Store: `Backend/Store/Cache.swift:115`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -2011,7 +2127,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wait (2 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:43`
+- CacheMisses: `Core/Shared/StoreLookup.swift:84`
 - Work.Latch: `Backend/Work/Work.swift:21`
 
 ### whole (2 types)

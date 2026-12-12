@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Work`: 2 files, 6 types, 24 members (not private). Writ
 
 Uses types from: Core-Work (2), Debug (1).
 
-Its types are used from: Backend-Artwork (10), Backend-Library (10), Backend-Playback (9), Debug (8), Backend-Search (7), Views-NowPlaying (6), Backend-SavedData (5), Backend-Support (4), Views-History (4), App (3), Backend-History (3), Backend-Modules (3), Views-Search (3), Views-Shared (3), Views-Trackers (3), Backend-Albums (2), Backend-Clean (2), Backend-Create (2), Backend-Lyrics (2), Views-Album (2), Views-Artist (2), Views-QueueTab (2), Views-Settings (2), Backend-AudioFiles (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Backend-Store (1), Views-MCUIHost (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Backend-Artwork (10), Backend-Library (10), Backend-Playback (9), Debug (8), Backend-Search (7), Views-NowPlaying (6), Backend-SavedData (5), Backend-Support (4), Views-History (4), App (3), Backend-History (3), Backend-Modules (3), Views-Search (3), Views-Shared (3), Views-Trackers (3), Backend-Albums (2), Backend-Clean (2), Backend-Create (2), Backend-Lyrics (2), Backend-Store (2), Views-Album (2), Views-Artist (2), Views-QueueTab (2), Views-Settings (2), Backend-AudioFiles (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Views-MCUIHost (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
@@ -17,7 +17,7 @@ Its types are used from: Backend-Artwork (10), Backend-Library (10), Backend-Pla
 
 Declared: `Backend/Work/Locked.swift:3`
 
-Used by 22 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ImageStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/SavedData/SavedFolder.swift` 1, `Backend/Support/BoundedFetch.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
+Used by 23 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ImageStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/SavedData/SavedFolder.swift` 1, `Backend/Store/Shelf.swift` 2, `Backend/Support/BoundedFetch.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
 
 - `init(_ value: Value)` (Backend/Work/Locked.swift:6)
 - `func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result` (Backend/Work/Locked.swift:10)
@@ -156,7 +156,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
-- LRUCache: `Backend/Store/LRUCache.swift:28`
+- LRUCache: `Core/Shared/LRUCache.swift:38`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
 - Locked: `Backend/Work/Locked.swift:18`
@@ -170,9 +170,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
-### value (15 types)
+### value (16 types)
 
-- LRUCache: `Backend/Store/LRUCache.swift:17`
+- LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
@@ -180,9 +180,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
+- Shelf: `Backend/Store/Shelf.swift:24`, `Backend/Store/Shelf.swift:40`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:113`
+- Store: `Backend/Store/Cache.swift:115`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -190,7 +191,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wait (2 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:43`
+- CacheMisses: `Core/Shared/StoreLookup.swift:84`
 - Work.Latch: `Backend/Work/Work.swift:21`
 
 ### write (3 types)
