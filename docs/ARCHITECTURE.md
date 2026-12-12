@@ -233,9 +233,10 @@ screen; `Vitrine/` is the ported fullscreen now-playing engine.
 
 ## Conventions worth keeping
 
-- `project.yml` is the source of truth for the Xcode project. After adding or
-  removing a file run `xcodegen generate` and commit the `project.pbxproj`
-  change with it.
+- `project.yml` is the only source of the Xcode project. Every build makes
+  `Backroom.xcodeproj` from it with `xcodegen generate` (CI, sign-install.sh,
+  app-typecheck.sh); the project is not in git, so adding or removing a file
+  needs no project edit.
 - One screen or one shared piece per file, named for its main type. A screen
   Settings pushes goes in `Views/Settings/`. Logic that does not need a view
   (parsing, filtering, list rules) goes under `Backend/` as a plain type, not

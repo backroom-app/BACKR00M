@@ -31,4 +31,9 @@ expect "$short+dirty" "a Swift file under Backroom that git does not have marks 
 fresh
 print -r -- notes > $t/repo/notes.txt
 expect $short "a stray file outside Backroom and docs/legal leaves the label clean"
+fresh
+mkdir -p $t/repo/Backroom.xcodeproj/xcshareddata/xcschemes
+print -r -- '// regenerated' > $t/repo/Backroom.xcodeproj/project.pbxproj
+print -r -- '<Scheme/>' > $t/repo/Backroom.xcodeproj/xcshareddata/xcschemes/Backroom.xcscheme
+expect $short "xcodegen writing the project from project.yml leaves the label clean (the project is made at build time, not a source)"
 exit $fail

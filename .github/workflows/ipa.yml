@@ -42,6 +42,11 @@ jobs:
             exit 1
           fi
           test -f build/dd/Build/Products/Debug-iphoneos/Backroom.app/Backroom
+          label=$(/usr/libexec/PlistBuddy -c 'Print :AMRCommit' build/dd/Build/Products/Debug-iphoneos/Backroom.app/Info.plist)
+          echo "build label: $label"
+          case "$label" in
+            *+dirty*) echo "The build label says dirty: the build changed a file git tracks, or git lacks a file under Backroom or docs/legal:"; git status --porcelain --untracked-files=all -- . ':!build' | head -40; exit 1 ;;
+          esac
       - name: Package
         run: |
           mkdir Payload

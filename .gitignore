@@ -66,3 +66,6 @@ scripts/search-snapshots/results/
 .build/
 .swiftpm/
 /Package.resolved
+
+# Made by xcodegen from project.yml at every build (CI, sign-install.sh, app-typecheck.sh); never a source.
+Backroom.xcodeproj/
