@@ -30,16 +30,14 @@ enum AlbumEdits {
 
     @MainActor
     static func applyCover(_ file: URL, to album: LocalAlbum) {
-        let current = DatabaseStore.loadTagOverrides()
         var updates: [String: DatabaseStore.TagOverride?] = [:]
         for track in album.tracks {
-            var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
+            var ov = LibraryState.shared.override(for: track) ?? DatabaseStore.TagOverride()
             ov.customArtworkPath = file.path
             updates[track.id] = .some(ov)
         }
         LibraryState.shared.apply(.tags(updates))
         LibraryState.shared.apply(.cover(albumID: album.id, file))
-        refresh()
     }
 
     @MainActor
@@ -49,17 +47,6 @@ enum AlbumEdits {
             updates[track.id] = .some(nil)
         }
         LibraryState.shared.apply(.tags(updates))
-        Task {
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refreshAfterTagEdit()
-        }
-    }
-
-    static func refresh() {
-        Task {
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refresh()
-        }
     }
 }
 
@@ -129,7 +116,6 @@ final class AlbumEditDraft {
     func save() {
         let state = LibraryState.shared
         guard let album = state.album(albumID) else { return }
-        let current = DatabaseStore.loadTagOverrides()
         let tracks = Dictionary(album.tracks.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         let reordered = staying != saved.order.filter { fields.moves[$0] == nil }
         var updates: [String: DatabaseStore.TagOverride?] = [:]
@@ -139,7 +125,7 @@ final class AlbumEditDraft {
         let genre = fields.genre.trimmingCharacters(in: .whitespacesAndNewlines)
         for id in staying {
             guard let track = tracks[id] else { continue }
-            var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
+            var ov = state.override(for: track) ?? DatabaseStore.TagOverride()
             var touched = false
             if !title.isEmpty && title != saved.title { ov.albumTitle = title; touched = true }
             if !artist.isEmpty && artist != saved.artist { ov.albumArtistName = artist; touched = true }
@@ -157,7 +143,7 @@ final class AlbumEditDraft {
         for id in leaving {
             guard let track = tracks[id], let targetID = fields.moves[id],
                   let target = state.album(targetID) else { continue }
-            var ov = current[DatabaseStore.overrideKey(for: track)] ?? DatabaseStore.TagOverride()
+            var ov = state.override(for: track) ?? DatabaseStore.TagOverride()
             ov.albumTitle = target.title
             ov.albumArtistName = target.artistName
             ov.discNumber = target.tracks.first?.discNumber
@@ -167,7 +153,6 @@ final class AlbumEditDraft {
         }
         if !updates.isEmpty {
             LibraryState.shared.apply(.tags(updates))
-            AlbumEdits.refresh()
         }
         let kept = Fields(title: title.isEmpty ? saved.title : title,
                           artist: artist.isEmpty ? saved.artist : artist,
