@@ -20,7 +20,6 @@ struct SongShown: Equatable, Sendable {
 
     struct State: Equatable, Sendable {
         var library: Set<String> = []
-        var goneFiles: Set<String> = []
         var favorites: Set<String> = []
         var playsClean: Set<String> = []
         var copies: [String: [VersionDuplicates.Copy]] = [:]
@@ -46,7 +45,8 @@ struct SongShown: Equatable, Sendable {
     let playback: Playback
     let copy: Copy
 
-    static func make(_ item: MediaItem, download: TrackDownloadStatus, savedOnPhone: Bool, in state: State) -> SongShown {
+    static func make(_ item: MediaItem, download: TrackDownloadStatus, savedOnPhone: Bool, audioGone: Bool = false,
+                     in state: State) -> SongShown {
         let key = SongKey.stable(item.id)
         return SongShown(
             id: item.id,
@@ -61,8 +61,8 @@ struct SongShown: Equatable, Sendable {
             cover: item.artworkURL,
             rating: rating(item, state),
             isVideo: item.isMusicVideo,
-            place: place(item, key: key, savedOnPhone: savedOnPhone, state),
-            download: savedOnPhone && download != .skipped ? .offline : download,
+            place: place(item, key: key, savedOnPhone: savedOnPhone, audioGone: audioGone, state),
+            download: download,
             isFavorite: state.favorites.contains(key),
             playback: playback(item.id, key: key, state),
             copy: copy(item.id, state)
@@ -74,9 +74,9 @@ struct SongShown: Equatable, Sendable {
         return state.playsClean.contains(item.id) ? .cleaned : .explicit
     }
 
-    private static func place(_ item: MediaItem, key: String, savedOnPhone: Bool, _ state: State) -> Place {
+    private static func place(_ item: MediaItem, key: String, savedOnPhone: Bool, audioGone: Bool, _ state: State) -> Place {
         guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }
-        if state.goneFiles.contains(key) { return .gone }
+        if audioGone { return .gone }
         return state.library.contains(key) ? .onPhone : .historyOnly
     }
 
