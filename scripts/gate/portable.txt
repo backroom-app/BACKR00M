@@ -330,3 +330,5 @@ scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
 scripts/tests-listed.sh
 scripts/tests/tests-listed.test.sh
+scripts/stubs-pair.sh
+scripts/tests/stubs-pair.test.sh
