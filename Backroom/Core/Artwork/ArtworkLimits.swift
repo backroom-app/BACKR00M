@@ -115,16 +115,15 @@ enum ArtworkLimits {
 
     static func motionLeft(forgetting moduleID: String, servedMotion: Bool?, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
-        let servedMotion = servedMotion ?? true
         let names = Set(owners.filter { $0.value == moduleID }.keys)
-        guard servedMotion || !names.isEmpty else {
+        guard servedMotion == true || !names.isEmpty else {
             return MotionLeft(everything: false, names: [], keptForOthers: nil, owners: owners, albums: albums)
         }
-        guard othersServeMotion else {
+        guard othersServeMotion || servedMotion == nil else {
             return MotionLeft(everything: true, names: Set(owners.keys), keptForOthers: nil, owners: [:], albums: [:])
         }
         let others = owners.filter { $0.value != moduleID }
-        guard servedMotion else {
+        guard servedMotion == true else {
             let albumIDs = Set(names.compactMap(motionAlbumID))
             return MotionLeft(everything: false, names: names, keptForOthers: nil, owners: others,
                               albums: albums.filter { !albumIDs.contains($0.value) })
