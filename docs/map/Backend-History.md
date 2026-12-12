@@ -405,13 +405,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:10`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:5`
 
-### forget (5 types)
+### forget (6 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
 
 ### header (4 types)
 

@@ -370,13 +370,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchError: `Backend/Search/SearchProvider.swift:188`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
 
-### forget (5 types)
+### forget (6 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
 
 ### hits (5 types)
 
@@ -643,7 +644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Work/Work.swift:113`
+- Work: `Backend/Work/Work.swift:114`
 
 ### version (15 types)
 

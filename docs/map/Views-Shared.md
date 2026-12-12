@@ -1724,7 +1724,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
+- Work: `Backend/Work/Work.swift:72`, `Backend/Work/Work.swift:81`
 
 ### barHeight (2 types)
 
@@ -2794,7 +2794,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Work/Work.swift:113`
+- Work: `Backend/Work/Work.swift:114`
 
 ### velocity (3 types)
 
