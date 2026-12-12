@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 175 · Covers 44 · Cache 0 · Threads 21 · Downloads 9 (total 249)
+Loose ends: Song state 0 · Library 174 · Covers 44 · Cache 0 · Threads 21 · Downloads 9 (total 248)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 175 (112 of them in screen files, 81 files).
+Loose ends: 174 (111 of them in screen files, 81 files).
 
 ### Front door
 
@@ -147,7 +147,7 @@ Used by 55 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Debug/LaunchHooks.swift` (1): MediaLibrary
 - `Debug/LibraryWriteProbes.swift` (4): FavoritesFile, LibraryShelf, SavedRead, UserPlaylist
 - `Debug/ScreenLaunch.swift` (1): MediaLibrary
-- `Views/Album/AlbumActionMenu.swift` (5): DatabaseStore, LibraryPin, LibraryScanner, LibraryScanner.EmptiedFolder, OfflineDownloadManager
+- `Views/Album/AlbumActionMenu.swift` (4): DatabaseStore, LibraryPin, LibraryScanner, LibraryScanner.EmptiedFolder
 - `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager
 - `Views/Album/AlbumDetailView.swift` (2): ArtistCredits, LibraryPin
 - `Views/Album/AlbumMergerView.swift` (1): MediaLibrary
@@ -375,7 +375,7 @@ Used by 24 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - AlbumDownloads: `static func failure(_ items: [MediaItem]) -> String?` (line 41); called from `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 - AlbumDownloads: `static func fraction(_ items: [MediaItem]) -> Double` (line 45); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
 - AlbumDownloads: `static func cancel(_ items: [MediaItem])` (line 49); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static func download(_ items: [MediaItem], label: String) async` (line 59); called from `Backend/Clean/CleanPipeline.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `static func download(_ items: [MediaItem], label: String) async` (line 59); called from `Backend/Clean/CleanPipeline.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 - AlbumDownloads: `static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL?` (line 64); called from `Backend/Library/FavoritesStore.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 - AlbumDownloads: `static func file(for item: MediaItem) async -> URL?` (line 69); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/LocalAlbumView.swift`, `Views/QueueTab/QueueTabView.swift`
 - AlbumDownloads: `static func resumeAtLaunch() async` (line 74); called from `App/ContentView.swift`
