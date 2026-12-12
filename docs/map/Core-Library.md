@@ -688,8 +688,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (6 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:200`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
@@ -837,10 +837,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:7`
 
-### data (4 types)
+### data (5 types)
 
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:10`
-- ArtworkLimits.Outcome: `Core/Artwork/ArtworkLimits.swift:230`
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
@@ -1082,8 +1083,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:176`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`

@@ -126,10 +126,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:30`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
-### data (4 types)
+### data (5 types)
 
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:10`
-- ArtworkLimits.Outcome: `Core/Artwork/ArtworkLimits.swift:230`
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
