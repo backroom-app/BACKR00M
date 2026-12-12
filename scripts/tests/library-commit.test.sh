@@ -24,6 +24,7 @@ awk -v ref=scripts/tests/library-commit/before-commit.txt '
   /^    private func commit\(/ { skip = 1; while ((getline line < ref) > 0) print line; next }
   skip && /^    }$/ { skip = 0; next }
   skip { next }
+  /^}$/ { print; exit }
   { print }
 ' $state > $tmpdir/before.swift
 cat $tmpdir/before.swift >> $harness_state

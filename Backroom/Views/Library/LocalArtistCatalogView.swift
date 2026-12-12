@@ -551,7 +551,7 @@ struct LocalArtistCatalogView: View {
             .buttonStyle(.plain)
 
             Menu {
-                let isFav = LibraryState.shared.isFavorite(track.id)
+                let isFav = LibraryState.shared.shown(track).isFavorite
                 Button {
                     LibraryState.shared.apply(.favoriteToggled(track))
                 } label: {

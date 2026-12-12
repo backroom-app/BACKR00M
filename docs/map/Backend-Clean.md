@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Wr
 
 Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -114,7 +114,7 @@ Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLi
 
 Declared: `Backend/Clean/CleanLibrary.swift:16`
 
-Used by 8 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
+Used by 7 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
 
 Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
 
@@ -352,11 +352,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
-### isClean (2 types)
-
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:50`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:20`
-
 ### left (3 types)
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
@@ -401,8 +396,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
+- EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
-- LibraryScanner.EmptiedFolder: `Backend/Library/LibraryScanner.swift:121`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
@@ -519,7 +514,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

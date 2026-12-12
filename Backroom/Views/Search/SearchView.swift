@@ -164,7 +164,7 @@ struct SearchView: View {
             FrameHitchMeter.shared.note("keyboard did hide")
         }
         #endif
-        .onReceive(MediaLibrary.shared.$albums.dropFirst()) { _ in lyricIndex = nil; lyricBuild += 1 }
+        .onChange(of: LibraryState.shared.contentVersion) { lyricIndex = nil; lyricBuild += 1 }
         .task(id: "\(scope.rawValue) \(lyricIndex == nil) \(lyricBuild)") {
             guard scope == .lyrics, lyricIndex == nil else { return }
             let built = await LyricsService.libraryLyricsIndex()
@@ -189,7 +189,7 @@ struct SearchView: View {
             if !Task.isCancelled { typingPaused = true }
         }
         .task(id: LibraryState.shared.contentVersion) {
-            let cards = await SearchGenres.load(index.songs, version: LibraryState.shared.contentVersion)
+            let cards = await SearchGenres.load(Array(LibraryState.shared.songs.values), version: LibraryState.shared.contentVersion)
             if !Task.isCancelled { genreCards = cards }
         }
         #if DEBUG
@@ -913,7 +913,7 @@ struct SearchView: View {
 
     private func playLocal(_ song: MediaItem) {
         playbackError = nil
-        let albumTracks = index.albums.first { $0.tracks.contains { $0.id == song.id } }?.tracks
+        let albumTracks = LibraryState.shared.holdingAlbum(ofSong: song.id)?.tracks
         play(song, queue: albumTracks ?? [song], errorSink: { playbackError = $0 })
     }
 

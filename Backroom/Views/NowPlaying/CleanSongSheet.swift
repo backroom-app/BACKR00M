@@ -106,9 +106,9 @@ struct CleanSongSheet: View {
     }
 
     private func listen(at time: Double) {
-        let player = MusicBackend.shared.player
-        guard player.currentTrack?.id == track.id else { return }
-        player.seek(to: max(0, time - 1))
+        let playback = LibraryState.shared.shown(track).playback
+        guard playback == .playing || playback == .paused else { return }
+        MusicBackend.shared.player.seek(to: max(0, time - 1))
     }
 
     private func steps(_ run: CleanRun) -> some View {

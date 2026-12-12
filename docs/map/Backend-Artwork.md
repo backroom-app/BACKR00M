@@ -623,8 +623,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### candidates (3 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
-- LyricsService: `Backend/Lyrics/LyricsService.swift:155`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:65`
+- LyricsService: `Backend/Lyrics/LyricsService.swift:154`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:60`
 
 ### colors (4 types)
 
@@ -681,7 +681,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fetch (3 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:125`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:124`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
 - Covers: `Backend/Artwork/Covers.swift:200`
 
@@ -745,7 +745,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -981,7 +981,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:369`
 - Covers: `Backend/Artwork/Covers.swift:238`
 
-### shown (22 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
@@ -993,22 +993,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
