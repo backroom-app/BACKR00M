@@ -157,6 +157,6 @@ Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result 
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
 Backroom/Core/Shared/RectEdge.swift	if edge & 8 != 0	if edge & 8 == 0	RectEdgeTests	trailing turned on when it is not asked for
 Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))	self.init(rawValue: name.uppercased())	ModuleHashTests	a module asking for "sha-256" gets no hash
-Backroom/Core/Shared/Hashing.swift	case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
+Backroom/Core/Shared/Hashing.swift	case .sha1: Data(MAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(MAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(SHA512.hash(data: data))	case .sha512: Data(SHA384.hash(data: data))	ModuleHashTests	SHA-512 digest computed with SHA-384
 Backroom/Core/Shared/Hashing.swift	        case .md5: nil	        case .md5: Data()	ModuleHashTests	MD5 gets an empty HMAC instead of none
