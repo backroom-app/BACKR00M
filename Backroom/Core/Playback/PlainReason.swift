@@ -2,7 +2,16 @@ import Foundation
 
 protocol PlainSaid: Error {}
 
+struct PlayFailureReport: Equatable, Sendable {
+    let notice: Notice
+    let waitsForNetwork: Bool
+}
+
 enum PlainReason {
+    static func report(_ error: any Error, provider: String?, online: Bool?) -> PlayFailureReport? {
+        nil
+    }
+
     static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {
         if error.isCancellation { return nil }
         if online == false || isOffline(error) { return "You're offline." }
