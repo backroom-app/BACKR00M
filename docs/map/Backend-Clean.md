@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (19), Backend-Support (3), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-Store (1), Core-Albums (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-Store (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Views-Shared (1).
 
 Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### record (6 types)
 

@@ -368,7 +368,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isCurrent (2 types)
 
 - SongCover: `Core/Artwork/SongCover.swift:87`
-- Work.Lane: `Backend/Support/Work.swift:34`
+- Work.Lane: `Backend/Work/Work.swift:34`
 
 ### known (3 types)
 
@@ -530,4 +530,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### wait (2 types)
 
 - CoverMisses: `Core/Artwork/SongCover.swift:144`
-- Work.Latch: `Backend/Support/Work.swift:20`
+- Work.Latch: `Backend/Work/Work.swift:20`

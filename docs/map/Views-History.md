@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Support (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Work (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 

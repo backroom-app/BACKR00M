@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (66), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Backend-Store (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Backend-Support (4), Core-Album (4), Backend-Artwork (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Core-Tracker (1).
+Uses types from: Views-Shared (66), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Backend-Store (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Backend-Artwork (3), Backend-Work (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Tracker (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -2172,7 +2172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:26`
+- Work.Lane: `Backend/Work/Work.swift:26`
 
 ### radius (2 types)
 

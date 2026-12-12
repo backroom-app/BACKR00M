@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/MCUIHost`: 5 files, 24 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Backend-Support (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
+Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Backend-Work (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
 
 Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
@@ -549,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:26`
+- Work.Lane: `Backend/Work/Work.swift:26`
 
 ### refresh (7 types)
 
