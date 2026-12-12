@@ -134,12 +134,11 @@ out=$(guard $tmpdir/Bad.swift)
 out=$(guard $tmpdir/Good.swift) || { print -r -- "the check flags probes built on TouchlessView:"; print -r -- "$out"; fail=1 }
 rm -rf $tmpdir
 
-base=Backroom/Views/Shared/TouchlessView.swift
-if [[ ! -f $base ]]; then
+if [[ ! -f Backroom/Views/Shared/TouchlessView.swift ]]; then
   print "No TouchlessView: probes (views that only find or mark something) need one base that can't take touches (review K1)"
   fail=1
 else
-  src=$(<$base)
+  src=$(<Backroom/Views/Shared/TouchlessView.swift)
   [[ $src == *'hitTest('*'-> UIView? { nil }'* ]] || { print "TouchlessView must never be hit"; fail=1 }
   [[ $src == *'isUserInteractionEnabled'*'get { false }'* ]] || { print "TouchlessView must always report touches off"; fail=1 }
 fi
