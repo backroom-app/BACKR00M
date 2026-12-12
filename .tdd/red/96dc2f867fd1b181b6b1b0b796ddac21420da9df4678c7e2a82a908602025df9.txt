@@ -1,0 +1,16 @@
+test: scripts/tests/tdd-check-green.test.sh
+time: 2026-12-12T17:00:30Z
+tree: 3406085a123fcd031919048c7a396718f9beb842
+exit: 1
+failure:
+FAIL: a normal commit passes the green commit's check: output lacks 'tdd: checked': test-first check from 377437e568431baac2ab9b4917aa155abb6a1bbd
+ok: the step names the green commit it took
+FAIL: the newest green ancestor is taken, not the first given: output lacks 'test-first check from 22df703d040e7f743220ce6c7cc351cbfe29a898': test-first check from 377437e568431baac2ab9b4917aa155abb6a1bbd
+ok: the gutted check at HEAD passes (what the step is for)
+FAIL: the green commit's check stops a commit that guts tdd-check.sh: expected fail, got exit 0: test-first check from 377437e568431baac2ab9b4917aa155abb6a1bbd
+FAIL: the step lists a commit that touches the check itself: expected fail, got exit 0: test-first check from 377437e568431baac2ab9b4917aa155abb6a1bbd
+FAIL: no green ancestor with a check fails: expected fail, got exit 0: no green commit under HEAD has a test-first check yet
+FAIL: a green id that is no commit here fails: expected fail, got exit 0: fatal: Not a valid commit name 0000000000000000000000000000000000000000
+no green commit under HEAD has a test-first check yet
+FAIL: a green check that prints no 'tdd: checked' line fails: expected fail, got exit 0: test-first check from 06463daa531ccb1d8b4ff5b66aae4fdea8d1f769
+silent
