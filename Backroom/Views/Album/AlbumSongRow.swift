@@ -7,6 +7,7 @@ import UIKit
 
 struct SongRow: View {
     let song: Song
+    let shown: SongShown?
     @ObservedObject private var loading = SongLoading.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
@@ -166,7 +167,7 @@ struct SongRow: View {
                             // did, which splits the reference's own slack
                             // between a one-line row (0.34 low) and a
                             // two-line one (0.33 high) instead of 0.33/0.66.
-                            ExplicitBadge.song(song.sourceID)
+                            ExplicitBadge.song(shown: shown)
                                 // The 0.33 that used to be an offset on the
                                 // badge itself, folded into the baseline the
                                 // chip is anchored by — same ink, but the
