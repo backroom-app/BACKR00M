@@ -47,6 +47,10 @@ struct SessionPlaceSteps: Equatable, Sendable {
 
     var waiting: [Wait] { queue.map(\.wait) }
 
+    mutating func switched(on: Bool, access: Access) -> [Step] {
+        on ? turnedOn(access) : turnedOff()
+    }
+
     mutating func turnedOn(_ access: Access) -> [Step] {
         switch access {
         case .unknown: return ask(bySwitch: true)

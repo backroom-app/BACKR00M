@@ -20,8 +20,29 @@ grep -qF 'ModSettings.shared.sessionPlaces' $finder || { print -r -- "FAIL place
 grep -qF 'steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active)' $finder || { print -r -- "FAIL a passing location error asks again without telling the steps whether the switch is on and the app is open (review B3)"; fail=1 }
 awk '/didFailWithError/ {on=1} on {print} on && /^    }/ {exit}' $finder | tr -d ' \n' | grep -qF 'letraw=errorasNSErrorletdomain=raw.domainletcode=raw.code' || { print -r -- "FAIL the location error reaches the steps as something other than its own domain and code (SessionPlaceSteps decides which errors pass)"; fail=1 }
 grep -qE 'CLError|locationUnknown' $finder && { print -r -- "FAIL SessionPlaceFinder decides which location errors pass; SessionPlaceSteps.Failure.of(domain:code:) does (review c, guards-6)"; fail=1 }
-grep -A1 -F '.onChange(of: mod.sessionPlaces)' $app/Views/Settings/BackendSettingsView.swift | grep -qF 'else { SessionPlaceFinder.shared.turnedOff() }' || { print -r -- "FAIL turning Name Sessions by Place off does not tell the finder (SessionPlaceFinder.turnedOff), so sessions keep waiting for a place"; fail=1 }
-awk '/func turnedOff\(\)/ {on=1} on {print} on && /^    }/ {exit}' $finder | grep -qF 'steps.turnedOff()' || { print -r -- "FAIL SessionPlaceFinder.turnedOff does not forget the waiting sessions (steps.turnedOff)"; fail=1 }
+wiring=$(python3 - $app/Views/Settings/BackendSettingsView.swift $finder $app <<'EOF'
+import pathlib, re, sys
+view, finder, app = (pathlib.Path(a) for a in sys.argv[1:4])
+v = view.read_text().split("\n")
+toggle = [n for n, l in enumerate(v) if 'Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)' in l]
+call = [n for n, l in enumerate(v) if l.strip() == ".onChange(of: mod.sessionPlaces) { _, on in SessionPlaceFinder.shared.switched(on) }"]
+if len(toggle) != 1 or len(call) != 1 or not 0 < call[0] - toggle[0] <= 4:
+    print("the Name Sessions by Place switch does not hand its new value, as it is, to SessionPlaceFinder.switched right under the switch (SessionPlaceSteps.switched decides what on and off do)")
+callers = sum(p.read_text().count("SessionPlaceFinder.shared.switched(") for p in app.rglob("*.swift"))
+if callers != 1:
+    print("SessionPlaceFinder.switched is called %d times; only the switch hands it its value" % callers)
+f = finder.read_text()
+body = re.search(r"func switched\(_ on: Bool\) \{\n(.*?)\n    \}", f, re.S)
+if not body or body.group(1).strip() != "perform(steps.switched(on: on, access: Self.access(manager.authorizationStatus)))":
+    print("SessionPlaceFinder.switched does not do exactly the steps SessionPlaceSteps.switched gives for the switch's value")
+if re.search(r"steps\.turned(On|Off)\(", f):
+    print("SessionPlaceFinder turns the steps on or off itself instead of through SessionPlaceSteps.switched")
+stop = re.search(r"case \.stop:\n\s*(.*)\n", f)
+if not stop or stop.group(1).strip() != "manager.stopUpdatingLocation()":
+    print("the stop step does not cancel the location ask (stopUpdatingLocation; review c, L5)")
+EOF
+)
+[[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
 grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named"; fail=1 }
 grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -r -- "FAIL sessions never ask for their place"; fail=1 }
