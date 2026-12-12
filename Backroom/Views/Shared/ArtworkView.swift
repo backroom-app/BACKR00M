@@ -121,11 +121,17 @@ struct PictureEdge: View {
     var fit: PictureFit = .alone
 
     var body: some View {
-        let corner = Picture.corner(side, fit)
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
+        // Every rim is its own live glass pass over whatever moves beneath
+        // it; a list of covers sliding by in Low Power Mode is dozens of them
+        // a frame on a slowed GPU, and the page stutters. The rim steps aside
+        // there and comes back when Low Power Mode is turned off.
+        if !LowPowerMode.shared.isOn {
+            let corner = Picture.corner(side, fit)
+            Color.clear
+                .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+                .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
+                .allowsHitTesting(false)
+        }
     }
 }
 

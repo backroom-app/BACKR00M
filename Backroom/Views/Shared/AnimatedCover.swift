@@ -65,7 +65,10 @@ private struct AnimatedCoverModifier: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay {
-                if let url {
+                // Low Power Mode: covers hold still (a video decoded and
+                // drawn 30 times a second per cover is what made album pages
+                // stutter there). Now Playing's own cover keeps its motion.
+                if let url, nowPlaying || !LowPowerMode.shared.isOn {
                     // Prominent covers (album page, Now Playing) draw through SwiftUI so
                     // they scale/animate with the art they sit on; grid cells use the
                     // cheaper layer-backed player.
@@ -312,7 +315,9 @@ struct FrameVideoView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+        // Paused with the video: a held cover shows its last frame without
+        // asking for a new one 30 times a second.
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: paused)) { _ in
             // A rebuilt view shows the last frame decoded for this file until its own first frame.
             if let image = source.frame() ?? FrameVideoSource.latestFrames[source.url] {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
