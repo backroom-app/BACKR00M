@@ -63,12 +63,12 @@ enum AlbumDownloads {
     @discardableResult
     static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? {
         let destination: DownloadDestination = place == .favorites ? .favorites : .library
-        return await OfflineDownloadManager.shared.download(item, to: destination, resolvedStreamURL: streamURL)
+        return await OfflineDownloadManager.shared.downloadSong(item, to: destination, resolvedStreamURL: streamURL)
     }
 
     static func file(for item: MediaItem) async -> URL? {
         if let saved = savedFile(for: item) { return saved }
-        return await OfflineDownloadManager.shared.download(item)
+        return await downloadSong(item)
     }
 
     static func resumeAtLaunch() async {
