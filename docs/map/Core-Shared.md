@@ -1803,13 +1803,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### shown (18 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -1833,7 +1834,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

@@ -383,7 +383,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### made (2 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:11`
-- Covers: `Backend/Artwork/Covers.swift:61`
+- Covers: `Backend/Artwork/Covers.swift:73`
 
 ### make (6 types)
 
@@ -517,7 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

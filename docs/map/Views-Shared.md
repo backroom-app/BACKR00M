@@ -102,7 +102,7 @@ Declared: `Views/Shared/AvatarImage.swift:3`
 
 Used by 2 files: `Views/Settings/BackendSettingsView.swift` 1, `Views/Social/SocialSample.swift` 1
 
-Uses: ArtworkCache, AvatarPicture, CreateService, InitialLetter, InitialPicture, TrailingSwipeMarker.View
+Uses: AvatarPicture, Covers, CreateService, InitialLetter, InitialPicture, TrailingSwipeMarker.View
 
 - `let path: String?` (Views/Shared/AvatarImage.swift:4)
 - `let side: CGFloat` (Views/Shared/AvatarImage.swift:5)
@@ -115,7 +115,7 @@ Declared: `Views/Shared/AvatarImage.swift:56`
 
 Used by 1 files: `Views/Social/SocialProfileCode.swift` 1
 
-Uses: ArtworkCache, AvatarImage, CreateService, InitialLetter, InitialPicture, TrailingSwipeMarker.View
+Uses: AvatarImage, Covers, CreateService, InitialLetter, InitialPicture, TrailingSwipeMarker.View
 
 - `static func load(_ path: String?, side: CGFloat) async -> UIImage?` (Views/Shared/AvatarImage.swift:57)
 
@@ -420,7 +420,7 @@ Declared: `Views/Shared/AvatarImage.swift:28`
 
 Used by 4 files: `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialSample.swift` 1
 
-Uses: ArtworkCache, AvatarImage, AvatarPicture, CreateService, InitialLetter, TrailingSwipeMarker.View
+Uses: AvatarImage, AvatarPicture, Covers, CreateService, InitialLetter, TrailingSwipeMarker.View
 
 - `let name: String?` (Views/Shared/AvatarImage.swift:29)
 - `let fill: Fill` (Views/Shared/AvatarImage.swift:30)
@@ -2164,7 +2164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:34`
+- Covers: `Backend/Artwork/Covers.swift:43`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
@@ -2543,13 +2543,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:154`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
-### shown (18 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -2566,7 +2567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 5 files, 14 types, 96 members (not private). Wri
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Backend-Artwork (18), Backend-Playback (4), Views-Shared (4), Views-Library (3), Backend-Search (2), Views-Album (2), Views-MCUIHost (2), Backend-Library (1), Backend-State (1), Backend-Store (1), Views-Artist (1), Views-Settings (1).
+Its types are used from: Backend-Artwork (20), Backend-Playback (4), Views-Shared (4), Backend-Search (2), Views-MCUIHost (2), Backend-Library (1), Backend-State (1), Backend-Store (1), Views-Album (1), Views-Settings (1).
 
 ## Files
 
@@ -178,7 +178,7 @@ Used by 1 files: `Backend/Artwork/ArtworkStore.swift` 2
 
 Declared: `Core/Artwork/SongCover.swift:3`
 
-Used by 11 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 3, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/FavoritesView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 7 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress
 
@@ -218,7 +218,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 5 files: `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 6 files: `Backend/Artwork/Covers.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
@@ -373,6 +373,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:130`
 
+### listCover (2 types)
+
+- Covers: `Backend/Artwork/Covers.swift:20`
+- SongCover: `Core/Artwork/SongCover.swift:92`
+
 ### names (6 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
@@ -412,7 +417,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pixels (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:12`
-- Covers: `Backend/Artwork/Covers.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:24`
 - ImageKey: `Backend/Store/ImageStore.swift:41`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 
@@ -437,7 +442,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
