@@ -487,6 +487,10 @@ final class OfflineDownloadManager: ObservableObject {
             return done
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
+        if let refusal = DownloadPlan.refusal(item) {
+            if writes == nil { Toast.show(refusal) }
+            return nil
+        }
 
         if writes == nil { Self.userAskedFor(ids: [item.id]) }
         guard !Self.isRemovedFromLibrary(item.id) else {

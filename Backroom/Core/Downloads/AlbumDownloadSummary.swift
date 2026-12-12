@@ -36,7 +36,7 @@ enum TrackDownloadStatus: Equatable {
     }
 
     static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
-        of(id: item.id, isLocal: !item.source.isStream, job: job, saved: saved)
+        of(id: item.id, isLocal: !item.source.isStream, skipped: DownloadPlan.isPreviewOnly(item), job: job, saved: saved)
     }
 }
 

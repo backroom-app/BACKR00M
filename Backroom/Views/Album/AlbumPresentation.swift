@@ -29,6 +29,7 @@ enum AlbumPresentation {
             // always shows the track artist.
             artists: row.artists,
             isMusicVideo: track.listsAsMusicVideo,
+            previewOnly: DownloadPlan.isPreviewOnly(track),
             // Already on disk = already downloaded. Local files are offline
             // by definition; catalog tracks are offline only once their
             // download recorded a remote->local path.
@@ -170,6 +171,7 @@ enum AlbumPresentation {
                 // compare against).
                 artists: artistLine.isEmpty ? nil : artistLine,
                 isMusicVideo: track.listsAsMusicVideo,
+                previewOnly: DownloadPlan.isPreviewOnly(track),
                 coverInRow: true
             )
         }
