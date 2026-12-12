@@ -82,4 +82,11 @@ struct BarWatchTests {
         #expect(!BarWatch.isMove("opacity"), "a fade is not a move to copy")
         #expect(!BarWatch.isMove("cornerRadius"))
     }
+
+    @Test func theLastMoveAmongALayersAnimationsIsTheOneFollowed() {
+        #expect(BarWatch.move(among: ["opacity", "position", "bounds.size", "hidden"]) == "bounds.size", "the newest move sets where the bar ends, so the row follows that one (review2-5)")
+        #expect(BarWatch.move(among: ["position", "opacity"]) == "position", "a fade after a move does not hide the move")
+        #expect(BarWatch.move(among: ["opacity"]) == nil, "a fade alone is no move")
+        #expect(BarWatch.move(among: []) == nil)
+    }
 }
