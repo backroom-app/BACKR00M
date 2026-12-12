@@ -208,7 +208,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### ready (5 types)
 
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:121`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
@@ -257,7 +257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:485`
-- LibraryState: `Backend/State/LibraryState.swift:296`
+- LibraryState: `Backend/State/LibraryState.swift:305`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`

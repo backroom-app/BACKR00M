@@ -437,8 +437,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:725`
-- LibraryState: `Backend/State/LibraryState.swift:742`
+- LibraryFiles: `Backend/State/LibraryState.swift:766`
+- LibraryState: `Backend/State/LibraryState.swift:783`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -497,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### loaded (3 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:727`
+- LibraryFiles: `Backend/State/LibraryState.swift:768`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
 
 ### matches (4 types)
@@ -645,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### renamed (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:261`
+- LibraryState: `Backend/State/LibraryState.swift:268`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### reordered (2 types)
@@ -741,7 +741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:256`
+- LibraryState: `Backend/State/LibraryState.swift:263`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

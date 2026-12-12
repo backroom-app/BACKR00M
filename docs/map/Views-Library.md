@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Library`: 11 files, 59 types, 194 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Backend-Library (16), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Backend-Library (14), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (9), Views-Album (8), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -230,7 +230,7 @@ Declared: `Views/Library/LibraryListsView.swift:369`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `let text: String` (Views/Library/LibraryListsView.swift:370)
 - `let size: CGFloat` (Views/Library/LibraryListsView.swift:371)
@@ -256,7 +256,7 @@ Declared: `Views/Library/LibraryListsView.swift:320`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:321)
 - `var width: CGFloat` (Views/Library/LibraryListsView.swift:323)
@@ -270,7 +270,7 @@ Declared: `Views/Library/LibraryListsView.swift:352`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:353)
 - `let labelScale: CGFloat` (Views/Library/LibraryListsView.swift:354)
@@ -321,7 +321,7 @@ Declared: `Views/Library/LibraryListsView.swift:202`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `var body: some View` (Views/Library/LibraryListsView.swift:253)
 
@@ -344,7 +344,7 @@ Declared: `Views/Library/LibraryListsView.swift:153`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `var body: some View` (Views/Library/LibraryListsView.swift:160)
 
@@ -429,7 +429,7 @@ Declared: `Views/Library/LibraryListsView.swift:9`
 
 Used by 5 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/ArtistPhotoView.swift` 1, `Views/Artist/LocalArtistSections.swift` 3, `Views/Library/LibraryHome.swift` 5, `Views/Library/LibraryPins.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `static let shared` (Views/Library/LibraryListsView.swift:10)
 - `func recentAlbums(_ state: LibraryState) -> [LocalAlbum]` (Views/Library/LibraryListsView.swift:22)
@@ -528,7 +528,7 @@ Declared: `Views/Library/LibraryListsView.swift:74`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `var body: some View` (Views/Library/LibraryListsView.swift:98)
 
@@ -560,7 +560,7 @@ Declared: `Views/Library/LibraryListsView.swift:4`
 
 Used by 1 files: `Views/Trackers/HomeExploreView.swift` 3
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MediaLibrary, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlayHistoryStore, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `static let gap: CGFloat` (Views/Library/LibraryListsView.swift:5)
 
@@ -592,7 +592,7 @@ Declared: `Views/Library/OnlinePlaylistView.swift:17`
 
 Used by 2 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPresentation, ApplePlaylist, ApplePlaylistStore, Covers, DatabaseStore, DownloadMenuSymbol, LibraryState, MediaItem, OnlinePlaylist, PlayingMark, ShareKit, ShareText, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPresentation, ApplePlaylist, ApplePlaylistStore, Covers, DownloadMenuSymbol, LibraryState, MediaItem, OnlinePlaylist, PlayingMark, ShareKit, ShareText, StartPlayback, TrailingSwipeMarker.View
 
 - `let playlist: OnlinePlaylist` (Views/Library/OnlinePlaylistView.swift:18)
 - `var body: some View` (Views/Library/OnlinePlaylistView.swift:25)
@@ -788,7 +788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:726`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:723`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -796,7 +796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:292`
+- LibraryState: `Backend/State/LibraryState.swift:301`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -815,7 +815,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumIDs (2 types)
 
 - ArtistCustomGroup: `Views/Library/LocalArtistCatalogView.swift:31`
-- LibraryState: `Backend/State/LibraryState.swift:254`
+- LibraryState: `Backend/State/LibraryState.swift:261`
 
 ### albums (12 types)
 
@@ -823,7 +823,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:255`
+- LibraryState: `Backend/State/LibraryState.swift:262`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -845,7 +845,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:756`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
@@ -1118,7 +1118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
-- LibraryState: `Backend/State/LibraryState.swift:338`
+- LibraryState: `Backend/State/LibraryState.swift:352`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### of (8 types)
@@ -1243,9 +1243,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Mark: `Backend/Support/Lantern.swift:64`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:77`
 
-### recentAlbums (2 types)
+### recentAlbums (3 types)
 
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:22`
+- LibraryState: `Backend/State/LibraryState.swift:329`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:107`
 
 ### releases (3 types)
@@ -1351,7 +1352,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:485`
-- LibraryState: `Backend/State/LibraryState.swift:296`
+- LibraryState: `Backend/State/LibraryState.swift:305`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`

@@ -92,13 +92,13 @@ Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard
 
 ### QueueFileRows (struct)
 
-Declared: `Views/QueueTab/QueueFileRows.swift:9`
+Declared: `Views/QueueTab/QueueFileRows.swift:8`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 1
 
 Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, Covers, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
 
-- `var body: some View` (Views/QueueTab/QueueFileRows.swift:19)
+- `var body: some View` (Views/QueueTab/QueueFileRows.swift:18)
 
 ### QueueTabView (struct)
 
@@ -176,7 +176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:256`
+- LibraryState: `Backend/State/LibraryState.swift:263`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
