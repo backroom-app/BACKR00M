@@ -69,7 +69,7 @@ Extended in: `Core/Lyrics/LyricMatch.swift:12`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### label (24 types)
+### label (25 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
@@ -77,6 +77,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
