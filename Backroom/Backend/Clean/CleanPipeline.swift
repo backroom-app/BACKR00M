@@ -185,7 +185,7 @@ enum CleanPipeline {
         do {
             return try await off {
                 try await VocalSplitter.vocals(of: audio) { value in
-                    Task { @MainActor in send(.progress(.split, value)) }
+                    Work.onMain { send(.progress(.split, value)) }
                 }
             }
         } catch CleanAudioError.noModel {
