@@ -8,8 +8,8 @@ extension View {
                     Label("Play Video", icon: "play.fill")
                 }
             }
-            ShareLink(item: ShareText.card(title, artist)) {
-                Label("Share", icon: "square.and.arrow.up")
+            Button("Share…", icon: "square.and.arrow.up") {
+                ShareKit.present([ShareText.card(title, artist)])
             }
         }
         .plainMenuTint()
