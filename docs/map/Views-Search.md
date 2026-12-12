@@ -163,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
@@ -230,7 +230,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`

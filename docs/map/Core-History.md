@@ -1111,7 +1111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### label (24 types)
+### label (25 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
@@ -1119,6 +1119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
@@ -1432,6 +1433,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHeads: `Core/History/HistoryModels.swift:129`
 - LibraryIndex: `Core/History/HistoryModels.swift:116`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:103`
+
+### songCount (2 types)
+
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
+- OperationText: `Core/History/OperationText.swift:8`
 
 ### songs (22 types)
 

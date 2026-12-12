@@ -209,25 +209,25 @@ Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkDiary, ArtworkLoa
 - `func seek(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:964)
 - `func scrubLive(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:987)
 - `func setVolume(_ newValue: Float)` (Backend/Playback/PlaybackCoordinator.swift:1013)
-- `func skipToNext()` (Backend/Playback/PlaybackCoordinator.swift:1042)
-- `func skipToPrevious()` (Backend/Playback/PlaybackCoordinator.swift:1054)
-- `func playAtQueueIndex(_ index: Int)` (Backend/Playback/PlaybackCoordinator.swift:1074)
-- `static let log` (Backend/Playback/PlaybackCoordinator.swift:1083)
-- `func playNext(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1113)
-- `func playAfter(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1124)
-- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator.swift:1134)
-- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator.swift:1146)
-- `func setPlaybackRate(_ newRate: Float)` (Backend/Playback/PlaybackCoordinator.swift:1156)
-- `func setSleepTimer(minutes: Int?)` (Backend/Playback/PlaybackCoordinator.swift:1166)
-- `func resume(queue items: [MediaItem], position: Int, listOrder order: [MediaItem], shuffled: Bool, repeatMode mode: RepeatMode, startAt: TimeInterval) async throws` (Backend/Playback/PlaybackCoordinator.swift:1202)
-- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator.swift:1214)
-- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator.swift:1221)
-- `func toggleCrossfade()` (Backend/Playback/PlaybackCoordinator.swift:1233)
-- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator.swift:1238)
-- `func republishNowPlaying()` (Backend/Playback/PlaybackCoordinator.swift:1418)
-- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1470)
-- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1471)
-- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1473)
+- `func skipToNext()` (Backend/Playback/PlaybackCoordinator.swift:1043)
+- `func skipToPrevious()` (Backend/Playback/PlaybackCoordinator.swift:1055)
+- `func playAtQueueIndex(_ index: Int)` (Backend/Playback/PlaybackCoordinator.swift:1075)
+- `static let log` (Backend/Playback/PlaybackCoordinator.swift:1084)
+- `func playNext(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1114)
+- `func playAfter(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1125)
+- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator.swift:1135)
+- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator.swift:1147)
+- `func setPlaybackRate(_ newRate: Float)` (Backend/Playback/PlaybackCoordinator.swift:1157)
+- `func setSleepTimer(minutes: Int?)` (Backend/Playback/PlaybackCoordinator.swift:1167)
+- `func resume(queue items: [MediaItem], position: Int, listOrder order: [MediaItem], shuffled: Bool, repeatMode mode: RepeatMode, startAt: TimeInterval) async throws` (Backend/Playback/PlaybackCoordinator.swift:1203)
+- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator.swift:1215)
+- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator.swift:1222)
+- `func toggleCrossfade()` (Backend/Playback/PlaybackCoordinator.swift:1234)
+- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator.swift:1239)
+- `func republishNowPlaying()` (Backend/Playback/PlaybackCoordinator.swift:1419)
+- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1471)
+- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1472)
+- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1474)
 
 ### PlaybackCoordinator.PlaybackError (struct)
 
@@ -642,8 +642,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:133`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+MissingTracks.swift:28`
 
-### download (3 types)
+### download (4 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
@@ -687,8 +688,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchError: `Backend/Search/SearchProvider.swift:188`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
 
-### file (6 types)
+### file (7 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
@@ -808,7 +810,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1083`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1084`
 - SavedFiles: `Backend/Store/SavedFile.swift:43`
 - SavedMoveLog: `Backend/Store/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -953,7 +955,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1202`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
 
 ### save (10 types)
 
@@ -970,7 +972,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
