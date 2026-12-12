@@ -1,0 +1,8 @@
+test: scripts/tests/one-state.test.sh
+time: 2026-12-12T17:00:31Z
+tree: 84b5cacada71fd134cd33c9b1617c624aca50d0d
+exit: 1
+failure:
+one-state guard let an exact copy of a pinned write through in Backend/Library/OfflineDownloadManager.swift: func zzProbe(_ savedURL: URL, _ override: DatabaseStore.TagOverride) {
+DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
+}
