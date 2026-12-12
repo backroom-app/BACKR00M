@@ -77,7 +77,7 @@ struct LRUCache<Key: Hashable, Value> {
         }
         while isOver, entries.count > 1 {
             let order: (Entry) -> UInt64 = eviction == .leastRecent ? { $0.used } : { $0.added }
-            guard let victim = entries.filter({ $0.key != newest }).min(by: { order($0.value) < order($1.value) })?.key
+            guard let victim = entries.lazy.filter({ $0.key != newest }).min(by: { order($0.value) < order($1.value) })?.key
             else { break }
             removeValue(forKey: victim)
         }
