@@ -62,8 +62,18 @@ for c in $(git rev-list --reverse --no-merges $range); do
     print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) deletes, renames, removes lines from or unlists $w. Say why in a 'Test-edit: <why>' trailer that names ${w:t}."
     fail=1
   done
+  git diff-tree --root --no-commit-id --name-only -r $c -- .github gate.sh scripts/gate | while IFS= read -r touched; do
+    print -r -- "tdd: $short touches $touched"
+  done
   tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- $testpaths)"})
-  [[ ${#tests} -eq 0 ]] && continue
+  if [[ ${#tests} -eq 0 ]]; then
+    app=$(git diff-tree --root --no-commit-id --name-only -r $c -- Backroom | head -1)
+    if [[ -n $app && -z $why ]]; then
+      print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) changes app code ($app) with no test. Add a test proven red first, or a 'No-test: <why>' trailer."
+      fail=1
+    fi
+    continue
+  fi
   code=$(git diff-tree --root --no-commit-id --name-only -r $c -- . ':!scripts/tests/*' ':!Tests/*' ':!Packages/*/Tests/*' ':!scripts/mutations.tsv' ':!scripts/gate/*' ':!.tdd/*' ':!docs/*' ':!*.md' | head -1)
   if [[ -z $code ]]; then
     print -r -- "tdd: $short changes tests and no code, so what it adds needs no red proof"
@@ -76,8 +86,8 @@ for c in $(git rev-list --reverse --no-merges $range); do
     [[ $(git rev-parse -q --verify "$c^:$p" 2>/dev/null) == $(git rev-parse "$c:$p") ]] && continue
     h=$(git show $c:$p | shasum -a 256 | cut -d' ' -f1)
     [[ -f .tdd/red/$h.txt ]] && continue
-    if [[ -n $edit ]]; then print -r -- "tdd: $short changed $p without a red proof (under its Test-edit)"; continue; fi
-    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer if the change can't fail first."
+    if named $p; then print -r -- "tdd: $short changed $p without a red proof (named by its Test-edit)"; continue; fi
+    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer that names ${p:t} if the change can't fail first."
     fail=1
   done
 done
