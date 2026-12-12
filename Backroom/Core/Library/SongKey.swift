@@ -25,7 +25,7 @@ enum SongKey {
     }
 
     static func rowKey(path: String) -> String {
-        path
+        filePath(path)
     }
 
     struct Place: Equatable, Sendable {
@@ -38,7 +38,8 @@ enum SongKey {
               let docs = path.range(of: "/Documents/", range: app.upperBound..<path.endIndex)
         else { return nil }
         let live = filePath(documents) + "/" + path[docs.upperBound...]
-        guard live != path else { return nil }
-        return Place(path: live, id: id == "local." + path ? "local." + live : id)
+        let liveID = stable(id) == stable("local." + path) ? localID(path: live) : id
+        guard live != path || liveID != id else { return nil }
+        return Place(path: live, id: liveID)
     }
 }

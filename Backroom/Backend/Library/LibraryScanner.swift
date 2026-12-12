@@ -43,7 +43,7 @@ enum LibraryScanner {
             : nil
         let dest = FileManager.default.unusedURL(for: archiveFolder.appendingPathComponent(url.lastPathComponent))
         let entries = DatabaseStore.loadEntries()
-        let info = (entries[url.path] ?? entries[DatabaseStore.canonicalLocalPath(url.path)])?.item
+        let info = entries[SongKey.rowKey(path: url.path)]?.item
         try FileManager.default.moveItem(at: url, to: dest)
         if let info { saveArchivedInfo(info, for: dest) } else { archivedInfos.remove(archivedInfoName(for: dest)) }
         return ArchiveResult(
