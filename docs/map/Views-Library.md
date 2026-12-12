@@ -1107,8 +1107,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:46`, `Views/Shared/ExplicitBadge.swift:50`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:208`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:306`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`

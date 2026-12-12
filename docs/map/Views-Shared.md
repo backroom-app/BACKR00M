@@ -155,15 +155,15 @@ Uses: BarWatch.Move.Spring, MeaningPages, PageSlide, PageSwipeDrag, PageSwipeLan
 
 ### CoverPlayhead (enum)
 
-Declared: `Views/Shared/AnimatedCover.swift:141`
+Declared: `Views/Shared/AnimatedCover.swift:140`
 
 Used by: no other file.
 
-Uses: AnimatedArtworkService, FrameVideoSource, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: Covers, FrameVideoSource, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
 
-- `static var times: [URL: CMTime]` (Views/Shared/AnimatedCover.swift:142)
-- `static func save(_ player: AVPlayer, for url: URL)` (Views/Shared/AnimatedCover.swift:143)
-- `static func restore(_ player: AVPlayer, for url: URL)` (Views/Shared/AnimatedCover.swift:147)
+- `static var times: [URL: CMTime]` (Views/Shared/AnimatedCover.swift:141)
+- `static func save(_ player: AVPlayer, for url: URL)` (Views/Shared/AnimatedCover.swift:142)
+- `static func restore(_ player: AVPlayer, for url: URL)` (Views/Shared/AnimatedCover.swift:146)
 
 ### DestructiveButton (struct)
 
@@ -257,33 +257,33 @@ Uses: Design, Design.Page, Design.Shared, PageCard, PageSlideDriver, PageSwipeDr
 
 ### FrameVideoSource (class)
 
-Declared: `Views/Shared/AnimatedCover.swift:194`
+Declared: `Views/Shared/AnimatedCover.swift:193`
 
 Used by 2 files: `Views/NowPlaying/FlightVideo.swift` 7, `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AnimatedArtworkService, CoverPlayhead, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
 
-- `static var latestFrames: [URL: CGImage]` (Views/Shared/AnimatedCover.swift:196)
-- `static func storeFrame(_ frame: CGImage, for url: URL)` (Views/Shared/AnimatedCover.swift:201)
-- `static weak var nowPlaying: FrameVideoSource?` (Views/Shared/AnimatedCover.swift:208)
-- `static var fullBleedActive` (Views/Shared/AnimatedCover.swift:210)
-- `let url: URL` (Views/Shared/AnimatedCover.swift:211)
-- `init(url: URL)` (Views/Shared/AnimatedCover.swift:228)
-- `func setPaused(_ paused: Bool)` (Views/Shared/AnimatedCover.swift:269)
-- `func frame() -> CGImage?` (Views/Shared/AnimatedCover.swift:282)
+- `static var latestFrames: [URL: CGImage]` (Views/Shared/AnimatedCover.swift:195)
+- `static func storeFrame(_ frame: CGImage, for url: URL)` (Views/Shared/AnimatedCover.swift:200)
+- `static weak var nowPlaying: FrameVideoSource?` (Views/Shared/AnimatedCover.swift:207)
+- `static var fullBleedActive` (Views/Shared/AnimatedCover.swift:209)
+- `let url: URL` (Views/Shared/AnimatedCover.swift:210)
+- `init(url: URL)` (Views/Shared/AnimatedCover.swift:227)
+- `func setPaused(_ paused: Bool)` (Views/Shared/AnimatedCover.swift:268)
+- `func frame() -> CGImage?` (Views/Shared/AnimatedCover.swift:281)
 
 ### FrameVideoView (struct)
 
-Declared: `Views/Shared/AnimatedCover.swift:302`
+Declared: `Views/Shared/AnimatedCover.swift:301`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AnimatedArtworkService, CoverPlayhead, FrameVideoSource, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
 
-- `let paused: Bool` (Views/Shared/AnimatedCover.swift:305)
-- `let nowPlaying: Bool` (Views/Shared/AnimatedCover.swift:306)
-- `init(url: URL, paused: Bool = false, nowPlaying: Bool = false)` (Views/Shared/AnimatedCover.swift:308)
-- `var body: some View` (Views/Shared/AnimatedCover.swift:314)
+- `let paused: Bool` (Views/Shared/AnimatedCover.swift:304)
+- `let nowPlaying: Bool` (Views/Shared/AnimatedCover.swift:305)
+- `init(url: URL, paused: Bool = false, nowPlaying: Bool = false)` (Views/Shared/AnimatedCover.swift:307)
+- `var body: some View` (Views/Shared/AnimatedCover.swift:313)
 
 ### GlassField (enum)
 
@@ -475,28 +475,28 @@ Uses: Design, Design.Shared, LoadingRing, SongLoading, SongLoading.Match, Traili
 
 ### LoopingVideoView (struct)
 
-Declared: `Views/Shared/AnimatedCover.swift:153`
+Declared: `Views/Shared/AnimatedCover.swift:152`
 
 Used by 1 files: `Vitrine/VitrineFullscreenPlayer.swift` 1
 
-Uses: AnimatedArtworkService, CoverPlayhead, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
 
-- `let url: URL` (Views/Shared/AnimatedCover.swift:154)
-- `func makeUIView(context: Context) -> PlayerView` (Views/Shared/AnimatedCover.swift:167)
-- `func updateUIView(_ view: PlayerView, context: Context)` (Views/Shared/AnimatedCover.swift:181)
-- `static func dismantleUIView(_ view: PlayerView, coordinator: ())` (Views/Shared/AnimatedCover.swift:183)
+- `let url: URL` (Views/Shared/AnimatedCover.swift:153)
+- `func makeUIView(context: Context) -> PlayerView` (Views/Shared/AnimatedCover.swift:166)
+- `func updateUIView(_ view: PlayerView, context: Context)` (Views/Shared/AnimatedCover.swift:180)
+- `static func dismantleUIView(_ view: PlayerView, coordinator: ())` (Views/Shared/AnimatedCover.swift:182)
 
 ### LoopingVideoView.PlayerView (class)
 
-Declared: `Views/Shared/AnimatedCover.swift:156`
+Declared: `Views/Shared/AnimatedCover.swift:155`
 
 Used by: no other file.
 
-Uses: AnimatedArtworkService, CoverPlayhead, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
 
-- `override class var layerClass: AnyClass` (Views/Shared/AnimatedCover.swift:157)
-- `var looper: AVPlayerLooper?` (Views/Shared/AnimatedCover.swift:158)
-- `func watchForeground()` (Views/Shared/AnimatedCover.swift:163)
+- `override class var layerClass: AnyClass` (Views/Shared/AnimatedCover.swift:156)
+- `var looper: AVPlayerLooper?` (Views/Shared/AnimatedCover.swift:157)
+- `func watchForeground()` (Views/Shared/AnimatedCover.swift:162)
 
 ### MeaningPages (enum)
 
@@ -1824,7 +1824,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dismantleUIView (2 types)
 
-- LoopingVideoView: `Views/Shared/AnimatedCover.swift:183`
+- LoopingVideoView: `Views/Shared/AnimatedCover.swift:182`
 - RowUnclip: `Views/Album/AlbumActionRow.swift:454`
 
 ### dismiss (2 types)
@@ -1962,7 +1962,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### frame (2 types)
 
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:282`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:281`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### from (3 types)
@@ -2164,7 +2164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:43`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
@@ -2201,10 +2201,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchProbe: `App/BackroomApp.swift:375`, `App/BackroomApp.swift:382`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
-### motion (3 types)
+### motion (4 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
+- Covers: `Backend/Artwork/Covers.swift:125`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### moving (4 types)
@@ -2226,8 +2227,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:46`, `Views/Shared/ExplicitBadge.swift:50`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:208`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:306`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
@@ -2456,7 +2457,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### restore (8 types)
 
 - ClipRelease: `Core/Shared/ClipRelease.swift:42`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:147`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:146`
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:39`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
@@ -2491,7 +2492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
@@ -2550,7 +2551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

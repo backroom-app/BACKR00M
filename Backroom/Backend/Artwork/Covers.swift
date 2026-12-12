@@ -121,11 +121,13 @@ enum Covers {
 }
 
 extension Covers {
-    static func prepareMotion(for song: MediaItem) async {
+    @discardableResult
+    static func motion(for song: MediaItem) async -> URL? {
         await AnimatedArtworkService.shared.prepare(for: song)
+        return motionNow(for: song)
     }
 
-    static func motion(for song: MediaItem) -> URL? {
+    static func motionNow(for song: MediaItem) -> URL? {
         AnimatedArtworkService.shared.motionAssetURL(for: song)
     }
 

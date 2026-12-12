@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 191 · Covers 48 · Cache 97 · Threads 37 · Downloads 27 (total 400)
+Loose ends: Song state 0 · Library 191 · Covers 39 · Cache 97 · Threads 37 · Downloads 27 (total 391)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -197,37 +197,44 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 
 Front door `Backroom/Backend/Artwork/Covers.swift`; folders `Backroom/Backend/Artwork`, `Backroom/Core/Artwork`: which picture a song shows and the picture itself (cache writer).
 
-Loose ends: 48 (20 of them in screen files, 32 files).
+Loose ends: 39 (15 of them in screen files, 26 files).
 
 ### Front door
 
 Types: CoverPicture, Covers
 
-Used by 16 files: `App/ContentView.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumDrawClock.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
+Used by 25 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumDrawClock.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/NowPlaying/FlightVideo.swift`, `Views/NowPlaying/NativeMorphDriver.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/BackendSettingsView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
 
-- CoverPicture: `let payload: ImagePayload` (line 5); called from `Views/Artist/OnlineArtistView.swift`, `Views/Shared/ArtworkView.swift`
-- CoverPicture: `init?(_ payload: ImagePayload?)` (line 7); called from `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/Shared/ArtworkView.swift`
-- Covers: `static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown` (line 15); called from `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/Shared/ArtworkView.swift`
-- Covers: `nonisolated static func listCover(_ songs: [MediaItem]) -> URL?` (line 20); called from `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Library/PlaylistsView.swift`
-- Covers: `nonisolated static func pixels(points: CGFloat) -> Int` (line 24); called from `App/ContentView.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumDrawClock.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
-- Covers: `nonisolated static func image(_ url: URL?, pixels: Int) -> CoverPicture?` (line 28); called from `App/ContentView.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
-- Covers: `nonisolated static func has(_ url: URL, pixels: Int) -> Bool` (line 36); called from `Views/Album/AlbumDrawClock.swift`, `Views/Shared/ArtworkView.swift`
-- Covers: `static func load(_ url: URL?, pixels: Int, keepsOnDisk: Bool = false) async -> CoverPicture?` (line 43); called from `App/ContentView.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
-- Covers: `static func prefetch(_ urls: [URL], pixels: Int, inOrder: Bool = false) async` (line 52); called from `Backend/Search/SearchService.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Artist/OnlineArtistView.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
-- Covers: `nonisolated static func madeNow(_ key: String, pixels: Int) -> CoverPicture?` (line 69); called from `Views/Album/AlbumBackdrop.swift`
-- Covers: `nonisolated static func made(_ key: String, pixels: Int, make: () async -> CoverPicture?) async -> CoverPicture?` (line 73); called from `Views/Album/AlbumBackdrop.swift`, `Views/Shared/ArtworkView.swift`
+- CoverPicture: `let payload: ImagePayload` (line 6); called from `Views/Artist/OnlineArtistView.swift`, `Views/Shared/ArtworkView.swift`
+- CoverPicture: `init?(_ payload: ImagePayload?)` (line 8); called from `App/BackroomApp.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/NowPlaying/FlightVideo.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
+- Covers: `static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown` (line 16); called from `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/BackendSettingsView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
+- Covers: `nonisolated static func listCover(_ songs: [MediaItem]) -> URL?` (line 21); called from `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Library/PlaylistsView.swift`
+- Covers: `nonisolated static func pixels(points: CGFloat) -> Int` (line 25); called from `App/ContentView.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumDrawClock.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
+- Covers: `nonisolated static func image(_ url: URL?, pixels: Int) -> CoverPicture?` (line 29); called from `App/ContentView.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/NowPlaying/NativeMorphDriver.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
+- Covers: `nonisolated static func has(_ url: URL, pixels: Int) -> Bool` (line 37); called from `Views/Album/AlbumDrawClock.swift`, `Views/Shared/ArtworkView.swift`
+- Covers: `static func load(_ url: URL?, pixels: Int, keepsOnDisk: Bool = false) async -> CoverPicture?` (line 44); called from `App/ContentView.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Shared/ArtworkView.swift`, `Views/Shared/AvatarImage.swift`, `Views/Social/SongShareSheet.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
+- Covers: `static func prefetch(_ urls: [URL], pixels: Int, inOrder: Bool = false) async` (line 53); called from `App/BackroomApp.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Vitrine/VitrineNowPlayingAdapter.swift`
+- Covers: `nonisolated static func madeNow(_ key: String, pixels: Int) -> CoverPicture?` (line 70); called from `Views/Album/AlbumBackdrop.swift`
+- Covers: `nonisolated static func made(_ key: String, pixels: Int, make: () async -> CoverPicture?) async -> CoverPicture?` (line 74); called from `Views/Album/AlbumBackdrop.swift`, `Views/Shared/ArtworkView.swift`
+- Covers: `static func motion(for song: MediaItem) async -> URL?` (line 125); called from `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Playback/MusicBackend.swift`, `Views/NowPlaying/NativeMorphDriver.swift`, `Views/Settings/BackendSettingsView.swift`
+- Covers: `static func motionNow(for song: MediaItem) -> URL?` (line 130); called from `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Playback/MusicBackend.swift`
+- Covers: `static func lockScreenMotion(for song: MediaItem) -> MPMediaItemAnimatedArtwork?` (line 134); called from `Backend/Playback/MusicBackend.swift`
+- Covers: `static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL?` (line 138); called from `Views/NowPlaying/NowPlayingView.swift`, `Views/Shared/AnimatedCover.swift`
+- Covers: `static func albumMotionNow(albumTitle: String, artist: String, type: String = "square") -> URL?` (line 142); called from `Views/NowPlaying/FlightVideo.swift`, `Views/NowPlaying/NativeMorphDriver.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Shared/AnimatedCover.swift`
+- Covers: `static func forgetMotion(moduleID: String, servedMotion: Bool?)` (line 146); called from `Backend/Modules/ModuleRegistry.swift`
+- Covers: `static func forgetMotionMisses()` (line 150); called from `Backend/Modules/ModuleRegistry.swift`
+- Covers: `nonisolated static func sweepMotionFiles() async` (line 154); called from `App/BackroomApp.swift`
 
 ### Loose ends
 
-- `App/BackroomApp.swift` (2): AnimatedArtworkService, BakeSelfTest
+- `App/BackroomApp.swift` (1): BakeSelfTest
 - `Backend/Library/DatabaseStore.swift` (2): ArtworkLimits, ArtworkStore
 - `Backend/Library/LibraryScanner.swift` (1): ArtworkStore
 - `Backend/Library/MediaLibrary.swift` (1): ArtworkStore
 - `Backend/Library/OfflineDownloadManager.swift` (1): ArtworkStore
 - `Backend/Library/PlayHistoryStore.swift` (1): ArtworkStore
-- `Backend/Lyrics/LyricLockScreenService.swift` (3): AnimatedArtworkService, ArtworkDiary, LyricVideoStore
-- `Backend/Modules/ModuleRegistry.swift` (1): AnimatedArtworkService
-- `Backend/Playback/MusicBackend.swift` (3): AnimatedArtworkService, LockScreenSlot, LyricVideoStore
+- `Backend/Lyrics/LyricLockScreenService.swift` (2): ArtworkDiary, LyricVideoStore
+- `Backend/Playback/MusicBackend.swift` (2): LockScreenSlot, LyricVideoStore
 - `Backend/Playback/NowPlayingArtwork.swift` (2): ArtworkStore, SongCover
 - `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (1): SongCover
 - `Backend/Playback/PlaybackCoordinator.swift` (2): ArtworkDiary, LyricVideoStore
@@ -240,15 +247,10 @@ Used by 16 files: `App/ContentView.swift`, `Backend/Playback/PlaybackCoordinator
 - `Views/Library/LibraryAlbumOrdering.swift` (1): ArtworkStore
 - `Views/MCUIHost/BackroomController.swift` (1): SongCover
 - `Views/NowPlaying/AppleBackdropView.swift` (1): ArtworkStore
-- `Views/NowPlaying/FlightVideo.swift` (1): AnimatedArtworkService
-- `Views/NowPlaying/NativeMorphDriver.swift` (1): AnimatedArtworkService
-- `Views/NowPlaying/NowPlayingView.swift` (1): AnimatedArtworkService
 - `Views/QueueTab/QueueFileRows.swift` (2): ArtworkStore, ArtworkStore.AlbumArtworkOptions
 - `Views/Settings/ArchiveView.swift` (1): ArtworkStore
 - `Views/Settings/ArtworkManagerView.swift` (3): ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions
-- `Views/Settings/BackendSettingsView.swift` (1): AnimatedArtworkService
 - `Views/Settings/SettingRow.swift` (1): SongCover.Art
-- `Views/Shared/AnimatedCover.swift` (1): AnimatedArtworkService
 - `Views/Shared/ArtworkView.swift` (2): SongCover, SongCover.Art
 - `Views/Shared/StatsLook.swift` (1): SongCover.Art
 
@@ -256,6 +258,7 @@ Not seen by the map (written by hand in `docs/API.md`):
 
 - the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
 - ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
+- a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
 
 ## Cache
 
