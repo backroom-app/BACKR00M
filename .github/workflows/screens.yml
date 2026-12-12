@@ -60,6 +60,7 @@ jobs:
           print(rows[-1][2] if rows else "")
           ')
           test -n "$udid" || { echo "no available iPhone simulator"; exit 1; }
+          xcrun simctl list devices available
           xcrun simctl list devices | grep "$udid"
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
       - name: Build for the simulator
@@ -67,32 +68,28 @@ jobs:
           xcodegen generate --quiet
           if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
               -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
-              CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; then
+              CODE_SIGNING_ALLOWED=NO AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens build > build.log 2>&1; then
             grep -E "(error|fatal error|warning: ignoring file|ld: )" build.log | sed 's|^/Users/runner/work/BACKR00M/BACKR00M/||' | sort -u | head -300
             tail -60 build.log
             exit 1
           fi
           ls build/dd/Build/Products/
-      - name: Launch and take one picture
+      - name: Named screens
+        timeout-minutes: 25
         run: |
           udid=${{ steps.sim.outputs.udid }}
           app=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/Backroom.app)
-          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
-          xcrun simctl boot "$udid"
-          xcrun simctl bootstatus "$udid" -b
-          xcrun simctl install "$udid" "$app"
-          xcrun simctl launch "$udid" "$bundle" > launch.log 2>&1 || { echo "the app did not launch"; cat launch.log; exit 1; }
-          mkdir -p screens
-          xcrun simctl io "$udid" screenshot screens/launch.png
-          test -s screens/launch.png
-          xcrun simctl spawn "$udid" launchctl list | grep "UIKitApplication:$bundle" || { echo "the app quit after launch"; cat launch.log; exit 1; }
+          python3 -I scripts/screens/take.py run "$udid" "$app" screens
       - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: screens-${{ matrix.runner }}
           path: |
-            screens/
+            screens/pass1/
+            screens/pass2/
+            screens/console-*.log
+            screens/index.txt
+            screens/*.ips
             build.log
-            launch.log
           if-no-files-found: ignore
           retention-days: 14
