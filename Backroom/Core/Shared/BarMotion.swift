@@ -15,3 +15,31 @@ enum BarMotion: Equatable, Sendable {
         return .curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: inheritedSeconds)
     }
 }
+
+enum BarWatch {
+    static let partDepth = 4
+
+    static func isMove(_ key: String) -> Bool {
+        key.hasPrefix("position") || key.hasPrefix("bounds")
+    }
+
+    static func views<View: AnyObject>(bar: View?, capsule: View?, tabBar: View?,
+                                       parent: (View) -> View?, children: (View) -> [View]) -> [View] {
+        var views: [View] = []
+        for start in [bar, tabBar].compactMap({ $0 }) {
+            var next: View? = start
+            while let current = next {
+                views.append(current)
+                next = parent(current)
+            }
+        }
+        if let tabBar { views += parts(of: tabBar, depth: 0, children: children) }
+        var seen: Set<ObjectIdentifier> = []
+        return views.filter { seen.insert(ObjectIdentifier($0)).inserted }
+    }
+
+    private static func parts<View: AnyObject>(of view: View, depth: Int, children: (View) -> [View]) -> [View] {
+        guard depth < partDepth else { return [] }
+        return children(view).flatMap { [$0] + parts(of: $0, depth: depth + 1, children: children) }
+    }
+}
