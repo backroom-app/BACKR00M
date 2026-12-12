@@ -44,6 +44,18 @@ enum BarWatch {
         let seconds: Double
     }
 
+    static func move(key: String, spring: Move.Spring?, points: [[Double]], seconds: Double) -> Move {
+        Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)
+    }
+
+    static func curve(points: [[Double]]) -> Move.Curve? {
+        guard points.count == 4, points.allSatisfy({ $0.count == 2 }) else { return nil }
+        let pairs = points.map { (x: $0[0], y: $0[1]) }
+        let inner = pairs.dropFirst().dropLast()
+        guard let start = inner.first, let end = inner.last else { return nil }
+        return Move.Curve(x1: start.x, y1: start.y, x2: end.x, y2: end.y)
+    }
+
     static func motion(among moves: [Move]) -> BarMotion? {
         guard let key = move(among: moves.map(\.key)), let found = moves.last(where: { $0.key == key }) else { return nil }
         if let spring = found.spring {
