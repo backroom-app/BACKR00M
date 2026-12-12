@@ -13,6 +13,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - R6 1189fdc7: `.mirrored(LibraryMirror)`, the feeds moved into LibraryState.swift, `LibraryMirrors.hold`.
 - R16 7bc4c46b: LibraryWriter's closures are `let` with an explicit init.
 - Z5/Z6 b313736b: Core only; the app compiles the same file.
+- Bug fix (third writer) 9bbe9570 and the next commit: `ModuleRegistry.uninstall` and `AnimatedArtworkService.forget` take `servedMotion: Bool?`.
 - The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
 
 ## Owed by the Mac list

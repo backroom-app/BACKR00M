@@ -178,6 +178,13 @@ struct MotionCoverTests {
         #expect(!stray.removes("5000_square"), "uninstalling a module that no longer lists the capability removes a cover it did not save (5000_square)")
         #expect(!stray.removes("1440_tall"), "uninstalling a module that no longer lists the capability removes a cover it did not save (1440_tall)")
         #expect(stray.changes && unknown.changes, "uninstalling a module that served motion covers changes nothing")
+        let failedLyrics = ArtworkLimits.motionLeft(forgetting: "lyrics", servedMotion: nil, owners: owners, albums: albums, othersServeMotion: true)
+        #expect(!failedLyrics.removes("5000_square") && !failedLyrics.removes("test"), "uninstalling a lyrics module that failed to load removes the motion covers saved before owners were recorded")
+        #expect(!(failedLyrics.changes) && failedLyrics.owners == owners && failedLyrics.albums == albums, "uninstalling a module that failed to load and saved no motion cover changes the motion cover lists")
+        let failedArtwork = ArtworkLimits.motionLeft(forgetting: "apple", servedMotion: nil, owners: owners, albums: albums, othersServeMotion: false)
+        #expect(failedArtwork.removes("1440_tall") && failedArtwork.removes("3300_tall"), "uninstalling an artwork module that failed to load keeps the motion covers it saved")
+        #expect(!failedArtwork.removes("5000_square") && !failedArtwork.removes("2210_square"), "uninstalling an artwork module that failed to load removes motion covers it is not recorded as saving")
+        #expect(failedArtwork.owners == ["2210_square": "other"] && failedArtwork.albums == ["donda 2|ye": "2210", "old|ye": "5000"], "uninstalling an artwork module that failed to load changes the album entries of covers it did not save")
 
         #expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "YE", type: "tall") == ArtworkLimits.motionAlbumKey(album: "BULLY", artist: "Ye", type: "tall"), "two songs of one album restart the lock-screen motion cover when their names differ only in case")
         #expect(!(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall") == ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "square")), "a square motion cover is kept for the tall lock-screen slot")
