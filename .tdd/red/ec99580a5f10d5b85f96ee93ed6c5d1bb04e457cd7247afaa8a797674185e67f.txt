@@ -1,0 +1,8 @@
+test: scripts/tests/private-symbols.test.sh
+time: 2026-12-12T06:50:35Z
+head: b1811f70e766912ac3fa102ca2e82a80b5570fc5
+exit: 1
+failure:
+FAIL: a case spelled another way was skipped silently
+FAIL: the count mismatch is not explained: private-symbols: names checked against /tmp/claude-0/s/670805158452/scratchpad/wt-t/scripts/tests/private-symbols/exports.txt
+"_UIEnhancedLandscapeEnabled" is device-only (PrivateSymbol.deviceOnly): absent in /tmp/claude-0/s/670805158452/scratchpad/wt-t/scripts/tests/private-symbols/exports.txt as expected; its caller gets the absent value
