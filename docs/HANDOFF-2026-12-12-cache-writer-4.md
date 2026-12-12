@@ -16,7 +16,7 @@ Read with: docs/HANDOFF-2026-12-12-cache-writer-3.md (tools, gate pattern), docs
 1. Downloads writer (session_017c3W6rdzq8eyWyxCVKbWZP) pings when its OfflineDownloadManager/AutoLibraryDownloader batch is pushed: then twinMisses and skipUntilRetry -> CacheMisses.untilForgotten + forgetAll (call sites only; remap memos stay).
 2. New song-state writer session_017c3W6sPzywV95nXNbH79xD may ask for Covers.albumKey(for:) (it exists); MediaLibrary.recentCache is theirs to delete.
 3. Trackers' link cache (DatabaseStore.linkCacheEntry / saveLinkCacheEntry, read and written by Views/Trackers/ArtistCatalogView and TrackerSongs; reviewer: a real cache, move behind Store keyed by artist id; writer 7 session_017c3W6sPzywV95nXNbH79xD left those calls for us; failed links are retried only on pull-to-refresh: keep that, and say if the move to Caches drops saved links once). Left: DatabaseStore Silence Cache file, LyricVideoStore.stillsInFlight, ModuleStreamLinks (undecided). Covers: AppleBackdropView after an iPhone build; then tighten ArtworkCache/ImageStore access (only AppleBackdropView reaches them from outside).
-4. Not mine, seen red in the simulator job: CreateServiceTests lines 69/122/129 (Notice vs String).
+4. CreateServiceTests (Notice vs String) fixed in 5a8aae69; read IPA simulator on the next push.
 
 ## Gotchas
 - tdd-check wants a red proof for any new test file in a commit that also changes code; new API tests can't be red, so name them in Test-edit.
