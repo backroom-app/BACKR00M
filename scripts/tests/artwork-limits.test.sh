@@ -18,7 +18,7 @@ never() {
 }
 store=$app/Backend/Artwork/LyricVideoStore.swift
 renderer=$app/Backend/Artwork/LyricVideoRenderer.swift
-images=$app/Backend/Store/ImageStore.swift
+images=$app/Backend/Artwork/ImageStore.swift
 download=$app/Backend/Artwork/ArtworkDownload.swift
 cover=$(body coverFile $store)
 need "$cover" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoStore.coverFile downloads a cover with no byte limit"
