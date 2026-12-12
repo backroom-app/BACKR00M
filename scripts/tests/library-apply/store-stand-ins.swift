@@ -1,5 +1,10 @@
 import Foundation
 
+enum AlbumDownloads {
+    nonisolated(unsafe) static var uncancelled: [[String]] = []
+    nonisolated static func addedToLibrary(ids: Set<String>) { uncancelled.append(ids.sorted()) }
+}
+
 enum OfflineDownloadManager {
     struct JobProgress: Equatable, Sendable { var progress: Double }
 }

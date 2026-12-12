@@ -1,7 +1,6 @@
 import SwiftUI
 
 private struct FileLists: Sendable {
-    let missing: [MediaItem]?
     let archived: [LibraryScanner.ArchivedAudioFile]
     let artwork: [Covers.AlbumChoices]
 }
@@ -10,10 +9,10 @@ struct QueueFileRows: View {
     @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var duplicates = DuplicateLibrary.shared
     private let state = LibraryState.shared
-    @State private var missingTracks: [MediaItem] = []
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
     @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var confirmRegenerate = false
+    @State private var reloadCleared = false
     @State private var databaseMessage: String?
 
     var body: some View {
@@ -66,14 +65,11 @@ struct QueueFileRows: View {
             Text(databaseMessage ?? "")
         }
         .task(id: state.refreshes) {
-            let scanning = library.isScanning
             let read = await Work.background {
-                FileLists(missing: scanning ? nil : DatabaseStore.missingTracks(),
-                          archived: LibraryScanner.listArchivedFiles(),
+                FileLists(archived: LibraryScanner.listArchivedFiles(),
                           artwork: Covers.albumChoices().filter { $0.hasChoices })
             }
             guard !Task.isCancelled else { return }
-            if let missing = read.missing, !library.isScanning { missingTracks = missing }
             archivedFiles = read.archived
             artworkAlbums = read.artwork
         }
@@ -90,6 +86,7 @@ struct QueueFileRows: View {
 
     @ViewBuilder
     private var regenerateRows: some View {
+        let missingTracks = reloadCleared ? [] : state.missingSongs
         Button {
             confirmRegenerate = true
         } label: {
@@ -151,15 +148,15 @@ struct QueueFileRows: View {
 
     private func deleteMissing(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        DatabaseStore.deleteFromDatabase(itemIDs: ids)
-        missingTracks = DatabaseStore.missingTracks()
+        state.apply(.forgetSongs(ids))
     }
 
     private func regenerate() {
         DatabaseStore.regenerateDatabase()
-        missingTracks = []
+        reloadCleared = true
         Task {
-            await library.refresh(forceScan: true)
+            await LibraryState.shared.rescan()
+            reloadCleared = false
             let count = library.albums.count
             let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
             databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
