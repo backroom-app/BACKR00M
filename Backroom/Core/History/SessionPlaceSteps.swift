@@ -11,6 +11,13 @@ struct SessionPlaceSteps: Equatable, Sendable {
 
     enum Failure: Equatable, Sendable {
         case passing, lasting
+
+        static let locationDomain = "kCLErrorDomain"
+        static let locationUnknown = 0
+
+        static func of(domain: String, code: Int) -> Failure {
+            domain == locationDomain && code == locationUnknown ? .passing : .lasting
+        }
     }
 
     struct Wait: Equatable, Sendable {
@@ -73,6 +80,10 @@ struct SessionPlaceSteps: Equatable, Sendable {
     mutating func located(at fix: Date) -> [Wait] {
         defer { forget() }
         return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)
+    }
+
+    mutating func failed(domain: String, code: Int, on: Bool, open: Bool) -> [Step] {
+        failed(.of(domain: domain, code: code), on: on, open: open)
     }
 
     mutating func failed(_ failure: Failure, on: Bool, open: Bool) -> [Step] {
