@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Store`: 2 files, 2 types, 7 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Store (3), Backend-Support (1).
+Its types are used from: Backend-SavedData (3), Backend-Support (1).
 
 ## Files
 
@@ -27,7 +27,7 @@ Used by 1 files: `Backend/Support/KeychainStore.swift` 1
 
 Declared: `Core/Store/StableJSON.swift:3`
 
-Used by 3 files: `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/CredentialsFile.swift` 1, `Backend/Store/SavedFile.swift` 2
+Used by 3 files: `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/CredentialsFile.swift` 1, `Backend/SavedData/SavedFile.swift` 2
 
 - `static func encoder() -> JSONEncoder` (Core/Store/StableJSON.swift:8)
 - `static func decoder() -> JSONDecoder` (Core/Store/StableJSON.swift:16)
@@ -38,14 +38,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### backupURL (3 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:86`, `Backend/Store/AppDataRegistry.swift:285`
-- SavedFile: `Backend/Store/SavedFile.swift:70`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:86`, `Backend/SavedData/AppDataRegistry.swift:285`
+- SavedFile: `Backend/SavedData/SavedFile.swift:70`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -55,6 +55,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### live (3 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:17`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:17`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:12`

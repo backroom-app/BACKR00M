@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/State`: 5 files, 9 types, 82 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (13), Core-Library (4), Backend-Playback (3), Core-Models (3), Backend-Store (2), Backend-Support (2), Backend-Clean (1), Backend-Downloads (1), Backend-Work (1), Core-Albums (1), Core-Artwork (1), Core-History (1), Core-SongState (1), Debug (1), Views-Trackers (1).
+Uses types from: Backend-Library (13), Core-Library (4), Backend-Playback (3), Core-Models (3), Backend-SavedData (2), Backend-Support (2), Backend-Clean (1), Backend-Downloads (1), Backend-Work (1), Core-Albums (1), Core-Artwork (1), Core-History (1), Core-SongState (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Backend-Library (12), Views-Library (10), Debug (7), Views-Album (7), Views-NowPlaying (5), Views-Artist (3), App (2), Backend-Create (2), Backend-Playback (2), Views-QueueTab (2), Views-Settings (2), Backend-Artwork (1), Backend-Downloads (1), Backend-History (1), Backend-Import (1), Backend-Search (1), Views-History (1), Views-MCUIHost (1), Views-Search (1), Views-Stats (1).
 
@@ -371,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
 - LibraryWriter: `Backend/State/LibraryState.swift:78`
-- SavedFile: `Backend/Store/SavedFile.swift:114`
+- SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
 ### remember (5 types)
 
@@ -423,7 +423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -494,7 +494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -516,8 +516,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/Store/SavedFile.swift:90`
-- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:90`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
@@ -534,7 +534,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
 - LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
@@ -561,7 +561,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### watch (8 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:203`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
