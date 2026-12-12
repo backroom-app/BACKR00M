@@ -4,7 +4,7 @@ Folder `Backroom/Core/SongState`: 1 files, 7 types, 27 members (not private). Wr
 
 Uses types from: Core-Albums (1), Core-Downloads (1), Core-Library (1), Core-Models (1).
 
-Its types are used from: Views-Album (3), Backend-State (1), Views-Shared (1).
+Its types are used from: Views-Album (3), Backend-State (1), Views-Library (1), Views-Search (1), Views-Shared (1).
 
 ## Files
 
@@ -16,7 +16,7 @@ Its types are used from: Views-Album (3), Backend-State (1), Views-Shared (1).
 
 Declared: `Core/SongState/SongState.swift:3`
 
-Used by 5 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Shared/ExplicitBadge.swift` 1
+Used by 7 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
 
 Uses: MediaItem, SongKey, TrackDownloadStatus, VersionDuplicates
 
@@ -121,7 +121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
@@ -259,7 +259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
@@ -278,13 +278,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### nowPlaying (10 types)
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:50`, `Views/Shared/ExplicitBadge.swift:54`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:208`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:306`
 - GridTile: `Views/Shared/StatsLook.swift:158`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
-- LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
-- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
+- LibraryArtistTile: `Views/Library/LibraryHome.swift:472`
+- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:439`
 - LibraryState: `Backend/State/LibraryState.swift:322`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 

@@ -1380,7 +1380,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
@@ -1592,7 +1592,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
@@ -1768,7 +1768,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### shown (20 types)
+### shown (21 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1779,6 +1779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
