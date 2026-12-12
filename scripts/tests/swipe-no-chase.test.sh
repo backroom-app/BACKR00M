@@ -63,7 +63,8 @@ tips_checks() {
   return $fail
 }
 
-tips=Backroom/Views/Onboarding/Tips.swift
+app=Backroom
+tips=$app/Views/Onboarding/Tips.swift
 tips_checks $tips || bad=1
 
 plant() {
