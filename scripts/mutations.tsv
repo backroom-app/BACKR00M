@@ -193,7 +193,7 @@ Backroom/Core/Shared/Hashing.swift	Array(SHA256.hash(data: data))	Array(SHA512.h
 Backroom/Core/Shared/ErrorNotice.swift	guard !error.isCancellation else { return nil }	_ = error	ErrorNoticeTests	review P1: a cancelled request gives no notice text (CLAUDE.md: a cancelled request never becomes a notice)
 Backroom/Core/Shared/ErrorNotice.swift	return text.isEmpty ? nil : text	return text	ErrorNoticeTests	review P1: an empty description is no notice
 Backroom/Core/Shared/ErrorNotice.swift	text(error).map(wrap)	text(error)	ErrorNoticeTests	review P1: the wrapped notice keeps the screen's words
-Backroom/Core/Create/DropUpload.swift	if let text = ErrorNotice.text(error) { failure = "\(url.lastPathComponent): \(text)" }	failure = "\(url.lastPathComponent): \(error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
+Backroom/Core/Create/DropUpload.swift	if let reason = Notice.error(error) { failure = "\(name: url.lastPathComponent): \(reason)" }	failure = "\(name: url.lastPathComponent): \(name: error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
 Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast

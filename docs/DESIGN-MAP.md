@@ -1688,18 +1688,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ToastCard** (`Shared/Toast.swift`)
 
-- spacing 12: `Design.Space.l` (line 129)
-- other 8: `Design.Space.m` (line 140)
-- padding 18: `Design.Shared.toastPadX` (line 148)
+- spacing 12: `Design.Space.l` (line 130)
+- other 8: `Design.Space.m` (line 141)
 - padding 18: `Design.Shared.toastPadX` (line 149)
-- padding 8: `Design.Shared.toastButtonInset` (line 149)
+- padding 18: `Design.Shared.toastPadX` (line 150)
 - padding 8: `Design.Shared.toastButtonInset` (line 150)
-- padding 12: `Design.Shared.toastPadY` (line 150)
+- padding 8: `Design.Shared.toastButtonInset` (line 151)
+- padding 12: `Design.Shared.toastPadY` (line 151)
 
 **ToastLayer** (`Shared/Toast.swift`)
 
-- padding 8: `Design.Shared.toastGap` (line 115)
-- padding 20: `Design.Page.side` (line 116)
+- padding 8: `Design.Shared.toastGap` (line 116)
+- padding 20: `Design.Page.side` (line 117)
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
