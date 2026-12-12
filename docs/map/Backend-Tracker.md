@@ -49,7 +49,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pick (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:140`
-- RecordingPick: `Core/Search/CatalogIdentity.swift:336`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:334`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:59`
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`

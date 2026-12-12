@@ -502,13 +502,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
 - LibraryState: `Backend/State/LibraryState.swift:269`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
@@ -704,7 +704,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### group (8 types)
 
-- AlbumEditions: `Core/Search/CatalogIdentity.swift:152`
+- AlbumEditions: `Core/Search/CatalogIdentity.swift:150`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
@@ -777,12 +777,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 
-### key (24 types)
+### key (25 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
 - ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
@@ -855,7 +856,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:5`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
-- SongVideoPairs: `Core/Search/CatalogIdentity.swift:136`
+- SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
 - Work.Lane: `Backend/Support/Work.swift:24`
 
