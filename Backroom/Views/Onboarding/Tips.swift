@@ -276,7 +276,7 @@ final class MiniBarFrame: ObservableObject {
     private func update(_ motion: BarMotion) {
         let target = shownBar
         guard target != frame || tabMoved else { return }
-        withAnimation(BottomStack.followsBar(from: lane) ? Self.animation(motion) : nil) {
+        withAnimation(BottomStack.follow(motion, placed: lane).map { Self.animation($0) }) {
             frame = target
             refreshStack()
         }
@@ -292,8 +292,7 @@ final class MiniBarFrame: ObservableObject {
     }
 
     nonisolated private static func motion(of layer: CALayer) -> BarMotion? {
-        let moves = (layer.animationKeys() ?? []).filter(BarWatch.isMove)
-        guard let move = moves.last.flatMap(layer.animation(forKey:)) else { return nil }
+        guard let move = BarWatch.move(among: layer.animationKeys() ?? []).flatMap(layer.animation(forKey:)) else { return nil }
         if let spring = move as? CASpringAnimation {
             return .spring(mass: Double(spring.mass), stiffness: Double(spring.stiffness),
                            damping: Double(spring.damping), velocity: Double(spring.initialVelocity))

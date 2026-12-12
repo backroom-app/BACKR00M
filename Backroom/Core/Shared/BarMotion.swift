@@ -23,6 +23,10 @@ enum BarWatch {
         ["position", "bounds", "transform"].contains { key.hasPrefix($0) }
     }
 
+    static func move(among keys: [String]) -> String? {
+        keys.last(where: isMove)
+    }
+
     static func views<View: AnyObject>(bar: View?, capsule: View?, tabBar: View?,
                                        parent: (View) -> View?, children: (View) -> [View]) -> [View] {
         var views: [View] = []
