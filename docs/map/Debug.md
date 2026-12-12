@@ -552,7 +552,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### files (2 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
-- LibraryWriter: `Backend/State/LibraryState.swift:85`
+- LibraryWriter: `Backend/State/LibraryState.swift:88`
 
 ### finish (9 types)
 
@@ -802,8 +802,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:45`, `Backend/State/LibraryState.swift:51`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:47`, `Backend/State/LibraryState.swift:53`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:455`
+- LibraryState: `Backend/State/LibraryState.swift:479`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

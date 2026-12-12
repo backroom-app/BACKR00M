@@ -52,7 +52,7 @@ struct OnlinePlaylistView: View {
                         menuActions: [
                             AlbumMenuAction(title: "Add to Library",
                                             icon: "plus.square") {
-                                DatabaseStore.addToLibrary(tracks)
+                                LibraryState.shared.apply(.addedToLibrary(tracks))
                             },
                             AlbumMenuAction(title: "Download Offline",
                                             icon: DownloadMenuSymbol.name) {
