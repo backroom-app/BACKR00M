@@ -13,3 +13,4 @@ zsh scripts/tests/duplicate-library.test.sh
 scripts/app-typecheck.sh
 scripts/tests/hashing.test.sh
 scripts/must-not-compile-ios.sh
+scripts/stubs-fresh.sh
