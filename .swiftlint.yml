@@ -205,11 +205,6 @@ custom_rules:
     match_kinds: [string]
     message: "Don't call files leaks in the app."
     severity: error
-  one_accent_name:
-    name: "Old accent name"
-    regex: "\\b(themeRed|storedAccent)\\b"
-    message: "The user's accent color is ModSettings.accent."
-    severity: error
   no_green_tint:
     name: "Green switch tint"
     regex: "\\.tint\\(\\.green\\)"

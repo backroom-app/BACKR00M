@@ -131,7 +131,7 @@ lint	one_song_row	old	47224973
 lint	no_custom_row_chevron	old	47224973	
 lint	one_setting_row	old	47224973	
 lint	no_leak_wording	old	47224973	
-lint	one_accent_name	old	47224973	
+lint	one_accent_name	deleted	A3	themeRed and storedAccent are declared nowhere, so a use cannot compile
 lint	no_green_tint	old	47224973	
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
@@ -142,10 +142,10 @@ lint	one_range_header	old	47224973
 lint	one_key_window	old	47224973	
 lint	one_documents_folder	old	47224973	
 lint	one_free_space_read	old	47224973	
-lint	one_timeout_race	deleted	A2	subsumed: no_task_sleep stops every Task.sleep outside Work.swift, the same scope
+lint	one_timeout_race	deleted	3c701719	subsumed: no_task_sleep stops every Task.sleep outside Work.swift, the same scope
 lint	one_search_address	old	47224973	
 lint	module_search_through_registry	old	47224973	
-lint	no_hand_provider_list	old	47224973	
+lint	no_hand_provider_list	final	47224973	rung 5 by design: an array literal of enum cases cannot be stopped by a type; empty baseline
 lint	one_timing_log	compiler	36c73e27	its only job (no NSLog("[AMR in Search, Modules, Create, Support) is the compiler's since 7557e15e; deleted
 lint	one_module_quality	old	47224973	
 lint	cut_artist_only_for_matching	old	47224973	
