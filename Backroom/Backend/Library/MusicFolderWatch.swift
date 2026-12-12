@@ -6,7 +6,7 @@ final class MusicFolderWatch: NSObject, NSFilePresenter {
     private var watch = MusicFolderWatchSwitch()
 
     nonisolated var presentedItemURL: URL? { DatabaseStore.folder }
-    nonisolated var presentedItemOperationQueue: OperationQueue { Work.mainOperations }
+    nonisolated var presentedItemOperationQueue: Work.Operations { Work.mainOperations }
 
     func resume() {
         guard start(), watch.rescans(scannedOnce: MediaLibrary.shared.hasScannedOnce) else { return }

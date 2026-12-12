@@ -1,3 +1,7 @@
 NSLog.swift	'NSLog' is unavailable
 NSLogv.swift	'NSLogv' is unavailable
 NSCache.swift	'NSCache' is unavailable: caches go through the shared Store
+NSLock.swift	'NSLock' is unavailable: locks live in Backend/Store/
+NSRecursiveLock.swift	'NSRecursiveLock' is unavailable: locks live in Backend/Store/
+NSCondition.swift	'NSCondition' is unavailable: locks live in Backend/Store/
+OperationQueue.swift	'OperationQueue' is unavailable: background work goes through Work.background
