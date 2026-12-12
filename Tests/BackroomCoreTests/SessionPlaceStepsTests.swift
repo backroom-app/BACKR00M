@@ -129,6 +129,13 @@ struct SessionPlaceStepsTests {
                 "a fix Core Location kept from just before still names the place")
     }
 
+    @Test func aFixFromAnHourBeforeTheSessionNamesNothing() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.located(at: now.addingTimeInterval(-60 * 60)).isEmpty,
+                "a fix Core Location kept from an hour before is not where the session started (review c, tests-5)")
+    }
+
     @Test func turningTheSwitchOffStopsTheRetries() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
