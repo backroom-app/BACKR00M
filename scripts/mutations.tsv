@@ -422,3 +422,10 @@ Backroom/Core/Shared/ClipHold.swift	        weak var view: View?	        var vie
 Backroom/Core/Shared/ClipHold.swift	        putBack()	        _ = held	ClipReleaseTests	review M7 (v11): a row that leaves the window keeps its cell unclipped, so a reused cell keeps square corners
 Backroom/Core/Shared/ClipHold.swift	guard inWindow else { return [] }	guard true else { return [] }	ClipReleaseTests	review M7: a row leaving the window unclips its old cell again
 Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: "position", spring: spring, curve: curve(points: points), seconds: seconds)	BarWatchTests	review N2: every move read from the layer is taken as a position move, so a newer fade is followed as if it moved the bar
+Backroom/Core/Lyrics/LRCParser.swift	(?:[.:](\d{1,3}))?\]	(?:[.:](\d))?\]	LRCParserTests	move: an LRC time tag reads only a one-digit fraction, so hundredths and thousandths lines drop
+Backroom/Core/Lyrics/LRCParser.swift	fraction / pow(10, Double(match.3?.count ?? 0))	fraction / 100	LRCParserTests	move: every LRC fraction is read as hundredths, so tenths and thousandths land at the wrong time
+Backroom/Core/Lyrics/LRCParser.swift	minutes * 60 + seconds	minutes + seconds	LRCParserTests	move: LRC minutes count as seconds
+Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix("[") else	guard !content.isEmpty else	LRCParserTests	move: LRC title, artist and album tags show as lyric lines
+Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix("[") else	guard !content.hasPrefix("[") else	LRCParserTests	move: empty LRC lines become blank lyric rows
+Backroom/Core/Lyrics/LRCParser.swift	for time in times {	for time in times.prefix(1) {	LRCParserTests	move: a line with several LRC time tags plays only at the first
+Backroom/Core/Lyrics/LRCParser.swift	lines.append(LyricLine(time: nil, text: content))	lines.append(LyricLine(time: 0, text: content))	LRCParserTests	move: plain lyrics with no time tags count as synced
