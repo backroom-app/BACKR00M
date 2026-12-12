@@ -1,0 +1,8 @@
+test: scripts/tests/library-apply.test.sh
+time: 2026-12-12T06:18:28Z
+head: bbba8089da7e014d80028982e3f1c54d59b03bb7
+exit: 1
+failure:
+FAIL the library apply test does not build:
+scripts/tests/library-apply/main.swift:29:80: error: extra argument 'reported' in call
+   |                                                                                `- error: extra argument 'reported' in call

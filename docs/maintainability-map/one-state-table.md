@@ -40,3 +40,9 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 1. `applyHistory` is async and returns what it applied; apply is Void and synchronous (condition 2). Options above.
 2. PlaylistsView.swift:162 removes a song directly with no note; the existing `.playlistItemRemoved` notes "Removing a song from". Moving it there adds a Queue-tab line.
 3. Ten of the eleven direct favorite toggles are in held files; until the bug branch lands only BackroomAccessories (2) and LocalArtistCatalogView (1) can move.
+
+## Main chat's answers (Dec 12, 05:47)
+- History undo and restore: one async history entry on LibraryState next to apply (a LibraryWriter closure; LibraryWriter.disk passes the token to PlaylistStore.applyHistory); HistoryStore:411 and :428 call it; it reports exactly what undo and restore report today.
+- Notes: no second case per change. `apply(_:reported:)` (default true); the quiet sites pass false and keep showing nothing in Queue › Recent: PlaylistsView.swift:162 (`.playlistItemRemoved`) and the eleven direct favorite toggles (`.favorite`). The owner picks always or never (TODO.md, Library and album); then the parameter is deleted or renamed.
+- DatabaseStore.replaceArtwork (AlbumFactsStore:152) stays a known writer outside apply, to move with the cover writes.
+- Order: playlist callers that are not held, one per commit; the history entry; the three favorite sites that are not held; push alone after two reviewers. After the bug branch lands: the held callers, then the token commit alone.
