@@ -217,6 +217,13 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     state.apply(.remember([song]))
     expect(favorites.remembered == ["m.d1"], "the disk writer remembers the shown songs in the favorites store")
 
+    favorites.moved = []
+    state.apply(.favorite(song, true), reported: false)
+    state.apply(.streamDownloaded(streamIDs: ["m.d1"], as: firstSpelling), reported: false)
+    state.apply(.streamDownloaded(streamIDs: ["m.d1"], as: firstSpelling), reported: false)
+    expect(favorites.moved.map(\.copy) == [firstSpelling.id] && favorites.moved.first?.streamIDs == ["m.d1"],
+           "the disk writer moves a downloaded favorite in the favorites store once: \(favorites.moved)")
+
     let tracks = ["t1", "t2"].map {
         MediaItem(id: $0, title: "Old \($0)", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
                   artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: $0), trackNumber: 1)
@@ -338,6 +345,35 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 }
 
 run()
+
+@MainActor func runDownloadedFavorite() {
+    let moves = Calls()
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true },
+                               moveFavorites: { ids, copy in moves.favorited.append((ids.joined(separator: ",") + ">" + copy.id, true)) })
+    let state = LibraryState(writer: writer)
+    let stream = spelled("module.yt:1")
+    let other = spelled("catalog.9")
+    state.apply(.favoriteToggled(stream))
+    state.apply(.favoriteToggled(other))
+    state.apply(.streamDownloaded(streamIDs: ["module.yt:1"], as: firstSpelling), reported: false)
+    expect(state.isFavorite(firstSpelling.id) && state.isFavorite(secondSpelling.id) && !state.isFavorite("module.yt:1"),
+           "a downloaded favorite shows a filled star on the file's row and not on the stream id")
+    expect(state.favoriteOrder == ["catalog.9", firstSpelling.id], "it keeps its place among the favorites: \(state.favoriteOrder)")
+    expect(moves.favorited.map(\.0) == ["module.yt:1>" + firstSpelling.id], "the writer is told once: \(moves.favorited)")
+    state.apply(.favoriteToggled(secondSpelling))
+    expect(!state.isFavorite(firstSpelling.id) && state.favoriteOrder == ["catalog.9"],
+           "a star tap on the downloaded row unstars it, never adds a second favorite: \(state.favoriteOrder)")
+    state.apply(.streamDownloaded(streamIDs: ["catalog.9"], as: firstSpelling), reported: false)
+    state.apply(.streamDownloaded(streamIDs: ["m.none"], as: secondSpelling), reported: false)
+    expect(moves.favorited.count == 2,
+           "a download of a song that is not a favorite tells the writer nothing: \(moves.favorited)")
+}
+
+runDownloadedFavorite()
 final class Woke: @unchecked Sendable {
     var names: [String] = []
 }
