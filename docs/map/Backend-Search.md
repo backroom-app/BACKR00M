@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 301 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (20), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (4), Backend-Library (4), Core-Shared (4), Core-Artwork (3), Backend-Playback (2), Backend-Settings (2), Backend-Support (2), Core-Import (2), Core-Library (2), Debug (2), Views-Trackers (2), Backend-State (1), Core-Modules (1).
+Uses types from: Core-Search (24), Backend-Store (20), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Core-Shared (5), Backend-Artwork (4), Backend-Library (4), Backend-Playback (2), Backend-Settings (2), Backend-Support (2), Core-Artwork (2), Core-Import (2), Core-Library (2), Debug (2), Views-Trackers (2), Backend-State (1), Core-Modules (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -35,7 +35,7 @@ Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
 Used by 7 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 4, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
-Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtworkStore, CoverMisses, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
+Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtworkStore, CacheMisses, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
 
 - `nonisolated static let file` (Backend/Search/AlbumFactsStore.swift:9)
 - `nonisolated static func all() -> Saved` (Backend/Search/AlbumFactsStore.swift:12)
@@ -297,7 +297,7 @@ Declared: `Backend/Search/SearchService.swift:823`
 
 Used by 3 files: `Backend/Search/ArtistPhotos.swift` 1, `Views/Artist/ArtistShelves.swift` 3, `Views/Library/LibraryPins.swift` 1
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 - `static func cached(_ name: String) -> OnlineArtist?` (Backend/Search/SearchService.swift:839)
 - `static func knownMissing(_ name: String) -> Bool` (Backend/Search/SearchService.swift:843)
@@ -400,7 +400,7 @@ Declared: `Backend/Search/SearchProvider.swift:70`; extended: `Views/Album/Onlin
 
 Used by 11 files: `Backend/Search/ArtistAlbumIndex.swift` 10, `Backend/Search/CatalogMerge.swift` 3, `Backend/Search/CatalogProviders.swift` 6, `Backend/Search/SearchService.swift` 28, `Views/Album/AlbumActionMenu.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 14, `Views/Library/LocalArtistCatalogView.swift` 5, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView.swift` 5
 
-Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, ArtworkDownload, ArtworkLimits, AudioQuality, CatalogMerge, DatabaseStore, DownloadMenuSymbol, ErrorNotice, ImageStore, LibraryAlbumIndex, LibraryListsMemo, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, ModuleRank, ModuleRegistry, MusicBackend, OfflineDownloadManager, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongCover, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe
+Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, ArtworkDownload, ArtworkLimits, AudioQuality, CatalogMerge, Covers, DatabaseStore, DownloadMenuSymbol, ErrorNotice, ImageStore, LibraryAlbumIndex, LibraryListsMemo, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, ModuleRank, ModuleRegistry, MusicBackend, OfflineDownloadManager, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe
 
 - `let provider: SearchProviderID` (Backend/Search/SearchProvider.swift:71)
 - `let albumID: String` (Backend/Search/SearchProvider.swift:72)
@@ -623,7 +623,7 @@ Declared: `Backend/Search/SearchService.swift:6`
 
 Used by 9 files: `Backend/Playback/MusicBackend.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Debug/LaunchHooks.swift` 7, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/OnlineArtistView.swift` 4, `Views/Library/LibraryPins.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Search/SearchView.swift` 6
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 - `static let shared` (Backend/Search/SearchService.swift:7)
 - `private(set) var sections: [Section]` (Backend/Search/SearchService.swift:17)
@@ -664,7 +664,7 @@ Declared: `Backend/Search/SearchService.swift:378`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.SearchRow, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.SearchRow, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 - `var songs: [MediaItem]` (Backend/Search/SearchService.swift:379)
 - `var albums: [OnlineAlbum]` (Backend/Search/SearchService.swift:380)
@@ -680,7 +680,7 @@ Declared: `Backend/Search/SearchService.swift:54`
 
 Used by 1 files: `Views/Search/SearchView.swift` 3
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchSnapshot, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 Cases: song, album, ranked
 
@@ -693,7 +693,7 @@ Declared: `Backend/Search/SearchService.swift:81`
 
 Used by: no other file.
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.Section, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 - `var results: [SearchProviderID: [MediaItem]]` (Backend/Search/SearchService.swift:82)
 - `var ranking` (Backend/Search/SearchService.swift:83)
@@ -709,7 +709,7 @@ Declared: `Backend/Search/SearchService.swift:10`
 
 Used by 29 files: `Debug/CornersView.swift` 15, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 7, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumMergerView.swift` 4, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 8, `Views/History/SessionDetailView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/Search/SearchView.swift` 9, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Settings/DirectoryListingView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Settings/ModulesView.swift` 4, `Views/Settings/RoadmapView.swift` 2, `Views/Settings/TrimManagerView.swift` 3, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSettings.swift` 3
 
-Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, ArtworkCache, CatalogMerge, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
+Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 
 - `let id: String` (Backend/Search/SearchService.swift:11)
 - `let name: String` (Backend/Search/SearchService.swift:12)
@@ -955,15 +955,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (9 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:144`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:168`
+- ImageStore: `Backend/Store/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Store.swift:92`
+- Store: `Backend/Store/Cache.swift:92`
 
 ### catalog (2 types)
 
@@ -1133,7 +1133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
@@ -1249,10 +1249,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:85`
 - SearchProviderID: `Backend/Search/SearchProvider.swift:21`
 
-### motion (3 types)
+### motion (4 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
+- Covers: `Backend/Artwork/Covers.swift:125`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### notes (3 types)
@@ -1410,7 +1411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
@@ -1542,7 +1543,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:541`
+- ContentView: `App/ContentView.swift:540`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

@@ -1,6 +1,6 @@
 # Views-Social
 
-Folder `Backroom/Views/Social`: 9 files, 102 types, 345 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Social`: 9 files, 101 types, 344 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Views-Shared (60), Core-Shared (33), Backend-Create (18), Backend-Settings (5), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Backend-Duplicates (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
 
@@ -16,7 +16,7 @@ Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings 
 - `Views/Social/SocialSample.swift`: SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialProfile (extension), SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSong (extension), SocialStamp, SocialStampView
 - `Views/Social/SocialSettings.swift`: SocialFavoriteFourPage, SocialFriendRequests, SocialMessagesFrom, SocialSettingsSections, SocialSettingsSync
 - `Views/Social/SocialView.swift`: EnvironmentValues (extension), SocialChatRow, SocialFeed, SocialInboxState, SocialNotesRow, SocialPage, SocialPageHost, SocialProfileTap, SocialPush, SocialRoute, SocialRouteDestination, SocialSheetPush, SocialSoon, SocialView, View (extension)
-- `Views/Social/SongShareSheet.swift`: BackroomShareTile, CoverPicture, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet
+- `Views/Social/SongShareSheet.swift`: BackroomShareTile, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet
 
 ## Types
 
@@ -67,22 +67,12 @@ Declared: `Views/Social/SongShareSheet.swift:191`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
 
 - `let title: String` (Views/Social/SongShareSheet.swift:192)
 - `let icon: String` (Views/Social/SongShareSheet.swift:193)
 - `let run: () -> Void` (Views/Social/SongShareSheet.swift:194)
 - `var body: some View` (Views/Social/SongShareSheet.swift:196)
-
-### CoverPicture (enum)
-
-Declared: `Views/Social/SongShareSheet.swift:240`
-
-Used by: no other file.
-
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
-
-- `static func load(_ url: URL?, side: CGFloat) async -> UIImage?` (Views/Social/SongShareSheet.swift:242)
 
 ### FriendSymbol (enum)
 
@@ -1093,14 +1083,14 @@ Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design
 
 ### SocialSentSongCard (struct)
 
-Declared: `Views/Social/SongShareSheet.swift:269`
+Declared: `Views/Social/SongShareSheet.swift:256`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/Social/SocialChatPage.swift` 1
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SongCodeCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
 
-- `let item: MediaItem` (Views/Social/SongShareSheet.swift:270)
-- `var body: some View` (Views/Social/SongShareSheet.swift:272)
+- `let item: MediaItem` (Views/Social/SongShareSheet.swift:257)
+- `var body: some View` (Views/Social/SongShareSheet.swift:259)
 
 ### SocialSettingsSections (struct)
 
@@ -1249,7 +1239,7 @@ Declared: `Views/Social/SongShareSheet.swift:215`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongOutbox, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
 
 - `let link: URL` (Views/Social/SongShareSheet.swift:216)
 - `let item: MediaItem` (Views/Social/SongShareSheet.swift:217)
@@ -1259,16 +1249,16 @@ Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCo
 
 ### SongOutbox (class)
 
-Declared: `Views/Social/SongShareSheet.swift:254`
+Declared: `Views/Social/SongShareSheet.swift:241`
 
 Used by 1 files: `Views/Social/SocialChatPage.swift` 1
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongSendFace, SongShareSheet, TileLabel, TrailingSwipeMarker.View
 
-- `static let shared` (Views/Social/SongShareSheet.swift:255)
-- `private(set) var sent: [String: [SocialMessage]]` (Views/Social/SongShareSheet.swift:256)
-- `func send(_ item: MediaItem, to people: [SocialPerson], text: String)` (Views/Social/SongShareSheet.swift:258)
-- `func messages(for person: SocialPerson) -> [SocialMessage]` (Views/Social/SongShareSheet.swift:264)
+- `static let shared` (Views/Social/SongShareSheet.swift:242)
+- `private(set) var sent: [String: [SocialMessage]]` (Views/Social/SongShareSheet.swift:243)
+- `func send(_ item: MediaItem, to people: [SocialPerson], text: String)` (Views/Social/SongShareSheet.swift:245)
+- `func messages(for person: SocialPerson) -> [SocialMessage]` (Views/Social/SongShareSheet.swift:251)
 
 ### SongSendFace (struct)
 
@@ -1276,7 +1266,7 @@ Declared: `Views/Social/SongShareSheet.swift:162`
 
 Used by: no other file.
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongShareSheet, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongShareSheet, TileLabel, TrailingSwipeMarker.View
 
 - `let person: SocialPerson` (Views/Social/SongShareSheet.swift:163)
 - `let picked: Bool` (Views/Social/SongShareSheet.swift:164)
@@ -1289,7 +1279,7 @@ Declared: `Views/Social/SongShareSheet.swift:5`
 
 Used by 1 files: `Views/Shared/ShareKit.swift` 1
 
-Uses: ArtworkCache, ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, CoverPicture, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, TileLabel, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomShareTile, Covers, CreateService, Design, Design.Page, Design.Social, Design.Space, Haptics, MediaItem, ModSettings, Palette, PictureCard, PictureCardLook, ShareKit, SocialAvatar, SocialComposer, SocialFriends, SocialMessage, SocialPerson, SocialSample, SocialSentSongCard, SongCodeCard, SongOutbox, SongSendFace, TileLabel, TrailingSwipeMarker.View
 
 - `let item: MediaItem` (Views/Social/SongShareSheet.swift:6)
 - `let close: () -> Void` (Views/Social/SongShareSheet.swift:7)
@@ -1426,7 +1416,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### colors (4 types)
 
-- ImageStore: `Backend/Store/ImageStore.swift:296`
+- ImageStore: `Backend/Store/ImageStore.swift:297`
 - SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
@@ -1438,7 +1428,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cover (6 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:181`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:172`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
@@ -1461,7 +1451,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
-- StoreLoad: `Backend/Store/Store.swift:45`
+- StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
@@ -1551,13 +1541,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - UIImage: `Views/Shared/HandIcons.swift:92`, `Views/Shared/HandIcons.swift:97`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
-### image (19 types)
+### image (20 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:29`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:24`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Store/ImageStore.swift:58`
-- ImageStore: `Backend/Store/ImageStore.swift:179`
+- ImagePayload: `Backend/Store/ImageStore.swift:59`
+- ImageStore: `Backend/Store/ImageStore.swift:180`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -1597,7 +1588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
@@ -1667,24 +1658,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:12`
 
-### load (15 types)
-
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
-- AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- CoverPicture: `Views/Social/SongShareSheet.swift:242`
-- HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Store/ImageStore.swift:241`
-- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
-- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
-- SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:119`
-- SoundMatch: `Backend/Albums/SoundMatch.swift:247`
-- VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
-
 ### makeBody (7 types)
 
 - CenteredIconTipStyle: `Views/Onboarding/Tips.swift:107`
@@ -1722,7 +1695,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### messages (2 types)
 
 - SocialSample: `Views/Social/SocialChatPage.swift:15`
-- SongOutbox: `Views/Social/SongShareSheet.swift:264`
+- SongOutbox: `Views/Social/SongShareSheet.swift:251`
 
 ### move (6 types)
 
@@ -1763,7 +1736,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### open (9 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
 - MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1604`
@@ -1879,7 +1852,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Store/ImageStore.swift:175`
+- ImageStore: `Backend/Store/ImageStore.swift:176`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -1917,12 +1890,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
-- SongOutbox: `Views/Social/SongShareSheet.swift:258`
+- SongOutbox: `Views/Social/SongShareSheet.swift:245`
 
 ### sent (2 types)
 
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:26`
-- SongOutbox: `Views/Social/SongShareSheet.swift:256`
+- SongOutbox: `Views/Social/SongShareSheet.swift:243`
 
 ### set (11 types)
 
@@ -1952,17 +1925,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:105`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### shown (18 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- ImageOrigin: `Backend/Store/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -2059,7 +2033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Store/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2094,7 +2068,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:541`
+- ContentView: `App/ContentView.swift:540`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

@@ -604,8 +604,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:31`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:55`
-- StoreKey: `Backend/Store/Store.swift:4`
-- String: `Backend/Store/Store.swift:8`
+- StoreKey: `Backend/Store/Cache.swift:4`
+- String: `Backend/Store/Cache.swift:8`
 
 ### finish (9 types)
 
@@ -683,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:127`
 - SongComment: `Views/NowPlaying/SongComments.swift:16`
-- StorePolicy: `Backend/Store/Store.swift:15`
+- StorePolicy: `Backend/Store/Cache.swift:15`
 
 ### kept (3 types)
 
@@ -786,7 +786,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### note (6 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
-- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:142`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:115`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -801,7 +801,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### origin (6 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:24`
-- ImageResult: `Backend/Store/ImageStore.swift:79`
+- ImageResult: `Backend/Store/ImageStore.swift:80`
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
@@ -860,19 +860,20 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shouldSave (2 types)
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:132`
-- StorePolicy: `Backend/Store/Store.swift:16`
+- StorePolicy: `Backend/Store/Cache.swift:16`
 
-### shown (18 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- ImageOrigin: `Backend/Store/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -897,7 +898,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:541`
+- ContentView: `App/ContentView.swift:540`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
