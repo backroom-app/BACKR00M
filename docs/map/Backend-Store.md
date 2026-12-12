@@ -1,37 +1,36 @@
 # Backend-Store
 
-Folder `Backroom/Backend/Store`: 3 files, 10 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Store`: 2 files, 10 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Support (5), Core-Shared (5), Backend-Work (2), Backend-SavedData (1), Debug (1).
+Uses types from: Core-Shared (4), Backend-Support (3), Backend-Work (2), Backend-SavedData (1), Debug (1).
 
 Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-History (3), Backend-AudioFiles (2), Backend-Import (2), Backend-Library (2), Backend-Modules (2), Backend-Support (2), Views-Artist (2), Backend-Create (1).
 
 ## Files
 
-- `Backend/Store/Cache.swift`: Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
-- `Backend/Store/Shelf.swift`: Shelf
+- `Backend/Store/Cache.swift`: Shelf, Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
 - `Backend/Store/StoreDisk.swift`: StoreDisk
 
 ## Types
 
 ### Shelf (class)
 
-Declared: `Backend/Store/Shelf.swift:3`
+Declared: `Backend/Store/Cache.swift:270`
 
 Used by: not traced (another type has the same name).
 
-Uses: CacheBook, CacheRow, LRUCache, LRUCache.Eviction, Locked
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
-- `let name: String` (Backend/Store/Shelf.swift:10)
-- `init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent)` (Backend/Store/Shelf.swift:13)
-- `func value(_ key: Key) -> Value?` (Backend/Store/Shelf.swift:24)
-- `func peek(_ key: Key) -> Value?` (Backend/Store/Shelf.swift:32)
-- `func put(_ value: Value, for key: Key, cost: Int = 0)` (Backend/Store/Shelf.swift:36)
-- `func value(_ key: Key, orMake make: () -> Value?) -> Value?` (Backend/Store/Shelf.swift:40)
-- `func remove(_ key: Key)` (Backend/Store/Shelf.swift:47)
-- `func removeAll()` (Backend/Store/Shelf.swift:51)
-- `func removeAll(where shouldRemove: (Key, Value) -> Bool)` (Backend/Store/Shelf.swift:55)
-- `var count: Int` (Backend/Store/Shelf.swift:59)
+- `let name: String` (Backend/Store/Cache.swift:277)
+- `init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent)` (Backend/Store/Cache.swift:280)
+- `func value(_ key: Key) -> Value?` (Backend/Store/Cache.swift:291)
+- `func peek(_ key: Key) -> Value?` (Backend/Store/Cache.swift:299)
+- `func put(_ value: Value, for key: Key, cost: Int = 0)` (Backend/Store/Cache.swift:303)
+- `func value(_ key: Key, orMake make: () -> Value?) -> Value?` (Backend/Store/Cache.swift:307)
+- `func remove(_ key: Key)` (Backend/Store/Cache.swift:314)
+- `func removeAll()` (Backend/Store/Cache.swift:318)
+- `func removeAll(where shouldRemove: (Key, Value) -> Bool)` (Backend/Store/Cache.swift:322)
+- `var count: Int` (Backend/Store/Cache.swift:326)
 
 ### Store (class)
 
@@ -39,7 +38,7 @@ Declared: `Backend/Store/Cache.swift:57`; extended: `Backend/Create/SocialSongFi
 
 Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 1, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SavedMatches.swift` 2, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
-Uses: Activity, CacheBook, CacheRow, Hashing, ITunesProvider, ImportedSong, LRUCache, LibraryState, MediaItem, SocialSongFind, SocialSongFinder, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, ITunesProvider, ImportedSong, LRUCache, LRUCache.Eviction, LibraryState, Locked, MediaItem, SocialSongFind, SocialSongFinder, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
 - `init(_ policy: StorePolicy<Value>, directory: URL? = nil)` (Backend/Store/Cache.swift:79)
 - `func cached(_ key: Key) -> StoreLookup<Value>` (Backend/Store/Cache.swift:95)
@@ -74,7 +73,7 @@ Declared: `Backend/Store/Cache.swift:267`
 
 Used by: no other file.
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
 ### StoreKey (protocol)
 
@@ -82,7 +81,7 @@ Declared: `Backend/Store/Cache.swift:3`
 
 Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Store/StoreDisk.swift` 1
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
 - `var fileName: String` (Backend/Store/Cache.swift:4)
 
@@ -92,7 +91,7 @@ Declared: `Backend/Store/Cache.swift:44`
 
 Used by 1 files: `Backend/Search/SearchService.swift` 1
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
 - `private(set) var current: Value?` (Backend/Store/Cache.swift:45)
 - `func publish(_ value: Value)` (Backend/Store/Cache.swift:50)
@@ -103,7 +102,7 @@ Declared: `Backend/Store/Cache.swift:21`
 
 Used by: no other file.
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StorePersistence, StorePolicy, StoreRestore, Work
 
 Cases: memory, disk, loaded
 
@@ -113,7 +112,7 @@ Declared: `Backend/Store/Cache.swift:27`
 
 Used by: no other file.
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePolicy, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePolicy, StoreRestore, Work
 
 Cases: disk, memory
 
@@ -123,7 +122,7 @@ Declared: `Backend/Store/Cache.swift:11`
 
 Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Create/SocialSongFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 2, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StoreRestore, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StoreRestore, Work
 
 - `var name: String` (Backend/Store/Cache.swift:12)
 - `var version: Int` (Backend/Store/Cache.swift:13)
@@ -139,7 +138,7 @@ Declared: `Backend/Store/Cache.swift:32`
 
 Used by: no other file.
 
-Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, Work
+Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, Work
 
 Cases: found, notSaved, dropped
 
@@ -179,7 +178,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
-- CacheMisses: `Core/Shared/StoreLookup.swift:60`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
@@ -189,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Shelf.swift:59`
+- Shelf: `Backend/Store/Cache.swift:326`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -250,7 +249,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:34`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Shelf: `Backend/Store/Shelf.swift:32`
+- Shelf: `Backend/Store/Cache.swift:299`
 - Store: `Backend/Store/Cache.swift:101`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
@@ -263,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
 - ImageStore: `Backend/Artwork/ImageStore.swift:223`
-- Shelf: `Backend/Store/Shelf.swift:36`
+- Shelf: `Backend/Store/Cache.swift:303`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:163`
 
@@ -293,7 +292,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Shelf.swift:47`
+- Shelf: `Backend/Store/Cache.swift:314`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -303,7 +302,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
-- Shelf: `Backend/Store/Shelf.swift:51`, `Backend/Store/Shelf.swift:55`
+- Shelf: `Backend/Store/Cache.swift:318`, `Backend/Store/Cache.swift:322`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### restore (8 types)
@@ -337,7 +336,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Shelf.swift:24`, `Backend/Store/Shelf.swift:40`
+- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:307`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
 - Store: `Backend/Store/Cache.swift:115`

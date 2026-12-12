@@ -238,13 +238,13 @@ Not seen by the map (written by hand in `docs/API.md`):
 
 ## Cache
 
-Front door `Backroom/Backend/Store/Cache.swift`; folders `Backroom/Backend/Store`: keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set (cache writer).
+Front door `Backroom/Backend/Store/Cache.swift`; folders `Backroom/Backend/Store`: keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set; two kinds of cache, one file: `Store` (Codable values, main actor, one load per key, optional disk) and `Shelf` (memory only, any thread, any value: pictures, frames, decoded sound), both on the one LRUCache (Core/Shared) (cache writer).
 
 Loose ends: 0 (0 of them in screen files, 0 files).
 
 ### Front door
 
-Types: Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore
+Types: Shelf, Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore
 
 Used by 22 files: `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/Create/SocialSongFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/ImportAppIcons.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/PlaybackResolver.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/StoreDisk.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
 
@@ -271,11 +271,25 @@ Used by 22 files: `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVers
 - Store: `func put(_ value: Value, for key: Key)` (line 163); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Views/Artist/LocalArtistSections.swift`
 - Store: `func invalidate(_ key: Key)` (line 179); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Support/StorageBreakdown.swift`
 - Store: `func invalidateAll()` (line 191); called from `Backend/Artwork/AnimatedArtworkService.swift`
+- Shelf: `let name: String` (line 277); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/Create/SocialSongFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/ImportAppIcons.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/PlaybackResolver.swift`, `Backend/Search/SearchService.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent)` (line 280); called from `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/PlaybackResolver.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/StoreDisk.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `func value(_ key: Key) -> Value?` (line 291); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/Import/ImportAppIcons.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/StoreDisk.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `func peek(_ key: Key) -> Value?` (line 299); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/Import/ImportAppIcons.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/PlaybackResolver.swift`, `Backend/Search/SearchService.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `func put(_ value: Value, for key: Key, cost: Int = 0)` (line 303); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `func value(_ key: Key, orMake make: () -> Value?) -> Value?` (line 307); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/AudioFiles/AudioSpecs.swift`, `Backend/Import/ImportAppIcons.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricLookup.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/StoreDisk.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
+- Shelf: `func remove(_ key: Key)` (line 314); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Library/CoverColors.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Search/SavedMatches.swift`, `Backend/Store/StoreDisk.swift`
+- Shelf: `func removeAll()` (line 318); called from `Backend/Modules/ModuleRegistry.swift`, `Backend/Store/StoreDisk.swift`
+- Shelf: `func removeAll(where shouldRemove: (Key, Value) -> Bool)` (line 322); called from `Backend/Modules/ModuleRegistry.swift`, `Backend/Store/StoreDisk.swift`
+- Shelf: `var count: Int` (line 326); called from `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/AppleStoreLookup.swift`, `Backend/Search/SearchService.swift`, `Backend/Support/StorageBreakdown.swift`, `Views/Artist/LocalArtistSections.swift`
 
 ### Loose ends
 
 None.
 
+
+Not seen by the map (written by hand in `docs/API.md`):
+
+- ImageStore (Backend/Artwork) keeps its own memory LRU by byte cost; it moves onto the shared LRUCache later (reviewer, Dec 12).
 
 ## Threads
 
@@ -326,7 +340,7 @@ Used by 83 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 - `Backend/SavedData/AppDataRegistry.swift` (1): Locked
 - `Backend/SavedData/SavedFile.swift` (1): Locked
 - `Backend/SavedData/SavedFolder.swift` (1): Locked
-- `Backend/Store/Shelf.swift` (1): Locked
+- `Backend/Store/Cache.swift` (1): Locked
 - `Backend/Support/BoundedFetch.swift` (1): Locked
 - `Backend/Support/KeychainStore.swift` (1): Locked
 - `Backend/Support/WorkActivity.swift` (1): Locked

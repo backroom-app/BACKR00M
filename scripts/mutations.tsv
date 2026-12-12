@@ -555,4 +555,3 @@ Backroom/Core/Shared/StoreLookup.swift	            count = 1	            count +
 Backroom/Core/Shared/StoreLookup.swift	if let limit, misses[key] == nil, misses.count >= limit {	if let limit, misses.count >= limit {	CacheMissesTests	a miss again of a held key clears the whole list
 Backroom/Core/Shared/StoreLookup.swift	let counted = count - freeMisses	let counted = count	CacheMissesTests	free misses wait like any other
 Backroom/Core/Shared/StoreLookup.swift	miss.count > freeMisses,	true,	CacheMissesTests	a free miss starts the count over
-Backroom/Core/Shared/StoreLookup.swift	case .linear: grown = firstWait * Double(counted)	case .linear: grown = firstWait	CacheMissesTests	a linear wait never grows
