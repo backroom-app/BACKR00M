@@ -85,8 +85,8 @@ final class PlaybackCoordinator: ObservableObject {
     private var cacheTasks: [String: Task<Void, Never>] = [:]
     private var cacheTokens: [String: UUID] = [:]
     private static let cacheConcurrency = 3
-    private var cacheSkip: Set<String> = []
-    private var cacheAttempts: [String: Int] = [:]
+    private var cacheTries = CacheMisses.flat(.infinity, after: 2)
+    private var cacheRefused = CacheMisses.untilForgotten
     private var envelopeWarmedID: String?
     private weak var bufferingItem: AVPlayerItem?
     private var bufferWatch: AnyCancellable?
@@ -133,8 +133,8 @@ final class PlaybackCoordinator: ObservableObject {
             forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main
         ) { [weak self] _ in
             Task { @MainActor [weak self] in
-                self?.cacheSkip.removeAll()
-                self?.cacheAttempts.removeAll()
+                self?.cacheTries.forgetAll()
+                self?.cacheRefused.forgetAll()
                 self?.schedulePreload()
                 SystemVolume.prepare()
                 self?.startVolumeWatch()
@@ -169,8 +169,8 @@ final class PlaybackCoordinator: ObservableObject {
     private func networkChanged() {
         if waitingForNetwork, NetworkPath.isOnline == true {
             waitingForNetwork = false
-            cacheSkip.removeAll()
-            cacheAttempts.removeAll()
+            cacheTries.forgetAll()
+            cacheRefused.forgetAll()
             schedulePreload()
         }
         pumpCache()
@@ -677,9 +677,11 @@ final class PlaybackCoordinator: ObservableObject {
     private func startCacheDownloads(checked: Set<String>, have: Set<String>) {
         guard NetworkPath.mayPreload(wifiOnly: ModSettings.shared.preloadWifiOnly) else { return }
         guard !waitingForStreamBuffer else { return }
+        let now = Date()
         while cacheTasks.count < Self.cacheConcurrency,
               let next = cacheWanted.first(where: {
-                  cacheTasks[$0.id] == nil && !cacheSkip.contains($0.id)
+                  cacheTasks[$0.id] == nil
+                      && cacheTries.mayTry($0.id, now: now) && cacheRefused.mayTry($0.id, now: now)
                       && checked.contains($0.id) && !have.contains($0.id)
               }) {
             let id = next.id
@@ -689,13 +691,13 @@ final class PlaybackCoordinator: ObservableObject {
                 guard let self else { return }
                 switch await self.cacheAudio(next) {
                 case .done:
-                    self.cacheAttempts[id] = nil
+                    self.cacheTries.found(id)
                 case .skip:
-                    self.cacheSkip.insert(id)
+                    self.cacheRefused.missed(id, now: Date())
                 case .retry:
-                    let n = self.cacheAttempts[id, default: 0] + 1
-                    self.cacheAttempts[id] = n
-                    if n >= 3 { self.cacheSkip.insert(id) }
+                    self.cacheTries.missed(id, now: Date())
+                    let n = self.cacheTries.count(id)
+                    if n >= 3 { break }
                     else { try? await Task.sleep(nanoseconds: UInt64(n) * 2_000_000_000) }
                 case .cancelled:
                     break
