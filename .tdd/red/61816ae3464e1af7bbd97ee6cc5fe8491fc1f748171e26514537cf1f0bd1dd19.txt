@@ -1,0 +1,7 @@
+test: scripts/tests/library-import.test.sh
+time: 2026-12-12T04:09:56Z
+head: 738d85119ac6a53a4d779ece9fcef1b9ed5900f3
+exit: 1
+failure:
+FAIL Import Library keeps the list's built-in gap under its title (owner, Dec 12): trim it like Modules
+FAIL Import Library keeps the list's built-in gap under its last line (owner, Dec 12)
