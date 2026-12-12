@@ -343,7 +343,6 @@
 		8C60201EE9D85018E6E9A225 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BCF29553DF6BD2832AE5E9F /* Theme.swift */; };
 		8C89805B33F73F6E67758E95 /* VitrineWordTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BAF61FB0405EBAAAB803C6 /* VitrineWordTiming.swift */; };
 		8CC656CA3AF38B75DB7C5895 /* BackdropLUT.swift in Sources */ = {isa = PBXBuildFile; fileRef = E8007D1365DAAFEE4518E561 /* BackdropLUT.swift */; };
-		8EE8219C6098944DDCF013A9 /* LibraryPreviewCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A399085B6327EE5E482A755 /* LibraryPreviewCard.swift */; };
 		8F1BC1A95D6BF84312F71968 /* LatestVersionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C376132256909F1DDEE6C71 /* LatestVersionTests.swift */; };
 		8F6BD097FB0C89E253B9ED6D /* PlaylistsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E7BD0B09E0647AE9AB6D15 /* PlaylistsView.swift */; };
 		8FC04B58C0758B3D12D1E497 /* PlayHistoryTallyTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA04BB60117078831C41BEEB /* PlayHistoryTallyTests.swift */; };
@@ -931,7 +930,6 @@
 		98A500996C1973DEBE29B8EE /* FLACFixture.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FLACFixture.swift; sourceTree = "<group>"; };
 		98C12C9760A4EEA4A6871933 /* AudioEnvelope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioEnvelope.swift; sourceTree = "<group>"; };
 		995D968A7E90441AD1F12177 /* Backroom.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = Backroom.icon; sourceTree = "<group>"; };
-		9A399085B6327EE5E482A755 /* LibraryPreviewCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LibraryPreviewCard.swift; sourceTree = "<group>"; };
 		9AA65E01263D312EFD5B69A3 /* PopupBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopupBar.swift; sourceTree = "<group>"; };
 		9AB5EDA38D3FF939BFC437B5 /* BackdropBlurMask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackdropBlurMask.swift; sourceTree = "<group>"; };
 		9B59D6F73A0178272BE959DD /* SystemVolumeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemVolumeTests.swift; sourceTree = "<group>"; };
@@ -1536,7 +1534,6 @@
 		6432B58572B7F6980D92336F /* Chroma */ = {
 			isa = PBXGroup;
 			children = (
-				9A399085B6327EE5E482A755 /* LibraryPreviewCard.swift */,
 				A6D63FD46742D56841D660F2 /* SGPage.swift */,
 				13094001FAC73BA8BF3286D3 /* SGRMenuRow.swift */,
 				27FD50D496796FEC8AB6B038 /* SGRPreviewPlate.swift */,
@@ -2460,7 +2457,6 @@
 				5724ECD146EC28005773E48B /* LibraryMirrors.swift in Sources */,
 				48A13D3B4624D66717979D3E /* LibraryPinList.swift in Sources */,
 				52AE1892337D8E90940B0D7D /* LibraryPins.swift in Sources */,
-				8EE8219C6098944DDCF013A9 /* LibraryPreviewCard.swift in Sources */,
 				BBB1C1843800AA72FE15450D /* LibraryScanner.swift in Sources */,
 				782AF2A78A5617FF319AD5B4 /* ZIPDirectory.swift in Sources */,
 				E24FCE06287BE1A72F91AEE8 /* LibraryState.swift in Sources */,
