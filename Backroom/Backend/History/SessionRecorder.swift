@@ -8,9 +8,21 @@ final class SessionRecorder {
     private var tracker: SessionTracker?
     private var waiting: [PlayerSnapshotAt] = []
     private var registeredQueue: [String] = []
-    private var originFor: (ids: [String], origin: SessionOrigin?)?
+    private let origins = Store<OriginKey, SessionOrigin?>(StorePolicy(
+        name: "SessionOrigins",
+        version: 1,
+        memoryLimit: 1,
+        isFresh: { _, _ in true },
+        persistence: .memory
+    ))
     private var wasPlaying = false
     private var lastClosed: ListeningSession?
+
+    private struct OriginKey: StoreKey {
+        let ids: [String]
+
+        var fileName: String { Hashing.sha256Hex(ids.joined(separator: "\n")) }
+    }
 
     private struct PlayerSnapshotAt {
         let snapshot: PlayerSnapshot
@@ -118,10 +130,10 @@ final class SessionRecorder {
     }
 
     private func origin(of list: [MediaItem]) -> SessionOrigin? {
-        let ids = list.map(\.id)
-        if let cached = originFor, cached.ids == ids { return cached.origin }
+        let key = OriginKey(ids: list.map(\.id))
+        if case .fresh(let cached) = origins.cached(key) { return cached }
         let found = Self.origin(of: list, playlists: PlaylistStore.shared.playlists)
-        originFor = (ids, found)
+        origins.put(found, for: key)
         return found
     }
 

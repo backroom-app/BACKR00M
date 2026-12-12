@@ -5,7 +5,7 @@ failed=0
 need() { grep -q -- "$2" "$1" || { print -r -- "FAIL $3"; failed=1 } }
 need Backroom/Backend/Search/ArtistPhotos.swift 'let flat = await isFlat(apple)' "Apple's photo is checked for a flat color (Kanye's black square) before it is used"
 need Backroom/Backend/Search/ArtistPhotos.swift 'let commons = await commonsPhoto(name)' "a missing, blank or flat Apple photo falls back to a free Wikimedia Commons photo"
-need Backroom/Backend/Search/ArtistPhotos.swift 'ArtworkDownload.data(for: request' "Wikidata and Commons answers come through ArtworkDownload"
+need Backroom/Backend/Search/ArtistPhotos.swift 'BoundedFetch.data(for: request' "Wikidata and Commons answers come through BoundedFetch"
 need Backroom/Backend/Search/ArtistPhotos.swift 'version: 2' "the photo store moved to version 2, so saved black squares are checked again"
 need Backroom/Backend/Search/ArtistPhotos.swift 'if let tracker = await TrackerArtistPhotos.photo(name)' "the tracker's photo comes after Commons and before album art"
 need Backroom/Backend/Artwork/ImageStore.swift 'static func colors(of data: Data, side: Int)' "the flat check decodes through ImageStore"

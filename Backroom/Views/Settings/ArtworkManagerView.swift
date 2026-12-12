@@ -8,7 +8,7 @@ import SwiftUI
 /// a cover file that's gone on disk reads as gone here (no art = the
 /// album falls back to its next cover everywhere).
 struct ArtworkManagerView: View {
-    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var loaded = false
     /// Every expanded album stays expanded — several dropdowns open at
     /// once, each toggling independently.
@@ -75,7 +75,7 @@ struct ArtworkManagerView: View {
         .task { reloadArtworkOptions() }
     }
 
-    private func artworkSubtitle(_ album: ArtworkStore.AlbumArtworkOptions) -> String {
+    private func artworkSubtitle(_ album: Covers.AlbumChoices) -> String {
         let covers = album.discs.reduce(0) { $0 + $1.options.count }
         let live = album.discs.reduce(0) { $0 + $1.options.filter { $0.fileURL != nil }.count }
         let discLabel = album.discs.count == 1 ? "disc" : "discs"
@@ -88,7 +88,7 @@ struct ArtworkManagerView: View {
     private func reloadArtworkOptions() {
         Task {
             let options = await Work.background(.userInitiated) {
-                ArtworkStore.artworkChoicesModel().filter { $0.hasChoices }
+                Covers.albumChoices().filter { $0.hasChoices }
             }
             artworkAlbums = options
             loaded = true
@@ -108,12 +108,12 @@ struct ArtworkManagerView: View {
 /// disc + per-disc cover grids. Everything applies instantly.
 private struct AlbumArtworkEditor: View {
     private let albumKey: String
-    @State private var album: ArtworkStore.AlbumArtworkOptions
+    @State private var album: Covers.AlbumChoices
     @ObservedObject private var library = MediaLibrary.shared
     @State private var pickedDisc: Int?
     var onChanged: () -> Void = {}
 
-    init(albumKey: String, album: ArtworkStore.AlbumArtworkOptions,
+    init(albumKey: String, album: Covers.AlbumChoices,
          onChanged: @escaping () -> Void = {}) {
         self.albumKey = albumKey
         _album = State(initialValue: album)
@@ -136,7 +136,7 @@ private struct AlbumArtworkEditor: View {
                     get: { shownDisc },
                     set: { disc in
                         pickedDisc = disc
-                        refresh { ArtworkStore.setAlbumViewDisc(albumKey: albumKey, disc: disc) }
+                        refresh { Covers.setAlbumViewDisc(album: albumKey, disc: disc) }
                     }
                 )) {
                     ForEach(album.discs, id: \.disc) { disc in
@@ -166,7 +166,7 @@ private struct AlbumArtworkEditor: View {
     }
 
     @ViewBuilder
-    private func coverChoices(for disc: ArtworkStore.DiscArtworkOptions) -> some View {
+    private func coverChoices(for disc: Covers.DiscChoices) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: Design.Space.l)], spacing: Design.Space.l) {
             ForEach(disc.options) { option in
                 let selected = option.contentID == disc.currentContentID
@@ -196,7 +196,7 @@ private struct AlbumArtworkEditor: View {
         Task { @MainActor in
             let key = albumKey
             await Work.background(.userInitiated) {
-                ArtworkStore.chooseDiscArtwork(albumKey: key, disc: disc, contentID: contentID)
+                Covers.chooseDiscCover(album: key, disc: disc, contentID: contentID)
             }
             await library.refresh()
             await reload()
@@ -217,7 +217,7 @@ private struct AlbumArtworkEditor: View {
     private func reload() async {
         let key = albumKey
         let fresh = await Work.background(.userInitiated) {
-            ArtworkStore.artworkChoicesModel().first(where: { $0.key == key })
+            Covers.albumChoices(key: key).first
         }
         if let fresh { album = fresh }
     }

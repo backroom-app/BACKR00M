@@ -8,5 +8,5 @@ entry=$tmpdir/version-duplicates.swift
 cp Backroom/Core/Albums/VersionDuplicates.swift "$entry"
 folderKeys=$tmpdir/folder-keys.swift
 { echo 'import Foundation'; echo 'extension DatabaseStore {'; sed -n '/static func canonicalOverrideKey/,/^    }/p' Backroom/Backend/Library/DatabaseStore.swift; echo '}'; } > "$folderKeys"
-swiftc -D DEBUG -o "$out" "$lib" "$entry" "$folderKeys" Backroom/Core/Library/SongKey.swift Backroom/Core/Duplicates/DuplicateFinder.swift scripts/tests/duplicate-library/stubs.swift scripts/tests/duplicate-library/main.swift 2>&1 || exit 1
+swiftc -D DEBUG -o "$out" "$lib" "$entry" "$folderKeys" Backroom/Core/Library/SongKey.swift Backroom/Core/Library/LibraryArchive.swift Backroom/Core/Duplicates/DuplicateFinder.swift scripts/tests/duplicate-library/stubs.swift scripts/tests/duplicate-library/main.swift 2>&1 || exit 1
 "$out" "$tmpdir"

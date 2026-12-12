@@ -3,10 +3,6 @@ import SwiftUI
 
 @MainActor
 enum AlbumRowDownload {
-    static func status(_ song: Song) -> TrackDownloadStatus {
-        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending || song.previewOnly)
-    }
-
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
         LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
     }
@@ -258,10 +254,10 @@ struct RowDownloadAccessory: View {
                         .seeThrough(Palette.trackNumber)
                 }
                 RowFavoriteMark(shown: shown)
-                if song.isOffline {
-                    DownloadedTrackDisc()
-                } else if tracked {
-                    RowDownloadLive(song: song)
+                if tracked, let item = song.item {
+                    RowDownloadLive(item: item)
+                } else if let shown {
+                    RowDownloadMark(status: shown.download)
                 }
             }
         }
@@ -283,17 +279,30 @@ private struct RowFavoriteMark: View {
     }
 }
 
-private struct RowDownloadLive: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
-    let song: Song
+struct RowDownloadMark: View {
+    let status: TrackDownloadStatus
+
+    static func draws(_ status: TrackDownloadStatus) -> Bool {
+        switch status {
+        case .offline, .downloading: true
+        case .notDownloaded, .failed, .skipped: false
+        }
+    }
 
     var body: some View {
-        if !song.pending {
-            switch AlbumRowDownload.status(song) {
-            case .offline: DownloadedTrackDisc()
-            case .downloading(let progress): RowDownloadRing(progress: progress)
-            case .notDownloaded, .failed, .skipped: EmptyView()
-            }
+        switch status {
+        case .offline: DownloadedTrackDisc()
+        case .downloading(let progress): RowDownloadRing(progress: progress)
+        case .notDownloaded, .failed, .skipped: EmptyView()
         }
+    }
+}
+
+private struct RowDownloadLive: View {
+    @ObservedObject private var downloads = OfflineDownloadManager.shared
+    let item: MediaItem
+
+    var body: some View {
+        RowDownloadMark(status: LibraryState.shared.shown(item).download)
     }
 }

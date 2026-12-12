@@ -1,0 +1,11 @@
+test: scripts/tests/code-map.test.sh
+time: 2026-12-12T22:13:52Z
+tree: 7b0a14b057c822a315ed20de48c83759f127289e
+exit: 1
+failure:
+Jobs.md is missing: Not counted (from `docs/API.md`): `TuneDisk.folder`: the one path to the tunes
+Jobs.md is missing: Not counted (from `docs/API.md`): `TuneKey`: a plain value rule every job shares
+a type named only through a member listed under Not counted was counted as a loose end
+a type listed under Not counted, or its nested type, was counted as a loose end
+a file listed in two jobs' folders was not owned by the job that names the file itself
+INDEX.md does not start with the per-job loose ends

@@ -85,11 +85,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - SearchError: `Backend/Search/SearchProvider.swift:188`
-- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### fields (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:72`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:67`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 

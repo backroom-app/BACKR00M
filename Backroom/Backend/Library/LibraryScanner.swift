@@ -83,7 +83,7 @@ enum LibraryScanner {
         tracks.contains { $0.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
     }
 
-    static func archiveAlbum(tracks: [MediaItem]) -> AlbumArchive {
+    static func archiveAlbum(tracks: [MediaItem]) -> LibraryArchive {
         var moved: [MediaItem] = []
         var emptiedFolders: [EmptiedFolder] = []
         for track in tracks {
@@ -93,35 +93,14 @@ enum LibraryScanner {
             moved.append(track)
             if let emptied = result.emptiedFolder { emptiedFolders.append(emptied) }
         }
-        return AlbumArchive(moved: moved, emptiedFolders: emptiedFolders)
+        return LibraryArchive(moved: moved, emptiedFolders: emptiedFolders)
     }
+
+    typealias EmptiedFolder = Backroom.EmptiedFolder
 
     struct ArchiveResult {
         let archivedURL: URL
         let emptiedFolder: EmptiedFolder?
-    }
-
-    struct AlbumArchive {
-        let moved: [MediaItem]
-        let emptiedFolders: [EmptiedFolder]
-    }
-
-    struct EmptiedFolder: Equatable {
-        let url: URL
-        let contents: [String]
-
-        var name: String { url.lastPathComponent }
-
-        var contentsSummary: String {
-            let shown = contents.prefix(5).joined(separator: ", ")
-            let more = contents.count - 5
-            return more > 0 ? "\(shown) and \(more) more" : shown
-        }
-
-        var message: String {
-            guard !contents.isEmpty else { return "Would you like to delete the now empty folder?" }
-            return "Before you deleted these, this folder contained: \(contentsSummary). Would you like to delete the now empty folder?"
-        }
     }
 
     static func scanIncremental(
@@ -468,14 +447,7 @@ enum LibraryScanner {
             year: year,
             dateAdded: dateAdded
         ).withCappedTags()
-        if let artworkData = ImageStore.savableCover(artworkData) {
-            if let key = ArtworkStore.albumKey(for: parsedItem) {
-                parsedItem.artworkURL = ArtworkStore.storeSlotArtwork(
-                    data: artworkData, key: key, disc: discNumber ?? 1)
-            } else {
-                parsedItem.artworkURL = ArtworkStore.storeFileArtwork(data: artworkData, for: url.path)
-            }
-        }
+        parsedItem.artworkURL = Covers.keep(artworkData, for: parsedItem, filePath: url.path)
         return parsedItem
     }
 
