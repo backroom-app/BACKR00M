@@ -326,7 +326,7 @@ struct OnlineAlbumMenu: View {
             Button { withTracks { AddToPlaylist.present($0) } } label: { Label("Add to Playlist…", icon: "text.badge.plus") }
             Button {
                 let title = album.title
-                withTracks { tracks in Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) } }
+                withTracks { tracks in Task { await AlbumDownloads.download(tracks, label: title) } }
             } label: {
                 Label("Download Offline", icon: DownloadMenuSymbol.name)
             }
