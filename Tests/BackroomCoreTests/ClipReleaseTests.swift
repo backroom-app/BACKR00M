@@ -32,4 +32,66 @@ struct ClipReleaseTests {
         #expect(release.release(up: again) == ["cell"], "the list clipped the cell again: let the swell show again")
         #expect(release.restore() == ["content", "cell"], "each view is put back once")
     }
+
+    private final class Node {
+        let name: String
+        var clips: Bool
+        let isCell: Bool
+        let parent: Node?
+
+        init(_ name: String, clips: Bool, isCell: Bool = false, parent: Node?) {
+            self.name = name
+            self.clips = clips
+            self.isCell = isCell
+            self.parent = parent
+        }
+    }
+
+    private struct Tree {
+        let list = Node("list", clips: true, parent: nil)
+        let cell: Node
+        let content: Node
+        let host: Node
+
+        init() {
+            cell = Node("cell", clips: true, isCell: true, parent: list)
+            content = Node("content", clips: true, parent: cell)
+            host = Node("host", clips: false, parent: content)
+        }
+
+        var all: [Node] { [host, content, cell, list] }
+    }
+
+    private func link(_ node: Node) -> Link { Link(id: node.name, clips: node.clips, isCell: node.isCell) }
+
+    @Test func theChainRunsFromTheRowUpToTheTop() {
+        let tree = Tree()
+        #expect(ClipRelease<String>.chain(from: tree.host, parent: \.parent).map(\.name) == ["host", "content", "cell", "list"], "every view the row sits in, nearest first (review2-5)")
+        #expect(ClipRelease<String>.chain(from: nil as Node?, parent: \.parent).isEmpty, "a row with no parent has nothing to unclip")
+    }
+
+    @Test func releasingTurnsClippingOffUpToTheCellAndPuttingBackTurnsItOn() {
+        let tree = Tree()
+        var release = ClipRelease<String>()
+        let chain = ClipRelease<String>.chain(from: tree.host, parent: \.parent)
+        let unclipped = release.release(up: chain, link: link, unclip: { $0.clips = false })
+        #expect(unclipped.map(\.name) == ["content", "cell"], "the views it unclipped are handed back to be held")
+        #expect(!tree.content.clips && !tree.cell.clips, "the swell shows past the views that clipped it")
+        #expect(tree.list.clips, "never past the list itself")
+        release.putBack(unclipped, id: \.name, clip: { $0.clips = true })
+        #expect(tree.content.clips && tree.cell.clips, "a row that leaves puts the clipping back, or a reused cell keeps square corners (review P4, review2-5)")
+        #expect(!tree.host.clips, "a view that never clipped is left alone")
+    }
+
+    @Test func puttingBackTouchesOnlyWhatWasReleasedAndOnlyOnce() {
+        let tree = Tree()
+        var release = ClipRelease<String>()
+        _ = release.release(up: ClipRelease<String>.chain(from: tree.host, parent: \.parent), link: link, unclip: { $0.clips = false })
+        var clipped: [String] = []
+        release.putBack(tree.all, id: \.name, clip: { clipped.append($0.name) })
+        #expect(clipped == ["content", "cell"], "only the views it unclipped get their clipping back (review2-5)")
+        clipped = []
+        release.putBack(tree.all, id: \.name, clip: { clipped.append($0.name) })
+        #expect(clipped.isEmpty, "put back once")
+    }
 }
