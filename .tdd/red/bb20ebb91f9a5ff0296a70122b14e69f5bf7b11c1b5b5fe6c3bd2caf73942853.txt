@@ -1,0 +1,22 @@
+test: scripts/tests/reaction-sheet.test.sh
+time: 2026-12-12T15:52:56Z
+tree: 0c3193cedf4bd084dd1a7951be31ee746ca4549c
+exit: 1
+failure:
+FAIL what a reply opens on is one type, SocialReply, a note or a reaction (review M9)
+FAIL every reply opens through one route, .socialReply, which shows the one reply sheet as a sheet and nothing else (review M9); found:
+
+FAIL the reply sheet is private to its file, so the compiler stops it being shown anywhere but the route (review M9)
+FAIL Inbox opens a reaction through the reply route (.socialReply with .reaction)
+FAIL a note opens the same reply sheet through the reply route (.socialReply with .note)
+FAIL every reply opens through the reply route (owner, Dec 12: there's actually 2 reply screens; review M9):
+Backroom/Views/Social/SocialView.swift:178: replying holds an optional SocialNote, which a screen opens on; a reply holds a SocialReply and opens through .socialReply
+Backroom/Views/Social/SocialInbox.swift:5: opened holds an optional SocialReaction, which a screen opens on; a reply holds a SocialReply and opens through .socialReply
+FAIL SocialReplySheet is missing from Backroom/Views/Social/SocialInbox.swift
+The reply sheet's top bar shows the friend's picture and name like a chat (SocialPersonTitle)
+Both paths can react back with an emoji (review P6: the stamp grid was lost on the Inbox path)
+FAIL one way into the reply sheet: init(_ reply: SocialReply), a note or a reaction
+The reaction sheet opens at its content's height
+Reactions to pick have no glass behind them: the emoji is the button
+Tapping a reaction opens the reply itself: the reply sheet has the message bar (owner, Dec 12)
+The reply bar sits in SheetBottomStack, which already pads its footer: no second padding on the message bar (one bottom spacing; review2-8)
