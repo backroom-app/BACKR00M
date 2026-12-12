@@ -1,6 +1,6 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 4 files, 9 types, 26 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 4 files, 9 types, 27 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
@@ -77,15 +77,16 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, 
 
 Declared: `Core/Downloads/DownloadPlan.swift:3`
 
-Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 3, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Views/Album/AlbumPresentation.swift` 2
+Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 5, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Views/Album/AlbumPresentation.swift` 2
 
 Uses: MediaItem, Notice
 
 - `static let previewText: Notice` (Core/Downloads/DownloadPlan.swift:4)
 - `static func isPreviewOnly(_ item: MediaItem) -> Bool` (Core/Downloads/DownloadPlan.swift:6)
 - `static func songs(_ items: [MediaItem]) -> [MediaItem]` (Core/Downloads/DownloadPlan.swift:10)
-- `static func refusal(_ item: MediaItem) -> Notice?` (Core/Downloads/DownloadPlan.swift:14)
-- `static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> Notice?` (Core/Downloads/DownloadPlan.swift:18)
+- `static func starting(_ ids: [String], running: Set<String>) -> [String]` (Core/Downloads/DownloadPlan.swift:14)
+- `static func refusal(_ item: MediaItem) -> Notice?` (Core/Downloads/DownloadPlan.swift:19)
+- `static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> Notice?` (Core/Downloads/DownloadPlan.swift:23)
 
 ### DownloadReuse (enum)
 
@@ -135,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:684`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:698`
 
 ### error (5 types)
 
@@ -165,7 +166,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:817`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:831`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
 
 ### label (25 types)
@@ -184,7 +185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:696`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -207,7 +208,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### notice (2 types)
 
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:18`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:23`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 
 ### of (8 types)

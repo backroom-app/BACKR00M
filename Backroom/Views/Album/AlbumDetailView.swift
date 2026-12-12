@@ -772,11 +772,7 @@ struct AlbumDetailView: View {
 
     private func cancelAlbumDownload() {
         TouchLog.log("album download cancelled \(album.title)")
-        if let onCancelAlbumDownload {
-            onCancelAlbumDownload()
-        } else {
-            OfflineDownloadManager.shared.cancel(ids: Set(songs.compactMap(\.sourceID)))
-        }
+        onCancelAlbumDownload?()
         endAlbumDownload()
     }
 

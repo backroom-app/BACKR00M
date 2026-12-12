@@ -389,7 +389,7 @@ struct LocalAlbumView: View {
             onDownloadAlbum: {
                 let items = library.versions(of: currentAlbum).flatMap(\.tracks)
                 let title = currentAlbum.title
-                Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+                Task { await AlbumDownloads.download(items, label: title) }
             },
             onCancelAlbumDownload: {
                 AlbumDownloads.cancel(library.versions(of: currentAlbum).flatMap(\.tracks))
@@ -467,7 +467,7 @@ struct LocalAlbumView: View {
                         // Shared directly, not observed: progress ticks must
                         // not re-render this whole album view (each tick
                         // rebuilds open row Menus and dismisses them).
-                        await OfflineDownloadManager.shared.downloadBatch(tracks, label: currentAlbum.title)
+                        await AlbumDownloads.download(tracks, label: currentAlbum.title)
                     }
                 }
             }
@@ -699,7 +699,7 @@ struct AlbumDownloadIcon: View {
                 .alert("Download failed", isPresented: $showDownloadError) {
                     Button("Retry") {
                         Task {
-                            await downloader.downloadBatch(tracks, label: label)
+                            await AlbumDownloads.download(tracks, label: label)
                         }
                     }
                     Button("Cancel", role: .cancel) {}
