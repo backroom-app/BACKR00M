@@ -10,6 +10,11 @@ func expect(_ ok: Bool, _ what: String) {
     for _ in 0..<2000 { await Task.yield() }
 }
 
+@MainActor func finished(_ library: DuplicateLibrary) async {
+    while library.looking { await Task.yield() }
+    await settle()
+}
+
 @MainActor func run() async {
     let folder = URL(fileURLWithPath: CommandLine.arguments[1])
     DatabaseStore.folder = folder
@@ -24,7 +29,7 @@ func expect(_ ok: Bool, _ what: String) {
     let duplicates = DuplicateLibrary.shared
 
     duplicates.refresh()
-    await settle()
+    await finished(duplicates)
     expect(duplicates.groups.count == 1, "a check started at launch finds duplicates once the library has loaded")
 
     media.holdsScan = true
@@ -45,7 +50,7 @@ func expect(_ ok: Bool, _ what: String) {
     try! Data("1".utf8).write(to: flag)
     duplicates.offerShown = false
     duplicates.refresh()
-    await settle()
+    await finished(duplicates)
     expect(duplicates.groups.count == 3, "the sample switch shows sample songs")
     expect(!duplicates.offerShown, "opening the Duplicates page does not pop the launch sheet over it")
     duplicates.offerShown = true
@@ -54,17 +59,17 @@ func expect(_ ok: Bool, _ what: String) {
     duplicates.keepBest()
     expect(!duplicates.offerShown, "Keep Best closes the launch sheet")
     duplicates.refresh(offering: true)
-    await settle()
+    await finished(duplicates)
     expect(duplicates.offerShown, "the launch check pops the sheet")
     let kept = duplicates.groups[1].archive[0]
     duplicates.keep(kept)
     duplicates.refresh()
-    await settle()
+    await finished(duplicates)
     duplicates.keepBest()
     expect(duplicates.groups.contains { $0.ids.contains(kept) }, "Keep Best leaves a copy swiped to keep, also after the page checks again")
     try! FileManager.default.removeItem(at: flag)
     duplicates.refresh()
-    await settle()
+    await finished(duplicates)
     duplicates.keepBest()
     expect(LibraryScanner.archivedIDs == ["mp3"], "after the sample switch is off, Keep Best archives real copies")
 
@@ -80,7 +85,7 @@ func expect(_ ok: Bool, _ what: String) {
     }
     media.albums = [LocalAlbum(tracks: installed("first"))]
     duplicates.refresh()
-    await settle()
+    await finished(duplicates)
     expect(duplicates.found.count == 1, "the extra copy is listed before it is swiped to keep")
     duplicates.keep("first.mp3")
     expect(duplicates.found.isEmpty, "a song with every extra copy kept is no longer listed")
@@ -88,7 +93,7 @@ func expect(_ ok: Bool, _ what: String) {
     let reopened = DuplicateLibrary()
     LibraryScanner.archivedIDs = []
     reopened.refresh(offering: true)
-    await settle()
+    await finished(reopened)
     expect(reopened.found.isEmpty, "a song swiped to keep stays kept after the app is installed and opened again")
     expect(!reopened.offerShown, "the launch sheet stays away when every extra copy was kept")
     reopened.keepBest()
@@ -104,7 +109,7 @@ func expect(_ ok: Bool, _ what: String) {
     LibraryScanner.archivedIDs = []
     let fresh = DuplicateLibrary()
     fresh.refresh(offering: true)
-    await settle()
+    await finished(fresh)
     expect(LibraryScanner.archivedIDs.count == 1, "a copy identical in format and quality is archived without asking")
     expect(fresh.found.isEmpty && !fresh.offerShown, "no question is asked about an identical copy")
     exit(failures == 0 ? 0 : 1)
