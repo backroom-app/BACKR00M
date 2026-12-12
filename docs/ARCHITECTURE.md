@@ -39,7 +39,7 @@ One screen (or one shared piece) per file. `Views/`:
 | `LibraryView.swift` | Library tab: `LibraryChromeState`, `LibraryView`, `LibraryRow` and the row editor. |
 | `LibraryListsView.swift`, `PlaylistsView.swift`, `FavoritesView.swift` | Library drill-downs. |
 | `SearchView.swift` | Search tab. |
-| `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon`, `meanDownloadProgress`. |
+| `LocalAlbumView.swift` | Library album page (feeds the traced `AlbumDetailView`), `AlbumDownloadIcon` (its ring reads `AlbumDownloads.phase` and `.fraction`, like the album page). |
 | `ArtworkView.swift` | `ArtworkView` (every cover) and `ArtworkLoader` (bar image bake, placeholder). |
 | `TagEditorPopoverView.swift`, `AlbumMergerView.swift`, `TrackInfoPopoverView.swift` | Editors and info presented from album pages and menus. |
 | `QueueListView.swift`, `UpNextList.swift` | Now Playing's queue/history overlay and its Up Next rows. |

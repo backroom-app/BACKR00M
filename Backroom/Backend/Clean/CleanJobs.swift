@@ -53,7 +53,7 @@ final class CleanJobs {
         guard CleanAccess.allowed, ModSettings.shared.cleanAhead, track.isExplicit, VocalSplitter.isAvailable,
               CleanLibrary.shared.record(for: track.id) == nil else { return false }
         if let local = track.localFileURL { return FileManager.default.fileExists(atPath: local.path) }
-        return OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
+        return AlbumDownloads.isSaved(track)
     }
 
     func clear(_ id: String) {

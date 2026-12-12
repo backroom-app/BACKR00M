@@ -26,5 +26,37 @@ out=$(AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh 2>&1) && { print -r 
 cp $probe_root/list.orig $list
 print -r -- 'let zz = dlsym(nil, "x")' > $probe_root/Backroom/Views/ZZPrivateProbe.swift
 AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh >/dev/null 2>&1 && { print "FAIL: a raw dlsym passed"; fail=1 }
+fakes=$(mktemp -d)
+mkdir -p $fakes/bin $fakes/root/System/Library/PrivateFrameworks/UIKitCore.framework $fakes/root/System/Library/PrivateFrameworks/MediaCoreUI.framework $fakes/root/System/Library/Frameworks/SwiftUI.framework
+for f in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI Frameworks/SwiftUI.framework/SwiftUI; do print x > $fakes/root/System/Library/$f; done
+print -r -- '{"runtimes":[{"platform":"iOS","isAvailable":true,"version":"26.1","name":"iOS 26.1","buildversion":"BUILD1","runtimeRoot":"'$fakes'/root"}]}' > $fakes/runtimes.json
+print -r -- '#!/bin/sh
+[ "$1 $2 $3" = "simctl list runtimes" ] && exec cat "'$fakes'/runtimes.json"
+exit 1' > $fakes/bin/xcrun
+print -r -- '#!/bin/sh
+echo "$*" >> "'$fakes'/nm.calls"
+if [ "$1" = -m ]; then echo "                 (undefined) external _fakeImport (from UIKitCore)"; exit 0; fi
+awk "NF { print \"0000000000000080 T \" \$NF }" "'$PRIVATE_SYMBOL_EXPORTS'"
+echo "0000000000000090 t _fakeLocal"' > $fakes/bin/nm
+chmod +x $fakes/bin/xcrun $fakes/bin/nm
+mac_run() { env -u PRIVATE_SYMBOL_EXPORTS PATH=$fakes/bin:$PATH PRIVATE_SYMBOL_TABLE_COPY=$fakes/$1.tsv ${2:+PRIVATE_SYMBOL_CACHE=$2} zsh scripts/private-symbols.sh 2>&1 }
+rm -f $fakes/nm.calls
+out=$(mac_run plain) || { print -r -- "FAIL: the Mac path with fake binaries failed: $out"; fail=1 }
+[[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: the Mac path never read the binaries with nm: $out"; fail=1 }
+[[ -s $fakes/plain.tsv ]] || { print -r -- "FAIL: the name table copy is missing or empty: $out"; fail=1 }
+rm -f $fakes/nm.calls
+out=$(mac_run filled $fakes/cache) || { print -r -- "FAIL: the run that fills the cache failed: $out"; fail=1 }
+[[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: an empty cache did not read the binaries: $out"; fail=1 }
+cmp -s $fakes/plain.tsv $fakes/filled.tsv || { print -r -- "FAIL: the table differs between no cache and an empty cache"; fail=1 }
+rm -f $fakes/nm.calls
+out=$(mac_run cached $fakes/cache) || { print -r -- "FAIL: the run from the cache failed: $out"; fail=1 }
+[[ -e $fakes/nm.calls ]] && { print -r -- "FAIL: a filled cache still ran nm: $(cat $fakes/nm.calls)"; fail=1 }
+[[ $out == *"from the cache"* ]] || { print -r -- "FAIL: the run does not say it read the cache: $out"; fail=1 }
+cmp -s $fakes/plain.tsv $fakes/cached.tsv || { print -r -- "FAIL: the table read from the cache differs from the one read with nm"; fail=1 }
+sed -i.bak 's/BUILD1/BUILD2/' $fakes/runtimes.json && rm -f $fakes/runtimes.json.bak
+rm -f $fakes/nm.calls
+out=$(mac_run newer $fakes/cache) || { print -r -- "FAIL: the run on a new runtime build failed: $out"; fail=1 }
+[[ -s $fakes/nm.calls ]] || { print -r -- "FAIL: a new runtime build reused the old build's cache: $out"; fail=1 }
+rm -rf $fakes
 [[ $fail -eq 0 ]] && print "private-symbols: ok"
 exit $fail

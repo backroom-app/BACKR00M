@@ -178,6 +178,13 @@ struct MotionCoverTests {
         #expect(!stray.removes("5000_square"), "uninstalling a module that no longer lists the capability removes a cover it did not save (5000_square)")
         #expect(!stray.removes("1440_tall"), "uninstalling a module that no longer lists the capability removes a cover it did not save (1440_tall)")
         #expect(stray.changes && unknown.changes, "uninstalling a module that served motion covers changes nothing")
+        let failedLyrics = ArtworkLimits.motionLeft(forgetting: "lyrics", servedMotion: nil, owners: owners, albums: albums, othersServeMotion: true)
+        #expect(!failedLyrics.removes("5000_square") && !failedLyrics.removes("test"), "uninstalling a lyrics module that failed to load removes the motion covers saved before owners were recorded")
+        #expect(!(failedLyrics.changes) && failedLyrics.owners == owners && failedLyrics.albums == albums, "uninstalling a module that failed to load and saved no motion cover changes the motion cover lists")
+        let failedArtwork = ArtworkLimits.motionLeft(forgetting: "apple", servedMotion: nil, owners: owners, albums: albums, othersServeMotion: false)
+        #expect(failedArtwork.removes("1440_tall") && failedArtwork.removes("3300_tall"), "uninstalling an artwork module that failed to load keeps the motion covers it saved")
+        #expect(!failedArtwork.removes("5000_square") && !failedArtwork.removes("2210_square"), "uninstalling an artwork module that failed to load removes motion covers it is not recorded as saving")
+        #expect(failedArtwork.owners == ["2210_square": "other"] && failedArtwork.albums == ["donda 2|ye": "2210", "old|ye": "5000"], "uninstalling an artwork module that failed to load changes the album entries of covers it did not save")
 
         #expect(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "YE", type: "tall") == ArtworkLimits.motionAlbumKey(album: "BULLY", artist: "Ye", type: "tall"), "two songs of one album restart the lock-screen motion cover when their names differ only in case")
         #expect(!(ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "tall") == ArtworkLimits.motionAlbumKey(album: "Bully", artist: "Ye", type: "square")), "a square motion cover is kept for the tall lock-screen slot")
@@ -205,6 +212,12 @@ struct MotionCoverTests {
         blue.add(album: weezer, address: trackCover, storeID: nil)
         #expect(blue.shows(album: weezer, address: trackCover, storeID: nil), "a song the lookup found to be the same album is looked up again on every play")
         #expect(!(blue.shows(album: weezer, address: greenCover, storeID: "221")), "adding one song to the shown album lets a song of another album keep its moving cover")
+        let discTwo = "https://covers.example/weezer-disc-2.jpg"
+        #expect(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: "1001"), "a song of the shown album with its own cover file and no store id drops the moving cover until its lookup ends, though the lookup already found the album")
+        #expect(!(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: "2002")), "a song whose lookup found another album keeps the shown album's moving cover")
+        #expect(!(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: nil)), "a song not looked up yet keeps the shown album's moving cover")
+        #expect(!(blue.shows(album: ArtworkLimits.motionAlbumKey(album: "Weezer", artist: "Weezer", type: "square"), address: discTwo, storeID: nil, knownAlbumID: "1001")), "a square moving cover is kept for the tall lock-screen slot when the album id is known")
+        #expect(!(blue.shows(album: nil, address: discTwo, storeID: nil, knownAlbumID: "1001")), "a song with no album title keeps the shown moving cover when the album id is known")
 
 
     }
