@@ -259,12 +259,7 @@ final class LibraryState {
     }
 
     func resolve(_ albumID: String) -> String {
-        var id = albumID
-        var seen: Set<String> = [id]
-        while albums[id] == nil, let next = renamed[id], seen.insert(next).inserted {
-            id = next
-        }
-        return id
+        AlbumLookup.resolve(albumID, isPresent: { albums[$0] != nil }, renamed: renamed)
     }
 
     func album(_ id: String) -> LocalAlbum? {
@@ -277,6 +272,10 @@ final class LibraryState {
 
     func version(of albumID: String) -> Int {
         versions[resolve(albumID)] ?? 0
+    }
+
+    func holdingAlbum(ofSong songID: String) -> LocalAlbum? {
+        albumOfSong[songID].flatMap { albums[$0] }
     }
 
     func isFavorite(_ songID: String) -> Bool {
@@ -407,13 +406,14 @@ final class LibraryState {
         }
     }
 
-    enum Signal: Sendable { case refreshed, albumIndexChanged }
+    enum Signal: Sendable { case refreshed, albumIndexChanged, album(String) }
 
     func watch(_ signal: Signal, _ action: @escaping @MainActor () -> Bool) {
         withObservationTracking {
             switch signal {
             case .refreshed: _ = refreshes
             case .albumIndexChanged: _ = albumIndexes
+            case .album(let id): _ = version(of: id)
             }
         } onChange: {
             Task { @MainActor in
@@ -576,13 +576,9 @@ final class LibraryState {
         var nextKept = kept
         for (id, item) in songs where nextSongs[id] == nil { nextKept[id] = item }
         for id in nextSongs.keys { nextKept[id] = nil }
-        var nextRenamed = renamed
-        for (oldID, old) in albums where next[oldID] == nil {
-            if let target = old.tracks.lazy.compactMap({ owner[$0.id] }).first {
-                nextRenamed[oldID] = target
-            }
-        }
-        for id in next.keys { nextRenamed[id] = nil }
+        var gone: [String: [String]] = [:]
+        for (oldID, old) in albums where next[oldID] == nil { gone[oldID] = old.tracks.map(\.id) }
+        let nextRenamed = AlbumLookup.renames(renamed, gone: gone, owner: owner, present: next.keys)
         var nextVersions = versions
         var changed: [String] = []
         for (id, album) in next where albums[id] != album {
