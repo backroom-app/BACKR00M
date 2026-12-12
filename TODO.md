@@ -269,7 +269,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Search
 - [ ] (?) Owner to check on phone (Nov 28): Library shows behind Search (no shrink), no back arrow, left-edge swipe closes, pencil edits recent searches (per tab), rows line up with the bar, Modules glass grows, no loading circle on a search already done, no swipe-delete on albums not in the library.
 - [ ] (?) Owner to check on phone (Nov 28, 2nd build): album download check waits for every song; in-library albums from Search open as the library page (button wheel); music videos show the TV icon; left-edge swipe shrinks Search into the Library title with the finger.
-- [ ] (?) Should album downloads skip music videos (one was only a 30 s preview)?
+- [x] Downloads skip catalog music videos (owner, Dec 12: "Music videos for sure"): album downloads leave them out and the album's check no longer waits for them; downloading one video alone says it is only Apple's 30-second preview; only downloads you started toast what was missed.
 - [ ] (?) Album opened from Search: left swipe back now follows the finger (the keyboard no longer pops up on the way back). Owner to check.
 - [ ] (?) Search glass doesn't animate growing when going back to a finished search: which moment exactly?
 - [ ] (?) Owner to check (Nov 28, next build): open/close fade from a blur, pull down never closes, glass shrinks then grows when switching tabs, swipe on the search bar switches tabs, keyboard pull smoothness.
