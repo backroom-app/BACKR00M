@@ -24,6 +24,10 @@ enum SheetFit {
             return 0
         }
 
+        static func of(_ measured: CGFloat?) -> Footer {
+            measured.map(Footer.measured) ?? .pending
+        }
+
         static func combined(_ a: Footer, _ b: Footer) -> Footer {
             switch (a, b) {
             case (.pending, _), (_, .pending): .pending
