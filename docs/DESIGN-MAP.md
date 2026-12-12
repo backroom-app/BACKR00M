@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-547 values, 1445 uses.
+549 values, 1447 uses.
 
 ## Shared values
 
@@ -1503,7 +1503,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-35 values of its own (`Design.Shared`).
+37 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1550,16 +1550,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 16: `Design.List.side` (line 128)
 - other 16: `Design.List.side` (line 128)
 
-**DotRingLoader** (`Shared/DotRing.swift`)
-
-- other 20: `Design.Shared.loadingRing` (line 32)
-- other 20: `Design.Shared.loadingRing` (line 37)
-- other 3.5: `Design.Shared.loadingDot` (line 37)
-
-**SongLoadingMark** (`Shared/DotRing.swift`)
-
-- other 56: `Design.Shared.loadingRingLargest` (line 69)
-
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
 - corner 2: `Design.Shared.explicitBadgeListCorner` (line 41)
@@ -1572,6 +1562,21 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **InitialLetter** (`Shared/InitialLetter.swift`)
 
 - other 0.42: `Design.Shared.initialLetterShare` (line 10)
+
+**GlassRing** (`Shared/LoadingRingView.swift`)
+
+- other 1: `Design.Shared.loadingRingRim` (line 36)
+- other 1: `Design.Shared.loadingRingRim` (line 39)
+
+**LoadingRingView** (`Shared/LoadingRingView.swift`)
+
+- other 20: `Design.Shared.loadingRing` (line 4)
+- other 0.18: `Design.Shared.loadingRingBand` (line 9)
+
+**SongLoadingMark** (`Shared/LoadingRingView.swift`)
+
+- other 0.6: `Design.Shared.loadingRingShare` (line 58)
+- other 56: `Design.Shared.loadingRingLargest` (line 58)
 
 **Picture** (`Shared/Picture.swift`)
 
