@@ -7,6 +7,7 @@ enum LibraryChange: Sendable {
     case merge(albumIDs: [String], title: String, artist: String?)
     case unmerge(recordID: String)
     case playlistItemRemoved(itemID: String, playlistID: UUID)
+    case playlistRenamed(id: UUID, name: String)
     case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
@@ -28,6 +29,7 @@ struct LibraryWriter: Sendable {
     var unmerge: @Sendable (String) -> Void
     var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
     var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
@@ -55,6 +57,9 @@ struct LibraryWriter: Sendable {
         },
         playlistArtwork: { file, match in
             PlaylistStore.shared.replaceArtwork(file: file, where: match)
+        },
+        renamePlaylist: { id, name in
+            PlaylistStore.shared.rename(id: id, name: name)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
 }
@@ -171,6 +176,8 @@ final class LibraryState {
             writer.removePlaylistItem(itemID, playlistID)
         case .playlistArtwork(let file, let match):
             writer.playlistArtwork(file, match)
+        case .playlistRenamed(let id, let name):
+            writer.renamePlaylist(id, name)
         case .cover(let id, let url):
             applyCover(resolve(id), url)
         case .favorite(let item, let on):
@@ -244,7 +251,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .downloads, .refreshed:
+        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistRenamed:
             break
         }
     }

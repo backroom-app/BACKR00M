@@ -8,13 +8,15 @@ func expect(_ ok: Bool, _ what: String) {
 
 final class Calls: @unchecked Sendable {
     var removed: [(String, UUID)] = []
+    var renamed: [(UUID, String)] = []
 }
 
 @MainActor func run() {
     let calls = Calls()
     let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
-                               playlistArtwork: { _, _ in })
+                               playlistArtwork: { _, _ in },
+                               renamePlaylist: { id, name in calls.renamed.append((id, name)) })
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -30,6 +32,12 @@ final class Calls: @unchecked Sendable {
     expect(calls.removed.count == 1 && calls.removed[0].0 == "b" && calls.removed[0].1 == list,
            "an unreported removal calls the writer once with the same song and playlist")
     expect(Activity.notes.isEmpty, "an unreported removal adds no note")
+
+    Activity.notes = []
+    state.apply(.playlistRenamed(id: list, name: "Road"))
+    expect(calls.renamed.count == 1 && calls.renamed[0].0 == list && calls.renamed[0].1 == "Road",
+           "a rename calls the writer once with the same playlist and name")
+    expect(Activity.notes.isEmpty, "a rename adds no note, as the playlist page's rename adds none today")
 }
 
 MainActor.assumeIsolated { run() }

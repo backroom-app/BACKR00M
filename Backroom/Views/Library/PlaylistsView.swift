@@ -182,7 +182,7 @@ struct PlaylistDetailView: View {
         .alert("Rename Playlist", isPresented: $renaming) {
             TextField("Name", text: $draftName)
             Button("Rename") {
-                store.rename(id: playlistID, name: draftName)
+                state.apply(.playlistRenamed(id: playlistID, name: draftName))
                 draftName = ""
             }
             Button("Cancel", role: .cancel) { draftName = "" }
