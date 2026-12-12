@@ -7,12 +7,7 @@ import UniformTypeIdentifiers
 enum AlbumEdits {
     static func storeCover(albumTitle: String, disc: Int,
                            _ makeData: @escaping @Sendable () async -> Data?) async -> URL? {
-        let key = albumTitle.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        let slot = key.isEmpty ? "custom.\(UUID().uuidString)" : key
-        return await Work.background(.userInitiated) { () -> URL? in
-            guard let data = ImageStore.pickedCover(await makeData()) else { return nil }
-            return ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: disc)
-        }
+        await Covers.keepPicked(album: albumTitle, disc: disc) { await makeData().map { [$0] } ?? [] }
     }
 
     @MainActor
