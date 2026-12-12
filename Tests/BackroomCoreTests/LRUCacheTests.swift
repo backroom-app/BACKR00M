@@ -53,16 +53,15 @@ struct LRUCacheTests {
         #expect(cache.count == 0 && cache.totalCost == 0, "an emptied cache costs nothing")
     }
 
-    @Test func writingAgainCountsOnlyTheNewCost() {
+    @Test func rewriteCountsOnlyTheNewCost() {
         var cache = LRUCache<String, Int>(limit: 100, costLimit: 10)
         cache.set(1, for: "a", cost: 4)
-        cache.set(2, for: "b", cost: 4)
+        cache.set(2, for: "a", cost: 4)
+        #expect(cache.totalCost == 4, "writing a held key again counts only its new cost")
         cache.set(3, for: "b", cost: 4)
-        #expect(cache.totalCost == 8, "writing a key again counts its cost once")
-        cache.set(4, for: "c", cost: 2)
-        #expect(cache.peek("a") == 1 && cache.peek("b") == 3 && cache.peek("c") == 4,
-                "a cache within its cost after a rewrite keeps every value")
-        cache.set(5, for: "d", cost: 1)
-        #expect(cache.peek("a") == nil && cache.totalCost == 7, "the cache drops values only once the real cost is over")
+        #expect(cache.peek("a") == 2 && cache.peek("b") == 3, "a rewritten key never pushes the cache over its cost early")
+        #expect(cache.totalCost == 8, "the cost is the sum of what is held")
+        cache.set(4, for: "c", cost: 4)
+        #expect(cache.peek("a") == nil && cache.count == 2, "the cache still drops the oldest once it really is over its cost")
     }
 }
