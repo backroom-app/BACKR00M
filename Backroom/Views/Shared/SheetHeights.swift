@@ -1,53 +1,5 @@
 import SwiftUI
 
-enum SheetFit {
-    enum Heights: Equatable {
-        case measuring
-        case fits(CGFloat)
-        case grows
-
-        var showsDragBar: Bool { self == .grows }
-    }
-
-    static func listNeed(content: CGSize, insetTop: CGFloat, container: CGSize) -> CGFloat? {
-        guard content.height > 0, content.width <= container.width + 1 else { return nil }
-        return content.height + insetTop
-    }
-
-    static func heights(after old: Heights, need: CGFloat?, full: CGFloat) -> Heights {
-        guard let need, need > 0, full > 0 else { return old }
-        if need > full + 1 { return .grows }
-        if case .fits(let shown) = old, abs(shown - need) < 1 { return old }
-        return .fits(min(need.rounded(.up), full))
-    }
-
-    struct Fitter: Equatable {
-        private(set) var heights = Heights.measuring
-        private var own: CGFloat = 0
-        private var room: CGFloat = 0
-        private var list: CGFloat?
-        private var footer: CGFloat = 0
-
-        mutating func footer(_ height: CGFloat, full: CGFloat) { footer = height; refit(full) }
-        mutating func own(_ height: CGFloat, full: CGFloat) { own = height; refit(full) }
-        mutating func room(_ height: CGFloat, full: CGFloat) { room = height; refit(full) }
-        mutating func list(_ need: CGFloat?, full: CGFloat) {
-            guard let need else { return }
-            list = need
-            refit(full)
-        }
-
-        private mutating func refit(_ full: CGFloat) {
-            if let list, full > 0, list + footer > full / 2 + 1 {
-                heights = .grows
-                return
-            }
-            let need = list.map { $0 + footer } ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
-            heights = SheetFit.heights(after: heights, need: need, full: full)
-        }
-    }
-}
-
 extension View {
     func fittedSheetHeights(_ fitted: Bool = true) -> some View {
         modifier(FittedSheetHeights(fitted: fitted, measured: nil))
@@ -73,14 +25,14 @@ private struct FittedSheetHeights: ViewModifier {
     func body(content: Content) -> some View {
         if fitted {
             content
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, full: Self.full) }
-                .onPreferenceChange(SheetFooterHeight.self) { fitter.footer($0, full: Self.full) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, screen: Self.screen) }
+                .onPreferenceChange(SheetFooterHeight.self) { fitter.footer($0, screen: Self.screen) }
                 .onScrollGeometryChange(for: CGFloat?.self) { geometry in
                     SheetFit.listNeed(content: geometry.contentSize, insetTop: geometry.contentInsets.top,
                                       container: geometry.containerSize)
-                } action: { _, need in fitter.list(need, full: Self.full) }
+                } action: { _, need in fitter.list(need, screen: Self.screen) }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.room($0, full: Self.full) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.room($0, screen: Self.screen) }
                 .presentationDetents(detents)
                 .presentationDragIndicator(heights.showsDragBar ? .visible : .hidden)
                 .presentationContentInteraction(.resizes)
@@ -91,7 +43,7 @@ private struct FittedSheetHeights: ViewModifier {
 
     private var heights: SheetFit.Heights {
         guard let measured else { return fitter.heights }
-        return SheetFit.heights(after: fitter.heights, need: measured, full: Self.full)
+        return SheetFit.heights(after: fitter.heights, need: measured, screen: Self.screen)
     }
 
     private var detents: Set<PresentationDetent> {
@@ -102,22 +54,24 @@ private struct FittedSheetHeights: ViewModifier {
         }
     }
 
-    private static var full: CGFloat {
-        guard let window = UIApplication.shared.appKeyWindow else { return 0 }
-        return window.bounds.height - window.safeAreaInsets.top
+    private static var screen: SheetFit.Screen {
+        guard let window = UIApplication.shared.appKeyWindow else { return SheetFit.Screen(full: 0, medium: 0) }
+        return SheetFit.Screen(full: window.bounds.height - window.safeAreaInsets.top, medium: window.bounds.height / 2)
     }
 }
 
 private struct SheetFooterHeight: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
+    static let defaultValue = SheetFit.Footer.none
+    static func reduce(value: inout SheetFit.Footer, nextValue: () -> SheetFit.Footer) {
+        value = SheetFit.Footer.combined(value, nextValue())
+    }
 }
 
 struct SheetBottomStack<Content: View, Footer: View>: View {
     var onFooterHeight: (CGFloat) -> Void = { _ in }
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
-    @State private var footerHeight: CGFloat = 0
+    @State private var footerHeight: CGFloat?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -130,7 +84,7 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
                 }
         }
         .ignoresSafeArea(.container, edges: .bottom)
-        .preference(key: SheetFooterHeight.self, value: footerHeight)
+        .preference(key: SheetFooterHeight.self, value: footerHeight.map { SheetFit.Footer.measured($0) } ?? .measured(0))
     }
 }
 
