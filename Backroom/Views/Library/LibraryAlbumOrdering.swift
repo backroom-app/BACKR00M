@@ -8,7 +8,7 @@ extension AlbumOrder {
 
     @MainActor
     static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum] {
-        let plays = choice.sort == .mostListened ? PlayHistoryStore.shared.albumPlayCounts() : [:]
+        let plays = choice.sort == .mostListened ? PlayHistory.shared.albumPlays() : [:]
         let colors = CoverColors.shared
         return arrange(recent, sort: choice.sort, flipped: choice.flipped, saved: saved) { album in
             AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName,

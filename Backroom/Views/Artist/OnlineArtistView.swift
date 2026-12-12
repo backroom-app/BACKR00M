@@ -67,9 +67,11 @@ struct OnlineArtistView: View {
         _videos = State(initialValue: content.videos)
         _bannerURL = State(initialValue: content.bannerURL)
         _page = State(initialValue: content.page)
-        let cachedLogo = ArtistLogo.cachedFile(artistID: artist.artistID)
-        _logoFile = State(initialValue: cachedLogo)
-        _logoImage = State(initialValue: cachedLogo.flatMap { Covers.image($0, pixels: 1200) })
+        let logoURL = ArtistLogo.address(template: content.page?.artistLogoTemplate,
+                                         sourceHeight: content.page?.artistLogoHeight)
+        let shownLogo = logoURL.flatMap { Covers.image($0, pixels: ArtistLogo.pixels) }
+        _logoFile = State(initialValue: shownLogo == nil ? nil : logoURL)
+        _logoImage = State(initialValue: shownLogo)
         _isLoading = State(initialValue: false)
     }
 
@@ -1048,13 +1050,8 @@ struct OnlineArtistView: View {
         guard let apple = content.page, logoFile == nil else { return }
         logoFetcher?.cancel()
         logoFetcher = Work.later(.utility) {
-            if let cached = ArtistLogo.cachedFile(artistID: artist.artistID) {
-                await MainActor.run { logoFile = cached }
-                return
-            }
-            guard let template = apple.artistLogoTemplate else { return }
-            let url = await ArtistLogo.fetchPNG(
-                from: template,
+            let url = await ArtistLogo.load(
+                template: apple.artistLogoTemplate,
                 sourceHeight: apple.artistLogoHeight,
                 artistID: artist.artistID
             )
@@ -1067,11 +1064,11 @@ struct OnlineArtistView: View {
             logoImage = nil
             return
         }
-        if Covers.has(file, pixels: 1200), let hit = Covers.image(file, pixels: 1200) {
+        if Covers.has(file, pixels: ArtistLogo.pixels), let hit = Covers.image(file, pixels: ArtistLogo.pixels) {
             logoImage = hit
             return
         }
-        let loaded = await Covers.load(file, pixels: 1200)
+        let loaded = await Covers.load(file, pixels: ArtistLogo.pixels, keepsOnDisk: true)
         guard !Task.isCancelled else { return }
         logoImage = loaded
     }
