@@ -107,8 +107,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:285`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryState: `Backend/State/LibraryState.swift:292`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -205,7 +205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
-- Song: `Backend/Models/Models.swift:65`
+- Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -224,9 +224,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (22 types)
 
-- Album: `Backend/Models/Models.swift:80`
+- Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
-- AlbumSection: `Backend/Models/Models.swift:133`
+- AlbumSection: `Backend/Models/Models.swift:134`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
@@ -236,7 +236,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:249`
+- LibraryState: `Backend/State/LibraryState.swift:256`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

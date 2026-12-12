@@ -1077,7 +1077,7 @@ struct SearchView: View {
 
     /// One row of the unified list.
     @ViewBuilder
-    private func rowView(_ row: SearchService.SearchRow) -> some View {
+    private func rowView(_ row: SearchService.SearchRow, shown: [String: SongShown]) -> some View {
         switch row {
         case .song(let song):
             // Sibling tap zones, never nested: the body plays, the dots open
@@ -1092,7 +1092,7 @@ struct SearchView: View {
                             .songLoading(song.id)
                         featureTexts(title: song.title,
                                      subtitle: kindSubtitle("Song", artist: song.artistName),
-                                     isExplicit: song.isExplicit, songID: song.id)
+                                     shown: shown[song.id] ?? LibraryState.shared.shown(song))
                     }
                 }
                 .buttonStyle(.plain)
@@ -1299,7 +1299,7 @@ struct SearchView: View {
             featureRow(artworkURL: song.artworkURL,
                        title: song.title,
                        subtitle: kindSubtitle("Song", artist: song.artistName),
-                       isExplicit: song.isExplicit, songID: song.id) {}
+                       songID: song.id, shown: LibraryState.shared.shown(song)) {}
         }
         .buttonStyle(.plain)
         .contentShape(Rectangle())
@@ -1322,9 +1322,13 @@ struct SearchView: View {
 
     @ViewBuilder
     private var resultsSection: some View {
+        let shown = Self.shownByID(catalog.rows.compactMap { row -> MediaItem? in
+            if case .song(let song) = row { return song }
+            return nil
+        })
         Section {
             ForEach(catalog.rows) { row in
-                rowView(row)
+                rowView(row, shown: shown)
                     // The trace has rows starting at 20 pt (artwork at x=60 px);
                     // a plain list insets to 16.
                 }
@@ -1334,6 +1338,7 @@ struct SearchView: View {
     @ViewBuilder
     private var moduleResultSections: some View {
         ForEach(moduleSections) { section in
+            let shown = Self.shownByID(section.hits)
             Section {
                 sectionTitle(section.name)
                 ForEach(section.hits) { song in
@@ -1341,7 +1346,7 @@ struct SearchView: View {
                         featureRow(artworkURL: song.artworkURL,
                                    title: song.title,
                                    subtitle: kindSubtitle("Song", artist: song.artistName),
-                                   isExplicit: song.isExplicit, songID: song.id) {}
+                                   songID: song.id, shown: shown[song.id] ?? LibraryState.shared.shown(song)) {}
                     }
                     .buttonStyle(.plain)
                     .contentShape(Rectangle())
@@ -1414,6 +1419,10 @@ struct SearchView: View {
         zoomGrid.open(id: "ranked:\(item.id)", title: item.title, page: OnlinePlaylistView(playlist: playlist))
     }
 
+    private static func shownByID(_ songs: [MediaItem]) -> [String: SongShown] {
+        Dictionary(LibraryState.shared.shown(songs).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
     private func chevron() -> some View {
         Image(icon: "chevron.right")
             .font(.system(size: Design.Search.chevronSize, weight: .medium))
@@ -1426,11 +1435,15 @@ struct SearchView: View {
     /// Shared by featureRow and the song row so the two can never drift.
     /// (15.5 → 15.2 → 15.0: trace "MUSIC" 135 px wide, 32 px cap; 13 → 12.6:
     /// 13 × 362/373 = 12.62 against the trace's "Album · Playboi Carti".)
-    private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false, songID: String? = nil) -> some View {
+    private func featureTexts(title: String, subtitle: String, isExplicit: Bool = false, shown: SongShown? = nil) -> some View {
         VStack(alignment: .leading, spacing: Design.Space.xxs) {
             HStack(spacing: Design.Search.featureTitleGap) {
                 Text(title).font(.system(size: Design.TextSize.subheadline)).foregroundStyle(.white).lineLimit(1)
-                if isExplicit { ExplicitBadge.list(songID) }
+                if let shown {
+                    if shown.rating != .plain { ExplicitBadge.list(shown: shown) }
+                } else if isExplicit {
+                    ExplicitBadge.list()
+                }
             }
             Text(subtitle).font(.system(size: Design.Search.featureSubtitleSize)).foregroundStyle(.secondary).lineLimit(1)
         }
@@ -1446,6 +1459,7 @@ struct SearchView: View {
                                             subtitle: String,
                                             isExplicit: Bool = false,
                                             songID: String? = nil,
+                                            shown: SongShown? = nil,
                                             isArtist: Bool = false,
                                             zoomID: String? = nil,
                                             @ViewBuilder trailing: () -> Trailing) -> some View {
@@ -1457,7 +1471,7 @@ struct SearchView: View {
                     .albumZoomAnchor(id: zoomID ?? "", in: zoomID == nil ? nil : zoomGrid, side: 56)
                     .songLoading(songID)
             }
-            featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit, songID: songID)
+            featureTexts(title: title, subtitle: subtitle, isExplicit: isExplicit, shown: shown)
             Spacer(minLength: 8)
             trailing()
         }
