@@ -30,8 +30,14 @@ want Jobs.md '- Network, Lyrics: touched only where a job needs it.'
 want Jobs.md '- the row'"'"'s own retry loop'
 grep -qF -- '- `Views/Shared/SlotRow.swift`' $tmpdir/docs/map/Jobs.md && { print -r -- "a type the front door hands out, named with its outer type, was counted as a loose end"; fail=1 }
 grep -qF -- '- `Views/Shared/Grid.swift`' $tmpdir/docs/map/Jobs.md && { print -r -- "a generic parameter named like a job's type was counted as a loose end"; fail=1 }
+want Jobs.md '- `Views/Shared/Path.swift` (1): TuneFetcher'
+want Jobs.md 'Not counted (from `docs/API.md`): `TuneDisk.folder`: the one path to the tunes'
+want Jobs.md 'Not counted (from `docs/API.md`): `TuneKey`: a plain value rule every job shares'
+grep -qE -- '^- `Views/Shared/Path.swift` \([0-9]+\): .*TuneDisk' $tmpdir/docs/map/Jobs.md && { print -r -- "a type named only through a member listed under Not counted was counted as a loose end"; fail=1 }
+grep -qE -- '^- `Views/Shared/Path.swift` \([0-9]+\): .*TuneKey' $tmpdir/docs/map/Jobs.md && { print -r -- "a type listed under Not counted, or its nested type, was counted as a loose end"; fail=1 }
+[[ $(grep -cE -- '^- `Views/Shared/Path.swift` \(' $tmpdir/docs/map/Jobs.md) == 1 ]] || { print -r -- "a file listed in two jobs' folders was not owned by the job that names the file itself"; fail=1 }
 grep -qF -- '- `Views/Shared/Row.swift` (1): TuneCache' $tmpdir/docs/map/Jobs.md && { print -r -- "a front door type was counted as a loose end"; fail=1 }
-head -1 $tmpdir/docs/map/INDEX.md | grep -qxF 'Loose ends: Cache 1 · Later 4 (total 5)' || { print -r -- "INDEX.md does not start with the per-job loose ends"; fail=1 }
+head -1 $tmpdir/docs/map/INDEX.md | grep -qxF 'Loose ends: Cache 1 · Later 4 · Fetch 1 (total 6)' || { print -r -- "INDEX.md does not start with the per-job loose ends"; fail=1 }
 grep -qF 'Loose ends: ' $tmpdir/docs/map/network.html || { print -r -- "network.html has no loose ends count"; fail=1 }
 grep -q 'hidden' $tmpdir/docs/map/Backend-Playback.md && { print -r -- "a private function was listed"; fail=1 }
 grep -qE '<(script|link)[^>]+(src|href)=' $tmpdir/docs/map/network.html && { print -r -- "network.html loads an outside file"; fail=1 }

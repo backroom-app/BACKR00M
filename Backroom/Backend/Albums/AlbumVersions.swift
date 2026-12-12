@@ -27,6 +27,52 @@ enum AlbumVersions {
         }
     }
 
+    private struct Kept: Codable, Sendable {
+        let ids: Set<String>
+        let settled: Bool
+    }
+
+    private static let keptMemo = Store<String, Kept>(StorePolicy(
+        name: "AlbumVersionExtras",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { kept, _ in kept.settled },
+        persistence: .memory
+    ))
+
+    private static func memoKey(_ version: LocalAlbum, _ regular: LocalAlbum) -> String {
+        let songs = { (album: LocalAlbum) in
+            album.tracks.map { track in
+                "\(SameRecording.fileStamp(track.id))~\(track.title)~\(track.duration.map { "\($0)" } ?? "-")~\(track.source.localFileURL?.path ?? "-")"
+            }.joined(separator: "/")
+        }
+        return "\(version.id)|\(regular.id)|\(songs(version))|\(songs(regular))"
+    }
+
+    static func shownExtras(of version: LocalAlbum, beside regular: LocalAlbum) -> Set<String>? {
+        keptMemo.peek(memoKey(version, regular)).value?.ids
+    }
+
+    static func extrasSettled(of version: LocalAlbum, beside regular: LocalAlbum) -> Bool {
+        if case .fresh = keptMemo.peek(memoKey(version, regular)) { return true }
+        return false
+    }
+
+    static func rememberKnownExtras(of version: LocalAlbum, beside regular: LocalAlbum) {
+        guard !extrasSettled(of: version, beside: regular),
+              let kept = cachedExtras(of: version, beside: regular) else { return }
+        keptMemo.put(Kept(ids: Set(kept.map(\.id)), settled: true), for: memoKey(version, regular))
+    }
+
+    static func loadExtras(of version: LocalAlbum, beside regular: LocalAlbum) async -> Bool {
+        let kept = await extras(of: version, beside: regular)
+        guard !Task.isCancelled else { return false }
+        let ids = Set(kept.map(\.id))
+        let settled = cachedExtras(of: version, beside: regular).map { Set($0.map(\.id)) == ids } ?? false
+        keptMemo.put(Kept(ids: ids, settled: settled), for: memoKey(version, regular))
+        return true
+    }
+
     static func cachedExtras(of version: LocalAlbum, beside regular: LocalAlbum) -> [MediaItem]? {
         guard version.id != regular.id else { return version.tracks }
         let regularTitles = Set(regular.tracks.map { songKey($0.title) })
@@ -110,6 +156,10 @@ enum SameRecording {
 
     private static func stamped(_ id: String) -> String {
         replaced[id].map { "\(id)#\($0)" } ?? id
+    }
+
+    static func fileStamp(_ id: String) -> String {
+        stamped(id)
     }
 
     static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool? {

@@ -74,10 +74,12 @@ Used by 1 files: `Views/QueueTab/DuplicatesView.swift` 3
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### archive (2 types)
+### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:178`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- LibraryFiles: `Backend/State/LibraryState.swift:770`
+- LibraryState: `Backend/State/LibraryState.swift:799`
 
 ### archiveCount (2 types)
 
@@ -88,7 +90,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:706`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:703`
 
 ### bitrate (3 types)
 
@@ -170,10 +172,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (5 types)
+### keep (6 types)
 
+- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -210,11 +213,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:16`
+- Covers: `Backend/Artwork/Covers.swift:22`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

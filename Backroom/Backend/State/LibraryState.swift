@@ -14,7 +14,7 @@ enum LibraryChange: Sendable {
     case playlistCreated(id: UUID, name: String)
     case playlistItemsAdded([MediaItem], playlistID: UUID)
     case playlistItemsMoved(itemIDs: [String], from: UUID, to: UUID)
-    case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
+    case catalogCover(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favoriteToggled(MediaItem)
@@ -83,9 +83,9 @@ struct LibraryWriter: Sendable {
     let restoreRows: @Sendable ([MediaItem]) -> Void
     let deleteRows: @Sendable (Set<String>) -> Void
     let missingSongs: @Sendable () -> [MediaItem]
-    let rescan: @MainActor @Sendable () async -> Void
     let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
     let reload: @MainActor @Sendable () async -> Void
+    let files: LibraryFiles
 
     init(tags: @escaping @Sendable ([String: DatabaseStore.TagOverride?]) -> Void,
          downloadTags: @escaping @Sendable (URL, DatabaseStore.TagOverride) -> Void,
@@ -105,10 +105,10 @@ struct LibraryWriter: Sendable {
          restoreRows: @escaping @Sendable ([MediaItem]) -> Void,
          deleteRows: @escaping @Sendable (Set<String>) -> Void,
          missingSongs: @escaping @Sendable () -> [MediaItem],
-         rescan: @escaping @MainActor @Sendable () async -> Void,
          override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride?,
          reload: @escaping @MainActor @Sendable () async -> Void,
-         moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void) {
+         moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void,
+         files: LibraryFiles) {
         self.tags = tags
         self.downloadTags = downloadTags
         self.merge = merge
@@ -128,9 +128,9 @@ struct LibraryWriter: Sendable {
         self.restoreRows = restoreRows
         self.deleteRows = deleteRows
         self.missingSongs = missingSongs
-        self.rescan = rescan
         self.override = override
         self.reload = reload
+        self.files = files
     }
 
     static func settled() async { await Work.io.flush() }
@@ -184,7 +184,6 @@ struct LibraryWriter: Sendable {
         },
         deleteRows: { ids in DatabaseStore.deleteFromDatabase(itemIDs: ids) },
         missingSongs: { DatabaseStore.missingTracks() },
-        rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         override: { DatabaseStore.tagOverride(for: $0) },
         reload: {
             await LibraryWriter.settled()
@@ -192,7 +191,8 @@ struct LibraryWriter: Sendable {
         },
         moveFavorites: { ids, copy in
             FavoritesStore.shared.moveDownloaded(LibraryWrite(), streamIDs: ids, to: copy)
-        })
+        },
+        files: .disk)
 }
 
 extension PlaylistStore {
@@ -382,8 +382,8 @@ final class LibraryState {
             reloadAfterEdit()
         case .playlistItemRemoved(let itemID, let playlistID):
             writer.removePlaylistItem(itemID, playlistID)
-        case .playlistArtwork(let file, let match):
-            writer.playlistArtwork(file, match)
+        case .catalogCover(let file, let match):
+            showCatalogCover(file, match)
         case .playlistRenamed(let id, let name):
             writer.renamePlaylist(id, name)
         case .playlistReordered(let id, let itemIDs):
@@ -417,11 +417,11 @@ final class LibraryState {
         case .downloadRemoved(let rows):
             if !rows.isEmpty { AlbumDownloads.addedToLibrary(ids: Set(rows.map(\.id))) }
             writer.restoreRows(rows)
-            rescanAfterRows()
+            rescanLater()
         case .albumDeleted(let ids):
             writer.deleteRows(ids)
             dropMissing(ids)
-            rescanAfterRows()
+            rescanLater()
         case .forgetSongs(let ids):
             guard !ids.isEmpty else { break }
             writer.deleteRows(ids)
@@ -456,7 +456,7 @@ final class LibraryState {
             note("Unmerging an album", .text(""), nil)
         case .playlistItemRemoved(_, let playlistID):
             note("Removing a song from", .text(playlistNames[playlistID.uuidString] ?? "a playlist"), nil)
-        case .playlistArtwork(let file, _):
+        case .catalogCover(let file, _):
             note("Playlist artwork", .url(file), nil)
         case .cover(let id, _):
             note("New cover for", .text(album(id)?.title ?? "an album"), nil)
@@ -617,9 +617,9 @@ final class LibraryState {
         }
     }
 
-    private func rescanAfterRows() {
-        let writer = self.writer
-        Task { @MainActor in await writer.rescan() }
+    private func rescanLater() {
+        let files = writer.files
+        Task { @MainActor in await files.rescan() }
     }
 
     private func applyCover(_ id: String, _ url: URL?) {
@@ -632,6 +632,20 @@ final class LibraryState {
         var next = albums
         next[id] = album.replacing(tracks: tracks).replacing(artworkURL: url)
         commit(next, order: albumIDs)
+    }
+
+    private func showCatalogCover(_ file: URL, _ match: @escaping @MainActor @Sendable (MediaItem) -> Bool) {
+        writer.files.catalogCover(file, match)
+        writer.playlistArtwork(file, match)
+        var touched: Set<String> = []
+        for (id, song) in songs where song.artworkURL != file && match(song) {
+            fields.songs[id] = song.withArtwork(file)
+            if let owner = albumOfSong[id] { touched.insert(owner) }
+        }
+        for (id, song) in kept where song.artworkURL != file && match(song) {
+            fields.kept[id] = song.withArtwork(file)
+        }
+        if !touched.isEmpty { regroup(touched) }
     }
 
     private func retag(_ edits: [String: DatabaseStore.TagOverride?]) {
@@ -745,5 +759,63 @@ final class LibraryState {
             fields.albumIDs = order
             fields.listVersion += 1
         }
+    }
+}
+
+struct LibraryFiles: Sendable {
+    let loaded: @MainActor @Sendable () async -> Void
+    let rescan: @MainActor @Sendable () async -> Void
+    let sameRecordings: @MainActor @Sendable () -> [[String]]
+    let duplicatePairs: @MainActor @Sendable () async -> LibraryDuplicatePairs
+    let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
+    let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
+    let catalogCover: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+}
+
+struct LibraryDuplicatePairs {
+    let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
+    let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
+}
+
+extension LibraryState {
+    func rescan() async {
+        await writer.files.rescan()
+    }
+
+    func songsOnceLoaded() async -> [MediaItem] {
+        await writer.files.loaded()
+        return albumIDs.compactMap { albums[$0] }.flatMap(\.tracks)
+    }
+
+    func sameRecordings() -> [[String]] {
+        writer.files.sameRecordings()
+    }
+
+    func duplicatePairs() async -> LibraryDuplicatePairs {
+        await writer.files.duplicatePairs()
+    }
+
+    @discardableResult
+    func archive(_ songs: [MediaItem]) -> LibraryArchive {
+        let archived = writer.files.archive(songs)
+        guard !archived.moved.isEmpty else { return archived }
+        drop(Set(archived.moved.map(\.id)))
+        rescanLater()
+        return archived
+    }
+
+    func replaceAudio(of song: MediaItem, with file: URL) throws {
+        guard let original = song.localFileURL else { throw CocoaError(.fileNoSuchFile) }
+        try writer.files.replaceAudio(original, file)
+        rescanLater()
+    }
+
+    private func drop(_ ids: Set<String>) {
+        var next = albums
+        for (id, album) in albums where album.tracks.contains(where: { ids.contains($0.id) }) {
+            let left = album.tracks.filter { !ids.contains($0.id) }
+            next[id] = left.isEmpty ? nil : album.replacing(tracks: left)
+        }
+        commit(next, order: albumIDs.filter { next[$0] != nil })
     }
 }

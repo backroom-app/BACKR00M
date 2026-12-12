@@ -187,13 +187,13 @@ struct DownloadedTrackDisc: View {
 final class EmptiedFolderPrompt: ObservableObject {
     static let shared = EmptiedFolderPrompt()
 
-    @Published private(set) var pending: [LibraryScanner.EmptiedFolder] = []
+    @Published private(set) var pending: [EmptiedFolder] = []
 
-    func offer(_ folders: [LibraryScanner.EmptiedFolder]) {
+    func offer(_ folders: [EmptiedFolder]) {
         pending += folders
     }
 
-    func offer(_ folder: LibraryScanner.EmptiedFolder?) {
+    func offer(_ folder: EmptiedFolder?) {
         offer(folder.map { [$0] } ?? [])
     }
 
