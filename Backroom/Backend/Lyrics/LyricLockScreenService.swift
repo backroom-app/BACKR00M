@@ -10,7 +10,7 @@ final class LyricLockScreenService {
     private var activeIndex: Int?
     private var loadTask: Task<Void, Never>?
     private var clockCancellable: AnyCancellable?
-    private var noSyncedLyricsIDs: Set<String> = []
+    private var noSyncedLyricsIDs = CacheMisses(firstWait: .infinity, longestWait: .infinity)
     private var trackedItem: MediaItem?
     private var lastTime: TimeInterval = 0
     private var switchCancellable: AnyCancellable?
@@ -50,10 +50,9 @@ final class LyricLockScreenService {
             guard let self, self.trackID == track.id else { return }
             self.lyrics = synced
             if synced == nil {
-                if self.noSyncedLyricsIDs.count > 256 { self.noSyncedLyricsIDs.removeAll() }
-                self.noSyncedLyricsIDs.insert(track.id)
+                self.noSyncedLyricsIDs.missed(track.id, now: Date())
             } else {
-                self.noSyncedLyricsIDs.remove(track.id)
+                self.noSyncedLyricsIDs.found(track.id)
             }
             if let synced {
                 let duration = track.duration ?? player.duration
@@ -66,7 +65,7 @@ final class LyricLockScreenService {
     }
 
     func isLyricsIntended(for track: MediaItem) -> Bool {
-        ModSettings.shared.lockScreenLyrics && track.id == trackID && !noSyncedLyricsIDs.contains(track.id)
+        ModSettings.shared.lockScreenLyrics && track.id == trackID && noSyncedLyricsIDs.mayTry(track.id, now: Date())
     }
 
     private func stopMonitoring() {
