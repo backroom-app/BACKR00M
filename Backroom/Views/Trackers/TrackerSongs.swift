@@ -45,7 +45,7 @@ enum TrackerSongs {
                   seen.insert(row.track.stableID).inserted else { return nil }
             return item(row, artist: artist, url: url)
         }
-        return OfflineDownloadManager.latestTrackerVersions(items)
+        return TrackerTakes.latestTrackerVersions(items)
     }
 
     private static func resolve(_ rows: [ArtistCatalogView.CatalogRow]) async -> [String: URL?] {
