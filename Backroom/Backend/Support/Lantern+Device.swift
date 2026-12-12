@@ -85,7 +85,7 @@ extension Lantern {
         guard clockWatch == nil else { return }
         clockWatch = NotificationCenter.default.addObserver(forName: .NSSystemClockDidChange, object: nil, queue: nil) { _ in
             logBoot("clock changed")
-            Task { @MainActor in askSoon() }
+            Work.onMain { askSoon() }
         }
     }
 
