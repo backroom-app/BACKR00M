@@ -45,3 +45,20 @@ public struct Just<Output>: Publisher { public typealias Failure = Never
     public func sink(receiveValue: @escaping (Output) -> Void) -> AnyCancellable { receiveValue(output); return AnyCancellable {} }
     public func assign(to published: inout Published<Output>.Publisher) { published.box.value = output }
 }
+public struct DropFirst<Upstream: Publisher>: Publisher {
+    public typealias Output = Upstream.Output
+    public typealias Failure = Upstream.Failure
+    let upstream: Upstream
+    let count: Int
+    final class Seen { var count = 0 }
+    public func sink(receiveValue: @escaping (Output) -> Void) -> AnyCancellable {
+        let seen = Seen(), skip = count
+        return upstream.sink { value in
+            seen.count += 1
+            if seen.count > skip { receiveValue(value) }
+        }
+    }
+}
+extension Publisher {
+    public func dropFirst(_ count: Int = 1) -> DropFirst<Self> { DropFirst(upstream: self, count: count) }
+}
