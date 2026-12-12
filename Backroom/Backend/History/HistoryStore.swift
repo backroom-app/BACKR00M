@@ -12,16 +12,16 @@ final class HistoryStore {
 
     struct UndoOffer: Identifiable, Equatable {
         let id: UUID
-        let text: String
+        let text: Notice
         let at: Date
     }
 
     enum Outcome: Equatable {
-        case done(String)
-        case nothing(String)
-        case failed(String)
+        case done(Notice)
+        case nothing(Notice)
+        case failed(Notice)
 
-        var message: String {
+        var message: Notice {
             switch self {
             case .done(let text), .nothing(let text), .failed(let text): text
             }
@@ -390,7 +390,7 @@ final class HistoryStore {
         guard let operation = await findOperation(operationID) else { return .failed("This change is no longer in your history.") }
         guard ledger.undoneBy(operationID) == nil else { return .nothing("This change was already undone.") }
         var targets: [(UUID, PlaylistState?)] = []
-        var conflicts: [String] = []
+        var conflicts: [Notice] = []
         for revisionID in operation.revisions {
             guard let header = ledger.header(revisionID) else { continue }
             let after = await stateOrNil(revisionID)
