@@ -227,8 +227,12 @@ struct NowPlayingView: View {
     }
 
     private var songFavorited: Bool {
-        guard let songID else { return false }
-        return LibraryState.shared.isFavorite(songID)
+        guard songID != nil else { return false }
+        return currentShown?.isFavorite == true
+    }
+
+    private var currentShown: SongShown? {
+        currentTrack.map { LibraryState.shared.shown($0) }
     }
 
     // MARK: - Bottom row pane buttons (queue ⇄ lyrics)
@@ -394,7 +398,7 @@ struct NowPlayingView: View {
     private func artistMenuRows(albumSymbol: String) -> [UIMenuElement] {
         var rows = TrackNavMenuRows.rows(for: currentTrack, albumSymbol: albumSymbol)
         #if DEBUG
-        if let track = currentTrack, track.isExplicit {
+        if let track = currentTrack, currentShown?.rating != .plain {
             let clean = CleanLibrary.shared.record(for: track.id)
             let title = clean == nil ? "Make Clean" : clean?.playClean == true ? "Play Explicit" : "Play Clean"
             rows.append(UIAction(title: title, image: UIImage.icon(systemName: "checkmark.shield")) { _ in
@@ -722,7 +726,8 @@ struct NowPlayingView: View {
                     // mounts/unmounts. Non-drag swaps (transport button /
                     // auto-next) animate via .id + .transition as before.
                     // The badge sits right after the text; a long title scrolls in what's left of the window.
-                    let explicit = currentTrack?.isExplicit == true
+                    let rating = currentShown?.rating ?? .plain
+                    let explicit = rating != .plain
                     let titleWidth = Self.textWidth(shownTitle, size: 20, weight: .semibold).rounded(.up)
                     let badgedWindow = Self.textWindowWidth - 21.67
                     HStack(spacing: Design.NowPlaying.titleBadgeSpacing) {
@@ -733,7 +738,7 @@ struct NowPlayingView: View {
                                     edgeFade: explicit && titleWidth <= badgedWindow ? 0 : 18,
                                     resetTrigger: isOpen)
                         if explicit {
-                            ExplicitBadge.nowPlaying(currentTrack?.id)
+                            ExplicitBadge.nowPlaying(letter: rating == .cleaned ? "C" : "E")
                                 .padding(Design.Space.m)
                                 .contentShape(Rectangle())
                                 .onTapGesture {
@@ -800,11 +805,11 @@ struct NowPlayingView: View {
                                     HStack(spacing: Design.NowPlaying.titleBadgeSpacing) {
                                         MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                     restInset: 32.67,
-                                                    visibleWidth: next.isExplicit ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
-                                                    edgeFade: next.isExplicit && titleWidth <= badgedWindow ? 0 : 18,
+                                                    visibleWidth: next.rating != .plain ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
+                                                    edgeFade: next.rating != .plain && titleWidth <= badgedWindow ? 0 : 18,
                                                     resetTrigger: isOpen)
-                                        if next.isExplicit {
-                                            ExplicitBadge.nowPlaying(letter: next.isClean ? "C" : "E")
+                                        if next.rating != .plain {
+                                            ExplicitBadge.nowPlaying(letter: next.rating == .cleaned ? "C" : "E")
                                         }
                                     }
                                             .frame(height: Design.NowPlaying.titleRowHeight, alignment: .top)
