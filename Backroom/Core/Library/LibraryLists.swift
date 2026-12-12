@@ -28,6 +28,11 @@ enum LibraryLists {
         albumIDs.flatMap { id in tracks(id) ?? [] }
     }
 
+    static func newestFirst<Album>(_ albums: [Album], tracks: (Album) -> [MediaItem]) -> [Int] {
+        let newest = albums.map { tracks($0).compactMap(\.dateAdded).max() ?? .distantPast }
+        return albums.indices.sorted { newest[$0] != newest[$1] ? newest[$0] > newest[$1] : $0 < $1 }
+    }
+
     static func artistRows(_ named: [String: [Int]]) -> [LibraryArtistRow] {
         named
             .map { LibraryArtistRow(name: $0.key, count: $0.value.count) }
