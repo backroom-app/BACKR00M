@@ -346,12 +346,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
-- constant 32: `Design.Control.small` (line 666)
-- size 32: `Design.Control.small` (line 682)
-- size 32: `Design.Control.small` (line 682)
-- font 18: `Design.Album.downloadGlyphSize` (line 691)
-- size 32: `Design.Control.small` (line 693)
-- size 32: `Design.Control.small` (line 693)
+- constant 32: `Design.Control.small` (line 663)
+- size 32: `Design.Control.small` (line 679)
+- size 32: `Design.Control.small` (line 679)
+- font 18: `Design.Album.downloadGlyphSize` (line 688)
+- size 32: `Design.Control.small` (line 690)
+- size 32: `Design.Control.small` (line 690)
 
 **SongVideoSwitchButton** (`Album/SongVideoSwitch.swift`)
 
