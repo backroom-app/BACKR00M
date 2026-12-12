@@ -276,14 +276,13 @@ final class MediaLibrary: ObservableObject {
         }
     }
 
-    private var publishGeneration = 0
+    private var publishes = Newest()
     private func publishFromDatabase() async {
-        publishGeneration += 1
-        let mine = publishGeneration
+        let mine = publishes.next()
         let (cached, prints) = await Self.cachedSnapshot()
-        guard mine == publishGeneration, prints != publishedFingerprint else { return }
+        guard publishes.holds(mine), prints != publishedFingerprint else { return }
         let next = await Work.background(.userInitiated) { Self.group(intoAlbums: cached) }
-        guard mine == publishGeneration else { return }
+        guard publishes.holds(mine) else { return }
         publishedFingerprint = prints
         albums = next
     }
@@ -339,7 +338,7 @@ final class MediaLibrary: ObservableObject {
             }
             growing.list = list
             if let grouped {
-                self.publishGeneration += 1
+                self.publishes.next()
                 self.publishedFingerprint = []
                 self.albums = grouped
             }
