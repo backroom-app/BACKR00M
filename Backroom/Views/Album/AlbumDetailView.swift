@@ -1340,6 +1340,11 @@ struct AlbumDetailView: View {
         // separator geometry. Only the top edge is suppressed; the row
         // separators inside are the traced ones.
         .listSectionSeparator(.hidden, edges: .top)
+        // The list's own rule under the last song stacked with the section's
+        // bottom rule and read taller than the header's (owner: "the line at
+        // the bottom of the song list is taller than the one at the top").
+        // The last row draws the header's own rule instead (see `row(for:)`).
+        .listSectionSeparator(isLastSection ? .hidden : .automatic, edges: .bottom)
     }
     private func sectionHeader(_ title: String) -> some View {
         // gap divider(551) -> "Disc 1" box top(574) = 23
@@ -1451,7 +1456,12 @@ struct AlbumDetailView: View {
         // measured 384.67, i.e. 15pt wide of the reference rule on both sides.
         // So: 51.00 and 369.67 for the indented rule, 0 and 390 for the last
         // row's full bleed.
-        .listRowSeparator(.visible)
+        // The last row's rule is the header's `fullDivider`: same 1pt height,
+        // same side insets, so the list ends on the line it starts with.
+        .overlay(alignment: .bottom) {
+            if dividerStyle == .full { fullDivider }
+        }
+        .listRowSeparator(dividerStyle == .full ? .hidden : .visible)
         .listRowSeparatorTint(AlbumRowRule.color)
         .alignmentGuide(.listRowSeparatorLeading) { _ in dividerStyle == .full ? 0 : 51 }
         .alignmentGuide(.listRowSeparatorTrailing) { d in
@@ -1702,8 +1712,8 @@ struct AlbumDetailView: View {
         .overlay(alignment: .bottom) {
             AlbumRowRule()
                 .frame(height: Design.Line.hairline)
-                .padding(.leading, dividerStyle == .full ? 0 : AlbumLightLayout.ruleLeading)
-                .padding(.trailing, dividerStyle == .full ? 0 : AlbumLightLayout.ruleTrailing)
+                .padding(.leading, dividerStyle == .full ? Design.Page.side : AlbumLightLayout.ruleLeading)
+                .padding(.trailing, dividerStyle == .full ? Design.Page.side : AlbumLightLayout.ruleTrailing)
         }
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(AlbumLightLayout.space)).minY } action: {
             if first { lightMatch.recordLight(firstRow: $0) }
@@ -1763,6 +1773,9 @@ struct AlbumDetailView: View {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
         if song.isOffline || tracksDownload(song) { w += 26 }
+        if let id = song.sourceID, favorites.isFavorite(songID: id) {
+            w += Design.Album.downloadedDisc + Design.Space.s
+        }
         if song.isDuplicate { w += 38 }
         if song.videoBackendIndex != nil { w += 40 }
         if song.coverInRow, SongLength.text(TimeInterval(song.durationSeconds)) != nil { w += 38 }

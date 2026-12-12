@@ -7,7 +7,6 @@ import UIKit
 
 struct SongRow: View {
     let song: Song
-    @ObservedObject private var videoChoice = SongVideoChoice.shared
     @ObservedObject private var loading = SongLoading.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
@@ -32,7 +31,10 @@ struct SongRow: View {
     private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)|\(showsVideo)" }
     private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
     private var showsExplicit: Bool { song.isExplicit }
-    private var showsVideo: Bool { !song.pending && (song.isMusicVideo || videoChoice.wantsVideo(song)) }
+    /// Only a row that IS a music video carries the tv icon. The video switch
+    /// beside a song shows the pick itself, so flipping it never adds or drops
+    /// an icon next to the title (owner: the icon kept appearing and vanishing).
+    private var showsVideo: Bool { !song.pending && song.isMusicVideo }
     private var subtitle: String? { song.artists }
 
     enum DividerStyle { case indented, full }
