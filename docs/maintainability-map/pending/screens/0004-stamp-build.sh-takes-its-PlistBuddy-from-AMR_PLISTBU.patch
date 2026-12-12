@@ -1,0 +1,119 @@
+From 0a0d50964734797dc77431095dba209b4242ae32 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:56:21 +0000
+Subject: [PATCH 4/7] stamp-build.sh takes its PlistBuddy from AMR_PLISTBUDDY
+ and honours AMR_STAMP_COMMIT / AMR_STAMP_BUILT_AT (C3)
+
+The Screens build will pass AMR_STAMP_COMMIT=screens and
+AMR_STAMP_BUILT_AT=screens (C5), so Settings' footer reads the same on
+every commit. Without them the script stamps the real short hash (with
++dirty) and the time, as before; the PlistBuddy path stays the default.
+
+Proof: scripts/tests/stamp-build.test.sh (new, in portable.txt) sets
+AMR_PLISTBUDDY to a fake that logs its arguments and puts a fake git on
+PATH, then checks the Add lines with and without the two settings and
+with a dirty tree. scripts/tdd-red.sh was red on the unchanged script
+(no Add line reached the fake), proof .tdd/red/4996521f...txt; it
+passes with the change. build-label.test.sh and tests-listed ok.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ ...b9b9016f7ac032b6bf4d82de87087133195918.txt | 11 ++++++
+ scripts/gate/portable.txt                     |  1 +
+ scripts/stamp-build.sh                        |  6 +--
+ scripts/tests/stamp-build.test.sh             | 38 +++++++++++++++++++
+ 4 files changed, 53 insertions(+), 3 deletions(-)
+ create mode 100644 .tdd/red/4996521f6674e302ab633eb65eb9b9016f7ac032b6bf4d82de87087133195918.txt
+ create mode 100755 scripts/tests/stamp-build.test.sh
+
+diff --git a/.tdd/red/4996521f6674e302ab633eb65eb9b9016f7ac032b6bf4d82de87087133195918.txt b/.tdd/red/4996521f6674e302ab633eb65eb9b9016f7ac032b6bf4d82de87087133195918.txt
+new file mode 100644
+index 00000000..723b3b88
+--- /dev/null
++++ b/.tdd/red/4996521f6674e302ab633eb65eb9b9016f7ac032b6bf4d82de87087133195918.txt
+@@ -0,0 +1,11 @@
++test: scripts/tests/stamp-build.test.sh
++time: 2026-12-12T15:56:07Z
++tree: 98f8455d31d640e2e472c920be64094c4f50d369
++exit: 1
++failure:
++FAIL: no stamp settings: the real commit and time: AMRCommit is not 'f4ce123' (Add lines: none)
++FAIL: no stamp settings: the real commit and time: AMRBuiltAt is not 'Dec 12 *' (Add lines: none)
++FAIL: a changed file: the commit is marked dirty: AMRCommit is not 'f4ce123+dirty' (Add lines: none)
++FAIL: a changed file: the commit is marked dirty: AMRBuiltAt is not '*' (Add lines: none)
++FAIL: AMR_STAMP_COMMIT and AMR_STAMP_BUILT_AT set: both are stamped as given: AMRCommit is not 'screens' (Add lines: none)
++FAIL: AMR_STAMP_COMMIT and AMR_STAMP_BUILT_AT set: both are stamped as given: AMRBuiltAt is not 'screens' (Add lines: none)
+diff --git a/scripts/gate/portable.txt b/scripts/gate/portable.txt
+index 25497a1c..399b12d2 100644
+--- a/scripts/gate/portable.txt
++++ b/scripts/gate/portable.txt
+@@ -350,3 +350,4 @@ scripts/tests/core-release.test.sh
+ scripts/tests/library-write.test.sh
+ scripts/tests/build-label.test.sh
+ scripts/tests/screens-take.test.sh
++scripts/tests/stamp-build.test.sh
+diff --git a/scripts/stamp-build.sh b/scripts/stamp-build.sh
+index 07c17d7a..9359a6c9 100755
+--- a/scripts/stamp-build.sh
++++ b/scripts/stamp-build.sh
+@@ -1,9 +1,9 @@
+ #!/bin/bash
+ set -e
+ plist="$TARGET_BUILD_DIR/$INFOPLIST_PATH"
+-commit=$("$SRCROOT/scripts/build-label.sh" "$SRCROOT")
+-built=$(date "+%b %-d %-I:%M %p")
+-buddy=/usr/libexec/PlistBuddy
++commit=${AMR_STAMP_COMMIT:-$("$SRCROOT/scripts/build-label.sh" "$SRCROOT")}
++built=${AMR_STAMP_BUILT_AT:-$(date "+%b %-d %-I:%M %p")}
++buddy=${AMR_PLISTBUDDY:-/usr/libexec/PlistBuddy}
+ "$buddy" -c "Delete :AMRCommit" "$plist" 2>/dev/null || true
+ "$buddy" -c "Delete :AMRBuiltAt" "$plist" 2>/dev/null || true
+ "$buddy" -c "Add :AMRCommit string $commit" "$plist"
+diff --git a/scripts/tests/stamp-build.test.sh b/scripts/tests/stamp-build.test.sh
+new file mode 100755
+index 00000000..659e40ce
+--- /dev/null
++++ b/scripts/tests/stamp-build.test.sh
+@@ -0,0 +1,38 @@
++#!/bin/zsh
++cd ${0:A:h}/../.. || exit 1
++tmpdir=$(mktemp -d) || exit 1
++trap 'rm -rf $tmpdir' EXIT
++mkdir -p $tmpdir/bin $tmpdir/build
++cat > $tmpdir/bin/buddy <<EOF
++#!/bin/sh
++printf '%s\n' "\$*" >> $tmpdir/calls
++EOF
++cat > $tmpdir/bin/git <<'EOF'
++#!/bin/sh
++case "$*" in
++  *"rev-parse --short HEAD"*) echo f4ce123 ;;
++  *"status --porcelain"*) [ -n "$FAKE_DIRTY" ] && echo " M Backroom/App/BuildStamp.swift" ;;
++esac
++exit 0
++EOF
++chmod +x $tmpdir/bin/buddy $tmpdir/bin/git
++fail=0
++stamp() {
++  rm -f $tmpdir/calls
++  env PATH=$tmpdir/bin:$PATH AMR_PLISTBUDDY=$tmpdir/bin/buddy SRCROOT=$PWD TARGET_BUILD_DIR=$tmpdir/build INFOPLIST_PATH=Info.plist "$@" \
++    bash scripts/stamp-build.sh > $tmpdir/out 2>&1
++  added=$(grep '^-c Add' $tmpdir/calls 2>/dev/null)
++}
++want() {
++  [[ $added == *"-c Add :AMRCommit string $1 $tmpdir/build/Info.plist"* ]] || { print -r -- "FAIL: $3: AMRCommit is not '$1' (Add lines: ${added:-none})"; fail=1 }
++  [[ $added == *"-c Add :AMRBuiltAt string "${~2}" $tmpdir/build/Info.plist"* ]] || { print -r -- "FAIL: $3: AMRBuiltAt is not '$2' (Add lines: ${added:-none})"; fail=1 }
++}
++stamp
++want f4ce123 "$(date '+%b %-d ')*" "no stamp settings: the real commit and time"
++[[ $added != *screens* ]] || { print -r -- "FAIL: no stamp settings, yet 'screens' was stamped"; fail=1 }
++stamp FAKE_DIRTY=1
++want f4ce123+dirty "*" "a changed file: the commit is marked dirty"
++stamp AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens FAKE_DIRTY=1
++want screens screens "AMR_STAMP_COMMIT and AMR_STAMP_BUILT_AT set: both are stamped as given"
++(( fail )) || print -r -- "stamp-build: ok"
++exit $fail
+-- 
+2.43.0
+

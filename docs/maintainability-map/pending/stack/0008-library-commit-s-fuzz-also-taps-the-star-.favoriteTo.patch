@@ -1,0 +1,60 @@
+From ae82263ae7f1d4d3d3fbd24f3028938122b51003 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:47:13 +0000
+Subject: [PATCH 08/20] library-commit's fuzz also taps the star
+ (.favoriteToggled) (U10)
+
+The fuzz picked albums, covers, tags, merges, .favorite and .favorites but never .favoriteToggled,
+the case nine star taps send. One slot of 21 now sends it with a random song, so about 760 of the
+16000 steps are star taps between list changes. Proven: library-commit passes with it (16000
+changes, same state); the case's own behavior is checked by library-apply (U2 and U3 add the
+stable-key and state checks).
+
+Test-edit: scripts/tests/library-commit/main.swift, the fuzz's switch range line goes from 0..<20 to 0..<21 to make room for the star tap
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/queue.md       | 2 +-
+ scripts/tests/library-commit/main.swift | 5 ++++-
+ 2 files changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index 9c057245..c39fb99b 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -69,7 +69,7 @@ U8 (nit; harness-6). 543eb934's Test-edit says the red could only be a build err
+ 
+ U9 (nit; star-3). setFavorite's keep and order work is checked by nothing (five plants pass: keep dropped, order insert dropped, order appended last, an unfavorite keeping its order entry). The store feed rewrites both in the same call in the app. Decide one owner: either check them (favoriteSongs.first after a tap; a streamed song readable from state after a tap) or delete that work from setFavorite and say the feed owns it.
+ 
+-U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swift:99-105). Add it.
++closed: the commit "library-commit's fuzz also taps the star" (id in a later commit) U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swift:99-105). Add it.
+ 
+ V LIST (found by me in the Gate log of 29803409, sent Dec 12 13:19 UTC):
+ 
+diff --git a/scripts/tests/library-commit/main.swift b/scripts/tests/library-commit/main.swift
+index 0291ed9d..7f31b51e 100644
+--- a/scripts/tests/library-commit/main.swift
++++ b/scripts/tests/library-commit/main.swift
+@@ -75,7 +75,7 @@ for run in 0..<400 {
+     var log: [String] = []
+     for _ in 0..<40 {
+         let change: LibraryChange
+-        switch Int.random(in: 0..<20) {
++        switch Int.random(in: 0..<21) {
+         case 0..<5:
+             last = randomList()
+             change = .albums(last)
+@@ -101,6 +101,9 @@ for run in 0..<400 {
+         case 15..<18:
+             change = .favorite(song(songIDs.randomElement()!, album: titles.randomElement()!), Bool.random())
+             log.append("favorite")
++        case 18:
++            change = .favoriteToggled(song(songIDs.randomElement()!, album: titles.randomElement()!))
++            log.append("star tap")
+         default:
+             let picked = songIDs.shuffled().prefix(Int.random(in: 0...8))
+             let ordered = picked.prefix(Int.random(in: 0...picked.count))
+-- 
+2.43.0
+

@@ -1,0 +1,752 @@
+From 824a78fb8d8102871b0631c1c809db75f3aa5063 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:04:14 +0000
+Subject: [PATCH 5/7] App: -AMR-screen starts on a named screen, marks it and
+ writes SCREEN-READY once it is still (C4)
+
+Debug only; without the argument nothing changes, and Release reads no
+argument (LaunchHooks.screen is nil there, .screenMark returns its view).
+- LaunchHooks.screen reads -AMR-screen inside its #if DEBUG through
+  NamedScreen.requested; homePage takes the screen's page first.
+- FirstLaunchView.shouldShow: with a screen, the terms show only for
+  terms (the old expression moved unchanged into needsShowing, so its
+  baselined lint line keeps its text).
+- LibraryView's showSettings starts as the screen's pushesSettings.
+- AppTips.configure hides every tip when a screen is asked for.
+- Views/Shared/ScreenMark.swift: .screenMark reports appear, disappear
+  and the global frame; marks on TermsGate, libraryScroll, SocialFeed
+  and the Settings Form. ScreenMark gains social and settings,
+  NamedScreen gains social and settings (Core).
+- Debug/ScreenLaunch.swift (#if DEBUG throughout), started from
+  BackroomApp.init: a CADisplayLink feeds ScreenSettle one Tick per
+  display tick from every visible window of the key window's scene
+  (marks, condition, first animation key, what covers the screen, a
+  layer fingerprint and the first changed part), runs the openInbox
+  action, writes readyLine or failLine to stderr, exits 1 on fail.
+- scripts/tests/screen-marks.test.sh (portable.txt): each ScreenMark
+  case marked exactly once under Backroom/Views, no unknown mark, and
+  NamedScreen.requested( only in LaunchHooks.swift.
+- amr-env-debug-only: good and bad -AMR-screen fixtures with their
+  assertions. docs/DEBUG-HOOKS.md: the -AMR-screen row; the stale
+  AMR_SHOW=libedit row removed, AMR_TAB lists create (no search),
+  AMR_HOME_PAGE has no settings value. docs/DESIGN-MAP.md regenerated
+  (LibraryView lines moved by one).
+
+Proven on Linux:
+- amr-env-debug-only.test.sh failed with the two new assertions before
+  the fixtures existed ("-AMR-screen launch argument read outside #if
+  DEBUG was not caught", "no good fixture"), passes with them; the gate's
+  scan of Backroom says ok.
+- screen-marks.test.sh ok (4 marks); planted by hand in a copy
+  (AMR_GUARD_ROOT): a removed settings marker, a second social marker, a
+  misspelled .setings and a requested( call in a view each fail by name.
+- core-package.sh: 362 tests passed; two new NamedScreenTests cases with
+  two mutation rows, both killed (scripts/mutations.sh on those rows);
+  mutations-rows.sh ok.
+- swiftlint --strict with the baseline: clean. swift-parse, one-work,
+  one-design-file (+test), design-map (+test), project-files-in-git,
+  tests-listed, no-comments-lint, scoreboard, screens-take, and every
+  listed test that names LibraryView, Tips, OnboardingView, BackroomApp,
+  SocialView, BackendSettingsView or LaunchHooks: all pass.
+Not compiled here: the app code is compiled by the IPA job on the Mac
+(the exhaustive ScreenAction switch, the display-link target and the
+marker's onGeometryChange under Swift 6).
+
+No-test: the app side (hooks, marker, display-link loop) runs only on the simulator; the Screens job (C5) is its proof, and the pure rules it calls are NamedScreenTests
+Test-edit: Tests/BackroomCoreTests/NamedScreenTests.swift, cases for the new screens (mutation rows are the proof); scripts/tests/screen-marks.test.sh, a new guard proven by the hand plants above; scripts/tests/amr-env-debug-only.test.sh with scripts/tests/amr-env-debug-only/good/Screen.swift and amr-env-debug-only/bad/Screen.swift, red before the fixtures existed, and the fixtures change the proof's hash
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ Backroom/App/BackroomApp.swift                |   1 +
+ Backroom/Core/Support/NamedScreen.swift       |  14 +-
+ Backroom/Debug/LaunchHooks.swift              |   9 +
+ Backroom/Debug/ScreenLaunch.swift             | 186 ++++++++++++++++++
+ Backroom/Views/Library/LibraryView.swift      |   3 +-
+ .../Views/Onboarding/OnboardingView.swift     |   6 +
+ Backroom/Views/Onboarding/Tips.swift          |   3 +
+ .../Views/Settings/BackendSettingsView.swift  |   1 +
+ Backroom/Views/Shared/ScreenMark.swift        |  28 +++
+ Backroom/Views/Social/SocialView.swift        |   1 +
+ .../BackroomCoreTests/NamedScreenTests.swift  |  10 +
+ docs/DEBUG-HOOKS.md                           |   6 +-
+ docs/DESIGN-MAP.md                            |  68 +++----
+ scripts/gate/portable.txt                     |   1 +
+ scripts/mutations.tsv                         |   2 +
+ scripts/tests/amr-env-debug-only.test.sh      |   2 +
+ .../tests/amr-env-debug-only/bad/Screen.swift |   7 +
+ .../amr-env-debug-only/good/Screen.swift      |  11 ++
+ scripts/tests/screen-marks.test.sh            |  31 +++
+ 19 files changed, 351 insertions(+), 39 deletions(-)
+ create mode 100644 Backroom/Debug/ScreenLaunch.swift
+ create mode 100644 Backroom/Views/Shared/ScreenMark.swift
+ create mode 100644 scripts/tests/amr-env-debug-only/bad/Screen.swift
+ create mode 100644 scripts/tests/amr-env-debug-only/good/Screen.swift
+ create mode 100755 scripts/tests/screen-marks.test.sh
+
+diff --git a/Backroom/App/BackroomApp.swift b/Backroom/App/BackroomApp.swift
+index e3a83337..b2fb97e9 100644
+--- a/Backroom/App/BackroomApp.swift
++++ b/Backroom/App/BackroomApp.swift
+@@ -16,6 +16,7 @@ struct BackroomApp: App {
+         FreezeLog.listenForHangReports()
+         ScreenPictures.start()
+         PrivateSymbol.logPresence()
++        ScreenLaunch.start()
+         #endif
+         LibraryMirrors.start()
+         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).
+diff --git a/Backroom/Core/Support/NamedScreen.swift b/Backroom/Core/Support/NamedScreen.swift
+index 3ce8afc8..e0d5356b 100644
+--- a/Backroom/Core/Support/NamedScreen.swift
++++ b/Backroom/Core/Support/NamedScreen.swift
+@@ -3,11 +3,15 @@ import Foundation
+ enum NamedScreen: String, CaseIterable, Sendable {
+     case terms
+     case libraryEmpty = "library-empty"
++    case social
++    case settings
+ 
+     var homePage: HomePage? {
+         switch self {
+         case .terms: nil
+         case .libraryEmpty: .library
++        case .social: .social
++        case .settings: .library
+         }
+     }
+ 
+@@ -15,6 +19,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         switch self {
+         case .terms: false
+         case .libraryEmpty: false
++        case .social: false
++        case .settings: true
+         }
+     }
+ 
+@@ -22,6 +28,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         switch self {
+         case .terms: .direct(.terms)
+         case .libraryEmpty: .direct(.libraryHome)
++        case .social: .direct(.social)
++        case .settings: .direct(.settings)
+         }
+     }
+ 
+@@ -29,6 +37,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         switch self {
+         case .terms: .none
+         case .libraryEmpty: .libraryEmpty
++        case .social: .none
++        case .settings: .none
+         }
+     }
+ 
+@@ -36,6 +46,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         switch self {
+         case .terms: true
+         case .libraryEmpty: false
++        case .social: false
++        case .settings: false
+         }
+     }
+ 
+@@ -54,7 +66,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+ }
+ 
+ enum ScreenMark: String, CaseIterable, Sendable {
+-    case terms, libraryHome
++    case terms, libraryHome, social, settings
+ 
+     static func isShown(frame: CGRect, in bounds: CGRect) -> Bool {
+         frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))
+diff --git a/Backroom/Debug/LaunchHooks.swift b/Backroom/Debug/LaunchHooks.swift
+index 5af140b6..0d73d917 100644
+--- a/Backroom/Debug/LaunchHooks.swift
++++ b/Backroom/Debug/LaunchHooks.swift
+@@ -57,8 +57,17 @@ enum LaunchHooks {
+         #endif
+     }
+ 
++    static var screen: NamedScreen? {
++        #if DEBUG
++        return NamedScreen.requested(in: ProcessInfo.processInfo.arguments, flag: "-AMR-screen")
++        #else
++        return nil
++        #endif
++    }
++
+     static var homePage: String? {
+         #if DEBUG
++        if let page = screen?.homePage.map({ "\($0)" }) { return page }
+         return ProcessInfo.processInfo.environment["AMR_HOME_PAGE"]
+         #else
+         return nil
+diff --git a/Backroom/Debug/ScreenLaunch.swift b/Backroom/Debug/ScreenLaunch.swift
+new file mode 100644
+index 00000000..eaebc329
+--- /dev/null
++++ b/Backroom/Debug/ScreenLaunch.swift
+@@ -0,0 +1,186 @@
++#if DEBUG
++import QuartzCore
++import UIKit
++
++@MainActor
++final class ScreenLaunch: NSObject {
++    private static var shared: ScreenLaunch?
++
++    private struct LayerParts: Equatable {
++        let name: String
++        let frame: CGRect
++        let bounds: CGRect
++        let opacity: Float
++        let hidden: Bool
++        let background: [CGFloat]
++        let contents: ObjectIdentifier?
++
++        func differing(from other: LayerParts) -> String? {
++            if frame != other.frame { return "frame" }
++            if bounds != other.bounds { return "bounds" }
++            if opacity != other.opacity { return "opacity" }
++            if hidden != other.hidden { return "isHidden" }
++            if background != other.background { return "backgroundColor" }
++            if contents != other.contents { return "contents" }
++            return nil
++        }
++
++        func add(to hasher: inout Hasher) {
++            for rect in [frame, bounds] {
++                hasher.combine(Double(rect.minX))
++                hasher.combine(Double(rect.minY))
++                hasher.combine(Double(rect.width))
++                hasher.combine(Double(rect.height))
++            }
++            hasher.combine(opacity)
++            hasher.combine(hidden)
++            for component in background { hasher.combine(Double(component)) }
++            hasher.combine(contents)
++        }
++    }
++
++    private let screen: NamedScreen
++    private var settle: ScreenSettle
++    private var link: CADisplayLink?
++    private var present: Set<ScreenMark> = []
++    private var frames: [ScreenMark: CGRect] = [:]
++    private var previous: [LayerParts] = []
++
++    private init(screen: NamedScreen) {
++        self.screen = screen
++        settle = ScreenSettle(screen)
++    }
++
++    static func start() {
++        guard shared == nil, let screen = LaunchHooks.screen else { return }
++        let launch = ScreenLaunch(screen: screen)
++        shared = launch
++        let link = CADisplayLink(target: launch, selector: #selector(ScreenLaunch.tick(_:)))
++        link.add(to: .main, forMode: .common)
++        launch.link = link
++    }
++
++    static func appeared(_ mark: ScreenMark) {
++        shared?.present.insert(mark)
++    }
++
++    static func disappeared(_ mark: ScreenMark) {
++        shared?.present.remove(mark)
++    }
++
++    static func moved(_ mark: ScreenMark, to frame: CGRect) {
++        shared?.frames[mark] = frame
++    }
++
++    @objc private func tick(_ link: CADisplayLink) {
++        let key = UIApplication.shared.appKeyWindow
++        let windows = key?.windowScene?.windows.filter { !$0.isHidden } ?? []
++        var layers: [CALayer] = []
++        for window in windows { collect(window.layer, into: &layers) }
++        let parts = layers.map(Self.parts(of:))
++        var hasher = Hasher()
++        hasher.combine(parts.count)
++        for part in parts { part.add(to: &hasher) }
++        let tick = ScreenSettle.Tick(
++            marks: shownMarks(in: key?.bounds),
++            conditionMet: conditionMet,
++            animating: Self.animating(in: layers),
++            covered: covered(key: key, windows: windows),
++            fingerprint: hasher.finalize(),
++            changed: changed(to: parts))
++        previous = parts
++        switch settle.next(tick) {
++        case .wait:
++            break
++        case .act(let action):
++            run(action)
++        case .ready:
++            stop()
++            let top = Double(key?.safeAreaInsets.top ?? 0)
++            let scale = Double(key?.windowScene?.screen.scale ?? key?.traitCollection.displayScale ?? 0)
++            Self.write(NamedScreen.readyLine(name: screen.rawValue, top: top, scale: scale))
++        case .fail(let reason):
++            stop()
++            Self.write(NamedScreen.failLine(name: screen.rawValue, reason: reason, facts: ScreenFacts.current().summary))
++            exit(1)
++        }
++    }
++
++    private func run(_ action: ScreenAction) {
++        switch action {
++        case .openInbox:
++            SocialInboxState.shared.set(true, animated: false)
++        }
++    }
++
++    private func stop() {
++        link?.invalidate()
++        link = nil
++    }
++
++    private var conditionMet: Bool {
++        switch screen.condition {
++        case .none:
++            return true
++        case .libraryEmpty:
++            return MediaLibrary.shared.isFullyLoaded && MediaLibrary.shared.albums.isEmpty
++        }
++    }
++
++    private func shownMarks(in bounds: CGRect?) -> Set<ScreenMark> {
++        guard let bounds else { return [] }
++        return present.filter { mark in
++            frames[mark].map { ScreenMark.isShown(frame: $0, in: bounds) } ?? false
++        }
++    }
++
++    private func covered(key: UIWindow?, windows: [UIWindow]) -> String? {
++        let facts = ScreenFacts.current()
++        if facts.presentedOnTop { return facts.top }
++        guard let other = windows.first(where: { $0 !== key }) else { return nil }
++        let root = other.rootViewController.map { Self.className(of: $0) } ?? "none"
++        return "\(Self.className(of: other))/\(root)"
++    }
++
++    private func changed(to parts: [LayerParts]) -> String? {
++        guard !previous.isEmpty else { return nil }
++        guard parts.count == previous.count else { return "layers/count" }
++        for (now, before) in zip(parts, previous) {
++            if now.name != before.name { return "\(now.name)/class" }
++            if let part = now.differing(from: before) { return "\(now.name)/\(part)" }
++        }
++        return nil
++    }
++
++    private func collect(_ layer: CALayer, into layers: inout [CALayer]) {
++        layers.append(layer)
++        for sublayer in layer.sublayers ?? [] { collect(sublayer, into: &layers) }
++    }
++
++    private static func parts(of layer: CALayer) -> LayerParts {
++        LayerParts(
++            name: className(of: layer),
++            frame: layer.frame,
++            bounds: layer.bounds,
++            opacity: layer.opacity,
++            hidden: layer.isHidden,
++            background: layer.backgroundColor?.components ?? [],
++            contents: layer.contents.map { ObjectIdentifier($0 as AnyObject) })
++    }
++
++    private static func animating(in layers: [CALayer]) -> String? {
++        for layer in layers {
++            if let key = layer.animationKeys()?.first { return "\(className(of: layer))/\(key)" }
++        }
++        return nil
++    }
++
++    private static func className(of object: AnyObject) -> String {
++        String(String(describing: type(of: object)).prefix { $0 != "<" })
++    }
++
++    private static func write(_ line: String) {
++        FileHandle.standardError.write(Data((line + "\n").utf8))
++    }
++}
++#endif
+diff --git a/Backroom/Views/Library/LibraryView.swift b/Backroom/Views/Library/LibraryView.swift
+index efc2605c..e3acc48d 100644
+--- a/Backroom/Views/Library/LibraryView.swift
++++ b/Backroom/Views/Library/LibraryView.swift
+@@ -230,7 +230,7 @@ struct LibraryView: View {
+     @Environment(\.scenePhase) private var scenePhase
+     @ObservedObject private var pinEdit = PinEditMode.shared
+     @State private var zoomGrid = AlbumZoomGrid()
+-    @State private var showSettings = false
++    @State private var showSettings = LaunchHooks.screen?.pushesSettings ?? false
+     #if DEBUG
+     @ObservedObject private var socialInbox = SocialInboxState.shared
+     #endif
+@@ -349,6 +349,7 @@ struct LibraryView: View {
+         .background(Color.black)
+         .ignoresSafeArea(.keyboard)
+         .modifier(fadesTitle)
++        .screenMark(.libraryHome)
+     }
+ 
+     private var fadesTitle: LibraryTitleScrollFade {
+diff --git a/Backroom/Views/Onboarding/OnboardingView.swift b/Backroom/Views/Onboarding/OnboardingView.swift
+index 40c9fb41..3d36de42 100644
+--- a/Backroom/Views/Onboarding/OnboardingView.swift
++++ b/Backroom/Views/Onboarding/OnboardingView.swift
+@@ -376,6 +376,11 @@ enum TermsAcceptance {
+ 
+ struct FirstLaunchView: View {
+     static var shouldShow: Bool {
++        if let screen = LaunchHooks.screen { return screen == .terms }
++        return needsShowing
++    }
++
++    private static var needsShowing: Bool {
+         TermsAcceptance.needsAcceptance(acceptedVersion: UserDefaults.standard.integer(forKey: TermsAcceptance.key)) || OnboardingView.shouldShow
+     }
+ 
+@@ -416,6 +421,7 @@ private struct TermsGate: View {
+             }
+             .padding(.bottom, Design.Space.m)
+         }
++        .screenMark(.terms)
+         .preferredColorScheme(.dark)
+     }
+ }
+diff --git a/Backroom/Views/Onboarding/Tips.swift b/Backroom/Views/Onboarding/Tips.swift
+index a11082f2..c3a41781 100644
+--- a/Backroom/Views/Onboarding/Tips.swift
++++ b/Backroom/Views/Onboarding/Tips.swift
+@@ -223,6 +223,9 @@ enum AppTips {
+         if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil {
+             try? Tips.resetDatastore()
+         }
++        if LaunchHooks.screen != nil {
++            Tips.hideAllTipsForTesting()
++        }
+         #endif
+         try? Tips.configure([.displayFrequency(.immediate)])
+         MiniBarTip.tourRunning = false
+diff --git a/Backroom/Views/Settings/BackendSettingsView.swift b/Backroom/Views/Settings/BackendSettingsView.swift
+index ee27dd97..45166918 100644
+--- a/Backroom/Views/Settings/BackendSettingsView.swift
++++ b/Backroom/Views/Settings/BackendSettingsView.swift
+@@ -55,6 +55,7 @@ struct BackendSettingsView: View {
+             }
+         }
+         .listBoxGap()
++        .screenMark(.settings)
+         .navigationTitle("Settings")
+         .navigationBarTitleDisplayMode(.inline)
+         .hidesToolbarBackground()
+diff --git a/Backroom/Views/Shared/ScreenMark.swift b/Backroom/Views/Shared/ScreenMark.swift
+new file mode 100644
+index 00000000..ba011408
+--- /dev/null
++++ b/Backroom/Views/Shared/ScreenMark.swift
+@@ -0,0 +1,28 @@
++import SwiftUI
++
++extension View {
++    func screenMark(_ mark: ScreenMark) -> some View {
++        #if DEBUG
++        modifier(ScreenMarkReport(mark: mark))
++        #else
++        self
++        #endif
++    }
++}
++
++#if DEBUG
++private struct ScreenMarkReport: ViewModifier {
++    let mark: ScreenMark
++
++    func body(content: Content) -> some View {
++        content
++            .onAppear { ScreenLaunch.appeared(mark) }
++            .onDisappear { ScreenLaunch.disappeared(mark) }
++            .onGeometryChange(for: CGRect.self) { proxy in
++                proxy.frame(in: .global)
++            } action: { frame in
++                ScreenLaunch.moved(mark, to: frame)
++            }
++    }
++}
++#endif
+diff --git a/Backroom/Views/Social/SocialView.swift b/Backroom/Views/Social/SocialView.swift
+index a209fa33..0321abb1 100644
+--- a/Backroom/Views/Social/SocialView.swift
++++ b/Backroom/Views/Social/SocialView.swift
+@@ -38,6 +38,7 @@ struct SocialView: View {
+                 SocialInbox()
+             } else {
+                 SocialFeed()
++                    .screenMark(.social)
+             }
+         }
+         .background(Color.black)
+diff --git a/Tests/BackroomCoreTests/NamedScreenTests.swift b/Tests/BackroomCoreTests/NamedScreenTests.swift
+index 88d7eef9..5660431f 100644
+--- a/Tests/BackroomCoreTests/NamedScreenTests.swift
++++ b/Tests/BackroomCoreTests/NamedScreenTests.swift
+@@ -30,6 +30,16 @@ struct NamedScreenTests {
+         #expect(NamedScreen.allCases.filter(\.expectsCover) == [.terms])
+     }
+ 
++    @Test func onlySettingsPushesSettings() {
++        #expect(NamedScreen.allCases.filter(\.pushesSettings) == [.settings])
++    }
++
++    @Test func eachScreenStartsWhereItsMarkIs() {
++        #expect(NamedScreen.libraryEmpty.homePage == .library && NamedScreen.libraryEmpty.condition == .libraryEmpty)
++        #expect(NamedScreen.social.homePage == .social && NamedScreen.social.route.target == .social)
++        #expect(NamedScreen.settings.homePage == .library && NamedScreen.settings.route.target == .settings)
++    }
++
+     @Test func everyHomePageIsShown() {
+         for screen in NamedScreen.allCases {
+             guard let page = screen.homePage else { continue }
+diff --git a/docs/DEBUG-HOOKS.md b/docs/DEBUG-HOOKS.md
+index ecb92403..9f431c54 100644
+--- a/docs/DEBUG-HOOKS.md
++++ b/docs/DEBUG-HOOKS.md
+@@ -49,10 +49,9 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
+ | `AMR_SEARCHTEST="query\|query"` | Searches each query, logs time to results and the final top 3, times a fresh album-facts fetch, then plays the top song muted for 9 s. Logs `[AMR-SEARCHTEST]`. | LaunchHooks.swift |
+ | `AMR_ONBOARDING=1` (Debug) | Shows the first-launch onboarding on every launch, even after it was completed. | OnboardingView.swift (`shouldShow`) |
+ | `AMR_TOUR=1` (Debug) | Starts the guided tour 2 s after launch (when onboarding isn't showing). | Tour.swift (`TourController.forcedAtLaunch`) |
+-| `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
+-| `AMR_HOME_PAGE=library\|social\|settings` | Opens the Library tab on that page (Social exists only in Debug). | LaunchHooks.swift (`homePage`) |
++| `AMR_TAB=home\|radio\|library\|create` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
++| `AMR_HOME_PAGE=library\|social` | Opens the Library tab on that page (Social exists only in Debug). `-AMR-screen` wins over it. | LaunchHooks.swift (`homePage`) |
+ | `AMR_STALLS=1` | Also prints `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms (`AMR_STALLS=25`: over 25 ms). The watchdog itself always runs in Debug and saves every freeze over a second to `Documents/amr-freezes.log` (see below). | BackroomApp.swift (`LaunchProbe`) |
+-| `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
+ | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
+ | `AMR_PERF="<artist name>"` | Times the artist page data 3 times in a row (first = network, rest = remembered) and the file-info lookup for the first 5 albums (lookup, scan, lookup again). Logs `[AMR-PERF]`. Run it on two launches: the second launch shows the saved copy. | LaunchHooks.swift |
+ | `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
+@@ -82,6 +81,7 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
+ | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
+ | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
+ | `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
++| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
+ | `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
+ | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
+ | `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |
+diff --git a/docs/DESIGN-MAP.md b/docs/DESIGN-MAP.md
+index 8468de53..a2dd9a20 100644
+--- a/docs/DESIGN-MAP.md
++++ b/docs/DESIGN-MAP.md
+@@ -664,20 +664,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
+ 
+ **LibraryView** (`Library/LibraryView.swift`)
+ 
+-- spacing 6: `Design.Space.s` (line 382)
+-- font 44: `Design.Library.emptyAlbumsIcon` (line 384)
+-- padding 8: `Design.Space.m` (line 386)
+-- spacing 14: `Design.Library.importButtonGap` (line 394)
++- spacing 6: `Design.Space.s` (line 383)
++- font 44: `Design.Library.emptyAlbumsIcon` (line 385)
++- padding 8: `Design.Space.m` (line 387)
+ - spacing 14: `Design.Library.importButtonGap` (line 395)
+-- size 146: `Design.Library.emptyButtonWidth` (line 398)
+-- size 21: `Design.Library.emptyButtonHeight` (line 398)
+-- size 146: `Design.Library.emptyButtonWidth` (line 403)
+-- size 21: `Design.Library.emptyButtonHeight` (line 403)
+-- size 21: `Design.Library.emptyButtonHeight` (line 409)
+-- other 21: `Design.Library.emptyButtonHeight` (line 410)
+-- padding 18: `Design.Library.emptyButtonsTop` (line 415)
+-- padding 120: `Design.Library.emptyStateTop` (line 418)
+-- padding 32: `Design.Page.messageSide` (line 419)
++- spacing 14: `Design.Library.importButtonGap` (line 396)
++- size 146: `Design.Library.emptyButtonWidth` (line 399)
++- size 21: `Design.Library.emptyButtonHeight` (line 399)
++- size 146: `Design.Library.emptyButtonWidth` (line 404)
++- size 21: `Design.Library.emptyButtonHeight` (line 404)
++- size 21: `Design.Library.emptyButtonHeight` (line 410)
++- other 21: `Design.Library.emptyButtonHeight` (line 411)
++- padding 18: `Design.Library.emptyButtonsTop` (line 416)
++- padding 120: `Design.Library.emptyStateTop` (line 419)
++- padding 32: `Design.Page.messageSide` (line 420)
+ 
+ **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
+ 
+@@ -1279,10 +1279,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
+ 
+ **TermsGate** (`Onboarding/OnboardingView.swift`)
+ 
+-- spacing 22: `Design.Onboarding.controlsSpacing` (line 405)
+-- padding 32: `Design.Page.messageSide` (line 411)
+-- padding 32: `Design.Onboarding.buttonSide` (line 415)
+-- padding 8: `Design.Space.m` (line 417)
++- spacing 22: `Design.Onboarding.controlsSpacing` (line 410)
++- padding 32: `Design.Page.messageSide` (line 416)
++- padding 32: `Design.Onboarding.buttonSide` (line 420)
++- padding 8: `Design.Space.m` (line 422)
+ 
+ **TipCard** (`Onboarding/Tips.swift`)
+ 
+@@ -1441,10 +1441,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
+ 
+ **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
+ 
+-- spacing 12: `Design.Space.l` (line 208)
+-- size 29: `Design.Settings.settingsIconTile` (line 212)
+-- size 29: `Design.Settings.settingsIconTile` (line 212)
+-- corner 7: `Design.Settings.settingsIconCorner` (line 213)
++- spacing 12: `Design.Space.l` (line 209)
++- size 29: `Design.Settings.settingsIconTile` (line 213)
++- size 29: `Design.Settings.settingsIconTile` (line 213)
++- corner 7: `Design.Settings.settingsIconCorner` (line 214)
+ 
+ **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
+ 
+@@ -1968,28 +1968,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
+ 
+ **SocialChatRow** (`Social/SocialView.swift`)
+ 
+-- spacing 12: `Design.Space.l` (line 277)
+-- spacing 2: `Design.Space.xxs` (line 280)
+-- padding 8: `Design.Space.m` (line 298)
++- spacing 12: `Design.Space.l` (line 278)
++- spacing 2: `Design.Space.xxs` (line 281)
++- padding 8: `Design.Space.m` (line 299)
+ 
+ **SocialFeed** (`Social/SocialView.swift`)
+ 
+-- padding 8: `Design.Space.m` (line 200)
++- padding 8: `Design.Space.m` (line 201)
+ 
+ **SocialNotesRow** (`Social/SocialView.swift`)
+ 
+-- constant 84: `Design.Social.noteSide` (line 230)
+-- constant 32: `Design.Social.noteAvatar` (line 231)
+-- constant 10: `Design.Social.noteHang` (line 232)
+-- padding 2: `Design.Space.xxs` (line 243)
+-- corner 2: `Design.Space.xxs` (line 244)
+-- padding 4: `Design.Space.xs` (line 246)
+-- padding 8: `Design.Space.m` (line 268)
++- constant 84: `Design.Social.noteSide` (line 231)
++- constant 32: `Design.Social.noteAvatar` (line 232)
++- constant 10: `Design.Social.noteHang` (line 233)
++- padding 2: `Design.Space.xxs` (line 244)
++- corner 2: `Design.Space.xxs` (line 245)
++- padding 4: `Design.Space.xs` (line 247)
++- padding 8: `Design.Space.m` (line 269)
+ 
+ **View** (`Social/SocialView.swift`)
+ 
+-- spacing 8: `Design.Space.m` (line 310)
+-- padding 24: `Design.Space.xxxl` (line 315)
++- spacing 8: `Design.Space.m` (line 311)
++- padding 24: `Design.Space.xxxl` (line 316)
+ 
+ **BackroomShareTile** (`Social/SongShareSheet.swift`)
+ 
+diff --git a/scripts/gate/portable.txt b/scripts/gate/portable.txt
+index 399b12d2..38392ee5 100644
+--- a/scripts/gate/portable.txt
++++ b/scripts/gate/portable.txt
+@@ -351,3 +351,4 @@ scripts/tests/library-write.test.sh
+ scripts/tests/build-label.test.sh
+ scripts/tests/screens-take.test.sh
+ scripts/tests/stamp-build.test.sh
++scripts/tests/screen-marks.test.sh
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index 236b255c..eea47bdf 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -272,3 +272,5 @@ Backroom/Core/Support/NamedScreen.swift	if !targetSeen { return "never shown" }
+ Backroom/Core/Support/NamedScreen.swift	if tick.conditionMet { conditionSeen = true }	if tick.fingerprint != 0 { conditionSeen = true }	NamedScreenTests	a screen whose condition was never met fails with the wrong reason
+ Backroom/Core/Support/NamedScreen.swift	if let animating = tick.animating {	if let animating = tick.changed {	NamedScreenTests	a never-still fail does not name the animation
+ Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	} else if let changed = tick.animating {	NamedScreenTests	a never-still fail does not name the changed part
++Backroom/Core/Support/NamedScreen.swift	case .settings: true	case .settings: false	NamedScreenTests	the settings screen never pushes Settings
++Backroom/Core/Support/NamedScreen.swift	case .social: .social	case .social: .library	NamedScreenTests	the social screen starts on the Library page
+diff --git a/scripts/tests/amr-env-debug-only.test.sh b/scripts/tests/amr-env-debug-only.test.sh
+index 16c3e737..3d6d61f0 100755
+--- a/scripts/tests/amr-env-debug-only.test.sh
++++ b/scripts/tests/amr-env-debug-only.test.sh
+@@ -5,6 +5,8 @@ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/good" 2>&1) || { pr
+ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/bad" 2>&1)
+ [[ $? -ne 0 && $out == *Hook.swift* ]] || { print -r -- "flag file read outside #if DEBUG was not caught"; fail=1 }
+ [[ $out == *Argument.swift* ]] || { print -r -- "a -amr launch argument read outside #if DEBUG was not caught"; fail=1 }
++[[ $out == *Screen.swift* ]] || { print -r -- "FAIL: a -AMR-screen launch argument read outside #if DEBUG was not caught"; fail=1 }
++[[ -f $PWD/tests/amr-env-debug-only/good/Screen.swift ]] || { print -r -- "FAIL: no good fixture reads -AMR-screen inside #if DEBUG"; fail=1 }
+ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/missing" 2>&1)
+ [[ $? -ne 0 ]] || { print -r -- "FAIL: a folder that does not exist passed as ok: $out"; fail=1 }
+ exit $fail
+diff --git a/scripts/tests/amr-env-debug-only/bad/Screen.swift b/scripts/tests/amr-env-debug-only/bad/Screen.swift
+new file mode 100644
+index 00000000..056c4b8b
+--- /dev/null
++++ b/scripts/tests/amr-env-debug-only/bad/Screen.swift
+@@ -0,0 +1,7 @@
++import Foundation
++
++enum Hooks {
++    static var screen: NamedScreen? {
++        NamedScreen.requested(in: ProcessInfo.processInfo.arguments, flag: "-AMR-screen")
++    }
++}
+diff --git a/scripts/tests/amr-env-debug-only/good/Screen.swift b/scripts/tests/amr-env-debug-only/good/Screen.swift
+new file mode 100644
+index 00000000..4c6d995a
+--- /dev/null
++++ b/scripts/tests/amr-env-debug-only/good/Screen.swift
+@@ -0,0 +1,11 @@
++import Foundation
++
++enum Hooks {
++    static var screen: NamedScreen? {
++        #if DEBUG
++        return NamedScreen.requested(in: ProcessInfo.processInfo.arguments, flag: "-AMR-screen")
++        #else
++        return nil
++        #endif
++    }
++}
+diff --git a/scripts/tests/screen-marks.test.sh b/scripts/tests/screen-marks.test.sh
+new file mode 100755
+index 00000000..77817822
+--- /dev/null
++++ b/scripts/tests/screen-marks.test.sh
+@@ -0,0 +1,31 @@
++#!/bin/zsh
++cd ${AMR_GUARD_ROOT:-${0:A:h}/../..} || exit 1
++fail=0
++cases=(${=$(awk '/^enum ScreenMark/ { on = 1; next } on && /^    case / { sub(/^    case /, ""); gsub(/,/, " "); print; exit }' Backroom/Core/Support/NamedScreen.swift)})
++(( ${#cases} )) || { print -r -- "FAIL: no ScreenMark cases found in Backroom/Core/Support/NamedScreen.swift"; exit 1 }
++used=(${(f)"$(grep -rhoE '\.screenMark\(\.[A-Za-z0-9_]+' Backroom/Views --include='*.swift' | sed 's/.*(\.//')"})
++for c in $cases; do
++  n=${#${(M)used:#$c}}
++  (( n == 1 )) && continue
++  if (( n == 0 )); then
++    print -r -- "FAIL: ScreenMark.$c has no .screenMark(.$c) marker under Backroom/Views"
++  else
++    print -r -- "FAIL: ScreenMark.$c is marked $n times under Backroom/Views; one place only:"
++    grep -rnE "\.screenMark\(\.$c\b" Backroom/Views --include='*.swift'
++  fi
++  fail=1
++done
++for u in ${(u)used}; do
++  (( ${cases[(Ie)$u]} )) && continue
++  print -r -- "FAIL: .screenMark(.$u) names no ScreenMark case:"
++  grep -rnE "\.screenMark\(\.$u\b" Backroom/Views --include='*.swift'
++  fail=1
++done
++calls=$(grep -rnE 'NamedScreen\.requested\(' Backroom --include='*.swift' | grep -v '^Backroom/Debug/LaunchHooks\.swift:')
++if [[ -n $calls ]]; then
++  print -r -- "FAIL: NamedScreen.requested( is called outside Backroom/Debug/LaunchHooks.swift (read the screen only through LaunchHooks.screen):"
++  print -r -- "$calls"
++  fail=1
++fi
++(( fail )) || print -r -- "screen-marks: ok (${#cases} marks, each marked once)"
++exit $fail
+-- 
+2.43.0
+

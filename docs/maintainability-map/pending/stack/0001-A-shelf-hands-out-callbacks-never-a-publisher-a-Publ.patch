@@ -1,0 +1,342 @@
+From d83885e80afb2fbfede3392f3c307b85e2f03d96 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:27:06 +0000
+Subject: [PATCH 01/20] A shelf hands out callbacks, never a publisher: a
+ Published.Publisher copy was a write handle (R13)
+
+LibraryShelf handed out `var values: Published<Value>.Publisher { $stored }` (and `$value` before
+it). A copy of a Published.Publisher writes the property it came from through Combine's
+assign(to:): run against the real LibraryShelf.swift, PlaylistStore.swift and LibraryState.swift
+in the harness, `var door = shelf.values; Just([forged]).assign(to: &door)` changed shelf.value
+from [] to ["forged"] with no token, and every check stayed green (measured with the stand-in,
+whose assign(to:) writes the shared box; for Apple's Combine it is inferred from its documented
+assign(to:) for this type).
+The shelf now hands out no publisher: `watch(_:)` (the current value, then each change),
+`watchChanges(_:)` (changes only) and `LibraryShelf.watch(_:and:_:)` (two shelves together: once
+both have a value, then on every change of either, as combineLatest), each subscribing to the
+private `$stored` inside LibraryShelf.swift. LibraryMirrors feeds favorites through
+watch(_:and:) and playlists through watch; AutoLibraryDownloader kicks through watchChanges and
+hops to the main queue with DispatchQueue.main.async (what receive(on: DispatchQueue.main) does).
+
+Proven:
+- red first (scripts/tdd-red.sh, proof in .tdd/red): library-write.test.sh reads every member of
+  LibraryShelf, SavedRead, PlaylistStore, FavoritesStore and LibraryState from the compiler's
+  symbol graph and fails when one's declaration mentions Published; before: "LibraryShelf.values:
+  var values: Published<Value>.Publisher"; after: 81 members, none. A planted
+  `var door: Published<Value>.Publisher { $stored }` is refused. An AnyPublisher of it is not caught
+  by this check (the stand-in has no AnyPublisher, so it cannot even be planted on Linux): STATE.md
+  says so.
+- same values in the same order: a run of star taps and playlist create, rename, delete through
+  apply, recorded at 6d38717a with Combine's combineLatest and dropFirst (added to a copy of the
+  stand-in for that run) and at the fix with the new watchers: the same 10 lines. The kept check in
+  library-write.test.sh compares the fix with those lines; a plant that makes the second shelf skip
+  its current value turns it red. The downloader (UIKit, not built on Linux) is the same by its
+  operators: dropFirst is watchChanges, receive(on: main) is DispatchQueue.main.async per value.
+The stand-in Combine gains dropFirst. Records: STATE.md rule 6, CLAUDE.md's row, a ledger rule row
+naming OfflineDownloadManager.$jobs and PlaybackCoordinator's $queue as the same door (for Z2 and
+R2b with R6); the queue file holds R13 and the Z2 conditions as sent.
+
+Test-edit: scripts/tests/library-write.test.sh, the proof in .tdd/red is for the version with the Published check (red before the fix); the watch-sequence check was added with the fix: it compares the new watchers with the sequence recorded at the parent and cannot run before they exist
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ ...04e0aaaa709e7b11cbb612da02abdb205fb207.txt | 33 ++++++++++
+ .../Downloads/AutoLibraryDownloader.swift     |  9 ++-
+ Backroom/Backend/State/LibraryMirrors.swift   |  8 ++-
+ Backroom/Backend/State/LibraryShelf.swift     | 26 +++++++-
+ CLAUDE.md                                     |  2 +-
+ docs/STATE.md                                 |  2 +-
+ docs/maintainability-map/ledger.tsv           |  1 +
+ docs/maintainability-map/queue.md             | 17 +++++
+ scripts/tests/lib/combine-stand-in.swift      | 17 +++++
+ scripts/tests/library-write.test.sh           | 65 +++++++++++++++++++
+ 10 files changed, 170 insertions(+), 10 deletions(-)
+ create mode 100644 .tdd/red/f5aebae7f8632b3535e8e26f9a04e0aaaa709e7b11cbb612da02abdb205fb207.txt
+
+diff --git a/.tdd/red/f5aebae7f8632b3535e8e26f9a04e0aaaa709e7b11cbb612da02abdb205fb207.txt b/.tdd/red/f5aebae7f8632b3535e8e26f9a04e0aaaa709e7b11cbb612da02abdb205fb207.txt
+new file mode 100644
+index 00000000..25ee02a1
+--- /dev/null
++++ b/.tdd/red/f5aebae7f8632b3535e8e26f9a04e0aaaa709e7b11cbb612da02abdb205fb207.txt
+@@ -0,0 +1,33 @@
++test: scripts/tests/library-write.test.sh
++time: 2026-12-12T16:22:57Z
++tree: 13e62c982fada8254ca9d39104dd955c12501d5b
++exit: 1
++failure:
++ok: the real LibraryState, LibraryShelf, PlaylistStore and FavoritesStore build
++ok: playlistDeleteWithoutToken is refused: missing argument for parameter #1 in call
++ok: favoriteToggleWithoutToken is refused: missing argument for parameter #1 in call
++ok: diskWriterOutside is refused: 'disk' is inaccessible due to 'fileprivate' protection level
++ok: secondStateOnDisk is refused: 'disk' is inaccessible due to 'fileprivate' protection level
++ok: tokenMadeOutside is refused: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
++ok: shelfBuiltWithoutToken is refused: missing argument for parameter #2 in call
++ok: shelfSetWithoutToken is refused: missing argument for parameter #2 in call
++ok: shelfValueAssigned is refused: cannot assign to property: 'value' is a get-only property
++ok: savedFileReached is refused: 'file' is inaccessible due to 'fileprivate' protection level
++ok: favoritesFormatReached is refused: 'format' is inaccessible due to 'fileprivate' protection level
++ok: wipeWithoutToken is refused: missing argument for parameter #2 in call
++ok: clearWithoutToken is refused: missing argument for parameter #2 in call
++ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
++ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
++ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
++ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
++ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
++ok: Mirror finds no child on LibraryState.shared
++ok: Mirror finds no child on a LibraryWriter
++ok: Mirror finds no child on PlaylistStore.shared.shelf
++ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
++ok: Mirror finds no child on a SavedRead
++key path probes: 17
++FAIL: a member hands out a Published value, a write handle through assign(to:) on a copy: LibraryShelf.values: @MainActor var values: Published<Value>.Publisher { get }
++
++ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
++ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+diff --git a/Backroom/Backend/Downloads/AutoLibraryDownloader.swift b/Backroom/Backend/Downloads/AutoLibraryDownloader.swift
+index fbe6655a..5015ac7d 100644
+--- a/Backroom/Backend/Downloads/AutoLibraryDownloader.swift
++++ b/Backroom/Backend/Downloads/AutoLibraryDownloader.swift
+@@ -30,11 +30,10 @@ final class AutoLibraryDownloader {
+                 if on { self.retryAll() } else { self.stop() }
+             }
+             .store(in: &bag)
+-        PlaylistStore.shared.shelf.values
+-            .dropFirst()
+-            .receive(on: DispatchQueue.main)
+-            .sink { [weak self] _ in self?.kick() }
+-            .store(in: &bag)
++        PlaylistStore.shared.shelf.watchChanges { [weak self] _ in
++            DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.kick() } }
++        }
++        .store(in: &bag)
+         LibraryState.shared.watch(.refreshed) { [weak self] in
+             guard let self else { return false }
+             self.kick()
+diff --git a/Backroom/Backend/State/LibraryMirrors.swift b/Backroom/Backend/State/LibraryMirrors.swift
+index c85bb060..c72ccc33 100644
+--- a/Backroom/Backend/State/LibraryMirrors.swift
++++ b/Backroom/Backend/State/LibraryMirrors.swift
+@@ -21,11 +21,15 @@ enum LibraryMirrors {
+     }
+ 
+     static func watch(_ store: FavoritesStore) {
+-        feed(store.songIDShelf.values.combineLatest(store.storedItemShelf.values)) { .favorites($0.0, kept: $0.1) }
++        feeds += LibraryShelf.watch(store.songIDShelf, and: store.storedItemShelf) { ids, items in
++            MainActor.assumeIsolated { LibraryState.shared.apply(.favorites(ids, kept: items)) }
++        }
+     }
+ 
+     static func watch(_ store: PlaylistStore) {
+-        feed(store.shelf.values) { .playlists($0) }
++        feeds.append(store.shelf.watch { playlists in
++            MainActor.assumeIsolated { LibraryState.shared.apply(.playlists(playlists)) }
++        })
+     }
+ 
+     static func watch(_ manager: OfflineDownloadManager) {
+diff --git a/Backroom/Backend/State/LibraryShelf.swift b/Backroom/Backend/State/LibraryShelf.swift
+index 40f8938f..b719e562 100644
+--- a/Backroom/Backend/State/LibraryShelf.swift
++++ b/Backroom/Backend/State/LibraryShelf.swift
+@@ -27,7 +27,20 @@ final class LibraryShelf<Value: Equatable & Sendable>: ObservableObject {
+ 
+     var value: Value { stored }
+ 
+-    var values: Published<Value>.Publisher { $stored }
++    func watch(_ receive: @escaping (Value) -> Void) -> AnyCancellable {
++        $stored.sink(receiveValue: receive)
++    }
++
++    func watchChanges(_ receive: @escaping (Value) -> Void) -> AnyCancellable {
++        $stored.dropFirst().sink(receiveValue: receive)
++    }
++
++    static func watch<Other>(_ first: LibraryShelf<Value>, and second: LibraryShelf<Other>,
++                             _ receive: @escaping (Value, Other) -> Void) -> [AnyCancellable] {
++        let latest = LatestPair<Value, Other>()
++        return [first.watch { latest.first = $0; latest.send(receive) },
++                second.watch { latest.second = $0; latest.send(receive) }]
++    }
+ 
+     func set(_: borrowing LibraryWrite, _ next: Value) {
+         stored = next
+@@ -38,3 +51,14 @@ final class LibraryShelf<Value: Equatable & Sendable>: ObservableObject {
+ extension LibraryShelf: CustomReflectable {
+     nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+ }
++
++@MainActor
++private final class LatestPair<First, Second> {
++    var first: First?
++    var second: Second?
++
++    func send(_ receive: (First, Second) -> Void) {
++        guard let first, let second else { return }
++        receive(first, second)
++    }
++}
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 6190542f..1f87c85b 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -25,7 +25,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
+ | SwiftLint rules are never switched off inline (`swiftlint:disable`, `swiftlint:enable`) in Backroom or Tests | `scripts/no-lint-switch.sh` + test (gate) |
+ | Names the compiler stops (Core/Shared/Unavailable.swift) are never written with their module (`Foundation.NSLock`, in code or type position, with spaces, a line break or backticks around the dot) outside the files allowed for that name: NSLog and NSLogv in DebugLog.swift; NSCache in Backend/Store/; locks, queues and Dispatch, os, Synchronization or Darwin names in Backend/Store/ and Work.swift; Security names in KeychainStore.swift; CryptoKit and Crypto names in KeychainStore.swift, CredentialsFile.swift and Hashing.swift; Unavailable.swift everywhere; the Now Playing port and Chroma are not exempt | swiftlint `no_qualified_system_name`, `no_qualified_log`, `no_qualified_cache`, `no_qualified_lock_or_queue`, `no_qualified_keychain`, `no_qualified_crypto_name` (no baselines) + `scripts/tests/lint-probes.test.sh` (gate) |
+ | Background work goes through `Work.background` / `Work.later` (Backend/Support/Work.swift): no `NSLock`, `NSRecursiveLock`, `NSCondition`, `OperationQueue` or `DispatchSemaphore` (the compiler: unavailable in Core/Shared/Unavailable.swift; `Work.Operations` is the one way to name the main operation queue; a wait for a signal is `Work.Latch`, a wait for a task `Work.value(of:within:)`), and no new `Task.detached`, `DispatchQueue(label:)`, `DispatchQueue.global`, `Thread.detachNewThread`, `os_unfair_lock`, `OSAllocatedUnfairLock`, `pthread_mutex` or `Mutex` outside Backend/Store/ (use `Locked`) (existing cases in `scripts/one-work.baseline`; the literal Apple Now Playing port in Views/MCUI is exempt) | the compiler; `scripts/one-work.sh` + `scripts/tests/one-work.test.sh` (gate) |
+-| Library data (albums, songs, favorites, playlists, downloads, queue) changes only through `LibraryState.apply` (Backend/State/, see docs/STATE.md): the stores' saved and shown data live only in `LibraryShelf`s (Backend/State/LibraryShelf.swift), which are built and changed only with a `LibraryWrite`; a `LibraryWrite` is made only in LibraryState.swift (by `LibraryWriter.disk`, which is private to that file, and by the `PlaylistStore.shared` and `FavoritesStore.shared` builders, whose launch saves are the one write path outside `apply`) and cannot be kept (it is non-copyable and handed over borrowed), so every PlaylistStore and FavoritesStore write takes one; no new library-change notifications, `albumIndexDidChange` listeners, or DatabaseStore tag, merge and entry writes (`mutate`, `deleteFromDatabase`, `regenerateDatabase`) outside it (the sites not moved yet are pinned line by line in `scripts/one-state.baseline`) | the compiler: `scripts/tests/library-write.test.sh` (gate; the real LibraryState.swift, LibraryShelf.swift, PlaylistStore.swift and FavoritesStore.swift with a Combine stand-in whose ObservableObject is nonisolated like Apple's, `scripts/tests/lib/combine-stand-in.swift`: the probes of `Backroom/Debug/LibraryWriteProbes.swift` with the errors in `scripts/library-write-probes.tsv`, and forged, kept or copied tokens refused) and `scripts/library-write-probes.sh` (Mac list; the same probes and table against the whole app and the real Combine); `scripts/one-state.sh` + `scripts/tests/one-state.test.sh` for notifications, listeners and DatabaseStore (gate) |
++| Library data (albums, songs, favorites, playlists, downloads, queue) changes only through `LibraryState.apply` (Backend/State/, see docs/STATE.md): the stores' saved and shown data live only in `LibraryShelf`s (Backend/State/LibraryShelf.swift), which are built and changed only with a `LibraryWrite`; a `LibraryWrite` is made only in LibraryState.swift (by `LibraryWriter.disk`, which is private to that file, and by the `PlaylistStore.shared` and `FavoritesStore.shared` builders, whose launch saves are the one write path outside `apply`) and cannot be kept; a shelf hands out callbacks, never a publisher (a `Published.Publisher` copy writes through `assign(to:)`) (it is non-copyable and handed over borrowed), so every PlaylistStore and FavoritesStore write takes one; no new library-change notifications, `albumIndexDidChange` listeners, or DatabaseStore tag, merge and entry writes (`mutate`, `deleteFromDatabase`, `regenerateDatabase`) outside it (the sites not moved yet are pinned line by line in `scripts/one-state.baseline`) | the compiler: `scripts/tests/library-write.test.sh` (gate; the real LibraryState.swift, LibraryShelf.swift, PlaylistStore.swift and FavoritesStore.swift with a Combine stand-in whose ObservableObject is nonisolated like Apple's, `scripts/tests/lib/combine-stand-in.swift`: the probes of `Backroom/Debug/LibraryWriteProbes.swift` with the errors in `scripts/library-write-probes.tsv`, and forged, kept or copied tokens refused) and `scripts/library-write-probes.sh` (Mac list; the same probes and table against the whole app and the real Combine); `scripts/one-state.sh` + `scripts/tests/one-state.test.sh` for notifications, listeners and DatabaseStore (gate) |
+ | Song ids for files come only from `DatabaseStore.localID(url)` (one spelling of the folder, so scans and saved data agree) | `scripts/one-local-id.sh` + `scripts/tests/one-local-id.test.sh` (gate) |
+ | TODO.md states how many old-style cache, save, thread and state places are left (sum of the four baselines); `scripts/scoreboard.sh` prints the restructuring numbers every report and review reads (guard scripts, baselines, lint rules and baseline, grep tests, rule rows) | `scripts/scoreboard.sh` + `scripts/tests/scoreboard.test.sh` (gate) |
+ | Songs start only through `StartPlayback` (`album`, `song(_:in:)` for a tap in a list, `song(_:)` for a lone song with Up Next kept after it, `found(title:artist:_:)` for a looked-up song): no `player.play(...)` and no one-song queue outside it (existing cases in `scripts/one-start-path.baseline`); the play button does what it shows (`setPlaying(!isPlaying)`, `PlaybackRules.showsPlaying`) | `scripts/one-start-playback.sh`, `scripts/one-start-path.sh` + `scripts/tests/one-start-path.test.sh`, `scripts/tests/play-tap.test.sh` (gate) |
+diff --git a/docs/STATE.md b/docs/STATE.md
+index ca234cb3..41e8fb23 100644
+--- a/docs/STATE.md
++++ b/docs/STATE.md
+@@ -8,7 +8,7 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
+ 3. Background work (scans, regroups) runs on `Work.background` and comes back through `apply(.albums(...))`.
+ 4. A renamed or merged album keeps its old id working: `album(id)` and `resolve(id)` follow `renamed`, so an open page lands on the new album.
+ 5. Only the albums that changed get a new `version(of:)`; `listVersion` moves only when the grid order changes.
+-6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token made only in LibraryState.swift: by `LibraryWriter.disk` (private to that file) for every write `apply` sends, and by the two shared builders `PlaylistStore.shared` and `FavoritesStore.shared`, whose inits save at launch (playlist restore, favorites moved out of settings, kept items restored): those launch saves are the one write path outside `apply`. The compiler stops a store call with no token, a shelf built or set with no token, a key-path write to a shelf's value, and Mirror reaching the writer, a shelf or its file (`scripts/tests/library-write.test.sh` against the real files on Linux, `scripts/library-write-probes.sh` against the whole app on the Mac). Not stopped by type yet: a second `SavedFile` on a library file name inside a store (held by the store method text check in library-write.test.sh until T5), key-path writes to LibraryState's own fields (R2b), a token forged from raw memory (R5). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`; `scripts/one-state.baseline` pins the sites not moved yet, line by line, and only shrinks.
++6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token made only in LibraryState.swift: by `LibraryWriter.disk` (private to that file) for every write `apply` sends, and by the two shared builders `PlaylistStore.shared` and `FavoritesStore.shared`, whose inits save at launch (playlist restore, favorites moved out of settings, kept items restored): those launch saves are the one write path outside `apply`. The compiler stops a store call with no token, a shelf built or set with no token, a key-path write to a shelf's value, and Mirror reaching the writer, a shelf or its file; a shelf hands out no publisher (a `Published.Publisher` is a write handle: `assign(to:)` on a copy writes the property), only `watch`, `watchChanges` and `LibraryShelf.watch(_:and:)` callbacks, and library-write.test.sh fails when any member of the library types mentions `Published` in the compiler's symbol graph (an `AnyPublisher` of it would not be caught) (`scripts/tests/library-write.test.sh` against the real files on Linux, `scripts/library-write-probes.sh` against the whole app on the Mac). Not stopped by type yet: a second `SavedFile` on a library file name inside a store (held by the store method text check in library-write.test.sh until T5), key-path writes to LibraryState's own fields (R2b), a token forged from raw memory (R5). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`; `scripts/one-state.baseline` pins the sites not moved yet, line by line, and only shrinks.
+ 
+ DatabaseStore is the disk layer behind `apply`. Writes still outside it, pinned in the baseline: OfflineDownloadManager's tag write for a song it just downloaded (inside the download pipeline, before the repair step), and the entry writes (`DatabaseStore.mutate`, `deleteFromDatabase`, `regenerateDatabase`) from the Queue tab's file rows, the album menu's Delete, the artwork pass and the download repair; they reach the state through the next reload's `.albums`. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside until the cover writes move.
+ 
+diff --git a/docs/maintainability-map/ledger.tsv b/docs/maintainability-map/ledger.tsv
+index dd39ecb7..549f4b74 100644
+--- a/docs/maintainability-map/ledger.tsv
++++ b/docs/maintainability-map/ledger.tsv
+@@ -491,3 +491,4 @@ fixture	scripts/tests/library-apply/store-stand-ins.swift	new	R7	the logging Pla
+ test	scripts/tests/library-write.test.sh	changed	R3	the perl method check f8b8ce74 deleted is back unchanged (every non-private PlaylistStore and FavoritesStore func but the listed reads takes a LibraryWrite): a tokenless store method still compiles and writes through a second SavedFile on the file name (T5) and, until R2a, through the shelf's key path; delete it only in the commit that closes the last of R2a, R2d and T5, with PS4, PS5, FS3, FS4 refused by the compiler
+ test	scripts/tests/library-write.test.sh	changed	R2a R2c	key path probe: builds the real stores as a module, lists every instance and static property of LibraryShelf, SavedRead, PlaylistStore and FavoritesStore from swift-symbolgraph-extract (internal and up), forms a key path to each in another file and fails when one is writable at run time; the four root types are named in the test (LibraryState joins with R2b); Linux only so far, the Mac list part is open
+ record	T9 library-commit.test.sh's inline FavoritesStore stand-in	closed	6749e6f7	library-commit builds the shared library harness since S3 and has no stand-in of its own (git log -S'class FavoritesStore' on the test and its folder)
++rule	a Published.Publisher of locked data is a write handle	open	R13	assign(to:) on a copy of a Published.Publisher writes the property it came from; the shelves hand out callbacks only since R13; OfflineDownloadManager.$jobs (downloads) and PlaybackCoordinator's $queue (the queue) are the same door and belong to Z2 and R2b with R6
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index ba3913f7..cfcf333e 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -305,3 +305,20 @@ extension SavedFileFormat {
+ }
+ 
+ struct SavedFileUnreadable: Error {}
++
++R13 (sent by the main chat at 15:59 UTC Dec 12, after its first look at 6d38717a; as sent, shortened only in its run log): closed: the commit "A shelf hands out callbacks, never a publisher" (id in a later commit).
++R13 (blocker class: a write with no token in safe Swift, every check green). da07cdc5 hands out `var values: Published<Value>.Publisher { $stored }`. A Published.Publisher is a write handle: Combine's `assign(to: inout Published<Output>.Publisher)` writes the property it came from, and a copy of the publisher shares the same storage. Run against the real files through the harness in real mode: `var door = shelf.values; Just([...forged...]).assign(to: &door)` changes shelf.value from [] to ["forged"]; library-write stays green. The old `$value` had the same door. Close it by type:
++ a. The shelf hands out no publisher at all: a `sink`/`watch` function on LibraryShelf that subscribes to the private `$stored` inside the file; LibraryMirrors and AutoLibraryDownloader take that. An erased AnyPublisher only as a fallback (Mirror can walk it back), said so in the row.
++ b. Same applies and kicks as today, in the same order (favorites: one combineLatest of two shelves; the downloader drops the first value and hops to the main queue). Prove it with the harness: record the sequence for a run of sets at da07cdc5 and at the fix; they must be equal.
++ c. The check from the compiler's symbol graph: no member of the root types has a type that mentions Published; plant `var door: Published<Value>.Publisher { $stored }` back and an AnyPublisher of it and see the first refused. Red first with the run above as the proof.
++ d. Records: STATE.md rule 6 and the CLAUDE.md row name it; one general line in the map: a Published.Publisher of locked data is a write handle (OfflineDownloadManager.$jobs and PlaybackCoordinator's $queue are the same door for downloads and the queue; they belong to Z2 and R2b with R6, name them there, do not fix them now).
++ e. When R1's leftover makes the Mac step's lines readable: a 15-line stand-alone program in the Mac list that runs the copy-and-assign against Apple's Combine on a model class and prints whether the value changed. Not a condition for the fix.
++
++Z2 CONDITIONS (sent by the main chat at 16:04 UTC Dec 12, answering the writer's shape proposal: one token type, named entries in LibraryState.swift):
++1. No entry is the old mutate under a new name. Every named entry takes plain facts (song ids, a file and its tags, a scan's result) and the rule of what changes lives on the store side. A closure handed to mutate today moves behind the entry (into Core with a suite where it is Foundation-only). No entry takes a closure over the entries or a ready-made entries list from a caller that did not produce it.
++2. The machine-only entries (commitScan, migrateTrackNumbers, reconcileArtwork): say what stops a view from calling each with made-up input. Where the input can be a type only its producer can build (the scan's result with an init fileprivate to the scanner's file), do that, with a probe. A no-argument entry that is safe to run twice is fine; record why in its row.
++3. For each new LibraryChange case (.songsDeleted, .databaseRebuilt, the download repair, replaceArtwork, .downloadTagged), say in the commit what the shown state does after it. If every caller of a write triggers the same reload, the reload moves into the case; the order of disk write, state change and notes must be the same at the parent and at the fix (recorded with the harness). If callers differ, keep each site exactly as it is and record the difference as a row. Notes stay as today (none).
++4. Pushes: R2b alone in its own push before Z2 (iPhone build and the per-field observation proof on the real file, at the parent and at the fix). Then R6. Then Z2 in commits: the token parameters threaded through DatabaseStore (shape only); each caller moved with its probe; last the deletion of one-state.sh's grep half and its baseline under the deletion rule, in the commit that shows all 20 spellings of Z2 and the three wrapper writers refused by the compiler against the real files, on Linux and in the Mac table.
++5. DatabaseStore's own file names join T5; until T5 they are named in the gap row.
++6. When the baseline reaches zero: TODO's count line, the scoreboard and the CLAUDE.md row in the same commit.
++Report on the way, without acting: which writes update what is shown only through a later reload, and any screen where a delete or rebuild behaves differently from another screen's.
+diff --git a/scripts/tests/lib/combine-stand-in.swift b/scripts/tests/lib/combine-stand-in.swift
+index e76c67c5..cd921a90 100644
+--- a/scripts/tests/lib/combine-stand-in.swift
++++ b/scripts/tests/lib/combine-stand-in.swift
+@@ -45,3 +45,20 @@ public struct Just<Output>: Publisher { public typealias Failure = Never
+     public func sink(receiveValue: @escaping (Output) -> Void) -> AnyCancellable { receiveValue(output); return AnyCancellable {} }
+     public func assign(to published: inout Published<Output>.Publisher) { published.box.value = output }
+ }
++public struct DropFirst<Upstream: Publisher>: Publisher {
++    public typealias Output = Upstream.Output
++    public typealias Failure = Upstream.Failure
++    let upstream: Upstream
++    let count: Int
++    final class Seen { var count = 0 }
++    public func sink(receiveValue: @escaping (Output) -> Void) -> AnyCancellable {
++        let seen = Seen(), skip = count
++        return upstream.sink { value in
++            seen.count += 1
++            if seen.count > skip { receiveValue(value) }
++        }
++    }
++}
++extension Publisher {
++    public func dropFirst(_ count: Int = 1) -> DropFirst<Self> { DropFirst(upstream: self, count: count) }
++}
+diff --git a/scripts/tests/library-write.test.sh b/scripts/tests/library-write.test.sh
+index 7ffa3ddc..8e7df636 100755
+--- a/scripts/tests/library-write.test.sh
++++ b/scripts/tests/library-write.test.sh
+@@ -125,6 +125,71 @@ PY
+ else
+   print -r -- "FAIL: the symbol graph of the real stores could not be made:"; grep -m5 'error' $tmpdir/build.log $tmpdir/graph.log; fail=1
+ fi
++if [[ -f $tmpdir/graph/Harness.symbols.json ]]; then
++  python3 - $tmpdir/graph/Harness.symbols.json <<'PY'
++import json, sys
++roots = {"LibraryShelf", "SavedRead", "PlaylistStore", "FavoritesStore", "LibraryState"}
++seen, bad = 0, []
++for symbol in json.load(open(sys.argv[1]))["symbols"]:
++    path = symbol["pathComponents"]
++    if len(path) < 2 or path[0] not in roots:
++        continue
++    seen += 1
++    declaration = "".join(f["spelling"] for f in symbol.get("declarationFragments", []))
++    if "Published" in declaration:
++        bad.append(".".join(path) + ": " + declaration)
++for line in bad:
++    print("FAIL: a member hands out a Published value, a write handle through assign(to:) on a copy: " + line)
++print(f"ok: {seen} members of the library types checked; none hands out a Published value" if not bad and seen else "FAIL: no member checked for a Published value" if not seen else "")
++sys.exit(1 if bad or not seen else 0)
++PY
++  (( $? == 0 )) || fail=1
++fi
++mkdir -p $tmpdir/watch
++cat > $tmpdir/watch/main.swift <<'SWIFT'
++import Combine
++import Foundation
++MainActor.assumeIsolated {
++    var log: [String] = []
++    let favorites = FavoritesStore.shared
++    let c1 = LibraryShelf.watch(favorites.songIDShelf, and: favorites.storedItemShelf) { log.append("favorites \($0.sorted()) \($1.map(\.id))") }
++    let c2 = PlaylistStore.shared.shelf.watchChanges { log.append("kick \($0.map(\.name))") }
++    func song(_ id: String) -> MediaItem {
++        MediaItem(id: id, title: id, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: nil,
++                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
++    }
++    let road = UUID()
++    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
++    LibraryState.shared.apply(.playlistCreated(id: road, name: "Road"))
++    LibraryState.shared.apply(.favoriteToggled(song("m.b")))
++    LibraryState.shared.apply(.playlistRenamed(id: road, name: "Road 2"))
++    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
++    LibraryState.shared.apply(.playlistDeleted(id: road))
++    _ = (c1, c2)
++    print(log.joined(separator: "\n"))
++}
++SWIFT
++cat > $tmpdir/watch/expected <<'TEXT'
++favorites [] []
++favorites ["m.a"] []
++favorites ["m.a"] ["m.a"]
++kick ["Road"]
++favorites ["m.a", "m.b"] ["m.a"]
++favorites ["m.a", "m.b"] ["m.b", "m.a"]
++kick ["Road 2"]
++favorites ["m.b"] ["m.b", "m.a"]
++favorites ["m.b"] ["m.b"]
++kick []
++TEXT
++if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/watch/main.swift -o $tmpdir/watch/run >$tmpdir/build.log 2>&1; then
++  if $tmpdir/watch/run | diff $tmpdir/watch/expected - >$tmpdir/watch/diff; then
++    print -r -- "ok: the favorites feed and the playlist kicks see the same values in the same order as with Combine's combineLatest and dropFirst"
++  else
++    print -r -- "FAIL: the shelf watchers' sequence differs from the one recorded with Combine's operators:"; cat $tmpdir/watch/diff; fail=1
++  fi
++else
++  print -r -- "FAIL: the watch sequence program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
++fi
+ untokened() {
+   local file=$1 kind=$2; shift 2
+   perl -0777 -ne '
+-- 
+2.43.0
+

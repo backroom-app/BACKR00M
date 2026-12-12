@@ -1,0 +1,67 @@
+From c4836b790d5198c8cdb4b03a2d39a298ca1db8ff Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:45:08 +0000
+Subject: [PATCH 06/20] The library harness compiles the real AlbumOrder.swift
+ instead of a hand copy of titleBefore (U6)
+
+stubs.swift hand-copied AlbumOrder.titleBefore; the harness now compiles
+Backroom/Core/Library/AlbumOrder.swift itself (both modes), so the order LibraryState sorts albums
+by in these tests is the app's. Proven: with the copy gone the harness builds only because the real
+file is in it; library-apply (40 ok), library-commit (16000 changes, same state) and library-write
+(25 ok) pass as before.
+
+Test-edit: scripts/tests/library-apply/stubs.swift, its AlbumOrder copy is deleted (the real Backroom/Core/Library/AlbumOrder.swift is compiled in its place, for library-apply.test.sh, library-commit.test.sh and library-write.test.sh)
+Test-edit: scripts/tests/lib/library-harness.sh, its source list line now names Backroom/Core/Library/AlbumOrder.swift
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/queue.md       | 2 +-
+ scripts/tests/lib/library-harness.sh    | 2 +-
+ scripts/tests/library-apply/stubs.swift | 4 ----
+ 3 files changed, 2 insertions(+), 6 deletions(-)
+
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index f420d8c3..c41daf82 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -61,7 +61,7 @@ U4 (fix; harness-2). The Work stand-in runs Work.io.write bodies at once on the
+ 
+ U5 (fix; harness-3). Stand-ins drift and nothing on Linux notices. The harness builds without -warnings-as-errors: a stand-in applyHistory that lost `async` still built and passed. Found by comparing each stand-in with the real declaration: mergeFields does not trim (a whitespace title writes in the stand-in, the real one refuses; an empty artist stays "" where the real one makes it nil); the PlaylistStore stand-in logs rename, reorder, remove, delete and move for playlists never created, where the real store returns early, trims names and refuses empty ones (the order check leans on that logging); UserPlaylist has a memberwise init the real type lacks. Required: -warnings-as-errors on the harness build; every stand-in whose rules can live in Core is replaced by the real Core type (your PlaylistBook from S5 and T2's storage type should remove most of the PlaylistStore stand-in: say which stand-ins remain after the T round and why); for the ones that remain, the Mac list compiles one file that calls each stand-in's API exactly as the harness does, against the real app sources, so signature drift fails there.
+ 
+-U6 (nit; harness-4). stubs.swift:23-25 still hand-copies AlbumOrder.titleBefore; the real Backroom/Core/Library/AlbumOrder.swift builds in the harness (tried: both tests pass with it). Compile the real file.
++closed: the commit "The library harness compiles the real AlbumOrder.swift" (id in a later commit) U6 (nit; harness-4). stubs.swift:23-25 still hand-copies AlbumOrder.titleBefore; the real Backroom/Core/Library/AlbumOrder.swift builds in the harness (tried: both tests pass with it). Compile the real file.
+ 
+ U7 (fix; harness-5). No record changed in the four commits. Stale now: review-2026-12-12-c.tsv rows behavior-1, behavior-2, tests-history-targets-blind, tests-core-types-copied, tests-untested-paths-in-apply still say open, and tests-core-move does not mention the move; docs/STATE.md:24 lacks favoriteToggled; one-state-table.md:25 and :51 still describe the toggles through `.favorite` with `reported: false`. Fold into T8. From now on the commit that closes a row sets its status in the same commit.
+ 
+diff --git a/scripts/tests/lib/library-harness.sh b/scripts/tests/lib/library-harness.sh
+index 91849255..8d590c78 100644
+--- a/scripts/tests/lib/library-harness.sh
++++ b/scripts/tests/lib/library-harness.sh
+@@ -25,7 +25,7 @@ library_harness() {
+     print -r -- '}'
+     sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
+   } > $dir/real.swift
+-  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
++  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+     "$app/Backend/State/LibraryState.swift")
+   harness_flags=()
+   if [[ $mode == stand-in ]]; then
+diff --git a/scripts/tests/library-apply/stubs.swift b/scripts/tests/library-apply/stubs.swift
+index dc8b0234..5dd42aa0 100644
+--- a/scripts/tests/library-apply/stubs.swift
++++ b/scripts/tests/library-apply/stubs.swift
+@@ -14,10 +14,6 @@ enum Activity {
+     }
+ }
+ 
+-enum AlbumOrder {
+-    static func titleBefore(_ l: String, _ r: String) -> Bool { l.localizedStandardCompare(r) == .orderedAscending }
+-}
+-
+ enum Work {
+     final class Lane: Sendable {
+         func write(_ body: @escaping @Sendable () -> Void) { body() }
+-- 
+2.43.0
+

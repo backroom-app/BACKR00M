@@ -1,0 +1,227 @@
+From cfe4ad1ca1e56f20244342e17d8401f5b03607b1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:42:48 +0000
+Subject: [PATCH 03/20] The old test-first check runs against the workspace,
+ from the newest green ancestor, with its helpers, and fails when it checked
+ nothing (V1, Y7)
+
+The Gate's second test-first step ran the green commit's tdd-check.sh from a temp folder, so the
+script's root was that folder's parent, `git rev-parse HEAD` failed and it exited 0 in silence: a
+push that guts tdd-check.sh passed both steps. It also took the first green id in the given (hash)
+order and did not bring tdd-hash.sh, which the script sources since S4.
+scripts/tdd-check-green.sh now: takes the newest green ancestor of HEAD that has a check (topological
+order from HEAD); extracts that commit's whole scripts/ folder; runs its tdd-check.sh with
+AMR_TDD_ROOT set to the workspace; fails when no green ancestor has a check (or none of the ids is a
+commit here) and when the old check prints no "tdd: checked" line; and (Y7) lists every commit since
+the green one that touches .github, gate.sh, scripts/gate, scripts/tdd-*.sh or scripts/tests/tdd-*.
+
+Proven red first (scripts/tdd-red.sh, proof in .tdd/red) with scripts/tests/tdd-check-green.test.sh
+(portable list), a scratch repo: against the moved script 8 of 9 cases fail (no "tdd: checked" line,
+the first given id taken, a commit that guts tdd-check.sh and changes app code with no test passes,
+no failure without a check or with a missing id or with a silent check); with the fix all 9 pass,
+including the gutting commit stopped with "changes app code (Backroom/App.swift) with no test" while
+the gutted check at HEAD passes. On this branch with green 7dc14c28 it prints the range line and
+lists the two commits of this change that touch the workflow and the script.
+CLAUDE.md's test-first row says what the step does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ ...ddac21420da9df4678c7e2a82a908602025df9.txt | 16 +++++
+ CLAUDE.md                                     |  2 +-
+ docs/maintainability-map/queue.md             |  4 +-
+ scripts/gate/portable.txt                     |  1 +
+ scripts/tdd-check-green.sh                    | 38 ++++++++---
+ scripts/tests/tdd-check-green.test.sh         | 63 +++++++++++++++++++
+ 6 files changed, 114 insertions(+), 10 deletions(-)
+ create mode 100644 .tdd/red/96dc2f867fd1b181b6b1b0b796ddac21420da9df4678c7e2a82a908602025df9.txt
+ create mode 100755 scripts/tests/tdd-check-green.test.sh
+
+diff --git a/.tdd/red/96dc2f867fd1b181b6b1b0b796ddac21420da9df4678c7e2a82a908602025df9.txt b/.tdd/red/96dc2f867fd1b181b6b1b0b796ddac21420da9df4678c7e2a82a908602025df9.txt
+new file mode 100644
+index 00000000..f2316a0e
+--- /dev/null
++++ b/.tdd/red/96dc2f867fd1b181b6b1b0b796ddac21420da9df4678c7e2a82a908602025df9.txt
+@@ -0,0 +1,16 @@
++test: scripts/tests/tdd-check-green.test.sh
++time: 2026-12-12T16:27:35Z
++tree: b7173014c3841b78f9ef5cbf78068b2eb5d95398
++exit: 1
++failure:
++FAIL: a normal commit passes the green commit's check: output lacks 'tdd: checked': test-first check from fda22a9fb21c1748b3e8f6552fcdd2d0a83ff33c
++ok: the step names the green commit it took
++FAIL: the newest green ancestor is taken, not the first given: output lacks 'test-first check from 71f80b45f3623fabb41620e385297f474384adf0': test-first check from fda22a9fb21c1748b3e8f6552fcdd2d0a83ff33c
++ok: the gutted check at HEAD passes (what the step is for)
++FAIL: the green commit's check stops a commit that guts tdd-check.sh: expected fail, got exit 0: test-first check from fda22a9fb21c1748b3e8f6552fcdd2d0a83ff33c
++FAIL: the step lists a commit that touches the check itself: expected fail, got exit 0: test-first check from fda22a9fb21c1748b3e8f6552fcdd2d0a83ff33c
++FAIL: no green ancestor with a check fails: expected fail, got exit 0: no green commit under HEAD has a test-first check yet
++FAIL: a green id that is no commit here fails: expected fail, got exit 0: fatal: Not a valid commit name 0000000000000000000000000000000000000000
++no green commit under HEAD has a test-first check yet
++FAIL: a green check that prints no 'tdd: checked' line fails: expected fail, got exit 0: test-first check from a6c3aba3331a56964fee9bddcf51be79971398d8
++silent
+diff --git a/CLAUDE.md b/CLAUDE.md
+index 1f87c85b..eacf2c6e 100644
+--- a/CLAUDE.md
++++ b/CLAUDE.md
+@@ -182,7 +182,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
+ | Settings preview cards read app settings from `FileDefaults` | `SettingsPreviewTests` (needs device test signing; not run yet) |
+ | Views/Settings/Chroma is a literal port of Chroma's compiled settings code | judgment: port from the disassembly, don't redesign |
+ | Notes have one start point (the 'Start here' file below), no old bundle id, and no links to missing notes; every build script mounts the Metal tools first | `scripts/notes-check.sh` (run by `gate.sh`) |
+-| Bug fixes land with a test proven red first (`scripts/tdd-red.sh <test>` before the fix, where the test is `scripts/tests/<name>.test.sh` (with its fixture folder `scripts/tests/<name>/`, which the proof covers too) or `Tests/BackroomCoreTests/<Name>.swift` with its tests in `struct <Name>`; `scripts/test-run.sh <test>` runs either kind and refuses a Swift test that does not build or runs no test, and tdd-red refuses a test script that is missing, does not parse or fails only because something it builds does not build (no FAIL line of a check), and writes a proof only while nothing but the test and the step lists differs from HEAD; a commit that changes tests and no code needs no proof, its rows in `scripts/mutations.tsv` are the proof; `Closes-bug: <words of the report>` or `No-test: <why>` on the fix commit; an owner message that was not a bug report is closed by `Not-a-bug: <words of the message>, <why>`); a commit that deletes, renames or removes lines from a test or a file in a test's folder (`scripts/tests/<name>/` or `scripts/tests/lib/`, named by folder and file), removes a step-list line or deletes a mutation row carries a `Test-edit:` that names each such file, and no commit may drop tdd-check, tests-listed or mutations-rows from the step lists; a commit that changes app code under Backroom/ carries a test or `No-test:`; a `Test-edit:` excuses only the test files it names; the check lists every commit that touches `.github/`, `gate.sh` or `scripts/gate/`; every test script is in a step list; CI also runs the test-first check as it was at the last green commit | `scripts/tdd-check.sh` + `scripts/tests/tdd-*.test.sh`, `scripts/tests-listed.sh` + test (gate), the Gate workflow, `scripts/hooks/tdd-open-bugs.py` |
++| Bug fixes land with a test proven red first (`scripts/tdd-red.sh <test>` before the fix, where the test is `scripts/tests/<name>.test.sh` (with its fixture folder `scripts/tests/<name>/`, which the proof covers too) or `Tests/BackroomCoreTests/<Name>.swift` with its tests in `struct <Name>`; `scripts/test-run.sh <test>` runs either kind and refuses a Swift test that does not build or runs no test, and tdd-red refuses a test script that is missing, does not parse or fails only because something it builds does not build (no FAIL line of a check), and writes a proof only while nothing but the test and the step lists differs from HEAD; a commit that changes tests and no code needs no proof, its rows in `scripts/mutations.tsv` are the proof; `Closes-bug: <words of the report>` or `No-test: <why>` on the fix commit; an owner message that was not a bug report is closed by `Not-a-bug: <words of the message>, <why>`); a commit that deletes, renames or removes lines from a test or a file in a test's folder (`scripts/tests/<name>/` or `scripts/tests/lib/`, named by folder and file), removes a step-list line or deletes a mutation row carries a `Test-edit:` that names each such file, and no commit may drop tdd-check, tests-listed or mutations-rows from the step lists; a commit that changes app code under Backroom/ carries a test or `No-test:`; a `Test-edit:` excuses only the test files it names; the check lists every commit that touches `.github/`, `gate.sh` or `scripts/gate/`; every test script is in a step list; CI also runs the test-first check as it was at the newest green ancestor of HEAD (`scripts/tdd-check-green.sh`: that commit's whole scripts/ folder, run against the workspace; it fails when no green ancestor has a check or that check prints no range line, and lists every commit since it that touches .github, gate.sh, scripts/gate, scripts/tdd-*.sh or scripts/tests/tdd-*) | `scripts/tdd-check.sh` + `scripts/tests/tdd-*.test.sh`, `scripts/tests-listed.sh` + test (gate), the Gate workflow, `scripts/hooks/tdd-open-bugs.py` |
+ | Finish every item of a multi-item request before reporting | judgment: checklist with every ask, report only when all are done |
+ 
+ Start here: `docs/mcui-notes/HANDOFF-2026-11-23.md`
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index cfcf333e..6ffb1ff6 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -73,7 +73,7 @@ U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swif
+ 
+ V LIST (found by me in the Gate log of 29803409, sent Dec 12 13:19 UTC):
+ 
+-V1. The Gate workflow's step "Test-first check as it was at the last green commit" checks nothing and passes.
++closed: the commit "The old test-first check runs against the workspace" (id in a later commit) V1. The Gate workflow's step "Test-first check as it was at the last green commit" checks nothing and passes.
+ - It writes `git show "$g:scripts/tdd-check.sh"` into "$RUNNER_TEMP/tdd-check-green.sh" and runs it there. The script starts with `root=${AMR_TDD_ROOT:-${0:A:h}/..}; cd $root; head=$(git rev-parse HEAD 2>/dev/null) || exit 0`. From the temp folder that root is the temp folder's parent, not the repo, so it exits 0 in silence. The Gate log of 29803409 shows the header line "test-first check from 01c5ee30472512c2b699fb12c06f5d3341353edf" and no "tdd: checked" line after it. Reproduced here: the 01c5ee30 script and the 29803409 script, each run from a temp folder with AMR_TDD_GREEN set, print nothing and exit 0.
+ - It takes the first id of AMR_TDD_GREEN that is an ancestor of HEAD. The list is sorted by hash, so it took 01c5ee30 (03:42 UTC today), not the newest green commit.
+ - Since S4 the script sources `${0:A:h}/tdd-hash.sh`, which the step does not extract. Run with AMR_TDD_ROOT set to the repo and no helper beside it, it prints "command not found: tdd_driver" for each test path, finds no tests and still exits 0.
+@@ -115,7 +115,7 @@ Y5 (the log tells the story). tdd-check prints Closes-bug and Reopens-bug beside
+ 
+ Y6 (the check's own tests). Three plants pass scripts/tests/tdd-check.test.sh today: the legacy head: line dropped (529 of 533 proofs lean on it), the folder listed at HEAD instead of at the commit, the compiler-error pattern dropped [flows-7]. Whatever survives Y2 and Y3 gets a named case and a plant each; the cases for deleted machinery go with it, named in the commit.
+ 
+-Y7 (V1's step, one addition). The fixed "as it was at the last green commit" step also prints a line for a commit that touches scripts/tdd-*.sh or scripts/tests/tdd-*.test.sh (today only .github, gate.sh and scripts/gate are listed) [flows-9].
++closed: the same commit as V1 Y7 (V1's step, one addition). The fixed "as it was at the last green commit" step also prints a line for a commit that touches scripts/tdd-*.sh or scripts/tests/tdd-*.test.sh (today only .github, gate.sh and scripts/gate are listed) [flows-9].
+ 
+ Nits, with whatever commit touches the file: a tree line with a trailing space gives a confusing refusal [evade-tree-whitespace] (gone with Y2); the new rules judged against old commits fail on 52c850bf, which no live range reaches [flows-11]: one sentence in the row.
+ 
+diff --git a/scripts/gate/portable.txt b/scripts/gate/portable.txt
+index ab0dc8e6..2d34d7fe 100644
+--- a/scripts/gate/portable.txt
++++ b/scripts/gate/portable.txt
+@@ -210,6 +210,7 @@ scripts/tests/tests-own-temp.test.sh
+ scripts/mcui-no-placeholder-fields.sh
+ scripts/tests/mcui-no-placeholder-fields.test.sh
+ scripts/tests/tdd-check.test.sh
++scripts/tests/tdd-check-green.test.sh
+ scripts/tests/tdd-open-bugs.test.sh
+ scripts/db-flush-outside-lock.sh
+ scripts/tests/db-flush-outside-lock.test.sh
+diff --git a/scripts/tdd-check-green.sh b/scripts/tdd-check-green.sh
+index eeffba11..37c9bee7 100755
+--- a/scripts/tdd-check-green.sh
++++ b/scripts/tdd-check-green.sh
+@@ -1,11 +1,35 @@
+ #!/bin/zsh
++root=$PWD
+ tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
++ancestors=()
+ for g in ${=AMR_TDD_GREEN}; do
+-  git merge-base --is-ancestor "$g" HEAD || continue
+-  git show "${g}:scripts/tdd-check.sh" > "$tmp/tdd-check-green.sh" 2>/dev/null || continue
+-  echo "test-first check from $g"
+-  rm -f .tdd/checked
+-  AMR_GATE_LISTS=scripts/gate/portable.txt zsh "$tmp/tdd-check-green.sh"
+-  exit $?
++  git cat-file -e "${g}^{commit}" 2>/dev/null || continue
++  git merge-base --is-ancestor "$g" HEAD 2>/dev/null && ancestors+=($(git rev-parse "$g"))
+ done
+-echo "no green commit under HEAD has a test-first check yet"
++picked=
++if (( ${#ancestors} )); then
++  for c in $(git rev-list --topo-order HEAD); do
++    (( ${ancestors[(Ie)$c]} )) || continue
++    git cat-file -e "${c}:scripts/tdd-check.sh" 2>/dev/null && { picked=$c; break }
++  done
++fi
++if [[ -z $picked ]]; then
++  print -r -- "no green commit under HEAD has a test-first check (green commits given: ${AMR_TDD_GREEN:-none})"
++  exit 1
++fi
++print -r -- "test-first check from $picked"
++git archive $picked scripts | tar -x -C $tmp || { print -r -- "could not take scripts/ from $picked"; exit 1 }
++rm -f .tdd/checked
++AMR_TDD_ROOT=$root AMR_GATE_LISTS=scripts/gate/portable.txt zsh $tmp/scripts/tdd-check.sh > $tmp/out 2>&1
++code=$?
++cat $tmp/out
++git diff-tree --name-only -r --stdin -- .github gate.sh scripts/gate 'scripts/tdd-*.sh' 'scripts/tests/tdd-*' \
++  < <(git rev-list --reverse $picked..HEAD) 2>/dev/null | while IFS= read -r line; do
++  [[ $line =~ '^[0-9a-f]{40}$' ]] && { short=${line[1,8]}; continue }
++  print -r -- "tdd-check-green: $short touches $line"
++done
++if ! grep -q '^tdd: checked' $tmp/out; then
++  print -r -- "the test-first check of $picked printed no 'tdd: checked' line, so it checked nothing"
++  exit 1
++fi
++exit $code
+diff --git a/scripts/tests/tdd-check-green.test.sh b/scripts/tests/tdd-check-green.test.sh
+new file mode 100755
+index 00000000..1de23662
+--- /dev/null
++++ b/scripts/tests/tdd-check-green.test.sh
+@@ -0,0 +1,63 @@
++#!/bin/zsh
++here=${0:A:h}/..
++t=$(mktemp -d); trap 'rm -rf $t' EXIT
++fail=0
++g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
++step() { (cd $t && AMR_TDD_ASK=false AMR_TDD_GREEN="$1" GITHUB_ACTIONS=true zsh $here/tdd-check-green.sh 2>&1) }
++expect() {
++  local want=$1 name=$2 code=$3 out=$4 must=$5
++  if [[ $want == pass && $code -ne 0 ]] || [[ $want == fail && $code -eq 0 ]]; then
++    print -r -- "FAIL: $name: expected $want, got exit $code: $out"; fail=1
++  elif [[ -n $must && $out != *$must* ]]; then
++    print -r -- "FAIL: $name: output lacks '$must': $out"; fail=1
++  else
++    print -r -- "ok: $name"
++  fi
++}
++
++g init -q
++mkdir -p $t/scripts/gate $t/Backroom
++print -r -- "readme" > $t/README.md
++g add -A; g commit -q -m "before any check"
++nocheck=$(git -C $t rev-parse HEAD)
++cp $here/tdd-check.sh $here/tdd-hash.sh $t/scripts/
++print -rl -- scripts/tdd-check.sh scripts/tests-listed.sh scripts/mutations-rows.sh > $t/scripts/gate/portable.txt
++print -r -- "let a = 1" > $t/Backroom/App.swift
++g add -A; g commit -q -m "green" -m "No-test: scratch"
++green=$(git -C $t rev-parse HEAD)
++
++print -r -- "let a = 2" > $t/Backroom/App.swift
++g add -A; g commit -q -m "a normal fix" -m "No-test: scratch"
++normal=$(git -C $t rev-parse HEAD)
++out=$(step $green); code=$?
++expect pass "a normal commit passes the green commit's check" $code "$out" "tdd: checked"
++expect pass "the step names the green commit it took" $code "$out" "test-first check from $green"
++
++out=$(step "$green $normal"); code=$?
++expect pass "the newest green ancestor is taken, not the first given" $code "$out" "test-first check from $normal"
++
++print -r -- "#!/bin/zsh
++exit 0" > $t/scripts/tdd-check.sh
++print -r -- "let a = 3" > $t/Backroom/App.swift
++g add -A; g commit -q -m "guts the check and changes app code with no test"
++gut=$(git -C $t rev-parse --short=8 HEAD)
++out=$(AMR_GATE_LISTS=scripts/gate/portable.txt AMR_TDD_ROOT=$t AMR_TDD_GREEN=$green zsh $t/scripts/tdd-check.sh 2>&1); code=$?
++expect pass "the gutted check at HEAD passes (what the step is for)" $code "$out"
++out=$(step "$green $normal"); code=$?
++expect fail "the green commit's check stops a commit that guts tdd-check.sh" $code "$out" "changes app code (Backroom/App.swift) with no test"
++expect fail "the step lists a commit that touches the check itself" $code "$out" "tdd-check-green: $gut touches scripts/tdd-check.sh"
++
++out=$(step $nocheck); code=$?
++expect fail "no green ancestor with a check fails" $code "$out" "no green commit"
++
++out=$(step 0000000000000000000000000000000000000000); code=$?
++expect fail "a green id that is no commit here fails" $code "$out" "no green commit"
++
++print -r -- "echo silent" > $t/scripts/tdd-check.sh
++g add -A; g commit -q -m "a check that prints no range line" -m "No-test: scratch"
++silent=$(git -C $t rev-parse HEAD)
++print -r -- "x" >> $t/README.md
++g add -A; g commit -q -m "after the silent check"
++out=$(step $silent); code=$?
++expect fail "a green check that prints no 'tdd: checked' line fails" $code "$out" "tdd: checked"
++exit $fail
+-- 
+2.43.0
+

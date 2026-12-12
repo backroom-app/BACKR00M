@@ -1,0 +1,404 @@
+From d15d8827e466076967ea82ee13f058522303ea86 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:07:57 +0000
+Subject: [PATCH 20/20] LibraryState keeps its fields in a fileprivate
+ observable class; no key path can write them (R2b, R2c for the state)
+
+A key path to a private(set) property is writable at run time from any file, so
+(\LibraryState.favorites as AnyKeyPath) as? ReferenceWritableKeyPath wrote LibraryState's fields
+with no apply and no Activity note. The 19 fields now live in `LibraryFields`, a fileprivate
+@MainActor @Observable class in LibraryState.swift (CustomReflectable with no children, like the
+others); LibraryState holds it as `private let fields` and reads each field through a get-only
+property (`var favorites: Set<String> { fields.favorites }`); apply and its helpers write
+`fields.x`. Readers get the same values. Observation tracks per field as before (no single tracked
+struct, so a change to one field does not redraw readers of another). Nothing on screen changes.
+
+Proven red first (scripts/tdd-red.sh, proof in .tdd/red): library-write's key path probe now also
+takes LibraryState's properties from the symbol graph; before, all 19 fields were writable from
+another file; after, none of the 40 probed properties is. library-apply's per-field observation
+check (77dd4b28, green before this commit) stays green: a star tap wakes only a favorites reader, a
+queue only a queue reader, downloads only a downloads reader, a playlist only a playlist-names
+reader. library-apply 60 ok, library-commit 16000 changes same state.
+
+Test-edit: scripts/tests/library-write.test.sh, its key path probe's list of root types gains LibraryState (one line rewritten); scripts/tests/library-commit.test.sh, its copy of the class gets the fileprivate LibraryFields class beside it; scripts/tests/library-commit/before-commit.txt, the frozen commit() body writes fields.x for the eight fields it sets (the fields have no setter on LibraryState any more)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ ...e809ad463da961263225fb6a32d79d3db50779.txt |  45 +++++++
+ Backroom/Backend/State/LibraryState.swift     | 127 +++++++++++-------
+ docs/STATE.md                                 |   2 +-
+ docs/maintainability-map/decisions.tsv        |   1 +
+ docs/maintainability-map/queue.md             |   4 +-
+ scripts/tests/library-commit.test.sh          |   3 +-
+ .../tests/library-commit/before-commit.txt    |  16 +--
+ scripts/tests/library-write.test.sh           |   2 +-
+ 8 files changed, 138 insertions(+), 62 deletions(-)
+ create mode 100644 .tdd/red/70f8bc4c1dfcfb426c869a8778e809ad463da961263225fb6a32d79d3db50779.txt
+
+diff --git a/.tdd/red/70f8bc4c1dfcfb426c869a8778e809ad463da961263225fb6a32d79d3db50779.txt b/.tdd/red/70f8bc4c1dfcfb426c869a8778e809ad463da961263225fb6a32d79d3db50779.txt
+new file mode 100644
+index 00000000..fb943f45
+--- /dev/null
++++ b/.tdd/red/70f8bc4c1dfcfb426c869a8778e809ad463da961263225fb6a32d79d3db50779.txt
+@@ -0,0 +1,45 @@
++test: scripts/tests/library-write.test.sh
++time: 2026-12-12T16:05:23Z
++tree: 38f03d3c73485350566eec9fcff2c8c810475e1b
++exit: 1
++failure:
++ok: tokenMadeOutside is refused: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
++ok: shelfBuiltWithoutToken is refused: missing argument for parameter #2 in call
++ok: shelfSetWithoutToken is refused: missing argument for parameter #2 in call
++ok: shelfValueAssigned is refused: cannot assign to property: 'value' is a get-only property
++ok: savedFileReached is refused: 'file' is inaccessible due to 'fileprivate' protection level
++ok: favoritesFormatReached is refused: 'format' is inaccessible due to 'fileprivate' protection level
++ok: wipeWithoutToken is refused: missing argument for parameter #2 in call
++ok: clearWithoutToken is refused: missing argument for parameter #2 in call
++ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
++ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
++ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
++ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
++ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
++ok: Mirror finds no child on LibraryState.shared
++ok: Mirror finds no child on a LibraryWriter
++ok: Mirror finds no child on PlaylistStore.shared.shelf
++ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
++ok: Mirror finds no child on a SavedRead
++FAIL: a writable key path to LibraryState.albumIDs forms from another file
++FAIL: a writable key path to LibraryState.albums forms from another file
++FAIL: a writable key path to LibraryState.songs forms from another file
++FAIL: a writable key path to LibraryState.kept forms from another file
++FAIL: a writable key path to LibraryState.versions forms from another file
++FAIL: a writable key path to LibraryState.listVersion forms from another file
++FAIL: a writable key path to LibraryState.contentVersion forms from another file
++FAIL: a writable key path to LibraryState.renamed forms from another file
++FAIL: a writable key path to LibraryState.favorites forms from another file
++FAIL: a writable key path to LibraryState.favoriteOrder forms from another file
++FAIL: a writable key path to LibraryState.playlistIDs forms from another file
++FAIL: a writable key path to LibraryState.playlistNames forms from another file
++FAIL: a writable key path to LibraryState.playlists forms from another file
++FAIL: a writable key path to LibraryState.downloads forms from another file
++FAIL: a writable key path to LibraryState.queue forms from another file
++FAIL: a writable key path to LibraryState.queuePosition forms from another file
++FAIL: a writable key path to LibraryState.refreshes forms from another file
++FAIL: a writable key path to LibraryState.downloadBatches forms from another file
++FAIL: a writable key path to LibraryState.albumIndexes forms from another file
++key path probes: 40
++ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
++ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+diff --git a/Backroom/Backend/State/LibraryState.swift b/Backroom/Backend/State/LibraryState.swift
+index d64761e7..2ffe8d7c 100644
+--- a/Backroom/Backend/State/LibraryState.swift
++++ b/Backroom/Backend/State/LibraryState.swift
+@@ -122,6 +122,34 @@ extension LibraryState: CustomReflectable {
+     nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+ }
+ 
++@MainActor
++@Observable
++fileprivate final class LibraryFields {
++    var albumIDs: [String] = []
++    var albums: [String: LocalAlbum] = [:]
++    var songs: [String: MediaItem] = [:]
++    var kept: [String: MediaItem] = [:]
++    var versions: [String: Int] = [:]
++    var listVersion: Int = 0
++    var contentVersion: Int = 0
++    var renamed: [String: String] = [:]
++    var favorites: Set<String> = []
++    var favoriteOrder: [String] = []
++    var playlistIDs: [String] = []
++    var playlistNames: [String: String] = [:]
++    var playlists: [String: [String]] = [:]
++    var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
++    var queue: [String] = []
++    var queuePosition: Int = 0
++    var refreshes: Int = 0
++    var downloadBatches: Int = 0
++    var albumIndexes: Int = 0
++}
++
++extension LibraryFields: CustomReflectable {
++    nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
++}
++
+ extension LibraryChange {
+     var name: String { Mirror(reflecting: self).children.first?.label ?? "\(self)" }
+ }
+@@ -131,26 +159,27 @@ extension LibraryChange {
+ final class LibraryState {
+     static let shared = LibraryState(writer: .disk)
+ 
+-    private(set) var albumIDs: [String] = []
+-    private(set) var albums: [String: LocalAlbum] = [:]
+-    private(set) var songs: [String: MediaItem] = [:]
+-    private(set) var kept: [String: MediaItem] = [:]
+-    private(set) var versions: [String: Int] = [:]
+-    private(set) var listVersion = 0
+-    private(set) var contentVersion = 0
+-    private(set) var renamed: [String: String] = [:]
+-    private(set) var favorites: Set<String> = []
+-    private(set) var favoriteOrder: [String] = []
+-    private(set) var playlistIDs: [String] = []
+-    private(set) var playlistNames: [String: String] = [:]
+-    private(set) var playlists: [String: [String]] = [:]
+-    private(set) var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
+-    private(set) var queue: [String] = []
+-    private(set) var queuePosition = 0
+-    private(set) var refreshes = 0
+-    private(set) var downloadBatches = 0
+-    private(set) var albumIndexes = 0
+-
++    var albumIDs: [String] { fields.albumIDs }
++    var albums: [String: LocalAlbum] { fields.albums }
++    var songs: [String: MediaItem] { fields.songs }
++    var kept: [String: MediaItem] { fields.kept }
++    var versions: [String: Int] { fields.versions }
++    var listVersion: Int { fields.listVersion }
++    var contentVersion: Int { fields.contentVersion }
++    var renamed: [String: String] { fields.renamed }
++    var favorites: Set<String> { fields.favorites }
++    var favoriteOrder: [String] { fields.favoriteOrder }
++    var playlistIDs: [String] { fields.playlistIDs }
++    var playlistNames: [String: String] { fields.playlistNames }
++    var playlists: [String: [String]] { fields.playlists }
++    var downloads: [String: OfflineDownloadManager.JobProgress] { fields.downloads }
++    var queue: [String] { fields.queue }
++    var queuePosition: Int { fields.queuePosition }
++    var refreshes: Int { fields.refreshes }
++    var downloadBatches: Int { fields.downloadBatches }
++    var albumIndexes: Int { fields.albumIndexes }
++
++    @ObservationIgnored private let fields = LibraryFields()
+     @ObservationIgnored private var albumOfSong: [String: String] = [:]
+     @ObservationIgnored private var libraryIDByKey: [String: String] = [:]
+     @ObservationIgnored private var songPlace: [String: Int] = [:]
+@@ -260,32 +289,32 @@ final class LibraryState {
+             setFavorite(item, !isFavorite(item.id))
+         case .favorites(let keys, let items):
+             keep(items)
+-            if favorites != keys { favorites = keys }
++            if favorites != keys { fields.favorites = keys }
+             let order = items.map(\.id)
+-            if favoriteOrder != order { favoriteOrder = order }
++            if favoriteOrder != order { fields.favoriteOrder = order }
+         case .remember(let items):
+             writer.remember(items)
+         case .playlists(let all):
+             for playlist in all { store(playlist) }
+             let ids = all.map(\.id.uuidString)
+             for id in playlistIDs where !ids.contains(id) {
+-                playlists[id] = nil
+-                playlistNames[id] = nil
++                fields.playlists[id] = nil
++                fields.playlistNames[id] = nil
+             }
+-            if playlistIDs != ids { playlistIDs = ids }
++            if playlistIDs != ids { fields.playlistIDs = ids }
+         case .downloads(let all):
+-            if downloads != all { downloads = all }
++            if downloads != all { fields.downloads = all }
+         case .queue(let items, let position):
+             keep(items)
+             let ids = items.map(\.id)
+-            if queue != ids { queue = ids }
+-            if queuePosition != position { queuePosition = position }
++            if queue != ids { fields.queue = ids }
++            if queuePosition != position { fields.queuePosition = position }
+         case .refreshed:
+-            refreshes += 1
++            fields.refreshes += 1
+         case .downloadBatchFinished:
+-            downloadBatches += 1
++            fields.downloadBatches += 1
+         case .albumIndexChanged:
+-            albumIndexes += 1
++            fields.albumIndexes += 1
+         }
+     }
+ 
+@@ -345,12 +374,12 @@ final class LibraryState {
+     private func setFavorite(_ item: MediaItem, _ on: Bool) {
+         keep([item])
+         let key = FavoritesStore.stableKey(item.id)
+-        favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
++        fields.favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
+         if on {
+-            favorites.insert(key)
+-            favoriteOrder.insert(item.id, at: 0)
++            fields.favorites.insert(key)
++            fields.favoriteOrder.insert(item.id, at: 0)
+         } else {
+-            favorites.remove(key)
++            fields.favorites.remove(key)
+         }
+         writer.favorite(item, on)
+     }
+@@ -360,7 +389,7 @@ final class LibraryState {
+             let shown = writer.override(item).map {
+                 DatabaseStore.applyingFields($0, to: DatabaseStore.applyingCustomArtwork($0, to: item))
+             } ?? item
+-            if kept[item.id] != shown { kept[item.id] = shown }
++            if kept[item.id] != shown { fields.kept[item.id] = shown }
+         }
+     }
+ 
+@@ -368,9 +397,9 @@ final class LibraryState {
+         let id = playlist.id.uuidString
+         keep(playlist.items)
+         let ids = playlist.items.map(\.id)
+-        if playlists[id] != ids { playlists[id] = ids }
+-        if playlistNames[id] != playlist.name { playlistNames[id] = playlist.name }
+-        if !playlistIDs.contains(id) { playlistIDs.append(id) }
++        if playlists[id] != ids { fields.playlists[id] = ids }
++        if playlistNames[id] != playlist.name { fields.playlistNames[id] = playlist.name }
++        if !playlistIDs.contains(id) { fields.playlistIDs.append(id) }
+     }
+ 
+     private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) {
+@@ -409,10 +438,10 @@ final class LibraryState {
+             let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
+             guard new != old else { continue }
+             guard songs[songID] != nil else {
+-                kept[songID] = new
++                fields.kept[songID] = new
+                 continue
+             }
+-            songs[songID] = new
++            fields.songs[songID] = new
+             if let owner = albumOfSong[songID] { touched.insert(owner) }
+         }
+         if !touched.isEmpty { regroup(touched) }
+@@ -492,7 +521,7 @@ final class LibraryState {
+         let albumsChanged = !changed.isEmpty || !removed.isEmpty
+         let orderChanged = albumIDs != order
+ 
+-        if albumsChanged || orderChanged { contentVersion += 1 }
++        if albumsChanged || orderChanged { fields.contentVersion += 1 }
+         albumOfSong = owner
+         if nextSongs.count != songs.count || nextSongs.keys.contains(where: { songs[$0] == nil }) {
+             libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+@@ -506,14 +535,14 @@ final class LibraryState {
+             }
+             songPlace = place
+         }
+-        if songs != nextSongs { songs = nextSongs }
+-        if kept != nextKept { kept = nextKept }
+-        if albumsChanged { albums = next }
+-        if versions != nextVersions { versions = nextVersions }
+-        if renamed != nextRenamed { renamed = nextRenamed }
++        if songs != nextSongs { fields.songs = nextSongs }
++        if kept != nextKept { fields.kept = nextKept }
++        if albumsChanged { fields.albums = next }
++        if versions != nextVersions { fields.versions = nextVersions }
++        if renamed != nextRenamed { fields.renamed = nextRenamed }
+         if orderChanged {
+-            albumIDs = order
+-            listVersion += 1
++            fields.albumIDs = order
++            fields.listVersion += 1
+         }
+     }
+ }
+diff --git a/docs/STATE.md b/docs/STATE.md
+index 327d5960..a6ff5047 100644
+--- a/docs/STATE.md
++++ b/docs/STATE.md
+@@ -8,7 +8,7 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
+ 3. Background work (scans, regroups) runs on `Work.background` and comes back through `apply(.albums(...))`.
+ 4. A renamed or merged album keeps its old id working: `album(id)` and `resolve(id)` follow `renamed`, so an open page lands on the new album.
+ 5. Only the albums that changed get a new `version(of:)`; `listVersion` moves only when the grid order changes.
+-6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token made only in LibraryState.swift: by `LibraryWriter.disk` (private to that file) for every write `apply` sends, and by the two shared builders `PlaylistStore.shared` and `FavoritesStore.shared`, whose inits save at launch (playlist restore, favorites moved out of settings, kept items restored): those launch saves are the one write path outside `apply`. The compiler stops a store call with no token, a shelf built or set with no token, a key-path write to a shelf's value, and Mirror reaching the writer, a shelf or its file; a shelf hands out no publisher (a `Published.Publisher` is a write handle: `assign(to:)` on a copy writes the property), only `watch`, `watchChanges` and `LibraryShelf.watch(_:and:)` callbacks, and library-write.test.sh fails when any member of the library types mentions `Published` in the compiler's symbol graph (an `AnyPublisher` of it would not be caught) (`scripts/tests/library-write.test.sh` against the real files on Linux, `scripts/library-write-probes.sh` against the whole app on the Mac). Not stopped by type yet: a second `SavedFile` on a library file name inside a store (held by the store method text check in library-write.test.sh until T5), key-path writes to LibraryState's own fields (R2b), a token forged from raw memory (R5). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`, which stops only the plain `DatabaseStore.name(` spelling; `scripts/one-state.baseline` pins the sites not moved yet by text and count (a second copy of a pinned line is new), and only shrinks. Writers the guard matches by nothing, until Z2 gives DatabaseStore's writers a token: `migrateTrackNumberPrefixes` (MediaLibrary at launch), `commitScanResults` (LibraryScanner), `plantCachedArtwork` (inside DatabaseStore's artwork pass) and `replaceArtwork` (AlbumFactsStore).
++6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token made only in LibraryState.swift: by `LibraryWriter.disk` (private to that file) for every write `apply` sends, and by the two shared builders `PlaylistStore.shared` and `FavoritesStore.shared`, whose inits save at launch (playlist restore, favorites moved out of settings, kept items restored): those launch saves are the one write path outside `apply`. The compiler stops a store call with no token, a shelf built or set with no token, a key-path write to a shelf's value, and Mirror reaching the writer, a shelf or its file; a shelf hands out no publisher (a `Published.Publisher` is a write handle: `assign(to:)` on a copy writes the property), only `watch`, `watchChanges` and `LibraryShelf.watch(_:and:)` callbacks, and library-write.test.sh fails when any member of the library types mentions `Published` in the compiler's symbol graph (an `AnyPublisher` of it would not be caught) (`scripts/tests/library-write.test.sh` against the real files on Linux, `scripts/library-write-probes.sh` against the whole app on the Mac). LibraryState's fields live in a fileprivate observable class (`LibraryFields`, in LibraryState.swift) and are read through get-only properties, so no key path from another file can write them, and observation still tracks each field on its own. Not stopped by type yet: a second `SavedFile` on a library file name inside a store (held by the store method text check in library-write.test.sh until T5), a token forged from raw memory (R5). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`, which stops only the plain `DatabaseStore.name(` spelling; `scripts/one-state.baseline` pins the sites not moved yet by text and count (a second copy of a pinned line is new), and only shrinks. Writers the guard matches by nothing, until Z2 gives DatabaseStore's writers a token: `migrateTrackNumberPrefixes` (MediaLibrary at launch), `commitScanResults` (LibraryScanner), `plantCachedArtwork` (inside DatabaseStore's artwork pass) and `replaceArtwork` (AlbumFactsStore).
+ 
+ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go through `apply(.downloadTagged(file:tags:))` (written at once under the file's canonical path; no note, nothing new shown until the next reload). Writes still outside it, pinned in the baseline: the entry writes (`DatabaseStore.mutate`, `deleteFromDatabase`, `regenerateDatabase`) from the Queue tab's file rows, the album menu's Delete, the artwork pass and the download repair; they reach the state through the next reload's `.albums`. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside until the cover writes move.
+ 
+diff --git a/docs/maintainability-map/decisions.tsv b/docs/maintainability-map/decisions.tsv
+index 9763fd0a..b63fc6d8 100644
+--- a/docs/maintainability-map/decisions.tsv
++++ b/docs/maintainability-map/decisions.tsv
+@@ -67,3 +67,4 @@ date	unit	decision	why	evidence
+ 2026-12-12	R2c	The key path probe takes its list of reads from swift-symbolgraph-extract on a module built from the real files	The main chat asked for a list that comes from the type, not a hand-kept list; the symbol graph is the compiler's own view of the type (instance and static properties, internal and up) and lists a new field without any edit; the root types are still named in the test	planted private(set) var lastEdit in PlaylistStore was listed and refused
+ 2026-12-12	R7..R9	One push for R7, R3, R4, R2a, R2c, R9 instead of R7 alone first	The R7 commit failed tests-leave-app-tree-alone and its Test-edit missed library-apply.test.sh; the unpushed commits were rebuilt so R7 carries the fix (R4 and R2a proofs re-recorded on their real parents), and pushing them together saves a 35-minute IPA cycle	full gate on the rebuilt head
+ 2026-12-12	U9	The state owns setFavorite's keep and newest-first order, and they are checked, instead of deleting that work and leaving it to the store feed	The state answers favoriteSongs between a tap and the feed; deleting the work would make the list wrong for that moment, and the four plants show the checks hold it	library-apply runState, four plants red
++2026-12-12	R2b	LibraryState's 19 stored fields move into a fileprivate @MainActor @Observable class LibraryFields in LibraryState.swift; LibraryState reads them through get-only computed properties and writes fields.x	The main chat's first shape: no setter visible outside the file, so a key path cast cannot write, and Observation still tracks per field because each read goes to the fields class's own tracked property (one tracked struct would wake every reader on any change)	library-write's key path probe on the 19 fields red before and green after; library-apply's per-field observation check passes before and after
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index b77f29c6..c995868e 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -144,8 +144,8 @@ closed: the commit "A green IPA run keeps every Mac step's output and seconds" (
+ R2 (blocker). `private(set)` is not a write barrier. A key path to a `private(set)` property, formed in any file, is a writable key path at run time: `(\LibraryShelf<[UserPlaylist]>.value as AnyKeyPath) as? ReferenceWritableKeyPath<...>` succeeds and writes with no token; the forged playlists go to disk at the next real write. The same cast writes LibraryState's own 19 `private(set)` fields (favorites, playlistIDs, playlistNames, albums, songs, queue, ...) with no apply and no Activity note. Reproduced against the real LibraryState.swift in the library-write harness, and on a model of the shelf in Debug, -O and whole-module. So "a shelf changes only with a token" and STATE.md's "the compiler stops every other write" are false today.
+  The language rule that closes it: a stored property with NO setter visible from outside at all. A private stored property plus a get-only computed read cannot be cast (the model prints "cast failed").
+  closed: da07cdc5 a. LibraryShelf: `@Published private var stored: Value`, `var value: Value { stored }`, a read-only publisher for the two subscribers (LibraryMirrors, AutoLibraryDownloader). Small; do it in the first push.
+- b. LibraryState: do NOT fold the 19 fields into one tracked struct (every view that reads one field would then redraw on any change: a speed change the owner would feel). The shape I would try first: the stored fields live in one fileprivate @Observable class inside LibraryState.swift (`private let fields = Fields()`), LibraryState's public reads are get-only computed (`var favorites: Set<String> { fields.favorites }`), apply writes `fields.x`. Observation then still tracks per field. Prototype it on Linux first (the harness compiles the real file; Observation exists there) and prove with withObservationTracking that a change to one field wakes a reader of that field and not a reader of another, before and after. If you find a better shape, take it and say why. This part goes with Z2 in queue item (4), not before V1.
+- partly: the shelf and the stores on Linux in da07cdc5; LibraryState with b; the Mac list part open. c. A probe for both, on Linux and in the Mac list: for every public read of LibraryShelf and LibraryState, the cast to a writable key path must fail. The list of reads must come from the type itself, not from a hand-kept list that a new field can miss; if you cannot get that by type, say what you used and what it misses.
++ closed: the commit "LibraryState keeps its fields in a fileprivate observable class" (id in a later commit) b. LibraryState: do NOT fold the 19 fields into one tracked struct (every view that reads one field would then redraw on any change: a speed change the owner would feel). The shape I would try first: the stored fields live in one fileprivate @Observable class inside LibraryState.swift (`private let fields = Fields()`), LibraryState's public reads are get-only computed (`var favorites: Set<String> { fields.favorites }`), apply writes `fields.x`. Observation then still tracks per field. Prototype it on Linux first (the harness compiles the real file; Observation exists there) and prove with withObservationTracking that a change to one field wakes a reader of that field and not a reader of another, before and after. If you find a better shape, take it and say why. This part goes with Z2 in queue item (4), not before V1.
++ partly: the shelf and the stores on Linux in da07cdc5, LibraryState in the R2b commit; the Mac list part open. c. A probe for both, on Linux and in the Mac list: for every public read of LibraryShelf and LibraryState, the cast to a writable key path must fail. The list of reads must come from the type itself, not from a hand-kept list that a new field can miss; if you cannot get that by type, say what you used and what it misses.
+  closed: da07cdc5 (none other: the three files had only the shelf's; the probe now fails on any new one) d. Any other `private(set)` in PlaylistStore.swift, FavoritesStore.swift, LibraryShelf.swift: same treatment.
+ 
+ closed: 09e7da25 R3 (blocker, deletion rule). f8b8ce74 deleted the perl check that flagged every non-private func without a LibraryWrite parameter in PlaylistStore.swift and FavoritesStore.swift, and said the shelf type catches all of it "in any spelling". It does not: a plain `func wipe()` in the store's own file compiles when it writes through the key path (R2), or through `SavedFile<[UserPlaylist]>("Playlists.json", format: .json).save(...)` or `SavedFile(FavoritesFile.name, format: FavoritesFile.format).save([])` (gap T5); the old perl flagged all four plants. Put the perl check back now, in the first push, with one sentence saying what still needs it. Delete it again only in the commit that closes the last of: R2a, R2d, T5 (one handle per saved file name, by type); that commit runs the four plants (PS4, PS5, FS3, FS4 below) and shows each refused by the compiler.
+diff --git a/scripts/tests/library-commit.test.sh b/scripts/tests/library-commit.test.sh
+index 1daf4bc8..9a251706 100755
+--- a/scripts/tests/library-commit.test.sh
++++ b/scripts/tests/library-commit.test.sh
+@@ -26,7 +26,8 @@ awk -v ref=scripts/tests/library-commit/before-commit.txt '
+   skip { next }
+   { print }
+ ' $state > $tmpdir/before.swift
+-{ print -r -- 'import Foundation'; print -r -- 'import Observation'; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
++{ print -r -- 'import Foundation'; print -r -- 'import Observation'; print -r -- '@MainActor'; print -r -- '@Observable'
++  awk '/^fileprivate final class LibraryFields/ { on = 1 } on { print } on && /^}$/ { exit }' $state; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
+ out=$tmpdir/library-commit-test
+ if ! swiftc -swift-version 6 $harness_flags -o "$out" $harness_sources $tmpdir/before-state.swift scripts/tests/library-commit/main.swift >$tmpdir/build.log 2>&1; then
+   print -r -- "FAIL the library commit test does not build:"; grep -m8 'error:' $tmpdir/build.log; exit 1
+diff --git a/scripts/tests/library-commit/before-commit.txt b/scripts/tests/library-commit/before-commit.txt
+index cb4d193f..16db4add 100644
+--- a/scripts/tests/library-commit/before-commit.txt
++++ b/scripts/tests/library-commit/before-commit.txt
+@@ -23,7 +23,7 @@
+         }
+         for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
+ 
+-        if albums != next || albumIDs != order { contentVersion += 1 }
++        if albums != next || albumIDs != order { fields.contentVersion += 1 }
+         albumOfSong = owner
+         libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
+                                     uniquingKeysWith: { first, second in min(first, second) })
+@@ -32,13 +32,13 @@
+             place[track.id] = place.count
+         }
+         songPlace = place
+-        if songs != nextSongs { songs = nextSongs }
+-        if kept != nextKept { kept = nextKept }
+-        if albums != next { albums = next }
+-        if versions != nextVersions { versions = nextVersions }
+-        if renamed != nextRenamed { renamed = nextRenamed }
++        if songs != nextSongs { fields.songs = nextSongs }
++        if kept != nextKept { fields.kept = nextKept }
++        if albums != next { fields.albums = next }
++        if versions != nextVersions { fields.versions = nextVersions }
++        if renamed != nextRenamed { fields.renamed = nextRenamed }
+         if albumIDs != order {
+-            albumIDs = order
+-            listVersion += 1
++            fields.albumIDs = order
++            fields.listVersion += 1
+         }
+     }
+diff --git a/scripts/tests/library-write.test.sh b/scripts/tests/library-write.test.sh
+index e24f35a7..768571b9 100755
+--- a/scripts/tests/library-write.test.sh
++++ b/scripts/tests/library-write.test.sh
+@@ -97,7 +97,7 @@ if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -
+   python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
+ import json, sys
+ roots = {"LibraryShelf": "LibraryShelf<[UserPlaylist]>", "SavedRead": "SavedRead<[UserPlaylist]>",
+-         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore"}
++         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore", "LibraryState": "LibraryState"}
+ print("import Foundation")
+ print("func probe<Root, Value>(_ name: String, _ path: KeyPath<Root, Value>) {")
+ print('    print(path is ReferenceWritableKeyPath<Root, Value> || path is WritableKeyPath<Root, Value> ? "FAIL: a writable key path to \\(name) forms from another file" : "ok: \\(name) reads through a key path that cannot write")')
+-- 
+2.43.0
+
