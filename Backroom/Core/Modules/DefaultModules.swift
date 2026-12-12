@@ -16,6 +16,16 @@ enum DefaultModules {
         Module(id: "web-catalog", url: ModuleMoves.webCatalog),
     ]
 
+    static let offeredKey = "AMRDefaultModulesOffered.v1"
+
+    static func plan(installed: [String], hasModuleList: Bool, stored read: (String) -> [String]?, busy: Bool) -> Plan {
+        plan(installed: installed, hasModuleList: hasModuleList, offered: read(offeredKey), busy: busy)
+    }
+
+    static func offering(_ id: String, stored read: (String) -> [String]?) -> [String] {
+        offering(id, to: read(offeredKey) ?? [])
+    }
+
     static func plan(installed: [String], hasModuleList: Bool, offered: [String]?, busy: Bool) -> Plan {
         let named = (offered ?? []).map { entry in all.first { $0.url == entry }?.id ?? entry }
         if hasModuleList, offered == nil { return Plan(install: [], offered: all.map(\.id)) }
