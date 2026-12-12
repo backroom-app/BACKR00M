@@ -53,8 +53,10 @@ enum ArtworkLimits {
             self.albumID = albumID
         }
 
-        func shows(album: String?, address: String?, storeID: String?) -> Bool {
-            !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID))
+        func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool {
+            if !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID)) { return true }
+            guard let album, knownAlbumID == albumID else { return false }
+            return songs.contains { $0.hasPrefix("\(album)|") }
         }
 
         mutating func add(album: String?, address: String?, storeID: String?) {
@@ -113,17 +115,17 @@ enum ArtworkLimits {
         var changes: Bool { everything || keptForOthers != nil || !names.isEmpty }
     }
 
-    static func motionLeft(forgetting moduleID: String, servedMotion: Bool, owners: [String: String], albums: [String: String],
+    static func motionLeft(forgetting moduleID: String, servedMotion: Bool?, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
         let names = Set(owners.filter { $0.value == moduleID }.keys)
-        guard servedMotion || !names.isEmpty else {
+        guard servedMotion == true || !names.isEmpty else {
             return MotionLeft(everything: false, names: [], keptForOthers: nil, owners: owners, albums: albums)
         }
-        guard othersServeMotion else {
+        guard othersServeMotion || servedMotion == nil else {
             return MotionLeft(everything: true, names: Set(owners.keys), keptForOthers: nil, owners: [:], albums: [:])
         }
         let others = owners.filter { $0.value != moduleID }
-        guard servedMotion else {
+        guard servedMotion == true else {
             let albumIDs = Set(names.compactMap(motionAlbumID))
             return MotionLeft(everything: false, names: names, keptForOthers: nil, owners: others,
                               albums: albums.filter { !albumIDs.contains($0.value) })

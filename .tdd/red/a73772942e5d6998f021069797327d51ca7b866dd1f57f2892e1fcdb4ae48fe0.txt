@@ -1,0 +1,18 @@
+test: Tests/BackroomCoreTests/MotionCoverTests.swift
+time: 2026-12-12T18:53:57Z
+tree: 5c8a998ce40480cfe92b87032c4d03ae4db34dbb
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 18:53:53.424
+Test Suite 'Selected tests' passed at 2026-12-12 18:53:53.425
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite MotionCoverTests started.
+◇ Test motionCover() started.
+✘ Test motionCover() recorded an issue at MotionCoverTests.swift:216:9: Expectation failed: (blue → MotionShown(albumID: "1001", songs: Set(["weezer|weezer|tall|song|111", "weezer|weezer|tall|cover|https://is1-ssl.mzstatic.com/image/thumb/Music/blue/600x600bb.jpg", "weezer|weezer|tall|cover|file:///var/mobile/Containers/Data/Application/x/Documents/Artwork/track2.jpg"]))).shows(album: (weezer → "weezer|weezer|tall"), address: (discTwo → "https://covers.example/weezer-disc-2.jpg"), storeID: nil, knownAlbumID: "1001")
+↳ a song of the shown album with its own cover file and no store id drops the moving cover until its lookup ends, though the lookup already found the album
+✘ Test motionCover() failed after 0.003 seconds with 1 issue.
+✘ Suite MotionCoverTests failed after 0.004 seconds with 1 issue.
+✘ Test run with 1 test in 1 suite failed after 0.005 seconds with 1 issue.

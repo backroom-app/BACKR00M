@@ -631,18 +631,6 @@ struct LocalAlbumView: View {
 
 }
 
-/// Mean download progress over the tracks with a live job (nil = nothing
-/// downloading). Shared by the cell icon and the grid labels, so the ring
-/// and the progress slider always read the same number. Main-actor: job
-/// state lives there, and all callers are view bodies.
-@MainActor
-func meanDownloadProgress(for tracks: [MediaItem]) -> Double? {
-    let fracs = tracks.compactMap { OfflineDownloadManager.shared.state(for: $0.id) }
-        .filter { !$0.isCompleted && $0.error == nil }
-        .map { $0.progress }
-    guard !fracs.isEmpty else { return nil }
-    return fracs.reduce(0, +) / Double(fracs.count)
-}
 
 /// Album download state icon for LIBRARY album cells (the Recently Added
 /// grid + the Albums grid): a trailing ring while downloading, an orange mark
@@ -665,10 +653,10 @@ struct AlbumDownloadIcon: View {
         Group {
             // Determinate progress ring (circle outline that fills) while
             // any track is mid-download — never an indeterminate spinner.
-            if let progress = meanDownloadProgress(for: tracks) {
+            if AlbumDownloads.phase(tracks) == .downloading {
                 // Ring matches the 18pt download glyph it replaces (the
                 // outer 32pt cell stays so the row never shifts mid-download).
-                DownloadRing(progress: progress, diameter: 20)
+                DownloadRing(progress: AlbumDownloads.fraction(tracks), diameter: 20)
                     .frame(width: Design.Control.small, height: Design.Control.small)
                 .accessibilityLabel("Downloading for offline")
             } else if hasDownloadError {
