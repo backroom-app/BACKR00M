@@ -1,0 +1,41 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+tmpdir=$(mktemp -d)
+trap 'rm -rf $tmpdir' EXIT
+cp -R scripts/tests/code-map/Backroom scripts/tests/code-map/docs $tmpdir/
+fail=0
+mkdir -p $tmpdir/docs/map
+print -r -- "old map" > $tmpdir/docs/map/INDEX.md
+CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py >/dev/null 2>&1 && { print -r -- "a stale map passed"; fail=1 }
+CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --write || fail=1
+CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check || { print -r -- "a fresh map failed"; fail=1 }
+python3 scripts/code-map.py --check $tmpdir || { print -r -- "the root given as an argument was not read"; fail=1 }
+want() {
+  grep -qF -- "$2" $tmpdir/docs/map/$1 || { print -r -- "$1 is missing: $2"; fail=1 }
+}
+want Core-Shared.md '### Tune (struct)'
+want Core-Shared.md '- `let title: String` (Core/Shared/Tune.swift:2)'
+want Core-Shared.md 'Used by 3 files: `Backend/Playback/Player.swift` 1, `Backend/Store/Cache.swift` 1, `Views/Shared/Row.swift` 1'
+want Backend-Playback.md '- `func play(_ song: Tune)` (Backend/Playback/Player.swift:3)'
+want Backend-Playback.md '### isDownloaded (2 types)'
+want Backend-Playback.md '- SongPlayer: `Backend/Playback/Player.swift:2`'
+want Core-Shared.md '- Tune: `Core/Shared/Tune.swift:3`'
+want INDEX.md '- `isDownloaded` (2): SongPlayer (`Backend/Playback/Player.swift:2`), Tune (`Core/Shared/Tune.swift:3`)'
+want App.md 'Uses: TuneRow'
+want APIs.md '- TuneCache: `static func keep(_ tune: Tune)` (line 2); called from `Views/Shared/Row.swift`'
+want APIs.md 'Not built: the file is not there yet.'
+want APIs.md '- `Views/Shared/Row.swift` (1): SongPlayer'
+head -1 $tmpdir/docs/map/INDEX.md | grep -qx 'Loose ends: 1' || { print -r -- "INDEX.md does not start with Loose ends: 1"; fail=1 }
+grep -qF 'Loose ends: ' $tmpdir/docs/map/network.html || { print -r -- "network.html has no loose ends count"; fail=1 }
+grep -q 'hidden' $tmpdir/docs/map/Backend-Playback.md && { print -r -- "a private function was listed"; fail=1 }
+grep -qE '<(script|link)[^>]+(src|href)=' $tmpdir/docs/map/network.html && { print -r -- "network.html loads an outside file"; fail=1 }
+print -r -- "    func stop() {}" >> $tmpdir/Backroom/Backend/Store/Cache.swift
+sed -i 's/^}$//' $tmpdir/Backroom/Backend/Store/Cache.swift
+print -r -- "}" >> $tmpdir/Backroom/Backend/Store/Cache.swift
+out=$(CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check) && { print -r -- "a map out of date with an edited file passed"; fail=1 }
+print -r -- "$out" | grep -qF 'Run: python3 scripts/code-map.py --write' || { print -r -- "the check does not say how to rewrite the map"; fail=1 }
+CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --write
+grep -qF 'func stop()' $tmpdir/docs/map/APIs.md || { print -r -- "a new API function did not show"; fail=1 }
+print -r -- "- Later: \`Backroom/Core/Shared/Later.swift\` — now gone" > $tmpdir/docs/API.md
+CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check >/dev/null && { print -r -- "a map out of date with docs/API.md passed"; fail=1 }
+exit $fail

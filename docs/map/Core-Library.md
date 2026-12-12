@@ -1,0 +1,1216 @@
+# Core-Library
+
+Folder `Backroom/Core/Library`: 17 files, 39 types, 175 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Shared (5), Core-Models (4), Core-History (1).
+
+Its types are used from: Views-Library (22), Backend-Library (19), Views-Album (5), Views-Social (3), Views-Stats (3), Backend-Albums (2), Backend-History (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Shared (2), App (1), Backend-Artwork (1), Backend-Store (1), Core-Support (1), Views-Artist (1), Views-Search (1), Views-Settings (1).
+
+## Files
+
+- `Core/Library/AlbumEditionKey.swift`: AlbumEditionKey
+- `Core/Library/AlbumOrder.swift`: AlbumOrder, AlbumOrder (extension), AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade, CoverShade.Group
+- `Core/Library/ArchiveTitle.swift`: ArchiveTitle, TrackNumberPrefix
+- `Core/Library/ArtistCredits.swift`: ArtistCredits
+- `Core/Library/FavoritesFile.swift`: FavoritesFile
+- `Core/Library/HomePage.swift`: HomePage, HomePage.TabTapAgain, HomePage.TopButton
+- `Core/Library/LibraryPinList.swift`: LibraryHomeShelves, LibraryHomeShelves.Entry, LibraryHomeShelves.PlaylistsHeader, LibraryHomeShelves.Shelf, LibraryPin, LibraryPinKind, LibraryPinList
+- `Core/Library/MusicFolderChange.swift`: MusicFolderChange, MusicFolderWatchSwitch
+- `Core/Library/PageDotsPlacement.swift`: PageDotsPlacement
+- `Core/Library/PlayHistoryList.swift`: PlayCount, PlayHistoryEntry, PlayHistoryList, PlayHistoryList.Change
+- `Core/Library/PlaylistBook.swift`: PlaylistBook, PlaylistEdit
+- `Core/Library/ScanProgressList.swift`: ScanProgressList
+- `Core/Library/SongKey.swift`: SongKey
+- `Core/Library/TagFold.swift`: String (extension)
+- `Core/Library/UserPlaylist.swift`: UserPlaylist
+- `Core/Library/VersionedMemo.swift`: VersionedMemo
+- `Core/Library/ZIPDirectory.swift`: ZIPDirectory, ZIPDirectory.Entry, ZIPDirectory.Unreadable
+
+## Types
+
+### AlbumEditionKey (enum)
+
+Declared: `Core/Library/AlbumEditionKey.swift:3`
+
+Used by 6 files: `Backend/Albums/AlbumVersions.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/Search/ArtistAlbumIndex.swift` 2, `Backend/Search/SearchProvider.swift` 1
+
+- `static func key(_ title: String) -> String` (Core/Library/AlbumEditionKey.swift:19)
+
+### AlbumOrder (enum)
+
+Declared: `Core/Library/AlbumOrder.swift:122`; extended: `Core/Library/AlbumOrder.swift:206`, `Core/Library/AlbumOrder.swift:217`, `Views/Library/LibraryAlbumOrdering.swift:3`
+
+Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Views/Library/LibraryListsView.swift` 4
+
+Uses: AlbumEdits, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, ArtworkStore, CoverColors, CoverShade, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistoryStore, ReorderDrag, ReorderGrid, ReorderLock, SocialFriends.State, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+
+- `static func titleBefore(_ l: String, _ r: String) -> Bool` (Core/Library/AlbumOrder.swift:123)
+- `static func arrange<T>(_ recent: [T], sort: AlbumSort, flipped: Bool = false, saved: [String], resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T]` (Core/Library/AlbumOrder.swift:127)
+- `static func dropZone(x: Double, y: Double) -> DropZone` (Core/Library/AlbumOrder.swift:185)
+- `static func moving(_ ids: [String], _ id: String, to target: String) -> [String]` (Core/Library/AlbumOrder.swift:189)
+- `static func encode(_ ids: [String]) -> String` (Core/Library/AlbumOrder.swift:197)
+- `static func decode(_ raw: String) -> [String]` (Core/Library/AlbumOrder.swift:201)
+- `static let edgeBand` (Core/Library/AlbumOrder.swift:207)
+- `static let edgeMaxSpeed` (Core/Library/AlbumOrder.swift:208)
+- `static func edgeScrollSpeed(y: Double, top: Double, bottom: Double) -> Double` (Core/Library/AlbumOrder.swift:210)
+- `static func reconciled(_ order: [String], _ items: [String]) -> [String]` (Core/Library/AlbumOrder.swift:245)
+- `static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:5)
+- `static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:10)
+
+### AlbumOrder.DropZone (enum)
+
+Declared: `Core/Library/AlbumOrder.swift:183`
+
+Used by 1 files: `Views/Library/LibraryAlbumOrdering.swift` 1
+
+Uses: AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade
+
+Cases: move, merge
+
+### AlbumOrder.Slots (struct)
+
+Declared: `Core/Library/AlbumOrder.swift:218`
+
+Used by 1 files: `Views/Library/LibraryAlbumOrdering.swift` 2
+
+Uses: AlbumOrder.DropZone, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade
+
+- `private(set) var ids: [String]` (Core/Library/AlbumOrder.swift:219)
+- `var frames: [String: CGRect]` (Core/Library/AlbumOrder.swift:220)
+- `init(ids: [String], frames: [String: CGRect] = [:])` (Core/Library/AlbumOrder.swift:222)
+- `func hit(_ point: CGPoint, excluding id: String) -> String?` (Core/Library/AlbumOrder.swift:227)
+- `mutating func move(_ id: String, over target: String) -> Bool` (Core/Library/AlbumOrder.swift:232)
+
+### AlbumSort (enum)
+
+Declared: `Core/Library/AlbumOrder.swift:6`
+
+Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 2, `Views/Library/LibraryListsView.swift` 2
+
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSortChoice, AlbumSortKeys, CoverShade
+
+Cases: recentlyAdded, title, artist, year, mostListened, color, custom
+
+- `var id: String` (Core/Library/AlbumOrder.swift:9)
+- `var label: String` (Core/Library/AlbumOrder.swift:11)
+- `var startsUp: Bool` (Core/Library/AlbumOrder.swift:23)
+
+### AlbumSortChoice (struct)
+
+Declared: `Core/Library/AlbumOrder.swift:31`
+
+Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 3, `Views/Library/LibraryListsView.swift` 2
+
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortKeys, CoverShade
+
+- `var sort: AlbumSort` (Core/Library/AlbumOrder.swift:32)
+- `var flipped` (Core/Library/AlbumOrder.swift:33)
+- `init(sort: AlbumSort, flipped: Bool = false)` (Core/Library/AlbumOrder.swift:37)
+- `init(raw: String)` (Core/Library/AlbumOrder.swift:42)
+- `var raw: String` (Core/Library/AlbumOrder.swift:52)
+- `func tapped(_ picked: AlbumSort) -> AlbumSortChoice` (Core/Library/AlbumOrder.swift:54)
+- `var arrowSymbol: String` (Core/Library/AlbumOrder.swift:58)
+
+### AlbumSortKeys (struct)
+
+Declared: `Core/Library/AlbumOrder.swift:112`
+
+Used by 1 files: `Views/Library/LibraryAlbumOrdering.swift` 1
+
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, CoverShade
+
+- `let id: String` (Core/Library/AlbumOrder.swift:113)
+- `let title: String` (Core/Library/AlbumOrder.swift:114)
+- `let artist: String` (Core/Library/AlbumOrder.swift:115)
+- `let year: Int?` (Core/Library/AlbumOrder.swift:116)
+- `var collaborators: [String]` (Core/Library/AlbumOrder.swift:117)
+- `var plays` (Core/Library/AlbumOrder.swift:118)
+- `var shade: CoverShade?` (Core/Library/AlbumOrder.swift:119)
+
+### ArchiveTitle (enum)
+
+Declared: `Core/Library/ArchiveTitle.swift:11`
+
+Used by 1 files: `Views/Settings/ArchiveView.swift` 1
+
+Uses: TrackNumberPrefix
+
+- `static func songTitle(fromFileStem stem: String) -> String` (Core/Library/ArchiveTitle.swift:12)
+- `static func isSameSong(libraryTitle: String, libraryArtist: String, fileStem: String, savedTitle: String, savedArtist: String) -> Bool` (Core/Library/ArchiveTitle.swift:16)
+
+### ArtistCredits (enum)
+
+Declared: `Core/Library/ArtistCredits.swift:3`; extended: `Backend/Library/MediaLibrary.swift:31`
+
+Used by 8 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
+
+Uses: Activity, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtworkStore, CatalogMerge, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
+
+- `static func learn(from tracks: [MediaItem])` (Backend/Library/MediaLibrary.swift:45)
+- `static func relearn(from tracks: [MediaItem])` (Backend/Library/MediaLibrary.swift:50)
+- `static func primary(_ credit: String) -> String` (Backend/Library/MediaLibrary.swift:54)
+- `static func names(_ credit: String) -> [String]` (Backend/Library/MediaLibrary.swift:58)
+- `static let mostParts` (Core/Library/ArtistCredits.swift:4)
+- `static func primary(_ credit: String, known names: Set<String>) -> String` (Core/Library/ArtistCredits.swift:6)
+- `static func names(_ credit: String, known: Set<String>) -> [String]` (Core/Library/ArtistCredits.swift:17)
+
+### CoverShade (struct)
+
+Declared: `Core/Library/AlbumOrder.swift:61`
+
+Used by 1 files: `Backend/Library/CoverColors.swift` 4
+
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys
+
+- `let group: Group` (Core/Library/AlbumOrder.swift:68)
+- `let tone: Double` (Core/Library/AlbumOrder.swift:69)
+- `var rank: Double` (Core/Library/AlbumOrder.swift:71)
+- `static func of(pixels: [(Double, Double, Double)]) -> CoverShade?` (Core/Library/AlbumOrder.swift:73)
+
+### CoverShade.Group (enum)
+
+Declared: `Core/Library/AlbumOrder.swift:62`
+
+Used by: not traced (another type has the same name).
+
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys
+
+Cases: black, gray, white, red, orange, yellow, green, blue, purple
+
+- `var name: String` (Core/Library/AlbumOrder.swift:65)
+
+### FavoritesFile (enum)
+
+Declared: `Core/Library/FavoritesFile.swift:3`; extended: `Backend/Library/FavoritesStore.swift:4`
+
+Used by 2 files: `Backend/Store/AppDataRegistry.swift` 1, `Debug/LibraryWriteProbes.swift` 1
+
+Uses: DatabaseStore, FavoritesStore, FileDefaults, LibraryMirrors, LibraryShelf, LibraryState, LibraryWrite, MediaItem, OfflineDownloadManager, SavedFileFormat, SavedFileUnreadable, SavedMoveLog, SavedRead, SongKey
+
+- `static let name` (Core/Library/FavoritesFile.swift:4)
+- `static func entry(forKey key: String) -> String` (Core/Library/FavoritesFile.swift:9)
+- `static func key(forEntry entry: String) -> String` (Core/Library/FavoritesFile.swift:18)
+- `static func encode(keys: Set<String>) throws -> Data` (Core/Library/FavoritesFile.swift:26)
+- `static func decode(_ data: Data) -> Set<String>?` (Core/Library/FavoritesFile.swift:31)
+
+### HomePage (enum)
+
+Declared: `Core/Library/HomePage.swift:1`
+
+Used by 5 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 20, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
+
+Uses: FavoriteSymbol
+
+Cases: library, social
+
+- `static let shown: [HomePage]` (Core/Library/HomePage.swift:5)
+- `static let shown: [HomePage]` (Core/Library/HomePage.swift:7)
+- `var title: String` (Core/Library/HomePage.swift:10)
+- `static let topBarSlots` (Core/Library/HomePage.swift:40)
+- `static func topBarButtons(on page: HomePage, editingPins: Bool, scrolledAway: Bool, covered: Bool) -> [TopButton]` (Core/Library/HomePage.swift:48)
+- `static func tapAgain(on page: HomePage, atRoot: Bool, searchOpen: Bool) -> TabTapAgain` (Core/Library/HomePage.swift:62)
+- `static func badgeText(_ count: Int) -> String?` (Core/Library/HomePage.swift:70)
+
+### HomePage.TabTapAgain (enum)
+
+Declared: `Core/Library/HomePage.swift:58`
+
+Used by: no other file.
+
+Uses: FavoriteSymbol, HomePage.TopButton
+
+Cases: openSearch, toggleInbox, nothing
+
+### HomePage.TopButton (enum)
+
+Declared: `Core/Library/HomePage.swift:17`
+
+Used by 2 files: `Views/Library/LibraryView.swift` 5, `Views/Social/SocialProfile.swift` 1
+
+Uses: FavoriteSymbol, HomePage.TabTapAgain
+
+Cases: finishEditing, favorites, settings, findFriends, profile
+
+- `var label: String` (Core/Library/HomePage.swift:20)
+- `func symbol(favorites: Int) -> String?` (Core/Library/HomePage.swift:30)
+
+### LibraryHomeShelves (struct)
+
+Declared: `Core/Library/LibraryPinList.swift:100`
+
+Used by 1 files: `Views/Library/LibraryHome.swift` 11
+
+Uses: LibraryPin, LibraryPinKind, LibraryPinList
+
+- `static let favorites` (Core/Library/LibraryPinList.swift:105)
+- `static let fullHome` (Core/Library/LibraryPinList.swift:111)
+- `static let artistColumns` (Core/Library/LibraryPinList.swift:112)
+- `static let artistItems` (Core/Library/LibraryPinList.swift:113)
+- `static func home(recentlyAdded: Int) -> [Shelf]` (Core/Library/LibraryPinList.swift:115)
+- `init(pins: [LibraryPin], pinnedSongs: [[String]])` (Core/Library/LibraryPinList.swift:129)
+- `func playlists(_ ids: [String], limit: Int) -> (header: PlaylistsHeader, ids: [String])` (Core/Library/LibraryPinList.swift:134)
+- `mutating func pick<Value>(_ entries: some Sequence<Entry<Value>>, pinnedAs kind: LibraryPinKind?, limit: Int) -> [Value]` (Core/Library/LibraryPinList.swift:140)
+
+### LibraryHomeShelves.Entry (struct)
+
+Declared: `Core/Library/LibraryPinList.swift:120`
+
+Used by: not traced (another type has the same name).
+
+Uses: LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinKind, LibraryPinList
+
+- `let key: String` (Core/Library/LibraryPinList.swift:121)
+- `let songs: [String]` (Core/Library/LibraryPinList.swift:122)
+- `let value: Value` (Core/Library/LibraryPinList.swift:123)
+
+### LibraryHomeShelves.PlaylistsHeader (enum)
+
+Declared: `Core/Library/LibraryPinList.swift:101`
+
+Used by 1 files: `Views/Library/LibraryHome.swift` 2
+
+Uses: LibraryPin, LibraryPinKind, LibraryPinList
+
+Cases: seeAll, add
+
+### LibraryHomeShelves.Shelf (enum)
+
+Declared: `Core/Library/LibraryPinList.swift:107`
+
+Used by: not traced (another type has the same name).
+
+Uses: LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinKind, LibraryPinList
+
+Cases: pinned, playlists, recentlyAdded, artists, songs
+
+### LibraryPin (struct)
+
+Declared: `Core/Library/LibraryPinList.swift:15`
+
+Used by 7 files: `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/LocalAlbumView.swift` 1, `Views/Library/LibraryHome.swift` 5, `Views/Library/LibraryPins.swift` 15, `Views/Library/PinHistoryView.swift` 7, `Views/Library/PlaylistsView.swift` 2
+
+Uses: LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPinKind, LibraryPinList
+
+- `let kind: LibraryPinKind` (Core/Library/LibraryPinList.swift:16)
+- `let key: String` (Core/Library/LibraryPinList.swift:17)
+- `var id: String` (Core/Library/LibraryPinList.swift:19)
+- `init(kind: LibraryPinKind, key: String)` (Core/Library/LibraryPinList.swift:21)
+- `init?(id: String)` (Core/Library/LibraryPinList.swift:26)
+
+### LibraryPinKind (enum)
+
+Declared: `Core/Library/LibraryPinList.swift:3`
+
+Used by: no other file.
+
+Uses: LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinList
+
+Cases: album, playlist, artist
+
+- `var noun: String` (Core/Library/LibraryPinList.swift:6)
+
+### LibraryPinList (enum)
+
+Declared: `Core/Library/LibraryPinList.swift:35`
+
+Used by 3 files: `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryPins.swift` 15, `Views/Library/PinHistoryView.swift` 3
+
+Uses: LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinKind
+
+- `static let limit` (Core/Library/LibraryPinList.swift:36)
+- `static func decode(_ ids: [String]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:38)
+- `static func encode(_ pins: [LibraryPin]) -> [String]` (Core/Library/LibraryPinList.swift:43)
+- `static func canPin(_ pins: [LibraryPin]) -> Bool` (Core/Library/LibraryPinList.swift:45)
+- `static func makingRoom(in pins: [LibraryPin], shown: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:47)
+- `static func pinning(_ pin: LibraryPin, in pins: [LibraryPin], at index: Int? = nil) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:51)
+- `static func dropping(_ payloads: [String], in pins: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:58)
+- `static func unpinning(_ pin: LibraryPin, in pins: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:63)
+- `static func reordering(_ ids: [String], in pins: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:67)
+- `static func moving(_ pin: LibraryPin, to index: Int, in pins: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:72)
+- `static let historyLimit` (Core/Library/LibraryPinList.swift:80)
+- `static func decodeHistory(_ ids: [String]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:82)
+- `static func remembering(_ pin: LibraryPin, in history: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:87)
+- `static func earlier(_ history: [LibraryPin], pins: [LibraryPin]) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:91)
+- `static func keeping(_ pins: [LibraryPin], exists: (LibraryPin) -> Bool) -> [LibraryPin]` (Core/Library/LibraryPinList.swift:95)
+
+### MusicFolderChange (enum)
+
+Declared: `Core/Library/MusicFolderChange.swift:3`
+
+Used by 1 files: `Backend/Library/MusicFolderWatch.swift` 1
+
+Uses: MusicFolderWatchSwitch
+
+- `static func matters(_ url: URL, in root: URL, audio: Set<String>, appFolders: [String]) -> Bool` (Core/Library/MusicFolderChange.swift:4)
+
+### MusicFolderWatchSwitch (struct)
+
+Declared: `Core/Library/MusicFolderChange.swift:17`
+
+Used by 1 files: `Backend/Library/MusicFolderWatch.swift` 1
+
+Uses: MusicFolderChange
+
+- `private(set) var isOn` (Core/Library/MusicFolderChange.swift:18)
+- `mutating func turnOn() -> Bool` (Core/Library/MusicFolderChange.swift:21)
+- `mutating func turnOff() -> Bool` (Core/Library/MusicFolderChange.swift:27)
+- `func rescans(scannedOnce: Bool) -> Bool` (Core/Library/MusicFolderChange.swift:34)
+
+### PageDotsPlacement (enum)
+
+Declared: `Core/Library/PageDotsPlacement.swift:3`
+
+Used by 2 files: `Views/Shared/UniversalButton.swift` 1, `Views/Stats/StatsPageDots.swift` 5
+
+Uses: BottomStack, Design, Design.Library, Design.Space
+
+- `static let gap: CGFloat` (Core/Library/PageDotsPlacement.swift:4)
+- `static let pillHeight: CGFloat` (Core/Library/PageDotsPlacement.swift:5)
+- `static let fadeAfter: CGFloat` (Core/Library/PageDotsPlacement.swift:7)
+- `static func center(container: CGRect, lane: BottomStack.Lane?) -> CGPoint` (Core/Library/PageDotsPlacement.swift:9)
+- `static func shade(openProgress: CGFloat, popupOpen: Bool) -> CGFloat` (Core/Library/PageDotsPlacement.swift:14)
+- `static func lane(live: BottomStack.Lane?, held: BottomStack.Lane?, shade: CGFloat) -> BottomStack.Lane?` (Core/Library/PageDotsPlacement.swift:19)
+- `static func pillSize(count: Int) -> CGSize` (Core/Library/PageDotsPlacement.swift:23)
+- `static func activeDot(page: Int, dragX: CGFloat, pageWidth: CGFloat, count: Int) -> CGFloat` (Core/Library/PageDotsPlacement.swift:27)
+
+### PlayCount (enum)
+
+Declared: `Core/Library/PlayHistoryList.swift:14`
+
+Used by 3 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Shared/StatsLook.swift` 1
+
+Uses: MediaItem, PlayHistoryEntry, PlayHistoryList
+
+- `static let shortest: TimeInterval` (Core/Library/PlayHistoryList.swift:15)
+- `static func counts(_ heard: TimeInterval) -> Bool` (Core/Library/PlayHistoryList.swift:17)
+
+### PlayHistoryEntry (struct)
+
+Declared: `Core/Library/PlayHistoryList.swift:3`; extended: `Backend/History/HistoryStore.swift:591`, `Backend/Library/PlayHistoryStore.swift:4`
+
+Used by 5 files: `Views/History/HistorySessionPlays.swift` 4, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
+
+Uses: AppDataRegistry, ArtworkStore, DatabaseStore, FileDefaults, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, HistoryStore, HistoryStore.UndoOffer, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayCount, PlayHistoryList, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.Landing, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSortMetric, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, PlayedStats, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, SongLength, UserPlaylist, Work
+
+- `var listenedArtist: String` (Backend/History/HistoryStore.swift:592)
+- `var heardSeconds: TimeInterval` (Backend/Library/PlayHistoryStore.swift:5)
+- `let id: UUID` (Core/Library/PlayHistoryList.swift:4)
+- `var item: MediaItem` (Core/Library/PlayHistoryList.swift:5)
+- `let playedAt: Date` (Core/Library/PlayHistoryList.swift:6)
+- `var secondsListened: TimeInterval?` (Core/Library/PlayHistoryList.swift:7)
+- `var completed: Bool?` (Core/Library/PlayHistoryList.swift:8)
+- `var counted: Bool?` (Core/Library/PlayHistoryList.swift:9)
+- `var isCounted: Bool` (Core/Library/PlayHistoryList.swift:11)
+
+### PlayHistoryList (struct)
+
+Declared: `Core/Library/PlayHistoryList.swift:22`
+
+Used by 1 files: `Backend/Library/PlayHistoryStore.swift` 4
+
+Uses: MediaItem, PlayCount, PlayHistoryEntry
+
+- `static let limit` (Core/Library/PlayHistoryList.swift:23)
+- `let limit: Int` (Core/Library/PlayHistoryList.swift:30)
+- `private(set) var entries: [PlayHistoryEntry]` (Core/Library/PlayHistoryList.swift:31)
+- `private(set) var isLoaded` (Core/Library/PlayHistoryList.swift:32)
+- `init(limit: Int = Self.limit)` (Core/Library/PlayHistoryList.swift:35)
+- `static func counted(_ entries: [PlayHistoryEntry]) -> [PlayHistoryEntry]` (Core/Library/PlayHistoryList.swift:39)
+- `mutating func apply(_ change: Change) -> Bool` (Core/Library/PlayHistoryList.swift:44)
+- `mutating func land(_ stored: [PlayHistoryEntry]) -> Bool` (Core/Library/PlayHistoryList.swift:49)
+
+### PlayHistoryList.Change (enum)
+
+Declared: `Core/Library/PlayHistoryList.swift:25`
+
+Used by: not traced (another type has the same name).
+
+Uses: MediaItem, PlayCount, PlayHistoryEntry
+
+Cases: record, remove
+
+### PlaylistBook (struct)
+
+Declared: `Core/Library/PlaylistBook.swift:9`
+
+Used by 1 files: `Backend/Library/PlaylistStore.swift` 13
+
+Uses: MediaItem, PlaylistEdit, PlaylistState, UserPlaylist
+
+- `private(set) var playlists: [UserPlaylist]` (Core/Library/PlaylistBook.swift:10)
+- `init(_ playlists: [UserPlaylist])` (Core/Library/PlaylistBook.swift:12)
+- `func playlist(_ id: UUID) -> UserPlaylist?` (Core/Library/PlaylistBook.swift:16)
+- `mutating func create(id: UUID, name: String, at now: Date) -> PlaylistEdit` (Core/Library/PlaylistBook.swift:20)
+- `mutating func rename(id: UUID, name: String, at now: Date) -> PlaylistEdit?` (Core/Library/PlaylistBook.swift:28)
+- `mutating func delete(id: UUID) -> PlaylistEdit?` (Core/Library/PlaylistBook.swift:38)
+- `func missing(_ items: [MediaItem], from id: UUID) -> [MediaItem]?` (Core/Library/PlaylistBook.swift:44)
+- `mutating func add(_ items: [MediaItem], to id: UUID, at now: Date) -> PlaylistEdit?` (Core/Library/PlaylistBook.swift:50)
+- `mutating func remove(itemID: String, from id: UUID, at now: Date) -> PlaylistEdit?` (Core/Library/PlaylistBook.swift:54)
+- `mutating func reorder(id: UUID, orderedItemIDs: [String], at now: Date) -> PlaylistEdit?` (Core/Library/PlaylistBook.swift:58)
+- `mutating func move(itemIDs: [String], from source: UUID, to target: UUID, at now: Date) -> [PlaylistEdit]` (Core/Library/PlaylistBook.swift:62)
+- `mutating func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) -> Bool` (Core/Library/PlaylistBook.swift:78)
+- `static func wanted(_ targets: [(UUID, PlaylistState?)]) -> [String]` (Core/Library/PlaylistBook.swift:89)
+- `var knownItems: [String: MediaItem]` (Core/Library/PlaylistBook.swift:93)
+- `mutating func restore(_ targets: [(UUID, PlaylistState?)], known: [String: MediaItem], at now: Date) -> [PlaylistEdit]?` (Core/Library/PlaylistBook.swift:97)
+
+### PlaylistEdit (struct)
+
+Declared: `Core/Library/PlaylistBook.swift:3`
+
+Used by 1 files: `Backend/Library/PlaylistStore.swift` 1
+
+Uses: MediaItem, PlaylistBook, PlaylistState, UserPlaylist
+
+- `let id: UUID` (Core/Library/PlaylistBook.swift:4)
+- `let before: UserPlaylist?` (Core/Library/PlaylistBook.swift:5)
+- `let after: UserPlaylist?` (Core/Library/PlaylistBook.swift:6)
+
+### ScanProgressList (struct)
+
+Declared: `Core/Library/ScanProgressList.swift:3`
+
+Used by 2 files: `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 4
+
+Uses: MediaItem
+
+- `init(_ tracks: [MediaItem])` (Core/Library/ScanProgressList.swift:6)
+- `static func identityKey(_ item: MediaItem) -> String` (Core/Library/ScanProgressList.swift:17)
+- `mutating func merge(_ batch: [MediaItem])` (Core/Library/ScanProgressList.swift:21)
+- `var tracks: [MediaItem]` (Core/Library/ScanProgressList.swift:27)
+
+### SongKey (enum)
+
+Declared: `Core/Library/SongKey.swift:3`
+
+Used by 2 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1
+
+- `static func canonicalPath(_ key: String) -> String` (Core/Library/SongKey.swift:4)
+- `static func stable(_ id: String) -> String` (Core/Library/SongKey.swift:14)
+
+### TrackNumberPrefix (enum)
+
+Declared: `Core/Library/ArchiveTitle.swift:3`
+
+Used by 2 files: `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/LibraryScanner.swift` 3
+
+Uses: ArchiveTitle
+
+- `static func stripped(_ title: String) -> String` (Core/Library/ArchiveTitle.swift:4)
+
+### UserPlaylist (struct)
+
+Declared: `Core/Library/UserPlaylist.swift:3`
+
+Used by 6 files: `Backend/History/HistoryStore.swift` 7, `Backend/History/SessionRecorder.swift` 1, `Backend/Library/PlaylistStore.swift` 6, `Backend/State/LibraryState.swift` 2, `Core/Library/PlaylistBook.swift` 8, `Debug/LibraryWriteProbes.swift` 2
+
+Uses: MediaItem
+
+- `let id: UUID` (Core/Library/UserPlaylist.swift:4)
+- `var name: String` (Core/Library/UserPlaylist.swift:5)
+- `private(set) var items: [MediaItem]` (Core/Library/UserPlaylist.swift:6)
+- `var createdAt: Date` (Core/Library/UserPlaylist.swift:7)
+- `var updatedAt: Date` (Core/Library/UserPlaylist.swift:8)
+- `init(id: UUID, name: String, items: [MediaItem], createdAt: Date, updatedAt: Date)` (Core/Library/UserPlaylist.swift:10)
+- `mutating func setItems(_ next: [MediaItem]) -> Bool` (Core/Library/UserPlaylist.swift:19)
+- `mutating func append(_ added: [MediaItem]) -> Bool` (Core/Library/UserPlaylist.swift:26)
+- `mutating func remove(itemID: String) -> Bool` (Core/Library/UserPlaylist.swift:28)
+- `mutating func arrange(listedFirst ids: [String]) -> Bool` (Core/Library/UserPlaylist.swift:30)
+
+### VersionedMemo (class)
+
+Declared: `Core/Library/VersionedMemo.swift:4`
+
+Used by 2 files: `Views/Library/LibraryListsView.swift` 7, `Views/Search/SearchGenres.swift` 1
+
+- `func value(version current: Int, key: String = "", build: () -> Value) -> Value` (Core/Library/VersionedMemo.swift:8)
+- `func peek(version current: Int, key: String = "") -> Value?` (Core/Library/VersionedMemo.swift:19)
+
+### ZIPDirectory (enum)
+
+Declared: `Core/Library/ZIPDirectory.swift:3`
+
+Used by 1 files: `Backend/Library/LibraryScanner.swift` 4
+
+- `static let storedMethod: UInt16` (Core/Library/ZIPDirectory.swift:13)
+- `static let deflateMethod: UInt16` (Core/Library/ZIPDirectory.swift:14)
+- `static let maxEntries` (Core/Library/ZIPDirectory.swift:15)
+- `static let maxEntrySize` (Core/Library/ZIPDirectory.swift:16)
+- `static let maxRatio` (Core/Library/ZIPDirectory.swift:17)
+- `static let ratioFreeSize` (Core/Library/ZIPDirectory.swift:18)
+- `static func entries(in data: Data, keeping wanted: (String) -> Bool) throws -> [Entry]` (Core/Library/ZIPDirectory.swift:24)
+
+### ZIPDirectory.Entry (struct)
+
+Declared: `Core/Library/ZIPDirectory.swift:4`
+
+Used by: not traced (another type has the same name).
+
+- `let path: String` (Core/Library/ZIPDirectory.swift:5)
+- `let method: UInt16` (Core/Library/ZIPDirectory.swift:6)
+- `let data: Range<Int>` (Core/Library/ZIPDirectory.swift:7)
+- `let size: Int` (Core/Library/ZIPDirectory.swift:8)
+
+### ZIPDirectory.Unreadable (struct)
+
+Declared: `Core/Library/ZIPDirectory.swift:11`
+
+Used by: not traced (another type has the same name).
+
+## Extensions here of types from elsewhere
+
+### String (a system type)
+
+Extended in: `Core/Library/TagFold.swift:3`, `Core/Library/TagFold.swift:10`
+
+- `var tagFolded: String` (Core/Library/TagFold.swift:4)
+- `var searchFolded: String` (Core/Library/TagFold.swift:13)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### add (6 types)
+
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:200`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:50`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
+
+### after (2 types)
+
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
+- PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
+
+### apply (7 types)
+
+- ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
+- CleanBook: `Core/Clean/CleanRun.swift:58`
+- LibraryState: `Backend/State/LibraryState.swift:312`
+- LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
+- MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
+
+### arrange (2 types)
+
+- AlbumOrder: `Core/Library/AlbumOrder.swift:127`, `Views/Library/LibraryAlbumOrdering.swift:5`, `Views/Library/LibraryAlbumOrdering.swift:10`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:30`
+
+### artist (20 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
+### before (2 types)
+
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
+- PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
+
+### canPin (2 types)
+
+- LibraryPinList: `Core/Library/LibraryPinList.swift:45`
+- LibraryPins: `Views/Library/LibraryPins.swift:19`
+
+### center (3 types)
+
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
+- StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
+- WheelCart: `Views/Album/AlbumActionRow.swift:206`
+
+### counted (2 types)
+
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:9`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:39`
+
+### counts (3 types)
+
+- OperationText: `Core/History/OperationText.swift:84`
+- PlayCount: `Core/Library/PlayHistoryList.swift:17`
+- SearchGenres: `Views/Search/SearchGenres.swift:22`
+
+### create (2 types)
+
+- PlaylistBook: `Core/Library/PlaylistBook.swift:20`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
+
+### createdAt (2 types)
+
+- DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:7`
+
+### data (4 types)
+
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:10`
+- ArtworkLimits.Outcome: `Core/Artwork/ArtworkLimits.swift:230`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:67`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
+
+### delete (4 types)
+
+- KeychainStore: `Backend/Support/KeychainStore.swift:142`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:38`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
+- SongComments: `Views/NowPlaying/SongComments.swift:187`
+
+### earlier (2 types)
+
+- LibraryPinList: `Core/Library/LibraryPinList.swift:91`
+- LibraryPins: `Views/Library/LibraryPins.swift:23`
+
+### entries (6 types)
+
+- AlbumShelf: `Core/Album/AlbumShelf.swift:4`
+- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:686`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:21`
+- ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
+
+### entry (2 types)
+
+- FavoritesFile: `Core/Library/FavoritesFile.swift:9`
+- PinnedTile: `Views/Library/LibraryHome.swift:326`
+
+### favorites (4 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
+- LibraryState: `Backend/State/LibraryState.swift:236`
+- SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
+- SocialProfile: `Views/Social/SocialSample.swift:115`
+
+### frames (5 types)
+
+- AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:220`
+- DemucsLayout: `Core/Clean/DemucsLayout.swift:7`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:263`
+- MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
+- WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
+
+### gap (7 types)
+
+- AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:352`
+- BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
+- MediaGrid: `Views/Library/LibraryListsView.swift:5`
+- PageCard: `Views/Shared/SwipePager.swift:286`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:65`
+
+### group (8 types)
+
+- AlbumEditions: `Core/Search/CatalogIdentity.swift:152`
+- ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
+- CoverShade: `Core/Library/AlbumOrder.swift:68`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
+- LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:553`
+- PlaySessions: `Core/History/PlaySessions.swift:60`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
+
+### home (2 types)
+
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:187`
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:115`
+
+### identityKey (2 types)
+
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:255`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:17`
+
+### ids (5 types)
+
+- AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:219`
+- AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:22`
+- BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:47`
+- DownloadAccessoryIDs: `Views/Album/AlbumRowDownloads.swift:17`
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:38`
+
+### isLoaded (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:33`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
+
+### isOn (5 types)
+
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
+- MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
+- ScreenPictures: `Debug/ScreenPictures.swift:18`
+- SelectionMark: `Views/Trackers/ArtistCatalogView.swift:783`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
+
+### item (19 types)
+
+- AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
+- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- HistorySongRow: `Views/History/HistoryPieces.swift:4`
+- HistorySongSection: `Views/History/HistorySongSection.swift:37`
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
+- LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
+- SocialPlay: `Views/Social/SocialSample.swift:97`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongShareSheet: `Views/Social/SongShareSheet.swift:6`
+- Toast: `Views/Shared/Toast.swift:26`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+
+### items (15 types)
+
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
+- ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- EraActionRow: `Views/Album/AlbumActionRow.swift:50`
+- HistoryStore: `Backend/History/HistoryStore.swift:370`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:43`
+- PlaylistState: `Core/History/HistoryModels.swift:9`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:305`
+- SongPages: `Views/Shared/SongPages.swift:4`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+
+### keeping (2 types)
+
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:45`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:95`
+
+### key (23 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:34`
+- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
+- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
+- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
+- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
+- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
+- HistoryHash: `Backend/History/HistoryHash.swift:4`
+- Lantern: `Backend/Support/Lantern.swift:81`
+- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
+- LibraryPin: `Core/Library/LibraryPinList.swift:17`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
+
+### kind (12 types)
+
+- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:90`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
+
+### label (23 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Store/ImageStore.swift:13`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+
+### lane (3 types)
+
+- BottomStack: `Core/Shared/BottomStack.swift:81`
+- MiniBarFrame: `Views/Onboarding/Tips.swift:245`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
+
+### limit (8 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:65`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:176`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- FreezeLog: `Debug/FreezeLog.swift:8`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:36`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
+- RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+
+### merge (3 types)
+
+- CatalogMerge: `Backend/Search/CatalogMerge.swift:9`
+- LibraryWriter: `Backend/State/LibraryState.swift:64`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:21`
+
+### move (6 types)
+
+- AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
+- ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
+- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:62`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
+- SocialChartSong: `Views/Social/SocialSample.swift:143`
+
+### moving (4 types)
+
+- AlbumOrder: `Core/Library/AlbumOrder.swift:189`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:48`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:72`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
+
+### names (5 types)
+
+- AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
+- ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
+- SavedFolder: `Backend/Store/SavedFolder.swift:119`
+- SessionArtists: `Core/History/SessionArtists.swift:32`
+
+### of (8 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+
+### path (8 types)
+
+- AvatarImage: `Views/Shared/AvatarImage.swift:4`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
+- PictureCardShape: `Views/Shared/ArtworkView.swift:38`
+- SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
+- SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
+
+### peek (7 types)
+
+- HistoryChunks: `Backend/History/HistoryChunks.swift:14`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
+- LRUCache: `Backend/Store/LRUCache.swift:24`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- SearchGenres: `Views/Search/SearchGenres.swift:12`
+- Store: `Backend/Store/Store.swift:98`
+- VersionedMemo: `Core/Library/VersionedMemo.swift:19`
+
+### pick (5 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:140`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:336`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:59`
+- SongCover: `Core/Artwork/SongCover.swift:47`
+- TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
+
+### pillHeight (2 types)
+
+- Design.Create: `Core/Shared/Design.swift:188`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
+
+### playedAt (2 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:5`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:6`
+
+### playlist (6 types)
+
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:39`
+- OnlinePlaylistView: `Views/Library/OnlinePlaylistView.swift:18`
+- OperationSummary: `Core/History/HistoryModels.swift:78`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:16`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
+
+### playlists (5 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
+- LibraryOperation: `Core/History/HistoryModels.swift:96`
+- LibraryState: `Backend/State/LibraryState.swift:240`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:10`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
+
+### plays (10 types)
+
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
+- ListeningSession: `Core/History/ListeningSession.swift:41`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:23`
+- PlaySession: `Core/History/PlaySessions.swift:6`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:23`
+- SocialChartSong: `Views/Social/SocialSample.swift:145`
+- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialRecap: `Views/Social/SocialSample.swift:76`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:59`
+- StatsRanked: `Views/Stats/StatsGraph.swift:5`
+
+### rank (5 types)
+
+- CoverShade: `Core/Library/AlbumOrder.swift:71`
+- SearchService: `Backend/Search/SearchService.swift:720`
+- SocialChartRow: `Views/Social/SocialProfile.swift:689`
+- SocialRank: `Views/Social/SocialProfile.swift:679`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
+
+### remembering (2 types)
+
+- LibraryPinList: `Core/Library/LibraryPinList.swift:87`
+- RecentSearches: `Backend/Search/RecentSearches.swift:13`
+
+### remove (13 types)
+
+- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:64`
+- ImageStore: `Backend/Store/ImageStore.swift:226`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:54`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:59`
+- SavedFile: `Backend/Store/SavedFile.swift:123`
+- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:28`
+
+### rename (2 types)
+
+- PlaylistBook: `Core/Library/PlaylistBook.swift:28`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:52`
+
+### reorder (4 types)
+
+- LibraryPins: `Views/Library/LibraryPins.swift:59`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:58`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:78`
+- SearchService: `Backend/Search/SearchService.swift:468`
+
+### reordering (2 types)
+
+- AlbumEditCart: `Views/Album/AlbumEditPieces.swift:10`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:67`
+
+### replaceArtwork (3 types)
+
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:558`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:78`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:46`
+
+### restore (8 types)
+
+- ClipRelease: `Core/Shared/ClipRelease.swift:42`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:147`
+- HistoryStore: `Backend/History/HistoryStore.swift:417`
+- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:97`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
+- Store: `Backend/Store/Store.swift:139`
+
+### shade (3 types)
+
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
+- CoverColors: `Backend/Library/CoverColors.swift:18`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
+
+### shortest (2 types)
+
+- EmailCode: `Core/Create/EmailCode.swift:4`
+- PlayCount: `Core/Library/PlayHistoryList.swift:15`
+
+### shown (16 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:389`
+- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
+- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
+- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
+- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
+- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- PagerPages: `Core/Shared/PagerPages.swift:4`
+- ScreenFacts: `Debug/ScreenFacts.swift:7`
+- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
+- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
+- SocialSchoolList: `Views/Social/SocialProfile.swift:675`
+- SongComments: `Views/NowPlaying/SongComments.swift:98`
+- Toast.Item: `Views/Shared/Toast.swift:22`
+- TopController: `Views/Shared/ShareKit.swift:72`
+
+### size (22 types)
+
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
+- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
+- BigIcon: `Views/Shared/HandIcons.swift:36`
+- ChangeCover: `Views/History/LibraryChangesView.swift:402`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
+- IconBox: `Views/Shared/IconBox.swift:14`
+- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- ItemDelta: `Core/History/HistoryModels.swift:21`
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
+- LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
+- MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
+- RealFFT: `Backend/Clean/CleanAudio.swift:114`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
+- StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
+
+### songs (22 types)
+
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
+- AlbumSection: `Backend/Models/Models.swift:133`
+- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
+- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:103`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
+- ImportedList: `Core/Import/LibraryImportFile.swift:12`
+- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
+- LibraryState: `Backend/State/LibraryState.swift:230`
+- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
+- OperationText: `Core/History/OperationText.swift:4`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SessionHeader: `Core/History/ListeningSession.swift:59`
+- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialListener: `Views/Social/SocialSample.swift:153`
+- StatsDay: `Views/Stats/StatsGraph.swift:16`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+
+### sort (2 types)
+
+- AlbumSortChoice: `Core/Library/AlbumOrder.swift:32`
+- SongComments: `Views/NowPlaying/SongComments.swift:84`
+
+### symbol (3 types)
+
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:92`
+- HomePage.TopButton: `Core/Library/HomePage.swift:30`
+- TourStep: `Views/Onboarding/Tour.swift:32`
+
+### tapped (3 types)
+
+- AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:17`
+- AlbumSortChoice: `Core/Library/AlbumOrder.swift:54`
+- SheetSpike: `Debug/LaunchHooks.swift:492`
+
+### tone (5 types)
+
+- ChangeCover: `Views/History/LibraryChangesView.swift:403`
+- CoverShade: `Core/Library/AlbumOrder.swift:69`
+- HistorySongAction: `Views/History/HistorySongSection.swift:26`
+- HistorySongMark: `Views/History/HistorySongSection.swift:10`
+- LibraryChangesView: `Views/History/LibraryChangesView.swift:201`
+
+### tracks (16 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:645`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
+- CreateService: `Backend/Create/CreateService.swift:522`
+- CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
+- LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:263`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:330`
+- SocialRecap: `Views/Social/SocialSample.swift:78`
+- SocialRecapArtist: `Views/Social/SocialSample.swift:64`
+
+### value (15 types)
+
+- LRUCache: `Backend/Store/LRUCache.swift:17`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
+- LibraryShelf: `Backend/State/LibraryShelf.swift:28`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
+- SavedFile: `Backend/Store/SavedFile.swift:90`
+- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedRead: `Backend/State/LibraryShelf.swift:11`
+- ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
+- SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
+- StatNumber: `Views/Shared/StatsLook.swift:4`
+- Store: `Backend/Store/Store.swift:112`
+- StoreLookup: `Core/Shared/StoreLookup.swift:8`
+- StoreRestore: `Backend/Store/Store.swift:37`
+- VersionedMemo: `Core/Library/VersionedMemo.swift:8`
+- Work: `Backend/Support/Work.swift:105`
+
+### year (10 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:73`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
+- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
+- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:62`
+- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
+- MediaItem: `Core/Models/MusicModels.swift:34`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:77`
+- OnlineVideo: `Backend/Search/SearchProvider.swift:126`

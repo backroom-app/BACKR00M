@@ -1,0 +1,1503 @@
+# Core-History
+
+Folder `Backroom/Core/History`: 9 files, 44 types, 217 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Shared (1).
+
+Its types are used from: Backend-History (45), Views-History (27), Backend-Library (2), Backend-State (1), Core-Library (1).
+
+## Files
+
+- `Core/History/HistoryModels.swift`: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, LibraryOperation.Kind, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+- `Core/History/HistoryText.swift`: HistoryText
+- `Core/History/ListeningSession.swift`: ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionOrigin.Kind, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+- `Core/History/OperationText.swift`: OperationText
+- `Core/History/PlaceNames.swift`: PlaceNames
+- `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
+- `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
+- `Core/History/SessionArtists.swift`: ListenedPlay, SessionArtists
+- `Core/History/SessionPlaceSteps.swift`: SessionPlaceSteps, SessionPlaceSteps.Access, SessionPlaceSteps.Failure, SessionPlaceSteps.Step, SessionPlaceSteps.Wait
+
+## Types
+
+### HistorySchema (enum)
+
+Declared: `Core/History/HistoryModels.swift:3`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 3, `Core/History/ListeningSession.swift` 2
+
+Uses: ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `static let version` (Core/History/HistoryModels.swift:4)
+
+### HistoryText (enum)
+
+Declared: `Core/History/HistoryText.swift:3`
+
+Used by 5 files: `Core/History/PlaySessions.swift` 1, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/PlaylistHistoryView.swift` 4, `Views/History/SessionDetailView.swift` 5
+
+Uses: ListeningSession, OperationText, SessionCalendar, SessionHeader
+
+- `static func day(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:4)
+- `static func shortDay(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:12)
+- `static func stamp(_ date: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:20)
+- `static func time(_ date: Date) -> String` (Core/History/HistoryText.swift:26)
+- `static func minutes(_ seconds: TimeInterval) -> Int` (Core/History/HistoryText.swift:30)
+- `static func duration(_ seconds: TimeInterval) -> String` (Core/History/HistoryText.swift:34)
+- `static func numbers(_ session: ListeningSession, artists: Int) -> [(value: String, label: String)]` (Core/History/HistoryText.swift:39)
+- `static func span(_ start: Date, _ end: Date, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:43)
+- `static func sessionLine(start: Date, songs: Int, heard: TimeInterval, now: Date = Date(), calendar: Calendar = .current) -> String` (Core/History/HistoryText.swift:48)
+- `static func queueLeft(hasCurrent: Bool, upNext: Int) -> (title: String, note: String?)` (Core/History/HistoryText.swift:54)
+- `static func continued(_ header: SessionHeader, parent: SessionHeader?, places: Bool = false) -> String?` (Core/History/HistoryText.swift:58)
+
+### ItemDelta (struct)
+
+Declared: `Core/History/HistoryModels.swift:12`
+
+Used by 1 files: `Backend/History/LibraryLedger.swift` 1
+
+Uses: HistorySchema, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `var removed: [Int]` (Core/History/HistoryModels.swift:18)
+- `var inserted: [Insert]` (Core/History/HistoryModels.swift:19)
+- `var size: Int` (Core/History/HistoryModels.swift:21)
+- `init(removed: [Int], inserted: [Insert])` (Core/History/HistoryModels.swift:23)
+- `init(from old: [String], to new: [String])` (Core/History/HistoryModels.swift:28)
+- `func applied(to old: [String]) -> [String]?` (Core/History/HistoryModels.swift:41)
+
+### ItemDelta.Insert (struct)
+
+Declared: `Core/History/HistoryModels.swift:13`
+
+Used by: no other file.
+
+Uses: HistorySchema, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `let at: Int` (Core/History/HistoryModels.swift:14)
+- `let id: String` (Core/History/HistoryModels.swift:15)
+
+### LibraryHeads (struct)
+
+Declared: `Core/History/HistoryModels.swift:125`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 2, `Backend/History/LibraryLedger.swift` 5
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `var schema` (Core/History/HistoryModels.swift:126)
+- `var heads: [RevisionHeader]` (Core/History/HistoryModels.swift:127)
+- `var lastLive: [RevisionHeader]` (Core/History/HistoryModels.swift:128)
+- `var snapshots: [NamedSnapshot]` (Core/History/HistoryModels.swift:129)
+- `var undone: [UndoLink]` (Core/History/HistoryModels.swift:130)
+
+### LibraryIndex (struct)
+
+Declared: `Core/History/HistoryModels.swift:112`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 2, `Backend/History/LibraryLedger.swift` 1
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `var schema` (Core/History/HistoryModels.swift:113)
+- `var operations: [LibraryOperation]` (Core/History/HistoryModels.swift:114)
+- `var revisions: [RevisionHeader]` (Core/History/HistoryModels.swift:115)
+- `var snapshots: [NamedSnapshot]` (Core/History/HistoryModels.swift:116)
+
+### LibraryMonth (struct)
+
+Declared: `Core/History/HistoryModels.swift:133`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 3, `Backend/History/LibraryLedger.swift` 5
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `var operations: [String: LibraryOperation]` (Core/History/HistoryModels.swift:134)
+- `var versions: [String: RevisionHeader]` (Core/History/HistoryModels.swift:135)
+
+### LibraryOperation (struct)
+
+Declared: `Core/History/HistoryModels.swift:87`
+
+Used by 7 files: `Backend/History/HistoryStore.swift` 7, `Backend/History/LibraryLedger.swift` 10, `Backend/History/PlaylistDiff.swift` 1, `Backend/Library/PlaylistStore.swift` 2, `Core/History/OperationText.swift` 6, `Core/History/PlaylistHistoryChange.swift` 1, `Views/History/LibraryChangesView.swift` 7
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `let id: UUID` (Core/History/HistoryModels.swift:92)
+- `let kind: Kind` (Core/History/HistoryModels.swift:93)
+- `let at: Date` (Core/History/HistoryModels.swift:94)
+- `let revisions: [UUID]` (Core/History/HistoryModels.swift:95)
+- `let playlists: [UUID]` (Core/History/HistoryModels.swift:96)
+- `var summary: OperationSummary` (Core/History/HistoryModels.swift:97)
+- `var undoes: UUID?` (Core/History/HistoryModels.swift:98)
+- `var undoneKind: Kind?` (Core/History/HistoryModels.swift:99)
+- `var restoredFrom: UUID?` (Core/History/HistoryModels.swift:100)
+- `var schema` (Core/History/HistoryModels.swift:101)
+
+### LibraryOperation.Kind (enum)
+
+Declared: `Core/History/HistoryModels.swift:88`
+
+Used by: not traced (another type has the same name).
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+Cases: baseline, create, delete, rename, add, remove, reorder, edit, move, restore, undo
+
+### ListenedPlay (protocol)
+
+Declared: `Core/History/SessionArtists.swift:3`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 1, `Core/History/PlaySessions.swift` 2
+
+Uses: SessionArtists, SessionHeader
+
+- `var listenedArtist: String` (Core/History/SessionArtists.swift:4)
+- `var playedAt: Date` (Core/History/SessionArtists.swift:5)
+- `var heardSeconds: TimeInterval` (Core/History/SessionArtists.swift:6)
+
+### ListeningSession (struct)
+
+Declared: `Core/History/ListeningSession.swift:28`
+
+Used by 4 files: `Backend/History/HistoryStore.swift` 9, `Backend/History/SessionRecorder.swift` 3, `Core/History/HistoryText.swift` 1, `Views/History/SessionDetailView.swift` 5
+
+Uses: HistorySchema, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `let id: UUID` (Core/History/ListeningSession.swift:29)
+- `var parent: UUID?` (Core/History/ListeningSession.swift:30)
+- `var startedAt: Date` (Core/History/ListeningSession.swift:31)
+- `var endedAt: Date` (Core/History/ListeningSession.swift:32)
+- `var heard: TimeInterval` (Core/History/ListeningSession.swift:33)
+- `var origin: SessionOrigin?` (Core/History/ListeningSession.swift:34)
+- `var queue: [String]` (Core/History/ListeningSession.swift:35)
+- `var listOrder: [String]` (Core/History/ListeningSession.swift:36)
+- `var position` (Core/History/ListeningSession.swift:37)
+- `var elapsed: TimeInterval` (Core/History/ListeningSession.swift:38)
+- `var shuffled` (Core/History/ListeningSession.swift:39)
+- `var repeatMode` (Core/History/ListeningSession.swift:40)
+- `var plays: [SessionPlay]` (Core/History/ListeningSession.swift:41)
+- `var edits` (Core/History/ListeningSession.swift:42)
+- `var startPlace: SessionPlace?` (Core/History/ListeningSession.swift:43)
+- `var endPlace: SessionPlace?` (Core/History/ListeningSession.swift:44)
+- `var schema` (Core/History/ListeningSession.swift:45)
+- `var playedIDs: [String]` (Core/History/ListeningSession.swift:47)
+- `var upNext: [String]` (Core/History/ListeningSession.swift:48)
+- `var current: String?` (Core/History/ListeningSession.swift:49)
+
+### NamedSnapshot (struct)
+
+Declared: `Core/History/HistoryModels.swift:104`
+
+Used by 3 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 3, `Views/History/PlaylistHistoryView.swift` 3
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `let id: UUID` (Core/History/HistoryModels.swift:105)
+- `let playlistID: UUID` (Core/History/HistoryModels.swift:106)
+- `let revision: UUID` (Core/History/HistoryModels.swift:107)
+- `var name: String` (Core/History/HistoryModels.swift:108)
+- `let at: Date` (Core/History/HistoryModels.swift:109)
+
+### OperationSummary (struct)
+
+Declared: `Core/History/HistoryModels.swift:77`
+
+Used by 3 files: `Backend/History/LibraryLedger.swift` 2, `Core/History/OperationText.swift` 3, `Views/History/LibraryChangesView.swift` 1
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `var playlist: String` (Core/History/HistoryModels.swift:78)
+- `var otherPlaylist: String?` (Core/History/HistoryModels.swift:79)
+- `var oldName: String?` (Core/History/HistoryModels.swift:80)
+- `var added` (Core/History/HistoryModels.swift:81)
+- `var removed` (Core/History/HistoryModels.swift:82)
+- `var moved` (Core/History/HistoryModels.swift:83)
+- `var label: String?` (Core/History/HistoryModels.swift:84)
+
+### OperationText (enum)
+
+Declared: `Core/History/OperationText.swift:3`
+
+Used by 7 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/PlaylistDiff.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Core/History/HistoryText.swift` 1, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 6, `Views/History/PlaylistHistoryView.swift` 6
+
+Uses: LibraryOperation, Notice, OperationSummary
+
+- `static func songs(_ count: Int) -> String` (Core/History/OperationText.swift:4)
+- `static func songCount(_ count: Int) -> Notice` (Core/History/OperationText.swift:8)
+- `static func describe(_ operation: LibraryOperation) -> String` (Core/History/OperationText.swift:12)
+- `static func describe(_ kind: LibraryOperation.Kind, _ summary: OperationSummary, undoneKind: LibraryOperation.Kind? = nil) -> String` (Core/History/OperationText.swift:16)
+- `static func action(_ operation: LibraryOperation) -> String` (Core/History/OperationText.swift:46)
+- `static func undoneNote(_ kind: LibraryOperation.Kind) -> String` (Core/History/OperationText.swift:71)
+- `static func counts(_ summary: OperationSummary) -> String?` (Core/History/OperationText.swift:84)
+- `static func detail(_ summary: OperationSummary) -> [String]` (Core/History/OperationText.swift:91)
+
+### PlaceNames (enum)
+
+Declared: `Core/History/PlaceNames.swift:3`
+
+Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 1
+
+- `static let farthest: Double` (Core/History/PlaceNames.swift:4)
+- `static let metersPerDegree: Double` (Core/History/PlaceNames.swift:5)
+- `static func nearest(latitude: Double, longitude: Double) -> String?` (Core/History/PlaceNames.swift:7)
+- `static func nearest(latitude: Double, longitude: Double, in table: String) -> String?` (Core/History/PlaceNames.swift:13)
+
+### PlaySession (struct)
+
+Declared: `Core/History/PlaySessions.swift:3`
+
+Used by 1 files: `Views/History/HistorySessionPlays.swift` 2
+
+Uses: HistoryText, ListenedPlay, PlaySessions, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+
+- `let id: String` (Core/History/PlaySessions.swift:4)
+- `let header: SessionHeader?` (Core/History/PlaySessions.swift:5)
+- `var plays: [Play]` (Core/History/PlaySessions.swift:6)
+- `var start: Date` (Core/History/PlaySessions.swift:7)
+- `var end: Date` (Core/History/PlaySessions.swift:8)
+- `var heard: TimeInterval` (Core/History/PlaySessions.swift:10)
+
+### PlaySessions (enum)
+
+Declared: `Core/History/PlaySessions.swift:13`
+
+Used by 2 files: `Views/History/HistorySessionPlays.swift` 6, `Views/History/SessionsHeader.swift` 3
+
+Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+
+- `static func listing<Play>(_ plays: [Play], headers: [SessionHeader], key: Key, calendar: Calendar = .current) -> Listing<Play>` (Core/History/PlaySessions.swift:40)
+- `static func group<Play>(_ plays: [Play], headers: [SessionHeader], gap: TimeInterval = SessionTracker.idleGap) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:60)
+- `static func filter<Play>(_ sessions: [PlaySession<Play>], artist: String?) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:88)
+- `static func order<Play>(_ sessions: [PlaySession<Play>], by order: Order) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:97)
+- `static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String?` (Core/History/PlaySessions.swift:105)
+- `static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order, calendar: Calendar = .current) -> [String: Date]` (Core/History/PlaySessions.swift:113)
+- `static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String` (Core/History/PlaySessions.swift:126)
+
+### PlaySessions.Key (struct)
+
+Declared: `Core/History/PlaySessions.swift:22`
+
+Used by: not traced (another type has the same name).
+
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+
+- `let plays: Int` (Core/History/PlaySessions.swift:23)
+- `let sessions: Int` (Core/History/PlaySessions.swift:24)
+- `let current: SessionHeader?` (Core/History/PlaySessions.swift:25)
+- `let order: Order` (Core/History/PlaySessions.swift:26)
+- `let artist: String?` (Core/History/PlaySessions.swift:27)
+- `var places` (Core/History/PlaySessions.swift:28)
+
+### PlaySessions.Listing (struct)
+
+Declared: `Core/History/PlaySessions.swift:31`
+
+Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
+
+Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+
+- `let key: Key` (Core/History/PlaySessions.swift:32)
+- `let sessions: [PlaySession<Play>]` (Core/History/PlaySessions.swift:33)
+- `let titles: [String: String]` (Core/History/PlaySessions.swift:34)
+- `let continued: [String: String]` (Core/History/PlaySessions.swift:35)
+- `let heads: [String: Date]` (Core/History/PlaySessions.swift:36)
+- `let currentID: String?` (Core/History/PlaySessions.swift:37)
+
+### PlaySessions.Order (enum)
+
+Declared: `Core/History/PlaySessions.swift:14`
+
+Used by: not traced (another type has the same name).
+
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+
+Cases: newest, oldest, listening
+
+- `var id: String` (Core/History/PlaySessions.swift:19)
+
+### PlayerSnapshot (struct)
+
+Declared: `Core/History/ListeningSession.swift:87`
+
+Used by 1 files: `Backend/History/SessionRecorder.swift` 3
+
+Uses: HistorySchema, ListeningSession, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `var queue: [String]` (Core/History/ListeningSession.swift:88)
+- `var listOrder: [String]` (Core/History/ListeningSession.swift:89)
+- `var position: Int` (Core/History/ListeningSession.swift:90)
+- `var elapsed: TimeInterval` (Core/History/ListeningSession.swift:91)
+- `var shuffled: Bool` (Core/History/ListeningSession.swift:92)
+- `var repeatMode: SessionRepeat` (Core/History/ListeningSession.swift:93)
+- `var isPlaying: Bool` (Core/History/ListeningSession.swift:94)
+- `var origin: SessionOrigin?` (Core/History/ListeningSession.swift:95)
+- `var current: String?` (Core/History/ListeningSession.swift:97)
+
+### PlaylistChangeInput (struct)
+
+Declared: `Core/History/HistoryModels.swift:138`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 5
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistState, RevisionHeader, RevisionItems, UndoLink
+
+- `let playlistID: UUID` (Core/History/HistoryModels.swift:139)
+- `let before: PlaylistState?` (Core/History/HistoryModels.swift:140)
+- `let after: PlaylistState?` (Core/History/HistoryModels.swift:141)
+
+### PlaylistHistoryChange (struct)
+
+Declared: `Core/History/PlaylistHistoryChange.swift:3`
+
+Used by 1 files: `Backend/State/LibraryState.swift` 3
+
+Uses: LibraryOperation, PlaylistState
+
+- `var targets: [(UUID, PlaylistState?)]` (Core/History/PlaylistHistoryChange.swift:4)
+- `var kind: LibraryOperation.Kind` (Core/History/PlaylistHistoryChange.swift:5)
+- `var undoes: UUID?` (Core/History/PlaylistHistoryChange.swift:6)
+- `var restoredFrom: UUID?` (Core/History/PlaylistHistoryChange.swift:7)
+- `var label: String?` (Core/History/PlaylistHistoryChange.swift:8)
+
+### PlaylistState (struct)
+
+Declared: `Core/History/HistoryModels.swift:7`
+
+Used by 9 files: `Backend/History/HistoryStore.swift` 5, `Backend/History/LibraryLedger.swift` 3, `Backend/History/PlaylistDiff.swift` 4, `Backend/History/PlaylistMerge.swift` 9, `Backend/Library/PlaylistStore.swift` 1, `Core/History/PlaylistHistoryChange.swift` 1, `Core/Library/PlaylistBook.swift` 2, `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 8
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, RevisionHeader, RevisionItems, UndoLink
+
+- `var name: String` (Core/History/HistoryModels.swift:8)
+- `var items: [String]` (Core/History/HistoryModels.swift:9)
+
+### RevisionHeader (struct)
+
+Declared: `Core/History/HistoryModels.swift:60`
+
+Used by 4 files: `Backend/History/HistoryStore.swift` 4, `Backend/History/LibraryLedger.swift` 32, `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 3
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionItems, UndoLink
+
+- `let id: UUID` (Core/History/HistoryModels.swift:61)
+- `let playlistID: UUID` (Core/History/HistoryModels.swift:62)
+- `let parent: UUID?` (Core/History/HistoryModels.swift:63)
+- `let operation: UUID` (Core/History/HistoryModels.swift:64)
+- `let at: Date` (Core/History/HistoryModels.swift:65)
+- `let chunk: String` (Core/History/HistoryModels.swift:66)
+- `let count: Int` (Core/History/HistoryModels.swift:67)
+- `let name: String?` (Core/History/HistoryModels.swift:68)
+- `let depth: Int` (Core/History/HistoryModels.swift:69)
+- `let contentHash: String` (Core/History/HistoryModels.swift:70)
+- `let sequenceHash: String` (Core/History/HistoryModels.swift:71)
+- `var parentChunk: String?` (Core/History/HistoryModels.swift:72)
+- `var isDeleted: Bool` (Core/History/HistoryModels.swift:74)
+
+### RevisionItems (struct)
+
+Declared: `Core/History/HistoryModels.swift:55`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 3, `Backend/History/LibraryLedger.swift` 6
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, UndoLink
+
+- `var full: [String]?` (Core/History/HistoryModels.swift:56)
+- `var delta: ItemDelta?` (Core/History/HistoryModels.swift:57)
+
+### SessionArtists (enum)
+
+Declared: `Core/History/SessionArtists.swift:9`
+
+Used by 3 files: `Core/History/PlaySessions.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1
+
+Uses: ListenedPlay, SessionHeader
+
+- `static let lateRecord: TimeInterval` (Core/History/SessionArtists.swift:10)
+- `static func window(_ header: SessionHeader) -> ClosedRange<Date>` (Core/History/SessionArtists.swift:12)
+- `static func artists<Play: ListenedPlay>(in header: SessionHeader, entries: [Play]) -> [(name: String, seconds: TimeInterval)]` (Core/History/SessionArtists.swift:16)
+- `static func names<Play: ListenedPlay>(_ entries: [Play]) -> [String]` (Core/History/SessionArtists.swift:32)
+
+### SessionCalendar (enum)
+
+Declared: `Core/History/ListeningSession.swift:214`
+
+Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 2, `Views/History/SessionDetailView.swift` 4
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `static func period(of date: Date, calendar: Calendar = .current) -> Period` (Core/History/ListeningSession.swift:222)
+- `static func place(_ header: SessionHeader) -> String?` (Core/History/ListeningSession.swift:231)
+- `static func title(_ header: SessionHeader, places: Bool = false, calendar: Calendar = .current) -> String` (Core/History/ListeningSession.swift:242)
+- `static func day(of header: SessionHeader, calendar: Calendar = .current) -> Date` (Core/History/ListeningSession.swift:248)
+- `static func byDay(_ headers: [SessionHeader], calendar: Calendar = .current) -> [(day: Date, sessions: [SessionHeader])]` (Core/History/ListeningSession.swift:252)
+- `static func activeDays(_ headers: [SessionHeader], calendar: Calendar = .current) -> Set<Date>` (Core/History/ListeningSession.swift:266)
+- `static func within(_ headers: [SessionHeader], from start: Date, to end: Date) -> [SessionHeader]` (Core/History/ListeningSession.swift:270)
+- `static func continuations(of id: UUID, in headers: [SessionHeader]) -> [SessionHeader]` (Core/History/ListeningSession.swift:274)
+- `static func ancestry(of header: SessionHeader, in headers: [SessionHeader]) -> [SessionHeader]` (Core/History/ListeningSession.swift:278)
+- `static func chunk(for date: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> String` (Core/History/ListeningSession.swift:290)
+
+### SessionCalendar.Period (enum)
+
+Declared: `Core/History/ListeningSession.swift:215`
+
+Used by: no other file.
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+Cases: morning, afternoon, evening, lateNight
+
+### SessionFolds (struct)
+
+Declared: `Core/History/PlaySessions.swift:151`
+
+Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
+
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionHeader, SessionTracker
+
+- `static func startsOpen(_ end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:154)
+- `func isOpen(_ id: String, end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:158)
+- `mutating func toggle(_ id: String)` (Core/History/PlaySessions.swift:162)
+
+### SessionHeader (struct)
+
+Declared: `Core/History/ListeningSession.swift:52`
+
+Used by 6 files: `Backend/History/HistoryStore.swift` 2, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 9, `Core/History/SessionArtists.swift` 2, `Views/History/HistorySessionPlays.swift` 2, `Views/History/SessionDetailView.swift` 6
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `let id: UUID` (Core/History/ListeningSession.swift:53)
+- `var parent: UUID?` (Core/History/ListeningSession.swift:54)
+- `var startedAt: Date` (Core/History/ListeningSession.swift:55)
+- `var endedAt: Date` (Core/History/ListeningSession.swift:56)
+- `var heard: TimeInterval` (Core/History/ListeningSession.swift:57)
+- `var origin: SessionOrigin?` (Core/History/ListeningSession.swift:58)
+- `var songs: Int` (Core/History/ListeningSession.swift:59)
+- `var played: Int` (Core/History/ListeningSession.swift:60)
+- `var artworkID: String?` (Core/History/ListeningSession.swift:61)
+- `var startPlace: SessionPlace?` (Core/History/ListeningSession.swift:62)
+- `var endPlace: SessionPlace?` (Core/History/ListeningSession.swift:63)
+- `var chunk: String` (Core/History/ListeningSession.swift:64)
+- `init(_ session: ListeningSession, chunk: String)` (Core/History/ListeningSession.swift:66)
+
+### SessionIndex (struct)
+
+Declared: `Core/History/ListeningSession.swift:82`
+
+Used by 1 files: `Backend/History/HistoryStore.swift` 5
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `var schema` (Core/History/ListeningSession.swift:83)
+- `var sessions: [SessionHeader]` (Core/History/ListeningSession.swift:84)
+
+### SessionOrigin (struct)
+
+Declared: `Core/History/ListeningSession.swift:3`
+
+Used by 2 files: `Backend/History/SessionRecorder.swift` 5, `Views/History/SessionDetailView.swift` 1
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+- `let kind: Kind` (Core/History/ListeningSession.swift:6)
+- `let id: String?` (Core/History/ListeningSession.swift:7)
+- `let name: String` (Core/History/ListeningSession.swift:8)
+
+### SessionOrigin.Kind (enum)
+
+Declared: `Core/History/ListeningSession.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
+
+Cases: playlist, album, songs
+
+### SessionPlace (struct)
+
+Declared: `Core/History/ListeningSession.swift:21`
+
+Used by 2 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlay, SessionRepeat, SessionTracker
+
+- `static let fresh: TimeInterval` (Core/History/ListeningSession.swift:22)
+- `let name: String` (Core/History/ListeningSession.swift:24)
+- `let at: Date` (Core/History/ListeningSession.swift:25)
+
+### SessionPlaceSteps (struct)
+
+Declared: `Core/History/SessionPlaceSteps.swift:3`
+
+Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 3
+
+- `static let endRefresh: TimeInterval` (Core/History/SessionPlaceSteps.swift:38)
+- `static let fixWindow: TimeInterval` (Core/History/SessionPlaceSteps.swift:39)
+- `static let retries` (Core/History/SessionPlaceSteps.swift:40)
+- `var waiting: [Wait]` (Core/History/SessionPlaceSteps.swift:49)
+- `mutating func switched(on: Bool, access: Access) -> [Step]` (Core/History/SessionPlaceSteps.swift:51)
+- `mutating func find(end: Bool, for id: UUID, at now: Date, access: Access, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:65)
+- `mutating func answered(_ access: Access) -> [Step]` (Core/History/SessionPlaceSteps.swift:75)
+- `mutating func located(at fix: Date) -> [Wait]` (Core/History/SessionPlaceSteps.swift:88)
+- `mutating func failed(domain: String, code: Int, on: Bool, open: Bool) -> [Step]` (Core/History/SessionPlaceSteps.swift:93)
+
+### SessionPlaceSteps.Access (enum)
+
+Declared: `Core/History/SessionPlaceSteps.swift:4`
+
+Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 1
+
+Uses: SessionPlaceSteps.Wait
+
+Cases: unknown, allowed, refused
+
+### SessionPlaceSteps.Failure (enum)
+
+Declared: `Core/History/SessionPlaceSteps.swift:12`
+
+Used by: not traced (another type has the same name).
+
+Uses: SessionPlaceSteps.Access, SessionPlaceSteps.Wait
+
+Cases: passing, lasting
+
+- `static let locationDomain` (Core/History/SessionPlaceSteps.swift:15)
+- `static let locationUnknown` (Core/History/SessionPlaceSteps.swift:16)
+- `static func of(domain: String, code: Int) -> Failure` (Core/History/SessionPlaceSteps.swift:18)
+
+### SessionPlaceSteps.Step (enum)
+
+Declared: `Core/History/SessionPlaceSteps.swift:8`
+
+Used by: not traced (another type has the same name).
+
+Uses: SessionPlaceSteps.Access, SessionPlaceSteps.Wait
+
+Cases: ask, locate, stop, refuseLoudly, turnOffQuietly
+
+### SessionPlaceSteps.Wait (struct)
+
+Declared: `Core/History/SessionPlaceSteps.swift:23`
+
+Used by: no other file.
+
+Uses: SessionPlaceSteps.Access
+
+- `let id: UUID` (Core/History/SessionPlaceSteps.swift:24)
+- `let end: Bool` (Core/History/SessionPlaceSteps.swift:25)
+
+### SessionPlay (struct)
+
+Declared: `Core/History/ListeningSession.swift:15`
+
+Used by: no other file.
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionRepeat, SessionTracker
+
+- `let id: String` (Core/History/ListeningSession.swift:16)
+- `let at: Date` (Core/History/ListeningSession.swift:17)
+- `var heard: TimeInterval` (Core/History/ListeningSession.swift:18)
+
+### SessionRepeat (enum)
+
+Declared: `Core/History/ListeningSession.swift:11`
+
+Used by 1 files: `Backend/History/SessionRecorder.swift` 2
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionTracker
+
+Cases: off, all, one
+
+### SessionTracker (struct)
+
+Declared: `Core/History/ListeningSession.swift:100`
+
+Used by 4 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/SessionRecorder.swift` 2, `Core/History/PlaySessions.swift` 1, `Views/History/HistorySessionPlays.swift` 1
+
+Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat
+
+- `static let idleGap: TimeInterval` (Core/History/ListeningSession.swift:101)
+- `static let minimumHeard: TimeInterval` (Core/History/ListeningSession.swift:102)
+- `static let longestStep: TimeInterval` (Core/History/ListeningSession.swift:103)
+- `private(set) var active: ListeningSession?` (Core/History/ListeningSession.swift:105)
+- `init(active: ListeningSession? = nil)` (Core/History/ListeningSession.swift:111)
+- `static func keeps(_ session: ListeningSession) -> Bool` (Core/History/ListeningSession.swift:117)
+- `mutating func observe(_ snapshot: PlayerSnapshot, at now: Date) -> ListeningSession?` (Core/History/ListeningSession.swift:121)
+- `mutating func replaceQueue(at now: Date) -> ListeningSession?` (Core/History/ListeningSession.swift:154)
+- `mutating func continueFrom(_ parent: UUID, at now: Date) -> ListeningSession?` (Core/History/ListeningSession.swift:164)
+- `mutating func place(_ place: SessionPlace, end: Bool, for id: UUID) -> Bool` (Core/History/ListeningSession.swift:170)
+- `mutating func close() -> ListeningSession?` (Core/History/ListeningSession.swift:177)
+
+### UndoLink (struct)
+
+Declared: `Core/History/HistoryModels.swift:119`
+
+Used by 1 files: `Backend/History/LibraryLedger.swift` 3
+
+Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistState, RevisionHeader, RevisionItems
+
+- `let operation: UUID` (Core/History/HistoryModels.swift:120)
+- `let undo: UUID` (Core/History/HistoryModels.swift:121)
+- `let at: Date` (Core/History/HistoryModels.swift:122)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### action (21 types)
+
+- ActionPill: `Views/Album/AlbumActionRow.swift:159`
+- AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:323`
+- AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
+- ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
+- ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
+- DestructiveButton: `Views/Shared/UniversalButton.swift:64`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:81`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
+- HistorySongSection: `Views/History/HistorySongSection.swift:39`
+- OperationText: `Core/History/OperationText.swift:46`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:51`
+- SocialIconButton: `Views/Social/SocialProfile.swift:40`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
+- Toast.Item: `Views/Shared/Toast.swift:21`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:81`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
+- TourStep: `Views/Onboarding/Tour.swift:39`
+
+### active (3 types)
+
+- AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:53`
+- SessionTracker: `Core/History/ListeningSession.swift:105`
+
+### added (4 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:13`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:234`
+- OperationSummary: `Core/History/HistoryModels.swift:81`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
+
+### after (2 types)
+
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
+- PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
+
+### applied (2 types)
+
+- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:75`
+- ItemDelta: `Core/History/HistoryModels.swift:41`
+
+### artist (20 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
+### artists (13 types)
+
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1723`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:62`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
+- QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
+- SessionArtists: `Core/History/SessionArtists.swift:16`
+- SocialRecap: `Views/Social/SocialSample.swift:79`
+- SocialSample: `Views/Social/SocialSample.swift:198`
+- Song: `Backend/Models/Models.swift:51`
+- StatsDay: `Views/Stats/StatsGraph.swift:14`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+
+### artworkID (2 types)
+
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:97`
+- SessionHeader: `Core/History/ListeningSession.swift:61`
+
+### at (12 types)
+
+- HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
+- Lantern.Mark: `Backend/Support/Lantern.swift:53`
+- LibraryOperation: `Core/History/HistoryModels.swift:94`
+- LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
+- NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- PagerArrows: `Core/Album/AlbumShelf.swift:26`
+- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:79`
+- RevisionHeader: `Core/History/HistoryModels.swift:65`
+- SessionPlace: `Core/History/ListeningSession.swift:25`
+- SessionPlay: `Core/History/ListeningSession.swift:17`
+- UndoLink: `Core/History/HistoryModels.swift:122`
+
+### before (2 types)
+
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
+- PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
+
+### chunk (4 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:188`
+- RevisionHeader: `Core/History/HistoryModels.swift:66`
+- SessionCalendar: `Core/History/ListeningSession.swift:290`
+- SessionHeader: `Core/History/ListeningSession.swift:64`
+
+### close (5 types)
+
+- AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:26`
+- SessionTracker: `Core/History/ListeningSession.swift:177`
+- SocialInboxState: `Views/Social/SocialView.swift:24`
+- SongShareSheet: `Views/Social/SongShareSheet.swift:7`
+
+### continued (2 types)
+
+- HistoryText: `Core/History/HistoryText.swift:58`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:35`
+
+### count (17 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:195`
+- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
+
+### counts (3 types)
+
+- OperationText: `Core/History/OperationText.swift:84`
+- PlayCount: `Core/Library/PlayHistoryList.swift:17`
+- SearchGenres: `Views/Search/SearchGenres.swift:22`
+
+### current (18 types)
+
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
+- LibraryPins: `Views/Library/LibraryPins.swift:21`
+- ListeningSession: `Core/History/ListeningSession.swift:49`
+- Locked: `Backend/Store/Locked.swift:14`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:25`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:97`
+- ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- StoreLoad: `Backend/Store/Store.swift:45`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:46`
+- TourController: `Views/Onboarding/Tour.swift:95`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+
+### day (4 types)
+
+- HistoryText: `Core/History/HistoryText.swift:4`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:27`
+- SessionCalendar: `Core/History/ListeningSession.swift:248`
+- SocialMessage: `Views/Social/SocialChatPage.swift:9`
+
+### delta (2 types)
+
+- RevisionItems: `Core/History/HistoryModels.swift:57`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:146`
+
+### detail (11 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:206`
+- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
+- HistorySongLine: `Views/History/HistorySongSection.swift:5`
+- HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- OperationText: `Core/History/OperationText.swift:91`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
+- SocialSign: `Views/Social/SocialSample.swift:70`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
+
+### duration (13 types)
+
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- HistoryText: `Core/History/HistoryText.swift:34`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
+- MediaItem: `Core/Models/MusicModels.swift:28`
+- ModuleTrack: `Backend/Modules/ModuleModels.swift:9`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
+- PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:30`
+- PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:277`
+- ScrobbleItem: `Core/Models/MusicModels.swift:186`
+- SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
+
+### elapsed (4 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:38`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:13`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:91`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:7`
+
+### end (12 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:124`
+- CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:275`
+- HeardWord: `Core/Clean/CleanPlan.swift:6`
+- LyricWord: `Core/Models/MusicModels.swift:157`
+- PlaySession: `Core/History/PlaySessions.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
+- SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1040`
+- SongComment: `Views/NowPlaying/SongComments.swift:13`
+- StatsDay: `Views/Stats/StatsGraph.swift:12`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
+
+### endPlace (2 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:44`
+- SessionHeader: `Core/History/ListeningSession.swift:63`
+
+### endedAt (2 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:32`
+- SessionHeader: `Core/History/ListeningSession.swift:56`
+
+### failed (5 types)
+
+- CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:242`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+
+### filter (2 types)
+
+- PlaySessions: `Core/History/PlaySessions.swift:88`
+- SongComments: `Views/NowPlaying/SongComments.swift:83`
+
+### find (3 types)
+
+- ArtistPageLink: `Backend/Search/SearchService.swift:820`
+- SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
+
+### full (3 types)
+
+- CleanStep: `Core/Clean/CleanRun.swift:8`
+- RevisionItems: `Core/History/HistoryModels.swift:56`
+- SheetFit.Screen: `Core/Shared/SheetFit.swift:13`
+
+### group (8 types)
+
+- AlbumEditions: `Core/Search/CatalogIdentity.swift:152`
+- ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:38`
+- CoverShade: `Core/Library/AlbumOrder.swift:68`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
+- LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:553`
+- PlaySessions: `Core/History/PlaySessions.swift:60`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
+
+### header (4 types)
+
+- AlbumSection: `Backend/Models/Models.swift:131`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:68`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:83`
+- PlaySession: `Core/History/PlaySessions.swift:5`
+
+### heads (2 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:127`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
+
+### heard (5 types)
+
+- ListenClock: `Core/Playback/ListenClock.swift:4`
+- ListeningSession: `Core/History/ListeningSession.swift:33`
+- PlaySession: `Core/History/PlaySessions.swift:10`
+- SessionHeader: `Core/History/ListeningSession.swift:57`
+- SessionPlay: `Core/History/ListeningSession.swift:18`
+
+### heardSeconds (2 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:6`
+- PlayHistoryEntry: `Backend/Library/PlayHistoryStore.swift:5`
+
+### isDeleted (2 types)
+
+- RevisionHeader: `Core/History/HistoryModels.swift:74`
+- SongComment: `Views/NowPlaying/SongComments.swift:15`
+
+### isOpen (4 types)
+
+- ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
+- NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
+- SessionFolds: `Core/History/PlaySessions.swift:158`
+
+### isPlaying (9 types)
+
+- AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:20`
+- AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:30`
+- ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:16`
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:52`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:23`
+- PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:182`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:94`
+- SongRow: `Views/Album/AlbumSongRow.swift:16`
+
+### items (15 types)
+
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
+- ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- EraActionRow: `Views/Album/AlbumActionRow.swift:50`
+- HistoryStore: `Backend/History/HistoryStore.swift:370`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:43`
+- PlaylistState: `Core/History/HistoryModels.swift:9`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:305`
+- SongPages: `Views/Shared/SongPages.swift:4`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+
+### keeps (2 types)
+
+- SessionTracker: `Core/History/ListeningSession.swift:117`
+- TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
+
+### key (23 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:34`
+- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
+- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
+- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
+- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
+- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
+- HistoryHash: `Backend/History/HistoryHash.swift:4`
+- Lantern: `Backend/Support/Lantern.swift:81`
+- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
+- LibraryPin: `Core/Library/LibraryPinList.swift:17`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
+
+### kind (12 types)
+
+- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:90`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
+
+### label (23 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Store/ImageStore.swift:13`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+
+### lastLive (2 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:128`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:84`
+
+### listOrder (3 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:36`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:89`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:10`
+
+### listenedArtist (2 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:4`
+- PlayHistoryEntry: `Backend/History/HistoryStore.swift:592`
+
+### minutes (2 types)
+
+- HistoryText: `Core/History/HistoryText.swift:30`
+- PlayedStats: `Backend/Library/PlayHistoryStore.swift:14`
+
+### moved (7 types)
+
+- ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
+- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
+- OperationSummary: `Core/History/HistoryModels.swift:83`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:71`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
+
+### names (5 types)
+
+- AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
+- ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
+- SavedFolder: `Backend/Store/SavedFolder.swift:119`
+- SessionArtists: `Core/History/SessionArtists.swift:32`
+
+### numbers (2 types)
+
+- HistoryText: `Core/History/HistoryText.swift:39`
+- StatNumberRow: `Views/Shared/StatsLook.swift:24`
+
+### of (8 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+
+### oldName (2 types)
+
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:233`
+- OperationSummary: `Core/History/HistoryModels.swift:80`
+
+### operation (4 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:72`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:7`
+- RevisionHeader: `Core/History/HistoryModels.swift:64`
+- UndoLink: `Core/History/HistoryModels.swift:120`
+
+### operations (3 types)
+
+- LibraryIndex: `Core/History/HistoryModels.swift:114`
+- LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:26`
+- LibraryMonth: `Core/History/HistoryModels.swift:134`
+
+### order (6 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:74`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
+- ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
+- PlaySessions: `Core/History/PlaySessions.swift:97`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:26`
+- SessionFilters: `Views/History/SessionsHeader.swift:5`
+
+### origin (6 types)
+
+- AppleArtistPage: `Core/Search/ArtistPage.swift:24`
+- ImageResult: `Backend/Store/ImageStore.swift:79`
+- ListeningSession: `Core/History/ListeningSession.swift:34`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:95`
+- SessionHeader: `Core/History/ListeningSession.swift:58`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:128`
+
+### parent (4 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:30`
+- NativeDotsMenu.Coordinator: `Views/Shared/NativeDotsMenu.swift:100`
+- RevisionHeader: `Core/History/HistoryModels.swift:63`
+- SessionHeader: `Core/History/ListeningSession.swift:54`
+
+### place (8 types)
+
+- ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
+- PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
+- SessionCalendar: `Core/History/ListeningSession.swift:231`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionTracker: `Core/History/ListeningSession.swift:170`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:55`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:24`
+- Toast: `Views/Shared/Toast.swift:63`
+
+### played (2 types)
+
+- ListenClock: `Core/Playback/ListenClock.swift:12`
+- SessionHeader: `Core/History/ListeningSession.swift:60`
+
+### playedAt (2 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:5`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:6`
+
+### playlist (6 types)
+
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:39`
+- OnlinePlaylistView: `Views/Library/OnlinePlaylistView.swift:18`
+- OperationSummary: `Core/History/HistoryModels.swift:78`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:16`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
+
+### playlistID (6 types)
+
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:231`
+- NamedSnapshot: `Core/History/HistoryModels.swift:106`
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:139`
+- PlaylistDetailView: `Views/Library/PlaylistsView.swift:112`
+- PlaylistHistoryView: `Views/History/PlaylistHistoryView.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:62`
+
+### playlists (5 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
+- LibraryOperation: `Core/History/HistoryModels.swift:96`
+- LibraryState: `Backend/State/LibraryState.swift:240`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:10`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
+
+### plays (10 types)
+
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
+- ListeningSession: `Core/History/ListeningSession.swift:41`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:23`
+- PlaySession: `Core/History/PlaySessions.swift:6`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:23`
+- SocialChartSong: `Views/Social/SocialSample.swift:145`
+- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialRecap: `Views/Social/SocialSample.swift:76`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:59`
+- StatsRanked: `Views/Stats/StatsGraph.swift:5`
+
+### position (5 types)
+
+- AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:41`
+- AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:25`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:79`
+- ListeningSession: `Core/History/ListeningSession.swift:37`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:90`
+
+### queue (11 types)
+
+- BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
+- BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
+- LibraryState: `Backend/State/LibraryState.swift:242`
+- ListeningSession: `Core/History/ListeningSession.swift:35`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:88`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:5`
+- SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
+- SongVideoPairs: `Core/Search/CatalogIdentity.swift:136`
+- StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
+- Work.Lane: `Backend/Support/Work.swift:24`
+
+### removed (6 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:17`
+- ItemDelta: `Core/History/HistoryModels.swift:18`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:235`
+- OperationSummary: `Core/History/HistoryModels.swift:82`
+- Palette: `Views/Shared/Theme.swift:6`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+
+### repeatMode (4 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:40`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:104`, `Backend/History/SessionRecorder.swift:112`
+
+### restoredFrom (2 types)
+
+- LibraryOperation: `Core/History/HistoryModels.swift:100`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:7`
+
+### revision (3 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:34`
+- LyricsService.Availability: `Backend/Lyrics/LyricsService.swift:26`
+- NamedSnapshot: `Core/History/HistoryModels.swift:107`
+
+### revisions (4 types)
+
+- LibraryIndex: `Core/History/HistoryModels.swift:115`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:92`
+- LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:25`
+- LibraryOperation: `Core/History/HistoryModels.swift:95`
+
+### schema (5 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:126`
+- LibraryIndex: `Core/History/HistoryModels.swift:113`
+- LibraryOperation: `Core/History/HistoryModels.swift:101`
+- ListeningSession: `Core/History/ListeningSession.swift:45`
+- SessionIndex: `Core/History/ListeningSession.swift:83`
+
+### sessions (4 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:32`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:24`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
+- SessionIndex: `Core/History/ListeningSession.swift:84`
+
+### shuffled (3 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:39`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:92`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
+
+### size (22 types)
+
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
+- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
+- BigIcon: `Views/Shared/HandIcons.swift:36`
+- ChangeCover: `Views/History/LibraryChangesView.swift:402`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
+- IconBox: `Views/Shared/IconBox.swift:14`
+- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- ItemDelta: `Core/History/HistoryModels.swift:21`
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
+- LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
+- MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
+- RealFFT: `Backend/Clean/CleanAudio.swift:114`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
+- StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
+
+### snapshots (3 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:129`
+- LibraryIndex: `Core/History/HistoryModels.swift:116`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:103`
+
+### songs (22 types)
+
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
+- AlbumSection: `Backend/Models/Models.swift:133`
+- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
+- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:103`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
+- ImportedList: `Core/Import/LibraryImportFile.swift:12`
+- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
+- LibraryState: `Backend/State/LibraryState.swift:230`
+- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
+- OperationText: `Core/History/OperationText.swift:4`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SessionHeader: `Core/History/ListeningSession.swift:59`
+- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialListener: `Views/Social/SocialSample.swift:153`
+- StatsDay: `Views/Stats/StatsGraph.swift:16`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+
+### span (2 types)
+
+- ActionWheel: `Views/Album/AlbumActionRow.swift:231`
+- HistoryText: `Core/History/HistoryText.swift:43`
+
+### stamp (6 types)
+
+- FreezeEntry: `Debug/FreezeEntry.swift:34`
+- HistoryText: `Core/History/HistoryText.swift:20`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
+- SocialFriends: `Backend/Create/SocialFriends.swift:111`
+- SocialReaction: `Views/Social/SocialSample.swift:46`
+- SocialStampView: `Views/Social/SocialSample.swift:296`
+
+### start (24 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
+- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
+- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- CleanFade: `Core/Clean/CleanPlan.swift:18`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
+- HeardWord: `Core/Clean/CleanPlan.swift:5`
+- ImageStore: `Backend/Store/ImageStore.swift:249`
+- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
+- LyricWord: `Core/Models/MusicModels.swift:156`
+- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
+- PlaySession: `Core/History/PlaySessions.swift:7`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
+- ScreenPictures: `Debug/ScreenPictures.swift:23`
+- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
+- SocialListening: `Views/Social/SocialProfile.swift:308`
+- StatsDay: `Views/Stats/StatsGraph.swift:11`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:106`
+
+### startPlace (2 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:43`
+- SessionHeader: `Core/History/ListeningSession.swift:62`
+
+### startedAt (3 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:31`
+- SessionHeader: `Core/History/ListeningSession.swift:55`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:86`
+
+### summary (3 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:307`
+- LibraryOperation: `Core/History/HistoryModels.swift:97`
+- ScreenFacts: `Debug/ScreenFacts.swift:13`
+
+### switched (2 types)
+
+- SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:24`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:51`
+
+### time (18 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:37`
+- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- HistoryText: `Core/History/HistoryText.swift:26`
+- Lantern.Mark: `Backend/Support/Lantern.swift:25`
+- LyricLine: `Core/Models/MusicModels.swift:164`
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
+- PausingClock: `Core/Create/PausingClock.swift:7`
+- PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
+- SocialChatSummary: `Views/Social/SocialSample.swift:35`
+- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialMessage: `Views/Social/SocialChatPage.swift:8`
+- SocialNote: `Views/Social/SocialSample.swift:28`
+- SocialReaction: `Views/Social/SocialSample.swift:47`
+- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SongComment: `Views/NowPlaying/SongComments.swift:12`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+
+### titles (2 types)
+
+- ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:166`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:34`
+
+### toggle (4 types)
+
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:99`
+- SessionFolds: `Core/History/PlaySessions.swift:162`
+- SocialInboxState: `Views/Social/SocialView.swift:10`
+- SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
+
+### undo (3 types)
+
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
+- HistoryStore: `Backend/History/HistoryStore.swift:389`
+- UndoLink: `Core/History/HistoryModels.swift:121`
+
+### undoes (2 types)
+
+- LibraryOperation: `Core/History/HistoryModels.swift:98`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:6`
+
+### version (13 types)
+
+- CoverColors: `Backend/Library/CoverColors.swift:7`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:92`
+- HistorySchema: `Core/History/HistoryModels.swift:4`
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
+- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
+- LibraryState: `Backend/State/LibraryState.swift:278`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
+- SongComment: `Views/NowPlaying/SongComments.swift:11`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
+- StorePolicy: `Backend/Store/Store.swift:13`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
+
+### versions (9 types)
+
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
+- CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
+- LibraryMonth: `Core/History/HistoryModels.swift:135`
+- LibraryState: `Backend/State/LibraryState.swift:232`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
+- SongComments: `Views/NowPlaying/SongComments.swift:77`
+
+### window (3 types)
+
+- DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- SessionArtists: `Core/History/SessionArtists.swift:12`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:91`

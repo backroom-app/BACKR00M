@@ -1,0 +1,86 @@
+# Views-Create
+
+Folder `Backroom/Views/Create`: 2 files, 3 types, 4 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Views-Shared (8), Backend-Create (7), Core-Shared (7), Views-Album (3), Backend-Playback (2), Core-Create (2), Backend-Search (1), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
+
+Its types are used from: App (1), Views-Settings (1).
+
+## Files
+
+- `Views/Create/CreateView.swift`: AppleSignInFlag, CreateView, DropUpload (extension)
+- `Views/Create/ReportSheet.swift`: ReportSheet
+
+## Types
+
+### AppleSignInFlag (enum)
+
+Declared: `Views/Create/CreateView.swift:20`
+
+Used by: no other file.
+
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+
+- `static let enabled` (Views/Create/CreateView.swift:21)
+
+### CreateView (struct)
+
+Declared: `Views/Create/CreateView.swift:9`
+
+Used by 2 files: `App/ContentView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Create/CreateView.swift:12)
+
+### ReportSheet (struct)
+
+Declared: `Views/Create/ReportSheet.swift:4`
+
+Used by 1 files: `Views/Create/CreateView.swift` 1
+
+Uses: CreateService, Notice, SearchService.Section, SocialFriends.State, TrailingSwipeMarker.View
+
+- `let track: CreateService.Track` (Views/Create/ReportSheet.swift:5)
+- `var body: some View` (Views/Create/ReportSheet.swift:14)
+
+## Extensions here of types from elsewhere
+
+### DropUpload (from Core-Create)
+
+Extended in: `Views/Create/CreateView.swift:512`
+
+- `static let types: [UTType]` (Views/Create/CreateView.swift:513)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### enabled (8 types)
+
+- AppleSignInFlag: `Views/Create/CreateView.swift:21`
+- DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
+- LaunchHooks: `Debug/LaunchHooks.swift:17`
+- MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
+- NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
+- SongComments: `Views/NowPlaying/SongComments.swift:70`, `Views/NowPlaying/SongComments.swift:72`
+- SwipePager: `Views/Shared/SwipePager.swift:22`
+- TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
+
+### track (15 types)
+
+- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:74`
+- AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
+- CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
+- DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
+- DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:379`
+- LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
+- LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlayHistoryStore.SongStats: `Backend/Library/PlayHistoryStore.swift:192`
+- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:206`
+- ReportSheet: `Views/Create/ReportSheet.swift:5`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
+- ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

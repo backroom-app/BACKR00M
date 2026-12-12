@@ -1,0 +1,76 @@
+# Backend-Tracker
+
+Folder `Backroom/Backend/Tracker`: 2 files, 1 types, 1 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Backend-Library (1), Core-Search (1), Core-Shared (1), Core-Support (1).
+
+Its types are used from: Views-Trackers (1).
+
+## Files
+
+- `Backend/Tracker/TrackerArtistMatch.swift`: TrackerArtistMatch
+- `Backend/Tracker/TrackerRules.swift`: TrackerRules (extension)
+
+## Types
+
+### TrackerArtistMatch (enum)
+
+Declared: `Backend/Tracker/TrackerArtistMatch.swift:6`
+
+Used by 1 files: `Views/Trackers/TrackerArtistPhotos.swift` 1
+
+Uses: CatalogMerge, Design.Artist
+
+- `static func pick(_ name: String, in artists: [Artist]) -> Artist?` (Backend/Tracker/TrackerArtistMatch.swift:7)
+
+## Extensions here of types from elsewhere
+
+### TrackerRules (from Core-Tracker)
+
+Extended in: `Backend/Tracker/TrackerRules.swift:4`
+
+- `static func keeps(_ track: V3Track) -> Bool` (Backend/Tracker/TrackerRules.swift:11)
+- `static func displayTokens(_ track: V3Track) -> [String]` (Backend/Tracker/TrackerRules.swift:15)
+- `static func subtitle(_ track: V3Track) -> String` (Backend/Tracker/TrackerRules.swift:19)
+- `static func eraArtworkURL(_ era: V3Era) -> URL?` (Backend/Tracker/TrackerRules.swift:23)
+- `static func trackArtistName(_ track: V3Track, trackerArtist: String) -> String` (Backend/Tracker/TrackerRules.swift:33)
+- `static func cleanTrackTitle(_ title: String) -> String` (Backend/Tracker/TrackerRules.swift:43)
+- `static func trackYear(_ track: V3Track) -> Int?` (Backend/Tracker/TrackerRules.swift:47)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### keeps (2 types)
+
+- SessionTracker: `Core/History/ListeningSession.swift:117`
+- TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
+
+### pick (5 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:140`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:336`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:59`
+- SongCover: `Core/Artwork/SongCover.swift:47`
+- TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
+
+### subtitle (18 types)
+
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
+- ApplePageCard: `Core/Search/ArtistPage.swift:5`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
+- ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ContentView: `App/ContentView.swift:541`
+- GridTile: `Views/Shared/StatsLook.swift:155`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
+- MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:54`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:23`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- TrackerRules: `Backend/Tracker/TrackerRules.swift:19`

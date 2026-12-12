@@ -1,0 +1,254 @@
+# Core-Modules
+
+Folder `Backroom/Core/Modules`: 3 files, 8 types, 45 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Its types are used from: Backend-Modules (7), Backend-Lyrics (1), Backend-Search (1).
+
+## Files
+
+- `Core/Modules/DefaultModules.swift`: DefaultModules, DefaultModules.Module, DefaultModules.Plan
+- `Core/Modules/ModuleMoves.swift`: ModuleMoves, ModuleOrigin, ModuleStreamLinks, ModuleStreamLinks.Source
+- `Core/Modules/ModuleRank.swift`: ModuleRank
+
+## Types
+
+### DefaultModules (enum)
+
+Declared: `Core/Modules/DefaultModules.swift:3`
+
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 4
+
+Uses: ModuleMoves
+
+- `static let all` (Core/Modules/DefaultModules.swift:14)
+- `static let offeredKey` (Core/Modules/DefaultModules.swift:19)
+- `static func plan(installed: [String], hasModuleList: Bool, stored read: (String) -> [String]?, busy: Bool) -> Plan` (Core/Modules/DefaultModules.swift:21)
+- `static func offering(_ id: String, stored read: (String) -> [String]?) -> [String]` (Core/Modules/DefaultModules.swift:25)
+
+### DefaultModules.Module (struct)
+
+Declared: `Core/Modules/DefaultModules.swift:4`
+
+Used by: no other file.
+
+Uses: DefaultModules.Plan, ModuleMoves
+
+- `let id: String` (Core/Modules/DefaultModules.swift:5)
+- `let url: String` (Core/Modules/DefaultModules.swift:6)
+
+### DefaultModules.Plan (struct)
+
+Declared: `Core/Modules/DefaultModules.swift:9`
+
+Used by: no other file.
+
+Uses: DefaultModules.Module, ModuleMoves
+
+- `let install: [Module]` (Core/Modules/DefaultModules.swift:10)
+- `let offered: [String]` (Core/Modules/DefaultModules.swift:11)
+
+### ModuleMoves (enum)
+
+Declared: `Core/Modules/ModuleMoves.swift:3`
+
+Used by 3 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Modules/ModuleRegistry.swift` 13, `Core/Modules/DefaultModules.swift` 2
+
+Uses: ModuleOrigin, ModuleStreamLinks
+
+- `static let youtubeMusicDirect` (Core/Modules/ModuleMoves.swift:4)
+- `static let webCatalog` (Core/Modules/ModuleMoves.swift:5)
+- `static let hiddenFromSearch: Set<String>` (Core/Modules/ModuleMoves.swift:16)
+- `static func isSafeID(_ id: String) -> Bool` (Core/Modules/ModuleMoves.swift:18)
+- `static func downloadProblem(status: Int) -> String?` (Core/Modules/ModuleMoves.swift:23)
+- `static func reloadProblem(saved: String, declared: String, loaded: [String]) -> String?` (Core/Modules/ModuleMoves.swift:27)
+- `static func admit(_ text: String) -> URL?` (Core/Modules/ModuleMoves.swift:33)
+- `static func current(_ url: String) -> String` (Core/Modules/ModuleMoves.swift:39)
+- `static func blocked(url: String, moduleID: String) -> Bool` (Core/Modules/ModuleMoves.swift:43)
+
+### ModuleOrigin (enum)
+
+Declared: `Core/Modules/ModuleMoves.swift:49`
+
+Used by 1 files: `Backend/Modules/ModuleEngine.swift` 24
+
+Uses: ModuleMoves, ModuleStreamLinks
+
+- `static func hex<Digest: Sequence>(_ digest: Digest) -> String where Digest.Element == UInt8` (Core/Modules/ModuleMoves.swift:50)
+- `static func anyOrigin(moduleID: String) -> String` (Core/Modules/ModuleMoves.swift:54)
+- `static func storage(moduleID: String, origin: String) -> String` (Core/Modules/ModuleMoves.swift:58)
+- `static let storagePrefix` (Core/Modules/ModuleMoves.swift:62)
+- `static func stored(_ key: String, in storage: String) -> String` (Core/Modules/ModuleMoves.swift:64)
+- `static func everyStored(moduleID: String) -> String` (Core/Modules/ModuleMoves.swift:68)
+- `static func sealPlainStorage(_ plain: [String: String], drop: (String) -> Void, seal: ((inout [String: String]) -> Void) -> Bool) -> Bool` (Core/Modules/ModuleMoves.swift:72)
+- `static let settingPrefix` (Core/Modules/ModuleMoves.swift:83)
+- `static func settings(moduleID: String, origin: String) -> String` (Core/Modules/ModuleMoves.swift:85)
+- `static func everySetting(moduleID: String) -> String` (Core/Modules/ModuleMoves.swift:89)
+- `static func setting(_ key: String, in settings: String) -> String` (Core/Modules/ModuleMoves.swift:93)
+- `static let sealedPrefix` (Core/Modules/ModuleMoves.swift:100)
+- `static func sealed(_ setting: String) -> String` (Core/Modules/ModuleMoves.swift:102)
+- `static func moveSealed(_ store: inout [String: String], from old: String, to new: String)` (Core/Modules/ModuleMoves.swift:106)
+- `static func sealPlainSettings(keys: [String], plain: (String) -> String?, drop: (String) -> Void, seal: ((inout [String: String]) -> Void) -> Bool)` (Core/Modules/ModuleMoves.swift:117)
+- `static func legacySettings(saved: [String], installed: [(moduleID: String, origin: String, keys: [String])]) -> (copy: [String: String], drop: [String])` (Core/Modules/ModuleMoves.swift:126)
+
+### ModuleRank (enum)
+
+Declared: `Core/Modules/ModuleRank.swift:3`
+
+Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Modules/ModuleRoles.swift` 1, `Backend/Search/SearchProvider.swift` 1
+
+- `static let preferredPlayback` (Core/Modules/ModuleRank.swift:4)
+- `static func isYouTubeShaped(_ moduleID: String) -> Bool` (Core/Modules/ModuleRank.swift:6)
+- `static func ordered(_ installed: [String], saved: [String], streaming: Bool) -> [String]` (Core/Modules/ModuleRank.swift:11)
+
+### ModuleStreamLinks (struct)
+
+Declared: `Core/Modules/ModuleMoves.swift:141`
+
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
+
+Uses: ModuleMoves, ModuleOrigin
+
+- `func link(moduleID: String, trackID: String, at now: Date) -> URL?` (Core/Modules/ModuleMoves.swift:150)
+- `static func expiry(of url: URL) -> Date?` (Core/Modules/ModuleMoves.swift:156)
+- `mutating func keep(_ url: URL, moduleID: String, trackID: String)` (Core/Modules/ModuleMoves.swift:163)
+- `mutating func handOut(_ url: URL, moduleID: String, trackID: String)` (Core/Modules/ModuleMoves.swift:167)
+- `mutating func retire(_ url: URL) -> Source?` (Core/Modules/ModuleMoves.swift:171)
+- `mutating func forget(moduleID: String)` (Core/Modules/ModuleMoves.swift:176)
+- `mutating func removeAll()` (Core/Modules/ModuleMoves.swift:181)
+
+### ModuleStreamLinks.Source (struct)
+
+Declared: `Core/Modules/ModuleMoves.swift:142`
+
+Used by: not traced (another type has the same name).
+
+Uses: ModuleMoves, ModuleOrigin
+
+- `let moduleID: String` (Core/Modules/ModuleMoves.swift:143)
+- `let trackID: String` (Core/Modules/ModuleMoves.swift:144)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### all (3 types)
+
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
+- DefaultModules: `Core/Modules/DefaultModules.swift:14`
+- TourStep: `Views/Onboarding/Tour.swift:44`
+
+### current (18 types)
+
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
+- LibraryPins: `Views/Library/LibraryPins.swift:21`
+- ListeningSession: `Core/History/ListeningSession.swift:49`
+- Locked: `Backend/Store/Locked.swift:14`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:25`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:97`
+- ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- StoreLoad: `Backend/Store/Store.swift:45`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:46`
+- TourController: `Views/Onboarding/Tour.swift:95`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+
+### expiry (2 types)
+
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:156`
+- SocialFriends: `Backend/Create/SocialFriends.swift:227`
+
+### forget (5 types)
+
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+
+### hex (2 types)
+
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:50`
+- Sequence: `Core/Shared/Hex.swift:4`
+
+### install (5 types)
+
+- DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
+- HangStack: `App/BackroomApp.swift:403`
+- MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
+- MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
+- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
+
+### keep (5 types)
+
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:16`
+- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+
+### link (8 types)
+
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- LegalDoc: `Views/Settings/LegalView.swift:18`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
+- SheetSpike: `Debug/LaunchHooks.swift:403`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
+- SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:216`
+
+### moduleID (4 types)
+
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:35`
+- ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:17`
+- ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:143`
+
+### offered (2 types)
+
+- DefaultModules.Plan: `Core/Modules/DefaultModules.swift:11`
+- Lyrics: `Core/Models/MusicModels.swift:177`
+
+### plan (2 types)
+
+- CleanPlanner: `Core/Clean/CleanPlan.swift:42`
+- DefaultModules: `Core/Modules/DefaultModules.swift:21`
+
+### removeAll (4 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
+- SavedFolder: `Backend/Store/SavedFolder.swift:153`
+- StoreDisk: `Backend/Store/StoreDisk.swift:57`
+
+### retire (2 types)
+
+- AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:46`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:171`
+
+### settings (4 types)
+
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:745`
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:85`
+- SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
+
+### storage (2 types)
+
+- BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:49`
+- ModuleOrigin: `Core/Modules/ModuleMoves.swift:58`
+
+### trackID (6 types)
+
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`
+- LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:103`
+- MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:121`
+- ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:38`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
