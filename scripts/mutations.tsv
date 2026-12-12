@@ -468,18 +468,18 @@ Backroom/Core/Library/AlbumLookup.swift	for id in present { next[id] = nil }	for
 Backroom/Core/Library/FileTags.swift	out.discNumber = MediaItem.discNumber(out.discNumber)	out.discNumber = discNumber	FileTagsTests	a cleared edit shows a disc 0 as no disc, as a reload reads it
 Backroom/Core/Library/FileTags.swift	return out.withCappedTags()	return out	FileTagsTests	a cleared edit cuts tags at the cap, as a reload does
 Backroom/Core/Library/SongKey.swift	return id.hasPrefix(local) ? canonicalPath(String(id.dropFirst(local.count))) : id	return id	SongKeyTests	an edit for a song id the state does not hold is saved under its file's key
-Backroom/Core/Library/SongShown.swift	download: download,	download: .notDownloaded,	SongShownTests	songshown: the download answer is not shown as the downloads owner gives it
-Backroom/Core/Library/SongShown.swift	isFavorite: state.favorites.contains(key),	isFavorite: state.favorites.contains(item.id),	SongShownTests	songshown: favorite by raw id misses another path spelling
-Backroom/Core/Library/SongShown.swift	if audioGone { return .gone }	if false { return .gone }	SongShownTests	songshown: a file deleted outside the app shows as on the phone
-Backroom/Core/Library/SongShown.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
-Backroom/Core/Library/SongShown.swift	guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }	guard item.source.isLocalFile else { return .online }	SongShownTests	songshown: a saved stream shows as online only
-Backroom/Core/Library/SongShown.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
-Backroom/Core/Library/SongShown.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
-Backroom/Core/Library/SongShown.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
-Backroom/Core/Library/SongShown.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
-Backroom/Core/Library/SongShown.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
-Backroom/Core/Library/SongShown.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
-Backroom/Core/Library/SongShown.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
+Backroom/Core/SongState/SongState.swift	download: download,	download: .notDownloaded,	SongShownTests	songshown: the download answer is not shown as the downloads owner gives it
+Backroom/Core/SongState/SongState.swift	isFavorite: state.favorites.contains(key),	isFavorite: state.favorites.contains(item.id),	SongShownTests	songshown: favorite by raw id misses another path spelling
+Backroom/Core/SongState/SongState.swift	if audioGone { return .gone }	if false { return .gone }	SongShownTests	songshown: a file deleted outside the app shows as on the phone
+Backroom/Core/SongState/SongState.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
+Backroom/Core/SongState/SongState.swift	guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }	guard item.source.isLocalFile else { return .online }	SongShownTests	songshown: a saved stream shows as online only
+Backroom/Core/SongState/SongState.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
+Backroom/Core/SongState/SongState.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
+Backroom/Core/SongState/SongState.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
+Backroom/Core/SongState/SongState.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
+Backroom/Core/SongState/SongState.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
+Backroom/Core/SongState/SongState.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
 Backroom/Core/Artwork/SongCover.swift	if let chosen = present(facts.chosen,	if let chosen = present(nil,	SongCoverTests	cover rule: the user's chosen cover is ignored
 Backroom/Core/Artwork/SongCover.swift	if let apple = present(facts.savedApple,	if let apple = present(nil,	SongCoverTests	cover rule: the saved Apple cover is ignored
 Backroom/Core/Artwork/SongCover.swift	return .file(own, waiting: !exists(own))	return .file(own, waiting: false)	SongCoverTests	cover rule: a cover not written yet is never looked for again
