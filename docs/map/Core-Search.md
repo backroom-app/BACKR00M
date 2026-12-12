@@ -397,7 +397,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/Library/SongShown.swift:34`
+- SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -432,7 +432,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -503,7 +503,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -646,7 +646,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -723,7 +723,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRow: `Core/Search/CatalogRow.swift:9`
 - Song: `Backend/Models/Models.swift:8`
-- SongShown: `Core/Library/SongShown.swift:37`
+- SongShown: `Core/SongState/SongState.swift:37`
 
 ### origin (6 types)
 
@@ -779,7 +779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:132`
 - StorePolicy: `Backend/Store/Store.swift:16`
 
-### shown (17 types)
+### shown (18 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -790,6 +790,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`

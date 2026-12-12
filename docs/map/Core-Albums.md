@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Albums`: 2 files, 4 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-Clean (1), Core-Library (1).
+Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-Clean (1), Backend-State (1), Core-SongState (1).
 
 ## Files
 
@@ -30,7 +30,7 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11, `Core/Library/SongShown.swift` 1
+Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11, `Backend/State/LibraryStateShown.swift` 1, `Core/SongState/SongState.swift` 2
 
 - `static func copies(_ entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool, same: (String, String) -> Bool) -> [String: [Copy]]` (Core/Albums/VersionDuplicates.swift:17)
 - `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:37)
@@ -90,7 +90,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### copies (3 types)
 
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
-- SongShown.State: `Core/Library/SongShown.swift:25`
+- SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### key (25 types)
@@ -116,7 +116,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -126,13 +126,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPhoto: `Backend/Create/OwnAvatar.swift:6`
 - SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:5`
 
-### path (8 types)
+### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- SongKey.Place: `Core/Library/SongKey.swift:37`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
