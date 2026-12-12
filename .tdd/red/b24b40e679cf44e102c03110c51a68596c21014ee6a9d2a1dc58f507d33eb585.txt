@@ -1,0 +1,9 @@
+test: scripts/tests/social-play-instant.test.sh
+time: 2026-12-12T04:36:06Z
+head: c0327b7a8ca04567bfedc9425c411df5c9e86e49
+exit: 1
+failure:
+FAIL a friend's song found once is kept (a Store of found songs), so tapping it again never searches Apple's catalog again
+FAIL a friend's song that is already found starts at once (StartPlayback.song with the kept item), with no lookup first
+FAIL SocialPlay.warm looks songs up before they are tapped
+FAIL a profile looks its favorites up as it opens (SocialPlay.warm(profile.favorites)), so the first tap plays at once
