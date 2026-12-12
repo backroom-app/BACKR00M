@@ -1,0 +1,1 @@
+let mustNotCompileNSCondition = NSCondition()
