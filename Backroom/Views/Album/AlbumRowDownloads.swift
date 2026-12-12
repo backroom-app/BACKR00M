@@ -8,7 +8,7 @@ enum AlbumRowDownload {
     }
 
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
-        songs.map(status)
+        LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
     }
 }
 
@@ -292,7 +292,7 @@ private struct RowDownloadLive: View {
             switch AlbumRowDownload.status(song) {
             case .offline: DownloadedTrackDisc()
             case .downloading(let progress): RowDownloadRing(progress: progress)
-            case .notDownloaded, .skipped: EmptyView()
+            default: EmptyView()
             }
         }
     }
