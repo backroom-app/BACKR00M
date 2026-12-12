@@ -17,16 +17,20 @@ extension SavedRead: CustomReflectable {
 
 @MainActor
 final class LibraryShelf<Value: Equatable & Sendable>: ObservableObject {
-    @Published private(set) var value: Value
+    @Published private var stored: Value
     private let saved: SavedRead<Value>?
 
     init(_: borrowing LibraryWrite, _ value: Value, saved: SavedRead<Value>?) {
-        self.value = value
+        stored = value
         self.saved = saved
     }
 
+    var value: Value { stored }
+
+    var values: Published<Value>.Publisher { $stored }
+
     func set(_: borrowing LibraryWrite, _ next: Value) {
-        value = next
+        stored = next
         saved?.file.save(next)
     }
 }

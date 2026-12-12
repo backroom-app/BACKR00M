@@ -5,7 +5,7 @@ secondStateOnDisk	'disk' is inaccessible due to 'fileprivate' protection level
 tokenMadeOutside	'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
 shelfBuiltWithoutToken	missing argument for parameter #2 in call
 shelfSetWithoutToken	missing argument for parameter #2 in call
-shelfValueAssigned	cannot assign to property: 'value' setter is inaccessible
+shelfValueAssigned	cannot assign to property: 'value' is a get-only property
 savedFileReached	'file' is inaccessible due to 'fileprivate' protection level
 favoritesFormatReached	'format' is inaccessible due to 'fileprivate' protection level
 wipeWithoutToken	missing argument for parameter #2 in call
