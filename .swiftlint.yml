@@ -73,7 +73,7 @@ custom_rules:
     included: "Backroom/"
     excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
     name: "Cast to a writable key path"
-    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Reference)?WritableKeyPath\\b"
+    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "A cast to a writable key path writes a private(set) property. Change it through its type's API."
     severity: error
