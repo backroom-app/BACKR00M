@@ -251,7 +251,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (11 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:304`
+- AMRFileListDump: `App/BackroomApp.swift:302`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
@@ -265,7 +265,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### send (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:112`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`

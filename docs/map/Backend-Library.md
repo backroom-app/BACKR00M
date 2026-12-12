@@ -989,7 +989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -1199,7 +1199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genre (4 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:59`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:29`
 - FileTags: `Core/Library/FileTags.swift:10`
 - MediaItem: `Core/Models/MusicModels.swift:33`
@@ -1657,7 +1657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -1671,7 +1671,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -1733,7 +1733,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
@@ -1804,7 +1804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
@@ -1912,7 +1912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:55`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`

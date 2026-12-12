@@ -1,8 +1,8 @@
 # Backend-Lyrics
 
-Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 56 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (6), Backend-Store (4), Backend-Artwork (3), Backend-SavedData (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Work (2), Backend-Modules (1), Backend-Support (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
+Uses types from: Core-Models (6), Backend-Store (4), Backend-SavedData (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Work (2), Backend-Artwork (1), Backend-Modules (1), Backend-Support (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
 
@@ -48,17 +48,16 @@ Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LyricFileRead, LyricLine
 
 Declared: `Backend/Lyrics/LyricLockScreenService.swift:5`
 
-Used by 2 files: `Backend/Playback/MusicBackend.swift` 9, `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 2 files: `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: ArtworkDiary, Covers, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator, Work
+Uses: Covers, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator, Work
 
 - `static let shared` (Backend/Lyrics/LyricLockScreenService.swift:6)
 - `func follow(_ player: PlaybackCoordinator)` (Backend/Lyrics/LyricLockScreenService.swift:20)
 - `func startMonitoring(player: PlaybackCoordinator, track: MediaItem)` (Backend/Lyrics/LyricLockScreenService.swift:36)
-- `func noteProvider(_ msg: String)` (Backend/Lyrics/LyricLockScreenService.swift:78)
-- `func isLyricsIntended(for track: MediaItem) -> Bool` (Backend/Lyrics/LyricLockScreenService.swift:84)
-- `func syncedLyrics(for track: MediaItem) -> Lyrics?` (Backend/Lyrics/LyricLockScreenService.swift:100)
-- `nonisolated static func activeLineIndex(in lyrics: Lyrics, at time: TimeInterval) -> Int?` (Backend/Lyrics/LyricLockScreenService.swift:124)
+- `func isLyricsIntended(for track: MediaItem) -> Bool` (Backend/Lyrics/LyricLockScreenService.swift:68)
+- `func syncedLyrics(for track: MediaItem) -> Lyrics?` (Backend/Lyrics/LyricLockScreenService.swift:84)
+- `nonisolated static func activeLineIndex(in lyrics: Lyrics, at time: TimeInterval) -> Int?` (Backend/Lyrics/LyricLockScreenService.swift:105)
 
 ### LyricLookup (enum)
 
@@ -309,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -327,7 +326,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### syncedLyrics (2 types)
 
-- LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:100`
+- LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:84`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:53`
 
 ### texts (2 types)
