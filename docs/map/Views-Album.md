@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (26), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (25), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -259,7 +259,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:13`
 
 Used by 2 files: `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `let phase: AlbumDownloadPhase` (Views/Album/AlbumActionMenu.swift:14)
 - `let fraction: Double` (Views/Album/AlbumActionMenu.swift:16)
@@ -790,7 +790,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:237`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Album/AlbumActionMenu.swift:238)
 
@@ -871,7 +871,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:3`
 
 Used by 6 files: `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Shared/NativeDotsMenu.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `static let name` (Views/Album/AlbumActionMenu.swift:4)
 
@@ -881,7 +881,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:146`
 
 Used by 3 files: `Views/Album/LocalAlbumView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `let progress: Double` (Views/Album/AlbumActionMenu.swift:147)
 - `let diameter: CGFloat` (Views/Album/AlbumActionMenu.swift:148)
@@ -893,7 +893,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:168`
 
 Used by 1 files: `Views/Album/AlbumRowDownloads.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Album/AlbumActionMenu.swift:169)
 
@@ -903,7 +903,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:187`
 
 Used by 3 files: `Backend/Downloads/OwnCopies.swift` 2, `Backend/Duplicates/DuplicateLibrary.swift` 1, `Views/Album/LocalAlbumView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Album/AlbumActionMenu.swift:188)
 - `private(set) var pending: [EmptiedFolder]` (Views/Album/AlbumActionMenu.swift:190)
@@ -979,7 +979,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:252`
 
 Used by 2 files: `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `let album: LocalAlbum` (Views/Album/AlbumActionMenu.swift:253)
 - `let onAddToPlaylist: ([MediaItem]) -> Void` (Views/Album/AlbumActionMenu.swift:254)
@@ -1057,7 +1057,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:313`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, Palette, PinManageMenuItems, PinMenuItem, RowDownloadRing, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `let album: OnlineAlbum` (Views/Album/AlbumActionMenu.swift:314)
 - `var body: some View` (Views/Album/AlbumActionMenu.swift:317)
@@ -1138,7 +1138,7 @@ Declared: `Views/Album/AlbumActionMenu.swift:133`
 
 Used by 1 files: `Views/Album/AlbumRowDownloads.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloadControl, AlbumDownloadPhase, AlbumDownloads, AlbumPresentation, DatabaseStore, DeleteFromLibraryLabel, Design, Design.Control, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolder, EmptiedFolderPrompt, LibraryPin, LibraryScanner, LibraryState, LocalAlbum, LocalAlbumMenu, MediaItem, MusicBackend, OnlineAlbum, OnlineAlbumMenu, Palette, PinManageMenuItems, PinMenuItem, SearchService, ShareKit, ShareText, ShelfItem, SongVideoChoice, StartPlayback, TrailingSwipeMarker.View
 
 - `let progress: Double` (Views/Album/AlbumActionMenu.swift:135)
 - `var body: some View` (Views/Album/AlbumActionMenu.swift:137)
@@ -1708,7 +1708,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2030,7 +2030,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1610`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1614`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2123,7 +2123,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
@@ -2454,7 +2454,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
-- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`

@@ -88,8 +88,13 @@ struct MarqueeText: View {
             while !Task.isCancelled {
                 try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
                 guard !Task.isCancelled else { return }
-                withAnimation(.easeInOut(duration: duration)) { offset = -travel }
-                try? await Task.sleep(nanoseconds: UInt64((duration + 0.1) * 1_000_000_000))
+                await withCheckedContinuation { landed in
+                    withAnimation(.easeInOut(duration: duration), completionCriteria: .removed) {
+                        offset = -travel
+                    } completion: {
+                        landed.resume()
+                    }
+                }
                 guard !Task.isCancelled else { return }
                 var t = Transaction()
                 t.disablesAnimations = true
