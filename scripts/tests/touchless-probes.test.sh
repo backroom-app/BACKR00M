@@ -21,6 +21,12 @@ TAKES_TOUCHES = {
     "LoopingVideoView": "a moving cover's player",
 }
 
+HOLDS_CONTROLLER = {
+    "MiniPlayerSlot": "holds the Now Playing mini player, which takes touches",
+    "AlbumZoomProbe": "its controller's view is a TouchlessView (ProbeController.loadView)",
+}
+TOUCHLESS_CONTROLLER = {"AlbumZoomProbe"}
+
 files = []
 for root in sys.argv[1:]:
     if os.path.isfile(root):
@@ -34,6 +40,8 @@ for root in sys.argv[1:]:
 
 DECL = re.compile(r"\b(struct|class|enum|actor|extension|protocol)\s+([\w.]+)\s*(?:<[^>{]*>)?\s*:\s*([^{]*)\{")
 PLAIN = re.compile(r"\b(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
+CONTROLLER = re.compile(r"\b(?:SwiftUI\s*\.\s*)?UIViewControllerRepresentable\b")
+TOUCHLESS_ROOT = re.compile(r"\bview\s*=\s*TouchlessView\(\)")
 ANY = re.compile(r"\b(?:UIViewRepresentable|UIViewControllerRepresentable|TouchlessRepresentable)\b")
 ALIAS = re.compile(r"\btypealias\s+(\w+)\s*=\s*(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
 HAND = re.compile(r"isUserInteractionEnabled\s*=\s*false")
@@ -67,6 +75,11 @@ for f in files:
         text = t[m.start():body(t, m.end() - 1)]
         if HAND.search(text):
             bad.append(f"{f}:{line}: {name} turns touches off by hand; build its view on TouchlessView")
+        if CONTROLLER.search(kinds):
+            if name not in HOLDS_CONTROLLER:
+                bad.append(f"{f}:{line}: {name} is a UIViewControllerRepresentable, so its controller's view can take touches; give it a TouchlessView root (loadView) and list it, or list why it takes touches (review c, rootcause-4)")
+            elif name in TOUCHLESS_CONTROLLER and not TOUCHLESS_ROOT.search(text):
+                bad.append(f"{f}:{line}: {name} is listed as touchless, but its controller's loadView does not set view = TouchlessView()")
         if PLAIN.search(kinds) and name not in TAKES_TOUCHES:
             bad.append(f"{f}:{line}: {name} is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches")
 for b in bad:
@@ -107,6 +120,24 @@ struct HandProbe: TouchlessRepresentable {
 
 protocol QuietRepresentable: UIViewRepresentable {}
 
+struct HostProbe: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+struct LaterHost {}
+
+extension LaterHost: SwiftUI.UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+struct AlbumZoomProbe: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> ProbeController { ProbeController() }
+    func updateUIViewController(_ probe: ProbeController, context: Context) {}
+    final class ProbeController: UIViewController {}
+}
+
 typealias Representable = UIViewRepresentable
 SWIFT
 cat > $tmpdir/Good.swift <<'SWIFT'
@@ -127,11 +158,30 @@ struct AirPlayRoutePicker: UIViewRepresentable {
     func makeUIView(context: Context) -> UIView { UIView() }
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
+
+struct MiniPlayerSlot: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+private struct AlbumZoomProbe: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> ProbeController { ProbeController() }
+    func updateUIViewController(_ probe: ProbeController, context: Context) {}
+    final class ProbeController: UIViewController {
+        override func loadView() {
+            view = TouchlessView()
+        }
+    }
+}
 SWIFT
 
 out=$(guard $tmpdir/Bad.swift)
 for want in 'FinderProbe is a UIViewRepresentable' 'LaterProbe is a UIViewRepresentable' 'SpelledProbe is a UIViewRepresentable' \
     'HandProbe turns touches off by hand' 'QuietRepresentable is a second kind' 'Representable renames UIViewRepresentable'; do
+  [[ $out == *$want* ]] || { print -r -- "the check misses: $want"; fail=1 }
+done
+for want in 'HostProbe is a UIViewControllerRepresentable' 'LaterHost is a UIViewControllerRepresentable' \
+    'AlbumZoomProbe is listed as touchless, but'; do
   [[ $out == *$want* ]] || { print -r -- "the check misses: $want"; fail=1 }
 done
 out=$(guard $tmpdir/Good.swift) || { print -r -- "the check flags probes that are TouchlessRepresentable, or a listed view:"; print -r -- "$out"; fail=1 }
