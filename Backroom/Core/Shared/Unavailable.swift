@@ -37,7 +37,7 @@ func SecItemCopyMatching(_ query: CFDictionary, _ result: UnsafeMutablePointer<C
 func SecItemDelete(_ query: CFDictionary) -> OSStatus { errSecUnimplemented }
 
 @available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
-let kSecClass: CFString = Security.kSecClass
+var kSecClass: CFString { Security.kSecClass }
 #endif
 
 #if canImport(CryptoKit)
