@@ -1,16 +1,30 @@
 # Backend-Work
 
-Folder `Backroom/Backend/Work`: 1 files, 5 types, 20 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Work`: 2 files, 6 types, 24 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (1), Core-Work (1), Debug (1).
+Uses types from: Core-Search (1), Core-Work (1), Debug (1).
 
-Its types are used from: Backend-Search (7), Backend-Library (6), Backend-Playback (6), Backend-Store (5), Debug (5), Views-NowPlaying (5), Backend-Artwork (4), Views-History (4), App (3), Backend-History (3), Views-Album (3), Views-Search (3), Views-Trackers (3), Backend-Albums (2), Backend-Clean (2), Backend-Create (2), Backend-Lyrics (2), Backend-Modules (2), Views-Artist (2), Views-QueueTab (2), Views-Settings (2), Views-Shared (2), Backend-AudioFiles (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Backend-Support (1), Views-MCUIHost (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Backend-Library (9), Backend-Playback (9), Backend-Store (9), Backend-Artwork (8), Debug (8), Backend-Search (7), Views-NowPlaying (6), Views-History (4), App (3), Backend-History (3), Backend-Modules (3), Backend-Support (3), Views-Album (3), Views-Search (3), Views-Trackers (3), Backend-Albums (2), Backend-Clean (2), Backend-Create (2), Backend-Lyrics (2), Views-Artist (2), Views-QueueTab (2), Views-Settings (2), Views-Shared (2), Backend-AudioFiles (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Views-MCUIHost (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
+- `Backend/Work/Locked.swift`: Locked
 - `Backend/Work/Work.swift`: MainQueueFilePresenter, Work, Work.DeadlinePassed, Work.Lane, Work.Latch
 
 ## Types
+
+### Locked (class)
+
+Declared: `Backend/Work/Locked.swift:3`
+
+Used by 22 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ArtworkDownload.swift` 2, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/ImageStore.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Store/SavedFolder.swift` 1, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
+
+Uses: RecordingPick.Result
+
+- `init(_ value: Value)` (Backend/Work/Locked.swift:6)
+- `func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result` (Backend/Work/Locked.swift:10)
+- `var current: Value` (Backend/Work/Locked.swift:14)
+- `func set(_ newValue: Value)` (Backend/Work/Locked.swift:18)
 
 ### MainQueueFilePresenter (class)
 
@@ -86,6 +100,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:25`
 - Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
 
+### current (18 types)
+
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
+- LibraryPins: `Views/Library/LibraryPins.swift:21`
+- ListeningSession: `Core/History/ListeningSession.swift:49`
+- Locked: `Backend/Work/Locked.swift:14`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:25`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:97`
+- ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- StoreLoad: `Backend/Store/Store.swift:45`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:46`
+- TourController: `Views/Onboarding/Tour.swift:95`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
+
 ### isCurrent (2 types)
 
 - SongCover: `Core/Artwork/SongCover.swift:87`
@@ -117,6 +152,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:55`
+
+### set (11 types)
+
+- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:72`
+- LRUCache: `Backend/Store/LRUCache.swift:28`
+- LibraryShelf: `Backend/State/LibraryShelf.swift:45`
+- ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
+- Locked: `Backend/Work/Locked.swift:18`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
+- SocialInboxState: `Views/Social/SocialView.swift:14`
+- SongLoading: `Backend/Playback/StartPlayback.swift:70`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
 ### take (2 types)
 

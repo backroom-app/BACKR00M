@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Library`: 14 files, 45 types, 390 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (23), Backend-Store (21), Backend-State (12), Core-Models (8), Backend-Work (6), Backend-Albums (5), Backend-Artwork (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (23), Backend-Store (18), Backend-State (12), Backend-Work (9), Core-Models (8), Backend-Albums (5), Backend-Artwork (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
 Its types are used from: Views-Album (31), Views-Library (20), Backend-State (13), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Playback (7), Backend-Artwork (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Create (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), Backend-Store (4), App (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Import (1), Backend-Tracker (1).
 
@@ -1593,7 +1593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`

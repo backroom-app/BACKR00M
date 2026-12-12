@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Search`: 8 files, 25 types, 131 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Search (22), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Store (1), Backend-Support (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (22), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Support (1), Backend-Tracker (1), Backend-Work (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -263,7 +263,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 
 Declared: `Core/Search/CatalogIdentity.swift:278`
 
-Used by 7 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Store/Locked.swift` 3, `Backend/Support/PrivateSymbol.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1
+Used by 7 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Support/PrivateSymbol.swift` 4, `Backend/Work/Locked.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, SongVideoPairs
 

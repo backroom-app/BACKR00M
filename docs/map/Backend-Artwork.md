@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 9 files, 23 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (17), Core-Artwork (16), Backend-Library (6), Backend-Playback (5), Core-Models (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Work (4), Backend-Settings (3), Debug (2), Backend-Lyrics (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (16), Backend-Store (13), Backend-Work (8), Backend-Library (6), Backend-Playback (5), Core-Models (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Debug (2), Backend-Lyrics (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Playback (7), Backend-Library (5), Views-Settings (5), Views-Shared (5), Backend-Search (4), Views-NowPlaying (4), App (3), Backend-Lyrics (3), Views-Album (3), Views-QueueTab (2), Backend-Modules (1), Backend-Store (1), Views-Artist (1), Views-Library (1), Views-Social (1), Vitrine (1).
 
@@ -423,7 +423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
