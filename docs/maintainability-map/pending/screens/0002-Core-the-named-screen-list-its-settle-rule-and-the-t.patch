@@ -1,0 +1,438 @@
+From cd1c6456bea295a4b920e57b4f070774259fa13a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:46:46 +0000
+Subject: [PATCH 2/7] Core: the named-screen list, its settle rule and the two
+ line writers (C1)
+
+Backroom/Core/Support/NamedScreen.swift (Foundation only; the only other
+Core type it names is HomePage): NamedScreen with terms and
+library-empty, ScreenMark (terms, libraryHome) with isShown,
+ScreenRoute (.direct or .via start/action/mark), ScreenAction
+(openInbox), ScreenCondition (none, libraryEmpty), ScreenSettle with its
+nested Tick, and readyLine / failLine, the only writers of SCREEN-READY
+and SCREEN-FAIL. Nothing in the app calls it yet; nothing changes on
+screen.
+
+Proven on Linux:
+- scripts/core-package.sh: 360 tests passed (warnings as errors),
+  NamedScreenTests 25 of them: names, terms first and alone with a
+  cover, home pages shown, requested, isShown, every settle edge and
+  every fail reason, and the exact READY / FAIL text.
+- 17 new scripts/mutations.tsv rows, one per settle and isShown edge;
+  scripts/mutations.sh with only those rows: 17 killed, 0 survived;
+  scripts/mutations-rows.sh ok.
+- swiftlint on both files clean; no-comments-lint, swift-parse and
+  tests-listed ok.
+
+Test-edit: Tests/BackroomCoreTests/NamedScreenTests.swift, a new suite for a new type, so it cannot fail before the type exists; its 17 mutation rows are the proof
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ Backroom/Core/Support/NamedScreen.swift       | 187 ++++++++++++++++++
+ .../BackroomCoreTests/NamedScreenTests.swift  | 173 ++++++++++++++++
+ scripts/mutations.tsv                         |  17 ++
+ 3 files changed, 377 insertions(+)
+ create mode 100644 Backroom/Core/Support/NamedScreen.swift
+ create mode 100644 Tests/BackroomCoreTests/NamedScreenTests.swift
+
+diff --git a/Backroom/Core/Support/NamedScreen.swift b/Backroom/Core/Support/NamedScreen.swift
+new file mode 100644
+index 00000000..3ce8afc8
+--- /dev/null
++++ b/Backroom/Core/Support/NamedScreen.swift
+@@ -0,0 +1,187 @@
++import Foundation
++
++enum NamedScreen: String, CaseIterable, Sendable {
++    case terms
++    case libraryEmpty = "library-empty"
++
++    var homePage: HomePage? {
++        switch self {
++        case .terms: nil
++        case .libraryEmpty: .library
++        }
++    }
++
++    var pushesSettings: Bool {
++        switch self {
++        case .terms: false
++        case .libraryEmpty: false
++        }
++    }
++
++    var route: ScreenRoute {
++        switch self {
++        case .terms: .direct(.terms)
++        case .libraryEmpty: .direct(.libraryHome)
++        }
++    }
++
++    var condition: ScreenCondition {
++        switch self {
++        case .terms: .none
++        case .libraryEmpty: .libraryEmpty
++        }
++    }
++
++    var expectsCover: Bool {
++        switch self {
++        case .terms: true
++        case .libraryEmpty: false
++        }
++    }
++
++    static func requested(in arguments: [String], flag: String) -> NamedScreen? {
++        guard let at = arguments.firstIndex(of: flag), at + 1 < arguments.count else { return nil }
++        return NamedScreen(rawValue: arguments[at + 1])
++    }
++
++    static func readyLine(name: String, top: Double, scale: Double) -> String {
++        "SCREEN-READY \(name) top=\(top) scale=\(scale)"
++    }
++
++    static func failLine(name: String, reason: String, facts: String) -> String {
++        "SCREEN-FAIL \(name) \(reason) \(facts)"
++    }
++}
++
++enum ScreenMark: String, CaseIterable, Sendable {
++    case terms, libraryHome
++
++    static func isShown(frame: CGRect, in bounds: CGRect) -> Bool {
++        frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))
++    }
++}
++
++enum ScreenAction: Sendable {
++    case openInbox
++}
++
++enum ScreenRoute: Sendable {
++    case direct(ScreenMark)
++    case via(start: ScreenMark, action: ScreenAction, mark: ScreenMark)
++
++    var target: ScreenMark {
++        switch self {
++        case .direct(let mark): mark
++        case .via(_, _, let mark): mark
++        }
++    }
++}
++
++enum ScreenCondition: Sendable {
++    case none, libraryEmpty
++}
++
++struct ScreenSettle: Sendable {
++    struct Tick: Sendable {
++        var marks: Set<ScreenMark>
++        var conditionMet: Bool
++        var animating: String?
++        var covered: String?
++        var fingerprint: Int
++        var changed: String?
++
++        init(marks: Set<ScreenMark>, conditionMet: Bool = true, animating: String? = nil, covered: String? = nil, fingerprint: Int = 0, changed: String? = nil) {
++            self.marks = marks
++            self.conditionMet = conditionMet
++            self.animating = animating
++            self.covered = covered
++            self.fingerprint = fingerprint
++            self.changed = changed
++        }
++    }
++
++    enum Answer: Equatable, Sendable {
++        case wait
++        case act(ScreenAction)
++        case ready
++        case fail(String)
++    }
++
++    let route: ScreenRoute
++    let expectsCover: Bool
++    let limit: Int
++    private var ticks = 0
++    private var stillTicks = 0
++    private var previous: Int?
++    private var acted = false
++    private var finished = false
++    private var startSeen = false
++    private var targetSeen = false
++    private var conditionSeen = false
++    private var lastCovered: String?
++    private var unsettled: String?
++
++    init(route: ScreenRoute, expectsCover: Bool, limit: Int) {
++        self.route = route
++        self.expectsCover = expectsCover
++        self.limit = limit
++    }
++
++    init(_ screen: NamedScreen) {
++        self.init(route: screen.route, expectsCover: screen.expectsCover, limit: 1200)
++    }
++
++    mutating func next(_ tick: Tick) -> Answer {
++        guard !finished else { return .wait }
++        ticks += 1
++        let fingerprintHeld = previous == tick.fingerprint
++        previous = tick.fingerprint
++        lastCovered = expectsCover ? nil : tick.covered
++        if tick.conditionMet { conditionSeen = true }
++        if case .via(let start, let action, _) = route {
++            if tick.marks.contains(start) { startSeen = true }
++            if !acted, tick.marks.contains(start) {
++                acted = true
++                stillTicks = 0
++                return .act(action)
++            }
++        }
++        let target = route.target
++        if tick.marks.contains(target) { targetSeen = true }
++        let coverRight = expectsCover ? tick.covered != nil : tick.covered == nil
++        let ready = isActed && tick.marks.contains(target) && tick.conditionMet && coverRight
++        if ready && tick.animating == nil && fingerprintHeld {
++            stillTicks += 1
++        } else {
++            stillTicks = 0
++            if let animating = tick.animating {
++                unsettled = "animating \(animating)"
++            } else if let changed = tick.changed {
++                unsettled = "changed \(changed)"
++            }
++        }
++        if stillTicks >= 2 {
++            finished = true
++            return .ready
++        }
++        if ticks >= limit {
++            finished = true
++            return .fail(failReason)
++        }
++        return .wait
++    }
++
++    private var isActed: Bool {
++        if case .via = route { return acted }
++        return true
++    }
++
++    private var failReason: String {
++        if let lastCovered { return "covered by \(lastCovered)" }
++        if case .via = route, !startSeen { return "start never shown" }
++        if !targetSeen { return "never shown" }
++        if !conditionSeen { return "condition never met" }
++        guard let unsettled else { return "never still" }
++        return "never still (\(unsettled))"
++    }
++}
+diff --git a/Tests/BackroomCoreTests/NamedScreenTests.swift b/Tests/BackroomCoreTests/NamedScreenTests.swift
+new file mode 100644
+index 00000000..88d7eef9
+--- /dev/null
++++ b/Tests/BackroomCoreTests/NamedScreenTests.swift
+@@ -0,0 +1,173 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct NamedScreenTests {
++    typealias Tick = ScreenSettle.Tick
++
++    private func settle(_ route: ScreenRoute = .direct(.libraryHome), cover: Bool = false, limit: Int = 50) -> ScreenSettle {
++        ScreenSettle(route: route, expectsCover: cover, limit: limit)
++    }
++
++    private func still(_ mark: ScreenMark = .libraryHome, covered: String? = nil) -> Tick {
++        Tick(marks: [mark], covered: covered, fingerprint: 7)
++    }
++
++    private func answers(_ rule: inout ScreenSettle, _ ticks: [Tick]) -> [ScreenSettle.Answer] {
++        ticks.map { rule.next($0) }
++    }
++
++    private var via: ScreenRoute { .via(start: .terms, action: .openInbox, mark: .libraryHome) }
++
++    @Test func namesAreFileNames() {
++        for screen in NamedScreen.allCases {
++            #expect(screen.rawValue.range(of: "^[a-z0-9-]+$", options: .regularExpression) != nil, "\(screen.rawValue) is the picture's file name")
++        }
++    }
++
++    @Test func termsComesFirstAndAloneExpectsItsCover() {
++        #expect(NamedScreen.allCases.first == .terms)
++        #expect(NamedScreen.allCases.filter(\.expectsCover) == [.terms])
++    }
++
++    @Test func everyHomePageIsShown() {
++        for screen in NamedScreen.allCases {
++            guard let page = screen.homePage else { continue }
++            #expect(HomePage.shown.contains(page), "\(screen.rawValue) starts on a page the app shows")
++        }
++    }
++
++    @Test func requestedReadsTheFlagsValue() {
++        let flag = "-screen"
++        #expect(NamedScreen.requested(in: ["app"], flag: flag) == nil)
++        #expect(NamedScreen.requested(in: ["app", flag], flag: flag) == nil)
++        #expect(NamedScreen.requested(in: ["app", flag, "nowhere"], flag: flag) == nil)
++        #expect(NamedScreen.requested(in: ["app", flag, "library-empty"], flag: flag) == .libraryEmpty)
++        #expect(NamedScreen.requested(in: ["app", "library-empty"], flag: flag) == nil)
++    }
++
++    @Test func aMarkIsShownWhenItHoldsTheCentre() {
++        let bounds = CGRect(x: 0, y: 0, width: 400, height: 800)
++        #expect(ScreenMark.isShown(frame: CGRect(x: 0, y: 0, width: 400, height: 800), in: bounds))
++        #expect(ScreenMark.isShown(frame: CGRect(x: 199, y: 399, width: 2, height: 2), in: bounds))
++        #expect(!ScreenMark.isShown(frame: CGRect(x: 201, y: 0, width: 199, height: 800), in: bounds), "a frame one point past the centre is not shown")
++        #expect(!ScreenMark.isShown(frame: CGRect(x: 400, y: 0, width: 400, height: 800), in: bounds), "the next page, moved off by one screen width, is not shown")
++    }
++
++    @Test func oneStillTickIsNotReadyTwoAre() {
++        var rule = settle()
++        #expect(answers(&rule, [still(), still(), still()]) == [.wait, .wait, .ready], "the first tick has nothing to compare with; the next two are still")
++    }
++
++    @Test func readyComesOnce() {
++        var rule = settle()
++        #expect(answers(&rule, [still(), still(), still(), still(), still()]) == [.wait, .wait, .ready, .wait, .wait])
++    }
++
++    @Test func anAnimationResetsTheStillCount() {
++        var rule = settle()
++        let moving = Tick(marks: [.libraryHome], animating: "CALayer/opacity", fingerprint: 7)
++        #expect(answers(&rule, [still(), still(), moving, still(), still()]) == [.wait, .wait, .wait, .wait, .ready])
++    }
++
++    @Test func aFingerprintChangeResets() {
++        var rule = settle()
++        let other = Tick(marks: [.libraryHome], fingerprint: 8)
++        #expect(answers(&rule, [still(), still(), other, still(), still(), still()]) == [.wait, .wait, .wait, .wait, .wait, .ready], "the tick after the change differs from it too")
++    }
++
++    @Test func anUnmetConditionBlocks() {
++        var rule = settle()
++        let empty = Tick(marks: [.libraryHome], conditionMet: false, fingerprint: 7)
++        #expect(answers(&rule, [empty, empty, empty, still(), still()]) == [.wait, .wait, .wait, .wait, .ready])
++    }
++
++    @Test func aMissingMarkBlocks() {
++        var rule = settle()
++        let elsewhere = Tick(marks: [.terms], fingerprint: 7)
++        #expect(answers(&rule, [elsewhere, elsewhere, elsewhere, still(), still()]) == [.wait, .wait, .wait, .wait, .ready])
++    }
++
++    @Test func aCoverBlocksAScreenThatExpectsNone() {
++        var rule = settle()
++        let toast = still(covered: "ToastWindow/ToastHost")
++        #expect(answers(&rule, [toast, toast, toast, still(), still()]) == [.wait, .wait, .wait, .wait, .ready])
++    }
++
++    @Test func termsNeedsItsCover() {
++        var rule = settle(.direct(.terms), cover: true)
++        #expect(answers(&rule, [still(.terms), still(.terms), still(.terms)]) == [.wait, .wait, .wait], "terms is a fullScreenCover: without it the screen is not shown")
++        let gate = still(.terms, covered: "TermsGate")
++        #expect(answers(&rule, [gate, gate]) == [.wait, .ready])
++    }
++
++    @Test func actComesOnceOnlyForVia() {
++        var rule = settle(via)
++        #expect(answers(&rule, [still(.terms), still(.terms), still(.terms)]) == [.act(.openInbox), .wait, .wait])
++        var direct = settle(.direct(.terms))
++        #expect(!answers(&direct, [still(.terms), still(.terms), still(.terms)]).contains(.act(.openInbox)))
++    }
++
++    @Test func actResetsTheStillCount() {
++        var rule = settle(via)
++        let both = Tick(marks: [.terms, .libraryHome], fingerprint: 7)
++        #expect(answers(&rule, [both, both, both]) == [.act(.openInbox), .wait, .ready], "the tick that acts is not still; two more still ticks are needed after it")
++    }
++
++    @Test func viaIsNotReadyBeforeItActs() {
++        var rule = settle(via)
++        #expect(answers(&rule, [still(), still(), still()]) == [.wait, .wait, .wait], "the target alone, before the start screen acted, is not the screen")
++    }
++
++    @Test func failsAtTheLimitNamingTheCover() {
++        var rule = settle(limit: 3)
++        let toast = still(covered: "ToastWindow/ToastHost")
++        #expect(answers(&rule, [toast, toast, toast, toast]) == [.wait, .wait, .fail("covered by ToastWindow/ToastHost"), .wait])
++    }
++
++    @Test func failsWhenTheStartIsNeverShown() {
++        var rule = settle(via, limit: 2)
++        #expect(answers(&rule, [still(), still()]) == [.wait, .fail("start never shown")])
++    }
++
++    @Test func failsWhenTheTargetIsNeverShown() {
++        var rule = settle(limit: 2)
++        let elsewhere = Tick(marks: [.terms], fingerprint: 7)
++        #expect(answers(&rule, [elsewhere, elsewhere]) == [.wait, .fail("never shown")])
++    }
++
++    @Test func failsWhenTheConditionIsNeverMet() {
++        var rule = settle(limit: 2)
++        let empty = Tick(marks: [.libraryHome], conditionMet: false, fingerprint: 7)
++        #expect(answers(&rule, [empty, empty]) == [.wait, .fail("condition never met")])
++    }
++
++    @Test func failsNamingTheAnimation() {
++        var rule = settle(limit: 3)
++        let moving = Tick(marks: [.libraryHome], animating: "_UITabBarGlass/opacity", fingerprint: 7)
++        #expect(answers(&rule, [moving, moving, moving]) == [.wait, .wait, .fail("never still (animating _UITabBarGlass/opacity)")])
++    }
++
++    @Test func failsNamingTheChangedPart() {
++        var rule = settle(limit: 3)
++        let ticks = (1...3).map { Tick(marks: [.libraryHome], fingerprint: $0, changed: "CALayer/backgroundColor") }
++        #expect(answers(&rule, ticks) == [.wait, .wait, .fail("never still (changed CALayer/backgroundColor)")])
++    }
++
++    @Test func aReadyOnTheLimitTickWins() {
++        var rule = settle(limit: 3)
++        #expect(answers(&rule, [still(), still(), still()]) == [.wait, .wait, .ready])
++    }
++
++    @Test func screenSettleTakesTheScreensRoute() {
++        var rule = ScreenSettle(.terms)
++        let gate = still(.terms, covered: "TermsGate")
++        #expect(answers(&rule, [gate, gate, gate]) == [.wait, .wait, .ready])
++        #expect(rule.limit == 1200)
++    }
++
++    @Test func theLinesTheHostParses() {
++        #expect(NamedScreen.readyLine(name: "terms", top: 62, scale: 3) == "SCREEN-READY terms top=62.0 scale=3.0")
++        #expect(NamedScreen.failLine(name: "library-empty", reason: "never shown", facts: "top=Main") == "SCREEN-FAIL library-empty never shown top=Main")
++    }
++}
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index 9be2bf3f..236b255c 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -255,3 +255,20 @@ Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(
+ Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
+ Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
+ Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify
++Backroom/Core/Support/NamedScreen.swift	frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))	frame.intersects(bounds)	NamedScreenTests	a mark on a page partly on screen counts as shown
++Backroom/Core/Support/NamedScreen.swift	if ready && tick.animating == nil && fingerprintHeld {	if ready && fingerprintHeld {	NamedScreenTests	a screen still animating is pictured
++Backroom/Core/Support/NamedScreen.swift	if ready && tick.animating == nil && fingerprintHeld {	if ready && tick.animating == nil {	NamedScreenTests	a screen whose layers changed since the last tick is pictured
++Backroom/Core/Support/NamedScreen.swift	if stillTicks >= 2 {	if stillTicks > 0 {	NamedScreenTests	one still tick is taken as ready, before one more frame was presented
++Backroom/Core/Support/NamedScreen.swift	isActed && tick.marks.contains(target) && tick.conditionMet && coverRight	isActed && tick.marks.contains(target) && coverRight	NamedScreenTests	a screen whose data is not there yet is pictured
++Backroom/Core/Support/NamedScreen.swift	isActed && tick.marks.contains(target) && tick.conditionMet && coverRight	tick.marks.contains(target) && tick.conditionMet && coverRight	NamedScreenTests	a two-step screen is pictured before its action ran
++Backroom/Core/Support/NamedScreen.swift	expectsCover ? tick.covered != nil : tick.covered == nil	expectsCover ? true : tick.covered == nil	NamedScreenTests	terms is pictured without its cover
++Backroom/Core/Support/NamedScreen.swift	expectsCover ? tick.covered != nil : tick.covered == nil	expectsCover ? tick.covered != nil : true	NamedScreenTests	a screen covered by a toast or sheet is pictured
++Backroom/Core/Support/NamedScreen.swift	if !acted, tick.marks.contains(start) {	if tick.marks.contains(start) {	NamedScreenTests	the two-step action runs again on every tick
++Backroom/Core/Support/NamedScreen.swift	guard !finished else { return .wait }	guard ticks >= 0 else { return .wait }	NamedScreenTests	ready is written twice
++Backroom/Core/Support/NamedScreen.swift	if ticks >= limit {	if ticks > limit {	NamedScreenTests	the tick limit lets one more tick through
++Backroom/Core/Support/NamedScreen.swift	lastCovered = expectsCover ? nil : tick.covered	lastCovered = nil	NamedScreenTests	a screen that stays covered fails without naming the cover
++Backroom/Core/Support/NamedScreen.swift	if case .via = route, !startSeen { return "start never shown" }	if case .via = route, startSeen { return "start never shown" }	NamedScreenTests	a two-step screen whose start never showed fails with the wrong reason
++Backroom/Core/Support/NamedScreen.swift	if !targetSeen { return "never shown" }	if !conditionSeen { return "never shown" }	NamedScreenTests	a screen whose mark never showed fails with the wrong reason
++Backroom/Core/Support/NamedScreen.swift	if tick.conditionMet { conditionSeen = true }	if tick.fingerprint != 0 { conditionSeen = true }	NamedScreenTests	a screen whose condition was never met fails with the wrong reason
++Backroom/Core/Support/NamedScreen.swift	if let animating = tick.animating {	if let animating = tick.changed {	NamedScreenTests	a never-still fail does not name the animation
++Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	} else if let changed = tick.animating {	NamedScreenTests	a never-still fail does not name the changed part
+-- 
+2.43.0
+

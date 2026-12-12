@@ -1,0 +1,109 @@
+From 9c6b42e1514ac0b3169536f7bc8628f4483a500d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:48:44 +0000
+Subject: [PATCH 09/20] library-apply taps the star on two spellings of one
+ file; the stand-in store keys like the real one (U2, the checks)
+
+Every star check used `m.*` ids, which FavoritesStore.stableKey leaves alone, and the harness's
+stand-in FavoritesStore compared raw ids where the real store compares stable keys. Now:
+- run() taps the star on local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3, then
+  on local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3 (the same file after
+  a reinstall): the first tap favorites it under both spellings, the second unfavorites both and the
+  writer hears true then false;
+- runDisk() does the same through the disk writer and the stand-in store, which now keys its set by
+  the real stableKey (extracted from FavoritesStore.swift as before): the store is toggled twice and
+  ends empty.
+Proven with the review's two plants in LibraryState.swift, each turning library-apply red:
+`.favoriteToggled` reading `favorites.contains(item.id)` (the second tap favorites again: [true, true])
+and setFavorite keyed by the raw id (the first tap does not show under the other spelling).
+library-apply 43 ok (was 40), library-commit unchanged.
+
+Test-edit: scripts/tests/lib/library-harness.sh, the stand-in FavoritesStore's isFavorite and toggle key by stableKey instead of the raw id, as the real store does
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/queue.md      |  2 +-
+ scripts/tests/lib/library-harness.sh   |  5 +++--
+ scripts/tests/library-apply/main.swift | 20 ++++++++++++++++++++
+ 3 files changed, 24 insertions(+), 3 deletions(-)
+
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index c39fb99b..cb92e045 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -53,7 +53,7 @@ U LIST (my review of 52c850bf..f3af9fed, sent Dec 12 13:16 UTC):
+ U1 (fix; star-1 and star-4). Two sources for one answer. The star's LOOK still reads FavoritesStore (QueueListView.swift:117, NowPlayingView.swift:229-231, BackroomAccessories.swift:108-111 and :135, PlaybackMenuContent.swift:286, AlbumDetailView.swift:1497, LocalArtistCatalogView.swift:551, AlbumRowDownloads.swift:275) while the TAP flips LibraryState's own answer. They agree in the app today (the feed is synchronous), but when they differ the first tap does nothing: probe output `DIVERGE tap1: state=true store=true toggled=[]`, `tap2: ... toggled=["m.d2"]`; the old form unfavorited on tap 1. And nothing stops a new site from writing `.favorite(x, <answer>)` with the `!` dropped: planted in LocalArtistCatalogView.swift:553, one-state.sh and swiftlint both pass.
+ Required: (a) the look reads LibraryState.isFavorite at those sites, so look and tap are one answer and views stop reading FavoritesStore; nothing changes on screen. (b) no view can hand apply a Bool it worked out itself. A shape that does it: besides .favoriteToggled(item), one case for a set (Favorite All and the Add to Playlist Favorites row: on unless all are favorites already; the state decides) and one for removal (the Favorites swipe, the sign-out cleanup); then .favorite(MediaItem, Bool) has no caller outside the state and can go or become unreachable from views. Keep each site's note behavior exactly as today (the owner has not answered the Queue › Recent question yet). If you see a smaller shape with the same result, take it.
+ 
+-U2 (fix; star-2). The stable key is untested on the star path. Two plants pass library-apply and library-commit: `.favoriteToggled` reading `favorites.contains(item.id)` in place of `isFavorite(item.id)`; `setFavorite` keyed by the raw id. Every test id is `m.*`, which stableKey leaves alone, and the harness FavoritesStore stand-in (library-harness.sh:8-12) compares raw ids where the real store compares stableKey. Required: a star-tap check with a `local.` id carrying a full container path, and a second spelling of the same file: a tap on one unfavorites both. The stand-in must key the way the real store does; best is that stableKey lives in Core with its suite and rows and the harness compiles the real function.
++partly: the commit "library-apply taps the star on two spellings of one file" (id in a later commit) added the checks and keyed the stand-in store like the real one; stableKey's move into Core with a suite and rows is open. U2 (fix; star-2). The stable key is untested on the star path. Two plants pass library-apply and library-commit: `.favoriteToggled` reading `favorites.contains(item.id)` in place of `isFavorite(item.id)`; `setFavorite` keyed by the raw id. Every test id is `m.*`, which stableKey leaves alone, and the harness FavoritesStore stand-in (library-harness.sh:8-12) compares raw ids where the real store compares stableKey. Required: a star-tap check with a `local.` id carrying a full container path, and a second spelling of the same file: a tap on one unfavorites both. The stand-in must key the way the real store does; best is that stableKey lives in Core with its suite and rows and the harness compiles the real function.
+ 
+ U3 (fix; harness-1). Nothing checks what the STATE shows after the applies 13f37763 widened. Six plants in LibraryState.swift pass both tests: a tag edit that leaves the title unchanged in state; a tag edit to a kept (non-library) song dropped; a cover not applied to the album's tracks; downloads that never update after the first list; queue position forced to 0; a deleted playlist's name kept. library-commit cannot see them: its awk copies the whole class into LibraryStateBefore except commit(), so a plant lands in both copies. Required: after .tags, .merge, .cover, .downloads, .queue and .playlists, assert the state (song title, the album that holds the song, kept songs, track artwork, downloads, queuePosition, playlistNames), each with its plant recorded.
+ 
+diff --git a/scripts/tests/lib/library-harness.sh b/scripts/tests/lib/library-harness.sh
+index c79083a4..6c75a162 100644
+--- a/scripts/tests/lib/library-harness.sh
++++ b/scripts/tests/lib/library-harness.sh
+@@ -8,10 +8,11 @@ library_harness() {
+       print -r -- '    init(_: borrowing LibraryWrite) {}'
+       print -r -- '    var favorite: Set<String> = []'
+       print -r -- '    var toggled: [String] = []'
+-      print -r -- '    func isFavorite(songID: String) -> Bool { favorite.contains(songID) }'
++      print -r -- '    func isFavorite(songID: String) -> Bool { favorite.contains(Self.stableKey(songID)) }'
+       print -r -- '    func toggle(_: borrowing LibraryWrite, _ item: MediaItem) {'
+       print -r -- '        toggled.append(item.id)'
+-      print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
++      print -r -- '        let key = Self.stableKey(item.id)'
++      print -r -- '        if favorite.contains(key) { favorite.remove(key) } else { favorite.insert(key) }'
+       print -r -- '    }'
+       print -r -- '    var remembered: [String] = []'
+       print -r -- '    func remember(_: borrowing LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index fa23bd7f..d5ad6b1a 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -18,6 +18,13 @@ final class Calls: @unchecked Sendable {
+     var created: [(UUID, String)] = []
+ }
+ 
++func spelled(_ id: String) -> MediaItem {
++    MediaItem(id: id, title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
++              duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
++}
++let firstSpelling = spelled("local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3")
++let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3")
++
+ @MainActor func run() {
+     let calls = Calls()
+     let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in },
+@@ -111,6 +118,14 @@ final class Calls: @unchecked Sendable {
+     expect(calls.favorited.count == 2 && !calls.favorited[1].1 && !state.isFavorite("m.t1"),
+            "a star tap on a favorite unfavorites it")
+     expect(Activity.notes.isEmpty, "a star tap adds no note, as the stars and menus that send it add none today")
++
++    calls.favorited = []
++    state.apply(.favoriteToggled(firstSpelling))
++    expect(state.isFavorite(firstSpelling.id) && state.isFavorite(secondSpelling.id),
++           "a star tap on a file favorites it under every spelling of its path")
++    state.apply(.favoriteToggled(secondSpelling))
++    expect(!state.isFavorite(firstSpelling.id) && !state.isFavorite(secondSpelling.id) && calls.favorited.map(\.1) == [true, false],
++           "a star tap on another spelling of a favorite file unfavorites it: \(calls.favorited)")
+ }
+ 
+ @MainActor func runHistory() async {
+@@ -187,6 +202,11 @@ final class Calls: @unchecked Sendable {
+     state.apply(.favoriteToggled(song))
+     expect(favorites.toggled == ["m.d1", "m.d1"] && !favorites.favorite.contains("m.d1"),
+            "two star taps toggle the store twice and leave the song as it was")
++    favorites.toggled = []
++    state.apply(.favoriteToggled(firstSpelling))
++    state.apply(.favoriteToggled(secondSpelling))
++    expect(favorites.toggled == [firstSpelling.id, secondSpelling.id] && favorites.favorite.isEmpty,
++           "star taps on two spellings of one file favorite it in the store, then unfavorite it: \(favorites.toggled) \(favorites.favorite)")
+ 
+     store.log = []
+     state.apply(.playlistArtwork(file: URL(fileURLWithPath: "/tmp/new.jpg"), where: { $0.id == "keep" }))
+-- 
+2.43.0
+

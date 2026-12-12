@@ -1,0 +1,273 @@
+From 2dd1758b16ff1becc8432d00caaa88c9338ac1ba Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:56:49 +0000
+Subject: [PATCH 13/20] A downloaded file's tags go through apply
+ (.downloadTagged); the last tag write outside apply leaves the baseline (Z2,
+ step one)
+
+OfflineDownloadManager wrote the tag override file itself for a song it had just downloaded, the one
+tag write outside LibraryState.apply (pinned in scripts/one-state.baseline). It now sends
+`.downloadTagged(file:tags:)` at the same point of the download (the function is main-actor), and
+the disk writer's new `downloadTags` does exactly what the line did:
+DatabaseStore.writeTagOverridesFile([canonicalOverrideKey(file.path): override]), at once on the
+caller. The change adds no Activity note and shows nothing new; the song reaches the state with the
+next reload's .albums, as before. Nothing on screen changes.
+LibraryWriter gains the `downloadTags` field with no default, so every writer the tests build names
+it (the compiler refuses one that does not). The baseline loses its line (6 sites; TODO and the
+scoreboard read 6); a copy of the old line in OfflineDownloadManager.swift is now a new site the
+guard refuses (one-state.test.sh's Z1 plant shows it).
+
+Proven: library-apply sends the change through the real disk writer and expects the tag file write
+under the canonical path (Documents/Q/02.mp3 for a /var/mobile/Containers/... file), no note and no
+song in the state (56 ok); three plants turn it red: the raw path as the key, the writer never
+called, a note added. library-commit and library-write pass with the new field.
+
+No-test: the same write at the same point through apply; library-apply's new check holds the new path and was shown red by three plants, but it cannot fail before the case exists
+Test-edit: scripts/tests/library-apply.test.sh through scripts/tests/library-apply/main.swift, scripts/tests/library-commit.test.sh through scripts/tests/library-commit/main.swift, and scripts/tests/library-write.test.sh: each LibraryWriter they build names downloadTags (the new field has no default); scripts/tests/download-one-write.test.sh, its line for the download's tag write now expects the apply(.downloadTagged(...)) send in place of the direct DatabaseStore.writeTagOverridesFile call
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ .../Backend/Library/OfflineDownloadManager.swift    |  2 +-
+ Backroom/Backend/State/LibraryState.swift           |  9 ++++++++-
+ TODO.md                                             |  2 +-
+ docs/STATE.md                                       |  4 ++--
+ docs/maintainability-map/one-state-table.md         |  6 +++---
+ docs/maintainability-map/queue.md                   |  2 +-
+ scripts/one-state.baseline                          |  1 -
+ scripts/tests/download-one-write.test.sh            |  2 +-
+ scripts/tests/library-apply/main.swift              | 13 ++++++++++---
+ scripts/tests/library-commit/main.swift             |  2 +-
+ scripts/tests/library-write.test.sh                 |  2 +-
+ 11 files changed, 29 insertions(+), 16 deletions(-)
+
+diff --git a/Backroom/Backend/Library/OfflineDownloadManager.swift b/Backroom/Backend/Library/OfflineDownloadManager.swift
+index 0d7e09a9..b07604c9 100644
+--- a/Backroom/Backend/Library/OfflineDownloadManager.swift
++++ b/Backroom/Backend/Library/OfflineDownloadManager.swift
+@@ -614,7 +614,7 @@ final class OfflineDownloadManager: ObservableObject {
+                 }
+                 return item.artworkURL
+             }()
+-            DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
++            LibraryState.shared.apply(.downloadTagged(file: savedURL, tags: override))
+             let repair = DownloadBatchWrites.PendingRepair(savedURL: savedURL,
+                                                            cleanTitle: cleanTitle,
+                                                            item: item,
+diff --git a/Backroom/Backend/State/LibraryState.swift b/Backroom/Backend/State/LibraryState.swift
+index 6b151b78..d64761e7 100644
+--- a/Backroom/Backend/State/LibraryState.swift
++++ b/Backroom/Backend/State/LibraryState.swift
+@@ -4,6 +4,7 @@ import Observation
+ enum LibraryChange: Sendable {
+     case albums([LocalAlbum])
+     case tags([String: DatabaseStore.TagOverride?])
++    case downloadTagged(file: URL, tags: DatabaseStore.TagOverride)
+     case merge(albumIDs: [String], title: String, artist: String?)
+     case unmerge(recordID: String)
+     case playlistItemRemoved(itemID: String, playlistID: UUID)
+@@ -35,6 +36,7 @@ struct LibraryWrite: ~Copyable, Sendable {
+ 
+ struct LibraryWriter: Sendable {
+     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
++    var downloadTags: @Sendable (URL, DatabaseStore.TagOverride) -> Void
+     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
+     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
+     var remember: @MainActor @Sendable ([MediaItem]) -> Void
+@@ -59,6 +61,9 @@ struct LibraryWriter: Sendable {
+             DatabaseStore.writeTagOverridesFile(keyed)
+             Work.io.write { DatabaseStore.applyOverridesToEntriesAndPersist() }
+         },
++        downloadTags: { file, override in
++            DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(file.path): override])
++        },
+         merge: { albums, title, artist in
+             Work.io.write { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
+         },
+@@ -225,6 +230,8 @@ final class LibraryState {
+             replaceAll(with: next)
+         case .tags(let edits):
+             applyTags(edits)
++        case .downloadTagged(let file, let override):
++            writer.downloadTags(file, override)
+         case .merge(let ids, let title, let artist):
+             applyMerge(ids, title: title, artist: artist)
+         case .unmerge(let recordID):
+@@ -311,7 +318,7 @@ final class LibraryState {
+             note("Download batch finished", .text(""), nil)
+         case .albumIndexChanged:
+             note("Album index changed", .text(""), nil)
+-        case .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
++        case .downloadTagged, .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+             break
+         }
+     }
+diff --git a/TODO.md b/TODO.md
+index 2b40124f..d647fe0f 100644
+--- a/TODO.md
++++ b/TODO.md
+@@ -368,7 +368,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
+ - [ ] (?) Saved web traffic (Nov 30): deleted from this branch, but old copies are still on the private GitHub (other branches and history), including a Spotify sign-in reply and the web-proxy private key. Owner: change the Spotify password and sign out everywhere, remove the proxy certificate from the phone, owner keeps history (private repo, no wipe; Nov 30). Sensitive data stays off the backend.
+ 
+ ## Cache
+-- [ ] Shared cache, saves, threads and state: 7 old-style places left
++- [ ] Shared cache, saves, threads and state: 6 old-style places left
+ - [ ] Album page: the full page takes 30-150 ms of main-thread work to build (proven Nov 24: a light first frame during the zoom made open "clean"). Find each piece of that work, move it off the main thread or cache it, so even the full page is instant (owner: "thread/cache is fucked up").
+ - [ ] Artist pages take forever to load: cache them.
+ - [ ] Review the whole app cache, including the user tapping immediately before data is ready: what is cached, how long, what happens on edge cases (owner: "the cache system is bad").
+diff --git a/docs/STATE.md b/docs/STATE.md
+index 10fefbe9..327d5960 100644
+--- a/docs/STATE.md
++++ b/docs/STATE.md
+@@ -10,7 +10,7 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
+ 5. Only the albums that changed get a new `version(of:)`; `listVersion` moves only when the grid order changes.
+ 6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token made only in LibraryState.swift: by `LibraryWriter.disk` (private to that file) for every write `apply` sends, and by the two shared builders `PlaylistStore.shared` and `FavoritesStore.shared`, whose inits save at launch (playlist restore, favorites moved out of settings, kept items restored): those launch saves are the one write path outside `apply`. The compiler stops a store call with no token, a shelf built or set with no token, a key-path write to a shelf's value, and Mirror reaching the writer, a shelf or its file; a shelf hands out no publisher (a `Published.Publisher` is a write handle: `assign(to:)` on a copy writes the property), only `watch`, `watchChanges` and `LibraryShelf.watch(_:and:)` callbacks, and library-write.test.sh fails when any member of the library types mentions `Published` in the compiler's symbol graph (an `AnyPublisher` of it would not be caught) (`scripts/tests/library-write.test.sh` against the real files on Linux, `scripts/library-write-probes.sh` against the whole app on the Mac). Not stopped by type yet: a second `SavedFile` on a library file name inside a store (held by the store method text check in library-write.test.sh until T5), key-path writes to LibraryState's own fields (R2b), a token forged from raw memory (R5). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`, which stops only the plain `DatabaseStore.name(` spelling; `scripts/one-state.baseline` pins the sites not moved yet by text and count (a second copy of a pinned line is new), and only shrinks. Writers the guard matches by nothing, until Z2 gives DatabaseStore's writers a token: `migrateTrackNumberPrefixes` (MediaLibrary at launch), `commitScanResults` (LibraryScanner), `plantCachedArtwork` (inside DatabaseStore's artwork pass) and `replaceArtwork` (AlbumFactsStore).
+ 
+-DatabaseStore is the disk layer behind `apply`. Writes still outside it, pinned in the baseline: OfflineDownloadManager's tag write for a song it just downloaded (inside the download pipeline, before the repair step), and the entry writes (`DatabaseStore.mutate`, `deleteFromDatabase`, `regenerateDatabase`) from the Queue tab's file rows, the album menu's Delete, the artwork pass and the download repair; they reach the state through the next reload's `.albums`. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside until the cover writes move.
++DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go through `apply(.downloadTagged(file:tags:))` (written at once under the file's canonical path; no note, nothing new shown until the next reload). Writes still outside it, pinned in the baseline: the entry writes (`DatabaseStore.mutate`, `deleteFromDatabase`, `regenerateDatabase`) from the Queue tab's file rows, the album menu's Delete, the artwork pass and the download repair; they reach the state through the next reload's `.albums`. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside until the cover writes move.
+ 
+ ## Read API
+ - Albums: `albumIDs`, `album(id)`, `resolve(id)`, `version(of:)`, `listVersion`
+@@ -21,7 +21,7 @@ DatabaseStore is the disk layer behind `apply`. Writes still outside it, pinned
+ - Queue: `queue`, `queuePosition`, `nowPlaying`
+ 
+ ## Changes
+-`albums`, `tags`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `favorites`, `remember`, `playlists`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
++`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `favorites`, `remember`, `playlists`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
+ 
+ `apply(_:reported:)`: `reported: false` keeps a change out of Queue › Recent; it stays only on Favorite All and the playlist page's swipe until the owner picks always or never. A star tap sends `.favoriteToggled`, which is quiet.
+ 
+diff --git a/docs/maintainability-map/one-state-table.md b/docs/maintainability-map/one-state-table.md
+index 462ea547..f784c865 100644
+--- a/docs/maintainability-map/one-state-table.md
++++ b/docs/maintainability-map/one-state-table.md
+@@ -29,7 +29,7 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
+ 
+ | Mutator | Callers today | Change to send | Note |
+ |---|---|---|---|
+-| `writeTagOverridesFile(_:)` | LibraryState (writer.tags); DatabaseStore.setTagOverrides (inside the store); OfflineDownloadManager.swift:613 (held: the one allowed write) | `.tags` for LibraryState; OfflineDownloadManager last (condition 6) | unchanged |
++| `writeTagOverridesFile(_:)` | LibraryState (writer.tags); DatabaseStore.setTagOverrides (inside the store); OfflineDownloadManager's download now sends `.downloadTagged` (writer.downloadTags) | `.tags` for LibraryState; OfflineDownloadManager last (condition 6) | unchanged |
+ | `applyOverridesToEntriesAndPersist()` | LibraryState (writer.tags); setTagOverrides (inside) | stays inside the writer | unchanged |
+ | `setTagOverrides(_:)` | DatabaseStore.mergeAlbums:313, unmergeAlbums:369 (inside the store) | stays inside the store (called by the merge writes, which go through apply) | unchanged |
+ | `mergeAlbums(...)` | LibraryState (writer.merge) | `.merge` (exists) | unchanged |
+@@ -50,8 +50,8 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
+ ## Where it stands (Dec 12, after S1 to S6 of review c)
+ Every caller has moved. Nothing outside LibraryState.swift calls a PlaylistStore or FavoritesStore write: the importer's create and add (through `ImportPlaylist`, Core), all ten direct favorite toggles (nine star taps now send `.favoriteToggled`; Favorite All sends `.favorite` per song with its one target), History's Undo and Restore (`applyHistory`). `create(name:)` is deleted; `create(id:name:)` returns nothing. The nine PlaylistStore writes and FavoritesStore's toggle and remember take a `LibraryWrite` that only LibraryState.swift can make (S1), so the compiler stops a new direct call in any spelling. Their list logic is `PlaylistBook` (Core, with a suite).
+ 
+-Left outside `apply`, pinned by text and count in `scripts/one-state.baseline` (7 entries; a second copy of a pinned line fails the guard since Z1):
+-1. OfflineDownloadManager's `writeTagOverridesFile` for a song it just downloaded (inside the download pipeline before the repair step): moves as its own step.
++Left outside `apply`, pinned by text and count in `scripts/one-state.baseline` (6 entries; a second copy of a pinned line fails the guard since Z1):
++1. Moved: OfflineDownloadManager's tag write for a song it just downloaded is `apply(.downloadTagged(file:tags:))`.
+ 2. DatabaseStore entry writes: `deleteFromDatabase` (QueueFileRows, AlbumActionMenu twice), `regenerateDatabase` (QueueFileRows), `mutate` (ArtworkStore's artwork pass, OfflineDownloadManager's download repair). They come back to the state through the next reload's `.albums`. DatabaseStore's writers take a token once these move.
+ 3. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` (not matched by the guard; moves with the cover writes, main chat's decision).
+ 5. Matched by nothing (Z2): DatabaseStore's wrappers around `mutate`: `migrateTrackNumberPrefixes` (MediaLibrary.swift:220, at launch), `commitScanResults` (LibraryScanner.swift:225), `plantCachedArtwork` (private, inside DatabaseStore's artwork pass). The guard also stops only the plain `DatabaseStore.name(` spelling: an alias, a typealias, a line break around the dot or an extension in another file passes it.
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index 1ceec2e1..cc11c213 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -11,7 +11,7 @@ THE QUEUE, IN ORDER
+ (1) Prove the start: the branch head as the earlier writer left it. Do not trust "done" for anything you cannot see pushed and green. Check each T and U item below against the branch and tell me in your first report which are closed (commit id) and which are open. My reviewers' findings on the T round (eb99f92e..3e229b45) are the R list at the end of this file: it holds four blockers, and its ORDER line says what goes before item (2).
+ (2) Three small true-ups, each red first, one push: V1 with Y1 and Y7 (the test-first check's own safety step; the true sentence about old proofs), and Z1 (the one-state pins let exact copies through).
+ (3) Pictures of named screens on the Screens job. The build brief is finished and vetted twice: `docs/maintainability-map/screens-brief.md`. Build it exactly as the brief says (commits C0 to C7, each green before the next); a fork the brief lists under FORKS is mine to settle, ask. It touches Debug hooks, scripts/screens and the Screens workflow, which nothing else in this queue touches: prepare it in a subagent's worktree while you do (4) yourself, and integrate it commit by commit between your own pushes. Tell me when the first pictures of real screens exist; I show them to the owner. Every later restructuring needs before and after pictures as its "looks the same" proof, and pictures are the only thing the owner can judge. Z9's Screens part belongs to this work.
+-(4) The rest of T; then U; then Z2 (DatabaseStore's writers take the token: the last grep guard of the state rule goes) with OfflineDownloadManager's tag write as its own step before it; then X; then the rest of Z.
++(4) The rest of T; then U; then Z2 (DatabaseStore's writers take the token: the last grep guard of the state rule goes) with OfflineDownloadManager's tag write as its own step before it (that step closed: the commit "A downloaded file's tags go through apply", id in a later commit); then X; then the rest of Z.
+ (5) Y2 to Y6: the test-first check's redesign. Prototype and numbers to me before the build.
+ (6) Findings of my reviews of later pushes: they come as messages; each says where it goes. Add each new list to this file in your next commit, as sent.
+ (7) The rest of the earlier list: W15 part 2, recheck-5 and recheck-8, "one handle per saved file name, by type" (T5).
+diff --git a/scripts/one-state.baseline b/scripts/one-state.baseline
+index 31bce96e..b239785d 100644
+--- a/scripts/one-state.baseline
++++ b/scripts/one-state.baseline
+@@ -1,6 +1,5 @@
+ Backroom/Backend/Artwork/ArtworkStore.swift	let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
+ Backroom/Backend/Library/OfflineDownloadManager.swift	DatabaseStore.mutate { entries in
+-Backroom/Backend/Library/OfflineDownloadManager.swift	DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
+ Backroom/Views/Album/AlbumActionMenu.swift	DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+ Backroom/Views/Album/AlbumActionMenu.swift	DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+ Backroom/Views/QueueTab/QueueFileRows.swift	DatabaseStore.deleteFromDatabase(itemIDs: ids)
+diff --git a/scripts/tests/download-one-write.test.sh b/scripts/tests/download-one-write.test.sh
+index b66539dc..95567d8e 100755
+--- a/scripts/tests/download-one-write.test.sh
++++ b/scripts/tests/download-one-write.test.sh
+@@ -14,7 +14,7 @@ one=$(awk '/func download\(_ item: MediaItem, to destination/ { on = 1 } on { pr
+ never "$one" 'DatabaseStore.setTagOverrides(' "one downloaded song re-applies every saved tag edit to every library row on the main thread"
+ never "$one" 'DatabaseStore.deleteFromDatabase(' "one downloaded song rewrites the library database once to drop its stream row and again to add its file row"
+ never "$one" 'repairDatabaseRow(' "one downloaded song plants its file row in a database write of its own"
+-need "$one" 'DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])' "a downloaded song's tags are not saved for its file"
++need "$one" 'LibraryState.shared.apply(.downloadTagged(file: savedURL, tags: override))' "a downloaded song's tags are not saved for its file"
+ need "$one" 'Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [], reapplyingTagEdits: true)' "one downloaded song does not drop its stream row and add its file row in one database write, with its tag edits put on a row a rescan already made for its file"
+ flush=$(awk '/static func flushBatchWrites\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $manager)
+ need "$flush" 'overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil' "a download's tag edits are not put on a row a rescan already made for its file"
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index b490f52f..bebb1fac 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -27,7 +27,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+ 
+ @MainActor func run() {
+     let calls = Calls()
+-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in },
++    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in },
+                                favorite: { item, on in calls.favorited.append((item.id, on)) }, remember: { _ in },
+                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
+                                playlistArtwork: { _, _ in },
+@@ -130,7 +130,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+ 
+ @MainActor func runHistory() async {
+     let calls = Calls()
+-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
++    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+@@ -237,6 +237,13 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+     expect(DatabaseStore.log == ["tags key.t2=Quiet", "persist"] && Activity.notes.isEmpty,
+            "an unreported tag edit still writes and adds no note: \(DatabaseStore.log)")
+ 
++    DatabaseStore.log = []
++    Activity.notes = []
++    let downloaded = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/A/Documents/Q/02.mp3")
++    state.apply(.downloadTagged(file: downloaded, tags: DatabaseStore.TagOverride(title: "Fetched")))
++    expect(DatabaseStore.log == ["tags Documents/Q/02.mp3=Fetched"] && Activity.notes.isEmpty && state.song(downloaded.path) == nil,
++           "a downloaded file's tags are written at once under its canonical path, with no note and nothing new shown: \(DatabaseStore.log)")
++
+     DatabaseStore.log = []
+     state.apply(.merge(albumIDs: ["album.x", "album.none"], title: "Joined", artist: "Duo"))
+     state.apply(.merge(albumIDs: ["album.x"], title: "", artist: nil))
+@@ -256,7 +263,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+ }
+ 
+ @MainActor func runState() {
+-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
++    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+diff --git a/scripts/tests/library-commit/main.swift b/scripts/tests/library-commit/main.swift
+index 7f31b51e..9fc0321f 100644
+--- a/scripts/tests/library-commit/main.swift
++++ b/scripts/tests/library-commit/main.swift
+@@ -1,6 +1,6 @@
+ import Foundation
+ 
+-let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
++let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                            unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                            renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                            createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+diff --git a/scripts/tests/library-write.test.sh b/scripts/tests/library-write.test.sh
+index 5e2b8adc..e24f35a7 100755
+--- a/scripts/tests/library-write.test.sh
++++ b/scripts/tests/library-write.test.sh
+@@ -70,7 +70,7 @@ func report(_ name: String, _ mirror: Mirror) {
+     print(labels.isEmpty ? "ok: Mirror finds no child on \(name)" : "FAIL: Mirror reaches \(labels.joined(separator: ", ")) on \(name)")
+ }
+ let writer = LibraryWriter(
+-    tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in }, unmerge: { _ in },
++    tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in }, unmerge: { _ in },
+     removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in }, renamePlaylist: { _, _ in }, deletePlaylist: { _ in },
+     reorderPlaylist: { _, _ in }, createPlaylist: { _, _ in }, addToPlaylist: { _, _ in },
+     moveBetweenPlaylists: { _, _, _ in }, playlistHistory: { _ in false })
+-- 
+2.43.0
+

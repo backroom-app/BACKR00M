@@ -1,0 +1,189 @@
+From 1ae84370a78007f00e06110aa0ddcd11f6561f45 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:02:03 +0000
+Subject: [PATCH 14/20] The stable song key lives in Core (SongKey) with a
+ suite and rows; the harness compiles it (U2, the move)
+
+DatabaseStore.canonicalOverrideKey (the path key of a song file, the same under every app container
+and with /var or /private) and FavoritesStore.stableKey (a library song id built on it) were
+Foundation-only logic in Backend, tested only through the library harness's text extraction. Their
+bodies move unchanged into Backroom/Core/Library/SongKey.swift as SongKey.canonicalPath and
+SongKey.stable; the two old functions stay as one-line forwards, so no caller changes and nothing on
+screen changes (a ledger naming row asks for the pure rename that removes the forwards). The library
+harness and duplicate-library (Mac list) compile SongKey.swift.
+
+Proven: SongKeyTests (Linux, core-package: 337 tests pass) pins container paths, /var and /private,
+paths outside the app folder, streamed ids, and two spellings of one file as one song; three new
+mutation rows (the slash kept after the container folder, /private stripped instead of added, the
+wrong id prefix rewritten) are each killed by it (scripts/mutations.sh on the three rows:
+3 killed, 0 survived). library-apply 56 ok, library-commit and library-write unchanged.
+
+Test-edit: Tests/BackroomCoreTests/SongKeyTests.swift is new with the type it tests (a pure move cannot fail first; its rows are the proof); scripts/tests/lib/library-harness.sh and scripts/tests/duplicate-library.test.sh, their source lists name Backroom/Core/Library/SongKey.swift
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ Backroom/Backend/Library/DatabaseStore.swift  |  8 +-----
+ Backroom/Backend/Library/FavoritesStore.swift |  4 +--
+ Backroom/Core/Library/SongKey.swift           | 19 ++++++++++++++
+ Tests/BackroomCoreTests/SongKeyTests.swift    | 25 +++++++++++++++++++
+ docs/maintainability-map/ledger.tsv           |  2 ++
+ docs/maintainability-map/queue.md             |  2 +-
+ scripts/mutations.tsv                         |  3 +++
+ scripts/tests/duplicate-library.test.sh       |  2 +-
+ scripts/tests/lib/library-harness.sh          |  2 +-
+ 9 files changed, 54 insertions(+), 13 deletions(-)
+ create mode 100644 Backroom/Core/Library/SongKey.swift
+ create mode 100644 Tests/BackroomCoreTests/SongKeyTests.swift
+
+diff --git a/Backroom/Backend/Library/DatabaseStore.swift b/Backroom/Backend/Library/DatabaseStore.swift
+index 7840ead7..abcd5d12 100644
+--- a/Backroom/Backend/Library/DatabaseStore.swift
++++ b/Backroom/Backend/Library/DatabaseStore.swift
+@@ -149,13 +149,7 @@ enum DatabaseStore {
+     /// failed the filename fallback as "ambiguous" (Pink Tape's "Aye" lost
+     /// its album). Item-id keys (catalog rows) pass through.
+     static func canonicalOverrideKey(_ key: String) -> String {
+-        guard key.hasPrefix("/") else { return key }
+-        if let r = key.range(of: "/Containers/Data/Application/") {
+-            let tail = key[r.upperBound...]
+-            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
+-        }
+-        if key.hasPrefix("/var/") { return "/private" + key }
+-        return key
++        SongKey.canonicalPath(key)
+     }
+ 
+     nonisolated static func canonicalLocalPath(_ path: String) -> String {
+diff --git a/Backroom/Backend/Library/FavoritesStore.swift b/Backroom/Backend/Library/FavoritesStore.swift
+index 3ca0c7c9..7b2cadff 100644
+--- a/Backroom/Backend/Library/FavoritesStore.swift
++++ b/Backroom/Backend/Library/FavoritesStore.swift
+@@ -72,9 +72,7 @@ final class FavoritesStore: ObservableObject {
+     }
+ 
+     nonisolated static func stableKey(_ id: String) -> String {
+-        let prefix = "local."
+-        guard id.hasPrefix(prefix) else { return id }
+-        return prefix + DatabaseStore.canonicalOverrideKey(String(id.dropFirst(prefix.count)))
++        SongKey.stable(id)
+     }
+ 
+     nonisolated static func restoredItems(_ items: [MediaItem]) -> [MediaItem] {
+diff --git a/Backroom/Core/Library/SongKey.swift b/Backroom/Core/Library/SongKey.swift
+new file mode 100644
+index 00000000..b3d364db
+--- /dev/null
++++ b/Backroom/Core/Library/SongKey.swift
+@@ -0,0 +1,19 @@
++import Foundation
++
++enum SongKey {
++    static func canonicalPath(_ key: String) -> String {
++        guard key.hasPrefix("/") else { return key }
++        if let r = key.range(of: "/Containers/Data/Application/") {
++            let tail = key[r.upperBound...]
++            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
++        }
++        if key.hasPrefix("/var/") { return "/private" + key }
++        return key
++    }
++
++    static func stable(_ id: String) -> String {
++        let prefix = "local."
++        guard id.hasPrefix(prefix) else { return id }
++        return prefix + canonicalPath(String(id.dropFirst(prefix.count)))
++    }
++}
+diff --git a/Tests/BackroomCoreTests/SongKeyTests.swift b/Tests/BackroomCoreTests/SongKeyTests.swift
+new file mode 100644
+index 00000000..d3d44747
+--- /dev/null
++++ b/Tests/BackroomCoreTests/SongKeyTests.swift
+@@ -0,0 +1,25 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct SongKeyTests {
++    @Test func canonicalPath() {
++        #expect(SongKey.canonicalPath("/var/mobile/Containers/Data/Application/A1/Documents/Q/01.mp3") == "Documents/Q/01.mp3", "a file in the app's folder is keyed from inside that folder")
++        #expect(SongKey.canonicalPath("/private/var/mobile/Containers/Data/Application/B2/Documents/Q/01.mp3") == "Documents/Q/01.mp3", "the same file after a reinstall or under /private keeps its key")
++        #expect(SongKey.canonicalPath("/var/mobile/Music/a.m4a") == "/private/var/mobile/Music/a.m4a", "a /var path outside the app folder is spelled with /private")
++        #expect(SongKey.canonicalPath("/private/var/mobile/Music/a.m4a") == "/private/var/mobile/Music/a.m4a", "a /private path outside the app folder stays as it is")
++        #expect(SongKey.canonicalPath("/tmp/x.mp3") == "/tmp/x.mp3", "another absolute path stays as it is")
++        #expect(SongKey.canonicalPath("Documents/Q/01.mp3") == "Documents/Q/01.mp3", "a key that is not a path stays as it is")
++        #expect(SongKey.canonicalPath("/var/mobile/Containers/Data/Application/A1") == "/private/var/mobile/Containers/Data/Application/A1", "a container folder with nothing inside it is kept whole")
++    }
++
++    @Test func stable() {
++        let first = "local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3"
++        let second = "local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3"
++        #expect(SongKey.stable(first) == "local.Documents/Q/01.mp3", "a library song's id is keyed by its place in the app folder")
++        #expect(SongKey.stable(first) == SongKey.stable(second), "two spellings of one file are one song")
++        #expect(SongKey.stable("module.tidal:123") == "module.tidal:123", "a streamed song keeps its id")
++        #expect(SongKey.stable("catalog./var/x") == "catalog./var/x", "only library ids are rewritten")
++        #expect(SongKey.stable("local.Documents/Q/01.mp3") == "local.Documents/Q/01.mp3", "a key already stable stays the same")
++    }
++}
+diff --git a/docs/maintainability-map/ledger.tsv b/docs/maintainability-map/ledger.tsv
+index 549f4b74..87aebda9 100644
+--- a/docs/maintainability-map/ledger.tsv
++++ b/docs/maintainability-map/ledger.tsv
+@@ -492,3 +492,5 @@ test	scripts/tests/library-write.test.sh	changed	R3	the perl method check f8b8ce
+ test	scripts/tests/library-write.test.sh	changed	R2a R2c	key path probe: builds the real stores as a module, lists every instance and static property of LibraryShelf, SavedRead, PlaylistStore and FavoritesStore from swift-symbolgraph-extract (internal and up), forms a key path to each in another file and fails when one is writable at run time; the four root types are named in the test (LibraryState joins with R2b); Linux only so far, the Mac list part is open
+ record	T9 library-commit.test.sh's inline FavoritesStore stand-in	closed	6749e6f7	library-commit builds the shared library harness since S3 and has no stand-in of its own (git log -S'class FavoritesStore' on the test and its folder)
+ rule	a Published.Publisher of locked data is a write handle	open	R13	assign(to:) on a copy of a Published.Publisher writes the property it came from; the shelves hand out callbacks only since R13; OfflineDownloadManager.$jobs (downloads) and PlaybackCoordinator's $queue (the queue) are the same door and belong to Z2 and R2b with R6
++test	Tests/BackroomCoreTests/SongKeyTests.swift	new	U2	SongKey.canonicalPath and SongKey.stable (moved from DatabaseStore.canonicalOverrideKey and FavoritesStore.stableKey): container paths, /var and /private, streamed ids, two spellings of one file; three mutation rows
++naming	DatabaseStore.canonicalOverrideKey, FavoritesStore.stableKey	open	U2	one-line forwards to SongKey.canonicalPath and SongKey.stable kept so the move changed no caller (about 25 call sites, a pinned guard text and two grep tests name them); one pure rename moves the callers and deletes the forwards
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index cc11c213..a9b710e6 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -53,7 +53,7 @@ U LIST (my review of 52c850bf..f3af9fed, sent Dec 12 13:16 UTC):
+ U1 (fix; star-1 and star-4). Two sources for one answer. The star's LOOK still reads FavoritesStore (QueueListView.swift:117, NowPlayingView.swift:229-231, BackroomAccessories.swift:108-111 and :135, PlaybackMenuContent.swift:286, AlbumDetailView.swift:1497, LocalArtistCatalogView.swift:551, AlbumRowDownloads.swift:275) while the TAP flips LibraryState's own answer. They agree in the app today (the feed is synchronous), but when they differ the first tap does nothing: probe output `DIVERGE tap1: state=true store=true toggled=[]`, `tap2: ... toggled=["m.d2"]`; the old form unfavorited on tap 1. And nothing stops a new site from writing `.favorite(x, <answer>)` with the `!` dropped: planted in LocalArtistCatalogView.swift:553, one-state.sh and swiftlint both pass.
+ Required: (a) the look reads LibraryState.isFavorite at those sites, so look and tap are one answer and views stop reading FavoritesStore; nothing changes on screen. (b) no view can hand apply a Bool it worked out itself. A shape that does it: besides .favoriteToggled(item), one case for a set (Favorite All and the Add to Playlist Favorites row: on unless all are favorites already; the state decides) and one for removal (the Favorites swipe, the sign-out cleanup); then .favorite(MediaItem, Bool) has no caller outside the state and can go or become unreachable from views. Keep each site's note behavior exactly as today (the owner has not answered the Queue › Recent question yet). If you see a smaller shape with the same result, take it.
+ 
+-partly: the commit "library-apply taps the star on two spellings of one file" (id in a later commit) added the checks and keyed the stand-in store like the real one; stableKey's move into Core with a suite and rows is open. U2 (fix; star-2). The stable key is untested on the star path. Two plants pass library-apply and library-commit: `.favoriteToggled` reading `favorites.contains(item.id)` in place of `isFavorite(item.id)`; `setFavorite` keyed by the raw id. Every test id is `m.*`, which stableKey leaves alone, and the harness FavoritesStore stand-in (library-harness.sh:8-12) compares raw ids where the real store compares stableKey. Required: a star-tap check with a `local.` id carrying a full container path, and a second spelling of the same file: a tap on one unfavorites both. The stand-in must key the way the real store does; best is that stableKey lives in Core with its suite and rows and the harness compiles the real function.
++closed: the commits "library-apply taps the star on two spellings of one file" (the checks) and "The stable song key lives in Core" (the move), ids in a later commit. U2 (fix; star-2). The stable key is untested on the star path. Two plants pass library-apply and library-commit: `.favoriteToggled` reading `favorites.contains(item.id)` in place of `isFavorite(item.id)`; `setFavorite` keyed by the raw id. Every test id is `m.*`, which stableKey leaves alone, and the harness FavoritesStore stand-in (library-harness.sh:8-12) compares raw ids where the real store compares stableKey. Required: a star-tap check with a `local.` id carrying a full container path, and a second spelling of the same file: a tap on one unfavorites both. The stand-in must key the way the real store does; best is that stableKey lives in Core with its suite and rows and the harness compiles the real function.
+ 
+ closed: the commit "library-apply checks what the state shows" (id in a later commit) U3 (fix; harness-1). Nothing checks what the STATE shows after the applies 13f37763 widened. Six plants in LibraryState.swift pass both tests: a tag edit that leaves the title unchanged in state; a tag edit to a kept (non-library) song dropped; a cover not applied to the album's tracks; downloads that never update after the first list; queue position forced to 0; a deleted playlist's name kept. library-commit cannot see them: its awk copies the whole class into LibraryStateBefore except commit(), so a plant lands in both copies. Required: after .tags, .merge, .cover, .downloads, .queue and .playlists, assert the state (song title, the album that holds the song, kept songs, track artwork, downloads, queuePosition, playlistNames), each with its plant recorded.
+ 
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index 9be2bf3f..2717b7f2 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -255,3 +255,6 @@ Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(
+ Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
+ Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
+ Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify
++Backroom/Core/Library/SongKey.swift	if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }	if let slash = tail.firstIndex(of: "/") { return String(tail[slash...]) }	SongKeyTests	a file in the app folder is keyed with a leading slash, so favorites and tag edits miss it after a reinstall
++Backroom/Core/Library/SongKey.swift	if key.hasPrefix("/var/") { return "/private" + key }	if key.hasPrefix("/private/") { return String(key.dropFirst(8)) }	SongKeyTests	a /var and a /private spelling of one file outside the app folder are two songs
++Backroom/Core/Library/SongKey.swift	guard id.hasPrefix(prefix) else { return id }	guard id.hasPrefix("module.") else { return id }	SongKeyTests	streamed ids are rewritten as paths and library ids are left with their container folder
+diff --git a/scripts/tests/duplicate-library.test.sh b/scripts/tests/duplicate-library.test.sh
+index 1aea049d..ec849823 100755
+--- a/scripts/tests/duplicate-library.test.sh
++++ b/scripts/tests/duplicate-library.test.sh
+@@ -8,5 +8,5 @@ entry=$tmpdir/version-duplicates.swift
+ cp Backroom/Core/Albums/VersionDuplicates.swift "$entry"
+ folderKeys=$tmpdir/folder-keys.swift
+ { echo 'import Foundation'; echo 'extension DatabaseStore {'; sed -n '/static func canonicalOverrideKey/,/^    }/p' Backroom/Backend/Library/DatabaseStore.swift; echo '}'; } > "$folderKeys"
+-swiftc -D DEBUG -o "$out" "$lib" "$entry" "$folderKeys" Backroom/Core/Duplicates/DuplicateFinder.swift scripts/tests/duplicate-library/stubs.swift scripts/tests/duplicate-library/main.swift 2>&1 || exit 1
++swiftc -D DEBUG -o "$out" "$lib" "$entry" "$folderKeys" Backroom/Core/Library/SongKey.swift Backroom/Core/Duplicates/DuplicateFinder.swift scripts/tests/duplicate-library/stubs.swift scripts/tests/duplicate-library/main.swift 2>&1 || exit 1
+ "$out" "$tmpdir"
+diff --git a/scripts/tests/lib/library-harness.sh b/scripts/tests/lib/library-harness.sh
+index 6c75a162..3c2b1087 100644
+--- a/scripts/tests/lib/library-harness.sh
++++ b/scripts/tests/lib/library-harness.sh
+@@ -26,7 +26,7 @@ library_harness() {
+     print -r -- '}'
+     sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
+   } > $dir/real.swift
+-  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
++  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" "$app/Core/Library/SongKey.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+     "$app/Backend/State/LibraryState.swift")
+   harness_flags=(-warnings-as-errors)
+   if [[ $mode == stand-in ]]; then
+-- 
+2.43.0
+

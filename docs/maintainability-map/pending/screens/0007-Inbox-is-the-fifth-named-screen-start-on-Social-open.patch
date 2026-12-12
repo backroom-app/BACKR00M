@@ -1,0 +1,205 @@
+From 28512ecefa8c6e693f80bdea146590419c641c4a Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:09:10 +0000
+Subject: [PATCH 7/7] Inbox is the fifth named screen: start on Social, open
+ the inbox once, then wait for it to be still (C6)
+
+- NamedScreen.inbox: home page Social, route .via(start: .social,
+  action: .openInbox, mark: .inbox); ScreenMark.inbox with its one
+  marker on SocialInbox where SocialView's pager builds it.
+  ScreenAction.openInbox and its call in ScreenLaunch already existed
+  (C1, C4). The step's 25 minutes still hold 5 + 5 x 2 x 1.5 = 20.
+- docs/DEBUG-HOOKS.md lists inbox; docs/DESIGN-MAP.md regenerated
+  (SocialView lines moved by one).
+
+Proven on Linux: core-package.sh 363 tests passed, with
+NamedScreenTests.inboxOpensFromSocial (the route, and ScreenSettle(.inbox)
+answering act, wait, wait, ready); its mutation row (the route turned
+into .direct(.inbox)) killed by scripts/mutations.sh; mutations-rows ok;
+screen-marks.test.sh ok (5 marks, each once); screens-take.test.sh ok
+with five names; swiftlint --strict with the baseline, swift-parse,
+design-map, notes-check ok. Mac: five pictures, equal twice, on the
+next Screens run.
+
+No-test: the marker is app code run only by the Screens job; the rule it feeds is NamedScreenTests
+Test-edit: Tests/BackroomCoreTests/NamedScreenTests.swift, a case for the new screen; its mutation row is the proof
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ Backroom/Core/Support/NamedScreen.swift       |  8 +++++-
+ Backroom/Views/Social/SocialView.swift        |  1 +
+ .../BackroomCoreTests/NamedScreenTests.swift  | 13 ++++++++++
+ docs/DEBUG-HOOKS.md                           |  2 +-
+ docs/DESIGN-MAP.md                            | 26 +++++++++----------
+ scripts/mutations.tsv                         |  1 +
+ 6 files changed, 36 insertions(+), 15 deletions(-)
+
+diff --git a/Backroom/Core/Support/NamedScreen.swift b/Backroom/Core/Support/NamedScreen.swift
+index e0d5356b..ec7497d1 100644
+--- a/Backroom/Core/Support/NamedScreen.swift
++++ b/Backroom/Core/Support/NamedScreen.swift
+@@ -5,6 +5,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+     case libraryEmpty = "library-empty"
+     case social
+     case settings
++    case inbox
+ 
+     var homePage: HomePage? {
+         switch self {
+@@ -12,6 +13,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         case .libraryEmpty: .library
+         case .social: .social
+         case .settings: .library
++        case .inbox: .social
+         }
+     }
+ 
+@@ -21,6 +23,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         case .libraryEmpty: false
+         case .social: false
+         case .settings: true
++        case .inbox: false
+         }
+     }
+ 
+@@ -30,6 +33,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         case .libraryEmpty: .direct(.libraryHome)
+         case .social: .direct(.social)
+         case .settings: .direct(.settings)
++        case .inbox: .via(start: .social, action: .openInbox, mark: .inbox)
+         }
+     }
+ 
+@@ -39,6 +43,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         case .libraryEmpty: .libraryEmpty
+         case .social: .none
+         case .settings: .none
++        case .inbox: .none
+         }
+     }
+ 
+@@ -48,6 +53,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+         case .libraryEmpty: false
+         case .social: false
+         case .settings: false
++        case .inbox: false
+         }
+     }
+ 
+@@ -66,7 +72,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
+ }
+ 
+ enum ScreenMark: String, CaseIterable, Sendable {
+-    case terms, libraryHome, social, settings
++    case terms, libraryHome, social, settings, inbox
+ 
+     static func isShown(frame: CGRect, in bounds: CGRect) -> Bool {
+         frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))
+diff --git a/Backroom/Views/Social/SocialView.swift b/Backroom/Views/Social/SocialView.swift
+index 0321abb1..fe46284f 100644
+--- a/Backroom/Views/Social/SocialView.swift
++++ b/Backroom/Views/Social/SocialView.swift
+@@ -36,6 +36,7 @@ struct SocialView: View {
+         }) { index in
+             if index == 0 {
+                 SocialInbox()
++                    .screenMark(.inbox)
+             } else {
+                 SocialFeed()
+                     .screenMark(.social)
+diff --git a/Tests/BackroomCoreTests/NamedScreenTests.swift b/Tests/BackroomCoreTests/NamedScreenTests.swift
+index 5660431f..0b6a02fc 100644
+--- a/Tests/BackroomCoreTests/NamedScreenTests.swift
++++ b/Tests/BackroomCoreTests/NamedScreenTests.swift
+@@ -40,6 +40,19 @@ struct NamedScreenTests {
+         #expect(NamedScreen.settings.homePage == .library && NamedScreen.settings.route.target == .settings)
+     }
+ 
++    @Test func inboxOpensFromSocial() {
++        guard case .via(let start, let action, let mark) = NamedScreen.inbox.route else {
++            Issue.record("inbox is reached in two steps")
++            return
++        }
++        #expect(start == .social && action == .openInbox && mark == .inbox)
++        #expect(NamedScreen.inbox.homePage == .social)
++        var rule = ScreenSettle(.inbox)
++        let social = Tick(marks: [.social], fingerprint: 3)
++        let inbox = Tick(marks: [.inbox], fingerprint: 4)
++        #expect(answers(&rule, [social, inbox, inbox, inbox]) == [.act(.openInbox), .wait, .wait, .ready], "Social shows, the inbox opens, then two still ticks")
++    }
++
+     @Test func everyHomePageIsShown() {
+         for screen in NamedScreen.allCases {
+             guard let page = screen.homePage else { continue }
+diff --git a/docs/DEBUG-HOOKS.md b/docs/DEBUG-HOOKS.md
+index 9f431c54..1f273593 100644
+--- a/docs/DEBUG-HOOKS.md
++++ b/docs/DEBUG-HOOKS.md
+@@ -81,7 +81,7 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
+ | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
+ | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
+ | `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
+-| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
++| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings, inbox): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
+ | `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
+ | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
+ | `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |
+diff --git a/docs/DESIGN-MAP.md b/docs/DESIGN-MAP.md
+index a2dd9a20..7c704b58 100644
+--- a/docs/DESIGN-MAP.md
++++ b/docs/DESIGN-MAP.md
+@@ -1968,28 +1968,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
+ 
+ **SocialChatRow** (`Social/SocialView.swift`)
+ 
+-- spacing 12: `Design.Space.l` (line 278)
+-- spacing 2: `Design.Space.xxs` (line 281)
+-- padding 8: `Design.Space.m` (line 299)
++- spacing 12: `Design.Space.l` (line 279)
++- spacing 2: `Design.Space.xxs` (line 282)
++- padding 8: `Design.Space.m` (line 300)
+ 
+ **SocialFeed** (`Social/SocialView.swift`)
+ 
+-- padding 8: `Design.Space.m` (line 201)
++- padding 8: `Design.Space.m` (line 202)
+ 
+ **SocialNotesRow** (`Social/SocialView.swift`)
+ 
+-- constant 84: `Design.Social.noteSide` (line 231)
+-- constant 32: `Design.Social.noteAvatar` (line 232)
+-- constant 10: `Design.Social.noteHang` (line 233)
+-- padding 2: `Design.Space.xxs` (line 244)
+-- corner 2: `Design.Space.xxs` (line 245)
+-- padding 4: `Design.Space.xs` (line 247)
+-- padding 8: `Design.Space.m` (line 269)
++- constant 84: `Design.Social.noteSide` (line 232)
++- constant 32: `Design.Social.noteAvatar` (line 233)
++- constant 10: `Design.Social.noteHang` (line 234)
++- padding 2: `Design.Space.xxs` (line 245)
++- corner 2: `Design.Space.xxs` (line 246)
++- padding 4: `Design.Space.xs` (line 248)
++- padding 8: `Design.Space.m` (line 270)
+ 
+ **View** (`Social/SocialView.swift`)
+ 
+-- spacing 8: `Design.Space.m` (line 311)
+-- padding 24: `Design.Space.xxxl` (line 316)
++- spacing 8: `Design.Space.m` (line 312)
++- padding 24: `Design.Space.xxxl` (line 317)
+ 
+ **BackroomShareTile** (`Social/SongShareSheet.swift`)
+ 
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index eea47bdf..ca8899b8 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -274,3 +274,4 @@ Backroom/Core/Support/NamedScreen.swift	if let animating = tick.animating {	if l
+ Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	} else if let changed = tick.animating {	NamedScreenTests	a never-still fail does not name the changed part
+ Backroom/Core/Support/NamedScreen.swift	case .settings: true	case .settings: false	NamedScreenTests	the settings screen never pushes Settings
+ Backroom/Core/Support/NamedScreen.swift	case .social: .social	case .social: .library	NamedScreenTests	the social screen starts on the Library page
++Backroom/Core/Support/NamedScreen.swift	case .inbox: .via(start: .social, action: .openInbox, mark: .inbox)	case .inbox: .direct(.inbox)	NamedScreenTests	the inbox screen waits for an inbox nothing opens
+-- 
+2.43.0
+

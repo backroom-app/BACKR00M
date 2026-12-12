@@ -1,0 +1,124 @@
+From 75c8edd904ab67c9fc66956810175f7b48f0d664 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:46:40 +0000
+Subject: [PATCH 07/20] Every library harness build treats warnings as errors
+ (U5, first part)
+
+The library harness built without -warnings-as-errors, so a stand-in that drifted from the real
+declaration in a way the compiler only warns about still built and passed: the review's example,
+the stand-in PlaylistStore.applyHistory without `async`, left LibraryState's `await` with nothing
+async in it. library_harness now starts harness_flags with -warnings-as-errors, and library-apply,
+library-commit and library-write pass them to every swiftc they run (library-write's symbol-graph
+step names the Combine folder directly, since the flags no longer start with it).
+
+Proven: with the stand-in's applyHistory made synchronous, library-apply now fails to build with
+"LibraryState.swift:98:13: error: no 'async' operations occur within 'await' expression" (it built
+and passed before). The flag also found one warning in library-apply's own main.swift, `await run()`
+on a synchronous function; the `await` is dropped. library-apply 40 ok, library-commit 16000 changes
+same state, library-write 25 ok.
+Left of U5: replace the stand-ins whose rules can live in Core by the real types, and a Mac-list
+file that calls each remaining stand-in's API against the real sources.
+
+Test-edit: scripts/tests/library-apply.test.sh and scripts/tests/library-commit.test.sh, their swiftc lines pass $harness_flags (now -warnings-as-errors); scripts/tests/library-apply/main.swift, `await run()` becomes `run()` (run is synchronous; the new flag turns the warning into an error); scripts/tests/lib/library-harness.sh, harness_flags starts with -warnings-as-errors and real mode appends to it; scripts/tests/library-write.test.sh, the symbol-graph step names -I $tmpdir/combine instead of the first two harness flags
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/queue.md      | 2 +-
+ scripts/tests/lib/library-harness.sh   | 4 ++--
+ scripts/tests/library-apply.test.sh    | 2 +-
+ scripts/tests/library-apply/main.swift | 2 +-
+ scripts/tests/library-commit.test.sh   | 2 +-
+ scripts/tests/library-write.test.sh    | 2 +-
+ 6 files changed, 7 insertions(+), 7 deletions(-)
+
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index c41daf82..9c057245 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -59,7 +59,7 @@ U3 (fix; harness-1). Nothing checks what the STATE shows after the applies 13f37
+ 
+ U4 (fix; harness-2). The Work stand-in runs Work.io.write bodies at once on the caller (stubs.swift:27-33); the real lane queues them. The merge, unmerge and tag-persist checks read the log right after apply and never await LibraryWriter.settled(). A plant that runs mergeAlbums on the caller passes. Required: the stand-in lane queues, logs, and runs only on flush; the checks await settled() and expect those lines only after it.
+ 
+-U5 (fix; harness-3). Stand-ins drift and nothing on Linux notices. The harness builds without -warnings-as-errors: a stand-in applyHistory that lost `async` still built and passed. Found by comparing each stand-in with the real declaration: mergeFields does not trim (a whitespace title writes in the stand-in, the real one refuses; an empty artist stays "" where the real one makes it nil); the PlaylistStore stand-in logs rename, reorder, remove, delete and move for playlists never created, where the real store returns early, trims names and refuses empty ones (the order check leans on that logging); UserPlaylist has a memberwise init the real type lacks. Required: -warnings-as-errors on the harness build; every stand-in whose rules can live in Core is replaced by the real Core type (your PlaylistBook from S5 and T2's storage type should remove most of the PlaylistStore stand-in: say which stand-ins remain after the T round and why); for the ones that remain, the Mac list compiles one file that calls each stand-in's API exactly as the harness does, against the real app sources, so signature drift fails there.
++partly: the commit "Every library harness build treats warnings as errors" (id in a later commit) did the -warnings-as-errors part; the stand-ins' replacement and the Mac drift check are open. U5 (fix; harness-3). Stand-ins drift and nothing on Linux notices. The harness builds without -warnings-as-errors: a stand-in applyHistory that lost `async` still built and passed. Found by comparing each stand-in with the real declaration: mergeFields does not trim (a whitespace title writes in the stand-in, the real one refuses; an empty artist stays "" where the real one makes it nil); the PlaylistStore stand-in logs rename, reorder, remove, delete and move for playlists never created, where the real store returns early, trims names and refuses empty ones (the order check leans on that logging); UserPlaylist has a memberwise init the real type lacks. Required: -warnings-as-errors on the harness build; every stand-in whose rules can live in Core is replaced by the real Core type (your PlaylistBook from S5 and T2's storage type should remove most of the PlaylistStore stand-in: say which stand-ins remain after the T round and why); for the ones that remain, the Mac list compiles one file that calls each stand-in's API exactly as the harness does, against the real app sources, so signature drift fails there.
+ 
+ closed: the commit "The library harness compiles the real AlbumOrder.swift" (id in a later commit) U6 (nit; harness-4). stubs.swift:23-25 still hand-copies AlbumOrder.titleBefore; the real Backroom/Core/Library/AlbumOrder.swift builds in the harness (tried: both tests pass with it). Compile the real file.
+ 
+diff --git a/scripts/tests/lib/library-harness.sh b/scripts/tests/lib/library-harness.sh
+index 8d590c78..c79083a4 100644
+--- a/scripts/tests/lib/library-harness.sh
++++ b/scripts/tests/lib/library-harness.sh
+@@ -27,7 +27,7 @@ library_harness() {
+   } > $dir/real.swift
+   harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+     "$app/Backend/State/LibraryState.swift")
+-  harness_flags=()
++  harness_flags=(-warnings-as-errors)
+   if [[ $mode == stand-in ]]; then
+     harness_sources+=($PWD/scripts/tests/library-apply/store-stand-ins.swift)
+   else
+@@ -37,7 +37,7 @@ library_harness() {
+     mkdir -p $dir/combine
+     swiftc -swift-version 6 -parse-as-library -emit-library -static -emit-module -module-name Combine -emit-module-path $dir/combine/Combine.swiftmodule \
+       -o $dir/combine/libCombine.a $lib/combine-stand-in.swift >$dir/combine/build.log 2>&1 || { print -r -- "FAIL: the Combine stand-in does not build"; cat $dir/combine/build.log; return 1 }
+-    harness_flags=(-I $dir/combine -L $dir/combine -lCombine)
++    harness_flags+=(-I $dir/combine -L $dir/combine -lCombine)
+     harness_probes=$app/Debug/LibraryWriteProbes.swift
+   fi
+ }
+diff --git a/scripts/tests/library-apply.test.sh b/scripts/tests/library-apply.test.sh
+index 718dbb30..dab292c4 100755
+--- a/scripts/tests/library-apply.test.sh
++++ b/scripts/tests/library-apply.test.sh
+@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+ source scripts/tests/lib/library-harness.sh
+ library_harness $tmpdir
+ out=$tmpdir/library-apply-test
+-if ! swiftc -swift-version 6 -o "$out" $harness_sources scripts/tests/library-apply/main.swift >$tmpdir/build.log 2>&1; then
++if ! swiftc -swift-version 6 $harness_flags -o "$out" $harness_sources scripts/tests/library-apply/main.swift >$tmpdir/build.log 2>&1; then
+   print -r -- "FAIL the library apply test does not build:"; grep -m8 'error:' $tmpdir/build.log; exit 1
+ fi
+ SWIFT_BACKTRACE=enable=no "$out"
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index 87e4a431..fa23bd7f 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -229,7 +229,7 @@ final class Calls: @unchecked Sendable {
+     expect(Activity.subjects == ["Road"], "a reported removal names the playlist")
+ }
+ 
+-await run()
++run()
+ await runHistory()
+ await runDisk()
+ exit(failures == 0 ? 0 : 1)
+diff --git a/scripts/tests/library-commit.test.sh b/scripts/tests/library-commit.test.sh
+index c86cbcaf..1daf4bc8 100755
+--- a/scripts/tests/library-commit.test.sh
++++ b/scripts/tests/library-commit.test.sh
+@@ -28,7 +28,7 @@ awk -v ref=scripts/tests/library-commit/before-commit.txt '
+ ' $state > $tmpdir/before.swift
+ { print -r -- 'import Foundation'; print -r -- 'import Observation'; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
+ out=$tmpdir/library-commit-test
+-if ! swiftc -swift-version 6 -o "$out" $harness_sources $tmpdir/before-state.swift scripts/tests/library-commit/main.swift >$tmpdir/build.log 2>&1; then
++if ! swiftc -swift-version 6 $harness_flags -o "$out" $harness_sources $tmpdir/before-state.swift scripts/tests/library-commit/main.swift >$tmpdir/build.log 2>&1; then
+   print -r -- "FAIL the library commit test does not build:"; grep -m8 'error:' $tmpdir/build.log; exit 1
+ fi
+ SWIFT_BACKTRACE=enable=no "$out" || fail=1
+diff --git a/scripts/tests/library-write.test.sh b/scripts/tests/library-write.test.sh
+index 8e7df636..5e2b8adc 100755
+--- a/scripts/tests/library-write.test.sh
++++ b/scripts/tests/library-write.test.sh
+@@ -92,7 +92,7 @@ else
+ fi
+ mkdir -p $tmpdir/graph $tmpdir/paths
+ if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/graph/Harness.swiftmodule $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
+-  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph ${harness_flags[1,2]} -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
++  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
+     -minimum-access-level internal -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
+   python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
+ import json, sys
+-- 
+2.43.0
+

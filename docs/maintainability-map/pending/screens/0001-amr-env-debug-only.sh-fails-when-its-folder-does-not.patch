@@ -1,0 +1,71 @@
+From 1bfa70e6b941f0b06b761283dc2a8cddd9e0b0c6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:39:20 +0000
+Subject: [PATCH 1/7] amr-env-debug-only.sh fails when its folder does not
+ exist (C0)
+
+It printed "ok" and exited 0 for a missing folder, so a wrong path in a
+caller (or in the test) passed as a clean scan. It now says "no folder
+to scan" and exits 1.
+
+Proof: the test gained a case that runs the script on a missing folder
+and expects a nonzero exit. scripts/tdd-red.sh
+scripts/tests/amr-env-debug-only.test.sh was red on the unfixed script
+("FAIL: a folder that does not exist passed as ok"), proof in
+.tdd/red/61d9b680...txt; with the fix the test passes and the gate's
+own call (scripts/amr-env-debug-only.sh, default Backroom) still says ok.
+
+Closes-bug: scripts/amr-env-debug-only.sh prints "ok" and exits 0 when its folder does not exist
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ ...445b29563b4a571ef21a5aba8ff421221c430898caafa36599f.txt | 7 +++++++
+ scripts/amr-env-debug-only.sh                              | 4 +++-
+ scripts/tests/amr-env-debug-only.test.sh                   | 2 ++
+ 3 files changed, 12 insertions(+), 1 deletion(-)
+ create mode 100644 .tdd/red/61d9b680906bc445b29563b4a571ef21a5aba8ff421221c430898caafa36599f.txt
+
+diff --git a/.tdd/red/61d9b680906bc445b29563b4a571ef21a5aba8ff421221c430898caafa36599f.txt b/.tdd/red/61d9b680906bc445b29563b4a571ef21a5aba8ff421221c430898caafa36599f.txt
+new file mode 100644
+index 00000000..cb0af280
+--- /dev/null
++++ b/.tdd/red/61d9b680906bc445b29563b4a571ef21a5aba8ff421221c430898caafa36599f.txt
+@@ -0,0 +1,7 @@
++test: scripts/tests/amr-env-debug-only.test.sh
++time: 2026-12-12T15:39:10Z
++tree: 13e62c982fada8254ca9d39104dd955c12501d5b
++exit: 1
++failure:
++FAIL: a folder that does not exist passed as ok: find: '/home/user/BACKR00M/.claude/worktrees/agent-af9e4d2eb1f530cb6/scripts/tests/amr-env-debug-only/missing': No such file or directory
++ok: every debug hook (AMR_* env, -AMR-*, -amr* and snapshot arguments, flag files) is inside #if DEBUG or a LaunchHooks helper
+diff --git a/scripts/amr-env-debug-only.sh b/scripts/amr-env-debug-only.sh
+index 9d0d7c4a..ab8a8e58 100755
+--- a/scripts/amr-env-debug-only.sh
++++ b/scripts/amr-env-debug-only.sh
+@@ -1,8 +1,10 @@
+ #!/bin/bash
+ set -u
+ cd "$(dirname "$0")/.." || exit 1
++dir=${1:-Backroom}
++[ -d "$dir" ] || { echo "no folder to scan: $dir"; exit 1; }
+ 
+-hits=$(find "${1:-Backroom}" -name '*.swift' -print0 | xargs -0 awk '
++hits=$(find "$dir" -name '*.swift' -print0 | xargs -0 awk '
+   FNR == 1 { depth = 0 }
+   /^[ \t]*#if[ \t]+DEBUG[ \t]*$/ { st[++depth] = "D"; next }
+   /^[ \t]*#if[ \t]+!DEBUG[ \t]*$/ { st[++depth] = "N"; next }
+diff --git a/scripts/tests/amr-env-debug-only.test.sh b/scripts/tests/amr-env-debug-only.test.sh
+index 3fd777da..16c3e737 100755
+--- a/scripts/tests/amr-env-debug-only.test.sh
++++ b/scripts/tests/amr-env-debug-only.test.sh
+@@ -5,4 +5,6 @@ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/good" 2>&1) || { pr
+ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/bad" 2>&1)
+ [[ $? -ne 0 && $out == *Hook.swift* ]] || { print -r -- "flag file read outside #if DEBUG was not caught"; fail=1 }
+ [[ $out == *Argument.swift* ]] || { print -r -- "a -amr launch argument read outside #if DEBUG was not caught"; fail=1 }
++out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/missing" 2>&1)
++[[ $? -ne 0 ]] || { print -r -- "FAIL: a folder that does not exist passed as ok: $out"; fail=1 }
+ exit $fail
+-- 
+2.43.0
+

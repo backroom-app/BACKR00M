@@ -1,0 +1,62 @@
+From 7ad38be10d8e56c569f3a649a4247f3db7ba4196 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:39:36 +0000
+Subject: [PATCH 02/20] The Gate's "test-first check as it was at the last
+ green commit" step lives in scripts/tdd-check-green.sh (V1, the move)
+
+The step's shell moves out of .github/workflows/gate.yml into its own script, unchanged in what it
+does (including the three faults V1 names, fixed in the commits after this one: it runs the old
+check from a temp folder, so the check's root is that folder's parent and it exits 0 having checked
+nothing; it takes the first ancestor in hash order; it does not bring tdd-hash.sh along). The only
+difference: the copy goes into the script's own mktemp folder instead of $RUNNER_TEMP. The workflow
+step now runs the script.
+
+No-test: a move of the step's shell into a script, same behavior; the next commit adds its test, red against this version
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ .github/workflows/gate.yml | 11 +----------
+ scripts/tdd-check-green.sh | 11 +++++++++++
+ 2 files changed, 12 insertions(+), 10 deletions(-)
+ create mode 100755 scripts/tdd-check-green.sh
+
+diff --git a/.github/workflows/gate.yml b/.github/workflows/gate.yml
+index dfe6a855..164abc17 100644
+--- a/.github/workflows/gate.yml
++++ b/.github/workflows/gate.yml
+@@ -27,13 +27,4 @@ jobs:
+           AMR_TDD_START: ${{ vars.AMR_TDD_START }}
+       - run: ./gate.sh
+       - name: Test-first check as it was at the last green commit
+-        run: |
+-          for g in $AMR_TDD_GREEN; do
+-            git merge-base --is-ancestor "$g" HEAD || continue
+-            git show "$g:scripts/tdd-check.sh" > "$RUNNER_TEMP/tdd-check-green.sh" 2>/dev/null || continue
+-            echo "test-first check from $g"
+-            rm -f .tdd/checked
+-            AMR_GATE_LISTS=scripts/gate/portable.txt zsh "$RUNNER_TEMP/tdd-check-green.sh"
+-            exit $?
+-          done
+-          echo "no green commit under HEAD has a test-first check yet"
++        run: scripts/tdd-check-green.sh
+diff --git a/scripts/tdd-check-green.sh b/scripts/tdd-check-green.sh
+new file mode 100755
+index 00000000..eeffba11
+--- /dev/null
++++ b/scripts/tdd-check-green.sh
+@@ -0,0 +1,11 @@
++#!/bin/zsh
++tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
++for g in ${=AMR_TDD_GREEN}; do
++  git merge-base --is-ancestor "$g" HEAD || continue
++  git show "${g}:scripts/tdd-check.sh" > "$tmp/tdd-check-green.sh" 2>/dev/null || continue
++  echo "test-first check from $g"
++  rm -f .tdd/checked
++  AMR_GATE_LISTS=scripts/gate/portable.txt zsh "$tmp/tdd-check-green.sh"
++  exit $?
++done
++echo "no green commit under HEAD has a test-first check yet"
+-- 
+2.43.0
+
