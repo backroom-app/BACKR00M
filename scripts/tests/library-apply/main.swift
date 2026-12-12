@@ -306,6 +306,15 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(state.playlistIDs == [road.uuidString] && state.playlistNames[night.uuidString] == nil
            && state.playlistSongs(night.uuidString).isEmpty && state.playlistNames[road.uuidString] == "Road",
            "a deleted playlist leaves the shown list, its name and its songs")
+
+    let starred = item("m.star", album: "Out")
+    state.apply(.favoriteToggled(starred))
+    expect(state.song("m.star")?.id == "m.star", "a star tap on a streamed song keeps the song readable from the state")
+    state.apply(.favoriteToggled(item("s1", album: "First")))
+    expect(state.favoriteSongs.map(\.id) == ["s1", "m.star"], "favorites list the newest star first: \(state.favoriteSongs.map(\.id))")
+    state.apply(.favoriteToggled(item("s1", album: "First")))
+    expect(state.favoriteSongs.map(\.id) == ["m.star"] && !state.favoriteOrder.contains("s1"),
+           "an unfavorited song leaves the favorites and their order: \(state.favoriteOrder)")
 }
 
 run()
