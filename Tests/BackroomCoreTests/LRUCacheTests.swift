@@ -52,4 +52,17 @@ struct LRUCacheTests {
         cache.removeAll()
         #expect(cache.count == 0 && cache.totalCost == 0, "an emptied cache costs nothing")
     }
+
+    @Test func writingAgainCountsOnlyTheNewCost() {
+        var cache = LRUCache<String, Int>(limit: 100, costLimit: 10)
+        cache.set(1, for: "a", cost: 4)
+        cache.set(2, for: "b", cost: 4)
+        cache.set(3, for: "b", cost: 4)
+        #expect(cache.totalCost == 8, "writing a key again counts its cost once")
+        cache.set(4, for: "c", cost: 2)
+        #expect(cache.peek("a") == 1 && cache.peek("b") == 3 && cache.peek("c") == 4,
+                "a cache within its cost after a rewrite keeps every value")
+        cache.set(5, for: "d", cost: 1)
+        #expect(cache.peek("a") == nil && cache.totalCost == 7, "the cache drops values only once the real cost is over")
+    }
 }
