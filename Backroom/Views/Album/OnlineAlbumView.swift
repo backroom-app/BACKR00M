@@ -87,7 +87,8 @@ struct OnlineAlbumView: View {
             return
         }
         let ids = Set(tracks.map(\.id) + Array(downloaded.values))
-        libraryAlbum = MediaLibrary.shared.albums.first { $0.tracks.contains { ids.contains($0.id) } }
+        let state = LibraryState.shared
+        libraryAlbum = state.albumIDs.lazy.compactMap { state.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } }
         TouchLog.log("online album \(album.title) in library, library page found=\(libraryAlbum != nil)")
     }
 
