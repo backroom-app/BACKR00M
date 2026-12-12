@@ -707,6 +707,7 @@ final class OfflineDownloadManager: ObservableObject {
         let items: [MediaItem]
         var automatic: Bool? = nil
         var attempts: Int? = nil
+        var favorites: Bool? = nil
     }
 
     private nonisolated static let triesPerBatch = 3
@@ -715,7 +716,8 @@ final class OfflineDownloadManager: ObservableObject {
         let tries = (saved.attempts ?? 0) + (online ? 1 : 0)
         let failed = saved.items.filter { failedIDs.contains($0.id) }
         guard !failed.isEmpty, tries < triesPerBatch else { return nil }
-        return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries)
+        return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries,
+                            favorites: saved.favorites)
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
@@ -743,8 +745,8 @@ final class OfflineDownloadManager: ObservableObject {
         pendingBatchesFile.save(batches)
     }
 
-    private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool) -> UUID {
-        let batch = PendingBatch(id: UUID(), label: label, items: items, automatic: automatic)
+    private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool, favorites: Bool = false) -> UUID {
+        let batch = PendingBatch(id: UUID(), label: label, items: items, automatic: automatic, favorites: favorites ? true : nil)
         storePendingBatches(pendingBatches() + [batch])
         return batch.id
     }
@@ -787,7 +789,8 @@ final class OfflineDownloadManager: ObservableObject {
         withRemoved { $0.formUnion(ids) }
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
-            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic,
+                                                     attempts: batch.attempts, favorites: batch.favorites)
         })
         Work.onMain { shared.clearJobs(ids) }
     }
@@ -812,7 +815,7 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch] {
-        batches.filter { $0.automatic != true }
+        batches.filter { DownloadPlan.resumeRoute(automatic: $0.automatic, favorites: $0.favorites) != .drop }
     }
 
     private var resumeWhenOnline: AnyCancellable?
@@ -830,7 +833,14 @@ final class OfflineDownloadManager: ObservableObject {
         let run = Self.resumable(saved)
         for batch in saved where !run.contains(where: { $0.id == batch.id }) { Self.removePendingBatch(batch.id) }
         for batch in run {
-            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+            switch DownloadPlan.resumeRoute(automatic: batch.automatic, favorites: batch.favorites) {
+            case .favoritesSong:
+                for item in batch.items {
+                    await downloadSong(item, to: .favorites, resuming: batch.id)
+                }
+            case .batch, .drop:
+                await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+            }
         }
     }
 
@@ -841,6 +851,26 @@ final class OfflineDownloadManager: ObservableObject {
     func isDownloading(_ id: String) -> Bool {
         guard let job = state(for: id) else { return false }
         return !job.isCompleted && job.error == nil
+    }
+
+    @discardableResult
+    func downloadSong(_ item: MediaItem,
+                      to destination: DownloadDestination = .library,
+                      resolvedStreamURL: URL? = nil,
+                      resuming resumeID: UUID? = nil) async -> URL? {
+        let fresh = !DownloadPlan.starting([item.id], running: Set(running.keys)).isEmpty
+        guard fresh, !DownloadPlan.songs([item]).isEmpty else {
+            return await download(item, to: destination, resolvedStreamURL: resolvedStreamURL)
+        }
+        let batchID = resumeID ?? Self.savePendingBatch(label: item.title, items: [item], automatic: false,
+                                                        favorites: destination == .favorites)
+        batchStatus.set("Downloading \(item.title) (0/1)…", for: batchID)
+        let saved = await download(item, to: destination, resolvedStreamURL: resolvedStreamURL)
+        batchStatus.set(nil, for: batchID)
+        if !Task.isCancelled {
+            Self.finishPendingBatch(batchID, failedIDs: saved == nil ? [item.id] : [])
+        }
+        return saved
     }
 
     func downloadBatch(_ items: [MediaItem],
