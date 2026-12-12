@@ -1,3 +1,0 @@
-Backroom/App/ContentView.swift	NSLog("[AMR] settle cap=\(cap)")
-Backroom/Backend/Downloads/AutoLibraryDownloader.swift	NSLog("[AMR][autodl] downloading %d library song(s)", pending.count)
-Backroom/Backend/Downloads/AutoLibraryDownloader.swift	NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)

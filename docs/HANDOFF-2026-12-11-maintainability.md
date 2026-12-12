@@ -175,12 +175,14 @@ Nits done: Gate and IPA read with contents-read permissions and keep no checkout
 - `./gate.sh` then runs the portable list in under two minutes and prints the step count.
 - `dpkg` may stop on zsh's config prompt inside `scripts/ci-tools.sh`; `dpkg --force-confold --configure -a` and a second run of the script finish it.
 
-## Who does what (Dec 11, evening)
+## Who does what (Dec 12)
 
-- Main chat (session_017c3W6qyRrRaqpP6wzEsRrJ): plans, reviews and talks to the owner. It writes to the branch only for notes like this section, and only after the worker's last Gate run has finished.
-- Worker (session_017c3W6rMW9RWSmnJoKsWDe6, started 20:15 UTC Dec 11): the one writer. It does the order of work above. Its permission check refused the pstack plugin, so it keeps the same discipline by hand (a decision row per choice, every unit proven by running it).
-- The main chat looks at the worker about every two hours (a scheduled task in that chat, "Check Backroom worker session").
-- If the main chat is gone, a new chat takes its place from this file and TODO.md's Maintainability section: look at the worker by its id (its state and its last messages), review what it pushed, answer its questions. If the worker has ended too, carry on with the order of work as the one writer.
+- Main chat ("Fable", session_017c3W6qyRrRaqpP6wzEsRrJ): plans, reviews every push with independent reviewers, and talks to the owner.
+- Worker (session_017c3W6qCe4yDRKWuVJ3tfPz, from Dec 12 03:32 UTC): the one writer on `claude/back-room-history-versioning-2phpu7`. It runs the queue above and reports to the main chat with send_message. When the owner gives it a bug report or a phone result, it sends it word for word, with the build it was seen on, straight to the bug chat, and tells the main chat in one line.
+- Bug chat ("Bug dump", also titled "Music app performance and UI bugs"; session_017c3W6rLdoT5771zXub1z8E, branch `claude/quirky-brahmagupta-qxvkcv`): the owner's bug chat and the only place bug reports go. Its IPA is the one the owner installs. It merges this branch before each push; its batches land here as one merge each, through the worker, when the main chat says so.
+- Earlier worker ("1", session_017c3W6rMW9RWSmnJoKsWDe6): retired; it writes nothing to any branch. If a commit of its appears on origin after eef6f808, the worker stops and tells the main chat before merging anything.
+- Standing rule (owner, Dec 12): whenever a chat is given work or taken off its work, the main chat tells the owner itself, right away, in plain words: which chat now does what, and why. The owner found out about the Dec 12 hand-off only after bringing bugs to the retired chat.
+- If the main chat is gone, a new chat takes its place from this file and TODO.md's Maintainability section: look at the worker by its id, review what it pushed, answer its questions.
 
 ## Decided so far (Dec 11)
 

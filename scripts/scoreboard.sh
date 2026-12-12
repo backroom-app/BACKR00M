@@ -1,7 +1,7 @@
 #!/bin/zsh
 cd "${AMR_GUARD_ROOT:-${0:A:h}/..}" || exit 1
 todo=${SHARED_PIECES_TODO:-TODO.md}
-tools=(app-typecheck core-package swift-parse tdd-check mutations-rows scoreboard)
+tools=(app-typecheck core-package swift-parse tdd-check mutations-rows scoreboard must-not-compile must-not-compile-ios)
 
 lines() { grep -hvE '^[[:space:]]*(#|$)' scripts/gate/*.txt 2>/dev/null | grep -oE 'scripts/[^ ]+' | sort -u }
 

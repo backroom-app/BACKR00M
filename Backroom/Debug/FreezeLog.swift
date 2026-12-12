@@ -25,7 +25,7 @@ enum FreezeLog {
     static func frozen() {
         let started = Date().addingTimeInterval(-limit)
         let stack = HangStack.capture()
-        NSLog("[AMR][hang-stack]\n%@", stack.joined(separator: "\n"))
+        debugLog("[AMR][hang-stack]\n%@", stack.joined(separator: "\n"))
         opened.set(started)
         append(FreezeEntry.opening(started, stack: stack, recent: TouchLog.recentLines()))
     }
