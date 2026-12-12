@@ -379,7 +379,7 @@ enum SocialListening {
             if change.hides { try await account.clearListening() }
             sent(change)
         } catch where !error.isCancellation {
-            NSLog("Ghost mode was not sent, trying again at the next song: %@", error.localizedDescription)
+            debugLog("Ghost mode was not sent, trying again at the next song: %@", error.localizedDescription)
         } catch {}
     }
 

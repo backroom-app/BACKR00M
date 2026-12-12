@@ -1,0 +1,1 @@
+func mustNotCompile() { NSLog("x") }
