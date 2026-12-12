@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-547 values, 1446 uses.
+547 values, 1445 uses.
 
 ## Shared values
 
@@ -538,13 +538,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **CreateDropView** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 564)
-- padding 6: `Design.Space.s` (line 569)
+- spacing 8: `Design.Space.m` (line 562)
+- padding 6: `Design.Space.s` (line 567)
 
 **CreateDropsView** (`Create/CreateView.swift`)
 
 - spacing 12: `Design.Space.l` (line 385)
 - spacing 12: `Design.Space.l` (line 386)
+- spacing 18: `Design.Create.dropTileBottom` (line 391)
 - padding 21.33: `Design.Create.dropsSide` (line 398)
 - padding 18.33: `Design.Create.dropsTop` (line 399)
 - corner 12: `Design.Corner.card` (line 461)
@@ -555,12 +556,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 8: `Design.Space.m` (line 471)
 - font 13: `Design.TextSize.footnote` (line 472)
 - font 2: `Design.Space.xxs` (line 472)
-- padding 18: `Design.Create.dropTileBottom` (line 475)
-- font 13: `Design.TextSize.footnote` (line 484)
-- padding 8: `Design.Space.m` (line 487)
-- font 13: `Design.TextSize.footnote` (line 489)
-- padding 2: `Design.Space.xxs` (line 492)
-- padding 18: `Design.Create.dropTileBottom` (line 495)
+- font 13: `Design.TextSize.footnote` (line 483)
+- padding 8: `Design.Space.m` (line 486)
+- font 13: `Design.TextSize.footnote` (line 488)
+- padding 2: `Design.Space.xxs` (line 491)
 
 **CreateSignInView** (`Create/CreateView.swift`)
 
