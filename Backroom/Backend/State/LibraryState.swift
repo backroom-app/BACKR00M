@@ -27,7 +27,7 @@ enum LibraryChange: Sendable {
     case albumIndexChanged
 }
 
-struct LibraryWrite: Sendable {
+struct LibraryWrite: ~Copyable, Sendable {
     private let sealed: Bool
 
     fileprivate init() { sealed = true }
@@ -41,18 +41,18 @@ struct LibraryWriter: Sendable {
     var unmerge: @Sendable (String) -> Void
     var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
     var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
-    var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
-    var deletePlaylist: @MainActor @Sendable (UUID) -> Void = { _ in }
-    var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void = { _, _ in }
-    var createPlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
-    var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void = { _, _ in }
-    var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void = { _, _, _ in }
-    var playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool = { _ in false }
+    var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void
+    var deletePlaylist: @MainActor @Sendable (UUID) -> Void
+    var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void
+    var createPlaylist: @MainActor @Sendable (UUID, String) -> Void
+    var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void
+    var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void
+    var playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
 
-    static let disk = LibraryWriter(
+    fileprivate static let disk = LibraryWriter(
         tags: { edits in
             var keyed: [String: DatabaseStore.TagOverride?] = [:]
             for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
@@ -99,6 +99,14 @@ struct LibraryWriter: Sendable {
                                                     restoredFrom: change.restoredFrom, label: change.label)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
+}
+
+extension PlaylistStore {
+    static let shared = PlaylistStore(LibraryWrite())
+}
+
+extension FavoritesStore {
+    static let shared = FavoritesStore(LibraryWrite())
 }
 
 extension LibraryChange {

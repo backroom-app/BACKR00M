@@ -1,7 +1,24 @@
+import Dispatch
 import Foundation
 
 enum Work {
     static let io = Lane("backroom.io")
+
+    final class Latch: Sendable {
+        private let semaphore = Dispatch.DispatchSemaphore(value: 0)
+
+        func signal() {
+            semaphore.signal()
+        }
+
+        func take() -> Bool {
+            semaphore.wait(timeout: .now()) == .success
+        }
+
+        func wait(seconds: Double) -> Bool {
+            semaphore.wait(timeout: .now() + seconds) == .success
+        }
+    }
 
     final class Lane: Sendable {
         let queue: DispatchQueue
@@ -116,7 +133,7 @@ enum Work {
         Thread.detachNewThread {
             while true {
                 let sent = CFAbsoluteTimeGetCurrent()
-                let done = DispatchSemaphore(value: 0)
+                let done = Dispatch.DispatchSemaphore(value: 0)
                 DispatchQueue.main.async { done.signal() }
                 if let onHang {
                     if done.wait(timeout: .now() + hangAfter) == .timedOut {
