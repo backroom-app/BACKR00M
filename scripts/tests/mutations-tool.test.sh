@@ -21,10 +21,13 @@ struct RulesTests {
 row() { print -r -- "Backroom/Core/Rules.swift	$1	$2	RulesTests	$3" }
 { print -r -- "file	original	replacement	suite	why"; row 'x * 2' 'x * 3' 'doubling' } > $t/killed.tsv
 out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/killed.tsv zsh scripts/mutations.sh 2>&1) || { print -r -- "FAIL: a killed plant failed the run: $out"; fail=1 }
-[[ $out == *"1 killed, 0 survived, 0 stale"* ]] || { print -r -- "FAIL: a killed plant is not counted: $out"; fail=1 }
+[[ $out == *"1 killed, 0 survived, 0 did not build, 0 stale"* ]] || { print -r -- "FAIL: a killed plant is not counted: $out"; fail=1 }
 { print -r -- "file	original	replacement	suite	why"; row 'x * 2' 'x * 3' 'doubling'; row 'age >= 18' 'age > 18' 'the edge age' } > $t/survivor.tsv
 out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/survivor.tsv zsh scripts/mutations.sh 2>&1) && { print -r -- "FAIL: a surviving plant passed the run: $out"; fail=1 }
-[[ $out == *"SURVIVED RulesTests"*"the edge age"* && $out == *"1 killed, 1 survived, 0 stale"* ]] || { print -r -- "FAIL: the survivor is not named: $out"; fail=1 }
+[[ $out == *"SURVIVED RulesTests"*"the edge age"* && $out == *"1 killed, 1 survived, 0 did not build, 0 stale"* ]] || { print -r -- "FAIL: the survivor is not named: $out"; fail=1 }
+{ print -r -- "file	original	replacement	suite	why"; row 'x * 2' 'x * )' 'a plant that does not build' } > $t/unbuilt.tsv
+out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/unbuilt.tsv zsh scripts/mutations.sh 2>&1) && { print -r -- "FAIL: a plant that does not build passed the run: $out"; fail=1 }
+[[ $out == *"UNBUILT"*"a plant that does not build"* && $out == *"0 killed, 0 survived, 1 did not build, 0 stale"* ]] || { print -r -- "FAIL: a plant that does not build is counted as killed: $out"; fail=1 }
 { print -r -- "file	original	replacement	suite	why"; row 'x * 5' 'x * 3' 'gone code' } > $t/stale.tsv
 out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/stale.tsv zsh scripts/mutations.sh 2>&1) && { print -r -- "FAIL: a plant whose code is gone passed the run: $out"; fail=1 }
 [[ $out == *"STALE (gone code)"* ]] || { print -r -- "FAIL: a stale plant is not named: $out"; fail=1 }
