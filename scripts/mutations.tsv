@@ -152,3 +152,6 @@ Backroom/Core/Shared/ShareText.swift	"\($0.offset + 1). \($0.element)"	"\($0.off
 Backroom/Core/Shared/Hashing.swift	Array(Insecure.MD5.hash(data: Data(text.utf8))).hex	Array(Insecure.SHA1.hash(data: Data(text.utf8))).hex	HashingTests	Last.fm signatures made with the wrong hash
 Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map { String($0, radix: 16) }.joined()	HashingTests	hex names lose the leading zero of small bytes, so saved file names change
 Backroom/Core/History/SessionArtists.swift	return left != right ? left < right : $0.name < $1.name	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
+Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
+Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0 else { return nil }	guard failed >= 0 else { return nil }	DownloadPlanTests	review: toast with nothing failed
+Backroom/Core/Modules/DefaultModules.swift	!installed.contains($0) && !offered.contains($0)	!installed.contains($0)	DefaultModulesTests	review: removed default comes back
