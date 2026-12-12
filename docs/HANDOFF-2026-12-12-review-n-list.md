@@ -14,6 +14,12 @@ For the next chat on this branch. The owner cannot read code: answer in short pl
 - A landing is blocked only by: a red bar; a hole ordinary code could fall into in something recorded as closed; a record claiming more than is held; a check deleted without an equal replacement; an unreported change of look, words, timing or order. Tricks (Mirror, casts, respelling) no longer count. N10's nits are optional.
 - Do not hold a push for the N list: push what is built; the reviewer checks each push against the list above only.
 
+## Pushing now (owner, 18:14 UTC Dec 12, through the reviewer)
+
+- Nothing waits for a Mac build any more: Linux blocks (the full local gate, then Gate and Mutations on GitHub); Mac results (IPA, Release build) are read when they come and a red one is fixed forward. Push when the local gate is green; don't wait for the reviewer or for Macs.
+- The shared main line is `claude/back-room-history-versioning-2phpu7` (the writer, session_017c3W6pSJZdpeCjtefNoxQj, merges into it). 1fa4d497 landed there (bar read 18:17 UTC). Its workflows let a running run finish (`cancel-in-progress: false`); this branch gets them by merging the main line's head.
+- Landed but still owes a Mac proof: everything in 7d86cc4c..1fa4d497 (M6 to M13, N1 to N4, N5b, the landing fix), until IPA 49006539131 (Build, Package, Mac list, with the new location-error-domain.test.sh) and Release build 49006539051 on 1fa4d497 are green. Keep this list: add each landed head whose IPA or Release build has not passed, and take it off when it has.
+
 ## Done
 
 - Landing fix 013b9d98 (one commit on 850f6489, the reviewer's only blocker in its review of 7d86cc4c..850f6489): reaction-sheet.test.sh has its name scan back beside the route check; the CLAUDE.md row and the M9 line say what is held. Pushed and passed the reviewer's check. Then, because GitHub had almost no Macs and the local commits sat only in this container, the reviewer asked for 1fa4d497 (013b9d98 merged with aa6d5cf6, f9240251 and the hand-off notes; local gate 355 steps, 0 failed) to be pushed: it is, and its delta was reviewed with no blocker. The landing is 1fa4d497 once the reviewer writes "bar read on 1fa4d497"; push nothing to the branch before that (every push cancels the waiting runs).
@@ -28,7 +34,7 @@ Nothing new since the Dec 12 answers already quoted in TODO (waveform always, 3 
 
 ## Next, in order
 
-1. Push aa6d5cf6 and f9240251 with the rest below only after a full local gate and when no IPA run is going on this branch.
+1. aa6d5cf6 and f9240251 are pushed and landed (in 1fa4d497). If the merge of the main line's head into this branch is not on GitHub yet (see "Pushing now"), do it first: fetch `claude/back-room-history-versioning-2phpu7`, merge it, full local gate, push.
 2. N6 (Core, tests only): end withTheSwitchOffASessionAsksNothingAndWaitsForNothing and withTheAppOffScreenASessionAsksNothingAndWaitsForNothing with `#expect(steps == SessionPlaceSteps())` (in the second, before its last find); row: `guard on, open, access != .refused else { return [] }` to `guard on, open, access != .refused else { if !on { asking = true }; return [] }`.
 3. N7 (tests only): offeringAddsToTheStoredRecord uses a reader that records its key (like neverRecordedIsReadAsNeverRecorded); row `read("x")` in offering(_:stored:).
 4. N8 (Core): answered and located take the switch (and answered also whether the app is open). Plan: a shape commit first (new signatures, same behavior), then red cases, then the fix: answered with the switch off forgets and asks nothing; an Allow answer off screen gives no locate and the sessions keep waiting for the next find; located with the switch off names nothing. Write in the session places row that a fix asked for while the app was open may land after it closes and is still used.
@@ -38,7 +44,7 @@ Nothing new since the Dec 12 answers already quoted in TODO (waveform always, 3 
 8. N10 rest (optional under the new rules): the glass-swell CLAUDE.md row names the two other gaps (or say M7 closed them: rows 386 and 387 are the reviewer's c1 and c3; try the reviewer's exact plant `chain(from: start.flatMap(parent), ...)` in ClipHold.unclip first); TODO song-matching line titled in screen words ("Songs found for a friend's song or an import can come from another artist with a similar name (Drake Bell for Drake)") with its commit ids moved to the review sheet.
 9. Not blocking, from the review of 850f6489 (do after the landing if at all): refreshStack is the one of the nine MiniBarFrame functions not pinned whole (one line); M10's report should say "any number CatalogRow reads (ids, lengths, track and disc numbers)"; M10 and M12 have no owner check line in TODO; M8's "three plants caught" were hand runs, not plants in the test; location-error-domain.test.sh fails instead of skipping on Linux when both lists are given.
 10. Nits from the review of 013b9d98..1fa4d497 (for whoever next touches those files): SessionPlaceFinder still reads and writes the switch itself (the located() guard, refuseLoudly, turnOffQuietly), so "decided in one place" holds for find only (rows N5 and N8 say so); with the switch off, SessionPlaceFinder.shared and its CLLocationManager are now made at the first session (nothing is asked): better made only when the switch is on; the new BarWatch case's first #expect checks a stored field, the second alone kills the plant.
-11. Then A1 again (one credit type in Core) once the reviewer sends the 121-pair table.
+11. Then A1 again (one credit type in Core; the reviewer's go is given): ask the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) for the 121-pair artist table before starting A1 (47 title and artist pairs that must not match, 74 that must).
 
 Owner questions still open: K7 album star, privacy wording and date, pink Reset button screenshot, which screen lags in Low Power Mode, Create upload count wording.
 
