@@ -5,13 +5,7 @@ fail=0
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 core=$app/Core/Shared/LoadingRing.swift
 view=$app/Views/Shared/LoadingRingView.swift
-if [[ ! -f $core ]]; then
-  print -r -- "FAIL: the loader is not the glass ring: its spin, lean and turn should come from $core (owner, Dec 12: it spins flat like a pinwheel while it turns in 3D, in glass)"; fail=1
-elif swiftc -o "$tmpdir/loading-ring-test" $core scripts/tests/loading-ring/main.swift 2>&1; then
-  "$tmpdir/loading-ring-test" || fail=1
-else
-  print -r -- "FAIL: the glass ring's motion ($core) does not build on its own"; fail=1
-fi
+[[ -f $core ]] || { print -r -- "FAIL: the loader is not the glass ring: its spin, lean and turn should come from $core (owner, Dec 12: it spins flat like a pinwheel while it turns in 3D, in glass; the motion checks are Tests/BackroomCoreTests/LoadingRingTests.swift)"; fail=1 }
 if [[ ! -f $view ]]; then
   print -r -- "FAIL: no shared glass ring view ($view)"; fail=1
 else
