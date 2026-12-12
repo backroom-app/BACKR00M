@@ -16,7 +16,6 @@ struct NativeDotsMenu: UIViewRepresentable {
     var downloadOffline: (() -> Void)? = nil
     var shareItems: (() -> [any Sendable])? = nil
     var shareSong: MediaItem? = nil
-    @ObservedObject private var mod = ModSettings.shared
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
@@ -37,7 +36,7 @@ struct NativeDotsMenu: UIViewRepresentable {
 
     func updateUIView(_ button: UIButton, context: Context) {
         context.coordinator.parent = self
-        button.tintColor = mod.plainContextMenus ? .white : nil
+        button.tintColor = .white
     }
 
     private func makeMenu(_ coordinator: Coordinator) -> UIMenu {
