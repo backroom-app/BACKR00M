@@ -1,4 +1,5 @@
 import Foundation
+import MediaPlayer
 import UIKit
 
 struct CoverPicture: @unchecked Sendable {
@@ -116,5 +117,39 @@ enum Covers {
             ArtworkDiary.note("ArtworkView file miss: \(live.lastPathComponent) stored=\(url.path)")
         }
         return nil
+    }
+}
+
+extension Covers {
+    static func prepareMotion(for song: MediaItem) async {
+        await AnimatedArtworkService.shared.prepare(for: song)
+    }
+
+    static func motion(for song: MediaItem) -> URL? {
+        AnimatedArtworkService.shared.motionAssetURL(for: song)
+    }
+
+    static func lockScreenMotion(for song: MediaItem) -> MPMediaItemAnimatedArtwork? {
+        AnimatedArtworkService.shared.cachedArtwork(for: song)
+    }
+
+    static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL? {
+        await AnimatedArtworkService.shared.albumMotionVideo(albumTitle: albumTitle, artist: artist, type: type, storeID: storeID)
+    }
+
+    static func albumMotionNow(albumTitle: String, artist: String, type: String = "square") -> URL? {
+        AnimatedArtworkService.shared.cachedAlbumMotionVideo(albumTitle: albumTitle, artist: artist, type: type)
+    }
+
+    static func forgetMotion(moduleID: String, servedMotion: Bool?) {
+        AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)
+    }
+
+    static func forgetMotionMisses() {
+        AnimatedArtworkService.shared.forgetMisses()
+    }
+
+    nonisolated static func sweepMotionFiles() async {
+        await AnimatedArtworkService.sweepMotionFiles()
     }
 }
