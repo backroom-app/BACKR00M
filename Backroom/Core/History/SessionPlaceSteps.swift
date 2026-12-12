@@ -44,6 +44,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
     private var lastEnd: LastEnd?
     private var asking = false
     private var askedBySwitch = false
+    private var locating = false
 
     var waiting: [Wait] { queue.map(\.wait) }
 
@@ -68,19 +69,19 @@ struct SessionPlaceSteps: Equatable, Sendable {
             lastEnd = LastEnd(id: id, at: now)
         }
         queue.append(Waiting(wait: Wait(id: id, end: end), since: now))
-        return access == .allowed ? [.locate] : ask(bySwitch: false)
+        return access == .allowed ? locate() : ask(bySwitch: false)
     }
 
     mutating func answered(_ access: Access) -> [Step] {
         guard asking, access != .unknown else { return [] }
         asking = false
-        if access == .allowed { return waiting.isEmpty ? [] : [.locate] }
+        if access == .allowed { return waiting.isEmpty ? [] : locate() }
         queue = []
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
     private mutating func turnedOff() -> [Step] {
-        (queue, tries, asking) = ([], 0, false)
+        (queue, tries, asking, locating) = ([], 0, false, false)
         return [.stop]
     }
 
@@ -103,7 +104,13 @@ struct SessionPlaceSteps: Equatable, Sendable {
     }
 
     private mutating func forget() {
-        (queue, tries) = ([], 0)
+        (queue, tries, locating) = ([], 0, false)
+    }
+
+    private mutating func locate() -> [Step] {
+        guard !locating else { return [] }
+        locating = true
+        return [.locate]
     }
 
     private mutating func ask(bySwitch: Bool) -> [Step] {

@@ -52,12 +52,44 @@ struct SessionPlaceStepsTests {
         var steps = SessionPlaceSteps()
         #expect(steps.find(end: true, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
         #expect(steps.find(end: true, for: first, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true).isEmpty)
-        #expect(steps.find(end: true, for: second, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true) == [.locate], "another session is not held back")
+        #expect(steps.find(end: true, for: second, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true).isEmpty,
+                "another session waits for the fix already asked for (review M12)")
+        #expect(steps.waiting.map(\.id) == [first, second], "another session is not held back: the fix names both")
         var again = SessionPlaceSteps()
         _ = again.find(end: true, for: first, at: now, access: .allowed, on: true, open: true)
+        _ = again.located(at: now)
         #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh - 1), access: .allowed, on: true, open: true).isEmpty)
         #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh), access: .allowed, on: true, open: true) == [.locate],
                 "two minutes on, the end place is taken again")
+    }
+
+    @Test func aFindWhileLocatingAsksForNoSecondFix() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
+        #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true).isEmpty,
+                "one fix is asked for at a time; the second session waits for it (review M12)")
+        #expect(steps.located(at: now).count == 2, "the one fix names both")
+        #expect(steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true) == [.locate], "a fix ends the locate, so the next session asks again")
+    }
+
+    @Test func aFailureOrTheSwitchEndsTheLocate() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "a passing failure asks again")
+        #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true).isEmpty, "while that second try runs, nothing more is asked for")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 1, on: true, open: true).isEmpty, "a lasting failure gives up")
+        #expect(steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true) == [.locate], "after it gave up, the next session asks again")
+        _ = steps.switched(on: false, access: .allowed)
+        _ = steps.switched(on: true, access: .allowed)
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate], "turning the switch off ends the locate")
+    }
+
+    @Test func anAnswerWhileLocatingAsksForNoSecondFix() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.switched(on: true, access: .unknown) == [.ask])
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate], "allowed in iOS Settings while the prompt was open")
+        #expect(steps.answered(.allowed).isEmpty, "the locate already asked for serves the session")
+        #expect(steps.located(at: now).count == 1)
     }
 
     @Test func answersNobodyAskedForChangeNothing() {
