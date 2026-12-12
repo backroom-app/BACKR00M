@@ -1,5 +1,6 @@
 import ImageIO
 import UIKit
+import UniformTypeIdentifiers
 
 enum ImageSource: Hashable, Sendable {
     case file(String)
@@ -86,7 +87,11 @@ struct ImageResult: Sendable {
 }
 
 final class ImageStore: Sendable {
-    static let shared = ImageStore(costLimit: 160 * 1024 * 1024)
+    static let shared: ImageStore = {
+        let store = ImageStore(costLimit: 160 * 1024 * 1024)
+        Task { @MainActor in CacheBook.add(store) { Covers.cacheRow() } }
+        return store
+    }()
 
     private struct Group: Hashable {
         let source: ImageSource
@@ -295,7 +300,14 @@ extension ImageStore {
     }
 
     static func colors(of data: Data, side: Int) -> [UInt8]? {
-        guard let image = decode(data, maxPixel: side)?.cgImage else { return nil }
+        decode(data, maxPixel: side)?.cgImage.flatMap { colors(of: $0, side: side) }
+    }
+
+    static func colors(ofFile path: String, side: Int, decodedAt pixels: Int) -> [UInt8]? {
+        decodeFile(atPath: path, maxPixel: pixels)?.cgImage.flatMap { colors(of: $0, side: side) }
+    }
+
+    private static func colors(of image: CGImage, side: Int) -> [UInt8]? {
         var bytes = [UInt8](repeating: 0, count: side * side * 4)
         let drawn = bytes.withUnsafeMutableBytes { raw -> Bool in
             guard let context = CGContext(data: raw.baseAddress, width: side, height: side, bitsPerComponent: 8,
@@ -342,6 +354,19 @@ extension ImageStore {
         let size = pixelSize(source)
         if ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count) { return data }
         return thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)
+    }
+
+    @MainActor
+    static func pastedCover() -> (@Sendable () async -> Data?)? {
+        let board = UIPasteboard.general
+        if let data = board.types.lazy.filter({ UTType($0)?.conforms(to: .image) == true })
+            .compactMap({ board.data(forPasteboardType: $0) }).first(where: ImageStore.canDecode) {
+            return { data }
+        }
+        guard let image = board.image,
+              ArtworkLimits.canDecode(width: Int((image.size.width * image.scale).rounded(.up)),
+                                      height: Int((image.size.height * image.scale).rounded(.up))) else { return nil }
+        return { ImageStore.pastedPicture(image) }
     }
 
     static func pastedPicture(_ image: UIImage) -> Data? {

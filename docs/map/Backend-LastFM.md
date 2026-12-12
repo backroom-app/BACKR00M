@@ -164,7 +164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
-- SearchError: `Backend/Search/SearchProvider.swift:188`
+- SearchError: `Backend/Search/SearchProvider.swift:173`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### ignored (2 types)
@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lastError (3 types)
 
-- ProviderHealth: `Backend/Search/SearchProvider.swift:44`
+- ProviderHealth: `Backend/Search/SearchProvider.swift:43`
 - ScrobbleService: `Backend/LastFM/ScrobbleService.swift:16`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:9`
 
