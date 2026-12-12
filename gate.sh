@@ -36,6 +36,7 @@ ls "$work"/*.step | xargs -P "$(getconf _NPROCESSORS_ONLN)" -n 1 sh -c '
   code=$?
   took=$(( $(date +%s) - start ))
   echo $code > "${0%.step}.code"
+  echo $took > "${0%.step}.took"
   [ $code = 142 ] && echo "gate: stopped after $AMR_STEP_LIMIT s (AMR_STEP_SECONDS)" >> "${0%.step}.log"
   [ $code = 0 ] && exit 0
   { echo "FAILED (exit $code, ${took}s): $(cat "$0")"; cat "${0%.step}.log"; echo; } > "${0%.step}.out"
@@ -52,6 +53,12 @@ for step in "$work"/*.step; do
   names="$names
   $(cat "$step") (exit ${code:-none})"
 done
+if [ -n "$AMR_GATE_LOGS" ]; then
+  mkdir -p "$AMR_GATE_LOGS" || exit 1
+  for step in "$work"/*.step; do
+    { echo "step: $(cat "$step")"; echo "exit $(cat "${step%.step}.code" 2>/dev/null) after $(cat "${step%.step}.took" 2>/dev/null) s"; cat "${step%.step}.log" 2>/dev/null; } > "$AMR_GATE_LOGS/$(basename "${step%.step}").log"
+  done
+fi
 skipped=0
 for list in $portable $mac; do
   case " $lists " in *" $list "*) ;; *) skipped=$((skipped + $(grep -c . "$list"))) ;; esac
