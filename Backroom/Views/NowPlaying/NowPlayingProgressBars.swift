@@ -188,7 +188,6 @@ struct PlaybackBarRow: View {
     var hidesCommentBubble = false
     var onOpenComment: (String) -> Void = { _ in }
 
-    @ObservedObject private var modSettings = ModSettings.shared
     @ObservedObject private var songComments = SongComments.shared
     @ObservedObject private var loudness = SongLoudness.shared
     @State private var scrub: TimeInterval?
@@ -209,7 +208,7 @@ struct PlaybackBarRow: View {
         scrub ?? clock.time
     }
 
-    private var usesWaveform: Bool { showsComments || modSettings.waveformScrubber }
+    private var usesWaveform: Bool { true }
 
     private var shownBars: [Float] {
         if let shared = loudness.waveform(for: songKey) { return shared }
