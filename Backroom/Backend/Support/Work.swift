@@ -84,6 +84,12 @@ enum Work {
         }.value
     }
 
+    static var main: DispatchQueue { .main }
+
+    static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated(body) }
+    }
+
     struct DeadlinePassed: Error {}
 
     static func deadline<T: Sendable>(
