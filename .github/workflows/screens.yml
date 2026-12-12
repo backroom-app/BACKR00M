@@ -16,9 +16,12 @@ jobs:
         include:
           - runner: macos-15
             xcode: "26.3"
+            early: false
           - runner: macos-26
             xcode: newest
+            early: true
     runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.early }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
