@@ -4,17 +4,17 @@ on:
     inputs:
       runner:
         description: Mac image to run the simulator on
-        default: macos-15-intel
+        default: macos-15
   push:
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 permissions:
   contents: read
 concurrency:
-  group: screens-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}
+  group: screens-${{ github.ref }}-${{ inputs.runner || 'macos-15' }}
   cancel-in-progress: true
 jobs:
   screens:
-    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -84,7 +84,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens-${{ inputs.runner || 'macos-15-intel' }}
+          name: screens-${{ inputs.runner || 'macos-15' }}
           path: |
             screens/
             build.log
