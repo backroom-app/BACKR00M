@@ -4,7 +4,7 @@ Folder `Backroom/Core/SongState`: 1 files, 7 types, 27 members (not private). Wr
 
 Uses types from: Core-Albums (1), Core-Downloads (1), Core-Library (1), Core-Models (1).
 
-Its types are used from: Views-Album (3), Backend-State (1), Views-Library (1), Views-Search (1), Views-Shared (1).
+Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2), Backend-State (1), Views-Library (1), Views-Search (1), Views-Shared (1).
 
 ## Files
 
@@ -16,7 +16,7 @@ Its types are used from: Views-Album (3), Backend-State (1), Views-Library (1), 
 
 Declared: `Core/SongState/SongState.swift:3`
 
-Used by 7 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
+Used by 11 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
 
 Uses: MediaItem, SongKey, TrackDownloadStatus, VersionDuplicates
 
@@ -121,14 +121,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:292`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -148,7 +148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
@@ -255,9 +255,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
 - GridTile: `Views/Shared/StatsLook.swift:158`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryArtistTile: `Views/Library/LibraryHome.swift:472`
-- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:439`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
+- LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
+- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
 - LibraryState: `Backend/State/LibraryState.swift:338`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
@@ -269,7 +269,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### place (9 types)
 
-- ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
+- ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`

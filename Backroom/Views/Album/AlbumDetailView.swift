@@ -644,12 +644,12 @@ struct AlbumDetailView: View {
             }
             let favoriteItems = songs.compactMap(\.sourceID).compactMap { FavoritesStore.shared.item(forSourceID: $0) }
             if !favoriteItems.isEmpty {
-                let allFavorite = favoriteItems.allSatisfy { LibraryState.shared.isFavorite($0.id) }
+                let allFavorite = LibraryState.shared.shown(favoriteItems).allSatisfy(\.isFavorite)
                 Button {
                     // One tap marks (or clears) the whole album — the reference
                     // album favorite is the album, not a single row.
                     let target = !allFavorite
-                    for item in favoriteItems where LibraryState.shared.isFavorite(item.id) != target {
+                    for item in favoriteItems where LibraryState.shared.shown(item).isFavorite != target {
                         LibraryState.shared.apply(.favorite(item, target), reported: false)
                     }
                 } label: {
@@ -1493,8 +1493,8 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private func rowActions(for song: Song) -> some View {
         if let sourceID = song.sourceID {
-            let isFavorite = LibraryState.shared.isFavorite(sourceID)
             let item = FavoritesStore.shared.item(forSourceID: sourceID)
+            let isFavorite = item.map { LibraryState.shared.shown($0).isFavorite } ?? false
             Button {
                 if let item { LibraryState.shared.apply(.favoriteToggled(item)) }
             } label: {
@@ -1768,7 +1768,7 @@ struct AlbumDetailView: View {
     private func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
-        if song.isOffline || tracksDownload(song) { w += 26 }
+        if shown.map({ RowDownloadMark.draws($0.download) }) == true || tracksDownload(song) { w += 26 }
         if shown?.isFavorite == true {
             w += Design.Album.downloadedDisc + Design.Space.s
         }
@@ -1851,7 +1851,7 @@ struct AlbumDetailView: View {
                                 .font(.system(size: Design.TextSize.callout))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            if song.isExplicit { ExplicitBadge.song(shown: shown) }
+                            if let shown, shown.rating != .plain { ExplicitBadge.song(shown: shown) }
                         }
                         Spacer(minLength: 8)
                     }

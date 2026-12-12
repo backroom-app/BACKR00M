@@ -547,6 +547,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreKey: `Backend/Store/Cache.swift:4`
 - String: `Backend/Store/Cache.swift:8`
 
+### files (2 types)
+
+- FreezeLog.Saved: `Debug/FreezeLog.swift:22`
+- LibraryWriter: `Backend/State/LibraryState.swift:85`
+
 ### finish (9 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
@@ -613,7 +618,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1085`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1084`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -621,8 +626,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### moved (7 types)
 
 - ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryArchive: `Core/Library/LibraryArchive.swift:4`
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
-- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
 - OperationSummary: `Core/History/HistoryModels.swift:83`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
@@ -651,7 +656,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### opening (2 types)
 
 - FreezeEntry: `Debug/FreezeEntry.swift:8`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:316`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:317`
 
 ### pages (2 types)
 
@@ -695,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:60`
 - TipArea: `Views/Onboarding/Tips.swift:138`
 
-### shown (22 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
@@ -707,16 +712,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -797,4 +803,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:455`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

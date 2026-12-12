@@ -407,9 +407,12 @@ struct OnlineArtistView: View {
                 sectionHeaderLink("Top Songs") {
                     TopSongsSeeAllView(artistName: artist.name, songs: songs, albumIndex: albumIndex)
                 }
-                SongPages(items: Array(songs.prefix(10))) { song in
+                let top = Array(songs.prefix(10))
+                let shown = Dictionary(LibraryState.shared.shown(top).map { ($0.id, $0) },
+                                       uniquingKeysWith: { first, _ in first })
+                SongPages(items: top) { song in
                     Button { play(song) } label: {
-                        topSongRow(song)
+                        topSongRow(song, shown: shown[song.id] ?? LibraryState.shared.shown(song))
                     }
                     .buttonStyle(.plain)
                     .songMenu(song)
@@ -418,14 +421,14 @@ struct OnlineArtistView: View {
         }
     }
 
-    private func topSongRow(_ song: MediaItem) -> some View {
+    private func topSongRow(_ song: MediaItem, shown: SongShown) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
                 .songLoading(song.id)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Artist.songBadgeGap) {
                     Text(song.title).foregroundStyle(.white).lineLimit(1)
-                    if song.isExplicit { ExplicitBadge.list(song.id) }
+                    if shown.rating != .plain { ExplicitBadge.list(shown: shown) }
                 }
                 Text(song.displayAlbum)
                     .font(.system(size: Design.TextSize.caption))
