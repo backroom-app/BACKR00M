@@ -24,6 +24,20 @@ struct PlainReasonTests {
         #expect(PlainReason.isOffline(URLError(.dataNotAllowed)) && !PlainReason.isOffline(URLError(.timedOut)))
     }
 
+    @Test func aFailureSaysWhatToShowAndWhetherToWaitForTheNetwork() {
+        #expect(PlainReason.report(URLError(.notConnectedToInternet), provider: "YouTube Music", online: true)
+                == PlayFailureReport(notice: "You're offline.", waitsForNetwork: true), "an offline error waits for the network")
+        #expect(PlainReason.report(URLError(.timedOut), provider: "YouTube Music", online: false)
+                == PlayFailureReport(notice: "You're offline.", waitsForNetwork: true), "a phone known to be offline waits too")
+        #expect(PlainReason.report(URLError(.timedOut), provider: "YouTube Music", online: true)
+                == PlayFailureReport(notice: "YouTube Music isn't working right now. It took too long to answer.", waitsForNetwork: false),
+                "a source that fails while online shows why and waits for nothing")
+        #expect(PlainReason.report(URLError(.timedOut), provider: nil, online: nil)
+                == PlayFailureReport(notice: "It took too long to answer.", waitsForNetwork: false), "an unknown network state is not taken for offline")
+        #expect(PlainReason.report(CancellationError(), provider: nil, online: false) == nil, "a cancelled request shows nothing and waits for nothing")
+        #expect(PlainReason.report(URLError(.cancelled), provider: "YouTube Music", online: true) == nil)
+    }
+
     @Test func aSourceFailureNamesTheSourceAndWhy() {
         #expect(PlainReason.playFailure(URLError(.timedOut), provider: "YouTube Music", online: true)
                 == "YouTube Music isn't working right now. It took too long to answer.")
