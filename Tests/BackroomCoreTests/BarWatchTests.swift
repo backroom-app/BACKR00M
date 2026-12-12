@@ -89,4 +89,29 @@ struct BarWatchTests {
         #expect(BarWatch.move(among: ["opacity"]) == nil, "a fade alone is no move")
         #expect(BarWatch.move(among: []) == nil)
     }
+
+    private func move(_ key: String, spring: BarWatch.Move.Spring? = nil, curve: BarWatch.Move.Curve? = nil,
+                      seconds: Double = 0.3) -> BarWatch.Move {
+        BarWatch.Move(key: key, spring: spring, curve: curve, seconds: seconds)
+    }
+
+    @Test func theMotionIsReadFromTheNewestMovesRawFacts() {
+        let spring = BarWatch.Move.Spring(mass: 1, stiffness: 200, damping: 20, velocity: 0.5)
+        let ease = BarWatch.Move.Curve(x1: 0.25, y1: 0.1, x2: 0.25, y2: 1)
+        #expect(BarWatch.motion(among: [move("position", curve: ease, seconds: 0.4), move("bounds.size", spring: spring, curve: ease)])
+                == .spring(mass: 1, stiffness: 200, damping: 20, velocity: 0.5),
+                "the newest move sets where the bar ends, and a spring is followed as a spring even with a curve of its own (review c, tests-3)")
+        #expect(BarWatch.motion(among: [move("bounds", curve: ease, seconds: 0.4), move("opacity", spring: spring)])
+                == .curve(x1: 0.25, y1: 0.1, x2: 0.25, y2: 1, seconds: 0.4), "a fade after a move does not take the move's place")
+        #expect(BarWatch.motion(among: [move("opacity", spring: spring)]) == nil, "a fade alone is no move")
+        #expect(BarWatch.motion(among: [move("position")]) == nil, "a move with no spring and no curve has nothing to copy")
+        #expect(BarWatch.motion(among: []) == nil)
+    }
+
+    @Test func everyPropertyThatCanMoveOrHideTheBarIsWatched() {
+        #expect(BarWatch.Fact.allCases.map(\.rawValue) == ["position", "bounds", "transform", "opacity", "hidden"],
+                "the row follows the bar moving, scaling or sliding, fading and hiding (review c, guards-3)")
+        #expect(BarWatch.Fact.allCases.map(\.rawValue).filter(BarWatch.isMove) == ["position", "bounds", "transform"],
+                "the three that move the bar are the moves whose motion the row copies")
+    }
 }
