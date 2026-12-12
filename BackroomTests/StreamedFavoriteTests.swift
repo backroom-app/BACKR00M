@@ -16,7 +16,7 @@ final class StreamedFavoriteTests: XCTestCase {
             source: .catalogTrack(provider: "apple", trackID: id, streamURL: URL(string: "https://example.com/a.m4a")!),
             trackNumber: 1
         )
-        LibraryState(writer: .disk).apply(.remember([track]))
+        LibraryState.shared.apply(.remember([track]))
         XCTAssertEqual(FavoritesStore.shared.item(forSourceID: id)?.id, id)
     }
 }
