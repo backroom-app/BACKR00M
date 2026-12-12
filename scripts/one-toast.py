@@ -74,6 +74,12 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = args[0] if args else "Backroom"
     baseline = Path(os.environ.get("ONE_TOAST_BASELINE", "scripts/one-toast.baseline"))
+    if not Path(root).is_dir():
+        print(f"{root}: no such folder, so no notice was read")
+        return 1
+    if not any(Path(root).rglob("*.swift")):
+        print(f"{root}: no Swift files, so no notice was read")
+        return 1
     found = sites(root)
     keys = [f"{name}\t{text}" for name, _, text in found]
     if "--write-baseline" in sys.argv:
@@ -91,8 +97,7 @@ def main():
               "from the top and sits below the top bar. No warning-colored message shown inline that pushes the page down, "
               "and no notice row at the bottom.")
         print("\n".join(new))
-        return 1
-    return 0
+    return 1 if new else 0
 
 
 sys.exit(main())

@@ -1,0 +1,6 @@
+test: scripts/tests/button-swell-unclipped.test.sh
+time: 2026-12-12T15:43:58Z
+tree: 0bfe95fb04635740914e4ae1f07ae7c0ec9ca022
+exit: 1
+failure:
+RowUnclip hands every window change to ClipHold.moved, which puts the clipping back and unclips again only in a window (review M7: without it a reused cell kept square corners)

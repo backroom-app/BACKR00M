@@ -2,6 +2,10 @@ import Foundation
 
 enum OperationText {
     static func songs(_ count: Int) -> String {
+        songCount(count).text
+    }
+
+    static func songCount(_ count: Int) -> Notice {
         count == 1 ? "1 song" : "\(count) songs"
     }
 

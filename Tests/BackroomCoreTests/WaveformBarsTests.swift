@@ -52,4 +52,12 @@ struct WaveformBarsTests {
         let one = WaveformBars.frames([1], in: CGRect(x: 3, y: 0, width: 100, height: 10), restWidth: 100)
         #expect(one.count == 1 && abs(one[0].minX - 3) < 0.0001, "a single bar sits at the start")
     }
+
+    @Test func twoBarsReachBothEndsOfTheTrack() {
+        let rect = CGRect(x: 5, y: 0, width: 100, height: 10)
+        let two = WaveformBars.frames([0.5, 0.5], in: rect, restWidth: 100)
+        #expect(two.count == 2)
+        #expect(abs((two.first?.minX ?? 0) - rect.minX) < 0.0001, "the first of two bars starts where the track starts")
+        #expect(abs((two.last?.maxX ?? 0) - rect.maxX) < 0.0001, "the second of two bars ends where the track ends, not on top of the first (review2-6)")
+    }
 }

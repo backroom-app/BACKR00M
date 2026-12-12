@@ -322,7 +322,7 @@ struct LibraryChangeDetailView: View {
                isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(outcome?.message ?? "")
+            Text(outcome?.message.text ?? "")
         }
         .task(id: history.revision) { await load() }
     }

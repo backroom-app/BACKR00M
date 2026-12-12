@@ -11,7 +11,7 @@ locked=()
 print -r -- 'import os' > $tmpdir/probe.swift
 swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1 && locked=($app/Backend/Store/Locked.swift)
 swift_crypto_build "$out" 6 \
-  $tmpdir/AppleStoreLookup.swift $app/Backend/Store/Store.swift $app/Core/Shared/Hashing.swift $app/Core/Shared/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
+  $tmpdir/AppleStoreLookup.swift $app/Backend/Store/Store.swift $app/Core/Shared/StoreLookup.swift $app/Core/Shared/Hashing.swift $app/Core/Shared/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
   $app/Backend/Support/Work.swift $app/Backend/Support/WorkActivity.swift $app/Core/Support/SafeLog.swift \
   scripts/tests/apple-store-lookup/shims.swift scripts/tests/apple-store-lookup/main.swift >$tmpdir/build.log 2>&1 || { grep -m5 'error:' $tmpdir/build.log; exit 1 }
 "$out" "$tmpdir/cache"

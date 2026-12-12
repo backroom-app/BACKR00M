@@ -314,7 +314,7 @@ final class DragEdgeScroller {
         onScroll?(moved)
     }
 
-    struct Probe: UIViewRepresentable {
+    struct Probe: TouchlessRepresentable {
         let scroller: DragEdgeScroller
 
         func makeUIView(context: Context) -> ProbeView {
