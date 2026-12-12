@@ -1,0 +1,45 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T17:06:57Z
+tree: 9eb655564e7365ba01fabc2f145dadc2e631d3e8
+exit: 1
+failure:
+ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
+ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
+ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
+ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
+ok: Mirror finds no child on LibraryState.shared
+ok: Mirror finds no child on a LibraryWriter
+ok: Mirror finds no child on PlaylistStore.shared.shelf
+ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
+ok: Mirror finds no child on a SavedRead
+key path probes: 39
+ok: 81 members of the library types checked; none hands out a Published value
+ok: the favorites feed and the playlist kicks see the same values in the same order as with Combine's combineLatest and dropFirst
+FAIL: the stores' objectWillChange does not fire once per shelf set before the change shows, or a shelf watcher does not get the new value before it is stored:
+2,4c2
+< favorites will change, still shows [] []
+< song ids get ["m.a"], still shows []
+< favorites will change, still shows ["m.a"] []
+---
+> song ids get ["m.a"], still shows ["m.a"]
+6d3
+< playlists will change, still shows []
+8,10c5
+< favorites will change, still shows ["m.a"] ["m.a"]
+< song ids get ["m.a", "m.b"], still shows ["m.a"]
+< favorites will change, still shows ["m.a", "m.b"] ["m.a"]
+---
+> song ids get ["m.a", "m.b"], still shows ["m.a", "m.b"]
+12d6
+< playlists will change, still shows ["Road"]
+14,16c8
+< favorites will change, still shows ["m.a", "m.b"] ["m.b", "m.a"]
+< song ids get ["m.b"], still shows ["m.a", "m.b"]
+< favorites will change, still shows ["m.b"] ["m.b", "m.a"]
+---
+> song ids get ["m.b"], still shows ["m.b"]
+18d9
+< playlists will change, still shows ["Road 2"]
+ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)

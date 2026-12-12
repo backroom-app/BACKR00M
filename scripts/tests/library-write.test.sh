@@ -190,6 +190,69 @@ if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/watch/main.sw
 else
   print -r -- "FAIL: the watch sequence program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
 fi
+mkdir -p $tmpdir/will
+cat > $tmpdir/will/main.swift <<'SWIFT'
+import Combine
+import Foundation
+MainActor.assumeIsolated {
+    var log: [String] = []
+    let favorites = FavoritesStore.shared
+    let playlists = PlaylistStore.shared
+    let c1 = favorites.objectWillChange.sink { log.append("favorites will change, still shows \(favorites.songIDs.sorted()) \(favorites.storedItems.map(\.id))") }
+    let c2 = playlists.objectWillChange.sink { log.append("playlists will change, still shows \(playlists.playlists.map(\.name))") }
+    let c3 = favorites.songIDShelf.watchChanges { log.append("song ids get \($0.sorted()), still shows \(favorites.songIDs.sorted())") }
+    func song(_ id: String) -> MediaItem {
+        MediaItem(id: id, title: id, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+    }
+    let road = UUID()
+    log.append("star m.a")
+    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
+    log.append("create Road")
+    LibraryState.shared.apply(.playlistCreated(id: road, name: "Road"))
+    log.append("star m.b")
+    LibraryState.shared.apply(.favoriteToggled(song("m.b")))
+    log.append("rename Road")
+    LibraryState.shared.apply(.playlistRenamed(id: road, name: "Road 2"))
+    log.append("unstar m.a")
+    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
+    log.append("delete Road 2")
+    LibraryState.shared.apply(.playlistDeleted(id: road))
+    log.append("after: \(favorites.songIDs.sorted()) \(favorites.storedItems.map(\.id)) \(playlists.playlists.map(\.name))")
+    _ = (c1, c2, c3)
+    print(log.joined(separator: "\n"))
+}
+SWIFT
+cat > $tmpdir/will/expected <<'TEXT'
+star m.a
+favorites will change, still shows [] []
+song ids get ["m.a"], still shows []
+favorites will change, still shows ["m.a"] []
+create Road
+playlists will change, still shows []
+star m.b
+favorites will change, still shows ["m.a"] ["m.a"]
+song ids get ["m.a", "m.b"], still shows ["m.a"]
+favorites will change, still shows ["m.a", "m.b"] ["m.a"]
+rename Road
+playlists will change, still shows ["Road"]
+unstar m.a
+favorites will change, still shows ["m.a", "m.b"] ["m.b", "m.a"]
+song ids get ["m.b"], still shows ["m.a", "m.b"]
+favorites will change, still shows ["m.b"] ["m.b", "m.a"]
+delete Road 2
+playlists will change, still shows ["Road 2"]
+after: ["m.b"] ["m.b"] []
+TEXT
+if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/will/main.swift -o $tmpdir/will/run >$tmpdir/build.log 2>&1; then
+  if $tmpdir/will/run | diff $tmpdir/will/expected - >$tmpdir/will/diff; then
+    print -r -- "ok: each shelf set sends its store's objectWillChange once, before the new value shows, and a shelf watcher gets the new value while the shelf still shows the old one, as with Combine's @Published"
+  else
+    print -r -- "FAIL: the stores' objectWillChange does not fire once per shelf set before the change shows, or a shelf watcher does not get the new value before it is stored:"; cat $tmpdir/will/diff; fail=1
+  fi
+else
+  print -r -- "FAIL: the objectWillChange program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
+fi
 untokened() {
   local file=$1 kind=$2; shift 2
   perl -0777 -ne '
