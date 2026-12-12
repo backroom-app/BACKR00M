@@ -171,7 +171,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:170`
+- ImageStore: `Backend/Artwork/ImageStore.swift:174`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
@@ -239,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isLoading (3 types)
 
-- ImageStore: `Backend/Artwork/ImageStore.swift:206`
+- ImageStore: `Backend/Artwork/ImageStore.swift:210`
 - Store: `Backend/Store/Cache.swift:111`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
@@ -262,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (5 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Artwork/ImageStore.swift:223`
+- ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - Shelf: `Backend/Store/Cache.swift:303`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:163`
@@ -284,7 +284,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:228`
+- ImageStore: `Backend/Artwork/ImageStore.swift:232`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`

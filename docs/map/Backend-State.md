@@ -392,7 +392,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### importFiles (2 types)
 
 - LibraryState: `Backend/State/LibraryState.swift:852`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:400`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:402`
 
 ### isFavorite (2 types)
 
@@ -410,7 +410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:780`
 - LibraryState: `Backend/State/LibraryState.swift:808`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:137`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:138`
 
 ### kept (3 types)
 
@@ -424,8 +424,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:269`
 
-### loaded (3 types)
+### loaded (4 types)
 
+- FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
 - LibraryFiles: `Backend/State/LibraryState.swift:781`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
@@ -646,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -707,8 +708,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:798`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

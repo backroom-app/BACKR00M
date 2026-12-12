@@ -87,7 +87,11 @@ enum AlbumFactsStore {
     }
 
     static func hasOwnCover(_ item: MediaItem) -> Bool {
-        LibraryState.shared.override(for: item)?.customArtworkPath?.isEmpty == false
+        hasOwnCover(override: LibraryState.shared.override(for: item))
+    }
+
+    static func hasOwnCover(override: DatabaseStore.TagOverride?) -> Bool {
+        override?.customArtworkPath?.isEmpty == false
     }
 
     private static func savedCover(for item: MediaItem, saved: Saved) -> URL? {
