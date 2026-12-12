@@ -1628,7 +1628,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 
-- padding 10: `Design.Space.ml` (line 126)
+- padding 10: `Design.Space.ml` (line 80)
 
 **SongPages** (`Shared/SongPages.swift`)
 
