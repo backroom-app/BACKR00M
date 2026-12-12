@@ -126,7 +126,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
 
     private func remember(_ total: Int64, type: String? = nil, for url: URL) {
         let key = url.absoluteString
-        lengths.put(Head(total: total, contentType: type ?? lengths.peek(key)?.contentType), for: key)
+        lengths.update(key) { Head(total: total, contentType: type ?? $0?.contentType) }
     }
 
 
