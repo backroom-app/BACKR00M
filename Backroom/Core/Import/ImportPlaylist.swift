@@ -1,14 +1,12 @@
 import Foundation
 
 struct ImportPlaylist: Equatable, Sendable {
-    private(set) var id: UUID?
-    private(set) var found: [MediaItem] = []
+    private var id: UUID?
+    private var found: [MediaItem] = []
 
-    mutating func open(_ name: String, making make: () -> UUID = UUID.init,
-                       create: (UUID, String) -> Void) -> (id: UUID, created: Bool) {
+    mutating func open() -> (id: UUID, created: Bool) {
         if let id { return (id, false) }
-        let made = make()
-        create(made, name)
+        let made = UUID()
         id = made
         return (made, true)
     }
@@ -17,10 +15,11 @@ struct ImportPlaylist: Equatable, Sendable {
         found.append(item)
     }
 
-    mutating func save(_ add: ([MediaItem], UUID) -> Void) {
-        guard let id, !found.isEmpty else { return }
-        add(found, id)
+    mutating func save() -> (items: [MediaItem], id: UUID)? {
+        guard let id, !found.isEmpty else { return nil }
+        let items = found
         found.removeAll()
+        return (items, id)
     }
 
     mutating func close() {

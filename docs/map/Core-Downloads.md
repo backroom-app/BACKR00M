@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 3 files, 8 types, 20 members (not private). Wr
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (4), Backend-Library (4).
+Its types are used from: Views-Album (8), Backend-Downloads (4), Backend-Library (4), Core-Library (1).
 
 ## Files
 
@@ -97,7 +97,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSna
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:16`
 
-Used by 3 files: `Backend/Downloads/AlbumDownloads.swift` 4, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 3
+Used by 4 files: `Backend/Downloads/AlbumDownloads.swift` 4, `Core/Library/SongShown.swift` 2, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 3
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem
 
@@ -142,12 +142,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:817`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:22`
 
-### make (5 types)
+### make (6 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- SongShown: `Core/Library/SongShown.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
 
 ### notice (2 types)
@@ -192,14 +193,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
-### shown (16 types)
+### shown (17 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:389`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
+- HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -225,7 +227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

@@ -753,18 +753,6 @@ extension MediaLibrary {
 }
 
 extension MediaLibrary {
-    func loadedAlbum(_ album: LocalAlbum) async -> LocalAlbum {
-        await ready()
-        return albums.first { $0.id == album.id } ?? album
-    }
-
-    func album(containing track: MediaItem) -> LocalAlbum? {
-        if let own = albums.first(where: { $0.tracks.contains { $0.id == track.id } }) { return own }
-        let key = Self.groupingKey(for: track)
-        guard !key.isEmpty else { return nil }
-        return albums.first { $0.id == LocalAlbum.id(forKey: key) }
-    }
-
     func artistName(for track: MediaItem) -> String? {
         let wanted = [track.libraryArtist, ArtistCredits.primary(track.artistName)]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() }

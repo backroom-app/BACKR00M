@@ -43,7 +43,7 @@ Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.s
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
 - `static let types: [UTType]` (Views/Create/CreateView.swift:513)
@@ -151,8 +151,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
@@ -169,7 +169,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -191,6 +191,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -263,7 +264,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### send (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:125`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:112`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
@@ -280,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:274`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`

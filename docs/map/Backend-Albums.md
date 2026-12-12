@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch.Verdict: `Backend/Albums/SoundMatch.swift:34`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:71`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -221,6 +221,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -231,9 +232,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:115`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
-### label (23 types)
+### label (24 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -242,13 +243,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
 - SocialIconButton: `Views/Social/SocialProfile.swift:39`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
@@ -333,7 +335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:232`
+- LibraryState: `Backend/State/LibraryState.swift:235`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`

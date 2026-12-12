@@ -77,7 +77,6 @@ struct NowPlayingView: View {
     /// Tap a History row → play that track.
     var onPlayHistory: (MediaItem) -> Void = { _ in }
 
-    @ObservedObject private var favorites = FavoritesStore.shared
     /// Re-renders the bottom row when a lyrics lookup lands (see `prefetchLyrics`).
     @ObservedObject private var lyricsAvailability = LyricsService.availability
     @ObservedObject private var player = MusicBackend.shared.player
@@ -229,7 +228,7 @@ struct NowPlayingView: View {
 
     private var songFavorited: Bool {
         guard let songID else { return false }
-        return favorites.isFavorite(songID: songID)
+        return LibraryState.shared.isFavorite(songID)
     }
 
     // MARK: - Bottom row pane buttons (queue ⇄ lyrics)
