@@ -24,6 +24,7 @@ enum AlbumLookup {
 
     static func page<Album>(_ id: String, renamed: [String: String], last: Album,
                             find: (String) -> Album?) -> (id: String, album: Album) {
-        (id, find(id) ?? last)
+        let current = resolve(id, isPresent: { find($0) != nil }, renamed: renamed)
+        return (current, find(current) ?? last)
     }
 }
