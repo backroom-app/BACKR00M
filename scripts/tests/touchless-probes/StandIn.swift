@@ -27,3 +27,28 @@ public protocol UIViewRepresentable {
     func makeUIView(context: Context) -> UIViewType
     func updateUIView(_ uiView: UIViewType, context: Context)
 }
+
+open class UIViewController {
+    private var loaded: UIView?
+
+    public init() {}
+
+    open var view: UIView! {
+        get {
+            if loaded == nil { loadView() }
+            return loaded
+        }
+        set { loaded = newValue }
+    }
+
+    open func loadView() { loaded = UIView(frame: .zero) }
+}
+
+public struct UIViewControllerRepresentableContext<Representable> {}
+
+public protocol UIViewControllerRepresentable {
+    associatedtype UIViewControllerType: UIViewController
+    typealias Context = UIViewControllerRepresentableContext<Self>
+    func makeUIViewController(context: Context) -> UIViewControllerType
+    func updateUIViewController(_ uiViewController: UIViewControllerType, context: Context)
+}
