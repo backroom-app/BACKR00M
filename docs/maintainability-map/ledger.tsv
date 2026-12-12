@@ -142,7 +142,7 @@ lint	one_range_header	old	47224973
 lint	one_key_window	old	47224973	
 lint	one_documents_folder	old	47224973	
 lint	one_free_space_read	old	47224973	
-lint	one_timeout_race	final	W7	restored: no_task_sleep baseline entries in SearchService.swift and WorkActivity.swift could hide a race with the same line text; deleted again only with those sleeps
+lint	one_timeout_race	final	d8baffd3	restored: no_task_sleep baseline entries in SearchService.swift and WorkActivity.swift could hide a race with the same line text; deleted again only with those sleeps
 lint	one_search_address	old	47224973	
 lint	module_search_through_registry	old	47224973	
 lint	no_hand_provider_list	final	47224973	rung 5 by design: an array literal of enum cases cannot be stopped by a type; empty baseline
@@ -470,10 +470,10 @@ guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snip
 lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
 lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
 lint	no_qualified_crypto_name	new	2cb12c3c	split from no_qualified_system_name so each module family has exactly the old guards' allowed files
-lint	no_qualified_log	new	W10	per-family split (review W4)
-lint	no_qualified_cache	new	W10	per-family split (review W4)
-lint	no_qualified_lock_or_queue	new	W10	per-family split (review W4)
-lint	no_qualified_keychain	new	W10	per-family split (review W4)
-test	scripts/tests/lint-probes.test.sh	new	W10	33 probes for the qualified-name rules and np_host_fence
-guard	scripts/release-only-names.sh	new	W1	interim for review W1: release-nslog widened to every stopped name, Release-only regions only; goes after the first green Release typecheck
-test	scripts/tests/release-only-names.test.sh	new	W1	
+lint	no_qualified_log	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_cache	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_lock_or_queue	new	0c7a0f01	per-family split (review W4)
+lint	no_qualified_keychain	new	0c7a0f01	per-family split (review W4)
+test	scripts/tests/lint-probes.test.sh	new	0c7a0f01	33 probes for the qualified-name rules and np_host_fence
+guard	scripts/release-only-names.sh	new	490579f9	interim for review W1: release-nslog widened to every stopped name, Release-only regions only; goes after the first green Release typecheck
+test	scripts/tests/release-only-names.test.sh	new	490579f9	
