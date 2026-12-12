@@ -22,4 +22,12 @@ struct SongKeyTests {
         #expect(SongKey.stable("catalog./var/x") == "catalog./var/x", "only library ids are rewritten")
         #expect(SongKey.stable("local.Documents/Q/01.mp3") == "local.Documents/Q/01.mp3", "a key already stable stays the same")
     }
+
+    @Test func overrideKeyOfID() {
+        #expect(SongKey.overrideKey(songID: "local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3") == "Documents/Q/01.mp3",
+                "a library song's tag edits are keyed by its place in the app folder, as its file path is")
+        #expect(SongKey.overrideKey(songID: "local./var/mobile/Music/a.m4a") == "/private/var/mobile/Music/a.m4a",
+                "a file outside the app folder is keyed by its /private path")
+        #expect(SongKey.overrideKey(songID: "module.tidal:123") == "module.tidal:123", "a streamed song's edits are keyed by its id")
+    }
 }

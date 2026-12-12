@@ -375,8 +375,49 @@ final class Woke: @unchecked Sendable {
     expect(woke.names.sorted() == ["playlistNames"], "a new playlist wakes a reader of playlist names and no reader of another field: \(woke.names)")
 }
 
+
+final class Reloads: @unchecked Sendable {
+    var count = 0
+}
+
+@MainActor func runReload() async {
+    let reloads = Reloads()
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true }, reload: { reloads.count += 1 })
+    let state = LibraryState(writer: writer)
+    func settle() async { for _ in 0..<5 { await Task.yield() } }
+    let song = MediaItem(id: "r1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
+                         artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "r1"), trackNumber: 1)
+    state.apply(.albums([LocalAlbum(id: "album.album", title: "Album", artistName: "Artist", artworkURL: nil, tracks: [song])]))
+    await settle()
+    expect(reloads.count == 0, "a new album list does not reload the library")
+    DatabaseStore.mergeTable = [.init(id: "m1"), .init(id: "m2")]
+    expect(state.mergeRecords.map(\.id) == ["m1", "m2"], "the merge list is read from disk until an edit sets it")
+    state.apply(.tags(["r1": DatabaseStore.TagOverride(title: "New")]))
+    await settle()
+    expect(reloads.count == 1, "a tag edit reloads the library itself, so no screen has to: \(reloads.count)")
+    state.apply(.tags([:]))
+    state.apply(.merge(albumIDs: ["album.none"], title: "Joined", artist: nil))
+    await settle()
+    expect(reloads.count == 1, "an empty edit and a merge of no album reload nothing: \(reloads.count)")
+    state.apply(.merge(albumIDs: ["album.album"], title: "Joined", artist: nil))
+    await settle()
+    expect(reloads.count == 2, "a merge reloads the library itself: \(reloads.count)")
+    state.apply(.unmerge(recordID: "m1"))
+    expect(state.mergeRecords.map(\.id) == ["m2"], "an unmerged record leaves the merge list at once")
+    DatabaseStore.mergeTable = [.init(id: "m2"), .init(id: "m3")]
+    await settle()
+    expect(reloads.count == 3 && state.mergeRecords.map(\.id) == ["m2", "m3"],
+           "an unmerge reloads the library, then the merge list is read again from disk: \(reloads.count) \(state.mergeRecords.map(\.id))")
+    DatabaseStore.mergeTable = []
+}
+
 runObservation()
 runState()
+await runReload()
 await runHistory()
 await runDisk()
 exit(failures == 0 ? 0 : 1)

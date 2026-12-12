@@ -33,4 +33,10 @@ struct FileTags: Codable, Equatable, Sendable {
         out.year = year
         return out
     }
+
+    func restored(onto shown: MediaItem) -> MediaItem {
+        var out = applied(to: shown)
+        out.discNumber = MediaItem.discNumber(out.discNumber)
+        return out.withCappedTags()
+    }
 }

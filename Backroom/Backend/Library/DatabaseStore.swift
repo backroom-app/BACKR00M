@@ -330,6 +330,15 @@ enum DatabaseStore {
         if !updates.isEmpty { setTagOverrides(updates) }
     }
 
+    static func unmergeEdits(recordID: String) -> [String: TagOverride?] {
+        guard let record = loadMergeRecords().first(where: { $0.id == recordID }) else { return [:] }
+        return unmergeUpdates(record, overrides: loadTagOverrides())
+    }
+
+    static func fileTags(of item: MediaItem) -> FileTags? {
+        loadEntries()[decodedKey(of: item)]?.ownTags
+    }
+
     static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?] {
         var updates: [String: TagOverride?] = [:]
         for member in record.members {
