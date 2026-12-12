@@ -72,9 +72,7 @@ final class FavoritesStore: ObservableObject {
     }
 
     nonisolated static func stableKey(_ id: String) -> String {
-        let prefix = "local."
-        guard id.hasPrefix(prefix) else { return id }
-        return prefix + DatabaseStore.canonicalOverrideKey(String(id.dropFirst(prefix.count)))
+        SongKey.stable(id)
     }
 
     nonisolated static func restoredItems(_ items: [MediaItem]) -> [MediaItem] {
