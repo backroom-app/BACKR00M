@@ -69,3 +69,4 @@ scripts/search-snapshots/results/
 
 # Made by xcodegen from project.yml at every build (CI, sign-install.sh, app-typecheck.sh); never a source.
 /Backroom.xcodeproj/
+mac-day/
