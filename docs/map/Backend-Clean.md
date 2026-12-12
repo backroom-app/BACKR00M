@@ -390,7 +390,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
-- NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
@@ -460,7 +460,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMixer: `Backend/Clean/CleanAudio.swift:315`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:22`
-- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:26`
+- NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:26`
 
 ### right (2 types)
 
@@ -477,7 +477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Store/ImageStore.swift:176`
+- ImageStore: `Backend/Artwork/ImageStore.swift:176`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -551,7 +551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 5 files, 14 types, 96 members (not private). Wri
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Backend-Artwork (20), Backend-Playback (4), Views-Shared (4), Backend-Search (2), Views-MCUIHost (2), Backend-Library (1), Backend-State (1), Backend-Store (1), Views-Album (1), Views-Settings (1).
+Its types are used from: Backend-Artwork (22), Backend-Playback (2), Backend-Search (2), Views-MCUIHost (2), Views-Shared (2), Backend-Library (1), Backend-State (1), Views-Album (1).
 
 ## Files
 
@@ -20,7 +20,7 @@ Its types are used from: Backend-Artwork (20), Backend-Playback (4), Views-Share
 
 Declared: `Core/Artwork/ArtworkLimits.swift:3`; extended: `Core/Artwork/ArtworkLimits.swift:244`
 
-Used by 11 files: `Backend/Artwork/AnimatedArtworkService.swift` 32, `Backend/Artwork/ArtworkDownload.swift` 6, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Library/DatabaseStore.swift` 2, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Store/ImageStore.swift` 10, `Views/Album/AlbumEditPanel.swift` 1
+Used by 11 files: `Backend/Artwork/AnimatedArtworkService.swift` 32, `Backend/Artwork/ArtworkDownload.swift` 6, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 10, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Library/DatabaseStore.swift` 2, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Views/Album/AlbumEditPanel.swift` 1
 
 - `static let stillBytes` (Core/Artwork/ArtworkLimits.swift:4)
 - `static let motionBytes` (Core/Artwork/ArtworkLimits.swift:5)
@@ -178,7 +178,7 @@ Used by 1 files: `Backend/Artwork/ArtworkStore.swift` 2
 
 Declared: `Core/Artwork/SongCover.swift:3`
 
-Used by 7 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 7 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress
 
@@ -194,7 +194,7 @@ Uses: MediaItem, PictureAddress
 
 Declared: `Core/Artwork/SongCover.swift:4`
 
-Used by 4 files: `Backend/Artwork/LockScreenSlot.swift` 7, `Views/Settings/SettingRow.swift` 3, `Views/Shared/ArtworkView.swift` 2, `Views/Shared/StatsLook.swift` 3
+Used by: no other file.
 
 Uses: MediaItem, PictureAddress, SongCover.Facts, SongCover.Shown
 
@@ -218,7 +218,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 6 files: `Backend/Artwork/Covers.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 6 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
@@ -287,7 +287,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canDecode (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:330`
+- ImageStore: `Backend/Artwork/ImageStore.swift:330`
 
 ### changes (4 types)
 
@@ -419,7 +419,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:12`
 - Covers: `Backend/Artwork/Covers.swift:25`
-- ImageKey: `Backend/Store/ImageStore.swift:41`
+- ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 
 ### rebased (3 types)
@@ -482,7 +482,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

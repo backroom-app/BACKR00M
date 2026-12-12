@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Library`: 14 files, 45 types, 390 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (23), Backend-SavedData (13), Backend-State (12), Backend-Work (9), Core-Models (8), Backend-Albums (5), Backend-Artwork (5), Backend-Playback (5), Backend-Store (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (23), Backend-SavedData (13), Backend-State (12), Backend-Work (9), Core-Models (8), Backend-Artwork (7), Backend-Albums (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
 Its types are used from: Views-Album (31), Views-Library (20), Backend-State (13), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Playback (7), Backend-Artwork (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Create (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), App (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Backend-SavedData (2), Backend-Store (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Import (1), Backend-Tracker (1).
 
@@ -1247,7 +1247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Store/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:13`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -1504,7 +1504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Store/ImageStore.swift:227`
+- ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -1624,7 +1624,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`

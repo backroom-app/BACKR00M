@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 301 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (18), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Core-Shared (5), Backend-Artwork (4), Backend-Library (4), Backend-Playback (2), Backend-SavedData (2), Backend-Settings (2), Backend-Support (2), Core-Artwork (2), Core-Import (2), Core-Library (2), Debug (2), Views-Trackers (2), Backend-State (1), Core-Modules (1).
+Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (6), Core-Shared (5), Backend-Library (4), Backend-SavedData (2), Backend-Settings (2), Backend-Support (2), Core-Artwork (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -536,7 +536,7 @@ Declared: `Backend/Search/SavedMatches.swift:4`
 
 Used by 1 files: `Backend/Search/PlaybackResolver.swift` 2
 
-Uses: CatalogRegroup.Output, SongLoading.Match, Store
+Uses: Store
 
 - `init(_ store: Store<String, Match>, same: (Match, Match) -> Bool)` (Backend/Search/SavedMatches.swift:9)
 - `func doubt(_ key: String)` (Backend/Search/SavedMatches.swift:14)
@@ -943,8 +943,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
-- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
-- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:20`
+- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:92`
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
@@ -961,7 +961,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:92`
 
