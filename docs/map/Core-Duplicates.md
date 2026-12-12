@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
-- StoreLoad: `Backend/Store/Store.swift:45`
+- StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
@@ -207,17 +207,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
-### shown (18 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`

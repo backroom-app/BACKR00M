@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 2 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (6), Backend-Search (2), Backend-Library (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (6), Backend-Search (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
 Its types are used from: Views-Settings (2), Views-Search (1).
 
@@ -31,14 +31,14 @@ Declared: `Backend/Import/LibraryImporter.swift:5`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, Work
 
 - `static let shared` (Backend/Import/LibraryImporter.swift:6)
 - `private(set) var phase` (Backend/Import/LibraryImporter.swift:22)
 - `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:35)
 - `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:40)
 - `func resume()` (Backend/Import/LibraryImporter.swift:56)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:158)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:160)
 
 ### LibraryImporter.Phase (enum)
 
@@ -46,7 +46,7 @@ Declared: `Backend/Import/LibraryImporter.swift:15`
 
 Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, Work
 
 Cases: idle, working, stopped, finished
 
@@ -56,7 +56,7 @@ Declared: `Backend/Import/LibraryImporter.swift:8`
 
 Used by: no other file.
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, Work
 
 - `var lists` (Backend/Import/LibraryImporter.swift:9)
 - `var found` (Backend/Import/LibraryImporter.swift:10)
@@ -69,8 +69,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### found (7 types)
 
+- CacheMisses: `Core/Shared/StoreLookup.swift:39`
 - CleanText: `Core/Clean/CleanRun.swift:166`
-- CoverMisses: `Core/Artwork/SongCover.swift:140`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
@@ -84,16 +84,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (15 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- CoverPicture: `Views/Social/SongShareSheet.swift:242`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Store/ImageStore.swift:241`
+- ImageStore: `Backend/Artwork/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -102,7 +102,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### missed (2 types)
 
-- CoverMisses: `Core/Artwork/SongCover.swift:135`
+- CacheMisses: `Core/Shared/StoreLookup.swift:34`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 
 ### phase (9 types)
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1204`
 
 ### start (24 types)
 
@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

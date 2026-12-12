@@ -140,7 +140,9 @@ final class LibraryImporter: ObservableObject {
     private func item(for song: ImportedSong) async -> Lookup {
         if let storeID = song.storeID, let item = byStoreID["catalog.itunes:\(storeID)"] { return .success(item) }
         let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
-        if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
+        let state = LibraryState.shared
+        let phone = state.albumIDs.lazy.compactMap { state.albums[$0] }.flatMap(\.tracks)
+        if let local = phone.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
             return .success(local)
         }
         do {
