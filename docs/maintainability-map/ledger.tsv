@@ -458,7 +458,7 @@ test	Tests/BackroomCoreTests/SessionArtistsTests.swift	new	7dae41ba	unit 0c; rev
 test	Tests/BackroomCoreTests/WorkSafeStemTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
 test	Tests/BackroomCoreTests/FolderTrimEvictionTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
 test	Tests/BackroomCoreTests/TagFoldTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
-test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
-test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
-test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
-test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
