@@ -12,7 +12,6 @@ final class CoverColors: ObservableObject {
         isFresh: { _, _ in true },
         discardAfter: .infinity
     ))
-    private var queued: Set<String> = []
     private var warming: Task<Void, Never>?
 
     func shade(for url: URL?) -> CoverShade? {
@@ -22,22 +21,20 @@ final class CoverColors: ObservableObject {
 
     func warm(_ urls: [URL?]) {
         let paths = urls.compactMap { url in url.flatMap { $0.isFileURL ? $0.path : nil } }
-        var seen = queued
+        var seen: Set<String> = []
         let fresh = paths.filter { path in
-            guard seen.insert(path).inserted, case .notReady = store.peek(path) else { return false }
+            guard seen.insert(path).inserted, !store.isLoading(path), case .notReady = store.peek(path) else { return false }
             return true
         }
         guard !fresh.isEmpty else { return }
-        queued.formUnion(fresh)
         let previous = warming
         warming = Task {
             await previous?.value
             for path in fresh {
-                if await store.restore(path) == nil,
-                   let shade = await Work.background(.utility, { Self.read(path) }) {
-                    store.put(shade, for: path)
+                _ = try? await store.value(path) { _ in
+                    guard let shade = await Work.background(.utility, { Self.read(path) }) else { throw StoreGone() }
+                    return shade
                 }
-                queued.remove(path)
             }
             version += 1
         }
