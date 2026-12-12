@@ -9,7 +9,7 @@ struct HistorySessionPlays<Row: View>: View {
     @ViewBuilder let row: (PlayHistoryEntry) -> Row
 
     private let history = HistoryStore.shared
-    @ObservedObject private var store = PlayHistoryStore.shared
+    private let plays = PlayHistory.shared
     @ObservedObject private var mod = ModSettings.shared
     @ObservedObject private var jump = HistoryJump.shared
     @State private var order = PlaySessions.Order.newest
@@ -29,7 +29,7 @@ struct HistorySessionPlays<Row: View>: View {
     }
 
     private var key: PlaySessions.Key {
-        PlaySessions.Key(plays: store.statsRevision, sessions: history.revision, current: current,
+        PlaySessions.Key(plays: plays.playsVersion, sessions: history.revision, current: current,
                          order: order, artist: artist, places: mod.sessionPlaces)
     }
 
@@ -54,17 +54,12 @@ struct HistorySessionPlays<Row: View>: View {
         }
         .navigationDestination(item: $opened) { SessionDetailView(sessionID: $0) }
         .task(id: key) {
-            let key = key
-            let plays = store.plays
-            let headers = history.sessions
-            let built = await Work.background(.userInitiated) { PlaySessions.listing(plays, headers: headers, key: key) }
+            let built = await plays.sessions(key)
             guard !Task.isCancelled else { return }
             listing = built
         }
-        .task(id: store.statsRevision) {
-            await store.loaded()
-            let entries = store.statsEntries
-            artistNames = await Work.background(.utility) { SessionArtists.names(entries) }
+        .task(id: plays.playsVersion) {
+            artistNames = await plays.artistNames()
         }
         .onChange(of: order) { shown = Self.page }
         .onChange(of: artist) { shown = Self.page }
