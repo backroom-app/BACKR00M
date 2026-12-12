@@ -822,7 +822,7 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
-        let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
+        let filtered = DownloadPlan.split(keepLatestOnly ? Self.filterLatestVersions(items) : items).songs
         if resumeID == nil, !automatic {
             Self.userAskedFor(ids: filtered.map(\.id))
         }
@@ -860,7 +860,10 @@ final class OfflineDownloadManager: ObservableObject {
             }
         }
         batchStatus.set(nil, for: batchID)
-        if !Task.isCancelled { Self.finishPendingBatch(batchID, failedIDs: failedIDs) }
+        if !Task.isCancelled {
+            Self.finishPendingBatch(batchID, failedIDs: failedIDs)
+            Self.tellMissed(failedIDs.count)
+        }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
             await MediaLibrary.shared.refresh(forceScan: true)
@@ -954,6 +957,14 @@ final class OfflineDownloadManager: ObservableObject {
                                                     ownTags: DatabaseStore.OwnTags(built.item))
         }
         return entries
+    }
+
+    private static func tellMissed(_ failed: Int) {
+        let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
+        guard let notice = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming) else { return }
+        Toast.show(notice.text, action: notice.opensModules
+            ? Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) }
+            : nil)
     }
 
     private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {
