@@ -9,5 +9,5 @@ part() { awk -v s="^struct $1[: ]" '$0 ~ s {on=1} on{print} on&&/^}/{exit}' "$2"
   part MarqueeText Backroom/Views/NowPlaying/MarqueeText.swift
   part MarqueeWidthKey Backroom/Views/NowPlaying/MarqueeText.swift
 } > "$tmpdir/Row.swift"
-swiftc -parse-as-library -suppress-warnings -o "$out" "$tmpdir/Row.swift" Backroom/Views/Shared/TrailingFade.swift scripts/tests/song-row-badge/main.swift 2>&1 || exit 1
+swiftc -parse-as-library -suppress-warnings -o "$out" "$tmpdir/Row.swift" Backroom/Views/Shared/TrailingFade.swift Backroom/Core/Shared/Design.swift scripts/tests/song-row-badge/main.swift 2>&1 || exit 1
 "$out"
