@@ -461,26 +461,23 @@ struct RowUnclip: TouchlessRepresentable {
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            putBack()
-            if window != nil { unclip() }
+            report(hold.moved(inWindow: window != nil, from: superview))
         }
 
         override func layoutSubviews() {
             super.layoutSubviews()
-            unclip()
+            report(hold.unclip(from: superview))
         }
 
         func putBack() {
             hold.putBack()
         }
 
-        private func unclip() {
+        private func report(_ unclipped: [UIView]) {
             #if DEBUG
-            for view in hold.unclip(from: superview) {
+            for view in unclipped {
                 TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
             }
-            #else
-            _ = hold.unclip(from: superview)
             #endif
         }
     }
