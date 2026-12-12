@@ -12,6 +12,7 @@ final class Calls: @unchecked Sendable {
     var deleted: [UUID] = []
     var reordered: [(UUID, [String])] = []
     var history: [PlaylistHistoryChange] = []
+    var favorited: [(String, Bool)] = []
     var moved: [([String], UUID, UUID)] = []
     var added: [([String], UUID)] = []
     var created: [(UUID, String)] = []
@@ -28,6 +29,7 @@ final class Calls: @unchecked Sendable {
     writer.createPlaylist = { id, name in calls.created.append((id, name)) }
     writer.addToPlaylist = { items, id in calls.added.append((items.map(\.id), id)) }
     writer.moveBetweenPlaylists = { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) }
+    writer.favorite = { item, on in calls.favorited.append((item.id, on)) }
     writer.playlistHistory = { change in calls.history.append(change); return true }
     let state = LibraryState(writer: writer)
     let list = UUID()
@@ -80,6 +82,16 @@ final class Calls: @unchecked Sendable {
     expect(calls.moved.count == 1 && calls.moved[0].0 == ["a", "b"] && calls.moved[0].1 == list && calls.moved[0].2 == target,
            "moving songs calls the writer once with the same songs, source and target")
     expect(Activity.notes.isEmpty, "moving songs adds no note, as Move to Playlist adds none today")
+
+    Activity.notes = []
+    let track = MediaItem(id: "m.t1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+                          duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "t1"), trackNumber: 1)
+    state.apply(.favorite(track, true), reported: false)
+    expect(calls.favorited.count == 1 && calls.favorited[0].0 == "m.t1" && calls.favorited[0].1,
+           "an unreported favorite calls the writer once with the same song and answer")
+    expect(Activity.notes.isEmpty, "an unreported favorite adds no note, as the menus' and accessories' toggles add none today")
+    state.apply(.favorite(track, true))
+    expect(Activity.notes == ["Favorite"], "a reported favorite still adds the note the star adds today")
 }
 
 @MainActor func runHistory() async {
