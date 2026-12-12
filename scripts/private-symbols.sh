@@ -3,13 +3,19 @@ cd "${AMR_GUARD_ROOT:-${0:A:h}/..}" || exit 1
 fail=0
 raw=$(grep -rn 'dlsym(' Backroom --include='*.swift' | grep -v '^Backroom/Backend/Support/PrivateSymbol.swift:')
 if [[ -n "$raw" ]]; then
-  print -r -- "Look up Apple's hidden symbols only with privateSymbol(\"name\"), never dlsym:"; print -r -- "$raw"; fail=1
+  print -r -- "Look up Apple's hidden symbols only through PrivateSymbol (Backend/Support/PrivateSymbol.swift), never dlsym:"; print -r -- "$raw"; fail=1
 fi
-nonlit=$(grep -rnE 'privateSymbol\([^")]' Backroom --include='*.swift' | grep -v '^Backroom/Backend/Support/PrivateSymbol.swift:')
-if [[ -n "$nonlit" ]]; then
-  print -r -- "privateSymbol takes a written-out name so this check can verify it:"; print -r -- "$nonlit"; fail=1
+list=Backroom/Backend/Support/PrivateSymbol.swift
+cases=(${(f)"$(sed -nE 's/^ *case ([A-Za-z0-9_]+) = "([^"]+)"$/\1\t\2/p' $list)"})
+if (( ${#cases} == 0 )); then
+  print -r -- "private-symbols: no names found in $list (each is 'case name = \"symbol\"')"; exit 1
 fi
-names=(${(f)"$(grep -rhoE 'privateSymbol\("[^"]+"' Backroom --include='*.swift' | sed -E 's/privateSymbol\("//; s/"$//' | sort -u)"})
+device=(${(s:,:)${${"$(sed -nE 's/^ *static let deviceOnly: Set<PrivateSymbol> = \[(.*)\]$/\1/p' $list)"// /}//./}})
+names=() deviceNames=()
+for row in $cases; do
+  names+=(${row#*$'\t'})
+  (( ${device[(Ie)${row%%$'\t'*}]} )) && deviceNames+=(${row#*$'\t'})
+done
 work=$(mktemp -d)
 typeset -A binfile
 trap 'rm -rf $work' EXIT
@@ -79,15 +85,20 @@ for r in rows[:-1]:
 fi
 print -r -- "private-symbols: names checked against $source"
 print -rl -- $names > $work/names
-python3 -I - $table $work/names "$source" <<'PY' || fail=1
+print -rl -- $deviceNames > $work/device
+python3 -I - $table $work/names "$source" $work/device <<'PY' || fail=1
 import re, sys
-table, names_file, source = sys.argv[1:4]
+table, names_file, source, device_file = sys.argv[1:5]
+device = {n for n in open(device_file).read().split("\n") if n}
 rows = [line.rstrip("\n").split("\t") for line in open(table) if line.count("\t") >= 3]
 exported = {r[2] for r in rows if r[1] == "exported"}
 bad = 0
 for name in [n for n in open(names_file).read().split("\n") if n]:
     want = "_" + name
     if want in exported:
+        continue
+    if name in device:
+        print(f'"{name}" is device-only (PrivateSymbol.deviceOnly): absent in {source} as expected; its caller gets the absent value')
         continue
     bad = 1
     print(f'No hidden symbol named "{name}" in {source} (C names drop one leading underscore): fix the name.')
