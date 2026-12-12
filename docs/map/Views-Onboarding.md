@@ -446,7 +446,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
-- StoreLoad: `Backend/Store/Store.swift:45`
+- StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
@@ -481,16 +481,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### frame (2 types)
 
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:282`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:281`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
-### image (19 types)
+### image (20 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:29`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:24`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Store/ImageStore.swift:58`
-- ImageStore: `Backend/Store/ImageStore.swift:179`
+- ImagePayload: `Backend/Store/ImageStore.swift:59`
+- ImageStore: `Backend/Store/ImageStore.swift:180`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -657,7 +658,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Store/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

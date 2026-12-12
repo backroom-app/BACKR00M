@@ -129,7 +129,7 @@ struct PlaylistDetailView: View {
                 // headers — see AlbumPresentation.makePlaylistAlbum.
                 let display = AlbumPresentation.makePlaylistAlbum(
                     name: playlistName,
-                    artworkURL: SongCover.listCover(items),
+                    artworkURL: Covers.listCover(items),
                     tracks: items
                 )
                 PlayingMark { activeSourceID, activeIsPlaying in
