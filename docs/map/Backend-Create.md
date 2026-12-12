@@ -422,12 +422,12 @@ Extended in: `Backend/Create/SocialSongFinder.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### artist (21 types)
+### artist (22 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
@@ -436,6 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
@@ -748,7 +749,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:263`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:330`
+- SearchService: `Backend/Search/SearchService.swift:365`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
@@ -777,7 +778,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warm (4 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:825`
+- ArtistPageLink: `Backend/Search/SearchService.swift:860`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:22`
