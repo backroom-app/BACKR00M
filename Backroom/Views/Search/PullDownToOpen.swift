@@ -230,8 +230,8 @@ final class KeyboardPeek {
 
     func checkHandOff() {
         let token = turns.latest
-        DispatchQueue.main.async {
-            DispatchQueue.main.async { [self] in
+        Work.onMain {
+            Work.onMain { [self] in
                 guard turns.holds(token) else { return }
                 TouchLog.log("keyboard peek hand-off \(field.isFirstResponder ? "missed: Library field still owns the keyboard" : "done")")
             }

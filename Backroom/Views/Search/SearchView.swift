@@ -249,7 +249,7 @@ struct SearchView: View {
             withAnimation(.easeOut(duration: 0.4)) { dissolving = false }
             if let top = KeyboardPeek.shared.keyboardTop { keyboardTop = top }
             searchFocused = true
-            DispatchQueue.main.async { searchFocused = true }
+            Work.onMain { searchFocused = true }
         }
     }
 
