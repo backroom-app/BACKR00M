@@ -243,16 +243,10 @@ enum LibraryImportFile {
 
 enum ImportMatch {
     static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int? {
-        let wanted = CatalogMerge.matchKey(title: song.title, artist: song.artist)
-        if let exact = candidates.firstIndex(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artist) == wanted }) {
-            return exact
-        }
         let title = CatalogMerge.normalizedTitle(song.title)
-        let artist = CatalogMerge.folded(CatalogMerge.leadingArtist(song.artist))
-        return candidates.firstIndex { candidate in
-            guard CatalogMerge.normalizedTitle(candidate.title) == title else { return false }
-            let other = CatalogMerge.folded(candidate.artist)
-            return other.contains(artist) || artist.contains(CatalogMerge.folded(CatalogMerge.leadingArtist(candidate.artist)))
-        }
+        let wanted = ArtistCredit(song.artist)
+        let sameTitle = candidates.indices.filter { CatalogMerge.normalizedTitle(candidates[$0].title) == title }
+        let credits = sameTitle.map { ($0, ArtistCredit(candidates[$0].artist)) }
+        return credits.first { $0.1.whole == wanted.whole }?.0 ?? credits.first { wanted.matches($0.1) }?.0
     }
 }

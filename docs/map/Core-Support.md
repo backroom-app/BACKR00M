@@ -1,0 +1,238 @@
+# Core-Support
+
+Folder `Backroom/Core/Support`: 4 files, 11 types, 32 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Library (1).
+
+Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Create (1), Backend-Tracker (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+
+## Files
+
+- `Core/Support/AddressCheck.swift`: AddressCheck
+- `Core/Support/NamedScreen.swift`: NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Answer, ScreenSettle.Tick
+- `Core/Support/SafeLog.swift`: SafeLog
+- `Core/Support/TagText.swift`: MediaItem (extension), TagText
+
+## Types
+
+### AddressCheck (enum)
+
+Declared: `Core/Support/AddressCheck.swift:3`
+
+Used by 14 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/Search/SearchView.swift` 1
+
+- `static func isWithin(_ host: String?, _ domain: String) -> Bool` (Core/Support/AddressCheck.swift:4)
+- `static func isAppleArtwork(_ url: URL?) -> Bool` (Core/Support/AddressCheck.swift:9)
+- `static func isAppleMusicPage(_ url: URL?) -> Bool` (Core/Support/AddressCheck.swift:14)
+- `static func isFile(_ url: URL, inside folder: URL) -> Bool` (Core/Support/AddressCheck.swift:19)
+- `static func isStoreID(_ id: String) -> Bool` (Core/Support/AddressCheck.swift:26)
+
+### NamedScreen (enum)
+
+Declared: `Core/Support/NamedScreen.swift:3`
+
+Used by 2 files: `Debug/LaunchHooks.swift` 2, `Debug/ScreenLaunch.swift` 4
+
+Uses: HomePage, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Tick
+
+Cases: terms, libraryEmpty, social, settings, inbox
+
+- `var homePage: HomePage?` (Core/Support/NamedScreen.swift:10)
+- `var pushesSettings: Bool` (Core/Support/NamedScreen.swift:20)
+- `var route: ScreenRoute` (Core/Support/NamedScreen.swift:30)
+- `var condition: ScreenCondition` (Core/Support/NamedScreen.swift:40)
+- `var expectsCover: Bool` (Core/Support/NamedScreen.swift:50)
+- `static func requested(in arguments: [String], flag: String) -> NamedScreen?` (Core/Support/NamedScreen.swift:60)
+- `static func readyLine(name: String, top: Double, scale: Double) -> String` (Core/Support/NamedScreen.swift:65)
+- `static func failLine(name: String, reason: String, facts: String) -> String` (Core/Support/NamedScreen.swift:69)
+
+### SafeLog (enum)
+
+Declared: `Core/Support/SafeLog.swift:3`
+
+Used by 10 files: `Backend/Create/CreateService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+
+- `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
+
+### ScreenAction (enum)
+
+Declared: `Core/Support/NamedScreen.swift:82`
+
+Used by 1 files: `Debug/ScreenLaunch.swift` 1
+
+Uses: HomePage, NamedScreen, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Tick
+
+Cases: openInbox
+
+### ScreenCondition (enum)
+
+Declared: `Core/Support/NamedScreen.swift:98`
+
+Used by: no other file.
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenMark, ScreenRoute, ScreenSettle, ScreenSettle.Tick
+
+Cases: none, libraryEmpty
+
+### ScreenMark (enum)
+
+Declared: `Core/Support/NamedScreen.swift:74`
+
+Used by 2 files: `Debug/ScreenLaunch.swift` 7, `Views/Shared/ScreenMark.swift` 2
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenRoute, ScreenSettle, ScreenSettle.Tick
+
+Cases: terms, libraryHome, social, settings, inbox
+
+- `static func isShown(frame: CGRect, in bounds: CGRect) -> Bool` (Core/Support/NamedScreen.swift:77)
+
+### ScreenRoute (enum)
+
+Declared: `Core/Support/NamedScreen.swift:86`
+
+Used by: no other file.
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenSettle, ScreenSettle.Tick
+
+Cases: direct, via
+
+- `var target: ScreenMark` (Core/Support/NamedScreen.swift:90)
+
+### ScreenSettle (struct)
+
+Declared: `Core/Support/NamedScreen.swift:102`
+
+Used by 1 files: `Debug/ScreenLaunch.swift` 3
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute
+
+- `let route: ScreenRoute` (Core/Support/NamedScreen.swift:128)
+- `let expectsCover: Bool` (Core/Support/NamedScreen.swift:129)
+- `let limit: Int` (Core/Support/NamedScreen.swift:130)
+- `init(route: ScreenRoute, expectsCover: Bool, limit: Int)` (Core/Support/NamedScreen.swift:142)
+- `init(_ screen: NamedScreen)` (Core/Support/NamedScreen.swift:148)
+- `mutating func next(_ tick: Tick) -> Answer` (Core/Support/NamedScreen.swift:152)
+
+### ScreenSettle.Answer (enum)
+
+Declared: `Core/Support/NamedScreen.swift:121`
+
+Used by: not traced (another type has the same name).
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSettle.Tick
+
+Cases: wait, act, ready, fail
+
+### ScreenSettle.Tick (struct)
+
+Declared: `Core/Support/NamedScreen.swift:103`
+
+Used by 1 files: `Debug/ScreenLaunch.swift` 1
+
+Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute
+
+- `var marks: Set<ScreenMark>` (Core/Support/NamedScreen.swift:104)
+- `var conditionMet: Bool` (Core/Support/NamedScreen.swift:105)
+- `var animating: String?` (Core/Support/NamedScreen.swift:106)
+- `var covered: String?` (Core/Support/NamedScreen.swift:107)
+- `var fingerprint: Int` (Core/Support/NamedScreen.swift:108)
+- `var changed: String?` (Core/Support/NamedScreen.swift:109)
+- `init(marks: Set<ScreenMark>, conditionMet: Bool = true, animating: String? = nil, covered: String? = nil, fingerprint: Int = 0, changed: String? = nil)` (Core/Support/NamedScreen.swift:111)
+
+### TagText (enum)
+
+Declared: `Core/Support/TagText.swift:3`
+
+Used by 3 files: `Backend/Modules/ModuleEngine.swift` 4, `Backend/Tracker/TrackerRules.swift` 2, `Core/Tracker/TrackerRules+Text.swift` 1
+
+Uses: MediaItem
+
+- `static let longest` (Core/Support/TagText.swift:4)
+- `static func capped(_ text: String) -> String` (Core/Support/TagText.swift:6)
+- `static func cappedLine(_ text: String) -> String` (Core/Support/TagText.swift:11)
+
+## Extensions here of types from elsewhere
+
+### MediaItem (from Core-Models)
+
+Extended in: `Core/Support/TagText.swift:19`
+
+- `func withCappedTags() -> MediaItem` (Core/Support/TagText.swift:20)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### changed (2 types)
+
+- PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:109`
+
+### error (5 types)
+
+- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
+- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
+- Notice: `Core/Shared/Notice.swift:20`
+- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
+- SafeLog: `Core/Support/SafeLog.swift:4`
+
+### expectsCover (2 types)
+
+- NamedScreen: `Core/Support/NamedScreen.swift:50`
+- ScreenSettle: `Core/Support/NamedScreen.swift:129`
+
+### fingerprint (3 types)
+
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:390`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
+
+### homePage (2 types)
+
+- LaunchHooks: `Debug/LaunchHooks.swift:68`
+- NamedScreen: `Core/Support/NamedScreen.swift:10`
+
+### isShown (4 types)
+
+- AlbumPageActivity: `Views/Album/AlbumPageHost.swift:6`
+- AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:26`
+- AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
+- ScreenMark: `Core/Support/NamedScreen.swift:77`
+
+### limit (8 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:65`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:176`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- FreezeLog: `Debug/FreezeLog.swift:8`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:36`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
+- RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+
+### longest (4 types)
+
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:220`
+- EmailCode: `Core/Create/EmailCode.swift:5`
+- SongLength: `Core/Shared/SongLength.swift:4`
+- TagText: `Core/Support/TagText.swift:4`
+
+### next (6 types)
+
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
+- LyricTurn: `Backend/Lyrics/LyricLookup.swift:19`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
+- ScreenSettle: `Core/Support/NamedScreen.swift:152`
+- SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:116`
+
+### route (2 types)
+
+- NamedScreen: `Core/Support/NamedScreen.swift:30`
+- ScreenSettle: `Core/Support/NamedScreen.swift:128`
+
+### target (3 types)
+
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:185`
+- PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
+- ScreenRoute: `Core/Support/NamedScreen.swift:90`

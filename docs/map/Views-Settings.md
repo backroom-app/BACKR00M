@@ -1,0 +1,371 @@
+# Views-Settings
+
+Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Support (2), App (1), Backend-History (1), Core-Artwork (1), Core-Library (1), Views-Create (1), Views-Social (1).
+
+Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
+
+## Files
+
+- `Views/Settings/ArchiveView.swift`: ArchiveView
+- `Views/Settings/ArtworkManagerView.swift`: ArtworkManagerView
+- `Views/Settings/BackendSettingsView.swift`: AudioImportPicker, BackendSettingsView, BackendSettingsView (extension)
+- `Views/Settings/DirectoryListingView.swift`: DirectoryListingView
+- `Views/Settings/ImportLibraryView.swift`: ImportLibrarySheet, ImportLibraryView
+- `Views/Settings/LegalView.swift`: LegalDoc, LegalDocView, LegalLine, LegalListView
+- `Views/Settings/ModulesView.swift`: ModuleInfo (extension), ModuleRole (extension), ModulesScreen, ModulesView
+- `Views/Settings/RoadmapView.swift`: RoadmapView
+- `Views/Settings/SettingRow.swift`: RowChevron, SettingRow, SettingsArtRow, SettingsArtRow (extension), SettingsSongRow, SettingsSongRow (extension)
+- `Views/Settings/TrimManagerView.swift`: TrimManagerView, TrimManagerView.TrimRowState, View (extension)
+
+## Types
+
+### ArchiveView (struct)
+
+Declared: `Views/Settings/ArchiveView.swift:4`
+
+Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
+
+Uses: ArchiveTitle, ArtworkStore, BoxRowPlace, Design.List, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/ArchiveView.swift:13)
+
+### ArtworkManagerView (struct)
+
+Declared: `Views/Settings/ArtworkManagerView.swift:10`
+
+Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
+
+Uses: ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, Design, Design.List, Design.Space, MediaLibrary, ModSettings, SearchService.Section, TrailingSwipeMarker.View, Work
+
+- `var body: some View` (Views/Settings/ArtworkManagerView.swift:17)
+
+### AudioImportPicker (struct)
+
+Declared: `Views/Settings/BackendSettingsView.swift:415`
+
+Used by 1 files: `Views/Library/LibraryView.swift` 1
+
+Uses: AccountStorage, AnimatedArtworkService, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryScanner, ListActionSection, MediaLibrary, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:416)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:419)
+
+### BackendSettingsView (struct)
+
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:313`
+
+Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
+
+Uses: AccountStorage, AnimatedArtworkService, AudioImportPicker, AvatarImage, BuildStamp, ClipRelease.Link, CornersView, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryScanner, ListActionSection, MediaLibrary, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/BackendSettingsView.swift:29)
+
+### DirectoryListingView (struct)
+
+Declared: `Views/Settings/DirectoryListingView.swift:5`
+
+Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
+
+Uses: AlbumActionRow, DatabaseStore, Design, Design.List, Design.Page, Design.Space, LibraryScanner, ListActionSection, MediaItem, Palette, SearchService.Section, SettingsSongRow, StartPlayback, TrailingSwipeMarker.View
+
+- `let directoryURL: URL` (Views/Settings/DirectoryListingView.swift:6)
+- `let isRoot: Bool` (Views/Settings/DirectoryListingView.swift:7)
+- `var body: some View` (Views/Settings/DirectoryListingView.swift:12)
+
+### ImportLibrarySheet (struct)
+
+Declared: `Views/Settings/ImportLibraryView.swift:4`
+
+Used by 2 files: `Views/Library/LibraryView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: ArtworkView, Design, Design.Space, FilePicker, GlassField, ImportAppIcons, ImportLibraryView, ImportService, ImportedList, LibraryImportFile, LibraryImporter, ListActionSection, SearchService.Section, SpotifyClient, Toast, TrailingSwipeMarker.View, Work
+
+- `var body: some View` (Views/Settings/ImportLibraryView.swift:5)
+
+### ImportLibraryView (struct)
+
+Declared: `Views/Settings/ImportLibraryView.swift:15`
+
+Used by: no other file.
+
+Uses: ArtworkView, Design, Design.Space, FilePicker, GlassField, ImportAppIcons, ImportLibrarySheet, ImportService, ImportedList, LibraryImportFile, LibraryImporter, ListActionSection, SearchService.Section, SpotifyClient, Toast, TrailingSwipeMarker.View, Work
+
+- `var body: some View` (Views/Settings/ImportLibraryView.swift:16)
+
+### LegalDoc (enum)
+
+Declared: `Views/Settings/LegalView.swift:4`
+
+Used by 1 files: `Views/Onboarding/OnboardingView.swift` 2
+
+Uses: Design, Design.List, Design.Space, LegalDocView, LegalLine, LegalListView, TrailingSwipeMarker.View
+
+Cases: terms, privacy, copyright, guidelines
+
+- `var id: String` (Views/Settings/LegalView.swift:6)
+- `var title: String` (Views/Settings/LegalView.swift:8)
+- `var link: URL` (Views/Settings/LegalView.swift:18)
+- `init?(link: URL)` (Views/Settings/LegalView.swift:19)
+
+### LegalDocView (struct)
+
+Declared: `Views/Settings/LegalView.swift:53`
+
+Used by 1 files: `Views/Onboarding/OnboardingView.swift` 1
+
+Uses: Design, Design.List, Design.Space, LegalDoc, LegalLine, LegalListView, TrailingSwipeMarker.View
+
+- `let doc: LegalDoc` (Views/Settings/LegalView.swift:54)
+- `static func unwrap(_ block: String) -> String` (Views/Settings/LegalView.swift:65)
+- `var body: some View` (Views/Settings/LegalView.swift:76)
+
+### LegalLine (enum)
+
+Declared: `Views/Settings/LegalView.swift:25`
+
+Used by: no other file.
+
+Uses: Design, Design.List, Design.Space, LegalDoc, LegalDocView, LegalListView, TrailingSwipeMarker.View
+
+Cases: title, heading, dated, body
+
+- `init(_ block: String)` (Views/Settings/LegalView.swift:28)
+- `var secondary: Bool` (Views/Settings/LegalView.swift:40)
+
+### LegalListView (struct)
+
+Declared: `Views/Settings/LegalView.swift:43`
+
+Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: Design, Design.List, Design.Space, LegalDoc, LegalDocView, LegalLine, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/LegalView.swift:44)
+
+### ModulesScreen (struct)
+
+Declared: `Views/Settings/ModulesView.swift:13`
+
+Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+
+- `init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0)` (Views/Settings/ModulesView.swift:25)
+- `var body: some View` (Views/Settings/ModulesView.swift:45)
+
+### ModulesView (struct)
+
+Declared: `Views/Settings/ModulesView.swift:3`
+
+Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
+
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/ModulesView.swift:4)
+
+### RoadmapView (struct)
+
+Declared: `Views/Settings/RoadmapView.swift:3`
+
+Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: Design, Design.List, Design.Space, SearchService.Section, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/RoadmapView.swift:20)
+
+### RowChevron (struct)
+
+Declared: `Views/Settings/SettingRow.swift:102`
+
+Used by 2 files: `Views/QueueTab/QueueFileRows.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, SettingRow, SettingsArtRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+
+- `var body: some View` (Views/Settings/SettingRow.swift:103)
+
+### SettingRow (struct)
+
+Declared: `Views/Settings/SettingRow.swift:3`
+
+Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 10
+
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+
+- `var title: String?` (Views/Settings/SettingRow.swift:5)
+- `var content: Content` (Views/Settings/SettingRow.swift:6)
+- `var body: some View` (Views/Settings/SettingRow.swift:8)
+
+### SettingsArtRow (struct)
+
+Declared: `Views/Settings/SettingRow.swift:51`; extended: `Views/Settings/SettingRow.swift:90`
+
+Used by: no other file.
+
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+
+- `static var artSide: CGFloat` (Views/Settings/SettingRow.swift:52)
+- `let title: String` (Views/Settings/SettingRow.swift:53)
+- `let subtitle: String` (Views/Settings/SettingRow.swift:54)
+- `var place: BoxRowPlace?` (Views/Settings/SettingRow.swift:55)
+- `let art: () -> Art` (Views/Settings/SettingRow.swift:56)
+- `var trailing: () -> Trailing` (Views/Settings/SettingRow.swift:57)
+- `var body: some View` (Views/Settings/SettingRow.swift:59)
+- `static var artFit: PictureFit` (Views/Settings/SettingRow.swift:87)
+- `init(title: String, subtitle: String, place: BoxRowPlace? = .middle, art: () -> Art)` (Views/Settings/SettingRow.swift:91)
+
+### SettingsSongRow (struct)
+
+Declared: `Views/Settings/SettingRow.swift:20`; extended: `Views/Settings/SettingRow.swift:96`
+
+Used by 5 files: `Debug/CornersView.swift` 2, `Views/Album/AlbumEditPanel.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/TrimManagerView.swift` 1
+
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsArtRow, SongCover.Art, TrailingSwipeMarker.View
+
+- `let artwork: URL?` (Views/Settings/SettingRow.swift:21)
+- `let title: String` (Views/Settings/SettingRow.swift:22)
+- `let subtitle: String` (Views/Settings/SettingRow.swift:23)
+- `let place: BoxRowPlace?` (Views/Settings/SettingRow.swift:24)
+- `let trailing: Trailing` (Views/Settings/SettingRow.swift:25)
+- `init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle, trailing: () -> Trailing)` (Views/Settings/SettingRow.swift:27)
+- `var body: some View` (Views/Settings/SettingRow.swift:35)
+- `init(artwork: URL?, title: String, subtitle: String, place: BoxRowPlace? = .middle)` (Views/Settings/SettingRow.swift:97)
+
+### TrimManagerView (struct)
+
+Declared: `Views/Settings/TrimManagerView.swift:9`
+
+Used by 1 files: `Views/Album/AlbumEditPanel.swift` 1
+
+Uses: BoxRowPlace, DatabaseStore, DatabaseStore.SilenceCacheEntry, Design, Design.List, Design.Space, LibraryState, ListActionSection, MediaItem, MediaLibrary, SearchService.Section, SettingsSongRow, SilenceTrimmer, SilenceTrimmer.TrimResult, TrailingSwipeMarker.View
+
+- `var scope: [String]?` (Views/Settings/TrimManagerView.swift:10)
+- `var title` (Views/Settings/TrimManagerView.swift:11)
+- `var body: some View` (Views/Settings/TrimManagerView.swift:86)
+
+### TrimManagerView.TrimRowState (enum)
+
+Declared: `Views/Settings/TrimManagerView.swift:36`
+
+Used by: no other file.
+
+Uses: BoxRowPlace, DatabaseStore, DatabaseStore.SilenceCacheEntry, Design, Design.List, Design.Space, LibraryState, ListActionSection, MediaItem, MediaLibrary, SearchService.Section, SettingsSongRow, SilenceTrimmer, SilenceTrimmer.TrimResult, TrailingSwipeMarker.View
+
+Cases: analyzing, ready, trimming, trimmed, failed
+
+## Extensions here of types from elsewhere
+
+### ModuleInfo (from Backend-Modules)
+
+Extended in: `Views/Settings/ModulesView.swift:240`
+
+- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:242)
+
+### ModuleRole (from Backend-Modules)
+
+Extended in: `Views/Settings/ModulesView.swift:229`
+
+
+### View (a system type)
+
+Extended in: `Views/Settings/TrimManagerView.swift:397`
+
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### art (4 types)
+
+- GridTile: `Views/Shared/StatsLook.swift:159`
+- PictureCard: `Views/Shared/ArtworkView.swift:71`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:56`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:11`
+
+### artSide (2 types)
+
+- NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:52`
+
+### artwork (7 types)
+
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:164`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
+- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
+- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:21`
+
+### content (10 types)
+
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
+- HistoryHash: `Backend/History/HistoryHash.swift:9`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:84`
+- PictureCard: `Views/Shared/ArtworkView.swift:72`
+- PictureColumnCard: `Views/Shared/ArtworkView.swift:89`
+- SettingRow: `Views/Settings/SettingRow.swift:6`
+- SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
+- SwipePager: `Views/Shared/SwipePager.swift:28`
+- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+
+### link (8 types)
+
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
+- LegalDoc: `Views/Settings/LegalView.swift:18`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
+- SheetSpike: `Debug/LaunchHooks.swift:403`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
+- SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:216`
+
+### place (9 types)
+
+- ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
+- PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
+- SessionCalendar: `Core/History/ListeningSession.swift:231`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionTracker: `Core/History/ListeningSession.swift:170`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:55`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:24`
+- SongShown: `Core/Library/SongShown.swift:42`
+- Toast: `Views/Shared/Toast.swift:63`
+
+### roles (2 types)
+
+- ModuleInfo: `Views/Settings/ModulesView.swift:242`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
+
+### subtitle (18 types)
+
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
+- ApplePageCard: `Core/Search/ArtistPage.swift:5`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
+- ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ContentView: `App/ContentView.swift:541`
+- GridTile: `Views/Shared/StatsLook.swift:155`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
+- MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:54`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:23`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
+
+### trailing (7 types)
+
+- BottomStack.Insets: `Core/Shared/BottomStack.swift:12`
+- PictureBoxRow: `Views/Shared/ArtworkView.swift:21`
+- PictureCard: `Views/Shared/ArtworkView.swift:69`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:57`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:25`
+- SocialProfileHeader: `Views/Social/SocialProfile.swift:61`
+- StatsRow: `Views/Shared/StatsLook.swift:65`
