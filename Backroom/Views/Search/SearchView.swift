@@ -41,7 +41,7 @@ struct SearchView: View {
     @State private var scope: SearchScope = .appleMusic
     @State private var pickedScope: SearchScope = .appleMusic
     @State private var switchingScope = false
-    @State private var scopeSwitch = 0
+    @State private var scopeSwitches = Newest()
     @State private var query = SearchSession.query
     @AlbumPageDismiss private var close
     /// Pinned top search (drawer, always visible): bottom placement crowds
@@ -577,10 +577,9 @@ struct SearchView: View {
         let leaving = pickedScope
         pickedScope = next
         guard next != leaving else { return }
-        scopeSwitch += 1
-        let ticket = scopeSwitch
+        let ticket = scopeSwitches.next()
         let finish = {
-            guard ticket == scopeSwitch else { return }
+            guard scopeSwitches.holds(ticket) else { return }
             switchingScope = false
             if pickedScope != scope {
                 shownPhase = .bar
