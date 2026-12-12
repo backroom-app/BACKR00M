@@ -469,4 +469,9 @@ test	scripts/tests/must-not-compile.test.sh	new	7557e15e
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
 lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
 lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
-lint	no_qualified_crypto_name	new	A8	split from no_qualified_system_name so each module family has exactly the old guards' allowed files
+lint	no_qualified_crypto_name	new	2cb12c3c	split from no_qualified_system_name so each module family has exactly the old guards' allowed files
+lint	no_qualified_log	new	W10	per-family split (review W4)
+lint	no_qualified_cache	new	W10	per-family split (review W4)
+lint	no_qualified_lock_or_queue	new	W10	per-family split (review W4)
+lint	no_qualified_keychain	new	W10	per-family split (review W4)
+test	scripts/tests/lint-probes.test.sh	new	W10	33 probes for the qualified-name rules and np_host_fence
