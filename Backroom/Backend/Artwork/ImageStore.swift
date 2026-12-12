@@ -87,7 +87,11 @@ struct ImageResult: Sendable {
 }
 
 final class ImageStore: Sendable {
-    static let shared = ImageStore(costLimit: 160 * 1024 * 1024)
+    static let shared: ImageStore = {
+        let store = ImageStore(costLimit: 160 * 1024 * 1024)
+        Task { @MainActor in CacheBook.add(store) { Covers.cacheRow() } }
+        return store
+    }()
 
     private struct Group: Hashable {
         let source: ImageSource

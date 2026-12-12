@@ -78,12 +78,12 @@ final class AlbumFactsTests: XCTestCase {
     func testChosenCoverIsTheAlbumsOwn() {
         let row = catalogRow("catalog.itunes:1")
         let chosen = [row.id: DatabaseStore.TagOverride(customArtworkPath: "/covers/mine.jpg")]
-        XCTAssertTrue(AlbumFactsStore.hasOwnCover(row, overrides: chosen))
+        XCTAssertTrue(AlbumFactsStore.hasOwnCover(override: chosen[row.id]))
     }
 
     @MainActor
     func testRowWithoutChosenCoverMayTakeApplesCover() {
-        XCTAssertFalse(AlbumFactsStore.hasOwnCover(catalogRow("catalog.itunes:1"), overrides: [:]))
+        XCTAssertFalse(AlbumFactsStore.hasOwnCover(override: nil))
     }
 
     @MainActor
