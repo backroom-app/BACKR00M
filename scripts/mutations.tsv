@@ -464,3 +464,20 @@ Backroom/Core/Playback/PlaybackRules.swift	return [first] + rest.shuffled()	retu
 Backroom/Core/Playback/PlaybackRules.swift	let order = before + addedBefore + [playing] + addedAfter + after	let order = before + addedBefore + [playing] + after + addedAfter	PlaybackRulesTests	songs added to the queue stay right after the playing song when shuffle goes off
 Backroom/Core/Playback/PlaybackRules.swift	guard let songRemaining, songRemaining <= sleepOverrun else { return .fadeNow }	guard let songRemaining, songRemaining < sleepOverrun else { return .fadeNow }	PlaybackRulesTests	the sleep timer waits for a song with exactly 5 minutes left
 Backroom/Core/Playback/PlaybackRules.swift	min((duration ?? 180) / 2, 240)	max((duration ?? 180) / 2, 240)	ListenClockTests	Last.fm counts at half the song, at most four minutes
+Backroom/Core/Library/AlbumLookup.swift	return (current, find(current) ?? last)	return (id, find(id) ?? last)	AlbumLookupTests	an open album page stays on the old id after a rename or merge
+Backroom/Core/Library/AlbumLookup.swift	for id in present { next[id] = nil }	for _ in present {}	AlbumLookupTests	an id back in the library keeps pointing at another album
+Backroom/Core/Library/FileTags.swift	out.discNumber = MediaItem.discNumber(out.discNumber)	out.discNumber = discNumber	FileTagsTests	a cleared edit shows a disc 0 as no disc, as a reload reads it
+Backroom/Core/Library/FileTags.swift	return out.withCappedTags()	return out	FileTagsTests	a cleared edit cuts tags at the cap, as a reload does
+Backroom/Core/Library/SongKey.swift	return id.hasPrefix(local) ? canonicalPath(String(id.dropFirst(local.count))) : id	return id	SongKeyTests	an edit for a song id the state does not hold is saved under its file's key
+Backroom/Core/Library/SongShown.swift	download: download,	download: .notDownloaded,	SongShownTests	songshown: the download answer is not shown as the downloads owner gives it
+Backroom/Core/Library/SongShown.swift	isFavorite: state.favorites.contains(key),	isFavorite: state.favorites.contains(item.id),	SongShownTests	songshown: favorite by raw id misses another path spelling
+Backroom/Core/Library/SongShown.swift	if audioGone { return .gone }	if false { return .gone }	SongShownTests	songshown: a file deleted outside the app shows as on the phone
+Backroom/Core/Library/SongShown.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
+Backroom/Core/Library/SongShown.swift	guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }	guard item.source.isLocalFile else { return .online }	SongShownTests	songshown: a saved stream shows as online only
+Backroom/Core/Library/SongShown.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
+Backroom/Core/Library/SongShown.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
+Backroom/Core/Library/SongShown.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
+Backroom/Core/Library/SongShown.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
+Backroom/Core/Library/SongShown.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
+Backroom/Core/Library/SongShown.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
+Backroom/Core/Library/SongShown.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
