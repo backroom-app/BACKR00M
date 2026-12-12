@@ -347,3 +347,5 @@ KICKOFF OF THE FOURTH WRITER (main chat, Dec 12 evening; supersedes the 16:31 OR
 - Deliberate tricks (Mirror, key-path casts, unsafe casts, copying a publisher to assign into it) are out of scope for locks: one lint rule against those spellings in app code outside Debug and one line in docs/STATE.md, no more probes or rounds for them.
 - Text checks are not hardened: a grep or perl check found to miss spellings is replaced by a type or a real test, or gets one honest line in its row and a queue line. View code only a phone can test: pin the whole function.
 - The bug chat's branch is not merged until the main chat sends the exact commit; U1 stays held.
+
+Parked (Mac writer, Dec 12 evening, owner: stop the BackroomTests-to-Core moves): PageSwipeDrag to Core is built in helper commit da211eeb (PageSlide made generic over a PageSlideCurve so SwiftUI's Spring stays in the view; 3 cases and 2 mutation rows) but only compiled against a stand-in Spring, so it waits for a Mac build; the other 77 BackroomTests files are sorted in docs/maintainability-map/backroomtests-sort.tsv (classes A 49, MIXED 20, B 11, DONE 4) and wait.
