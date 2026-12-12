@@ -110,6 +110,17 @@ g add -A && g commit -qm "g fixed but its test is in no list"
 since=$base
 out=$(check); expect fail "a test in no step list never runs" $? "$out" "in no gate step list"
 since=
+mkdir -p $t/scripts/tests
+print -r -- '#!/bin/zsh
+scripts/guard-not-written-yet.sh || exit 1' > $t/scripts/tests/missing.test.sh
+out=$(red scripts/tests/missing.test.sh); expect fail "red refuses a test that only fails because a script is missing" $? "$out" "not on a missing script"
+print -r -- '#!/bin/zsh
+if [[ 1 -eq 1 ]]; then
+  print unfinished' > $t/scripts/tests/unparsed.test.sh
+out=$(red scripts/tests/unparsed.test.sh); expect fail "red refuses a test that does not parse" $? "$out" "does not parse"
+[[ -n $(grep -lE 'missing.test.sh|unparsed.test.sh' $t/.tdd/red/*.txt(N) </dev/null) ]] && { print "FAIL: a test that never reached its checks got a red record"; fail=1 }
+rm -f $t/scripts/tests/missing.test.sh $t/scripts/tests/unparsed.test.sh
+
 g reset -q --hard $base
 newtest h fixed-h
 print fixed-a fixed-b fixed-h > $t/src/code.txt
