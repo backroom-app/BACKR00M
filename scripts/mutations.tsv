@@ -35,7 +35,7 @@ Backroom/Core/Downloads/DownloadReuse.swift	return soundSame == true	return soun
 Backroom/Core/Shared/BottomStack.swift	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap - 1)	BottomStackTests	conversion plant: bottom-stack
 Backroom/Core/History/PlaceNames.swift	let east = min(across, 360 - across) * squeeze	let east = across * squeeze	SessionPlacesTests	conversion plant: session-places
 Backroom/Core/Album/AlbumShelf.swift	if keptNames.contains(key) { continue }	if !keptNames.contains(key) { continue }	AlbumShelfTests	conversion plant: album-shelf
-Backroom/Core/Import/LibraryImportFile.swift	host == "spotify.com" || host.hasSuffix(".spotify.com")	host.hasSuffix("spotify.com")	LibraryImportTests	a look-alike host such as notspotify.com is read as Spotify
+Backroom/Core/Import/LibraryImportFile.swift	labels.suffix(2).joined(separator: ".") == "spotify.com"	host.hasSuffix("spotify.com")	LibraryImportTests	a look-alike host such as notspotify.com is read as Spotify
 Backroom/Core/Import/LibraryImportFile.swift	let host = url.host?.lowercased()	let host = url.host	LibraryImportTests	a Spotify link with capital letters in its host is refused
 Backroom/Core/Library/PageDotsPlacement.swift	if popupOpen && openProgress <= 0 { return 0 }	if popupOpen && openProgress < 0 { return 0 }	PageDotsTests	conversion plant: page-dots
 Backroom/Core/Library/MusicFolderChange.swift	scannedOnce || wasOff	scannedOnce && wasOff	FolderWatchRescanTests	conversion plant: folder-watch-rescan
@@ -251,3 +251,7 @@ Backroom/Core/Import/ImportPlaylist.swift	if let id { return (id, false) }	if le
 Backroom/Core/Import/ImportPlaylist.swift	create(made, name)	create(make(), name)	ImportPlaylistTests	the importer creates with one id and adds to another
 Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return }	guard let id else { return }	ImportPlaylistTests	an empty find adds nothing
 Backroom/Core/Import/ImportPlaylist.swift	found.removeAll()	_ = found	ImportPlaylistTests	songs saved once are saved again
+Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(in: .whitespacesAndNewlines)	let text = link	LibraryImportTests	review W14 L2: a pasted link with a newline loses its id
+Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
+Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
+Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify
