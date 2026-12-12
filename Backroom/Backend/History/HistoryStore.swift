@@ -50,7 +50,7 @@ final class HistoryStore {
     @ObservationIgnored private var sessionsAreNewer = false
     @ObservationIgnored private var knownMonths: Set<String> = []
     @ObservationIgnored private var monthLoads: [String: Task<Void, Never>] = [:]
-    @ObservationIgnored private var generation = 0
+    @ObservationIgnored private var loads = Newest()
     private var landedActive: ListeningSession?
 
     private struct Opened: Sendable {
@@ -270,12 +270,12 @@ final class HistoryStore {
             await running.value
             return
         }
-        let started = generation
+        let started = loads.latest
         let task = Task { [self] in
             let operations = Task { await changeChunks.load(Self.changesFile(month)) }
             let versions = await versionChunks.load(Self.versionsFile(month))
             let loaded = await operations.value
-            guard started == generation, changeChunks.peek(Self.changesFile(month)) != nil,
+            guard loads.holds(started), changeChunks.peek(Self.changesFile(month)) != nil,
                   versionChunks.peek(Self.versionsFile(month)) != nil else { return }
             if ledger.absorb(month, operations: Array(loaded.values), versions: Array(versions.values)) { saveHeads() }
         }
@@ -496,7 +496,7 @@ final class HistoryStore {
 
     func eraseLibraryHistory() {
         guard !libraryIsNewer else { return }
-        generation += 1
+        loads.next()
         monthLoads = [:]
         for month in knownMonths {
             revisionChunks.remove(Self.revisionFile(month))

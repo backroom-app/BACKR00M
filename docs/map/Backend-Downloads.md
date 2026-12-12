@@ -1,35 +1,36 @@
 # Backend-Downloads
 
-Folder `Backroom/Backend/Downloads`: 2 files, 2 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Downloads`: 2 files, 2 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Core-Downloads (4), Backend-Settings (2), Core-Models (2), Backend-State (1), Backend-Support (1).
+Uses types from: Backend-Library (4), Core-Downloads (4), Backend-Settings (2), Core-Models (2), Backend-State (1), Backend-Support (1), Backend-Work (1).
 
 Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2), Backend-Library (1), Backend-State (1), Views-Library (1).
 
 ## Files
 
-- `Backend/Downloads/AlbumDownloads.swift`: AlbumDownloads
 - `Backend/Downloads/AutoLibraryDownloader.swift`: AutoLibraryDownloader
+- `Backend/Downloads/Downloads.swift`: AlbumDownloads
 
 ## Types
 
 ### AlbumDownloads (enum)
 
-Declared: `Backend/Downloads/AlbumDownloads.swift:4`
+Declared: `Backend/Downloads/Downloads.swift:4`
 
-Used by 12 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 3, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 12 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 5, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadJobSnapshot, MediaItem, OfflineDownloadManager, TrackDownloadStatus
 
-- `static func isStream(_ item: MediaItem) -> Bool` (Backend/Downloads/AlbumDownloads.swift:5)
-- `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (Backend/Downloads/AlbumDownloads.swift:9)
-- `static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus]` (Backend/Downloads/AlbumDownloads.swift:13)
-- `nonisolated static func saved(_ id: String) -> Bool` (Backend/Downloads/AlbumDownloads.swift:23)
-- `nonisolated static func isSaved(_ item: MediaItem) -> Bool` (Backend/Downloads/AlbumDownloads.swift:27)
-- `nonisolated static func savedFile(for item: MediaItem) -> URL?` (Backend/Downloads/AlbumDownloads.swift:31)
-- `static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase` (Backend/Downloads/AlbumDownloads.swift:36)
-- `static func fraction(_ items: [MediaItem]) -> Double` (Backend/Downloads/AlbumDownloads.swift:40)
-- `static func cancel(_ items: [MediaItem])` (Backend/Downloads/AlbumDownloads.swift:44)
+- `static func isStream(_ item: MediaItem) -> Bool` (Backend/Downloads/Downloads.swift:5)
+- `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (Backend/Downloads/Downloads.swift:9)
+- `static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus]` (Backend/Downloads/Downloads.swift:13)
+- `nonisolated static func saved(_ id: String) -> Bool` (Backend/Downloads/Downloads.swift:23)
+- `nonisolated static func isSaved(_ item: MediaItem) -> Bool` (Backend/Downloads/Downloads.swift:27)
+- `nonisolated static func savedFile(for item: MediaItem) -> URL?` (Backend/Downloads/Downloads.swift:31)
+- `static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase` (Backend/Downloads/Downloads.swift:36)
+- `static func failure(_ items: [MediaItem]) -> String?` (Backend/Downloads/Downloads.swift:40)
+- `static func fraction(_ items: [MediaItem]) -> Double` (Backend/Downloads/Downloads.swift:44)
+- `static func cancel(_ items: [MediaItem])` (Backend/Downloads/Downloads.swift:48)
 
 ### AutoLibraryDownloader (class)
 
@@ -37,7 +38,7 @@ Declared: `Backend/Downloads/AutoLibraryDownloader.swift:6`
 
 Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/MusicBackend.swift` 1, `Views/Album/AlbumActionMenu.swift` 1
 
-Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore
+Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore, Work
 
 - `static let shared` (Backend/Downloads/AutoLibraryDownloader.swift:7)
 - `func start()` (Backend/Downloads/AutoLibraryDownloader.swift:20)
@@ -50,7 +51,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (7 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:44`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
@@ -58,24 +59,30 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:773`
 
+### failure (3 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
+- CleanRun: `Core/Clean/CleanRun.swift:106`
+
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:40`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### isStream (2 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:5`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:5`
 - TrackSource: `Core/Models/MusicModels.swift:71`
 
 ### phase (9 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:62`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:36`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -84,7 +91,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -124,7 +131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### status (7 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:9`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
 - AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
@@ -134,5 +141,5 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### statuses (2 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:13`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:13`
 - AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:10`

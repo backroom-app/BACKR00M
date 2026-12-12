@@ -16,7 +16,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
 - Covers: `Backroom/Backend/Artwork/Covers.swift` — folders: `Backroom/Backend/Artwork`, `Backroom/Core/Artwork` — which picture a song shows and the picture itself (cache writer)
 - Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set (cache writer)
-- Threads: `Backroom/Backend/Support/Work.swift` — folders: `Backroom/Backend/Support` — work off the main thread, and late answers dropped (threads writer)
+- Threads: `Backroom/Backend/Work/Work.swift` — folders: `Backroom/Backend/Work`, `Backroom/Core/Work` — work off the main thread, and late answers dropped (threads writer)
 - Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads` — saving songs to the phone and whether they are saved (threads writer)
 
 ## Not seen by the map
@@ -27,3 +27,14 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
+
+## Threads: the answers
+- Off the main thread: `Work.background` (awaited), `Work.later` (fire and forget), `Work.io` (one serial lane for disk writes). A time limit: `Work.deadline`, or `Work.value(of:within:)` for a task that cannot be cancelled. A wait for a signal: `Work.Latch`.
+- Back to the main thread: from code that is not async and does not wait, `Work.onMain { }` (always later, never inline, in order with every other main-queue job); from async code that waits for the answer, `await MainActor.run`. Combine: `.receive(on: Work.main)`.
+- Only the newest answer counts: `Newest` (Core/Work): `let t = asks.next()`, then after the await `guard asks.holds(t)`. `next()` starts a new ask and every older answer stops counting; a stop is a `next()` with its ticket thrown away; `latest` reads the newest ticket without starting one; `holds(nil)` is false (a holder like `resolving: Newest.Ticket?`); a ticket from another counter never counts. `next()` cancels no work: the older ask runs to its end and only its answer is dropped; a caller that wants the work stopped cancels its own Task. A `Newest` is a value: keep it in a MainActor-isolated holder or inside an actor.
+- `Newest` answers "is this still the newest ask". "Does this answer still fit what is shown" is the job's own question (`SongCover.isCurrent`, the Store's versioned keys), not this one.
+
+## Downloads: the answers
+- One answer per song: `TrackDownloadStatus` (Core/Downloads) through `AlbumDownloads` (`Backend/Downloads/Downloads.swift`): `status`, `statuses`, `isSaved`, `savedFile(for:)`, `phase`, `fraction`, `failure`, `cancel`.
+- Saved (on the phone) wins over everything: a running, failed or finished job of a saved song shows saved. A preview-only video is skipped and never counts for the album. A failed download is `.failed(reason)`: no ring, the album names the first reason. A finished job whose file is gone (deleted outside the app) is not saved. Any of a song's ids counts (catalog id or track id), and a recorded match (the same recording on another album) counts once playback recorded it.
+

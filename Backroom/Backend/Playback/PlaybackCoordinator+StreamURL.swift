@@ -29,12 +29,7 @@ extension PlaybackCoordinator {
                 return own
             }
         } else if case .catalogTrack(_, let trackID, _) = track.source {
-            if let local = OfflineDownloadManager.localURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.localURL(forRemoteID: track.id) {
-                return local
-            }
-            if let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: trackID)
-                ?? OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+            if let local = AlbumDownloads.savedFile(for: track) {
                 return local
             }
             if let local = await OfflineDownloadManager.localFallback(for: track) {

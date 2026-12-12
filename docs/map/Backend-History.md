@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 8 files, 17 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Support (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Work (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-History (12), Backend-Library (1), Backend-Playback (1), Views-Settings (1), Views-Stats (1).
 
@@ -385,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### find (3 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:820`
+- ArtistPageLink: `Backend/Search/SearchService.swift:855`
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
@@ -429,7 +429,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isEmpty (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:14`
-- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:56`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:57`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:26`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
 
@@ -467,7 +467,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
@@ -717,7 +717,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -765,7 +765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -775,7 +775,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 

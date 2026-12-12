@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 11 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 
@@ -188,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:345`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:380`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
@@ -297,7 +297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -373,7 +373,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`

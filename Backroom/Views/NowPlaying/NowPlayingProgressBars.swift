@@ -146,7 +146,7 @@ struct ProgressBarView: View {
                             // write one runloop out of the flip transaction keeps
                             // digits instant; the 1-frame delay is invisible mid-drag.
                             if !wasExpanded {
-                                DispatchQueue.main.async { progress = p }
+                                Work.onMain { progress = p }
                             } else {
                                 progress = p
                             }

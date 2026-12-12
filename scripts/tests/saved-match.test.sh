@@ -4,8 +4,8 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/saved-match-test
 swiftc -swift-version 6 -o "$out" \
   Backroom/Backend/Search/SavedMatches.swift Backroom/Core/Shared/Cancellation.swift \
-  Backroom/Backend/Store/Cache.swift Backroom/Core/Shared/StoreLookup.swift Backroom/Core/Shared/Hex.swift Backroom/Core/Shared/Hashing.swift Backroom/Backend/Store/StoreDisk.swift Backroom/Backend/Store/Locked.swift Backroom/Backend/Store/LRUCache.swift \
-  Backroom/Backend/Support/Work.swift Backroom/Backend/Support/WorkActivity.swift \
+  Backroom/Backend/Store/Cache.swift Backroom/Core/Shared/StoreLookup.swift Backroom/Core/Shared/Hex.swift Backroom/Core/Shared/Hashing.swift Backroom/Backend/Store/StoreDisk.swift Backroom/Backend/Work/Locked.swift Backroom/Backend/Store/LRUCache.swift \
+  Backroom/Backend/Work/Work.swift Backroom/Core/Work/Newest.swift Backroom/Backend/Support/WorkActivity.swift \
   scripts/tests/saved-match/main.swift 2>&1 || exit 1
 fail=0
 "$out" "$tmpdir/cache" || fail=1

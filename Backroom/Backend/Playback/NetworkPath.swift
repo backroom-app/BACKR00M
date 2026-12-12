@@ -25,7 +25,7 @@ enum NetworkPath {
                 return value != reachable
             }
             if meteredChanged || constrainedChanged || reachableChanged {
-                DispatchQueue.main.async {
+                Work.onMain {
                     NotificationCenter.default.post(name: .AMRNetworkPathChanged, object: nil)
                 }
             }

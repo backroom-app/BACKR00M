@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 191 · Covers 39 · Cache 97 · Threads 37 · Downloads 27 (total 391)
+Loose ends: Song state 0 · Library 190 · Covers 39 · Cache 79 · Threads 23 · Downloads 10 (total 341)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 191 (123 of them in screen files, 87 files).
+Loose ends: 190 (123 of them in screen files, 87 files).
 
 ### Front door
 
@@ -94,7 +94,7 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - LibraryState: `func override(for item: MediaItem) -> DatabaseStore.TagOverride?` (line 277); called from `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/TagEditorPopoverView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/PlaybackMenuContent.swift`, `Views/NowPlaying/TrackInfoPopoverView.swift`
 - LibraryState: `func version(of albumID: String) -> Int` (line 281); called from `Backend/History/HistoryStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryListsView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`
 - LibraryState: `func holdingAlbum(ofSong songID: String) -> LocalAlbum?` (line 285); called from `Backend/State/LibraryStateAlbums.swift`, `Views/NowPlaying/TrackDestination.swift`
-- LibraryState: `func holds(key: String) -> Bool` (line 289); called from `Backend/State/LibraryStateShown.swift`
+- LibraryState: `func holds(key: String) -> Bool` (line 289); called from `Backend/History/HistoryStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryStateShown.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Search/SearchView.swift`
 - LibraryState: `func isFavorite(_ songID: String) -> Bool` (line 293); called from `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/PlaylistsView.swift`, `Views/MCUIHost/BackroomAccessories.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/NowPlaying/PlaybackMenuContent.swift`, `Views/NowPlaying/QueueListView.swift`
 - LibraryState: `var favoriteSongs: [MediaItem]` (line 297); called from `Backend/Create/CreateService.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/LibraryHome.swift`, `Views/Library/PlaylistsView.swift`
 - LibraryState: `func playlistSongs(_ id: String) -> [MediaItem]` (line 311); called from `Views/Library/LibraryHome.swift`, `Views/Library/LibraryPins.swift`, `Views/Library/PinHistoryView.swift`, `Views/Library/PlaylistsView.swift`
@@ -116,8 +116,8 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Backend/Clean/CleanPipeline.swift` (2): DatabaseStore, OfflineDownloadManager
 - `Backend/Create/CreateService.swift` (2): OfflineDownloadManager, PlayHistoryStore
 - `Backend/Create/SocialSongFinder.swift` (1): LocalSearchIndex
-- `Backend/Downloads/AlbumDownloads.swift` (1): OfflineDownloadManager
 - `Backend/Downloads/AutoLibraryDownloader.swift` (2): MediaLibrary, OfflineDownloadManager
+- `Backend/Downloads/Downloads.swift` (1): OfflineDownloadManager
 - `Backend/Duplicates/DuplicateLibrary.swift` (3): DatabaseStore, LibraryScanner, MediaLibrary
 - `Backend/Duplicates/SongCopies.swift` (1): MediaLibrary
 - `Backend/History/HistoryStore.swift` (3): DatabaseStore, PlayHistoryEntry, UserPlaylist
@@ -128,7 +128,7 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Backend/Playback/MusicBackend.swift` (2): LibraryMirrors, LibraryScanner
 - `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (2): AlbumEditionKey, OfflineDownloadManager
 - `Backend/Playback/PlaybackCoordinator+StreamURL.swift` (1): OfflineDownloadManager
-- `Backend/Playback/PlaybackCoordinator.swift` (5): LocalSearchIndex, MediaLibrary, OfflineDownloadManager, PlayCount, PlayHistoryStore
+- `Backend/Playback/PlaybackCoordinator.swift` (4): LocalSearchIndex, MediaLibrary, PlayCount, PlayHistoryStore
 - `Backend/Playback/PlaybackSessionStore.swift` (1): DatabaseStore
 - `Backend/Search/AlbumFactsStore.swift` (1): DatabaseStore
 - `Backend/Search/ArtistAlbumIndex.swift` (1): AlbumEditionKey
@@ -264,7 +264,7 @@ Not seen by the map (written by hand in `docs/API.md`):
 
 Front door `Backroom/Backend/Store/Cache.swift`; folders `Backroom/Backend/Store`: keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set (cache writer).
 
-Loose ends: 97 (12 of them in screen files, 46 files).
+Loose ends: 79 (11 of them in screen files, 35 files).
 
 ### Front door
 
@@ -299,142 +299,132 @@ Used by 18 files: `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVers
 ### Loose ends
 
 - `App/BackroomApp.swift` (1): AppDataRegistry
-- `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
 - `Backend/Artwork/ArtworkCache.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
-- `Backend/Artwork/ArtworkDownload.swift` (1): Locked
 - `Backend/Artwork/ArtworkStore.swift` (3): ImageStore, SavedFile, SavedFiles
 - `Backend/Artwork/Covers.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
-- `Backend/Artwork/LyricVideoRenderer.swift` (2): ImageStore, Locked
-- `Backend/Artwork/LyricVideoStore.swift` (2): ImageStore, Locked
+- `Backend/Artwork/LyricVideoRenderer.swift` (1): ImageStore
+- `Backend/Artwork/LyricVideoStore.swift` (1): ImageStore
 - `Backend/Clean/CleanLibrary.swift` (1): SavedFile
 - `Backend/Create/OwnAvatar.swift` (1): ImageStore
 - `Backend/History/HistoryChunks.swift` (2): SavedFolder, SavedFolder.Read
 - `Backend/History/HistoryStore.swift` (4): AppDataRegistry, SavedFile, SavedFolder, SavedFolder.Read
 - `Backend/LastFM/ScrobbleService.swift` (1): SavedFile
 - `Backend/Library/CoverColors.swift` (1): ImageStore
-- `Backend/Library/DatabaseStore.swift` (5): AppDataFile, AppDataRegistry, Locked, SavedFile, SavedFileFormat
+- `Backend/Library/DatabaseStore.swift` (4): AppDataFile, AppDataRegistry, SavedFile, SavedFileFormat
 - `Backend/Library/FavoritesStore.swift` (3): SavedFileFormat, SavedFileUnreadable, SavedMoveLog
 - `Backend/Library/LibraryScanner.swift` (4): AppDataRegistry, ImageStore, SavedFiles, SavedFolder
-- `Backend/Library/MediaLibrary.swift` (2): LibraryFirstScreen, Locked
-- `Backend/Library/OfflineDownloadManager.swift` (3): Locked, SavedFile, SavedMoveLog
+- `Backend/Library/MediaLibrary.swift` (1): LibraryFirstScreen
+- `Backend/Library/OfflineDownloadManager.swift` (2): SavedFile, SavedMoveLog
 - `Backend/Library/PlayHistoryStore.swift` (1): SavedFile
 - `Backend/Lyrics/LyricsService.swift` (3): SavedFile, SavedFolder, SavedMoveLog
-- `Backend/Modules/ModuleEngine.swift` (1): Locked
 - `Backend/Modules/ModuleRegistry.swift` (1): SavedFile
-- `Backend/Playback/NetworkPath.swift` (1): Locked
 - `Backend/Playback/NowPlayingArtwork.swift` (6): ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore
 - `Backend/Playback/PlaybackSessionStore.swift` (2): SavedFile, SavedMoveLog
-- `Backend/Playback/RangedDownload.swift` (1): Locked
-- `Backend/Playback/StreamAssetLoader.swift` (1): Locked
 - `Backend/Search/AlbumFactsStore.swift` (2): SavedFile, SavedMoveLog
 - `Backend/Search/ArtistPhotos.swift` (1): ImageStore
 - `Backend/Search/SearchProvider.swift` (1): ImageStore
 - `Backend/Settings/FileDefaults.swift` (3): SavedFile, SavedFileFormat, SavedFileUnreadable
 - `Backend/State/LibraryShelf.swift` (2): SavedFile, SavedFileFormat
-- `Backend/Support/KeychainStore.swift` (5): AppDataRegistry, CredentialsFile, Locked, SavedFile, SavedFiles
-- `Backend/Support/Work.swift` (1): Locked
-- `Backend/Support/WorkActivity.swift` (2): ImageStore, Locked
-- `Debug/FreezeLog.swift` (1): Locked
+- `Backend/Support/KeychainStore.swift` (4): AppDataRegistry, CredentialsFile, SavedFile, SavedFiles
+- `Backend/Support/WorkActivity.swift` (1): ImageStore
 - `Debug/LibraryWriteProbes.swift` (1): SavedFileFormat
-- `Debug/ScreenPictures.swift` (1): Locked
-- `Debug/TouchLog.swift` (1): Locked
 - `Views/Album/AlbumEditPanel.swift` (1): ImageStore
 - `Views/Artist/OnlineArtistView.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
 - `Views/Library/LibraryPins.swift` (1): SavedFile
 - `Views/NowPlaying/AppleBackdropView.swift` (3): ImageKey, ImagePayload, ImageStore
-- `Views/NowPlaying/BackdropEngine.swift` (1): Locked
 - `Views/Shared/ArtworkView.swift` (1): ImagePayload
 
 ## Threads
 
-Front door `Backroom/Backend/Support/Work.swift`; folders `Backroom/Backend/Support`: work off the main thread, and late answers dropped (threads writer).
+Front door `Backroom/Backend/Work/Work.swift`; folders `Backroom/Backend/Work`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
 
-Loose ends: 37 (5 of them in screen files, 27 files).
+Loose ends: 23 (2 of them in screen files, 23 files).
 
 ### Front door
 
 Types: MainQueueFilePresenter, Work, Work.DeadlinePassed, Work.Lane, Work.Latch
 
-Used by 71 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/MusicFolderWatch.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleSearchFanout.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictureSections.swift`, `Debug/ScreenPictures.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/ArtistCatalogRegroup.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
+Used by 82 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/MusicFolderWatch.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Modules/ModuleSearchFanout.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/DeadLinkRecovery.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictureSections.swift`, `Debug/ScreenPictures.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/AlbumLight.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/NowPlaying/AirPlayRoutePicker.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/NowPlaying/NowPlayingProgressBars.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Shared/UniversalButton.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/ArtistCatalogRegroup.swift`, `Views/Trackers/ArtistCatalogView.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
 
-- Work: `static let io` (line 5); called from `App/ContentView.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/ScreenPictureSections.swift`, `Debug/ScreenPictures.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`
-- Work.Latch: `func signal()` (line 10); called from `App/BackroomApp.swift`, `Backend/State/LibraryState.swift`
-- Work.Latch: `func take() -> Bool` (line 14); called from `App/BackroomApp.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Debug/ScreenPictures.swift`
-- Work.Latch: `func wait(seconds: Double) -> Bool` (line 18); called from `App/BackroomApp.swift`
-- Work.Lane: `let queue: DispatchQueue` (line 24); called from `App/ContentView.swift`, `Backend/Create/CreateService.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/ImageStore.swift`, `Debug/LaunchHooks.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Stats/RadioView.swift`
-- Work.Lane: `init(_ label: String)` (line 27); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Create/CreateService.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/LaunchHooks.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Stats/RadioView.swift`
-- Work.Lane: `var isCurrent: Bool` (line 32); called from `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Stats/RadioView.swift`
-- Work.Lane: `func write( _ body: () -> Void, file: StaticString = #fileID, line: UInt = #line )` (line 36); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/History/HistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictures.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/Search/SearchView.swift`
-- Work.Lane: `func read<T: Sendable>(_ body: () -> T) async -> T` (line 53); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Store/Cache.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/ScreenPictureSections.swift`, `Views/QueueTab/QueueFileRows.swift`
-- Work.Lane: `func flush() async` (line 59); called from `Backend/History/HistoryStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/State/LibraryState.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`
-- Work.Lane: `func flushBlocking()` (line 63); called from `App/ContentView.swift`
-- Work: `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async -> T ) async -> T` (line 69); called from `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
-- Work: `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async throws -> T ) async throws -> T` (line 78); called from `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
-- Work: `static func deadline<T: Sendable>( _ limit: Duration, _ body: () async throws -> T ) async throws -> T` (line 89); called from `App/ContentView.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Create/CreateService.swift`, `Backend/Modules/ModuleSearchFanout.swift`, `Backend/Search/SearchService.swift`
-- Work: `static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T?` (line 105); called from `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictureSections.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Stats/RadioView.swift`
-- Work: `static func watchMainThread( limit: TimeInterval, interval: TimeInterval, hangAfter: TimeInterval = 2, onHang: (() -> Void)? = nil, onStall: (_ lagMilliseconds: Int) -> Void )` (line 126); called from `App/BackroomApp.swift`, `Debug/LaunchHooks.swift`
-- Work: `static func later( _ priority: TaskPriority = .utility, _ body: () async -> Void ) -> Task<Void, Never>` (line 154); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Store/ImageStore.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/Trackers/ArtistCatalogRegroup.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
-- MainQueueFilePresenter: `nonisolated var presentedItemOperationQueue: Foundation.OperationQueue` (line 167); called from no caller found
+- Work: `static let io` (line 7); called from `App/ContentView.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/ScreenPictureSections.swift`, `Debug/ScreenPictures.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`
+- Work.Latch: `func signal()` (line 12); called from `App/BackroomApp.swift`, `Backend/State/LibraryState.swift`
+- Work.Latch: `func take() -> Bool` (line 16); called from `App/BackroomApp.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Debug/ScreenPictures.swift`
+- Work.Latch: `func wait(seconds: Double) -> Bool` (line 20); called from `App/BackroomApp.swift`
+- Work.Lane: `let queue: DispatchQueue` (line 26); called from `App/ContentView.swift`, `Backend/Create/CreateService.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/ImageStore.swift`, `Debug/LaunchHooks.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchView.swift`, `Views/Stats/RadioView.swift`
+- Work.Lane: `init(_ label: String)` (line 29); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Create/CreateService.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/LaunchHooks.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/AlbumLight.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/NowPlaying/AirPlayRoutePicker.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Shared/UniversalButton.swift`, `Views/Stats/RadioView.swift`
+- Work.Lane: `var isCurrent: Bool` (line 34); called from `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Stats/RadioView.swift`
+- Work.Lane: `func write( _ body: () -> Void, file: StaticString = #fileID, line: UInt = #line )` (line 38); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/History/HistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictures.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`, `Views/Search/SearchView.swift`
+- Work.Lane: `func read<T: Sendable>(_ body: () -> T) async -> T` (line 55); called from `Backend/Albums/AlbumQuality.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Store/Cache.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Debug/ScreenPictureSections.swift`, `Views/QueueTab/QueueFileRows.swift`
+- Work.Lane: `func flush() async` (line 61); called from `Backend/History/HistoryStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/State/LibraryState.swift`, `Views/NowPlaying/TransitionFrameCapture.swift`
+- Work.Lane: `func flushBlocking()` (line 65); called from `App/ContentView.swift`
+- Work: `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async -> T ) async -> T` (line 71); called from `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Shared/UniversalButton.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/ArtistCatalogView.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
+- Work: `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async throws -> T ) async throws -> T` (line 80); called from `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/AudioFiles/SilenceTrimmer.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/History/HistoryStore.swift`, `Backend/History/SessionPlaceFinder.swift`, `Backend/History/SessionRecorder.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/AudioEnvelope.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/PreloadStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/CornersView.swift`, `Debug/FreezeLog.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/HistorySessionPlays.swift`, `Views/History/LibraryChangesView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Settings/ImportLibraryView.swift`, `Views/Shared/UniversalButton.swift`, `Views/Stats/RadioView.swift`, `Views/Trackers/ArtistCatalogView.swift`, `Views/Trackers/TrackerSongs.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
+- Work: `static var main: DispatchQueue` (line 89); called from `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Playback/DeadLinkRecovery.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Debug/LaunchHooks.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/LibraryChangesView.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/Search/PullDownToOpen.swift`
+- Work: `static func onMain(_ body: () -> Void)` (line 91); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Playback/NetworkPath.swift`, `Views/Album/AlbumLight.swift`, `Views/NowPlaying/AirPlayRoutePicker.swift`, `Views/NowPlaying/NowPlayingProgressBars.swift`, `Views/Search/PullDownToOpen.swift`, `Views/Search/SearchView.swift`, `Views/Shared/UniversalButton.swift`, `Views/Trackers/ArtistCatalogView.swift`
+- Work: `static func deadline<T: Sendable>( _ limit: Duration, _ body: () async throws -> T ) async throws -> T` (line 97); called from `App/ContentView.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Create/CreateService.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Modules/ModuleSearchFanout.swift`, `Backend/Search/SearchService.swift`
+- Work: `static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T?` (line 113); called from `App/ContentView.swift`, `Backend/Albums/AlbumQuality.swift`, `Backend/Albums/AlbumVersions.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/ArtworkCache.swift`, `Backend/Artwork/Covers.swift`, `Backend/Artwork/LyricClipRenderer.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Clean/CleanAudio.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/CoverColors.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Modules/ModuleEngine.swift`, `Backend/Playback/NetworkPath.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Playback/StreamAssetLoader.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ApplePlaylist.swift`, `Backend/Search/AppleSearchRanking.swift`, `Backend/Search/AppleSearchSuggestions.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Backend/Store/Cache.swift`, `Backend/Store/ImageStore.swift`, `Backend/Store/LibraryFirstScreen.swift`, `Backend/Store/SavedFile.swift`, `Backend/Store/SavedFolder.swift`, `Backend/Support/StorageBreakdown.swift`, `Debug/FreezeLog.swift`, `Debug/LaunchHooks.swift`, `Debug/ScreenPictureSections.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/AlbumLight.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/History/SessionDetailView.swift`, `Views/MCUIHost/MCUIFeed.swift`, `Views/NowPlaying/NowPlayingProgressBars.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchGenres.swift`, `Views/Search/SearchView.swift`, `Views/Stats/RadioView.swift`
+- Work: `static func watchMainThread( limit: TimeInterval, interval: TimeInterval, hangAfter: TimeInterval = 2, onHang: (() -> Void)? = nil, onStall: (_ lagMilliseconds: Int) -> Void )` (line 134); called from `App/BackroomApp.swift`, `Debug/LaunchHooks.swift`
+- Work: `static func later( _ priority: TaskPriority = .utility, _ body: () async -> Void ) -> Task<Void, Never>` (line 162); called from `App/BackroomApp.swift`, `Backend/Artwork/AnimatedArtworkService.swift`, `Backend/Artwork/LyricVideoStore.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Store/ImageStore.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/NowPlaying/AppleBackdropView.swift`, `Views/NowPlaying/BackdropEngine.swift`, `Views/Trackers/ArtistCatalogRegroup.swift`, `Vitrine/VitrineFullscreenPlayer.swift`
+- MainQueueFilePresenter: `nonisolated var presentedItemOperationQueue: Foundation.OperationQueue` (line 175); called from no caller found
 
 ### Loose ends
 
-- `App/BackroomApp.swift` (2): Lantern, PrivateSymbol
-- `App/ContentView.swift` (1): Lantern
-- `Backend/Albums/AlbumQuality.swift` (1): Activity
-- `Backend/Clean/CleanLibrary.swift` (1): Lantern
-- `Backend/Create/CreateService.swift` (2): KeychainStore, Lantern
-- `Backend/Downloads/AutoLibraryDownloader.swift` (1): DiskSpace
-- `Backend/LastFM/LastFMClient.swift` (1): KeychainStore
-- `Backend/LastFM/LastFMSettings.swift` (1): KeychainStore
-- `Backend/Library/LibraryScanner.swift` (2): Activity, DiskSpace
-- `Backend/Library/MediaLibrary.swift` (1): Activity
-- `Backend/Lyrics/LyricsService.swift` (1): Activity
-- `Backend/Modules/ModuleEngine.swift` (1): KeychainStore
-- `Backend/Playback/RangedDownload.swift` (1): DiskSpace
-- `Backend/Search/AppleStoreLookup.swift` (1): Lantern.Ask
-- `Backend/Search/SpotifySettings.swift` (1): KeychainStore
-- `Backend/State/LibraryState.swift` (2): Activity, ActivitySubject
-- `Backend/Store/Cache.swift` (3): Activity, CacheBook, CacheRow
-- `Backend/Store/ImageStore.swift` (3): Activity, ActivitySubject, CacheRow
-- `Backend/Store/SavedFile.swift` (1): Activity
-- `Backend/Store/SavedFolder.swift` (1): Activity
-- `Debug/FrameHitchMeter.swift` (1): Lantern.Mark
-- `Debug/HiddenNamesLog.swift` (1): PrivateSymbol
-- `Debug/LaunchHooks.swift` (1): DebugSnapshot
-- `Debug/ScreenPictures.swift` (1): DebugSnapshot
-- `Views/Album/AlbumDetailView.swift` (1): DebugSnapshot
-- `Views/NowPlaying/NativeBackdrop.swift` (1): PrivateSymbol
-- `Views/QueueTab/QueueTabView.swift` (3): ActivityFeed, AppStorageSizes, StorageBreakdown
+- `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
+- `Backend/Artwork/ArtworkDownload.swift` (1): Locked
+- `Backend/Artwork/LyricVideoRenderer.swift` (1): Locked
+- `Backend/Artwork/LyricVideoStore.swift` (1): Locked
+- `Backend/Library/DatabaseStore.swift` (1): Locked
+- `Backend/Library/MediaLibrary.swift` (1): Locked
+- `Backend/Library/OfflineDownloadManager.swift` (1): Locked
+- `Backend/Modules/ModuleEngine.swift` (1): Locked
+- `Backend/Playback/NetworkPath.swift` (1): Locked
+- `Backend/Playback/PlaybackCoordinator.swift` (1): NewestAnswer.Ticket
+- `Backend/Playback/RangedDownload.swift` (1): Locked
+- `Backend/Playback/StreamAssetLoader.swift` (1): Locked
+- `Backend/Store/AppDataRegistry.swift` (1): Locked
+- `Backend/Store/ImageStore.swift` (1): Locked
+- `Backend/Store/SavedFile.swift` (1): Locked
+- `Backend/Store/SavedFolder.swift` (1): Locked
+- `Backend/Support/KeychainStore.swift` (1): Locked
+- `Backend/Support/WorkActivity.swift` (1): Locked
+- `Debug/FreezeLog.swift` (1): Locked
+- `Debug/ScreenPictures.swift` (1): Locked
+- `Debug/TouchLog.swift` (1): Locked
+- `Views/NowPlaying/BackdropEngine.swift` (1): Locked
+- `Views/Trackers/ArtistCatalogRegroup.swift` (1): NewestAnswer.Ticket
 
 ## Downloads
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 27 (15 of them in screen files, 17 files).
+Loose ends: 10 (4 of them in screen files, 7 files).
 
 ### Front door
 
-Not built: the file is not there yet.
+Types: AlbumDownloads
+
+Used by 12 files: `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumPresentation.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`
+
+- AlbumDownloads: `static func isStream(_ item: MediaItem) -> Bool` (line 5); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Views/Library/LocalArtistCatalogView.swift`
+- AlbumDownloads: `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (line 9); called from `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/OnlineAlbumView.swift`
+- AlbumDownloads: `static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus]` (line 13); called from `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumRowDownloads.swift`
+- AlbumDownloads: `nonisolated static func saved(_ id: String) -> Bool` (line 23); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumRowDownloads.swift`
+- AlbumDownloads: `nonisolated static func isSaved(_ item: MediaItem) -> Bool` (line 27); called from `Backend/Clean/CleanJobs.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumPresentation.swift`
+- AlbumDownloads: `nonisolated static func savedFile(for item: MediaItem) -> URL?` (line 31); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Views/Album/OnlineAlbumView.swift`
+- AlbumDownloads: `static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase` (line 36); called from `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
+- AlbumDownloads: `static func failure(_ items: [MediaItem]) -> String?` (line 40); called from `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Views/Album/LocalAlbumView.swift`
+- AlbumDownloads: `static func fraction(_ items: [MediaItem]) -> Double` (line 44); called from `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
+- AlbumDownloads: `static func cancel(_ items: [MediaItem])` (line 48); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`
 
 ### Loose ends
 
-- `Backend/Clean/CleanJobs.swift` (1): AlbumDownloads
-- `Backend/Clean/CleanPipeline.swift` (1): AlbumDownloads
 - `Backend/Library/MediaLibrary.swift` (1): DownloadedVideos
 - `Backend/Library/OfflineDownloadManager.swift` (4): AutoLibraryDownloader, DownloadPlan, DownloadReuse, DownloadedVideos
 - `Backend/Playback/MusicBackend.swift` (1): AutoLibraryDownloader
-- `Backend/Playback/PlaybackCoordinator+StreamURL.swift` (1): AlbumDownloads
-- `Backend/Playback/PlaybackCoordinator.swift` (1): AlbumDownloads
-- `Backend/State/LibraryStateShown.swift` (1): AlbumDownloads
-- `Core/SongState/SongState.swift` (1): TrackDownloadStatus
-- `Views/Album/AlbumActionMenu.swift` (2): AlbumDownloadPhase, AutoLibraryDownloader
-- `Views/Album/AlbumActionRow.swift` (1): AlbumDownloads
-- `Views/Album/AlbumDetailView.swift` (3): AlbumDownloadPhase, AlbumDownloadSummary, TrackDownloadStatus
-- `Views/Album/AlbumPresentation.swift` (2): AlbumDownloads, DownloadPlan
-- `Views/Album/AlbumRowDownloads.swift` (4): AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, TrackDownloadStatus
-- `Views/Album/LocalAlbumView.swift` (1): AlbumDownloads
-- `Views/Album/OnlineAlbumView.swift` (1): AlbumDownloads
-- `Views/Library/LocalArtistCatalogView.swift` (1): AlbumDownloads
+- `Views/Album/AlbumActionMenu.swift` (1): AutoLibraryDownloader
+- `Views/Album/AlbumDetailView.swift` (1): AlbumDownloadSummary
+- `Views/Album/AlbumPresentation.swift` (1): DownloadPlan
+- `Views/Album/AlbumRowDownloads.swift` (1): AlbumDownloadSummary
 
 ## Parked
 
