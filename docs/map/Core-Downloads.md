@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 4 files, 9 types, 27 members (not private). Wr
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (5), Backend-Library (4), Core-SongState (1).
+Its types are used from: Views-Album (8), Backend-Downloads (5), Backend-Library (4), Core-SongState (1), Views-QueueTab (1).
 
 ## Files
 
@@ -54,7 +54,7 @@ Cases: start, cancel, confirmRemove
 
 Declared: `Core/Downloads/DownloadBatchSnapshot.swift:3`
 
-Used by 1 files: `Backend/Downloads/Downloads.swift` 2
+Used by 2 files: `Backend/Downloads/Downloads.swift` 2, `Views/QueueTab/QueueTabView.swift` 1
 
 - `let id: UUID` (Core/Downloads/DownloadBatchSnapshot.swift:4)
 - `let label: String` (Core/Downloads/DownloadBatchSnapshot.swift:5)

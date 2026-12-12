@@ -59,7 +59,7 @@ struct OnlinePlaylistView: View {
                                 let items = tracks
                                 let title = page?.title ?? playlist.title
                                 Task {
-                                    await OfflineDownloadManager.shared.downloadBatch(items, label: title)
+                                    await AlbumDownloads.download(items, label: title)
                                 }
                             },
                             AlbumMenuAction(title: "Share",
@@ -77,7 +77,7 @@ struct OnlinePlaylistView: View {
                         },
                         onDownloadSong: { song in
                             guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                            Task { await OfflineDownloadManager.shared.download(track) }
+                            Task { await AlbumDownloads.downloadSong(track) }
                         },
                         activeSourceID: activeSourceID,
                         activeIsPlaying: activeIsPlaying
