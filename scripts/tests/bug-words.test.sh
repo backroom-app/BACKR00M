@@ -27,5 +27,22 @@ for l in lines:
 EOF
 )
 [[ -z $missed ]] || { print -r -- "FAIL the bug hook does not log these speed reports (review c, L1: every sentence the hook counted on Dec 12 counts, and when unsure it counts):"; print -r -- "$missed" | sed 's/^/  /'; fail=1 }
+planted=$(python3 - $here/../hooks $list <<'EOF'
+import sys
+sys.path.insert(0, sys.argv[1])
+import bug_words as w
+dec12 = r"\b(doesn't|does not|don't work|isn't|is not|aren't|not working|broken|still|wrong|missing|too (small|big|far|close|slow|fast)|can't|cannot|won't|no longer|crash\w*|bug|lag\w*|slow\w*|stutter\w*|hitch\w*|freez\w*|froze\w*|smooth\w*|jank\w*|choppy)\b"
+if w.pattern(w.OLD).pattern != dec12:
+    print("OLD is not the Dec 12 hook's word list word for word, so a report it counted may not count now")
+if w.SHAPES[:len(w.OLD)] != w.OLD:
+    print("the hook does not count every word of OLD")
+lines = [l.rstrip("\n") for l in open(sys.argv[2]) if l.strip() and not l.startswith("#")]
+for shape in w.SPEED:
+    rest = [s for s in w.SHAPES if s != shape]
+    if all(w.reports(l, rest) for l in lines):
+        print("no listed report needs %r: add the sentence it alone catches, or the shape is not tested" % shape)
+EOF
+)
+[[ -z $planted ]] || { print -r -- "FAIL $planted"; fail=1 }
 [[ $fail -eq 0 ]] && echo "bug-words: ok"
 exit $fail
