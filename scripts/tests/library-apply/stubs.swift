@@ -1,0 +1,73 @@
+import Foundation
+
+struct UserPlaylist: Equatable, Sendable {
+    let id: UUID
+    var name: String
+    var items: [MediaItem]
+}
+
+enum ActivityKind { case library }
+enum ActivitySubject { case text(String), url(URL) }
+enum Activity {
+    nonisolated(unsafe) static var notes: [String] = []
+    static func note(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, detail: String? = nil) { notes.append(tag) }
+}
+
+enum AlbumOrder {
+    static func titleBefore(_ l: String, _ r: String) -> Bool { l.localizedStandardCompare(r) == .orderedAscending }
+}
+
+enum Work {
+    final class Lane: Sendable {
+        func write(_ body: @escaping @Sendable () -> Void) { body() }
+        func flush() async {}
+    }
+    static let io = Lane()
+}
+
+enum OfflineDownloadManager {
+    struct JobProgress: Equatable, Sendable { var progress: Double }
+}
+
+extension DatabaseStore {
+    struct TagOverride: Equatable, Sendable {
+        var title: String?
+        var albumTitle: String?
+        var albumArtistName: String?
+    }
+    static func overrideKey(for item: MediaItem) -> String { item.id }
+    static func writeTagOverridesFile(_ updates: [String: TagOverride?]) {}
+    static func applyOverridesToEntriesAndPersist() {}
+    static func mergeAlbums(_ albums: [LocalAlbum], intoTitle: String, albumArtist: String?) {}
+    static func unmergeAlbums(recordID: String) {}
+    static func tagOverride(for item: MediaItem) -> TagOverride? { nil }
+    static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
+        var out = item
+        if let title = ov.title { out.title = title }
+        if let album = ov.albumTitle { out.albumTitle = album }
+        if let artist = ov.albumArtistName { out.albumArtistName = artist }
+        return out
+    }
+    static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem { item }
+    static func mergeFields(title: String, artist: String?) -> TagOverride? {
+        title.isEmpty ? nil : TagOverride(albumTitle: title, albumArtistName: artist)
+    }
+}
+
+@MainActor
+final class PlaylistStore {
+    static let shared = PlaylistStore()
+    func remove(itemID: String, from id: UUID) {}
+    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
+}
+
+enum MediaLibrary {
+    static func group(intoAlbums tracks: [MediaItem]) -> [LocalAlbum] {
+        let grouped = Dictionary(grouping: tracks) { ($0.albumTitle ?? "").lowercased() }
+        return grouped.keys.sorted().map { key in
+            let songs = grouped[key, default: []].sorted { ($0.trackNumber ?? 0, $0.id) < ($1.trackNumber ?? 0, $1.id) }
+            return LocalAlbum(id: "album.\(key)", title: songs[0].albumTitle ?? "", artistName: songs[0].artistName,
+                              artworkURL: songs.compactMap(\.artworkURL).first, tracks: songs)
+        }
+    }
+}
