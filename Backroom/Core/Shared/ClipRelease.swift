@@ -17,6 +17,7 @@ struct ClipRelease<ID: Hashable & Sendable>: Sendable {
     }
 
     mutating func restore() -> [ID] {
-        []
+        defer { released = [] }
+        return released
     }
 }
