@@ -8,6 +8,8 @@ if [[ $? -eq 0 ]]; then print -r -- "FAIL inline notices passed the guard"; fail
 for f in OrangeLine RedSection WarningLabel BottomNotice; do
   print -r -- "$out" | grep -q "$f.swift" || { print -r -- "FAIL the guard missed $f.swift"; fail=1 }
 done
+out=$(ONE_TOAST_BASELINE=$dir/empty.baseline scripts/one-toast.sh $dir/held 2>&1)
+if [[ $? -eq 0 || $out != *WarningToast.swift* ]]; then print -r -- "FAIL a notice held where no screen reads it (the old WarningToast) passed the guard"; fail=1; fi
 out=$(ONE_TOAST_BASELINE=$dir/listed.baseline scripts/one-toast.sh $dir/bad 2>&1) || { print -r -- "FAIL a listed site was flagged:"; print -r -- "$out"; fail=1 }
 out=$(scripts/one-toast.sh 2>&1) || { print -r -- "FAIL the app still has inline notices that push the page down:"; print -r -- "$out"; fail=1 }
 app=$PWD/Backroom
