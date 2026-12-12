@@ -56,16 +56,16 @@ extension DatabaseStore {
 @MainActor
 final class PlaylistStore {
     static let shared = PlaylistStore()
-    func remove(itemID: String, from id: UUID) {}
-    func rename(id: UUID, name: String) {}
-    func reorder(id: UUID, orderedItemIDs: [String]) {}
-    func delete(id: UUID) {}
-    func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
+    func remove(_: LibraryWrite, itemID: String, from id: UUID) {}
+    func rename(_: LibraryWrite, id: UUID, name: String) {}
+    func reorder(_: LibraryWrite, id: UUID, orderedItemIDs: [String]) {}
+    func delete(_: LibraryWrite, id: UUID) {}
+    func applyHistory(_: LibraryWrite, _ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
                       undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool { true }
-    func move(itemIDs: [String], from source: UUID, to target: UUID) {}
-    func add(_ items: [MediaItem], to id: UUID) {}
-    @discardableResult func create(id: UUID, name: String) -> UUID { id }
-    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
+    func move(_: LibraryWrite, itemIDs: [String], from source: UUID, to target: UUID) {}
+    func add(_: LibraryWrite, _ items: [MediaItem], to id: UUID) {}
+    func create(_: LibraryWrite, id: UUID, name: String) {}
+    func replaceArtwork(_: LibraryWrite, file: URL, where match: (MediaItem) -> Bool) {}
 }
 
 enum MediaLibrary {
