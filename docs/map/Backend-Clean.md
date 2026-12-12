@@ -383,7 +383,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### made (2 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:11`
-- Covers: `Backend/Artwork/Covers.swift:73`
+- Covers: `Backend/Artwork/Covers.swift:74`
 
 ### make (6 types)
 

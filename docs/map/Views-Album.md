@@ -1650,7 +1650,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dismantleUIView (2 types)
 
-- LoopingVideoView: `Views/Shared/AnimatedCover.swift:183`
+- LoopingVideoView: `Views/Shared/AnimatedCover.swift:182`
 - RowUnclip: `Views/Album/AlbumActionRow.swift:454`
 
 ### dismiss (2 types)
@@ -1907,7 +1907,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:43`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
@@ -2262,7 +2262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
@@ -2321,7 +2321,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

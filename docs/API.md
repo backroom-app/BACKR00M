@@ -23,5 +23,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
 - Covers: ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 
+- Covers: a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
+
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.

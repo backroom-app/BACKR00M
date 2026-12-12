@@ -481,14 +481,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### frame (2 types)
 
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:282`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:281`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### image (20 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:29`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:24`
-- Covers: `Backend/Artwork/Covers.swift:28`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Store/ImageStore.swift:59`
 - ImageStore: `Backend/Store/ImageStore.swift:180`

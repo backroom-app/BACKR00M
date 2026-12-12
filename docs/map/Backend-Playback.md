@@ -82,7 +82,7 @@ Declared: `Backend/Playback/MusicBackend.swift:5`
 
 Used by 34 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 3, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 6, `Views/Social/SocialProfile.swift` 1
 
-Uses: AnimatedArtworkService, AutoLibraryDownloader, LibraryMirrors, LibraryScanner, LockScreenSlot, LyricLockScreenService, LyricVideoStore, MediaItem, ModuleRegistry, NowPlayingArtworkStore, PlaybackCoordinator, PlaybackResolver, ScrobbleService, SearchService
+Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LibraryScanner, LockScreenSlot, LyricLockScreenService, LyricVideoStore, MediaItem, ModuleRegistry, NowPlayingArtworkStore, PlaybackCoordinator, PlaybackResolver, ScrobbleService, SearchService
 
 - `static let shared` (Backend/Playback/MusicBackend.swift:6)
 - `let scrobbleService: ScrobbleService` (Backend/Playback/MusicBackend.swift:8)
@@ -783,7 +783,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:43`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
@@ -956,7 +956,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`

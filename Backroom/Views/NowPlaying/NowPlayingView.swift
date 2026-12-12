@@ -1268,11 +1268,11 @@ struct NowPlayingView: View {
             if modSettings.animatedCovers, let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
                 // Saved on disk: swap now, before the static cover gets a frame on screen.
                 let artist = track.coverArtist
-                if let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+                if let cached = Covers.albumMotionNow(
                     albumTitle: album, artist: artist, type: "tall"), cached != tallCoverURL {
                     withAnimation(Self.coverSwap) { tallExiting = false; tallCoverURL = cached }
                 }
-                found = await AnimatedArtworkService.shared.albumMotionVideo(
+                found = await Covers.albumMotion(
                     albumTitle: album, artist: track.coverArtist, type: "tall",
                     storeID: track.appleStoreID)
             }

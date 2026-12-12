@@ -240,7 +240,7 @@ struct BackendSettingsView: View {
                     mod.pinnedArtworkTrack = nil
                     guard let current = MusicBackend.shared.player.currentTrack else { return }
                     Task {
-                        await AnimatedArtworkService.shared.prepare(for: current)
+                        await Covers.motion(for: current)
                         MusicBackend.shared.player.republishNowPlaying()
                     }
                 }
@@ -255,7 +255,7 @@ struct BackendSettingsView: View {
             guard let current = MusicBackend.shared.player.currentTrack else { return }
             mod.pinnedArtworkTrack = current
             Task {
-                await AnimatedArtworkService.shared.prepare(for: current)
+                await Covers.motion(for: current)
                 MusicBackend.shared.player.republishNowPlaying()
             }
         }
