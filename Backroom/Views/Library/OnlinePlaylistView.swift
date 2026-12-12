@@ -40,7 +40,7 @@ struct OnlinePlaylistView: View {
                     // string without the catalog's kind prefix.
                     curator: page?.curator ?? playlist.curator ?? "Apple Music",
                     artworkURL: page?.artworkURL ?? playlist.artworkURL
-                        ?? SongCover.listCover(tracks),
+                        ?? Covers.listCover(tracks),
                     tracks: tracks
                 )
                 PlayingMark { activeSourceID, activeIsPlaying in

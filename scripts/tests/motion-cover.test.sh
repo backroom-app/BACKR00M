@@ -165,7 +165,7 @@ print -r -- "$resolved" | grep -A1 -F 'case .file(let local):' | grep -qF 'guard
 print -r -- "$(body prepare $motion)" | grep -A1 -F 'let preview = await ArtworkLoader.uiImage(from: target.artworkURL)' | grep -qF 'guard Self.serves(module.moduleID) else { return }' || { print -r -- "FAIL the lock screen shows a motion cover whose module was uninstalled while its preview loaded"; fail=1 }
 uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
 removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
-forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
+forgot=$(print -r -- "$uninstall" | grep -nF 'Covers.forgetMotion(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
 served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")' | head -1 | cut -d: -f1)
 [[ -n $served && -n $removed && $served -lt $removed ]] || { print -r -- "FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load"; fail=1 }
 [[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
@@ -177,8 +177,8 @@ cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion != false || left.cha
 early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
 installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
-need "$installing" 'if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
-store=$app/Backend/Store/Store.swift
+need "$installing" 'if info.hasCapability("animatedArtwork") { Covers.forgetMotionMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
+store=$app/Backend/Store/Cache.swift
 all=$(body invalidateAll $store)
 need "$all" 'clears += 1' "a refusal read back from disk while the motion refusals are cleared comes back"
 need "$all" 'memory = LRUCache(limit: policy.memoryLimit)' "clearing a Store keeps its values in memory"
