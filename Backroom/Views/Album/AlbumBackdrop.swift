@@ -132,44 +132,38 @@ enum AlbumBackdropBlur {
         let image: CGImage?
     }
 
-    private static func key(_ url: URL) -> ImageKey {
-        ImageKey(source: ImageSource(url), pixels: content + 2 * margin, variant: .blurredBackdrop)
+    private static func key(_ url: URL) -> String {
+        "blurred-backdrop|" + url.absoluteString
     }
 
     private static func shownTile(_ url: URL) -> Bitmap {
-        let shown = url.isFileURL ? ArtworkView.largestCachedFileImage(url) : ArtworkCache.shared.image(for: url)
-        return Bitmap(image: shown?.cgImage)
+        Bitmap(image: Covers.image(url, pixels: content * 2)?.uiImage?.cgImage)
     }
 
     static func cached(_ url: URL?) -> UIImage? {
         guard let url else { return nil }
-        return ImageStore.shared.image(key(url))
+        return Covers.madeNow(key(url), pixels: content + 2 * margin)?.uiImage
     }
 
     static func prepare(_ url: URL?) {
-        guard let url, cached(url) == nil, !ImageStore.shared.isLoading(key(url)) else { return }
+        guard let url, cached(url) == nil else { return }
         let tile = shownTile(url)
-        ImageStore.shared.start(key(url)) { await render(url, tile: tile) }
+        Task { _ = await Covers.made(key(url), pixels: content + 2 * margin) { await render(url, tile: tile) } }
     }
 
     static func load(_ url: URL) async -> UIImage? {
         if let hit = cached(url) { return hit }
         let tile = shownTile(url)
-        return await ImageStore.shared.load(key(url)) { await render(url, tile: tile) }?.image
+        return await Covers.made(key(url), pixels: content + 2 * margin) { await render(url, tile: tile) }?.uiImage
     }
 
-    nonisolated private static func render(_ url: URL, tile: Bitmap) async -> ImageResult? {
+    nonisolated private static func render(_ url: URL, tile: Bitmap) async -> CoverPicture? {
         var source = tile.image
         if source == nil {
-            if url.isFileURL {
-                source = await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(content * 2))?.cgImage
-            } else {
-                await ArtworkCache.shared.remember(url, pixels: content * 2)
-                source = await ArtworkCache.shared.image(for: url)?.cgImage
-            }
+            source = await Covers.load(url, pixels: content * 2)?.uiImage?.cgImage
         }
         guard let blurred = blur(source) else { return nil }
-        return ImageResult(ImagePayload(UIImage(cgImage: blurred)), from: .decode)
+        return CoverPicture(drawn: UIImage(cgImage: blurred))
     }
 
     nonisolated private static func blur(_ cgImage: CGImage?) -> CGImage? {

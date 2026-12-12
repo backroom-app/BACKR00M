@@ -47,7 +47,7 @@ custom_rules:
     message: "Keychain items are read and written only by KeychainStore."
     severity: error
   no_qualified_crypto_name:
-    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/Store/CredentialsFile\\.swift"
+    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/SavedData/CredentialsFile\\.swift"
     name: "Crypto name written with its module"
     regex: "(?<![A-Za-z0-9_.])`?(CryptoKit|Crypto)`?\\s*\\.\\s*`?[A-Za-z_]"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -266,7 +266,7 @@ custom_rules:
     name: "Data file written around SavedFile"
     regex: "AppDataRegistry[^\\n]*\\.write\\("
     excluded: "(Backend|Core)/Store/"
-    message: "Save app data files with SavedFile (Backend/Store/); it records the change for the launch check."
+    message: "Save app data files with SavedFile (Backend/SavedData/); it records the change for the launch check."
     severity: error
   one_song_row:
     name: "Hand-built song row"

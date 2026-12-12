@@ -1,0 +1,7 @@
+test: scripts/tests/code-map.test.sh
+time: 2026-12-12T21:40:20Z
+tree: 2d458e2a9bd347146e6a4ee5c2c86ea49c154bb2
+exit: 1
+failure:
+a generic parameter named like a job's type was counted as a loose end
+INDEX.md does not start with the per-job loose ends

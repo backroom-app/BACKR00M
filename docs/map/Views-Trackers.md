@@ -4,7 +4,7 @@ Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). W
 
 Uses types from: Core-Shared (16), Views-Shared (9), Backend-Library (5), Backend-Work (3), Core-Tracker (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Views-Library (2), Backend-Downloads (1), Backend-Modules (1), Backend-Tracker (1), Debug (1), Views-Settings (1).
 
-Its types are used from: Backend-Search (2), App (1), Backend-Library (1), Backend-State (1), Views-Library (1).
+Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
 
 ## Files
 
@@ -113,7 +113,7 @@ Uses: ArtistCatalogView, ArtistCatalogView.VersionGroup, CatalogRegroup.EraGroup
 
 Declared: `Views/Trackers/ArtistCatalogRegroup.swift:26`
 
-Used by 3 files: `Backend/Library/LocalSearchIndex.swift` 1, `Backend/Search/SavedMatches.swift` 6, `Backend/State/LibraryMirrors.swift` 1
+Used by 2 files: `Backend/Library/LocalSearchIndex.swift` 1, `Backend/State/LibraryMirrors.swift` 1
 
 Uses: ArtistCatalogView, ArtistCatalogView.VersionGroup, CatalogRegroup.EraGroup, CatalogRegroup.Inputs, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, OfflineDownloadManager, TouchLog, TrackerRules, Work
 
@@ -204,7 +204,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
@@ -259,9 +259,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:684`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -291,7 +291,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### resolved (4 types)
