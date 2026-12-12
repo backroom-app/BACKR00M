@@ -521,7 +521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:239`
+- LibraryState: `Backend/State/LibraryState.swift:255`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -572,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:819`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:236`
+- LibraryState: `Backend/State/LibraryState.swift:252`
 
 ### message (21 types)
 
@@ -639,16 +639,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:114`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
-- LibraryWriter: `Backend/State/LibraryState.swift:66`
+- LibraryWriter: `Backend/State/LibraryState.swift:68`
 
 ### remove (13 types)
 
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Store/ImageStore.swift:226`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
@@ -738,7 +738,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:669`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`

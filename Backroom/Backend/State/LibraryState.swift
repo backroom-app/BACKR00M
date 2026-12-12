@@ -21,6 +21,8 @@ enum LibraryChange: Sendable {
     case mirrored(LibraryMirror)
     case remember([MediaItem])
     case downloads([String: OfflineDownloadManager.JobProgress])
+    case downloadRemoved(restoring: [MediaItem])
+    case albumDeleted(songIDs: Set<String>)
     case queue([MediaItem], position: Int)
     case refreshed
     case downloadBatchFinished
@@ -74,6 +76,9 @@ struct LibraryWriter: Sendable {
     let addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void
     let moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void
     let playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
+    let restoreRows: @Sendable ([MediaItem]) -> Void
+    let deleteRows: @Sendable (Set<String>) -> Void
+    let rescan: @MainActor @Sendable () async -> Void
     let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
     let reload: @MainActor @Sendable () async -> Void
 
@@ -92,6 +97,9 @@ struct LibraryWriter: Sendable {
          addToPlaylist: @escaping @MainActor @Sendable ([MediaItem], UUID) -> Void,
          moveBetweenPlaylists: @escaping @MainActor @Sendable ([String], UUID, UUID) -> Void,
          playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
+         restoreRows: @escaping @Sendable ([MediaItem]) -> Void,
+         deleteRows: @escaping @Sendable (Set<String>) -> Void,
+         rescan: @escaping @MainActor @Sendable () async -> Void,
          override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil },
          reload: @escaping @MainActor @Sendable () async -> Void = {}) {
         self.tags = tags
@@ -109,6 +117,9 @@ struct LibraryWriter: Sendable {
         self.addToPlaylist = addToPlaylist
         self.moveBetweenPlaylists = moveBetweenPlaylists
         self.playlistHistory = playlistHistory
+        self.restoreRows = restoreRows
+        self.deleteRows = deleteRows
+        self.rescan = rescan
         self.override = override
         self.reload = reload
     }
@@ -159,6 +170,11 @@ struct LibraryWriter: Sendable {
             await PlaylistStore.shared.applyHistory(LibraryWrite(), change.targets, kind: change.kind, undoes: change.undoes,
                                                     restoredFrom: change.restoredFrom, label: change.label)
         },
+        restoreRows: { rows in
+            if !rows.isEmpty { DatabaseStore.addToLibrary(rows) }
+        },
+        deleteRows: { ids in DatabaseStore.deleteFromDatabase(itemIDs: ids) },
+        rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         override: { DatabaseStore.tagOverride(for: $0) },
         reload: {
             await LibraryWriter.settled()
@@ -371,6 +387,12 @@ final class LibraryState {
             writer.remember(items)
         case .downloads(let all):
             if downloads != all { fields.downloads = all }
+        case .downloadRemoved(let rows):
+            writer.restoreRows(rows)
+            rescanAfterRows()
+        case .albumDeleted(let ids):
+            writer.deleteRows(ids)
+            rescanAfterRows()
         case .queue(let items, let position):
             keep(items)
             let ids = items.map(\.id)
@@ -414,7 +436,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }
@@ -534,6 +556,11 @@ final class LibraryState {
             let records = DatabaseStore.loadMergeRecords()
             if self.fields.mergeRecords != records { self.fields.mergeRecords = records }
         }
+    }
+
+    private func rescanAfterRows() {
+        let writer = self.writer
+        Task { @MainActor in await writer.rescan() }
     }
 
     private func applyCover(_ id: String, _ url: URL?) {
