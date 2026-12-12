@@ -57,28 +57,12 @@ final class LyricLockScreenService {
             }
             if let synced {
                 let duration = track.duration ?? player.duration
-                LyricVideoStore.shared.renderUnlessReady(track: track,
-                                                         lyrics: synced,
-                                                         duration: duration,
-                                                         motion: nil)
-                if let motion = Covers.motionNow(for: track) {
-                    LyricVideoStore.shared.renderUnlessReady(track: track,
-                                                             lyrics: synced,
-                                                             duration: duration,
-                                                             motion: motion)
-                }
+                Covers.makeLyricVideo(for: track, lyrics: synced, duration: duration)
             }
             self.clockCancellable = player.clock.$time
                 .removeDuplicates { abs($0 - $1) < 0.15 }
                 .sink { [weak self] time in self?.update(at: time) }
         }
-    }
-
-    private var lastProviderNote = ""
-    func noteProvider(_ msg: String) {
-        guard msg != lastProviderNote else { return }
-        lastProviderNote = msg
-        ArtworkDiary.note("anim provider: " + msg)
     }
 
     func isLyricsIntended(for track: MediaItem) -> Bool {
@@ -108,10 +92,7 @@ final class LyricLockScreenService {
         lastTime = time
         if jumpedBack, let item = trackedItem, item.id == trackID,
            let duration = item.duration, duration > 1 {
-            LyricVideoStore.shared.renderUnlessReady(track: item,
-                                                     lyrics: lyrics,
-                                                     duration: duration,
-                                                     motion: Covers.motionNow(for: item))
+            Covers.makeLyricVideo(for: item, lyrics: lyrics, duration: duration)
         }
         let offset = trackID.map { LyricsService.timingOffset(for: $0) } ?? 0
         let newIndex = Self.activeLineIndex(in: lyrics, at: time + offset)

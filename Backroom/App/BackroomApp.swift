@@ -28,9 +28,7 @@ struct BackroomApp: App {
         #endif
         AppTips.configure()
         Lantern.start()
-        // Headless bake benchmark (see BakeSelfTest): runs on launch when
-        // the flag file is on the device. No playback, no user needed.
-        Work.later(.utility) { await BakeSelfTest.runIfFlagged() }
+        Work.later(.utility) { await Covers.runBakeSelfTestIfFlagged() }
         Work.later(.utility) { await Covers.sweepMotionFiles() }
         Work.later(.utility) { _ = AlbumFactsStore.all() }
         // Artwork disk cache: AsyncImage (playlist mosaics, grids, rows)
