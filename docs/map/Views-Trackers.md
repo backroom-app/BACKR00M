@@ -348,12 +348,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:394`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:72`
 
-### versions (10 types)
+### versions (11 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:799`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:803`
+- LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`

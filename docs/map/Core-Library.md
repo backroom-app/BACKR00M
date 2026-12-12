@@ -696,7 +696,7 @@ Uses: MediaItem
 
 Declared: `Core/Library/SongKey.swift:3`
 
-Used by 7 files: `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryScanner.swift` 4, `Backend/State/LibraryState.swift` 1, `Core/Library/ArchivePick.swift` 2, `Core/Library/FavoriteMove.swift` 4, `Core/SongState/SongState.swift` 3
+Used by 7 files: `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryScanner.swift` 4, `Backend/State/LibraryState.swift` 2, `Core/Library/ArchivePick.swift` 2, `Core/Library/FavoriteMove.swift` 4, `Core/SongState/SongState.swift` 3
 
 - `static func canonicalPath(_ key: String) -> String` (Core/Library/SongKey.swift:4)
 - `static func stable(_ id: String) -> String` (Core/Library/SongKey.swift:13)
@@ -1094,7 +1094,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryState.swift:779`
-- LibraryState: `Backend/State/LibraryState.swift:804`
+- LibraryState: `Backend/State/LibraryState.swift:808`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isOn (5 types)
