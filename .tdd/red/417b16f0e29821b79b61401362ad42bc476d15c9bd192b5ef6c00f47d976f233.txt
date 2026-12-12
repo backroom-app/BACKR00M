@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/DownloadStartTests.swift
+time: 2026-12-12T21:33:35Z
+tree: bd8f8af62228a8dc4325a5d47e8268ca431c27a8
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 21:33:17.000
+Test Suite 'Selected tests' passed at 2026-12-12 21:33:17.001
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadStartTests started.
+◇ Test nothingRunningStartsEverything() started.
+◇ Test aSongAlreadyDownloadingIsNotStartedAgain() started.
+◇ Test otherSongsStartInOrder() started.
+✘ Test aSongAlreadyDownloadingIsNotStartedAgain() recorded an issue at DownloadStartTests.swift:15:9: Expectation failed: (DownloadPlan.starting(["a"], running: ["a"]) → ["a"]).isEmpty → false
+↳ a second transfer for a song already downloading saves "name 2" and leaves a duplicate song
+✘ Test otherSongsStartInOrder() recorded an issue at DownloadStartTests.swift:19:9: Expectation failed: (DownloadPlan.starting(["c", "a", "b"], running: ["a"]) → ["c", "a", "b"]) == ["c", "b"]
+± inserted ["a"]
+↳ songs with no running job start, in the order asked
+✔ Test nothingRunningStartsEverything() passed after 0.001 seconds.
+◇ Test aSongAskedTwiceStartsOnce() started.
+✘ Test aSongAskedTwiceStartsOnce() recorded an issue at DownloadStartTests.swift:23:9: Expectation failed: (DownloadPlan.starting(["a", "b", "a"], running: []) → ["a", "b", "a"]) == ["a", "b"]
+± inserted ["a"]
+↳ one request naming a song twice starts one transfer for it
+✘ Test aSongAskedTwiceStartsOnce() failed after 0.001 seconds with 1 issue.
+✘ Test otherSongsStartInOrder() failed after 0.001 seconds with 1 issue.
+✘ Test aSongAlreadyDownloadingIsNotStartedAgain() failed after 0.001 seconds with 1 issue.
+✘ Suite DownloadStartTests failed after 0.002 seconds with 3 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.011 seconds with 3 issues.

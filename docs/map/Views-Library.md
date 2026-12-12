@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Library`: 11 files, 59 types, 194 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Backend-Library (18), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Albums (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Backend-Library (16), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (9), Views-Album (8), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -53,7 +53,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:9`; extended: `Views/Artis
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistSongIndex, ArtistTabBar, ArtistYearIndex, ArtworkView, Covers, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, Store, StorePolicy, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistSongIndex, ArtistTabBar, ArtistYearIndex, ArtworkView, Covers, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, Store, StorePolicy, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View, Work
 
 Cases: albums, singles, compilations, featured
 
@@ -67,7 +67,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:34`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `var albums: [OnlineAlbum]` (Views/Library/LocalArtistCatalogView.swift:35)
 - `var singles: [OnlineAlbum]` (Views/Library/LocalArtistCatalogView.swift:36)
@@ -81,7 +81,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:28`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Library/LocalArtistCatalogView.swift:29)
 - `var name: String` (Views/Library/LocalArtistCatalogView.swift:30)
@@ -93,7 +93,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:67`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LocalArtistCatalogView.swift:68)
 - `init()` (Views/Library/LocalArtistCatalogView.swift:72)
@@ -107,7 +107,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:105`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Library/LocalArtistCatalogView.swift:106)
 - `let title: String` (Views/Library/LocalArtistCatalogView.swift:107)
@@ -144,7 +144,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:55`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 5
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 Cases: all, group, custom
 
@@ -156,7 +156,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:165`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `let titles: [String]` (Views/Library/LocalArtistCatalogView.swift:166)
 - `let index: Int` (Views/Library/LocalArtistCatalogView.swift:167)
@@ -171,7 +171,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:217`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `let years: [Int]` (Views/Library/LocalArtistCatalogView.swift:218)
 - `let onJump: (Int) -> Void` (Views/Library/LocalArtistCatalogView.swift:219)
@@ -548,7 +548,7 @@ Declared: `Views/Library/LocalArtistCatalogView.swift:253`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OfflineDownloadManager, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, ArtistAppleReleases, ArtistCredits, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistReleaseList, ArtistSectionHeader, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistTabBar, ArtistYearIndex, ArtworkView, Design, Design.Control, Design.Library, Design.Line, Design.List, Design.Page, Design.Space, Design.TextSize, EraActionRow, FavoriteSymbol, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, MusicBackend, OnlineAlbum, PageSwipeHaptic, PageSwipeState, Palette, PlaybackCoordinator, SearchService, SearchService.Section, ShareKit, SongLength, StartPlayback, TopBarButton, TopBarCheckmark, TrailingSwipeMarker.View
 
 - `let artistName: String` (Views/Library/LocalArtistCatalogView.swift:254)
 - `init(artistName: String, start: ArtistPage = .all, apple: ArtistAppleReleases = ArtistAppleReleases())` (Views/Library/LocalArtistCatalogView.swift:273)
@@ -592,7 +592,7 @@ Declared: `Views/Library/OnlinePlaylistView.swift:17`
 
 Used by 2 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: AddToPlaylist, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ApplePlaylist, ApplePlaylistStore, Covers, DatabaseStore, DownloadMenuSymbol, LibraryState, MediaItem, OfflineDownloadManager, OnlinePlaylist, PlayingMark, ShareKit, ShareText, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPresentation, ApplePlaylist, ApplePlaylistStore, Covers, DatabaseStore, DownloadMenuSymbol, LibraryState, MediaItem, OnlinePlaylist, PlayingMark, ShareKit, ShareText, StartPlayback, TrailingSwipeMarker.View
 
 - `let playlist: OnlinePlaylist` (Views/Library/OnlinePlaylistView.swift:18)
 - `var body: some View` (Views/Library/OnlinePlaylistView.swift:25)
@@ -788,7 +788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:728`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:726`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -796,12 +796,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:276`
+- LibraryState: `Backend/State/LibraryState.swift:292`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
-- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
+- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
@@ -815,7 +815,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumIDs (2 types)
 
 - ArtistCustomGroup: `Views/Library/LocalArtistCatalogView.swift:31`
-- LibraryState: `Backend/State/LibraryState.swift:238`
+- LibraryState: `Backend/State/LibraryState.swift:254`
 
 ### albums (12 types)
 
@@ -823,7 +823,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:239`
+- LibraryState: `Backend/State/LibraryState.swift:255`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -856,7 +856,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1731`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1064,7 +1064,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -1086,7 +1086,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:691`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:705`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -1098,7 +1098,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### managesPins (3 types)
 
 - ArtistMenu: `Views/Library/LibraryPins.swift:174`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:351`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:256`
 - PlaylistMenu: `Views/Library/LibraryPins.swift:138`
 
 ### now (2 types)
@@ -1116,7 +1116,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
-- LibraryState: `Backend/State/LibraryState.swift:322`
+- LibraryState: `Backend/State/LibraryState.swift:338`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### of (8 types)
@@ -1135,7 +1135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:60`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:113`
 - LibraryHome: `Views/Library/LibraryHome.swift:90`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:349`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:254`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
 - PinnedTile: `Views/Library/LibraryHome.swift:329`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
@@ -1144,7 +1144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:169`
 - LibraryHome: `Views/Library/LibraryHome.swift:91`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:350`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:255`
 - PinnedTile: `Views/Library/LibraryHome.swift:330`
 
 ### onMerge (2 types)
@@ -1254,12 +1254,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### remove (13 types)
 
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
@@ -1348,7 +1348,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:485`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibraryState: `Backend/State/LibraryState.swift:296`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
