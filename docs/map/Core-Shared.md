@@ -1749,7 +1749,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
 ### list (6 types)
 
@@ -2043,7 +2043,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

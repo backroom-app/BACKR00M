@@ -1754,7 +1754,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changed (2 types)
 
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
-- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:109`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
 ### color (7 types)
 
@@ -2174,7 +2174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:243`
+- ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -2477,7 +2477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Artwork/ImageStore.swift:177`
+- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -2661,7 +2661,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2746,7 +2746,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:181`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
-- ScreenRoute: `Core/Support/NamedScreen.swift:90`
+- ScreenRoute: `Core/Support/NamedScreen.swift:93`
 
 ### tick (2 types)
 
