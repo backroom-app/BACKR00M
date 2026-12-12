@@ -45,6 +45,10 @@ allow=set()
 allow_path=os.path.join(os.path.dirname(os.path.abspath(__file__)),'text-button-universal.allow')
 if os.path.exists(allow_path):
     allow={l.strip() for l in open(allow_path) if l.strip()}
+if not os.path.isdir(root):
+    print(f"{root}: no such folder, so no button was read"); sys.exit(1)
+if not any(f.endswith('.swift') for _,_,fs in os.walk(root) for f in fs):
+    print(f"{root}: no Swift files, so no button was read"); sys.exit(1)
 hits=[]
 for dp,_,fs in os.walk(root):
     if 'MCUI' in dp or 'Chroma' in dp: continue

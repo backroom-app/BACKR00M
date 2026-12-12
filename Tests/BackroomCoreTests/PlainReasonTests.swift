@@ -3,7 +3,7 @@ import Testing
 @testable import BackroomCore
 
 struct PlainReasonTests {
-    struct Said: PlainSaid, LocalizedError {
+    struct Said: ListenerFacingError, LocalizedError {
         let errorDescription: String?
     }
 
