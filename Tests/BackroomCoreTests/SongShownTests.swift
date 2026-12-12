@@ -50,7 +50,8 @@ struct SongShownTests {
 
     @Test func failedDownloadGoesBackToTheArrow() {
         let song = shown(catalog("1"), job: job(0.6, error: "link expired"))
-        #expect(song.download == .notDownloaded, "a failed download shows the arrow, not progress")
+        #expect(song.download == .failed("link expired"), "a failed download says why, never progress")
+        #expect(!song.download.isDownloading, "a failed download shows no ring")
         #expect(song.place == .online, "a failed download is not saved")
     }
 
