@@ -1672,7 +1672,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### addToLibrary (2 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:488`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:485`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:15`
 
 ### art (4 types)
@@ -1702,7 +1702,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -2119,7 +2119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:9`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:257`
 - SocialGhost: `Views/Social/SocialProfile.swift:286`
-- SongShown: `Core/Library/SongShown.swift:36`
+- SongShown: `Core/SongState/SongState.swift:36`
 
 ### letter (2 types)
 
@@ -2130,7 +2130,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - OnlineArtist: `Views/Artist/ArtistShelves.swift:41`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
-- SongShown.State: `Core/Library/SongShown.swift:22`
+- SongShown.State: `Core/SongState/SongState.swift:22`
 
 ### lines (7 types)
 
@@ -2142,13 +2142,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
-### list (5 types)
+### list (6 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
+- SongShown: `Core/SongState/SongState.swift:72`
 
 ### listFirstBoxTop (2 types)
 
@@ -2228,8 +2229,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
-- LibraryState: `Backend/State/LibraryState.swift:311`
-- SongShown.State: `Core/Library/SongShown.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:315`
+- SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
 
@@ -2340,13 +2341,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:63`
 - SessionHeader: `Core/History/ListeningSession.swift:54`
 
-### path (8 types)
+### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- SongKey.Place: `Core/Library/SongKey.swift:37`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
@@ -2375,7 +2377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
-- SongShown: `Core/Library/SongShown.swift:42`
+- SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
 ### placeSubviews (3 types)
@@ -2438,7 +2440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
-### removed (6 types)
+### removed (7 types)
 
 - HistorySongMark: `Views/History/HistorySongSection.swift:17`
 - ItemDelta: `Core/History/HistoryModels.swift:18`
@@ -2446,6 +2448,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:82`
 - Palette: `Views/Shared/Theme.swift:6`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+- ScanDiff.Plan: `Core/Library/ScanDiff.swift:12`
 
 ### restore (8 types)
 
@@ -2537,7 +2540,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:154`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
-### shown (17 types)
+### shown (18 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -2548,6 +2551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`

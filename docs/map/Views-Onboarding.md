@@ -548,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -617,7 +617,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rules (14 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:299`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - LongPressTip: `Views/Onboarding/Tips.swift:77`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:70`

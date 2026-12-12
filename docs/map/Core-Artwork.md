@@ -294,6 +294,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:4`
 - SongCover.Facts: `Core/Artwork/SongCover.swift:43`
 
+### audioGone (2 types)
+
+- LibraryState: `Backend/State/LibraryStateShown.swift:27`
+- SongCover.Facts: `Core/Artwork/SongCover.swift:44`
+
 ### canDecode (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
@@ -441,10 +446,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageKey: `Backend/Store/ImageStore.swift:40`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 
-### rebased (2 types)
+### rebased (3 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:80`
 - SongCover: `Core/Artwork/SongCover.swift:72`
+- SongKey: `Core/Library/SongKey.swift:41`
 
 ### room (3 types)
 
