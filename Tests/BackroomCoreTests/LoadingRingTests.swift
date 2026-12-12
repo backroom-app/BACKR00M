@@ -131,4 +131,12 @@ struct LoadingRingTests {
         #expect((glass.map(\.opacity).max() ?? 0) - (glass.map(\.opacity).min() ?? 0) > 0.4, "the glass is brighter on one side, so its spin shows")
         #expect(glass.first?.opacity == glass.last?.opacity, "the light has no seam where it meets itself")
     }
+
+    @Test func eachFramesDateGivesThatMomentsPose() {
+        let date = Date(timeIntervalSinceReferenceDate: 812_345.7)
+        #expect(LoadingRing.transform(on: date, side: Self.side) == LoadingRing.transform(at: 812_345.7, side: Self.side),
+                "a frame is drawn at its own moment (review c, tests-4)")
+        #expect(LoadingRing.transform(on: date, side: Self.side) != LoadingRing.transform(on: date.addingTimeInterval(0.25), side: Self.side),
+                "frames a quarter second apart differ, so the ring moves")
+    }
 }
