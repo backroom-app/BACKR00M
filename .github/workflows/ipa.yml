@@ -13,7 +13,7 @@ concurrency:
   group: ipa-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}
   cancel-in-progress: false
 jobs:
-  ipa:
+  build:
     runs-on: ${{ inputs.runner || 'macos-15-intel' }}
     timeout-minutes: 75
     steps:
@@ -26,9 +26,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.3.app
           xcodebuild -version
       - name: Tools
-        run: |
-          brew install xcodegen
-          xcodebuild -downloadComponent MetalToolchain || true
+        uses: ./.github/actions/tools
       - name: Build
         run: |
           xcodegen generate --quiet
@@ -57,6 +55,26 @@ jobs:
           path: Backroom-*.ipa
           archive: false
           retention-days: 14
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+  mac-list:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Xcode 26.3
+        run: |
+          test -d /Applications/Xcode_26.3.app || { echo "Xcode 26.3 is not on this image (it has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')). Moving the pin is its own commit, made after the Screens macos-26 leg builds with the newer Xcode."; exit 1; }
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+      - name: Tools
+        uses: ./.github/actions/tools
       - name: Mac-only gate steps
         env:
           AMR_STEP_SECONDS: 1800
@@ -68,6 +86,11 @@ jobs:
         if: always()
         run: |
           for f in gate-logs/*.log; do if [ -f "$f" ]; then head -2 "$f" | paste -s -d ' ' - ; fi; done >> "$GITHUB_STEP_SUMMARY"
+      - name: Ten slowest steps
+        if: always()
+        run: |
+          echo "Ten slowest steps (seconds):" >> "$GITHUB_STEP_SUMMARY"
+          for f in gate-logs/*.log; do if [ -f "$f" ]; then printf '%s %s\n' "$(sed -n 2p "$f" | awk '{print $4}')" "$(sed -n 1p "$f" | cut -c7-)"; fi; done | sort -rn | head -10 | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -77,8 +100,6 @@ jobs:
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: build-log
-          path: |
-            build.log
-            gate.log
+          name: mac-gate-log
+          path: gate.log
           if-no-files-found: ignore
