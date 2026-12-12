@@ -1,8 +1,8 @@
 # Backend-Search
 
-Folder `Backroom/Backend/Search`: 18 files, 47 types, 299 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Search`: 18 files, 47 types, 300 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Core-Shared (6), Backend-Artwork (4), Backend-Support (3), Backend-Library (2), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
+Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Core-Shared (6), Backend-Artwork (4), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -35,7 +35,7 @@ Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
 Used by 7 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 4, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
-Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
+Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
 
 - `nonisolated static let file` (Backend/Search/AlbumFactsStore.swift:9)
 - `nonisolated static func all() -> Saved` (Backend/Search/AlbumFactsStore.swift:12)
@@ -45,12 +45,13 @@ Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggesti
 - `static func save(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String)` (Backend/Search/AlbumFactsStore.swift:49)
 - `static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, saved: (String) -> URL?) -> Bool` (Backend/Search/AlbumFactsStore.swift:61)
 - `static func hasOwnCover(_ item: MediaItem) -> Bool` (Backend/Search/AlbumFactsStore.swift:89)
-- `static func resolved(_ item: MediaItem) -> MediaItem` (Backend/Search/AlbumFactsStore.swift:98)
-- `static func resolved(_ items: [MediaItem]) -> [MediaItem]` (Backend/Search/AlbumFactsStore.swift:102)
-- `static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async` (Backend/Search/AlbumFactsStore.swift:112)
-- `static func catalogTrackID(of album: LocalAlbum) -> String?` (Backend/Search/AlbumFactsStore.swift:116)
-- `static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts?` (Backend/Search/AlbumFactsStore.swift:123)
-- `static func fillCover(of album: LocalAlbum) async` (Backend/Search/AlbumFactsStore.swift:134)
+- `static func hasOwnCover(override: DatabaseStore.TagOverride?) -> Bool` (Backend/Search/AlbumFactsStore.swift:93)
+- `static func resolved(_ item: MediaItem) -> MediaItem` (Backend/Search/AlbumFactsStore.swift:102)
+- `static func resolved(_ items: [MediaItem]) -> [MediaItem]` (Backend/Search/AlbumFactsStore.swift:106)
+- `static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async` (Backend/Search/AlbumFactsStore.swift:116)
+- `static func catalogTrackID(of album: LocalAlbum) -> String?` (Backend/Search/AlbumFactsStore.swift:120)
+- `static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts?` (Backend/Search/AlbumFactsStore.swift:127)
+- `static func fillCover(of album: LocalAlbum) async` (Backend/Search/AlbumFactsStore.swift:138)
 
 ### AlbumTrackList (struct)
 
@@ -960,7 +961,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:170`
+- ImageStore: `Backend/Artwork/ImageStore.swift:174`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
@@ -1024,7 +1025,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fetch (3 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:123`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:127`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
 - Covers: `Backend/Artwork/Covers.swift:199`
 
@@ -1202,7 +1203,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
 ### list (6 types)
 
@@ -1352,7 +1353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### resolved (4 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:98`, `Backend/Search/AlbumFactsStore.swift:102`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:102`, `Backend/Search/AlbumFactsStore.swift:106`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
