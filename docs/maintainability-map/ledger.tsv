@@ -47,7 +47,7 @@ guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavai
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/one-keychain.sh	narrowed	K1	baseline 0: the module HMAC moved to Core (ModuleHash in Hashing.swift); SecItem and sealing names next, Darwin-only rung 3
+guard	scripts/one-keychain.sh	narrowed	f5a11c23	baseline 0: the module HMAC moved to Core (ModuleHash in Hashing.swift); SecItem and sealing names next, Darwin-only rung 3
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
@@ -57,7 +57,7 @@ guard	scripts/search-glass-one-path.sh	old	3ac6d49c	scope widened to Backroom/Co
 guard	scripts/search-one-row.sh	old	47224973	
 guard	scripts/list-action-row.sh	old	47224973	
 guard	python3 scripts/popover-no-universal.py	old	47224973	
-guard	scripts/one-store.sh	narrowed	bc5677fa	NSCache moved to rung 3 (Unavailable.swift); LRUCache waits for Store in Core (Q3), JSON in Caches goes rung 5
+guard	scripts/one-store.sh	narrowed	13c33be1	NSCache moved to rung 3 (Unavailable.swift); LRUCache waits for Store in Core (Q3), JSON in Caches goes rung 5
 guard	scripts/one-design-file.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/design-map.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/toolbar-button-plain.sh	old	47224973	
@@ -68,7 +68,7 @@ guard	scripts/one-song-length.sh	old	47224973
 guard	scripts/song-pages-one-path.sh	old	47224973	
 guard	scripts/one-memo.sh	old	47224973	
 guard	scripts/tests-leave-app-tree-alone.sh	old	47224973	
-guard	scripts/one-work.sh	narrowed	d14dd495	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
+guard	scripts/one-work.sh	narrowed	a99bdbb2	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
 guard	scripts/one-state.sh	old	47224973	
 guard	scripts/one-local-id.sh	old	47224973	
 guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
@@ -467,4 +467,4 @@ test	scripts/tests/scoreboard.test.sh	new	c3413437
 guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
 test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
-lint	no_qualified_system_name	new	c1e61b36	closes the module-qualified door around the rung-3 shadows
+lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
