@@ -1723,7 +1723,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Support/Work.swift:69`, `Backend/Support/Work.swift:78`
+- Work: `Backend/Support/Work.swift:71`, `Backend/Support/Work.swift:80`
 
 ### barHeight (2 types)
 
@@ -1914,7 +1914,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -1953,8 +1953,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:40`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:88`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### frame (2 types)
@@ -2245,7 +2245,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
 
 ### offset (6 types)
 
@@ -2288,7 +2288,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1605`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1604`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2434,7 +2434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
@@ -2539,7 +2539,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (17 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -2788,7 +2788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Support/Work.swift:113`
 
 ### velocity (3 types)
 

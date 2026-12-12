@@ -1,6 +1,6 @@
 import Foundation
 
-struct Newest: Equatable, Sendable {
+struct NewestAnswer: Equatable, Sendable {
     struct Ticket: Equatable, Sendable {
         fileprivate let owner: UUID
         fileprivate let turn: UInt64
