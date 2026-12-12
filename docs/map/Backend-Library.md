@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Library`: 16 files, 37 types, 366 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (13), Backend-Work (11), Core-Models (8), Backend-Artwork (7), Core-Stats (7), Backend-Albums (5), Backend-Playback (5), Debug (5), Backend-Downloads (4), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (13), Backend-Work (11), Core-Models (8), Backend-Artwork (7), Core-Stats (7), Backend-Albums (5), Backend-Downloads (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
 Its types are used from: Views-Album (22), Backend-State (13), Views-Library (11), Backend-Downloads (9), Backend-Artwork (6), Views-Trackers (5), Backend-Albums (4), Backend-History (4), Backend-Playback (4), Backend-Search (4), Views-QueueTab (4), Views-Settings (4), Backend-Support (3), Debug (3), Views-NowPlaying (3), Backend-AudioFiles (2), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Views-Artist (2), App (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Backend-Tracker (1), Views-History (1), Views-Search (1), Views-Stats (1).
 
@@ -56,7 +56,7 @@ Uses: CoverShade, Covers, Store, StoreGone, StorePolicy, Work
 
 Declared: `Backend/Library/DatabaseStore.swift:5`
 
-Used by 34 files: `Backend/Albums/AlbumQuality.swift` 4, `Backend/Artwork/ArtworkStore.swift` 11, `Backend/Artwork/BakeSelfTest.swift` 1, `Backend/AudioFiles/SilenceTrimmer.swift` 6, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/History/HistoryStore.swift` 1, `Backend/Library/FavoritesStore.swift` 2, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/LibraryScanner.swift` 25, `Backend/Library/MediaLibrary.swift` 10, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Library/PlaylistStore.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Models/SourceState.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 4, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/State/LibraryState.swift` 38, `Backend/Support/DebugSnapshot.swift` 1, `Backend/Support/KeychainStore.swift` 1, `Debug/FreezeLog.swift` 4, `Views/Album/AlbumEditPanel.swift` 6, `Views/Album/AlbumMergerView.swift` 3, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 4, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Settings/DirectoryListingView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/TrackerSongs.swift` 2
+Used by 34 files: `Backend/Albums/AlbumQuality.swift` 4, `Backend/Artwork/ArtworkStore.swift` 11, `Backend/Artwork/BakeSelfTest.swift` 1, `Backend/AudioFiles/SilenceTrimmer.swift` 6, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/History/HistoryStore.swift` 1, `Backend/Library/FavoritesStore.swift` 2, `Backend/Library/LibraryDisk.swift` 2, `Backend/Library/LibraryScanner.swift` 25, `Backend/Library/MediaLibrary.swift` 10, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Library/PlaylistStore.swift` 2, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Models/SourceState.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 4, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/State/LibraryState.swift` 38, `Backend/Support/DebugSnapshot.swift` 1, `Backend/Support/KeychainStore.swift` 1, `Debug/FreezeLog.swift` 4, `Views/Album/AlbumEditPanel.swift` 6, `Views/Album/AlbumMergerView.swift` 3, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 4, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Settings/DirectoryListingView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/TrackerSongs.swift` 2
 
 Uses: AlbumDownloads, AppDataFile, AppDataRegistry, Covers, FileTags, LocalAlbum, Locked, MediaItem, MediaLibrary, OfflineDownloadManager, SavedFile, SavedFileFormat, ScanDiff, SilenceTrimmer, SongKey, TagOverrideMatch, TouchLog, TrackNumberPrefix, Work
 
@@ -397,7 +397,7 @@ Uses: CatalogRegroup.Output, LibraryHit, LocalAlbum, LocalSearchIndex, MediaItem
 
 Declared: `Backend/Library/MediaLibrary.swift:4`; extended: `Backend/Models/SourceState.swift:28`
 
-Used by 35 files: `App/ContentView.swift` 1, `Backend/Albums/AlbumMergeSuggestions.swift` 3, `Backend/Albums/AlbumVersions.swift` 24, `Backend/Downloads/Downloads.swift` 1, `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/LibraryFirstScreen.swift` 7, `Backend/Library/LocalSearchIndex.swift` 10, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Search/AlbumFactsStore.swift` 3, `Backend/State/LibraryState.swift` 14, `Backend/State/LibraryStateAlbums.swift` 2, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumActionMenu.swift` 9, `Views/Album/AlbumEditPanel.swift` 4, `Views/Album/AlbumMergerView.swift` 7, `Views/Album/AlbumZoomPush.swift` 7, `Views/Album/LocalAlbumView.swift` 19, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/LocalArtistSections.swift` 2, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 4, `Views/Library/LibraryHome.swift` 8, `Views/Library/LibraryListsView.swift` 7, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Search/SearchView.swift` 2, `Views/Settings/ArchiveView.swift` 1, `Views/Stats/RadioView.swift` 3
+Used by 35 files: `App/ContentView.swift` 1, `Backend/Albums/AlbumMergeSuggestions.swift` 3, `Backend/Albums/AlbumVersions.swift` 24, `Backend/Downloads/Downloads.swift` 1, `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/LibraryFirstScreen.swift` 7, `Backend/Library/LocalSearchIndex.swift` 10, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Search/AlbumFactsStore.swift` 3, `Backend/State/LibraryState.swift` 25, `Backend/State/LibraryStateAlbums.swift` 2, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumActionMenu.swift` 9, `Views/Album/AlbumEditPanel.swift` 4, `Views/Album/AlbumMergerView.swift` 7, `Views/Album/AlbumZoomPush.swift` 7, `Views/Album/LocalAlbumView.swift` 19, `Views/Album/OnlineAlbumView.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/LocalArtistSections.swift` 2, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 4, `Views/Library/LibraryHome.swift` 8, `Views/Library/LibraryListsView.swift` 7, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PinHistoryView.swift` 1, `Views/NowPlaying/TrackDestination.swift` 1, `Views/QueueTab/QueueFileRows.swift` 2, `Views/Search/SearchView.swift` 2, `Views/Settings/ArchiveView.swift` 1, `Views/Stats/RadioView.swift` 3
 
 Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtistCredits, CatalogMerge, Covers, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, FirstScan, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryLists, LibraryScanner, LibraryState, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, SourceState, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -434,7 +434,7 @@ Uses: CatalogRegroup.Output, LibraryHit, LibrarySearch, LocalAlbum, MediaItem, M
 
 Declared: `Backend/Library/MediaLibrary.swift:90`; extended: `Backend/Library/MediaLibrary.swift:664`, `Backend/Library/MediaLibrary.swift:756`
 
-Used by 15 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/LibraryAlbumIndex.swift` 4, `Backend/Library/LibraryDisk.swift` 6, `Backend/Library/LibraryFirstScreen.swift` 1, `Backend/Library/LocalSearchIndex.swift` 1, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateAlbums.swift` 1, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/LocalAlbumView.swift` 8, `Views/Library/LibraryView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 1
+Used by 15 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/LibraryAlbumIndex.swift` 4, `Backend/Library/LibraryDisk.swift` 9, `Backend/Library/LibraryFirstScreen.swift` 1, `Backend/Library/LocalSearchIndex.swift` 1, `Backend/Library/MusicFolderWatch.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateAlbums.swift` 1, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/LocalAlbumView.swift` 8, `Views/Library/LibraryView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 1
 
 Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtistCredits, CatalogMerge, Covers, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, FirstScan, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryLists, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -750,7 +750,7 @@ Extended in: `Backend/Library/LibraryScanner.swift:712`
 
 ### LibraryFiles (from Backend-State)
 
-Extended in: `Backend/Library/LibraryDisk.swift:3`, `Backend/Library/LibraryDisk.swift:54`
+Extended in: `Backend/Library/LibraryDisk.swift:3`, `Backend/Library/LibraryDisk.swift:61`
 
 - `static let disk` (Backend/Library/LibraryDisk.swift:4)
 
@@ -862,7 +862,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:789`
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:508`
-- LibraryState: `Backend/State/LibraryState.swift:848`
+- LibraryState: `Backend/State/LibraryState.swift:852`
 
 ### artist (22 types)
 
@@ -1138,7 +1138,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### importFiles (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:853`
+- LibraryState: `Backend/State/LibraryState.swift:857`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:402`
 
 ### isCompleted (2 types)
@@ -1160,7 +1160,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isScanning (3 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:780`
-- LibraryState: `Backend/State/LibraryState.swift:809`
+- LibraryState: `Backend/State/LibraryState.swift:813`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:138`
 
 ### item (20 types)
@@ -1462,7 +1462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:793`
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:55`
-- LibraryState: `Backend/State/LibraryState.swift:840`
+- LibraryState: `Backend/State/LibraryState.swift:844`
 
 ### rename (2 types)
 
@@ -1543,7 +1543,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:795`
-- LibraryState: `Backend/State/LibraryState.swift:889`
+- LibraryState: `Backend/State/LibraryState.swift:893`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
@@ -1743,12 +1743,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### versions (10 types)
+### versions (11 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:799`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:803`
+- LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`

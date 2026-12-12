@@ -48,7 +48,14 @@ extension LibraryFiles {
         emptyArchive: { try? LibraryScanner.emptyArchive() },
         removeEmptiedFolder: { folder in _ = LibraryScanner.removeEmptiedFolder(folder) },
         importItem: { file in try await LibraryScanner.importAnyItem(from: file) },
-        search: { text in LocalSearchIndex.shared.ranked(text) }))
+        search: { text in LocalSearchIndex.shared.ranked(text) },
+        versions: { MediaLibrary.shared.versions(of: $0) },
+        related: { album in
+            let index = MediaLibrary.shared.albumIndex
+            return (index.sameArtist(as: album), index.sameTitle(as: album))
+        },
+        checkSounds: { await MediaLibrary.shared.checkDuplicateSounds(of: $0) },
+        savedID: { AlbumDownloads.savedFile(for: $0).map(DatabaseStore.localID) }))
 }
 
 extension LibraryFiles {
