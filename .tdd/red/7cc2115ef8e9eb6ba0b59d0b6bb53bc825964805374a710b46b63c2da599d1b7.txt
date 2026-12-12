@@ -1,0 +1,7 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-12T04:17:37Z
+head: 0f3489e60cbda69ec868389b4807c0ecc1f984b2
+exit: 1
+failure:
+FAIL Name Sessions by Place is on until it is turned off (owner, Dec 12)
+FAIL with the switch on by default, the first session asks for location (owner, Dec 12)

@@ -10,6 +10,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     private var waiting: [(id: UUID, end: Bool)] = []
     private var lastEnd: (id: UUID, at: Date)?
     private var asking = false
+    private var askedBySwitch = false
 
     override private init() {
         super.init()
@@ -24,8 +25,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     func turnedOn() {
         switch manager.authorizationStatus {
         case .notDetermined:
-            asking = true
-            manager.requestWhenInUseAuthorization()
+            ask(bySwitch: true)
         case .denied, .restricted:
             refused()
         default:
@@ -33,8 +33,17 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         }
     }
 
+    private func ask(bySwitch: Bool) {
+        guard !asking else { return }
+        asking = true
+        askedBySwitch = bySwitch
+        manager.requestWhenInUseAuthorization()
+    }
+
     func find(end: Bool, for id: UUID) {
-        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active, allowed else { return }
+        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active else { return }
+        if manager.authorizationStatus == .notDetermined { ask(bySwitch: false) }
+        guard allowed else { return }
         let now = Date()
         if end {
             if let last = lastEnd, last.id == id, now.timeIntervalSince(last.at) < Self.endRefresh { return }
@@ -60,7 +69,13 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     private func answered(_ status: CLAuthorizationStatus) {
         guard asking, status != .notDetermined else { return }
         asking = false
-        if status == .denied || status == .restricted { refused() }
+        guard status == .denied || status == .restricted else { return }
+        if askedBySwitch {
+            refused()
+        } else {
+            waiting = []
+            ModSettings.shared.sessionPlaces = false
+        }
     }
 
     private func refused() {
