@@ -1,6 +1,6 @@
 # Hand-off: cache writer (was the Mac writer), Dec 12 night
 
-Branch `claude/back-room-history-versioning-2phpu7`. Report to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. Read first: docs/API.md (the backend as API files, owners), docs/maintainability-map/cover-map.md, docs/HANDOFF-2026-12-12-writer-4.md (tool setup: Swift 6.2.4 tarball in /opt/swift, `sh scripts/ci-tools.sh` after `dpkg --configure -a --force-confold`).
+Branch `claude/back-room-history-versioning-2phpu7`. Report to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. See also: docs/API.md (the backend as API files, owners), docs/maintainability-map/cover-map.md, docs/HANDOFF-2026-12-12-writer-4.md (tool setup: Swift 6.2.4 tarball in /opt/swift, `sh scripts/ci-tools.sh` after `dpkg --configure -a --force-confold`).
 
 ## Owned
 Cache, Network, Pictures, Lyrics APIs (docs/API.md); folders Backend/Store, Artwork, Lyrics, LastFM, Tracker and their Core counterparts; .github, scripts/screens, scripts/mac-day.sh. Work.swift went to the threads writer (session_017c3W6qMjG3xpSj1WVqdSyT, a successor comes). Library writer: session_017c3W6pai5idm3uDsWkoQBG (Metadata.swift; SongCover folds into it when it says "take it").
