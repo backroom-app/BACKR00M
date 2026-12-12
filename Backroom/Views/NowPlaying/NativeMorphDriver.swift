@@ -439,7 +439,7 @@ import UIKit
         overlayVideo = nil
         if let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle,
            let motion = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
-                albumTitle: album, artist: track.albumArtistName ?? track.artistName) {
+                albumTitle: album, artist: track.coverArtist) {
             let video = FlightVideoView(url: motion)
             video.frame = view.bounds
             video.autoresizingMask = [.flexibleWidth, .flexibleHeight]

@@ -9,7 +9,7 @@ current=$(find "$root" -name '*.swift' ! -path '*/Backend/Store/*' -exec awk '
   FNR == 1 { flush() }
   /cachesDirectory/ { caches = 1 }
   { s = $0; gsub(/^[ \t]+|[ \t]+$/, "", s) }
-  /NSCache[<(]/ || (/LRUCache[<(]/ && !/struct LRUCache/) { print FILENAME "\t" s }
+  /LRUCache[<(]/ && !/struct LRUCache/ { print FILENAME "\t" s }
   /JSONEncoder\(\)/ { enc = enc FILENAME "\t" s "\n" }
   END { flush() }
 ' {} + | grep -v '^$' | sort -u)
@@ -18,6 +18,6 @@ if [[ "$mode" == write ]]; then
 fi
 new=$(comm -13 <(sort -u "$baseline") <(print -r -- "$current") | grep -v '^$')
 if [[ -n "$new" ]]; then
-  print -r -- "Caches go through the shared Store (Backend/Store/): no new NSCache, LRUCache or JSON files in Caches. See docs/STORE.md."
+  print -r -- "Caches go through the shared Store (Backend/Store/): no new LRUCache or JSON files in Caches (NSCache is stopped by the compiler). See docs/STORE.md."
   print -r -- "$new"; exit 1
 fi

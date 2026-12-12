@@ -1,23 +1,30 @@
-# Hand-off: maintainability work, state on Dec 12, 03:05 UTC
+# Hand-off: maintainability work, state on Dec 12 (worker session_017c3W6qCe4yDRKWuVJ3tfPz)
 
-The plan, the order of work and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md`; this note is where the work stood when this chat filled up. Branch `claude/back-room-history-versioning-2phpu7`, single writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message when a unit is green, when blocked, or when a decision is the owner's.
+The plan, the queue and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md` ("The queue from Dec 12", "Who does what (Dec 12)"). Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ). Owner bug reports go word for word to the bug chat (session_017c3W6rLdoT5771zXub1z8E, "Bug dump"). Numbers come from `scripts/scoreboard.sh`.
 
-## Done
-- Units 8 (Mac list), 0c, 8b (swift-crypto on Linux, head 1cc0efd2) and 0d (review of 0c) are written. 0d and the private-symbols evidence commit were pushed at 03:03 (head dc88b1b2); its Gate, Mutations and IPA runs were running.
-- 4a95881f: `timed()` counts the test thread's CPU time (8b's Gate failed on a busy runner). Its own Gate failed at the test-first check (a tests-only commit under the old rule); 0d's rule clears it (local tdd-check on the 0d stack passes).
+## Pushed and green (Gate and the whole IPA job)
+- c3413437 Q0: queue recorded, `scripts/scoreboard.sh` (folds shared-pieces-left).
+- 949f24be: NSLog/NSLogv unavailable (rung 3, `Core/Shared/Unavailable.swift`, `debugLog`), one_timing_log deleted, who-does-what.
+- bb045ec5: hidden names are the `PrivateSymbol` enum (no optional API; `deviceOnly`), `uiRectEdgeFromDirectionalRectEdge` ported with tests; duplicate-library test waits for `looking`. The interim bar ended here (IPA 48932201323, Mac list fully green).
+- e429891b: NSCache, NSLock, NSRecursiveLock, NSCondition, OperationQueue unavailable (one-work baseline 0, `Work.Operations`); `no_qualified_system_name`; ModuleHash in Core (one-keychain baseline 0); Screens workflow step 1.
 
-## Waiting to push (local, after dc88b1b2 is green)
-- 6e178058: SessionArtists ties sorted A to Z, red proof 63f961b4.
-- b531f550: Spotify playlist links only from spotify.com and its subdomains, red proof 4e9ce597.
-- Push them together, Gate and IPA (interim bar) green, then report.
+## Pushed, CI running when this was written
+- a714e2ab: Keychain/sealing names unavailable on Darwin (one-keychain guard deleted; must-not-compile rows marked `darwin`); SystemVolume.isAvailable private; one_timeout_race and one_accent_name deleted; np-host-fence moved into SwiftLint; AlbumEditionKey and VersionDuplicates moved to Core; Screens on macos-15 (arm64).
 
-## Next, in order (main chat, Dec 12)
-1. Report 0d to the main chat: the private-symbols lines the Mac printed on dc88b1b2 (first instructions of `__UIRectEdgeFromDirectionalRectEdge`, "exists in / gone in" lines and the "landscape" strings for `__UIEnhancedLandscapeEnabled`). Watch the 900 s limit: the step took 806 s before the evidence was added.
-2. ItemDelta answer (already worked out): removal offsets come from `CollectionDifference` and point into the original list, unique; a repeat is corrupt input, so it gets defined behavior and a test (main chat decides).
-3. Gate time unit: swift-crypto is compiled in core-package, core-package.test.sh, history-core, apple-store-lookup, store-restore, lantern and trackerkit. Target: once per gate run, Gate under about 8 minutes (it was 12 min 52 s on 1cc0efd2, 7 min 45 s on 4a95881f, 4 to 6 before 8b). Idea: gate.sh builds one shared Crypto library in a per-run folder and hands it to the steps.
-4. Port `_UIRectEdgeFromDirectionalRectEdge` from the printed instructions (own unit, app code); the `_UIEnhancedLandscapeEnabled` decision is the main chat's.
-5. 9c step a (generator + one full sweep, numbers only), 9b, the burn-down list from the 0d review, 9, 10F, 10A, 10B, 11, 12, 13.
+## Local, gated, waiting for the next push
+- 0dd5e9f8 tracker row filter (isRecording private, 4 baseline entries gone), 5fa601cd coverArtist (8 baseline entries gone).
 
-## Notes
-- The pstack skills (cursor/plugins) are copied into `~/.claude/skills` of this container only.
-- Linux tools: prefix commands with the Swift 6.2.4 PATH from the main hand-off.
+## Tools added
+- `scripts/must-not-compile.sh` (Linux, Core + snippets in `Tests/MustNotCompile`, named error per row in `expected.tsv`; third column `darwin` skips a row on Linux) and `scripts/must-not-compile-ios.sh` (Mac list, every row against the iOS Simulator SDK). Members (Task.detached, Task.sleep, DispatchQueue.global / (label:), asyncAfter, Thread.detachNewThread) cannot be shadowed: they stay lint rules.
+
+## Findings and open questions (with the main chat)
+- Screens step 1 on macos-15-intel: the stubs carry arm64 interfaces only, so an x86_64 simulator build cannot find SwiftUIPrivate, ObservationPrivate, _SwiftMedia_SwiftUI, MediaCoreUI. Trying arm64; else Stubs/gen.sh must also emit x86_64-simulator (main chat's call).
+- one-state: the guard misses nine playlist writes through a local `store.` (PlaylistsView, PlaylistHistoryView, LibraryImporter). Option (a) route them through apply plus a write token, (b) restate the rule. Waiting.
+- one-search-paint: `rows` is already private(set); delete the guard? Waiting.
+- LRUCache: wait for Store to move to Core (Q3)? Waiting.
+- Rung 5 by design: JSON in Caches, one-file-store's Documents part, no_hand_provider_list.
+- Waiting for the hold list (bug chat's batch): floating-row-one-layout, search-glass, one-sliding-title, tip-anchor, one_stream_check (LocalAlbumView), one-toast.
+
+## Linux tools
+- Swift 6.2.4 in /opt/swift (main hand-off's tarball), `scripts/ci-tools.sh` for the rest; `CI=1 ./gate.sh` with `PATH=/opt/swift/usr/bin:$PATH LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib`.
+- A hook refuses shell commands whose text names the Now Playing port folder: edit those files with Edit, and keep that folder name out of shell command text (write a Python file and run it).

@@ -4,7 +4,6 @@ scripts/mcui-address-comments.sh
 scripts/mcui-no-raw-memory.sh
 scripts/mcui-unread-stops.sh
 scripts/tests/mcui-port-guards.test.sh
-scripts/np-host-fence.sh
 scripts/no-quality-in-dialogs.sh
 scripts/download-menu-symbol.sh
 scripts/tests/tap-zone.test.sh
@@ -107,8 +106,6 @@ scripts/tests/no-secret-in-settings.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-secret-field.test.sh
-scripts/one-keychain.sh
-scripts/tests/one-keychain.test.sh
 scripts/tests/lantern.test.sh
 scripts/lantern-one-path.sh
 scripts/tests/lantern-one-path.test.sh

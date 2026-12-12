@@ -6,6 +6,6 @@ grep -q "Song.rows(" $app/Views/Album/AlbumDetailView.swift || { print "the albu
 grep -q "uniqueKeysWithValues" $app/Backend/Albums/AlbumVersions.swift && { print "a song listed twice stops the duplicate check (Dictionary(uniqueKeysWithValues:))"; exit 1 }
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 dups=$tmpdir/version-duplicates.swift
-sed -n '/^enum VersionDuplicates/,/^}/p' $app/Backend/Albums/AlbumVersions.swift > "$dups"
+cp $app/Core/Albums/VersionDuplicates.swift "$dups"
 swiftc -o "$tmpdir/album-open-safety" $app/Core/Shared/PagerPages.swift "$dups" scripts/tests/album-open-safety/main.swift 2>&1 || exit 1
 "$tmpdir/album-open-safety"

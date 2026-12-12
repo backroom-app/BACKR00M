@@ -35,8 +35,12 @@ enum SystemVolume {
         return slider
     }
 
-    static var isAvailable: Bool {
+    private static var isAvailable: Bool {
         ensure() != nil
+    }
+
+    static func prepare() {
+        _ = ensure()
     }
 
     static var current: Float? {

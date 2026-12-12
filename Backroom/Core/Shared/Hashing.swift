@@ -22,3 +22,36 @@ enum Hashing {
         Array(Insecure.MD5.hash(data: Data(text.utf8))).hex
     }
 }
+
+enum ModuleHash: String {
+    case sha1 = "SHA1", sha256 = "SHA256", sha384 = "SHA384", sha512 = "SHA512", md5 = "MD5"
+
+    init?(name: String) {
+        self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))
+    }
+
+    func digest(_ data: Data) -> Data {
+        switch self {
+        case .sha1: Data(Insecure.SHA1.hash(data: data))
+        case .sha256: Data(SHA256.hash(data: data))
+        case .sha384: Data(SHA384.hash(data: data))
+        case .sha512: Data(SHA512.hash(data: data))
+        case .md5: Data(Insecure.MD5.hash(data: data))
+        }
+    }
+
+    func hmac(_ data: Data, key: Data) -> Data? {
+        #if canImport(CryptoKit)
+        let key = CryptoKit.SymmetricKey(data: key)
+        #else
+        let key = SymmetricKey(data: key)
+        #endif
+        return switch self {
+        case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))
+        case .sha256: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))
+        case .sha384: Data(HMAC<SHA384>.authenticationCode(for: data, using: key))
+        case .sha512: Data(HMAC<SHA512>.authenticationCode(for: data, using: key))
+        case .md5: nil
+        }
+    }
+}
