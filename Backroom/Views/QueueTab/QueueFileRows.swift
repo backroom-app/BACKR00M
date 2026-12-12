@@ -159,7 +159,7 @@ struct QueueFileRows: View {
         DatabaseStore.regenerateDatabase()
         missingTracks = []
         Task {
-            await library.refresh(forceScan: true)
+            await LibraryState.shared.rescan()
             let count = library.albums.count
             let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
             databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
