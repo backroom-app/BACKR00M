@@ -20,7 +20,7 @@ rules=$(sed -n '/^custom_rules:/,$p' .swiftlint.yml 2>/dev/null | grep -cE '^  [
 lintbase=$(grep -o '"ruleIdentifier"' .swiftlint-baseline.json 2>/dev/null | wc -l | tr -d ' ')
 
 greptests=0
-for t in $(lines | grep '^scripts/tests/.*\.test\.sh$'); do
+for t in $(lines | grep '^scripts/tests/.*\.test\.sh$') scripts/tests/lib/*.sh(N); do
   [[ -f $t ]] && grep -qE '\b(grep|rg|awk|sed|perl)\b' $t && grep -qE 'Backroom|\$app\b|\$root\b' $t && (( greptests++ ))
 done
 
