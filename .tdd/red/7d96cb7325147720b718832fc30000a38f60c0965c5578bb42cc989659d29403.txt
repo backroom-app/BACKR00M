@@ -1,6 +1,6 @@
 test: scripts/tests/tdd-check.test.sh
 time: 2026-12-12T11:52:53Z
-head: b4736951bb0c8da18f3f4a1a7700930beefc83f3
+tree: bdeb49157003942f1d98fee2f947719de193918b
 exit: 1
 failure:
 FAIL: a red proof does not record the tree it was made against
