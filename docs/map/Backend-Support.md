@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Support`: 11 files, 27 types, 158 members (not private)
 
 Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Backend-Artwork (1), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Artwork (5), App (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: Backend-Artwork (5), Backend-Store (5), App (3), Backend-Library (3), Backend-Search (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -189,7 +189,7 @@ Uses: BoundedIntake, Locked
 
 Declared: `Backend/Support/WorkActivity.swift:220`
 
-Used by 1 files: `Backend/Store/Cache.swift` 1
+Used by 2 files: `Backend/Store/Cache.swift` 1, `Backend/Store/Shelf.swift` 1
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Covers, Locked
 
@@ -200,7 +200,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/WorkActivity.swift:211`
 
-Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 1
+Used by 4 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 1, `Backend/Store/Shelf.swift` 3
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Covers, Locked
 
@@ -486,7 +486,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### answer (2 types)
 
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- Store: `Backend/Store/Cache.swift:120`
+- Store: `Backend/Store/Cache.swift:122`
 
 ### at (12 types)
 
@@ -531,7 +531,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:93`
+- Store: `Backend/Store/Cache.swift:95`
 
 ### category (2 types)
 
@@ -543,19 +543,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern.swift:85`
 - SameRecording: `Backend/Albums/AlbumVersions.swift:178`
 
-### count (17 types)
+### count (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:60`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
-- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Shelf.swift:59`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -760,11 +762,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### limit (8 types)
+### limit (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- CacheMisses: `Core/Shared/StoreLookup.swift:31`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -850,7 +853,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:140`
+- Store: `Backend/Store/Cache.swift:142`
 
 ### rows (19 types)
 

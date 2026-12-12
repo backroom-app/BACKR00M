@@ -69,7 +69,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### found (7 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:39`
+- CacheMisses: `Core/Shared/StoreLookup.swift:76`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
@@ -103,7 +103,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### missed (2 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:34`
+- CacheMisses: `Core/Shared/StoreLookup.swift:64`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 
 ### phase (9 types)

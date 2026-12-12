@@ -228,11 +228,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 
-### removeAll (4 types)
+### removeAll (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- Shelf: `Backend/Store/Shelf.swift:51`, `Backend/Store/Shelf.swift:55`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### retire (2 types)
