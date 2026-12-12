@@ -574,8 +574,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### moved (7 types)
 
 - ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryArchive: `Core/Library/LibraryArchive.swift:4`
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
-- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
 - OperationSummary: `Core/History/HistoryModels.swift:83`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`

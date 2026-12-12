@@ -222,13 +222,7 @@ enum SilenceTrimmer {
     static func trimInPlace(_ song: MediaItem, result: TrimResult) async throws {
         guard let url = song.localFileURL else { throw TrimError.exportFailed("not a file on this phone") }
         let trimmed = try await trim(url: url, headCut: result.headCut, tailCut: result.tailCut)
-        let archived = try LibraryScanner.archiveFile(at: url).archivedURL
-        do {
-            try FileManager.default.moveItem(at: trimmed, to: url)
-        } catch {
-            try FileManager.default.moveItem(at: archived, to: url)
-            throw error
-        }
+        try LibraryState.shared.replaceAudio(of: song, with: trimmed)
         guard result.headCut > 0 else { return }
         let offset = lyricOffset(was: LyricsService.timingOffset(for: song.id), afterHeadCut: result.headCut)
         LyricsService.setTimingOffset(offset, for: song.id)
