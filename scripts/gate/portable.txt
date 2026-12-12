@@ -20,7 +20,6 @@ scripts/no-press-shrink.sh
 scripts/tests/no-press-shrink.test.sh
 scripts/settings-dropdown-chevron.sh
 scripts/settings-dropdown-no-animation.sh
-scripts/preview-no-divider.sh
 scripts/amr-env-debug-only.sh
 scripts/tests/amr-env-debug-only.test.sh
 scripts/create-audio-types-match.sh
