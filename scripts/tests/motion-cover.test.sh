@@ -178,7 +178,7 @@ early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | 
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
 installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
 need "$installing" 'if info.hasCapability("animatedArtwork") { AnimatedArtworkService.shared.forgetMisses() }' "installing a module that serves motion covers keeps another module's refusals for a week"
-store=$app/Backend/Store/Store.swift
+store=$app/Backend/Store/Cache.swift
 all=$(body invalidateAll $store)
 need "$all" 'clears += 1' "a refusal read back from disk while the motion refusals are cleared comes back"
 need "$all" 'memory = LRUCache(limit: policy.memoryLimit)' "clearing a Store keeps its values in memory"
