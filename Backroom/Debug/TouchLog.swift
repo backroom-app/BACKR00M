@@ -69,7 +69,7 @@ enum TouchLog {
 #if DEBUG
 /// Logs every finger-down the window receives, without consuming anything.
 /// Attach once (`.background(TouchLogProbe())`).
-struct TouchLogProbe: UIViewRepresentable {
+struct TouchLogProbe: TouchlessRepresentable {
     func makeUIView(context: Context) -> ProbeView { ProbeView() }
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
@@ -154,7 +154,7 @@ struct TouchLogProbe: UIViewRepresentable {
 enum LastTouch {
     static var global: CGPoint = .zero
 
-    struct Probe: UIViewRepresentable {
+    struct Probe: TouchlessRepresentable {
         func makeUIView(context: Context) -> ProbeView { ProbeView() }
         func updateUIView(_ uiView: ProbeView, context: Context) {}
     }

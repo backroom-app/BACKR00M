@@ -154,7 +154,7 @@ struct BackroomContextMenuButton: View {
     weak var view: UIView?
 }
 
-struct BackroomAnchorView: UIViewRepresentable {
+struct BackroomAnchorView: TouchlessRepresentable {
     let anchor: BackroomAnchor
 
     func makeUIView(context: Context) -> TouchlessView {

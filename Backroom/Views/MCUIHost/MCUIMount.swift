@@ -373,7 +373,7 @@ import UIKit
     }
 }
 
-struct MCUIArtworkSwipeArea: UIViewRepresentable {
+struct MCUIArtworkSwipeArea: TouchlessRepresentable {
     final class Marker: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()

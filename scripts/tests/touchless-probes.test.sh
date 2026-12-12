@@ -1,7 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-tmpdir=$(mktemp -d)
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+stand=scripts/tests/touchless-probes
+touchless=Backroom/Views/Shared/TouchlessView.swift
 
 guard() {
   python3 - "$@" <<'PY'
@@ -29,16 +31,11 @@ for root in sys.argv[1:]:
             if n.endswith(".swift") and "/Views/MCUI/" not in path and "/Chroma/" not in path:
                 files.append(path)
 
-CLASS = re.compile(r"\bclass\s+(\w+)\s*(?:<[^>{]*>)?\s*:\s*([\w.]+)")
-STRUCT = re.compile(r"\bstruct\s+(\w+)\s*(?:<[^>{]*>)?\s*:\s*([^{]*)\{")
-MAKE = re.compile(r"func\s+makeUIView\s*\(\s*context:\s*Context\s*\)\s*->\s*([\w.]+)")
+DECL = re.compile(r"\b(struct|class|enum|actor|extension|protocol)\s+([\w.]+)\s*(?:<[^>{]*>)?\s*:\s*([^{]*)\{")
+PLAIN = re.compile(r"\b(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
+ANY = re.compile(r"\b(?:UIViewRepresentable|UIViewControllerRepresentable|TouchlessRepresentable)\b")
+ALIAS = re.compile(r"\btypealias\s+(\w+)\s*=\s*(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
 HAND = re.compile(r"isUserInteractionEnabled\s*=\s*false")
-
-texts = {f: open(f).read() for f in files}
-classes = {}
-for f, t in texts.items():
-    for m in CLASS.finditer(t):
-        classes.setdefault(m.group(1), []).append((f, m.start(), m.group(2).split(".")[-1]))
 
 def body(t, start):
     depth = 0
@@ -51,42 +48,26 @@ def body(t, start):
                 return i
     return len(t)
 
-def candidates(name, f, lo, hi):
-    found = classes.get(name, [])
-    inside = [c for c in found if c[0] == f and lo <= c[1] <= hi]
-    if inside:
-        return inside
-    same = [c for c in found if c[0] == f]
-    return same or found
-
-def touchless(name, f, lo, hi, seen=()):
-    if name == "TouchlessView":
-        return True
-    if name in seen:
-        return False
-    found = candidates(name, f, lo, hi)
-    return bool(found) and all(touchless(sup, cf, 0, len(texts[cf]), seen + (name,)) for cf, _, sup in found)
-
 bad = []
-for f, t in texts.items():
-    for m in STRUCT.finditer(t):
-        kinds = m.group(2)
-        if "UIViewRepresentable" not in kinds and "UIViewControllerRepresentable" not in kinds:
-            continue
-        end = body(t, m.end() - 1)
-        text = t[m.start():end]
+for f in files:
+    t = open(f).read()
+    for m in ALIAS.finditer(t):
         line = t.count("\n", 0, m.start()) + 1
-        name = m.group(1)
+        bad.append(f"{f}:{line}: {m.group(1)} renames UIViewRepresentable, so a probe could take touches without being named here")
+    for m in DECL.finditer(t):
+        kind, name, kinds = m.group(1), m.group(2).split(".")[-1], m.group(3)
+        if not ANY.search(kinds):
+            continue
+        line = t.count("\n", 0, m.start()) + 1
+        if kind == "protocol":
+            if not (name == "TouchlessRepresentable" and f.endswith("Views/Shared/TouchlessView.swift")):
+                bad.append(f"{f}:{line}: {name} is a second kind of representable; probes are TouchlessRepresentable")
+            continue
+        text = t[m.start():body(t, m.end() - 1)]
         if HAND.search(text):
             bad.append(f"{f}:{line}: {name} turns touches off by hand; build its view on TouchlessView")
-        if "UIViewRepresentable" not in kinds or name in TAKES_TOUCHES:
-            continue
-        make = MAKE.search(text)
-        if not make:
-            continue
-        view = make.group(1).split(".")[-1]
-        if not touchless(view, f, m.start(), end):
-            bad.append(f"{f}:{line}: {name} makes a {view}, which can take touches; make it a TouchlessView or list why it takes touches")
+        if PLAIN.search(kinds) and name not in TAKES_TOUCHES:
+            bad.append(f"{f}:{line}: {name} is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches")
 for b in bad:
     print(b)
 sys.exit(1 if bad else 0)
@@ -97,51 +78,91 @@ cat > $tmpdir/Bad.swift <<'SWIFT'
 import SwiftUI
 
 struct FinderProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> ProbeView { ProbeView() }
+    func makeUIView(context: UIViewRepresentableContext<Self>) -> ProbeView { ProbeView() }
     func updateUIView(_ uiView: ProbeView, context: Context) {}
-    final class ProbeView: UIView {}
+    final class ProbeView: TouchlessView {}
 }
 
-struct HandProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
+struct LaterProbe {}
+
+extension LaterProbe: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+struct SpelledProbe: SwiftUI.UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+struct HandProbe: TouchlessRepresentable {
+    func makeUIView(context: Context) -> TouchlessView {
+        let view = TouchlessView()
         view.isUserInteractionEnabled = false
         return view
     }
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func updateUIView(_ uiView: TouchlessView, context: Context) {}
 }
+
+protocol QuietRepresentable: UIViewRepresentable {}
+
+typealias Representable = UIViewRepresentable
 SWIFT
 cat > $tmpdir/Good.swift <<'SWIFT'
 import SwiftUI
 
-struct FinderProbe: UIViewRepresentable {
+struct FinderProbe: TouchlessRepresentable {
     func makeUIView(context: Context) -> ProbeView { ProbeView() }
     func updateUIView(_ uiView: ProbeView, context: Context) {}
-    final class ProbeView: MarkerBase {}
+    final class ProbeView: TouchlessView {}
 }
 
-class MarkerBase: TouchlessView {}
-
-struct ContainerProbe: UIViewRepresentable {
+struct ZoomSource<Content: View>: TouchlessRepresentable {
     func makeUIView(context: Context) -> TouchlessView { TouchlessView() }
     func updateUIView(_ uiView: TouchlessView, context: Context) {}
+}
+
+struct AirPlayRoutePicker: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
 }
 SWIFT
 
 out=$(guard $tmpdir/Bad.swift)
-[[ $out == *'FinderProbe makes a ProbeView'* ]] || { print "the check misses a probe whose view can take touches"; fail=1 }
-[[ $out == *'HandProbe turns touches off by hand'* ]] || { print "the check misses a probe that turns touches off by hand"; fail=1 }
-out=$(guard $tmpdir/Good.swift) || { print -r -- "the check flags probes built on TouchlessView:"; print -r -- "$out"; fail=1 }
-rm -rf $tmpdir
+for want in 'FinderProbe is a UIViewRepresentable' 'LaterProbe is a UIViewRepresentable' 'SpelledProbe is a UIViewRepresentable' \
+    'HandProbe turns touches off by hand' 'QuietRepresentable is a second kind' 'Representable renames UIViewRepresentable'; do
+  [[ $out == *$want* ]] || { print -r -- "the check misses: $want"; fail=1 }
+done
+out=$(guard $tmpdir/Good.swift) || { print -r -- "the check flags probes that are TouchlessRepresentable, or a listed view:"; print -r -- "$out"; fail=1 }
 
-if [[ ! -f Backroom/Views/Shared/TouchlessView.swift ]]; then
+if [[ ! -f $touchless ]]; then
   print "No TouchlessView: probes (views that only find or mark something) need one base that can't take touches (review K1)"
-  fail=1
+  exit 1
+fi
+others=$(grep -E '^import ' $touchless | grep -vxE 'import (UIKit|SwiftUI)')
+[[ -z $others ]] || { print -r -- "TouchlessView imports more than UIKit and SwiftUI, so the stand-in can't build it: $others"; fail=1 }
+sed -E 's/^import (UIKit|SwiftUI)$/import Foundation/' $touchless > $tmpdir/TouchlessView.swift
+
+if swiftc -suppress-warnings -o $tmpdir/touchless $stand/StandIn.swift $tmpdir/TouchlessView.swift $stand/main.swift >$tmpdir/build.log 2>&1; then
+  SWIFT_BACKTRACE=enable=no $tmpdir/touchless || fail=1
 else
-  src=$(<Backroom/Views/Shared/TouchlessView.swift)
-  [[ $src == *'hitTest('*'-> UIView? { nil }'* ]] || { print "TouchlessView must never be hit"; fail=1 }
-  [[ $src == *'isUserInteractionEnabled'*'get { false }'* ]] || { print "TouchlessView must always report touches off"; fail=1 }
+  print "TouchlessView and TouchlessRepresentable don't build with a probe built on them:"; tail -15 $tmpdir/build.log; fail=1
 fi
 
-out=$(guard Backroom) || { print "Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1):"; print -r -- "$out"; fail=1 }
+refused() {
+  { print -r -- 'import Foundation'; print -r -- "$2" } > $tmpdir/Probe.swift
+  if swiftc -typecheck $stand/StandIn.swift $tmpdir/TouchlessView.swift $tmpdir/Probe.swift >$tmpdir/probe.log 2>&1; then
+    print -r -- "FAIL $1: it builds"; fail=1
+  elif ! grep -E "error: " $tmpdir/probe.log | grep -qE "$3"; then
+    print -r -- "FAIL $1: refused for another reason:"; tail -5 $tmpdir/probe.log; fail=1
+  fi
+}
+refused "a view built on TouchlessView takes touches again through hitTest" \
+  'final class Open: TouchlessView { override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { self } }' "overrides a 'final'"
+refused "a view built on TouchlessView turns touches back on" \
+  'final class Open: TouchlessView { override var isUserInteractionEnabled: Bool { get { true } set {} } }' "overrides a 'final'"
+refused "a TouchlessRepresentable makes a view that can take touches" \
+  'struct Plain: TouchlessRepresentable { func makeUIView(context: Context) -> UIView { UIView(frame: .zero) }; func updateUIView(_ uiView: UIView, context: Context) {} }' "inherit from 'TouchlessView'"
+
+out=$(guard Backroom) || { print "Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1, review2-4):"; print -r -- "$out"; fail=1 }
 exit $fail

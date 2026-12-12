@@ -1,0 +1,45 @@
+test: scripts/tests/touchless-probes.test.sh
+time: 2026-12-12T09:43:39Z
+head: e082335be7341e1e0fc69b03a2a41ef91084b446
+exit: 1
+failure:
+22 | public struct UIViewRepresentableContext<Representable> {}
+   |                                          `- note: 'Representable' declared as parameter to type 'UIViewRepresentableContext'
+23 | 
+24 | public protocol UIViewRepresentable {
+
+scripts/tests/touchless-probes/main.swift:31:33: error: 'nil' requires a contextual type
+29 | check(marker.hitTest(point, with: nil) == nil, "a view built on TouchlessView is never hit")
+30 | let made = Probe().makeUIView(context: UIViewRepresentableContext())
+31 | check(made.hitTest(point, with: nil) == nil, "a TouchlessRepresentable's view is never hit")
+   |                                 `- error: 'nil' requires a contextual type
+32 | let spelled = SpelledProbe().makeUIView(context: UIViewRepresentableContext())
+33 | check(spelled.hitTest(point, with: nil) == nil, "a TouchlessRepresentable that spells out its context is never hit")
+FAIL a view built on TouchlessView takes touches again through hitTest: it builds
+FAIL a view built on TouchlessView turns touches back on: it builds
+FAIL a TouchlessRepresentable makes a view that can take touches: refused for another reason:
+/tmp/tmp.nOA1uIaKX4/Probe.swift:2:15: error: cannot find type 'TouchlessRepresentable' in scope
+1 | import Foundation
+2 | struct Plain: TouchlessRepresentable { func makeUIView(context: Context) -> UIView { UIView(frame: .zero) }; func updateUIView(_ uiView: UIView, context: Context) {} }
+  |               `- error: cannot find type 'TouchlessRepresentable' in scope
+3 | 
+Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1, review2-4):
+Backroom/Views/NowPlaying/NativeBackdrop.swift:54: NowPlayingGradient is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/NowPlaying/NativeBackdrop.swift:372: AppleEffectOverlay is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Album/AlbumBackdrop.swift:38: AlbumBackdrop is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Album/AlbumActionRow.swift:447: RowUnclip is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Album/AlbumLight.swift:89: AlbumRowRule is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Album/AlbumLight.swift:138: TransitionEndProbe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Album/AlbumZoomPush.swift:467: AlbumZoomSource is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/MCUIHost/MCUIMount.swift:376: MCUIArtworkSwipeArea is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/MCUIHost/BackroomAccessories.swift:157: BackroomAnchorView is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Search/PullDownToOpen.swift:10: PullDownProbe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Library/LibraryAlbumOrdering.swift:317: Probe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/UniversalButton.swift:109: ListBoxProbe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/ToolbarChrome.swift:44: TrailingSwipeMarker is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/TabBarStripBlocker.swift:4: TabBarControllerProbe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/SwipePager.swift:520: ShownPageScrollTracker is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/Toast.swift:210: ToastTopBarMark is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Views/Shared/Toast.swift:223: ToastTopBarHiding is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Debug/TouchLog.swift:72: TouchLogProbe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches
+Backroom/Debug/TouchLog.swift:157: Probe is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches

@@ -1,7 +1,7 @@
 import SwiftUI
 import UIKit
 
-struct TabBarControllerProbe: UIViewRepresentable {
+struct TabBarControllerProbe: TouchlessRepresentable {
     let found: @MainActor (UITabBarController) -> Void
 
     func makeUIView(context: Context) -> ProbeView {

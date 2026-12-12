@@ -41,7 +41,7 @@ extension View {
     }
 }
 
-struct TrailingSwipeMarker: UIViewRepresentable {
+struct TrailingSwipeMarker: TouchlessRepresentable {
     final class View: TouchlessView {
         static func isInside(_ root: UIView) -> Bool {
             root is View || root.subviews.contains { isInside($0) }
