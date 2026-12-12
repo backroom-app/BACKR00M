@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Support (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Work (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -331,12 +331,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
-### artist (21 types)
+### artist (22 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
@@ -345,6 +345,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
@@ -395,7 +396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`

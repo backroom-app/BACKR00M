@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (8), Backend-Support (5), Views-Settings (4), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (8), Views-Settings (4), Backend-Support (3), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -179,7 +179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`

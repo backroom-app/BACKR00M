@@ -37,6 +37,10 @@ enum AlbumDownloads {
         AlbumDownloadSummary.phase(statuses(items))
     }
 
+    static func failure(_ items: [MediaItem]) -> String? {
+        AlbumDownloadSummary.failure(statuses(items))
+    }
+
     static func fraction(_ items: [MediaItem]) -> Double {
         AlbumDownloadSummary.fraction(statuses(items))
     }

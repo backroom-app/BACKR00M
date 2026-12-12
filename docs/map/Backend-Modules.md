@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Modules`: 7 files, 15 types, 105 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Core-Support (3), Backend-Store (2), Backend-Support (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Core-Search (1).
+Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-Store (1), Backend-Support (1), Core-Search (1).
 
 Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Library (2), Backend-Playback (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Shared (1), Views-Trackers (1).
 
@@ -24,7 +24,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:8`; extended: `Backend/Modules/Mod
 
 Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 7, `Views/Settings/ModulesView.swift` 2
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 - `static let shared` (Backend/Modules/ModuleEngine.swift:9)
 - `nonisolated static func rows(_ value: Any?) -> [[String: Any]]` (Backend/Modules/ModuleEngine.swift:41)
@@ -55,7 +55,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:317`
 
 Used by: no other file.
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 - `let info: ModuleInfo` (Backend/Modules/ModuleEngine.swift:318)
 
@@ -65,7 +65,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:765`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 8
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleEngine, ModuleEngine.Prepared, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleEngine, ModuleEngine.Prepared, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 Cases: notInstalled, loadFailed, callFailed, methodMissing, noStream
 
@@ -295,13 +295,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
 - FileTags: `Core/Library/FileTags.swift:6`
 - MediaItem: `Core/Models/MusicModels.swift:26`
-- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:666`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:199`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
 
-### artistName (12 types)
+### artistName (13 types)
 
 - ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
@@ -309,11 +309,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:756`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:74`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
 - PlayHistoryStore.ArtistStats: `Backend/Library/PlayHistoryStore.swift:184`
+- SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
 ### author (2 types)
@@ -431,7 +432,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
@@ -458,7 +459,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -568,7 +569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`
@@ -616,7 +617,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:263`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:330`
+- SearchService: `Backend/Search/SearchService.swift:365`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
@@ -641,7 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Work/Work.swift:113`
 
 ### version (15 types)
 

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/MCUIHost`: 5 files, 24 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
+Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Backend-Work (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
 
 Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
@@ -202,7 +202,7 @@ Declared: `Views/MCUIHost/MCUIFeed.swift:6`
 
 Used by 2 files: `Views/MCUIHost/BackroomController.swift` 2, `Views/MCUIHost/MCUIMount.swift` 1
 
-Uses: AppleBackdropView, LyricsService.Availability, MCUIFrame, MCUIFrame.Time, MediaItem, PlaybackCoordinator, TouchLog
+Uses: AppleBackdropView, LyricsService.Availability, MCUIFrame, MCUIFrame.Time, MediaItem, PlaybackCoordinator, TouchLog, Work
 
 - `let viewModel: MCUI.NPVM.NowPlayingViewModel` (Views/MCUIHost/MCUIFeed.swift:7)
 - `init(player: PlaybackCoordinator)` (Views/MCUIHost/MCUIFeed.swift:22)
@@ -485,8 +485,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### next (6 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- LyricTurn: `Backend/Lyrics/LyricLookup.swift:19`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
+- NewestAnswer: `Core/Work/Newest.swift:15`
 - ScreenSettle: `Core/Support/NamedScreen.swift:152`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
@@ -549,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:24`
+- Work.Lane: `Backend/Work/Work.swift:26`
 
 ### refresh (7 types)
 
@@ -558,7 +558,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
 
 ### rows (19 types)
@@ -576,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`
@@ -591,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### snapshot (4 types)
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:214`, `Backend/Store/AppDataRegistry.swift:288`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:71`, `Backend/Search/AppleSearchRanking.swift:183`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
@@ -620,7 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
