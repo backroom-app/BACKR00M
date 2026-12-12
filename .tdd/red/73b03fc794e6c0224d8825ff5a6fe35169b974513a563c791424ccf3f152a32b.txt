@@ -1,0 +1,24 @@
+test: scripts/tests/play-failure-toast.test.sh
+time: 2026-12-12T16:03:10Z
+tree: 75b81fda430cf320cda74a2da6d3d1caf1c49c40
+exit: 1
+failure:
+FAIL a play failure shows what PlainReason.report says and waits for the network when it says so, nothing more (review M11); found:
+    func reportPlayFailure(_ error: Error, for track: MediaItem) {
+        let online = NetworkPath.isOnline
+        guard let notice = PlainReason.playFailure(error, provider: sourceName(for: track), online: online) else { return }
+        if online == false || PlainReason.isOffline(error) { waitingForNetwork = true }
+        Toast.show(notice)
+    }
+the plant's text is not in the coordinator once: '        Toast.show(report.notice)\n'
+FAIL plant no-toast could not be placed
+the plant's text is not in the coordinator once: '        if report.waitsForNetwork { waitingForNetwork = true }\n'
+FAIL plant no-wait could not be placed
+the plant's text is not in the coordinator once: 'if report.waitsForNetwork { waitingForNetwork = true }'
+FAIL plant always-wait could not be placed
+the plant's text is not in the coordinator once: 'Toast.show(report.notice)'
+FAIL plant other-words could not be placed
+the plant's text is not in the coordinator once: '        Toast.show(report.notice)\n    }'
+FAIL plant toast-later could not be placed
+the plant's text is not in the coordinator once: 'guard let report = PlainReason.report('
+FAIL plant own-wording could not be placed

@@ -14,6 +14,16 @@ enum SheetFit {
         var medium: CGFloat
     }
 
+    struct BottomButtons: Equatable {
+        private var height: CGFloat?
+
+        init() {}
+
+        var footer: Footer { Footer.of(height) }
+
+        mutating func measured(_ height: CGFloat) { self.height = height }
+    }
+
     enum Footer: Equatable {
         case none
         case pending
@@ -22,6 +32,10 @@ enum SheetFit {
         var height: CGFloat {
             if case .measured(let height) = self { return height }
             return 0
+        }
+
+        static func of(_ measured: CGFloat?) -> Footer {
+            measured.map(Footer.measured) ?? .pending
         }
 
         static func combined(_ a: Footer, _ b: Footer) -> Footer {

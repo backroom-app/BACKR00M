@@ -4,7 +4,7 @@ enum PlaylistMerge {
     enum Outcome: Equatable, Sendable {
         case apply(PlaylistState?)
         case nothing
-        case conflict(String)
+        case conflict(Notice)
     }
 
     static func reverting(before: PlaylistState?, after: PlaylistState?, current: PlaylistState?) -> Outcome {

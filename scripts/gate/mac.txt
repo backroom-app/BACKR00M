@@ -12,6 +12,7 @@ scripts/tests/meaning-pages.test.sh
 zsh scripts/tests/duplicate-library.test.sh
 scripts/app-typecheck.sh
 scripts/tests/hashing.test.sh
+scripts/tests/location-error-domain.test.sh
 scripts/must-not-compile-ios.sh
 scripts/stubs-fresh.sh
 scripts/generated-project.sh

@@ -31,6 +31,7 @@ struct SheetFitTests {
 
     @Test func smallChangesDoNotMoveTheSheet() {
         #expect(SheetFit.heights(after: .fits(300), need: 300.4, list: false, screen: screen) == .fits(300), "half a point of rounding does not move the sheet")
+        #expect(SheetFit.heights(after: .fits(300), need: 302, list: false, screen: screen) == .fits(302), "content two points taller is a real change: the sheet grows to it (review2-6)")
         #expect(SheetFit.heights(after: .fits(300), need: 299.2, list: false, screen: screen) == .fits(300), "a sheet never shrinks by less than a point")
         #expect(SheetFit.heights(after: .measuring, need: 300.2, list: false, screen: screen) == .fits(301), "the fitted height is rounded up so the content never needs to scroll")
     }
@@ -117,6 +118,14 @@ struct SheetFitTests {
         #expect(SheetFit.Footer.combined(.none, .measured(60)) == .measured(60), "no bottom row adds nothing")
         #expect(SheetFit.Footer.combined(.measured(60), .none) == .measured(60), "no bottom row adds nothing, whichever comes first")
         #expect(SheetFit.Footer.pending.height == 0 && SheetFit.Footer.none.height == 0, "only a measured row has a height")
+        #expect(SheetFit.Footer.of(nil) == .pending, "a bottom row not measured yet holds the sheet, never counts as zero, or the sheet fits twice (review2-5)")
+        #expect(SheetFit.Footer.of(60) == .measured(60), "a measured bottom row counts its height")
+        var buttons = SheetFit.BottomButtons()
+        #expect(buttons.footer == .pending, "a bottom row the sheet has not measured yet holds the sheet, never counts as zero (review c, tests-3)")
+        buttons.measured(60)
+        #expect(buttons.footer == .measured(60), "a measured bottom row counts what was measured")
+        buttons.measured(0)
+        #expect(buttons.footer == .measured(0), "a row measured at zero is measured, not pending")
     }
 
     struct ModelSheet {

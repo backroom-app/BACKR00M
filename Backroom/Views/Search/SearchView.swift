@@ -55,7 +55,7 @@ struct SearchView: View {
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
     @State private var moduleQuery: String?
-    @State private var playbackError: String?
+    @State private var playbackError: Notice?
     @State private var searchTask: Task<Void, Never>?
     @State private var zoomGrid = AlbumZoomGrid()
     @State private var glassBottom: Double = 0
@@ -932,15 +932,15 @@ struct SearchView: View {
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
         StartPlayback.song(song, in: queue) { error in
-            playbackError = ErrorNotice.text(error)
+            playbackError = Notice.error(error)
         }
     }
 
     private func play(_ song: MediaItem, queue: [MediaItem],
-                      errorSink: @escaping (String?) -> Void) {
+                      errorSink: @escaping (Notice?) -> Void) {
         rememberSearch(query)
         StartPlayback.song(song, in: queue) { error in
-            errorSink(ErrorNotice.text(error))
+            errorSink(Notice.error(error))
         }
     }
 

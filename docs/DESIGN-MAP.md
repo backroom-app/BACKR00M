@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-553 values, 1444 uses.
+553 values, 1443 uses.
 
 ## Shared values
 
@@ -45,7 +45,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.ml` | 10 | 41 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 100 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 26 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
@@ -1441,10 +1441,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 209)
-- size 29: `Design.Settings.settingsIconTile` (line 213)
-- size 29: `Design.Settings.settingsIconTile` (line 213)
-- corner 7: `Design.Settings.settingsIconCorner` (line 214)
+- spacing 12: `Design.Space.l` (line 207)
+- size 29: `Design.Settings.settingsIconTile` (line 211)
+- size 29: `Design.Settings.settingsIconTile` (line 211)
+- corner 7: `Design.Settings.settingsIconCorner` (line 212)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1567,8 +1567,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassRing** (`Shared/LoadingRingView.swift`)
 
-- other 1: `Design.Shared.loadingRingRim` (line 36)
-- other 1: `Design.Shared.loadingRingRim` (line 39)
+- other 1: `Design.Shared.loadingRingRim` (line 35)
+- other 1: `Design.Shared.loadingRingRim` (line 38)
 
 **LoadingRingView** (`Shared/LoadingRingView.swift`)
 
@@ -1577,8 +1577,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongLoadingMark** (`Shared/LoadingRingView.swift`)
 
-- other 0.6: `Design.Shared.loadingRingShare` (line 58)
-- other 56: `Design.Shared.loadingRingLargest` (line 58)
+- other 0.6: `Design.Shared.loadingRingShare` (line 57)
+- other 56: `Design.Shared.loadingRingLargest` (line 57)
 
 **Picture** (`Shared/Picture.swift`)
 
@@ -1688,18 +1688,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ToastCard** (`Shared/Toast.swift`)
 
-- spacing 12: `Design.Space.l` (line 129)
-- other 8: `Design.Space.m` (line 140)
-- padding 18: `Design.Shared.toastPadX` (line 148)
+- spacing 12: `Design.Space.l` (line 130)
+- other 8: `Design.Space.m` (line 141)
 - padding 18: `Design.Shared.toastPadX` (line 149)
-- padding 8: `Design.Shared.toastButtonInset` (line 149)
+- padding 18: `Design.Shared.toastPadX` (line 150)
 - padding 8: `Design.Shared.toastButtonInset` (line 150)
-- padding 12: `Design.Shared.toastPadY` (line 150)
+- padding 8: `Design.Shared.toastButtonInset` (line 151)
+- padding 12: `Design.Shared.toastPadY` (line 151)
 
 **ToastLayer** (`Shared/Toast.swift`)
 
-- padding 8: `Design.Shared.toastGap` (line 115)
-- padding 20: `Design.Page.side` (line 116)
+- padding 8: `Design.Shared.toastGap` (line 116)
+- padding 20: `Design.Page.side` (line 117)
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
@@ -1779,26 +1779,25 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 154)
-- spacing 12: `Design.Space.l` (line 157)
-- spacing 2: `Design.Space.xxs` (line 160)
-- padding 8: `Design.Space.m` (line 174)
+- constant 58: `Design.Social.reactionCover` (line 172)
+- spacing 12: `Design.Space.l` (line 175)
+- spacing 2: `Design.Space.xxs` (line 178)
+- padding 8: `Design.Space.m` (line 192)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 146)
+- padding 6: `Design.Space.s` (line 164)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
-- spacing 16: `Design.Space.xl` (line 40)
-- spacing 18: `Design.Social.sectionGap` (line 60)
-- other 200: `Design.Social.reactionSheetCover` (line 62)
-- font 68: `Design.Social.reactionSheetStamp` (line 65)
-- spacing 2: `Design.Space.xxs` (line 70)
-- spacing 16: `Design.Space.xl` (line 74)
-- font 48: `Design.Social.replyStamp` (line 77)
-- padding 12: `Design.Space.l` (line 87)
-- padding 10: `Design.Space.ml` (line 92)
+- spacing 16: `Design.Space.xl` (line 58)
+- spacing 18: `Design.Social.sectionGap` (line 79)
+- other 200: `Design.Social.reactionSheetCover` (line 81)
+- font 68: `Design.Social.reactionSheetStamp` (line 84)
+- spacing 2: `Design.Space.xxs` (line 89)
+- spacing 16: `Design.Space.xl` (line 93)
+- font 48: `Design.Social.replyStamp` (line 96)
+- padding 12: `Design.Space.l` (line 106)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 

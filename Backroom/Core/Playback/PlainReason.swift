@@ -1,21 +1,34 @@
 import Foundation
 
+protocol ListenerFacingError: Error {}
+
+struct PlayFailureReport: Equatable, Sendable {
+    let notice: Notice
+    let waitsForNetwork: Bool
+}
+
 enum PlainReason {
-    static func playFailure(_ error: Error, provider: String?, online: Bool?) -> String {
+    static func report(_ error: any Error, provider: String?, online: Bool?) -> PlayFailureReport? {
+        guard let notice = playFailure(error, provider: provider, online: online) else { return nil }
+        return PlayFailureReport(notice: notice, waitsForNetwork: online == false || isOffline(error))
+    }
+
+    static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {
+        if error.isCancellation { return nil }
         if online == false || isOffline(error) { return "You're offline." }
         let why = reason(error)
         guard let provider else { return why }
-        return "\(provider) isn't working right now. \(why)"
+        return "\(name: provider) isn't working right now. \(why)"
     }
 
-    static func isOffline(_ error: Error) -> Bool {
+    static func isOffline(_ error: any Error) -> Bool {
         guard let code = (error as? URLError)?.code else { return false }
         return [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
                 .internationalRoamingOff].contains(code)
     }
 
-    private static func reason(_ error: Error) -> String {
-        if let playback = error as? PlaybackCoordinator.PlaybackError { return playback.reason }
+    private static func reason(_ error: any Error) -> Notice {
+        if error is ListenerFacingError { return Notice.error(error) ?? "Something went wrong while loading the song." }
         guard let code = (error as? URLError)?.code else { return "Something went wrong while loading the song." }
         switch code {
         case .timedOut:

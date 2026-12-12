@@ -211,8 +211,16 @@ struct BottomStackTests {
 
         let restLane = BottomStack.Lane(minX: 21, maxX: 369, maxY: 697)
         let shrunkLane = BottomStack.Lane(minX: 90, maxX: 300, maxY: 753)
-        #expect(!BottomStack.followsBar(from: nil), "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
-        #expect(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
-        #expect(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
+        #expect(BottomStack.follow(.system, placed: nil) == nil, "the first time the music bar is measured the row and dots are placed, not moved from nowhere")
+        #expect(BottomStack.follow(.system, placed: restLane) == .system, "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
+        #expect(BottomStack.follow(.system, placed: shrunkLane) == .system, "growing back from the small bar moves them too")
+    }
+
+    @Test func theRowFollowsTheBarsOwnMotionOnceItIsPlaced() {
+        let lane = BottomStack.Lane(minX: 16, maxX: 374, maxY: 700)
+        let spring = BarMotion.spring(mass: 1, stiffness: 300, damping: 30, velocity: 0)
+        #expect(BottomStack.follow(spring, placed: lane) == spring, "once placed, the row moves with the bar's own spring, never an animation of its own (review2-5)")
+        #expect(BottomStack.follow(.system, placed: lane) == .system)
+        #expect(BottomStack.follow(spring, placed: nil) == nil, "the first placement lands without animation instead of sliding in from nowhere")
     }
 }

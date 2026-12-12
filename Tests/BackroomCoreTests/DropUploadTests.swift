@@ -47,4 +47,40 @@ struct DropUploadTests {
         let gone = await DropUpload.send([]) { sent.append($0.lastPathComponent) }
         #expect(sent.isEmpty && gone == nil, "an empty pick uploads nothing")
     }
+
+    @Test func severalFailuresNameTheFirstAndCountThemAll() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let picked = try ["Big.wav", "Fine.mp3", "Huge.flac", "Left.aiff", "Long.aiff"].map { name in
+            let url = folder.appendingPathComponent(name)
+            try Data(name.utf8).write(to: url)
+            return url
+        }
+        let failure = await DropUpload.send(picked) { url in
+            switch url.lastPathComponent {
+            case "Fine.mp3": return
+            case "Left.aiff": throw CancellationError()
+            default: throw Refused()
+            }
+        }
+        #expect(failure == "3 files didn't upload. Big.wav: too big",
+                "with several failures the notice counts them and names the first one picked, never only the last (review c, tests-8; got \(failure ?? "nil"))")
+    }
+
+    @Test func twoFailuresAreCountedToo() async throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let picked = try ["Big.wav", "Fine.mp3", "Huge.flac"].map { name in
+            let url = folder.appendingPathComponent(name)
+            try Data(name.utf8).write(to: url)
+            return url
+        }
+        let failure = await DropUpload.send(picked) { url in
+            if url.lastPathComponent != "Fine.mp3" { throw Refused() }
+        }
+        #expect(failure == "2 files didn't upload. Big.wav: too big",
+                "two failures are counted like more, never read as one (review M2; got \(failure ?? "nil"))")
+    }
 }
