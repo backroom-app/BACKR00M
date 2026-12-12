@@ -1510,7 +1510,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
@@ -2267,7 +2267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
 - SavedFile: `Backend/SavedData/SavedFile.swift:94`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
@@ -2279,7 +2279,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:70`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
@@ -2301,7 +2301,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shelf (4 types)
 
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:27`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:27`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:293`
 
@@ -2561,7 +2561,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
 - FileTags: `Core/Library/FileTags.swift:11`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:11`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
 - MediaItem: `Core/Models/MusicModels.swift:34`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:77`

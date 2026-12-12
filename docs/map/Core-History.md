@@ -757,7 +757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
@@ -1570,7 +1570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
 - LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
