@@ -523,3 +523,4 @@ Backroom/Core/Search/SearchLead.swift	guard album == wanted || album.hasPrefix(w
 Backroom/Core/Search/SearchLead.swift	for artist in order where best.map({ counts[artist, default: 0] > counts[$0, default: 0] }) ?? true {	for artist in order where best == nil {	SearchLeadTests	search: album lookup asks the artist with the most matching songs
 Backroom/Core/Search/SearchLead.swift	isExplicit: item["showExplicitBadge"] as? Bool ?? false,	isExplicit: false,	SearchLeadTests	search: shelf albums keep the store E badge
 Backroom/Core/Search/SearchLead.swift	return !wanted.isEmpty && plain(name) == wanted	return !wanted.isEmpty && name == query	SearchLeadTests	search: exact match ignores case and spacing
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .createTrack = item.source { return .skipped }	if case .createTrack = item.source { _ = 0 }	DownloadPhaseTests	downloads: an upload row shows as on the phone
