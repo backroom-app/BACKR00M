@@ -60,7 +60,7 @@ struct BackendSettingsView: View {
         .hidesToolbarBackground()
         .floatingUniversalButton("Import Audio", and: "Import Library", action: { showFileImporter = true },
                                  secondAction: { showLibraryImport = true })
-        .navigationDestination(isPresented: $showLibraryImport) { ImportLibraryView() }
+        .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
         .alert("Last.fm", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }

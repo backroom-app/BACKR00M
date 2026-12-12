@@ -1,6 +1,19 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
+/// Import Library as a bottom sheet whose height follows what it shows
+/// (`fittedSheetHeights`), from Settings' floating row and the empty Library.
+struct ImportLibrarySheet: View {
+    var body: some View {
+        NavigationStack {
+            ImportLibraryView()
+        }
+        .tint(nil)
+        .fittedSheetHeights()
+        .preferredColorScheme(.dark)
+    }
+}
+
 struct ImportLibraryView: View {
     var body: some View {
         Form {
