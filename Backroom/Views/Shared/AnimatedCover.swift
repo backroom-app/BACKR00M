@@ -52,7 +52,7 @@ private struct AnimatedCoverModifier: ViewModifier {
         // of landing static and fading the video in afterwards. Grid tiles
         // keep the async path (their player count is capped).
         if fetch, active, let album, let artist, !album.isEmpty, !artist.isEmpty,
-           let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(albumTitle: album, artist: artist) {
+           let cached = Covers.albumMotionNow(albumTitle: album, artist: artist) {
             _url = State(initialValue: cached)
             _shown = State(initialValue: true)
         }
@@ -82,10 +82,9 @@ private struct AnimatedCoverModifier: ViewModifier {
                 guard let album, let artist, !album.isEmpty, !artist.isEmpty else {
                     url = nil; shown = false; return
                 }
-                let service = AnimatedArtworkService.shared
                 // Already showing this album's saved video (seeded at init):
                 // keep it — clearing it here was the static-then-fade pop.
-                if let url, url == service.cachedAlbumMotionVideo(albumTitle: album, artist: artist) {
+                if let url, url == Covers.albumMotionNow(albumTitle: album, artist: artist) {
                     if fetch { shown = activeNow }
                     return
                 }
@@ -96,8 +95,8 @@ private struct AnimatedCoverModifier: ViewModifier {
                 shown = false
                 if holdsSlot { AnimatedCoverPool.active -= 1; holdsSlot = false }
                 let found = fetch
-                    ? await service.albumMotionVideo(albumTitle: album, artist: artist, storeID: storeID)
-                    : service.cachedAlbumMotionVideo(albumTitle: album, artist: artist)
+                    ? await Covers.albumMotion(albumTitle: album, artist: artist, storeID: storeID)
+                    : Covers.albumMotionNow(albumTitle: album, artist: artist)
                 guard !Task.isCancelled, let found else { return }
                 if !fetch {
                     guard AnimatedCoverPool.active < AnimatedCoverPool.cap else { return }

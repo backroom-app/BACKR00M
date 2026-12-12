@@ -69,7 +69,7 @@ Declared: `Vitrine/VitrineNowPlayingAdapter.swift:14`
 
 Used by: no other file.
 
-Uses: ArtworkCache, ArtworkLoader, LyricLine, LyricsService, MediaItem, PlaybackClock, SongLength, TrailingSwipeMarker.View, VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost
+Uses: ArtworkLoader, Covers, LyricLine, LyricsService, MediaItem, PlaybackClock, SongLength, TrailingSwipeMarker.View, VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost
 
 - `var cover: UIImage?` (Vitrine/VitrineNowPlayingAdapter.swift:15)
 - `var lines: [VitrineLyricLine]` (Vitrine/VitrineNowPlayingAdapter.swift:16)
@@ -84,7 +84,7 @@ Declared: `Vitrine/VitrineNowPlayingAdapter.swift:72`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: ArtworkCache, ArtworkLoader, LyricLine, LyricsService, MediaItem, PlaybackClock, SongLength, TrailingSwipeMarker.View, VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingAdapter
+Uses: ArtworkLoader, Covers, LyricLine, LyricsService, MediaItem, PlaybackClock, SongLength, TrailingSwipeMarker.View, VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingAdapter
 
 - `let track: MediaItem` (Vitrine/VitrineNowPlayingAdapter.swift:74)
 - `var clock: PlaybackClock` (Vitrine/VitrineNowPlayingAdapter.swift:75)
@@ -154,7 +154,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
@@ -185,7 +185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cover (6 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:181`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:172`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
@@ -194,8 +194,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isLoading (3 types)
 
-- ImageStore: `Backend/Store/ImageStore.swift:204`
-- Store: `Backend/Store/Store.swift:108`
+- ImageStore: `Backend/Artwork/ImageStore.swift:205`
+- Store: `Backend/Store/Cache.swift:108`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
 ### key (25 types)
@@ -238,16 +238,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (15 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- CoverPicture: `Views/Social/SongShareSheet.swift:242`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Store/ImageStore.swift:241`
+- ImageStore: `Backend/Artwork/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -275,9 +275,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
-### prefetch (3 types)
+### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:72`
+- Covers: `Backend/Artwork/Covers.swift:53`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 
@@ -286,7 +287,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### track (15 types)

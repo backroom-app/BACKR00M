@@ -35,14 +35,14 @@ final class MusicBackend {
                                           _ track: MediaItem) -> MPMediaItemAnimatedArtwork? {
         let lyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
         let slot = LockScreenSlot.resolve(
-            motionReady: AnimatedArtworkService.shared.motionAssetURL(for: track) != nil,
+            motionReady: Covers.motionNow(for: track) != nil,
             lyricsOwn: LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
             lyricsPending: LyricLockScreenService.shared.isLyricsIntended(for: track),
             lyricVideo: {
                 LyricVideoStore.shared.slotArtwork(for: track, at: player.currentTime,
                                                    lyrics: lyrics, playing: player.isPlaying)
             },
-            cover: { AnimatedArtworkService.shared.cachedArtwork(for: track) })
+            cover: { Covers.lockScreenMotion(for: track) })
         switch slot {
         case .lyricVideo(let video):
             LyricLockScreenService.shared.noteProvider("video \(track.id)")
@@ -72,7 +72,7 @@ final class MusicBackend {
                 player.republishNowPlaying()
             }
             lap("artwork")
-            await AnimatedArtworkService.shared.prepare(for: track)
+            await Covers.motion(for: track)
             player.republishNowPlaying()
             lap("motion")
             guard player.currentTrack?.id == track.id else { return }
@@ -80,7 +80,7 @@ final class MusicBackend {
                 LyricVideoStore.shared.renderUnlessReady(track: track,
                                                          lyrics: lyrics,
                                                          duration: player.duration,
-                                                         motion: AnimatedArtworkService.shared.motionAssetURL(for: track))
+                                                         motion: Covers.motionNow(for: track))
             }
             lap("lyricVideo")
             let next = player.previewNext()

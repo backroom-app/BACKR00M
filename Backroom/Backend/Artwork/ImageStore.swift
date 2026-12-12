@@ -33,6 +33,7 @@ enum ImageVariant: String, Sendable {
     case backdropTextures = "backdrop-textures"
     case lockScreen = "lock-screen"
     case bar
+    case made
 }
 
 struct ImageKey: Hashable, Sendable {

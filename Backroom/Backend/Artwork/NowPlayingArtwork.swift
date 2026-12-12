@@ -81,7 +81,7 @@ final class NowPlayingArtworkStore {
 
     nonisolated private static let log = Logger(subsystem: "backroom", category: "NowPlayingArtwork")
 
-    private var misses = CoverMisses()
+    private var misses = CacheMisses()
 
     private static func key(_ cover: SongCover.Shown) -> ImageKey? {
         guard let url = cover.url else { return nil }
