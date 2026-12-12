@@ -10,6 +10,7 @@ from skimage import measure
 
 SCALE = 8
 STEP = 1.2
+ROOM = 60
 NOT_ICONS = {"2h", "a", "left"}
 
 
@@ -34,7 +35,11 @@ def trace(pdf):
         top = clip.y0 - baseline
         pts = [(x, y + top) for x, y in resample(pts)]
         contours.append({"side": toward_white(ink, c), "points": " ".join(f"{x:.2f},{y:.2f}" for x, y in pts)})
-    return {"width": round(page.rect.width - left, 3), "contours": contours}
+    width = page.rect.width - left - ROOM
+    xs = [float(p.split(",")[0]) for c in contours for p in c["points"].split()]
+    if xs and max(xs) > width - 0.5:
+        width = max(xs) + min(xs)
+    return {"width": round(width, 3), "contours": contours}
 
 
 def resample(pts):
