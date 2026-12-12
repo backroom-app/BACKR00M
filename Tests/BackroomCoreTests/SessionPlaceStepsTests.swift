@@ -128,4 +128,26 @@ struct SessionPlaceStepsTests {
         #expect(steps.located(at: now.addingTimeInterval(-window)) == [SessionPlaceSteps.Wait(id: first, end: true)],
                 "a fix Core Location kept from just before still names the place")
     }
+
+    @Test func turningTheSwitchOffStopsTheRetries() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        steps.turnedOff()
+        #expect(steps.waiting.isEmpty, "turning Name Sessions by Place off forgets the sessions waiting for a place (review B3)")
+        #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no location ask after the switch went off")
+    }
+
+    @Test func aPassingFailureWithTheSwitchOffAsksNothing() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(.passing, on: false, open: true).isEmpty, "the switch is off: no second location ask (review B3)")
+        #expect(steps.waiting.isEmpty)
+    }
+
+    @Test func aPassingFailureAfterLeavingTheAppAsksNothing() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(.passing, on: true, open: false).isEmpty, "location is asked for only while the app is open (review B3)")
+        #expect(steps.waiting.isEmpty)
+    }
 }
