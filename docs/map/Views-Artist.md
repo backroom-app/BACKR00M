@@ -43,16 +43,16 @@ Uses: ArtistSectionHeader, Design, Design.Page, Design.Space, Palette, TrailingS
 
 ### ArtistMotionHeader (struct)
 
-Declared: `Views/Artist/OnlineArtistView.swift:1137`
+Declared: `Views/Artist/OnlineArtistView.swift:1134`
 
 Used by: no other file.
 
 Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, Design, Design.Artist, Design.Control, Design.Page, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
-- `let url: URL` (Views/Artist/OnlineArtistView.swift:1138)
-- `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1139)
-- `let size: CGFloat` (Views/Artist/OnlineArtistView.swift:1140)
-- `var body: some View` (Views/Artist/OnlineArtistView.swift:1145)
+- `let url: URL` (Views/Artist/OnlineArtistView.swift:1135)
+- `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1136)
+- `let size: CGFloat` (Views/Artist/OnlineArtistView.swift:1137)
+- `var body: some View` (Views/Artist/OnlineArtistView.swift:1142)
 
 ### ArtistPageView (struct)
 
@@ -225,7 +225,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsS
 
 - `let artist: OnlineArtist` (Views/Artist/OnlineArtistView.swift:17)
 - `init(artist: OnlineArtist)` (Views/Artist/OnlineArtistView.swift:55)
-- `var body: some View` (Views/Artist/OnlineArtistView.swift:151)
+- `var body: some View` (Views/Artist/OnlineArtistView.swift:153)
 
 ### TopSongsSeeAllView (struct)
 
@@ -411,9 +411,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateFiles.swift:4`
 - MediaItem: `Backend/Library/MediaLibrary.swift:64`
 
-### load (16 types)
+### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
@@ -492,7 +493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -525,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
