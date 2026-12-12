@@ -8,42 +8,13 @@ Loose ends: 429 (a screen file under `Backroom/Views` naming a type from `Backro
 
 ### Song state
 
-`Backroom/Core/Library/SongShown.swift`: folders: `Backroom/Core/Library` — what a song is and its state, read by every screen (library writer)
+`Backroom/Core/SongState/SongState.swift`: folders: `Backroom/Core/SongState` — what a song is and its state, read by every screen; its feeder lives in `Backroom/Backend/State` (library writer)
 
-Types: SongShown, SongShown.Copy, SongShown.NowPlaying, SongShown.Place, SongShown.Playback, SongShown.Rating, SongShown.State
-
-Used by 0 files: none
-
-- SongShown.NowPlaying: `var id: String` (line 17); called from no caller found
-- SongShown.NowPlaying: `var showsPlaying: Bool` (line 18); called from no caller found
-- SongShown.State: `var library: Set<String>` (line 22); called from no caller found
-- SongShown.State: `var favorites: Set<String>` (line 23); called from no caller found
-- SongShown.State: `var playsClean: Set<String>` (line 24); called from no caller found
-- SongShown.State: `var copies: [String: [VersionDuplicates.Copy]]` (line 25); called from no caller found
-- SongShown.State: `var nowPlaying: NowPlaying?` (line 26); called from no caller found
-- SongShown.State: `var loadingID: String?` (line 27); called from no caller found
-- SongShown: `let id: String` (line 30); called from no caller found
-- SongShown: `let key: String` (line 31); called from no caller found
-- SongShown: `let title: String` (line 32); called from no caller found
-- SongShown: `let artist: String` (line 33); called from no caller found
-- SongShown: `let album: String?` (line 34); called from no caller found
-- SongShown: `let albumArtist: String?` (line 35); called from no caller found
-- SongShown: `let length: TimeInterval?` (line 36); called from no caller found
-- SongShown: `let number: Int?` (line 37); called from no caller found
-- SongShown: `let disc: Int?` (line 38); called from no caller found
-- SongShown: `let cover: URL?` (line 39); called from no caller found
-- SongShown: `let rating: Rating` (line 40); called from no caller found
-- SongShown: `let isVideo: Bool` (line 41); called from no caller found
-- SongShown: `let place: Place` (line 42); called from no caller found
-- SongShown: `let download: TrackDownloadStatus` (line 43); called from no caller found
-- SongShown: `let isFavorite: Bool` (line 44); called from no caller found
-- SongShown: `let playback: Playback` (line 45); called from no caller found
-- SongShown: `let copy: Copy` (line 46); called from no caller found
-- SongShown: `static func make(_ item: MediaItem, download: TrackDownloadStatus, savedOnPhone: Bool, audioGone: Bool = false, in state: State) -> SongShown` (line 48); called from no caller found
+Not built: the file is not there yet.
 
 ### Library
 
-`Backroom/Backend/State/LibraryState.swift`: folders: `Backroom/Backend/State` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
+`Backroom/Backend/State/LibraryState.swift`: folders: `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
 
 Types: LibraryChange, LibraryMirror, LibraryState, LibraryState.Signal, LibraryWrite, LibraryWriter
 
