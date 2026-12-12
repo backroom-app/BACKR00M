@@ -160,3 +160,7 @@ Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replaci
 Backroom/Core/Shared/Hashing.swift	case .sha1: Data(MAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(MAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(SHA512.hash(data: data))	case .sha512: Data(SHA384.hash(data: data))	ModuleHashTests	SHA-512 digest computed with SHA-384
 Backroom/Core/Shared/Hashing.swift	        case .md5: nil	        case .md5: Data()	ModuleHashTests	MD5 gets an empty HMAC instead of none
+Backroom/Core/Library/AlbumEditionKey.swift	kept.range(of: " - ", options: .backwards)	kept.range(of: " - ")	AlbumEditionKeyTests	review W14: the first dash is read, so "Title - Part 2 - Deluxe" keeps its edition
+Backroom/Core/Library/AlbumEditionKey.swift	return words.contains(where: editionWords.contains) && !words.contains(where: separateRecordWords.contains)	return words.contains(where: editionWords.contains)	AlbumEditionKeyTests	review W14: "(Live Deluxe)" is cut as an edition
+Backroom/Core/Library/AlbumEditionKey.swift	if !namesOnlyAnEdition(inner) {	if namesOnlyAnEdition(inner) {	AlbumEditionKeyTests	edition brackets kept and record brackets dropped
+Backroom/Core/Library/AlbumEditionKey.swift	kept.tagFolded.filter { $0.isLetter || $0.isNumber }	kept.tagFolded.filter { $0.isLetter }	AlbumEditionKeyTests	numbers dropped from the key, so Vol. 1 and Vol. 2 match
