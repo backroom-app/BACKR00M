@@ -1,11 +1,5 @@
 import Foundation
 
-struct UserPlaylist: Equatable, Sendable {
-    let id: UUID
-    var name: String
-    var items: [MediaItem]
-}
-
 enum ActivityKind { case library }
 enum ActivitySubject { case text(String), url(URL) }
 enum Activity {
