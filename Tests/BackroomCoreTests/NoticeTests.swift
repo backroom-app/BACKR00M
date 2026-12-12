@@ -23,6 +23,10 @@ struct NoticeTests {
         let notice: Notice = "Couldn't find this song."
         #expect(notice.text == "Couldn't find this song.")
         #expect(notice.description == notice.text, "printed, a notice is its text")
+        let spaced: Notice = " Saved \(2) of \(name: " Mix ") "
+        #expect(spaced.text == " Saved 2 of  Mix  ", "a notice keeps its words as written, spaces included (review c, tests-8)")
+        let padded: Notice = " Saved "
+        #expect(padded.text == " Saved ", "a fixed notice keeps its spaces too")
     }
 
     @Test func namesAndNumbersComposeANotice() {
