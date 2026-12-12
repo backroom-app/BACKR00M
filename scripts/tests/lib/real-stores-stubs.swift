@@ -11,6 +11,13 @@ enum OfflineDownloadManager {
     }
 }
 
+@MainActor
+enum AlbumDownloads {
+    enum Place { case library, favorites }
+    @discardableResult
+    static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? { nil }
+}
+
 final class SavedFile<Value>: @unchecked Sendable {
     let name: String
     private var memory: Value?

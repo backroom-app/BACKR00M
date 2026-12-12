@@ -739,10 +739,7 @@ struct AlbumDetailView: View {
     private func removeAlbumDownloads() {
         let ids = songs.compactMap(\.sourceID)
         Task { @MainActor in
-            // Shared with the Library's album menu (AlbumOfflineCopies), so
-            // both routes delete exactly the same files and restore the same
-            // retired stream rows.
-            await AlbumOfflineCopies.remove(ids)
+            await AlbumDownloads.removeOwnCopies(ids: ids)
             withAnimation(.easeOut(duration: 0.2)) { downloadPhase = nil }
         }
     }
@@ -772,11 +769,7 @@ struct AlbumDetailView: View {
 
     private func cancelAlbumDownload() {
         TouchLog.log("album download cancelled \(album.title)")
-        if let onCancelAlbumDownload {
-            onCancelAlbumDownload()
-        } else {
-            OfflineDownloadManager.shared.cancel(ids: Set(songs.compactMap(\.sourceID)))
-        }
+        onCancelAlbumDownload?()
         endAlbumDownload()
     }
 

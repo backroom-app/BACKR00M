@@ -72,8 +72,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
-- LibraryFiles: `Backend/State/LibraryState.swift:706`
-- LibraryState: `Backend/State/LibraryState.swift:735`
+- LibraryFiles: `Backend/State/LibraryState.swift:733`
+- LibraryState: `Backend/State/LibraryState.swift:762`
 
 ### archiveCount (2 types)
 
@@ -183,10 +183,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:669`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:522`
+- CreateService: `Backend/Create/CreateService.swift:508`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:9`

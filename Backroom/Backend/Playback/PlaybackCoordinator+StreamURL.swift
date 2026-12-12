@@ -25,26 +25,23 @@ extension PlaybackCoordinator {
         }
         if fromWeb || !localMatches {
             if !fromWeb, case .catalogTrack(_, let trackID, _) = track.source,
-               let own = OfflineDownloadManager.localURL(forRemoteID: trackID) {
+               let own = AlbumDownloads.ownFile(id: trackID) {
                 return own
             }
-        } else if case .catalogTrack(_, let trackID, _) = track.source {
+        } else if case .catalogTrack = track.source {
             if let local = AlbumDownloads.savedFile(for: track) {
                 return local
             }
-            if let local = await OfflineDownloadManager.localFallback(for: track) {
-                OfflineDownloadManager.recordFallbackMatch(remoteID: trackID, localURL: local)
-                OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
+            if let local = await AlbumDownloads.matchFromLibrary(for: track) {
                 return local
             }
-        } else if let local = OfflineDownloadManager.localURL(forRemoteID: track.id) {
+        } else if let local = AlbumDownloads.ownFile(id: track.id) {
             return local
         } else if track.source.isModuleTrack,
-                  let local = OfflineDownloadManager.fallbackMatchURL(forRemoteID: track.id) {
+                  let local = AlbumDownloads.savedFile(for: track) {
             return local
         } else if track.source.isModuleTrack,
-                  let local = await OfflineDownloadManager.localFallback(for: track) {
-            OfflineDownloadManager.recordFallbackMatch(remoteID: track.id, localURL: local)
+                  let local = await AlbumDownloads.matchFromLibrary(for: track) {
             return local
         }
         if !bypassPreload, !track.source.isLocalFile {

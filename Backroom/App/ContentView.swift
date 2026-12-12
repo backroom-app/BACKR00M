@@ -216,7 +216,7 @@ struct ContentView: View {
             await MusicBackend.shared.warmUp()
             _ = LocalSearchIndex.shared
             // Finish any album download the app was killed in the middle of.
-            Task { await OfflineDownloadManager.shared.resumePendingBatches() }
+            Task { await AlbumDownloads.resumeAtLaunch() }
             // Hands-off launch hooks (AMR_* variables, -AMR-* arguments): nothing
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(

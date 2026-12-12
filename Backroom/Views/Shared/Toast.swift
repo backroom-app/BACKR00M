@@ -245,7 +245,7 @@ struct ToastTopBarHiding: TouchlessRepresentable {
         }
 
         static func follow() {
-            Task { @MainActor in Toast.shared.follow() }
+            Work.onMain { Toast.shared.follow() }
         }
     }
 }
