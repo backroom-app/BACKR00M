@@ -112,8 +112,7 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func recentIndices(_ albums: [LocalAlbum]) -> [Int] {
-        let newest = albums.map { $0.tracks.compactMap(\.dateAdded).max() ?? .distantPast }
-        return albums.indices.sorted { newest[$0] > newest[$1] }
+        LibraryLists.newestFirst(albums) { $0.tracks }
     }
 
     private(set) var isFullyLoaded = false
