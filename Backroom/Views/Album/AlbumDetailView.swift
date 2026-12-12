@@ -651,7 +651,7 @@ struct AlbumDetailView: View {
                     // album favorite is the album, not a single row.
                     let target = !allFavorite
                     for item in favoriteItems where favorites.isFavorite(songID: item.id) != target {
-                        favorites.toggle(item)
+                        LibraryState.shared.apply(.favorite(item, target), reported: false)
                     }
                 } label: {
                     Label(FavoriteSymbol.actionTitle(allFavorite), menuIcon: FavoriteSymbol.action(allFavorite))
@@ -1497,7 +1497,7 @@ struct AlbumDetailView: View {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             let item = favorites.item(forSourceID: sourceID)
             Button {
-                if let item { favorites.toggle(item) }
+                if let item { LibraryState.shared.apply(.favorite(item, !favorites.isFavorite(songID: item.id)), reported: false) }
             } label: {
                 Label(FavoriteSymbol.actionTitle(isFavorite),
                       icon: FavoriteSymbol.action(isFavorite))
