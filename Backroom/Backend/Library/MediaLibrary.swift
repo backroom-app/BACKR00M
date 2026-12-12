@@ -117,6 +117,7 @@ final class MediaLibrary: ObservableObject {
 
     private(set) var isFullyLoaded = false
     private var fullLoad: Task<Void, Never>?
+    private var firstScan = FirstScan()
 
     func ready() async {
         await fullLoad?.value
@@ -210,6 +211,7 @@ final class MediaLibrary: ObservableObject {
         albums = loaded
         publishedFingerprint = prints
         LibraryState.shared.apply(.albumIndexChanged, reported: false)
+        if firstScan.loaded(scannedOnce: hasScannedOnce) { Task { await self.refresh() } }
         #if DEBUG
         TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) off-main")
         #endif
