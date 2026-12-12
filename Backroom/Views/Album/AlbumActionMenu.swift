@@ -233,7 +233,7 @@ enum AlbumOfflineCopies {
             restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
         }
         var removedPaths: [String] = []
-        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
+        var emptiedFolders: [EmptiedFolder] = []
         for path in paths {
             // Never touch anything outside the app's own Documents tree.
             guard path.contains("/Documents/") else { continue }
@@ -282,13 +282,13 @@ enum AlbumOfflineCopies {
 final class EmptiedFolderPrompt: ObservableObject {
     static let shared = EmptiedFolderPrompt()
 
-    @Published private(set) var pending: [LibraryScanner.EmptiedFolder] = []
+    @Published private(set) var pending: [EmptiedFolder] = []
 
-    func offer(_ folders: [LibraryScanner.EmptiedFolder]) {
+    func offer(_ folders: [EmptiedFolder]) {
         pending += folders
     }
 
-    func offer(_ folder: LibraryScanner.EmptiedFolder?) {
+    func offer(_ folder: EmptiedFolder?) {
         offer(folder.map { [$0] } ?? [])
     }
 

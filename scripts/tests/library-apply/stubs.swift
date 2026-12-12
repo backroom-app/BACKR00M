@@ -89,3 +89,11 @@ final class LibraryReloads {
 extension MediaLibrary {
     @MainActor static let shared = LibraryReloads()
 }
+
+extension LibraryFiles {
+    static let disk = unused
+    static let unused = LibraryFiles(loaded: {}, rescan: {}, sameRecordings: { [] },
+                                     duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
+                                     archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
+                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in })
+}
