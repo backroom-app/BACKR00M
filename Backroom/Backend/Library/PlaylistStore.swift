@@ -4,8 +4,7 @@ import Foundation
 @MainActor
 final class PlaylistStore: ObservableObject {
     let shelf: LibraryShelf<[UserPlaylist]>
-    let objectWillChange: ObservableObjectPublisher
-    private let forwarding: AnyCancellable
+    private var forwarding: [AnyCancellable] = []
 
     nonisolated private static let saved = SavedRead<[UserPlaylist]>("Playlists.json", format: .json)
 
@@ -20,9 +19,7 @@ final class PlaylistStore: ObservableObject {
         let restored = Self.restoredPlaylists(stored)
         shelf = LibraryShelf(write, restored, saved: Self.saved)
         if restored != stored { shelf.set(write, restored) }
-        let change = ObservableObjectPublisher()
-        objectWillChange = change
-        forwarding = shelf.objectWillChange.sink { change.send() }
+        forwarding = [shelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }]
         LibraryMirrors.watch(self)
         HistoryStore.shared.baseline(playlists)
     }

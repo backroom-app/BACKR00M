@@ -15,8 +15,7 @@ final class FavoritesStore: ObservableObject {
     let songIDShelf: LibraryShelf<Set<String>>
     let storedItemShelf: LibraryShelf<[MediaItem]>
     private let shownShelf: LibraryShelf<[String: MediaItem]>
-    let objectWillChange: ObservableObjectPublisher
-    private let forwarding: [AnyCancellable]
+    private var forwarding: [AnyCancellable] = []
 
     private static let defaultsKey = "favorites.songs.v1"
     private static let itemsKey = "favorites.items.v1"
@@ -50,10 +49,8 @@ final class FavoritesStore: ObservableObject {
         storedItemShelf = LibraryShelf(write, restored, saved: Self.savedItems)
         if loaded.moved || restored != loaded.items { storedItemShelf.set(write, restored) }
         shownShelf = LibraryShelf(write, [:], saved: nil)
-        let change = ObservableObjectPublisher()
-        objectWillChange = change
-        forwarding = [songIDShelf.objectWillChange.sink { change.send() },
-                      storedItemShelf.objectWillChange.sink { change.send() }]
+        forwarding = [songIDShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
+                      storedItemShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }]
         LibraryMirrors.watch(self)
     }
 
