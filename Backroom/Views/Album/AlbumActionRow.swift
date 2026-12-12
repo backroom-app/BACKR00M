@@ -471,28 +471,20 @@ struct RowUnclip: TouchlessRepresentable {
         }
 
         func putBack() {
-            let back = Set(release.restore())
-            held.allObjects.filter { back.contains(ObjectIdentifier($0)) }.forEach { $0.clipsToBounds = true }
+            release.putBack(held.allObjects, id: { ObjectIdentifier($0) }, clip: { $0.clipsToBounds = true })
             held.removeAllObjects()
         }
 
         private func unclip() {
-            var chain: [UIView] = []
-            var next = superview
-            while let view = next {
-                chain.append(view)
-                next = view.superview
-            }
-            let links = chain.map {
+            let chain = ClipRelease<ObjectIdentifier>.chain(from: superview, parent: { $0.superview })
+            let now = release.release(up: chain, link: {
                 ClipRelease<ObjectIdentifier>.Link(id: ObjectIdentifier($0), clips: $0.clipsToBounds,
                                                    isCell: $0 is UICollectionViewCell || $0 is UITableViewCell)
-            }
-            let now = Set(release.release(up: links))
-            for view in chain where now.contains(ObjectIdentifier(view)) {
+            }, unclip: { $0.clipsToBounds = false })
+            for view in now {
                 #if DEBUG
                 TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
                 #endif
-                view.clipsToBounds = false
                 held.add(view)
             }
         }
