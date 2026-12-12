@@ -288,7 +288,7 @@ struct ContentView: View {
             barArt = art
             #if DEBUG
             if loaded == nil, let url = player.currentTrack?.artworkURL {
-                NSLog("[AMR] bar art missing for %@", url.lastPathComponent)
+                debugLog("[AMR] bar art missing for %@", url.lastPathComponent)
             }
             #endif
             for song in neighbours where barArt[song.id] == nil {
@@ -446,7 +446,7 @@ struct ContentView: View {
                 let cap = TransitionFrameCapture.shared.recordedFrames
                 TransitionFrameCapture.shared.saveLatest()
                 if cap > 0 {
-                    NSLog("[AMR] settle cap=\(cap)")
+                    debugLog("[AMR] settle cap=\(cap)")
                 }
                 // Settle: the first tap after returning from Now Playing is
                 // the one that used to die, so heal before the user can make
