@@ -410,7 +410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (9 types)
 
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:211`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -575,8 +575,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`

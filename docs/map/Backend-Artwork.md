@@ -1,16 +1,16 @@
 # Backend-Artwork
 
-Folder `Backroom/Backend/Artwork`: 12 files, 35 types, 212 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 208 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (22), Backend-Work (11), Core-Shared (9), Core-Models (7), Backend-Library (6), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Support (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (21), Backend-Work (10), Core-Shared (9), Core-Models (7), Backend-Library (6), Backend-Playback (5), Backend-Support (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
-Its types are used from: Backend-Library (7), Views-Album (7), Backend-Search (6), Views-NowPlaying (6), Backend-Playback (4), Views-Library (4), Views-Shared (4), Views-Artist (3), Views-Settings (3), App (2), Backend-Create (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Support (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
+Its types are used from: Backend-Library (7), Views-Album (7), Views-NowPlaying (6), Backend-Search (5), Views-Library (4), Views-Shared (4), Backend-Playback (3), Views-Artist (3), Views-Settings (3), App (2), Backend-Create (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Support (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
 ## Files
 
 - `Backend/Artwork/AnimatedArtworkService.swift`: AnimatedArtworkService
 - `Backend/Artwork/ArtworkCache.swift`: ArtworkCache, ArtworkDiary
-- `Backend/Artwork/ArtworkDownload.swift`: ArtworkDownload, ArtworkDownload.Answer
+- `Backend/Artwork/ArtworkDownload.swift`: ArtworkDownload
 - `Backend/Artwork/ArtworkStore.swift`: ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.ArtworkAlbumRecord, ArtworkStore.ArtworkCandidate, ArtworkStore.ArtworkChoices, ArtworkStore.ArtworkDiscRecord, ArtworkStore.ArtworkOption, ArtworkStore.CoverHolders, ArtworkStore.CoverRow, ArtworkStore.DiscArtworkOptions
 - `Backend/Artwork/BakeSelfTest.swift`: BakeSelfTest
 - `Backend/Artwork/Covers.swift`: CoverPicture, Covers, Covers (extension)
@@ -76,25 +76,12 @@ Uses: ArtworkCache, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
 
 Declared: `Backend/Artwork/ArtworkDownload.swift:3`
 
-Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 1
+Used by 5 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1
 
-Uses: ArtworkLimits, ArtworkLimits.Intake, Locked
+Uses: ArtworkLimits, BoundedFetch
 
-- `static func data(for request: URLRequest, limit: Int) async -> Data?` (Backend/Artwork/ArtworkDownload.swift:10)
-- `static func outcome(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> ArtworkLimits.Outcome` (Backend/Artwork/ArtworkDownload.swift:14)
-- `static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer` (Backend/Artwork/ArtworkDownload.swift:18)
-
-### ArtworkDownload.Answer (struct)
-
-Declared: `Backend/Artwork/ArtworkDownload.swift:4`
-
-Used by: not traced (another type has the same name).
-
-Uses: ArtworkLimits, ArtworkLimits.Intake, Locked
-
-- `let outcome: ArtworkLimits.Outcome` (Backend/Artwork/ArtworkDownload.swift:5)
-- `let status: Int?` (Backend/Artwork/ArtworkDownload.swift:6)
-- `let contentRange: String?` (Backend/Artwork/ArtworkDownload.swift:7)
+- `static func data(for request: URLRequest, limit: Int) async -> Data?` (Backend/Artwork/ArtworkDownload.swift:4)
+- `static func outcome(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> ArtworkLimits.Outcome` (Backend/Artwork/ArtworkDownload.swift:8)
 
 ### ArtworkStore (enum)
 
@@ -584,11 +571,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:365`
 - Covers: `Backend/Artwork/Covers.swift:229`
 
-### answer (2 types)
-
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:18`
-- Store: `Backend/Store/Cache.swift:119`
-
 ### artwork (8 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
@@ -616,7 +598,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -676,10 +658,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
-### data (4 types)
+### data (5 types)
 
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:10`
-- ArtworkLimits.Outcome: `Core/Artwork/ArtworkLimits.swift:230`
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
@@ -897,8 +880,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### outcome (4 types)
 
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:14`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:5`
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 
@@ -1081,8 +1064,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
@@ -1103,16 +1086,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Views/Stats/StatsGraph.swift:11`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
-
-### status (7 types)
-
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
-- AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
-- CreateService.APIError: `Backend/Create/CreateService.swift:39`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:178`
-- KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### subject (2 types)
 

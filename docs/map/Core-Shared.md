@@ -1,13 +1,14 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 23 files, 67 types, 715 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 24 files, 69 types, 727 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Backend-Artwork (9), Views-Create (7), Backend-History (5), Backend-Search (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Models (2), Backend-Modules (2), Backend-Store (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Tracker (1), Core-Album (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Backend-Artwork (9), Views-Create (7), Backend-History (5), Backend-Search (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Models (2), Backend-Modules (2), Backend-Store (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
 - `Core/Shared/BarMotion.swift`: BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Curve, BarWatch.Move.Spring
 - `Core/Shared/BottomStack.swift`: BottomStack, BottomStack.Insets, BottomStack.Lane, BottomStack.Layer, BottomStack.Memory, BottomStack.Rest, BottomStack.ScrollRoom
+- `Core/Shared/BoundedIntake.swift`: BoundedIntake, BoundedIntake.Outcome
 - `Core/Shared/Cancellation.swift`: Error (extension)
 - `Core/Shared/ClipHold.swift`: ClipHold
 - `Core/Shared/ClipRelease.swift`: ClipRelease, ClipRelease.Link
@@ -200,6 +201,34 @@ Used by 1 files: `Views/Shared/UniversalButton.swift` 1
 Uses: BarMotion, BottomStack.Insets, BottomStack.Layer, BottomStack.Memory, BottomStack.Rest, Design, Design.List, Design.Space
 
 - `mutating func room(wanted: CGFloat, pageHeight: CGFloat) -> CGFloat` (Core/Shared/BottomStack.swift:107)
+
+### BoundedIntake (struct)
+
+Declared: `Core/Shared/BoundedIntake.swift:3`
+
+Used by 2 files: `Backend/Support/BoundedFetch.swift` 5, `Core/Artwork/ArtworkLimits.swift` 5
+
+- `let limit: Int` (Core/Shared/BoundedIntake.swift:4)
+- `let onlyTooBigRefused: Bool` (Core/Shared/BoundedIntake.swift:5)
+- `init(limit: Int, onlyTooBigRefused: Bool = false)` (Core/Shared/BoundedIntake.swift:11)
+- `mutating func start(status: Int?, expected: Int64) -> Bool` (Core/Shared/BoundedIntake.swift:16)
+- `mutating func add(_ chunk: Data) -> Bool` (Core/Shared/BoundedIntake.swift:28)
+- `mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome` (Core/Shared/BoundedIntake.swift:39)
+- `static func isServerError(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:65)
+- `static func isGoodAnswer(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:70)
+- `static func fits(expected: Int64, limit: Int) -> Bool` (Core/Shared/BoundedIntake.swift:75)
+- `static func isWebAddress(_ url: URL?) -> Bool` (Core/Shared/BoundedIntake.swift:79)
+
+### BoundedIntake.Outcome (enum)
+
+Declared: `Core/Shared/BoundedIntake.swift:52`
+
+Used by: not traced (another type has the same name).
+
+Cases: data, refused, failed
+
+- `var data: Data?` (Core/Shared/BoundedIntake.swift:57)
+- `var isWorthRetrying: Bool` (Core/Shared/BoundedIntake.swift:62)
 
 ### CacheMisses (struct)
 
@@ -1383,6 +1412,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
+### add (6 types)
+
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- CacheBook: `Backend/Support/WorkActivity.swift:228`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:50`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
+
 ### album (25 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
@@ -1483,6 +1521,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - BarWatch: `Core/Shared/BarMotion.swift:51`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:43`
 
+### data (5 types)
+
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:67`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
+
 ### distinct (2 types)
 
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:197`
@@ -1495,6 +1541,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
+
+### finish (9 types)
+
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
+- CleanRun: `Core/Clean/CleanRun.swift:135`
+- FrameDriver: `Views/Shared/SwipePager.swift:373`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
+- NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
+- PageSlideDriver: `Views/Shared/SwipePager.swift:171`
+- ScanQueue: `Backend/Library/ScanQueue.swift:14`
+- SearchRepeat: `Core/Search/SearchRepeat.swift:22`
+- TourController: `Views/Onboarding/Tour.swift:126`
+
+### fits (2 types)
+
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:160`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:75`
 
 ### follow (15 types)
 
@@ -1580,6 +1643,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
+### isGoodAnswer (2 types)
+
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:156`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:70`
+
+### isWebAddress (2 types)
+
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:164`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:79`
+
 ### key (25 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
@@ -1613,6 +1686,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:81`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:245`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:19`
+
+### limit (8 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:65`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- FreezeLog: `Debug/FreezeLog.swift:8`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:36`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
+- RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- ScreenSettle: `Core/Support/NamedScreen.swift:130`
 
 ### list (6 types)
 
@@ -1856,6 +1940,33 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Design.Control: `Core/Shared/Design.swift:20`
 - Design.Corner: `Core/Shared/Design.swift:46`
+
+### start (24 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
+- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
+- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
+- CleanFade: `Core/Clean/CleanPlan.swift:18`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
+- HeardWord: `Core/Clean/CleanPlan.swift:5`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
+- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
+- LyricWord: `Core/Models/MusicModels.swift:156`
+- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
+- PlaySession: `Core/History/PlaySessions.swift:7`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
+- ScreenPictures: `Debug/ScreenPictures.swift:23`
+- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
+- SocialListening: `Views/Social/SocialProfile.swift:308`
+- StatsDay: `Views/Stats/StatsGraph.swift:11`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:106`
 
 ### state (8 types)
 
