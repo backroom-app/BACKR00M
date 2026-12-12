@@ -166,7 +166,7 @@ enum CleanPipeline {
 
     private static func sourceFile(for track: MediaItem, send: @escaping @MainActor (CleanEvent) -> Void) async throws -> URL {
         if let local = track.localFileURL, FileManager.default.fileExists(atPath: local.path) { return local }
-        if let saved = OfflineDownloadManager.localURL(forRemoteID: track.id) { return saved }
+        if let saved = AlbumDownloads.savedFile(for: track) { return saved }
         send(.prepend(.download))
         send(.start(.download))
         let manager = OfflineDownloadManager.shared

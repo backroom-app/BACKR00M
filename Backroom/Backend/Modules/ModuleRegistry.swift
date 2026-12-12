@@ -180,7 +180,7 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func uninstall(moduleID: String) {
-        let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true
+        let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")
         engine.remove(moduleID: moduleID)
         if let script = scriptURL(id: moduleID) { try? FileManager.default.removeItem(at: script) }
         Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }

@@ -1,0 +1,24 @@
+test: Tests/BackroomCoreTests/MotionCoverTests.swift
+time: 2026-12-12T18:48:23Z
+tree: 73d7b10d78d4a55ebf8486b9d8185c9ba79c85be
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 18:48:22.624
+Test Suite 'Selected tests' passed at 2026-12-12 18:48:22.625
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite MotionCoverTests started.
+◇ Test motionCover() started.
+✘ Test motionCover() recorded an issue at MotionCoverTests.swift:182:9: Expectation failed: (!failedLyrics.removes("5000_square") → false) && (!failedLyrics.removes("test") → <not evaluated>)
+↳ uninstalling a lyrics module that failed to load removes the motion covers saved before owners were recorded
+✘ Test motionCover() recorded an issue at MotionCoverTests.swift:183:9: Expectation failed: (!(failedLyrics.changes) && failedLyrics.owners == owners → false) && (failedLyrics.albums == albums → <not evaluated>)
+↳ uninstalling a module that failed to load and saved no motion cover changes the motion cover lists
+✘ Test motionCover() recorded an issue at MotionCoverTests.swift:186:9: Expectation failed: (!failedArtwork.removes("5000_square") → false) && (!failedArtwork.removes("2210_square") → <not evaluated>)
+↳ uninstalling an artwork module that failed to load removes motion covers it is not recorded as saving
+✘ Test motionCover() recorded an issue at MotionCoverTests.swift:187:9: Expectation failed: (failedArtwork.owners == ["2210_square": "other"] → false) && (failedArtwork.albums == ["donda 2|ye": "2210", "old|ye": "5000"] → <not evaluated>)
+↳ uninstalling an artwork module that failed to load changes the album entries of covers it did not save
+✘ Test motionCover() failed after 0.002 seconds with 4 issues.
+✘ Suite MotionCoverTests failed after 0.003 seconds with 4 issues.
+✘ Test run with 1 test in 1 suite failed after 0.003 seconds with 4 issues.

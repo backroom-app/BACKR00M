@@ -1,0 +1,26 @@
+test: scripts/tests/private-symbols.test.sh
+time: 2026-12-12T18:14:56Z
+tree: 177d99fba5ca8db5608ea65696c6c734edbeea5e
+exit: 1
+failure:
+FAIL: the name table copy is missing or empty: private-symbols: iOS runtimes on this Mac:
+  iOS 26.1 (BUILD1)
+private-symbols: UIKitCore read in 0 s
+private-symbols: MediaCoreUI read in 0 s
+private-symbols: SwiftUI read in 0 s
+private-symbols: names checked against iOS 26.1 (BUILD1) at /tmp/tmp.lNSG9TbeFr/root
+"_UIEnhancedLandscapeEnabled" is device-only (PrivateSymbol.deviceOnly): absent in iOS 26.1 (BUILD1) at /tmp/tmp.lNSG9TbeFr/root as expected; its caller gets the absent value
+FAIL: the table differs between no cache and an empty cache
+FAIL: a filled cache still ran nm: -a /tmp/tmp.lNSG9TbeFr/root/System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore
+-a /tmp/tmp.lNSG9TbeFr/root/System/Library/PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
+-m -u /tmp/tmp.lNSG9TbeFr/root/System/Library/PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
+-a /tmp/tmp.lNSG9TbeFr/root/System/Library/Frameworks/SwiftUI.framework/SwiftUI
+-m -u /tmp/tmp.lNSG9TbeFr/root/System/Library/Frameworks/SwiftUI.framework/SwiftUI
+FAIL: the run does not say it read the cache: private-symbols: iOS runtimes on this Mac:
+  iOS 26.1 (BUILD1)
+private-symbols: UIKitCore read in 0 s
+private-symbols: MediaCoreUI read in 0 s
+private-symbols: SwiftUI read in 0 s
+private-symbols: names checked against iOS 26.1 (BUILD1) at /tmp/tmp.lNSG9TbeFr/root
+"_UIEnhancedLandscapeEnabled" is device-only (PrivateSymbol.deviceOnly): absent in iOS 26.1 (BUILD1) at /tmp/tmp.lNSG9TbeFr/root as expected; its caller gets the absent value
+FAIL: the table read from the cache differs from the one read with nm
