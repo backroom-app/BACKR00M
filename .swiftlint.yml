@@ -12,11 +12,18 @@ only_rules:
   - force_cast
 custom_rules:
   no_qualified_system_name:
-    excluded: "Core/Shared/(Unavailable|DebugLog|Hashing)\\.swift|Backend/Support/(Work|KeychainStore)\\.swift|Backend/Store/|Views/(Settings/Chroma|MCUI)/"
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Support/Work\\.swift|Backend/Store/|Views/(Settings/Chroma|MCUI)/"
     name: "System name written with its module"
-    regex: "\\b(Foundation|Dispatch|os|Synchronization|Darwin|Security|CryptoKit|Crypto)\\.[A-Za-z_]"
+    regex: "\\b(Foundation|Dispatch|os|Synchronization|Darwin)\\.[A-Za-z_]"
     match_kinds: [identifier]
     message: "Writing the module name gets around a name the compiler stops (Core/Shared/Unavailable.swift). Use the approved wrapper: Locked, Store, Work, debugLog."
+    severity: error
+  no_qualified_crypto_name:
+    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/Store/CredentialsFile\\.swift|Views/(Settings/Chroma|MCUI)/"
+    name: "Keychain or crypto name written with its module"
+    regex: "\\b(Security|CryptoKit|Crypto)\\.[A-Za-z_]"
+    match_kinds: [identifier]
+    message: "Keychain calls live in KeychainStore, sealing in KeychainStore and CredentialsFile, hashing in Hashing (Core/Shared/Unavailable.swift stops the rest)."
     severity: error
   np_host_fence:
     excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
