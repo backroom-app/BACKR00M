@@ -289,29 +289,13 @@ final class ModuleRegistry: ObservableObject {
         ModuleRoles.active(.streaming, in: installed).filter { !ModuleMoves.hiddenFromSearch.contains($0.moduleID) }
     }
 
-    private static let preferredPlaybackIDs = [
-        "youtube-music-direct",
-        "youtube-music",
-        "ytm-instant",
-    ]
+    var playbackSource: ModuleInfo? { searchSources.first }
 
-    var playbackSource: ModuleInfo? {
-        if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
-        for id in Self.preferredPlaybackIDs {
-            if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
-        }
-        return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
-            ?? searchSources.first
-    }
-
-    static func isYouTubeShaped(_ moduleID: String) -> Bool {
-        let id = moduleID.lowercased()
-        return id.contains("youtube") || id.contains("ytm")
-    }
+    static func isYouTubeShaped(_ moduleID: String) -> Bool { ModuleRank.isYouTubeShaped(moduleID) }
 
     func isPlaybackSource(moduleID: String) -> Bool {
         moduleID == playbackSource?.moduleID
-            || Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+            || ModuleRank.preferredPlayback.contains(moduleID) || Self.isYouTubeShaped(moduleID)
     }
 
     func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {
