@@ -94,9 +94,9 @@ struct LibraryWriter: Sendable {
          addToPlaylist: @escaping @MainActor @Sendable ([MediaItem], UUID) -> Void,
          moveBetweenPlaylists: @escaping @MainActor @Sendable ([String], UUID, UUID) -> Void,
          playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
-         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil },
-         reload: @escaping @MainActor @Sendable () async -> Void = {},
-         moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void = { _, _ in }) {
+         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride?,
+         reload: @escaping @MainActor @Sendable () async -> Void,
+         moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void) {
         self.tags = tags
         self.downloadTags = downloadTags
         self.merge = merge
