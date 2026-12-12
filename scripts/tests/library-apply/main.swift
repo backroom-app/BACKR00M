@@ -224,12 +224,16 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     DatabaseStore.log = []
     Activity.notes = []
     state.apply(.tags(["t1": DatabaseStore.TagOverride(title: "New"), "t2": Optional<DatabaseStore.TagOverride>.none, "gone": DatabaseStore.TagOverride(title: "X")]))
+    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil"],
+           "a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: \(DatabaseStore.log)")
+    await LibraryWriter.settled()
     expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil", "persist"],
            "a tag edit writes every known song under its override key, a cleared one as nil, then rebuilds the entries: \(DatabaseStore.log)")
     expect(Activity.notes == ["Editing tags for"], "a reported tag edit adds its note")
     DatabaseStore.log = []
     Activity.notes = []
     state.apply(.tags(["t2": DatabaseStore.TagOverride(title: "Quiet")]), reported: false)
+    await LibraryWriter.settled()
     expect(DatabaseStore.log == ["tags key.t2=Quiet", "persist"] && Activity.notes.isEmpty,
            "an unreported tag edit still writes and adds no note: \(DatabaseStore.log)")
 
@@ -237,6 +241,8 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     state.apply(.merge(albumIDs: ["album.x", "album.none"], title: "Joined", artist: "Duo"))
     state.apply(.merge(albumIDs: ["album.x"], title: "", artist: nil))
     state.apply(.unmerge(recordID: "r1"))
+    expect(DatabaseStore.log.isEmpty, "merges and unmerges run on the io lane, not on the caller: \(DatabaseStore.log)")
+    await LibraryWriter.settled()
     expect(DatabaseStore.log == ["merge [\"album.album\"] Joined Duo", "unmerge r1"],
            "a merge writes the known albums (an old id follows the regroup the tag edit made) with the title and artist, an empty title writes nothing, an unmerge passes its record: \(DatabaseStore.log)")
 
