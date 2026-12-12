@@ -337,3 +337,4 @@ scripts/tests/button-swell-unclipped.test.sh
 scripts/tests/music-bar-buttons.test.sh
 scripts/tests/recap-podium-plain.test.sh
 scripts/tests/settings-removed.test.sh
+scripts/tests/error-notice.test.sh

@@ -33,7 +33,7 @@ final class Toast: ObservableObject {
     }
 
     func show(_ text: String, icon: String = Toast.warning, action: Action? = nil) {
-        guard ToastText.shows(text), let window = prepareWindow() else { return }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let window = prepareWindow() else { return }
         top = ToastPlacement.barBottom()
         if window.isHidden {
             statusBarHidden = window.windowScene?.statusBarManager?.isStatusBarHidden ?? false

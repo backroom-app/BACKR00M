@@ -235,7 +235,7 @@ struct SocialFindFriends: View {
                 rows = try await account.friendships()
                 problem = nil
             } catch where !error.isCancellation {
-                problem = error.localizedDescription
+                problem = ErrorNotice.text(error)
             } catch {}
             busy.remove(person.id)
         }
@@ -250,7 +250,7 @@ struct SocialFindFriends: View {
             rows = fresh
             problem = nil
         } catch where !error.isCancellation {
-            problem = error.localizedDescription
+            problem = ErrorNotice.text(error)
         } catch {}
     }
 
@@ -264,7 +264,7 @@ struct SocialFindFriends: View {
             found = result
             problem = nil
         } catch where !error.isCancellation {
-            problem = error.localizedDescription
+            problem = ErrorNotice.text(error)
         } catch {}
     }
 }
@@ -379,7 +379,7 @@ enum SocialListening {
             if change.hides { try await account.clearListening() }
             sent(change)
         } catch where !error.isCancellation {
-            debugLog("Ghost mode was not sent, trying again at the next song: %@", error.localizedDescription)
+            debugLog("Ghost mode was not sent, trying again at the next song: %@", SafeLog.error(error))
         } catch {}
     }
 

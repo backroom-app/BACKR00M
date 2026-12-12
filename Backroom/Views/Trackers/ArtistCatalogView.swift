@@ -197,9 +197,8 @@ struct ArtistCatalogView: View {
             await resolveAll(fetched)
         } catch {
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
-            if error is CancellationError { loading = false; return }
-            if (error as? URLError)?.code == .cancelled { loading = false; return }
-            failure = "Couldn't load the tracker: \(error.localizedDescription)"
+            if error.isCancellation { loading = false; return }
+            failure = ErrorNotice.text(error) { "Couldn't load the tracker: \($0)" }
             loading = false
         }
     }

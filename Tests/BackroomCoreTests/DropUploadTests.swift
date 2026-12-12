@@ -40,6 +40,9 @@ struct DropUploadTests {
         #expect(failure == "Big.wav: too big", "the failure names the file and why (got \(failure ?? "nil"))")
         #expect(mixed.allSatisfy { !FileManager.default.fileExists(atPath: $0.path) }, "a refused file's copy is removed too")
 
+        let stopped = await DropUpload.send(try picked(["Left.mp3"])) { _ in throw CancellationError() }
+        #expect(stopped == nil, "an upload stopped on purpose is no failure (owner, Dec 12: a toast that just says cancelled)")
+
         sent = []
         let gone = await DropUpload.send([]) { sent.append($0.lastPathComponent) }
         #expect(sent.isEmpty && gone == nil, "an empty pick uploads nothing")

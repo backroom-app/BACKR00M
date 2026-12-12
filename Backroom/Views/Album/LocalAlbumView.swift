@@ -617,9 +617,8 @@ struct LocalAlbumView: View {
 
     /// Failure text that says what to do: stream rows without an offline
     /// copy need network or a download, not a retry.
-    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String {
-        let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-            ?? error.localizedDescription
+    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String? {
+        guard let reason = ErrorNotice.text(error) else { return nil }
         if hasStreamTracks(tracks) {
             return "\(reason)\n\nSome tracks here are saved streams with no offline copy — reconnect or download the album."
         }
