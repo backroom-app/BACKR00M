@@ -16,9 +16,9 @@ if [[ ! -f $view ]]; then
   print -r -- "FAIL: no shared glass ring view ($view)"; fail=1
 else
   ring=$(awk '/^struct LoadingRingView/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
-  print -r -- "$ring" | grep -qF 'LoadingRing.pose(at:' || { print -r -- "FAIL: LoadingRingView does not move by LoadingRing.pose"; fail=1 }
-  print -r -- "$ring" | grep -qE 'rotation3DEffect\(.*perspective: 0\)' || { print -r -- "FAIL: the ring's lean is not flat-projected (rotation3DEffect with perspective: 0): a near side drawn bigger pulls the ring off center"; fail=1 }
-  (( $(print -r -- "$ring" | grep -c 'rotationEffect(') >= 2 )) || { print -r -- "FAIL: the ring does not both spin flat and turn its lean (two rotationEffect)"; fail=1 }
+  print -r -- "$ring" | grep -qF 'LoadingRing.transform(at:' || { print -r -- "FAIL: LoadingRingView is not drawn from the one Core value, LoadingRing.transform(at:side:)"; fail=1 }
+  print -r -- "$ring" | grep -qF '.transformEffect(CGAffineTransform(a: shape.a, b: shape.b, c: shape.c, d: shape.d, tx: shape.tx, ty: shape.ty))' || { print -r -- "FAIL: LoadingRingView does not apply LoadingRing.transform whole (transformEffect with all six values)"; fail=1 }
+  print -r -- "$ring" | grep -nE 'rotationEffect|rotation3DEffect|scaleEffect|offset\(|projectionEffect' && { print -r -- "FAIL: LoadingRingView moves the ring by its own effects: its spin, lean and turn come only from LoadingRing.transform"; fail=1 }
   print -r -- "$ring" | grep -qF 'LoadingRing.glass' || grep -qF 'LoadingRing.glass' $view || { print -r -- "FAIL: the ring's glass light does not come from LoadingRing.glass"; fail=1 }
 fi
 old=$(grep -rln 'DotRingLoader\|DotRing\.' $app --include='*.swift')

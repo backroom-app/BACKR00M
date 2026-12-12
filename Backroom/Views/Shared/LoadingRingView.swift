@@ -5,11 +5,10 @@ struct LoadingRingView: View {
 
     var body: some View {
         TimelineView(.animation) { timeline in
-            let pose = LoadingRing.pose(at: timeline.date.timeIntervalSinceReferenceDate)
+            let shape = LoadingRing.transform(at: timeline.date.timeIntervalSinceReferenceDate, side: side)
             GlassRing(band: side * Design.Shared.loadingRingBand)
-                .rotationEffect(.radians(pose.spin))
-                .rotation3DEffect(.radians(pose.tip), axis: (x: 1, y: 0, z: 0), perspective: 0)
-                .rotationEffect(.radians(pose.turn))
+                .frame(width: side, height: side)
+                .transformEffect(CGAffineTransform(a: shape.a, b: shape.b, c: shape.c, d: shape.d, tx: shape.tx, ty: shape.ty))
         }
         .frame(width: side, height: side)
         .accessibilityLabel("Loading")
