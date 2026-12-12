@@ -9,6 +9,12 @@ struct CoverPicture: @unchecked Sendable {
         guard let payload else { return nil }
         self.payload = payload
     }
+
+    init(made object: AnyObject, cost: Int) {
+        payload = ImagePayload(object: object, cost: cost)
+    }
+
+    var made: AnyObject { payload.object }
 }
 
 @MainActor
@@ -153,5 +159,174 @@ extension Covers {
 
     nonisolated static func sweepMotionFiles() async {
         await AnimatedArtworkService.sweepMotionFiles()
+    }
+}
+
+extension Covers {
+    typealias Shown = SongCover.Shown
+    typealias AlbumChoices = ArtworkStore.AlbumArtworkOptions
+    typealias DiscChoices = ArtworkStore.DiscArtworkOptions
+
+    nonisolated static func keep(_ data: Data?, for song: MediaItem, filePath: String) -> URL? {
+        guard let data = ImageStore.savableCover(data) else { return nil }
+        if let key = ArtworkStore.albumKey(for: song) {
+            return ArtworkStore.storeSlotArtwork(data: data, key: key, disc: song.discNumber ?? 1)
+        }
+        return ArtworkStore.storeFileArtwork(data: data, for: filePath)
+    }
+
+    nonisolated static func keep(from remote: URL, album: String, disc: Int) async -> URL? {
+        guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote), !data.isEmpty else { return nil }
+        return await Work.background(.utility) { ArtworkStore.storeSlotArtwork(data: data, key: album, disc: disc) }
+    }
+
+    nonisolated static func keepPicked(album title: String, disc: Int,
+                                       _ pictures: @escaping @Sendable () async -> [Data]) async -> URL? {
+        let key = title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        let slot = key.isEmpty ? "custom.\(UUID().uuidString)" : key
+        return await Work.background(.userInitiated) { () -> URL? in
+            let picked = await pictures()
+            guard let data = ImageStore.pickedCover(picked.first(where: ImageStore.canDecode)) else { return nil }
+            return ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: disc)
+        }
+    }
+
+    nonisolated static func keptFile(_ url: URL?) -> URL? {
+        guard let url else { return nil }
+        if url.isFileURL { return liveFile(url) }
+        guard url.scheme == nil else { return url }
+        let name = url.lastPathComponent
+        guard !name.isEmpty else { return nil }
+        let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+
+    nonisolated static func dropFileCovers() {
+        ArtworkStore.wipeExtractedFiles()
+    }
+
+    nonisolated static func fetch(_ request: URLRequest) async -> Data? {
+        guard let url = request.url else { return nil }
+        return await ArtworkStore.fetchRemoteArtwork(from: url, request: request)
+    }
+
+    nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]? {
+        ImageStore.colors(of: picture, side: side)
+    }
+
+    nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data? {
+        guard let data, let image = ImageStore.decode(data, maxPixel: side) else { return nil }
+        for quality in [0.85, 0.7, 0.5] as [CGFloat] {
+            if let scaled = image.jpegData(compressionQuality: quality), scaled.count <= maxBytes { return scaled }
+        }
+        return nil
+    }
+
+    nonisolated static func albumKey(for song: MediaItem) -> String? {
+        ArtworkStore.albumKey(for: song)
+    }
+
+    nonisolated static func albumKey(title: String, artist: String) -> String {
+        ArtworkStore.albumKey(title: title, artist: artist)
+    }
+
+    nonisolated static func albumKey(title: String) -> String {
+        ArtworkStore.albumKey(title: title)
+    }
+
+    nonisolated static func albumViewDiscs() -> [String: Int] {
+        ArtworkStore.albumViewDiscs()
+    }
+
+    @discardableResult
+    nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool {
+        ArtworkStore.chooseDiscArtwork(albumKey: album, disc: disc, contentID: contentID)
+    }
+
+    nonisolated static func setAlbumViewDisc(album: String, disc: Int) {
+        ArtworkStore.setAlbumViewDisc(albumKey: album, disc: disc)
+    }
+
+    nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices] {
+        let all = ArtworkStore.artworkChoicesModel()
+        guard let key else { return all }
+        return all.filter { $0.key == key }
+    }
+
+    nonisolated static func cacheRow() -> CacheRow {
+        ImageStore.shared.row
+    }
+
+    nonisolated static func runBakeSelfTestIfFlagged() async {
+        await BakeSelfTest.runIfFlagged()
+    }
+}
+
+extension Covers {
+    private static var lastMovingNote = ""
+    private static var lastStillNote = ""
+
+    static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool,
+                                 at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork? {
+        let slot = LockScreenSlot.resolve(
+            motionReady: motionNow(for: song) != nil,
+            lyricsOwn: LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
+            lyricsPending: lyricsPending,
+            lyricVideo: {
+                LyricVideoStore.shared.slotArtwork(for: song, at: time, lyrics: lyrics, playing: playing)
+            },
+            cover: { lockScreenMotion(for: song) })
+        switch slot {
+        case .lyricVideo(let video):
+            noteMoving("video \(song.id)")
+            return video
+        case .cover(let cover):
+            noteMoving("cover yes \(song.id)")
+            return cover
+        case .pendingLyrics:
+            noteMoving("HOLD (lyrics intended) \(song.id)")
+            return nil
+        case .empty:
+            noteMoving("none \(song.id)")
+            return nil
+        }
+    }
+
+    static func lockScreenStill(for song: MediaItem, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork? {
+        let still = LyricVideoStore.shared.stillArtwork(for: song, at: time, lyrics: lyrics)
+        let artwork = still ?? NowPlayingArtworkStore.shared.artwork(for: song)
+        noteStill("static \(still != nil ? "still" : "store") \(song.id)")
+        return artwork
+    }
+
+    @discardableResult
+    static func prepareLockScreen(for song: MediaItem) async -> Bool {
+        await NowPlayingArtworkStore.shared.prepare(for: song)
+    }
+
+    static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval) {
+        LyricVideoStore.shared.renderUnlessReady(track: song, lyrics: lyrics, duration: duration, motion: nil)
+        if let motion = motionNow(for: song) {
+            LyricVideoStore.shared.renderUnlessReady(track: song, lyrics: lyrics, duration: duration, motion: motion)
+        }
+    }
+
+    static func keepLyricVideos(playing: MediaItem, next: MediaItem?) {
+        if let next {
+            LyricVideoStore.shared.preloadNext(track: next)
+        }
+        LyricVideoStore.shared.cancel(exceptTrackIDs: Set([playing.id, next?.id].compactMap { $0 }))
+    }
+
+    private static func noteMoving(_ message: String) {
+        guard message != lastMovingNote else { return }
+        lastMovingNote = message
+        ArtworkDiary.note("anim provider: " + message)
+    }
+
+    private static func noteStill(_ message: String) {
+        guard message != lastStillNote else { return }
+        lastStillNote = message
+        ArtworkDiary.note(message)
     }
 }

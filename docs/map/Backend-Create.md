@@ -1,6 +1,6 @@
 # Backend-Create
 
-Folder `Backroom/Backend/Create`: 4 files, 26 types, 157 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Create`: 4 files, 26 types, 156 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-Library (3), Backend-Playback (3), Core-Shared (3), Backend-State (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Artwork (1), Backend-Search (1), Backend-Store (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
 
@@ -43,11 +43,10 @@ Declared: `Backend/Create/OwnAvatar.swift:4`
 
 Used by: no other file.
 
-Uses: CreateService, ImageStore, OwnAvatar, Work
+Uses: Covers, CreateService, OwnAvatar, Work
 
 - `static let side` (Backend/Create/OwnAvatar.swift:5)
 - `static let largestBytes` (Backend/Create/OwnAvatar.swift:6)
-- `static func jpeg(from data: Data?) -> Data?` (Backend/Create/OwnAvatar.swift:8)
 
 ### CleanMapRow (struct)
 
@@ -225,19 +224,19 @@ Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateServ
 
 ### OwnAvatar (class)
 
-Declared: `Backend/Create/OwnAvatar.swift:18`
+Declared: `Backend/Create/OwnAvatar.swift:10`
 
 Used by 3 files: `Views/Create/CreateView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Social/SocialProfile.swift` 2
 
-Uses: AvatarPhoto, CreateService, ImageStore, Work
+Uses: AvatarPhoto, Covers, CreateService, Work
 
-- `static let shared` (Backend/Create/OwnAvatar.swift:19)
-- `private(set) var path: String?` (Backend/Create/OwnAvatar.swift:21)
-- `private(set) var busy` (Backend/Create/OwnAvatar.swift:22)
-- `private(set) var failed` (Backend/Create/OwnAvatar.swift:23)
-- `func refresh() async` (Backend/Create/OwnAvatar.swift:27)
-- `func choose(_ picked: Data?) async` (Backend/Create/OwnAvatar.swift:36)
-- `func remove() async` (Backend/Create/OwnAvatar.swift:57)
+- `static let shared` (Backend/Create/OwnAvatar.swift:11)
+- `private(set) var path: String?` (Backend/Create/OwnAvatar.swift:13)
+- `private(set) var busy` (Backend/Create/OwnAvatar.swift:14)
+- `private(set) var failed` (Backend/Create/OwnAvatar.swift:15)
+- `func refresh() async` (Backend/Create/OwnAvatar.swift:19)
+- `func choose(_ picked: Data?) async` (Backend/Create/OwnAvatar.swift:28)
+- `func remove() async` (Backend/Create/OwnAvatar.swift:49)
 
 ### SocialFriends (enum)
 
@@ -515,7 +514,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
 ### favorites (5 types)
@@ -601,7 +600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
@@ -631,7 +630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### remember (5 types)
 
@@ -648,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
