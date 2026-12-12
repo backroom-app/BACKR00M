@@ -50,8 +50,10 @@ struct CacheMissesTests {
     @Test func startsOverAfterWait() {
         var misses = CacheMisses.flat(60, after: 2, startsOver: true)
         let start = Date(timeIntervalSince1970: 1_000_000)
-        for _ in 0..<3 { misses.missed("k", now: start) }
-        #expect(!misses.mayTry("k", now: start.addingTimeInterval(30)), "three misses in a row bench the key")
+        for _ in 0..<2 { misses.missed("k", now: start) }
+        #expect(misses.mayTry("k", now: start), "two misses in a row never bench a search source")
+        misses.missed("k", now: start)
+        #expect(!misses.mayTry("k", now: start.addingTimeInterval(30)), "the third miss in a row benches the key")
         misses.missed("k", now: start.addingTimeInterval(61))
         #expect(misses.mayTry("k", now: start.addingTimeInterval(61)), "after the bench one miss alone is free again")
         #expect(misses.count("k") == 1, "the count starts over once the bench is served")
@@ -59,10 +61,7 @@ struct CacheMissesTests {
         #expect(misses.count("k") == 2, "a miss before the free ones are used never starts over")
     }
 
-    @Test func linearAndUntilForgotten() {
-        let linear = CacheMisses(firstWait: 2, longestWait: 100, growth: .linear)
-        #expect(linear.wait(after: 1) == 2 && linear.wait(after: 3) == 6, "a linear wait grows by the first wait each miss")
-        #expect(linear.wait(after: 80) == 100, "a linear wait stops at the longest")
+    @Test func untilForgotten() {
         var never = CacheMisses.untilForgotten
         let start = Date(timeIntervalSince1970: 1_000_000)
         never.missed("k", now: start)
