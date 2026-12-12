@@ -251,3 +251,7 @@ Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.first(where: 
 Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.last	BarWatchTests	review2-5: a fade is taken for the bar's move
 Backroom/Core/Shared/BottomStack.swift	followsBar(from: placed) ? motion : nil	followsBar(from: placed) ? .system : nil	BottomStackTests	review2-5: the row moves with an animation of its own instead of the bar's (MiniBarFrame not using BarMotion)
 Backroom/Core/Shared/BottomStack.swift	followsBar(from: placed) ? motion : nil	motion	BottomStackTests	review2-5: the first placement slides in from nowhere
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	of(id: item.id, isLocal: !item.source.isStream,	of(id: item.id, isLocal: false,	DownloadPlanTests	review2-6: a Library album of song files never shows its check
+Backroom/Core/NowPlaying/WaveformBars.swift	let step = bars.count > 1 ?	let step = bars.count > 2 ?	WaveformBarsTests	rule: the waveform is only its track's shape (one scrubber, ProgressBarView): two bars reach both ends of the track (review2-6)
+Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(shown - need) < 3 { return old }	SheetFitTests	rule: every sheet opens at its content's height (SheetFit.heights): content a few points taller moves the sheet (review2-6)
+Backroom/Core/Modules/ModuleRank.swift	let id = moduleID.lowercased()	let id = moduleID	ModuleRankTests	review2-6: a module named with capitals is not taken for YouTube Music, so it does not lead the streaming order

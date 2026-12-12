@@ -31,6 +31,7 @@ struct SheetFitTests {
 
     @Test func smallChangesDoNotMoveTheSheet() {
         #expect(SheetFit.heights(after: .fits(300), need: 300.4, list: false, screen: screen) == .fits(300), "half a point of rounding does not move the sheet")
+        #expect(SheetFit.heights(after: .fits(300), need: 302, list: false, screen: screen) == .fits(302), "content two points taller is a real change: the sheet grows to it (review2-6)")
         #expect(SheetFit.heights(after: .fits(300), need: 299.2, list: false, screen: screen) == .fits(300), "a sheet never shrinks by less than a point")
         #expect(SheetFit.heights(after: .measuring, need: 300.2, list: false, screen: screen) == .fits(301), "the fitted height is rounded up so the content never needs to scroll")
     }

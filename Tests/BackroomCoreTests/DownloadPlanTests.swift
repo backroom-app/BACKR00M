@@ -50,4 +50,11 @@ struct DownloadPlanTests {
         #expect(DownloadPlan.notice(failed: 3, hasStreamingSource: false, automatic: false) == "No streaming source for 3 songs. Tap to open Modules.", "without a streaming module the toast says so")
         #expect(DownloadPlan.notice(failed: 1, hasStreamingSource: true, automatic: false) == "1 song couldn't be found to download. Tap to open Modules.", "with a module, one missed song is named in the singular")
     }
+
+    @Test func aSongFileOnThePhoneIsAlwaysDownloaded() {
+        let file = MediaItem(id: "file", title: "file", artistName: "A", albumTitle: "B", albumArtistName: nil, duration: 200,
+                             artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/music/a.m4a")))
+        let none = { (_: String) -> DownloadJobSnapshot? in nil }
+        #expect(TrackDownloadStatus.of(item: file, job: none, saved: { _ in false }) == .offline, "a song file in the library is on the phone, so a Library album of files shows its check (review2-6)")
+    }
 }
