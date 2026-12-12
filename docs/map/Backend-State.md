@@ -263,7 +263,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -285,9 +285,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
-- SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
-- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
+- SearchService: `Backend/Search/SearchService.swift:25`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
 ### apply (7 types)
@@ -387,8 +387,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
@@ -558,7 +558,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -602,7 +602,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:307`
+- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
 - Store: `Backend/Store/Cache.swift:115`
@@ -639,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:258`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 
 ### watch (8 types)

@@ -1464,7 +1464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -1476,7 +1476,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
 
 ### albumTitle (9 types)
@@ -1559,7 +1559,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
@@ -1579,7 +1579,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
 
 ### center (3 types)
@@ -1696,7 +1696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
 - CleanRun: `Core/Clean/CleanRun.swift:114`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
-- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 
 ### follow (15 types)
 
@@ -2064,7 +2064,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2093,7 +2093,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pause (2 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:952`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:954`
 
 ### pending (4 types)
 
@@ -2222,7 +2222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1205`
 
 ### retire (2 types)
 
@@ -2388,7 +2388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -2516,7 +2516,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracks (16 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
-- AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
@@ -2528,7 +2528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:264`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:365`
+- SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
@@ -2559,5 +2559,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:11`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
 - MediaItem: `Core/Models/MusicModels.swift:34`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:77`
-- OnlineVideo: `Backend/Search/SearchProvider.swift:126`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:62`
+- OnlineVideo: `Backend/Search/SearchProvider.swift:111`

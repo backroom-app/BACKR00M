@@ -805,7 +805,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -827,9 +827,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
-- SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
-- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
+- SearchService: `Backend/Search/SearchService.swift:25`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
 ### arrange (2 types)
@@ -847,7 +847,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:25`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:74`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
 - PlayHistoryStore.ArtistStats: `Backend/Library/PlayHistoryStore.swift:184`
 - SearchLead: `Core/Search/SearchLead.swift:44`
@@ -916,7 +916,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:326`
+- Shelf: `Backend/Store/Cache.swift:330`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -1112,8 +1112,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
@@ -1183,7 +1183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -1267,7 +1267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:314`
+- Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -1276,7 +1276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:58`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:58`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:78`
-- SearchService: `Backend/Search/SearchService.swift:522`
+- SearchService: `Backend/Search/SearchService.swift:523`
 
 ### scroller (2 types)
 
@@ -1400,12 +1400,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:540`
+- ContentView: `App/ContentView.swift:546`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
-- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:101`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
