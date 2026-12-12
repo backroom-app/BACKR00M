@@ -51,6 +51,7 @@ EOF
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
 grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named"; fail=1 }
 grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -r -- "FAIL sessions never ask for their place"; fail=1 }
+grep -n 'sessionPlaces' $h/SessionRecorder.swift | grep -q . && { print -r -- "FAIL SessionRecorder reads the place switch before asking for a place: SessionPlaceSteps.find, through the finder, is the one place the switch is decided (review N5b)"; fail=1 }
 grep -qF 'places: mod.sessionPlaces' $app/Views/History/HistorySessionPlays.swift || { print -r -- "FAIL the session list ignores the place switch"; fail=1 }
 grep -qF 'SessionCalendar.title($0, places: mod.sessionPlaces)' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page title ignores the place switch"; fail=1 }
 exit $fail
