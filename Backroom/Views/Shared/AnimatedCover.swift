@@ -312,7 +312,7 @@ struct FrameVideoView: View {
     }
 
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30)) { _ in
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: paused)) { _ in
             // A rebuilt view shows the last frame decoded for this file until its own first frame.
             if let image = source.frame() ?? FrameVideoSource.latestFrames[source.url] {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()

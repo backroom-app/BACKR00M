@@ -1,0 +1,8 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-12T05:27:55Z
+head: 83320d8cc3d8e3e6efbfb5d629d99f834dc6f0c4
+exit: 1
+failure:
+FAIL a picture edge with overlay added passed: PictureEdge is exactly the approved glass behind the picture, nothing over it and no drawn line
+
+FAIL a picture edge with stroke added passed: PictureEdge is exactly the approved glass behind the picture, nothing over it and no drawn line

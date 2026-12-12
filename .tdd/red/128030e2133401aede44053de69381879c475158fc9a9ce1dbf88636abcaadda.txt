@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/ToastTextTests.swift
+time: 2026-12-12T04:18:39Z
+head: 13e34c4f65c4d9e54cffb8fef2fe13f24e6f37ac
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 04:18:39.476
+Test Suite 'Selected tests' passed at 2026-12-12 04:18:39.477
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ToastTextTests started.
+◇ Test realNoticesShow() started.
+◇ Test cancelledIsNoNotice() started.
+✔ Test realNoticesShow() passed after 0.001 seconds.
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:7:9: Expectation failed: !(ToastText.shows("cancelled") → true)
+↳ a request stopped on purpose is not an error (owner, Dec 12)
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:8:9: Expectation failed: !(ToastText.shows("Cancelled") → true)
+↳ any letter case
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:9:9: Expectation failed: !(ToastText.shows(" canceled. ") → true)
+↳ American spelling, spaces and a full stop
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:10:9: Expectation failed: !(ToastText.shows(URLError(.cancelled).localizedDescription → "The operation could not be completed. (NSURLErrorDomain error -999.)") → true)
+↳ the text URLSession gives a cancelled request
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:11:9: Expectation failed: !(ToastText.shows(CancellationError().localizedDescription → "The operation could not be completed. (Swift.CancellationError error 1.)") → true)
+↳ the text a cancelled task gives
+✘ Test cancelledIsNoNotice() recorded an issue at ToastTextTests.swift:12:9: Expectation failed: !(ToastText.shows("  ") → true)
+↳ an empty notice
+✘ Test cancelledIsNoNotice() failed after 0.001 seconds with 6 issues.
+✘ Suite ToastTextTests failed after 0.002 seconds with 6 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 6 issues.

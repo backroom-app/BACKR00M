@@ -7,6 +7,12 @@ enum HandIcons {
         return UIImage(named: full) != nil ? full : nil
     }
 
+    static func asset(_ name: String, drawnAt size: CGFloat) -> String? {
+        guard size >= Design.Shared.calmIconFrom else { return asset(name) }
+        let calm = "HandDrawnBig/" + name
+        return UIImage(named: calm) != nil ? calm : asset(name)
+    }
+
     static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white) -> UIImage? {
         guard let asset = asset(name), let base = UIImage(named: asset) else { return nil }
         let symbol = (base.applyingSymbolConfiguration(configuration) ?? base).withTintColor(color)
@@ -25,9 +31,27 @@ enum HandIcons {
     }
 }
 
+struct BigIcon: View {
+    let name: String
+    let size: CGFloat
+
+    var body: some View {
+        Image(icon: name, drawnAt: size)
+            .font(.system(size: size))
+    }
+}
+
 extension Image {
     init(icon name: String) {
         if let asset = HandIcons.asset(name) {
+            self.init(asset)
+        } else {
+            self.init(systemName: name)
+        }
+    }
+
+    init(icon name: String, drawnAt size: CGFloat) {
+        if let asset = HandIcons.asset(name, drawnAt: size) {
             self.init(asset)
         } else {
             self.init(systemName: name)
@@ -38,6 +62,14 @@ extension Image {
 extension Image {
     init(barIcon name: String) {
         if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(textStyle: .body, scale: .large)) {
+            self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+        } else {
+            self.init(systemName: name)
+        }
+    }
+
+    init(drawnIcon name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight, color: UIColor) {
+        if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight), color: color) {
             self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
         } else {
             self.init(systemName: name)

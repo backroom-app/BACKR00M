@@ -52,10 +52,9 @@ enum NativeBackdrop {
 /// The reference Now Playing gradient, from iOS 27.0.1 MediaCoreUI (UIKit `BackdropView.gradientView`): black, stops
 /// 0.5 -> 1.0, alpha 0 -> 0.4, or 0.1 -> 0.5 while its legibility overlay is on (`-AMR-bdlegib YES` to compare).
 private struct NowPlayingGradient: UIViewRepresentable {
-    final class V: UIView { override class var layerClass: AnyClass { CAGradientLayer.self } }
+    final class V: TouchlessView { override class var layerClass: AnyClass { CAGradientLayer.self } }
     func makeUIView(context: Context) -> V {
         let v = V()
-        v.isUserInteractionEnabled = false
         let alphas: [CGFloat] = LaunchHooks.flag("AMR-bdlegib") ? [0.1, 0.5] : [0, 0.4]
         let g = v.layer as! CAGradientLayer
         g.locations = [0.5, 1]
@@ -371,11 +370,11 @@ struct NativeBackdropView: View {
 
 /// Hosts the system's own EffectLayer (private class instantiated by name; its ivars 48/49 are isBlurEnabled / isColorAdjustmentEnabled).
 struct AppleEffectOverlay: UIViewRepresentable {
-    final class V: UIView {
+    final class V: TouchlessView {
         var fx: CALayer?
         override init(frame: CGRect) {
             super.init(frame: frame)
-            isUserInteractionEnabled = false; backgroundColor = .clear
+            backgroundColor = .clear
             if let cls = NSClassFromString("_TtCV11MediaCoreUI33NowPlayingArtworkBackgroundEffect11EffectLayer") as? CALayer.Type {
                 let l = cls.init()
                 let raw = Unmanaged.passUnretained(l).toOpaque()

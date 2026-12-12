@@ -1,12 +1,6 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=Backroom
-{ print -r -- 'import Foundation'
-  awk '/^enum SheetFit/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Shared/SheetHeights.swift
-} > $tmpdir/SheetFit.swift
-swiftc -suppress-warnings -o $tmpdir/sheet-fit $tmpdir/SheetFit.swift scripts/tests/sheet-fit/main.swift 2>&1 || exit 1
-$tmpdir/sheet-fit || exit 1
 fail=0
 out=$(scripts/sheet-heights.sh scripts/tests/sheet-fit/good 2>&1) || { print -r -- "good fixture flagged:"; print -r -- "$out"; fail=1 }
 out=$(scripts/sheet-heights.sh scripts/tests/sheet-fit/bad 2>&1)

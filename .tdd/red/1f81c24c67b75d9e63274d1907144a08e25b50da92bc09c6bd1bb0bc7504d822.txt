@@ -1,0 +1,8 @@
+test: scripts/tests/reaction-sheet.test.sh
+time: 2026-12-12T04:15:43Z
+head: 16c290625d41e7da130e5659c2bc8fb823549bf7
+exit: 1
+failure:
+Tapping a reaction opens the reply itself: the reaction sheet has the message bar (owner, Dec 12)
+One reply screen: the reaction sheet does not open a second reply sheet behind a Reply button (owner, Dec 12)
+Tapping a notification opens the reply, it does not play the song (owner, Dec 12); the song plays from the reply

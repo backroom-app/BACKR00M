@@ -60,7 +60,7 @@ struct BackendSettingsView: View {
         .hidesToolbarBackground()
         .floatingUniversalButton("Import Audio", and: "Import Library", action: { showFileImporter = true },
                                  secondAction: { showLibraryImport = true })
-        .navigationDestination(isPresented: $showLibraryImport) { ImportLibraryView() }
+        .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
         .alert("Last.fm", isPresented: Binding(
             get: { message != nil },
             set: { if !$0 { message = nil } }
@@ -133,25 +133,12 @@ struct BackendSettingsView: View {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
-            LibrarySettingPreview(part: .grid)
-            SettingRow(title: "Library grid") {
-                Picker("Library grid", selection: $mod.libraryGridColumns) {
-                    Text("2 columns").tag(2)
-                    Text("3 columns").tag(3)
-                    Text("4 columns").tag(4)
-                }
-                .pickerStyle(.segmented)
-                settingDescription("2 columns show album + artist names under each cover. 3 columns show shrunken names. 4 columns show mini names.")
-            }
             SettingRow {
                 Toggle("Use animated album art as wallpaper", isOn: $mod.pinAnimatedArtwork)
                 settingDescription("Whenever the app is open it displays the same animated album art regardless of what song is playing")
                 if mod.pinAnimatedArtwork {
                     pinnedCoverRow
                 }
-            }
-            SettingRow {
-                Toggle("Waveform playback bar in Now Playing", isOn: $mod.waveformScrubber)
             }
             SettingRow {
                 Toggle("Skip downloads for older track [v#] versions", isOn: $mod.downloadLatestVersion)
@@ -199,10 +186,6 @@ struct BackendSettingsView: View {
         Section {
             SettingRow {
                 ColorPicker("Accent Color", selection: $mod.accentColor, supportsOpacity: false)
-            }
-            SettingRow {
-                Toggle("Disable colorful context menus", isOn: $mod.plainContextMenus)
-                settingDescription("Context menus render monochrome white instead of the red/blue accent color.")
             }
         } header: {
             Text("Accent Color")
@@ -350,7 +333,7 @@ extension BackendSettingsView {
                 password = ""
                 await scrobbles.flushCache()
             } catch {
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }

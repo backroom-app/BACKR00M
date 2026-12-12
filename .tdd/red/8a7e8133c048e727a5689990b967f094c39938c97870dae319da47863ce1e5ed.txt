@@ -1,0 +1,7 @@
+test: scripts/tests/sheet-fit.test.sh
+time: 2026-12-12T04:22:55Z
+head: 16fd5ba86d082be448dcff2362b0b8d9ec375b5b
+exit: 1
+failure:
+FAIL a list with a reply bar under it makes the sheet as tall as both, so the list is never cut off
+FAIL a list and its reply bar together taller than half the screen open half and can grow

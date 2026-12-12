@@ -46,19 +46,13 @@ enum ModuleRoles {
 
     static func eligible(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo] {
         let mine = installed.filter { !role.capabilities.isDisjoint(with: $0.capabilities) }
-        let order = map(orderKey)[role.rawValue] ?? []
-        return mine.enumerated().sorted { a, b in
-            let ia = order.firstIndex(of: a.element.moduleID) ?? (order.count + a.offset)
-            let ib = order.firstIndex(of: b.element.moduleID) ?? (order.count + b.offset)
-            return ia < ib
-        }.map(\.element)
+        let ids = ModuleRank.ordered(mine.map(\.moduleID), saved: map(orderKey)[role.rawValue] ?? [], streaming: role == .streaming)
+        return ids.compactMap { id in mine.first { $0.moduleID == id } }
     }
 
     static func active(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo] {
         eligible(role, in: installed).filter { isOn($0.moduleID, role) }
     }
-
-    static func hasOrder(_ role: ModuleRole) -> Bool { !(map(orderKey)[role.rawValue] ?? []).isEmpty }
 
     static func forget(_ moduleID: String) {
         for key in [offKey, orderKey] {

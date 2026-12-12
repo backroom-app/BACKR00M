@@ -393,9 +393,16 @@ custom_rules:
   one_cancellation_check:
     name: "Hand-written cancellation check"
     regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
-    excluded: "(Backend|Core)/Support/Cancellation\\.swift"
-    message: "Use error.isCancellation (Backend/Support/Cancellation.swift); a cancelled request is not a failure."
+    included: "(Backend|Core)/(Search|Modules|Create|Support)/|Views/"
+    excluded: "Core/Shared/Cancellation\\.swift|Views/MCUI/|Views/Settings/Chroma/"
+    message: "Use error.isCancellation (Core/Shared/Cancellation.swift); a cancelled request is not a failure."
+    severity: error
+  one_error_notice:
+    name: "Error shown as its raw description"
+    regex: "\\.localizedDescription\\b"
+    included: "Views/"
+    excluded: "Views/MCUI/|Views/Settings/Chroma/"
+    message: "Turn an error into notice text with ErrorNotice.text(error) (Core/Shared/ErrorNotice.swift): it gives nothing for a cancelled request."
     severity: error
   no_comments_in_cleaned_files:
     name: "Comment in a cleaned file"

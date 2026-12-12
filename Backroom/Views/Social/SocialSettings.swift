@@ -54,7 +54,7 @@ enum SocialSettingsSync {
             if account.socialUserID == me { FileDefaults.shared.set(me, forKey: sentForKey) }
             return true
         } catch where !error.isCancellation {
-            debugLog("Social settings were not saved: %@", error.localizedDescription)
+            debugLog("Social settings were not saved: %@", SafeLog.error(error))
         } catch {}
         return false
     }
@@ -129,7 +129,7 @@ struct SocialSettingsSections: View {
             guard !Task.isCancelled, account.socialUserID == me else { return }
             if let saved { show(saved) } else { await SocialSettingsSync.send(settings, for: me) }
         } catch where !error.isCancellation {
-            debugLog("Social settings were not read: %@", error.localizedDescription)
+            debugLog("Social settings were not read: %@", SafeLog.error(error))
         } catch {}
     }
 
