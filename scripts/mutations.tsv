@@ -524,3 +524,4 @@ Backroom/Core/Search/SearchLead.swift	for artist in order where best.map({ count
 Backroom/Core/Search/SearchLead.swift	isExplicit: item["showExplicitBadge"] as? Bool ?? false,	isExplicit: false,	SearchLeadTests	search: shelf albums keep the store E badge
 Backroom/Core/Search/SearchLead.swift	return !wanted.isEmpty && plain(name) == wanted	return !wanted.isEmpty && name == query	SearchLeadTests	search: exact match ignores case and spacing
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .createTrack = item.source { return .skipped }	if case .createTrack = item.source { _ = 0 }	DownloadPhaseTests	downloads: an upload row shows as on the phone
+Backroom/Core/Downloads/DownloadPlan.swift	var seen = running	var seen = Set<String>()	DownloadStartTests	found bug: a second download of a song already downloading starts a second transfer and saves a duplicate song
