@@ -192,16 +192,15 @@ struct LoopingVideoView: UIViewRepresentable {
 /// as they do to the static cover.
 final class FrameVideoSource: ObservableObject {
     /// Last decoded frame per video file, so a flight can show the cover without a player.
-    @MainActor static var latestFrames: [URL: CGImage] = [:]
-    /// Most recent last: the cache keeps 4 videos' frames. Dropping a frame when its
-    /// player went away (review PR #8) left a rebuilt cover blank until its first
-    /// decode, a one-frame blink on tap (owner); a small cap bounds memory instead.
-    @MainActor private static var frameOrder: [URL] = []
-    @MainActor static func storeFrame(_ frame: CGImage, for url: URL) {
-        latestFrames[url] = frame
-        frameOrder.removeAll { $0 == url }
-        frameOrder.append(url)
-        while frameOrder.count > 4 { latestFrames[frameOrder.removeFirst()] = nil }
+    private static let lastFrames = Shelf<URL, CGImage>("CoverLastFrames", limit: 4)
+    static func lastFrame(_ url: URL) -> CGImage? {
+        lastFrames.peek(url)
+    }
+    /// Dropping a frame when its player went away (review PR #8) left a rebuilt cover
+    /// blank until its first decode, a one-frame blink on tap (owner); a small cap
+    /// bounds memory instead.
+    static func storeFrame(_ frame: CGImage, for url: URL) {
+        lastFrames.put(frame, for: url)
     }
     /// Now Playing's source: the flight draws its frames from this running player.
     @MainActor static weak var nowPlaying: FrameVideoSource?
@@ -313,7 +312,7 @@ struct FrameVideoView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30, paused: paused)) { _ in
             // A rebuilt view shows the last frame decoded for this file until its own first frame.
-            if let image = source.frame() ?? FrameVideoSource.latestFrames[source.url] {
+            if let image = source.frame() ?? FrameVideoSource.lastFrame(source.url) {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
                 Color.clear

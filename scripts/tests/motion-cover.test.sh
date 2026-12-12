@@ -108,9 +108,11 @@ missed=$(body recentlyMissed $motion)
 need "$missed" 'if !noMotion.mayTry(key, now: now) { return true }' "a missing motion cover is not checked before the module is asked"
 need "$(body freshMisses $motion)" 'CacheMisses(firstWait: ArtworkLimits.motionMissSeconds, longestWait: ArtworkLimits.motionMissSeconds)' "a missing motion cover is remembered for no set time"
 need "$(cat $motion)" 'private var noMotion = AnimatedArtworkService.freshMisses()' "a missing motion cover is remembered for no set time"
-need "$missed" 'if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }' "a refusal saved in an earlier launch is not read back, or a lookup with no refusal in memory reads the disk again for the same key every time"
-never "$missed" 'await refusals.restore(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
-need "$remembered" 'notRefused.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
+need "$missed" 'await refusals.restore(key)' "a refusal saved in an earlier launch is not read back"
+restoring=$(body restoring $app/Backend/Store/Cache.swift)
+need "$restoring" 'memory.peek(key) == nil, !notSaved.contains(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
+need "$restoring" 'notSaved.insert(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
+need "$(body keep $app/Backend/Store/Cache.swift)" 'notSaved.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
 need "$(cat $motion)" 'isFresh: { _, age in age < ArtworkLimits.motionRefusalSeconds }' "a motion cover refused for its size is remembered for no set time"
 shared=$(body sharedSave $motion)
 need "$shared" 'if let shared = running[name] {' "a second download of the same motion cover starts while the first one runs"
