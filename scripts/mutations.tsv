@@ -35,7 +35,8 @@ Backroom/Core/Downloads/DownloadReuse.swift	return soundSame == true	return soun
 Backroom/Core/Shared/BottomStack.swift	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap - 1)	BottomStackTests	conversion plant: bottom-stack
 Backroom/Core/History/PlaceNames.swift	let east = min(across, 360 - across) * squeeze	let east = across * squeeze	SessionPlacesTests	conversion plant: session-places
 Backroom/Core/Album/AlbumShelf.swift	if keptNames.contains(key) { continue }	if !keptNames.contains(key) { continue }	AlbumShelfTests	conversion plant: album-shelf
-Backroom/Core/Import/LibraryImportFile.swift	host.hasSuffix("spotify.com")	host.contains("spotify.com")	LibraryImportTests	conversion plant: library-import
+Backroom/Core/Import/LibraryImportFile.swift	host == "spotify.com" || host.hasSuffix(".spotify.com")	host.hasSuffix("spotify.com")	LibraryImportTests	a look-alike host such as notspotify.com is read as Spotify
+Backroom/Core/Import/LibraryImportFile.swift	let host = url.host?.lowercased()	let host = url.host	LibraryImportTests	a Spotify link with capital letters in its host is refused
 Backroom/Core/Library/PageDotsPlacement.swift	if popupOpen && openProgress <= 0 { return 0 }	if popupOpen && openProgress < 0 { return 0 }	PageDotsTests	conversion plant: page-dots
 Backroom/Core/Library/MusicFolderChange.swift	scannedOnce || wasOff	scannedOnce && wasOff	FolderWatchRescanTests	conversion plant: folder-watch-rescan
 Backroom/Core/Album/AlbumDockPath.swift	min(max(1 - progress / 0.6, 0), 1)	max(1 - progress / 0.6, 0)	AlbumDockMorphTests	conversion plant: album-dock-morph
