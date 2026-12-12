@@ -67,27 +67,9 @@ struct DirectoryListingView: View {
     }
 
     private func loadDirectory() {
-        let fm = FileManager.default
-        guard let urls = try? fm.contentsOfDirectory(
-            at: directoryURL,
-            includingPropertiesForKeys: [.isDirectoryKey],
-            options: [.skipsHiddenFiles]
-        ) else { return }
-
-        let systemSkip: Set<String> = ["artwork", "archive", "lyrics", "flight", "snapshots"]
-        var dirs: [URL] = []
-        var files: [URL] = []
-        for url in urls {
-            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
-            if isDir {
-                if isRoot && systemSkip.contains(url.lastPathComponent.lowercased()) { continue }
-                dirs.append(url)
-            } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
-                files.append(url)
-            }
-        }
-        subdirectories = dirs.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
-        audioFiles = files.sorted { $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending }
+        guard let found = LibraryState.shared.folderContents(of: directoryURL, isRoot: isRoot) else { return }
+        subdirectories = found.folders
+        audioFiles = found.songFiles
     }
 
     private func track(for fileURL: URL) -> MediaItem {
