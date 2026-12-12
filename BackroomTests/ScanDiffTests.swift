@@ -212,15 +212,15 @@ final class ScanDiffTests: XCTestCase {
     }
 
     func testEmptiedFolderMessageListsFirstFiveThenCount() {
-        let folder = LibraryScanner.EmptiedFolder(
+        let folder = EmptiedFolder(
             url: URL(fileURLWithPath: "/music/Pink Tape"),
             contents: ["A", "B", "C", "D", "E", "F", "G"])
         XCTAssertEqual(folder.name, "Pink Tape")
         XCTAssertEqual(folder.contentsSummary, "A, B, C, D, E and 2 more")
         XCTAssertEqual(folder.message, "Before you deleted these, this folder contained: A, B, C, D, E and 2 more. Would you like to delete the now empty folder?")
-        let short = LibraryScanner.EmptiedFolder(url: folder.url, contents: ["A", "B"])
+        let short = EmptiedFolder(url: folder.url, contents: ["A", "B"])
         XCTAssertEqual(short.contentsSummary, "A, B")
-        let none = LibraryScanner.EmptiedFolder(url: folder.url, contents: [])
+        let none = EmptiedFolder(url: folder.url, contents: [])
         XCTAssertEqual(none.message, "Would you like to delete the now empty folder?")
     }
 
