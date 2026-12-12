@@ -18,6 +18,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
 - R13 (e), not built: the stand-alone program that runs copy-and-assign against Apple's Combine.
+- R23: `scripts/must-not-compile-ios.sh` skips the new `core` rows of Tests/MustNotCompile (Notice cases need Core, which that script does not compile); the Mac list's next run proves the skip and the changed count line.
 
 ## Owed by the Screens and App tests jobs (the Mac writer's lane)
 - The first pictures of the five named screens (C0 to C6); which leg made them and where they are.
