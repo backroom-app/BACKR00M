@@ -1,0 +1,6 @@
+test: scripts/tests/library-write-probes.test.sh
+time: 2026-12-12T17:33:01Z
+tree: 0d29b81029f4f1d2a1160f21aa605e165e68ad8d
+exit: 1
+failure:
+FAIL: a missing probe table passed
