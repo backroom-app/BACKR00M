@@ -284,7 +284,7 @@ struct PlayerDotMenuButton: View {
             let favorites = FavoritesStore.shared
             let menu = DotMenuButton.Coordinator(
                 favorited: favorites.isFavorite(songID: track.id),
-                onToggleFavorite: { LibraryState.shared.apply(.favorite(track, !favorites.isFavorite(songID: track.id)), reported: false) },
+                onToggleFavorite: { LibraryState.shared.apply(.favoriteToggled(track)) },
                 onAddToPlaylist: { AddToPlaylist.present([track]) },
                 onTrackInfo: { TrackInfoPresenter.trackInfo(track, from: anchor) }
             )
