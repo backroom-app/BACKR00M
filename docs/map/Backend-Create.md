@@ -562,7 +562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
