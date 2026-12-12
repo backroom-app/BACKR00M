@@ -10,7 +10,7 @@ Backroom/Core/Search/CatalogIdentity.swift	return !a.isEmpty && !b.isEmpty && a 
 Backroom/Core/NowPlaying/ScrubSnap.swift	min(reach, start / 2, (1 - start) / 2)	min(reach, start / 2)	ScrubSnapTests	review: end-side zone
 Backroom/Core/Library/AlbumOrder.swift	if y > bottom - edgeBand { return edgeMaxSpeed	if y > bottom - edgeBand { return -edgeMaxSpeed	AlbumOrderTests	conversion plant: album-order
 Backroom/Core/Models/MusicModels.swift	hasPrefix("video-ssl") == true	hasPrefix("video-ssl") == false	MusicModelsTests	conversion plant: music-models
-Backroom/Core/Create/BackroomLink.swift	text.first != "0"	text.first != "9"	BackroomLinkTests	conversion plant: backroom-link
+Backroom/Core/Create/BackroomLink.swift	text.first != "0"	true	BackroomLinkTests	conversion plant: backroom-link
 Backroom/Core/Support/SafeLog.swift	return "\(error.domain) \(error.code)"	return "\(error.domain) \(error.code) \(error.localizedDescription)"	SafeLogTests	rule: errors log SafeLog.error(error), domain and code only
 Backroom/Core/Shared/FavoriteSymbol.swift	favorited ? "star.slash" : "star"	favorited ? "star" : "star"	FavoriteSymbolTests	rule: favorite stars come only from FavoriteSymbol
 Backroom/Core/Search/AlbumFactsRules.swift	notes != nil || artworkURL != nil	notes != nil	AlbumFactsKeptTests	conversion plant: album-facts-kept
@@ -35,15 +35,15 @@ Backroom/Core/Downloads/DownloadReuse.swift	return soundSame == true	return soun
 Backroom/Core/Shared/BottomStack.swift	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap - 1)	BottomStackTests	conversion plant: bottom-stack
 Backroom/Core/History/PlaceNames.swift	let east = min(across, 360 - across) * squeeze	let east = across * squeeze	SessionPlacesTests	conversion plant: session-places
 Backroom/Core/Album/AlbumShelf.swift	if keptNames.contains(key) { continue }	if !keptNames.contains(key) { continue }	AlbumShelfTests	conversion plant: album-shelf
-Backroom/Core/Import/LibraryImportFile.swift	host.hasSuffix("spotify.com")	host.hasSuffix("com")	LibraryImportTests	conversion plant: library-import
+Backroom/Core/Import/LibraryImportFile.swift	host.hasSuffix("spotify.com")	host.contains("spotify.com")	LibraryImportTests	conversion plant: library-import
 Backroom/Core/Library/PageDotsPlacement.swift	if popupOpen && openProgress <= 0 { return 0 }	if popupOpen && openProgress < 0 { return 0 }	PageDotsTests	conversion plant: page-dots
 Backroom/Core/Library/MusicFolderChange.swift	scannedOnce || wasOff	scannedOnce && wasOff	FolderWatchRescanTests	conversion plant: folder-watch-rescan
-Backroom/Core/Album/AlbumDockPath.swift	min(max(1 - progress / 0.6, 0), 1)	min(max(1 - progress / 0.6, 0), 0.9)	AlbumDockMorphTests	conversion plant: album-dock-morph
+Backroom/Core/Album/AlbumDockPath.swift	min(max(1 - progress / 0.6, 0), 1)	max(1 - progress / 0.6, 0)	AlbumDockMorphTests	conversion plant: album-dock-morph
 Backroom/Core/Album/AlbumDockPath.swift	CGPoint(x: home.x, y: max(home.y, dock.midY))	CGPoint(x: home.x, y: min(home.y, dock.midY))	AlbumDockFlightTests	conversion plant: album-dock-flight
 Backroom/Core/Create/PausingClock.swift	banked + max(now - (since ?? now), 0)	banked + abs(now - (since ?? now))	PausingClockTests	conversion plant: pausing-clock
 Backroom/Core/Shared/ToastTop.swift	if nowPlayingOpen { return safeTop }	if nowPlayingOpen { return barBottom ?? safeTop }	ToastTopBarTests	conversion plant: toast-top-bar
 Backroom/Core/Modules/ModuleMoves.swift	if loaded.contains(declared)	if !loaded.contains(declared)	ModuleReloadIdTests	conversion plant: module-reload-id
-Backroom/Core/Artwork/ArtworkLimits.swift	return (200..<300).contains(status)	return (200..<299).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
+Backroom/Core/Artwork/ArtworkLimits.swift	return (200..<300).contains(status)	return (200...300).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
 Backroom/Core/History/PlaySessions.swift	calendar.dateInterval(of: .weekOfYear, for: now)	calendar.dateInterval(of: .day, for: now)	HistorySessionsTests	conversion plant: history-sessions
 Backroom/Core/Search/ArtistPhotoRules.swift	static let flatTolerance = 24	static let flatTolerance = 0	ArtistPhotoSourcesTests	rule: artist photo falls back when Apple's is blank or one flat color
 Backroom/Core/Albums/SoundMatchLimits.swift	tries < mostTries	tries <= mostTries	SoundMatchLimitsTests	conversion plant: sound-match-limits
@@ -61,7 +61,7 @@ Backroom/Core/Modules/ModuleMoves.swift	        settings + Data(key.utf8).base64
 Backroom/Core/Shared/Picture.swift	let own = side * Design.Shared.pictureCornerShare	let own = side * Design.Shared.pictureCornerShare * 2	PictureShapeTests	rule: a picture's corner is a fixed share of its size
 Backroom/Core/Support/AddressCheck.swift	return path.hasPrefix(base.hasSuffix("/") ? base : base + "/")	return path.hasPrefix(base)	ArtworkFileInsideTests	conversion plant: artwork-file-inside
 Backroom/Core/Artist/ArtistSongSource.swift	case .trackers: [.tracker]	case .trackers: [.tracker, .apple]	ArtistSongSourceTests	conversion plant: artist-song-source
-Backroom/Core/Shared/SongLength.swift	$0.doubleValue / 1000	$0.doubleValue / 100	ModuleSongLengthTests	conversion plant: module-song-length
+Backroom/Core/Shared/SongLength.swift	$0.doubleValue / 1000	$0.doubleValue	ModuleSongLengthTests	conversion plant: module-song-length
 Backroom/Core/Shared/SongLength.swift	guard let seconds = usable(seconds), seconds > 0 else { return nil }	guard let seconds = usable(seconds), seconds >= 0 else { return nil }	SongLengthRangeTests	conversion plant: song-length-range
 Backroom/Core/Lyrics/LyricMatch.swift	first { $0.isSynced && $0.offered != true }	first { $0.isSynced }	LyricPickTests	conversion plant: lyric-pick
 Backroom/Core/Library/PageDotsPlacement.swift	y: lane.maxY - container.minY - pillHeight / 2	y: lane.maxY * 0.5 - container.minY - pillHeight / 2	SwipeNoChaseTests	conversion plant: swipe-no-chase
@@ -92,11 +92,11 @@ Backroom/Core/History/SessionArtists.swift	for entry in entries where range.cont
 Backroom/Core/History/SessionArtists.swift	(totals[key]?.seconds ?? 0) + entry.heardSeconds)	entry.heardSeconds)	SessionArtistsTests	an artist's seconds are not added up across plays
 Backroom/Core/History/SessionArtists.swift	counts.values.sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }	counts.values.sorted { $0.plays != $1.plays ? $0.plays < $1.plays : $0.name < $1.name }	SessionArtistsTests	least played artist listed first
 Backroom/Core/Playback/ListenClock.swift	if delta >= 0, delta < 20 { heard += delta }	if delta >= 0, delta <= 20 { heard += delta }	ListenClockEdgeTests	a jump of exactly 20 s is a seek, not listening
-Backroom/Core/Create/EmailCode.swift	return after == longest || after - before > 1	return after == longest || after - before > 2	EmailCodePasteTests	a paste of two digits that completes a code submits
+Backroom/Core/Create/EmailCode.swift	return after == longest || after - before > 1	return after == longest || after - before >= 1	EmailCodePasteTests	a paste of two digits that completes a code submits
 Backroom/Core/Library/ZIPDirectory.swift	for (earlier, later) in zip(ordered, ordered.dropFirst()) where later.lowerBound < earlier.upperBound {	for (earlier, later) in zip(ordered, ordered.dropFirst()) where later.lowerBound < earlier.upperBound - 1 {	ZipOverlapTests	entries overlapping by one byte are refused
-Backroom/Core/Clean/WorkSafeWords.swift	if stem.count >= 3, let kind = words[stem] { return kind }	if stem.count >= 4, let kind = words[stem] { return kind }	WorkSafeStemTests	a three-letter stem plus a suffix is still recognized
+Backroom/Core/Clean/WorkSafeWords.swift	if stem.count >= 3, let kind = words[stem] { return kind }	if stem.count > 3, let kind = words[stem] { return kind }	WorkSafeStemTests	a three-letter stem plus a suffix is still recognized
 Backroom/Core/History/ListeningSession.swift	if snapshot.isPlaying, !wasPlaying, idle > Self.idleGap {	if snapshot.isPlaying, !wasPlaying, idle >= Self.idleGap {	ListeningSessionEdgeTests	a pause of exactly the idle gap does not start a new session
-Backroom/Core/History/ListeningSession.swift	case 5..<12: .morning	case 6..<12: .morning	ListeningSessionEdgeTests	5:00 is morning
+Backroom/Core/History/ListeningSession.swift	case 5..<12: .morning	case 5...12: .morning	ListeningSessionEdgeTests	12:00 is afternoon, not morning
 Backroom/Core/Artwork/FolderTrim.swift	for entry in entries.sorted(by: { $0.date < $1.date }) where total > limit && !keeping(entry.url) {	for entry in entries.sorted(by: { $0.date < $1.date }) where total >= limit && !keeping(entry.url) {	FolderTrimEvictionTests	eviction stops as soon as the folder fits the limit
 Backroom/Core/Artwork/FolderTrim.swift	for entry in entries.sorted(by: { $0.date < $1.date }) where total > limit && !keeping(entry.url) {	for entry in entries.sorted(by: { $0.date > $1.date }) where total > limit && !keeping(entry.url) {	FolderTrimEvictionTests	oldest files are evicted first
 Backroom/Core/Artwork/FolderTrim.swift	guard size >= 0, size <= limit else { return nil }	guard size >= 0, size < limit else { return nil }	FolderTrimEvictionTests	a file as big as the limit still fits
