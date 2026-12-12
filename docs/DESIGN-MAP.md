@@ -743,12 +743,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AddToPlaylistSheet** (`Library/PlaylistsView.swift`)
 
-- spacing 13: `Design.Library.addPlaylistRowGap` (line 419)
-- other 48: `Design.Library.addPlaylistArt` (line 420)
-- spacing 2: `Design.Space.xxs` (line 421)
-- spacing 13: `Design.Library.addPlaylistRowGap` (line 449)
-- other 48: `Design.Library.addPlaylistArt` (line 450)
-- spacing 2: `Design.Space.xxs` (line 451)
+- spacing 13: `Design.Library.addPlaylistRowGap` (line 417)
+- other 48: `Design.Library.addPlaylistArt` (line 418)
+- spacing 2: `Design.Space.xxs` (line 419)
+- spacing 13: `Design.Library.addPlaylistRowGap` (line 447)
+- other 48: `Design.Library.addPlaylistArt` (line 448)
+- spacing 2: `Design.Space.xxs` (line 449)
 
 **PlaylistsView** (`Library/PlaylistsView.swift`)
 
