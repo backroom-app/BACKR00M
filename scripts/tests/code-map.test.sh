@@ -15,17 +15,20 @@ want() {
 }
 want Core-Shared.md '### Tune (struct)'
 want Core-Shared.md '- `let title: String` (Core/Shared/Tune.swift:2)'
-want Core-Shared.md 'Used by 3 files: `Backend/Playback/Player.swift` 1, `Backend/Store/Cache.swift` 1, `Views/Shared/Row.swift` 1'
+want Core-Shared.md 'Used by 4 files: `Backend/Playback/Player.swift` 1, `Backend/Store/Cache.swift` 1, `Backend/Store/Disk.swift` 1, `Views/Shared/Row.swift` 1'
 want Backend-Playback.md '- `func play(_ song: Tune)` (Backend/Playback/Player.swift:3)'
 want Backend-Playback.md '### isDownloaded (2 types)'
 want Backend-Playback.md '- SongPlayer: `Backend/Playback/Player.swift:2`'
 want Core-Shared.md '- Tune: `Core/Shared/Tune.swift:3`'
 want INDEX.md '- `isDownloaded` (2): SongPlayer (`Backend/Playback/Player.swift:2`), Tune (`Core/Shared/Tune.swift:3`)'
 want App.md 'Uses: TuneRow'
-want APIs.md '- TuneCache: `static func keep(_ tune: Tune)` (line 2); called from `Views/Shared/Row.swift`'
-want APIs.md 'Not built: the file is not there yet.'
-want APIs.md '- `Views/Shared/Row.swift` (1): SongPlayer'
-head -1 $tmpdir/docs/map/INDEX.md | grep -qx 'Loose ends: 1' || { print -r -- "INDEX.md does not start with Loose ends: 1"; fail=1 }
+want Jobs.md '- TuneCache: `static func keep(_ tune: Tune)` (line 2); called from `Views/Shared/Row.swift`'
+want Jobs.md 'Not built: the file is not there yet.'
+want Jobs.md '- `Views/Shared/Row.swift` (1): TuneDisk'
+want Jobs.md '- `Backend/Playback/Player.swift` (1): Tune'
+want Jobs.md '- Network, Lyrics: touched only where a job needs it.'
+grep -qF -- '- `Views/Shared/Row.swift` (1): TuneCache' $tmpdir/docs/map/Jobs.md && { print -r -- "a front door type was counted as a loose end"; fail=1 }
+head -1 $tmpdir/docs/map/INDEX.md | grep -qxF 'Loose ends: Cache 1 · Later 4 (total 5)' || { print -r -- "INDEX.md does not start with the per-job loose ends"; fail=1 }
 grep -qF 'Loose ends: ' $tmpdir/docs/map/network.html || { print -r -- "network.html has no loose ends count"; fail=1 }
 grep -q 'hidden' $tmpdir/docs/map/Backend-Playback.md && { print -r -- "a private function was listed"; fail=1 }
 grep -qE '<(script|link)[^>]+(src|href)=' $tmpdir/docs/map/network.html && { print -r -- "network.html loads an outside file"; fail=1 }
@@ -35,7 +38,7 @@ print -r -- "}" >> $tmpdir/Backroom/Backend/Store/Cache.swift
 out=$(CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check) && { print -r -- "a map out of date with an edited file passed"; fail=1 }
 print -r -- "$out" | grep -qF 'Run: python3 scripts/code-map.py --write' || { print -r -- "the check does not say how to rewrite the map"; fail=1 }
 CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --write
-grep -qF 'func stop()' $tmpdir/docs/map/APIs.md || { print -r -- "a new API function did not show"; fail=1 }
-print -r -- "- Later: \`Backroom/Core/Shared/Later.swift\` — now gone" > $tmpdir/docs/API.md
+grep -qF 'func stop()' $tmpdir/docs/map/Jobs.md || { print -r -- "a new front door function did not show"; fail=1 }
+print -r -- "- Later: \`Backroom/Core/Shared/Later.swift\` — folders: \`Backroom/Core\` — now wider" > $tmpdir/docs/API.md
 CODE_MAP_ROOT=$tmpdir python3 scripts/code-map.py --check >/dev/null && { print -r -- "a map out of date with docs/API.md passed"; fail=1 }
 exit $fail
