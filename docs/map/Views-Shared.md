@@ -1922,7 +1922,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2301,7 +2301,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1610`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1614`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2402,7 +2402,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
@@ -2448,7 +2448,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
@@ -2694,7 +2694,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
-- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
