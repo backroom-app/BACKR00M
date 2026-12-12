@@ -3,8 +3,8 @@ import Foundation
 struct Notice: Equatable, Sendable, ExpressibleByStringInterpolation, CustomStringConvertible {
     let text: String
 
-    init(stringLiteral text: String) {
-        self.text = text
+    init(stringLiteral text: StaticString) {
+        self.text = text.description
     }
 
     init(stringInterpolation: StringInterpolation) {
@@ -28,8 +28,8 @@ struct Notice: Equatable, Sendable, ExpressibleByStringInterpolation, CustomStri
             text.reserveCapacity(literalCapacity)
         }
 
-        mutating func appendLiteral(_ literal: String) {
-            text += literal
+        mutating func appendLiteral(_ literal: StaticString) {
+            text += literal.description
         }
 
         mutating func appendInterpolation(_ number: Int) {
