@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-546 values, 1445 uses.
+545 values, 1444 uses.
 
 ## Shared values
 
@@ -640,18 +640,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
-- padding 7: `Design.Library.albumCellLabelTop` (line 401)
+- padding 7: `Design.Library.albumCellLabelTop` (line 400)
 
 **LibraryAlbumLabels** (`Library/LibraryListsView.swift`)
 
-- padding 2: `Design.Space.xxs` (line 422)
+- padding 2: `Design.Space.xxs` (line 421)
 
 **LibraryAlbumsView** (`Library/LibraryListsView.swift`)
 
-- padding 20: `Design.Page.side` (line 326)
-- padding 12: `Design.Space.l` (line 327)
-- padding 20: `Design.Page.side` (line 354)
-- padding 12: `Design.Space.l` (line 355)
+- padding 20: `Design.Page.side` (line 325)
+- padding 12: `Design.Space.l` (line 326)
+- padding 20: `Design.Page.side` (line 353)
+- padding 12: `Design.Space.l` (line 354)
 
 **LibraryArtistsView** (`Library/LibraryListsView.swift`)
 
@@ -835,7 +835,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-141 values of its own (`Design.NowPlaying`).
+140 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -899,17 +899,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PlaybackBarRow** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- constant 40: `Design.NowPlaying.commentWaveHeight` (line 219)
-- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 220)
-- constant 28.18: `Design.NowPlaying.progressBarTop` (line 221)
-- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 222)
-- constant 326: `Design.NowPlaying.progressBarWidth` (line 223)
-- constant 40: `Design.NowPlaying.progressTimeColumn` (line 224)
-- font 12: `Design.TextSize.caption` (line 284)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 299)
-- font 12: `Design.TextSize.caption` (line 302)
-- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 309)
-- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 317)
+- constant 40: `Design.NowPlaying.commentWaveHeight` (line 218)
+- constant 48: `Design.NowPlaying.commentWaveExpandedHeight` (line 219)
+- constant 28.18: `Design.NowPlaying.progressBarTop` (line 220)
+- constant 342: `Design.NowPlaying.progressBarSlotWidth` (line 221)
+- constant 326: `Design.NowPlaying.progressBarWidth` (line 222)
+- constant 40: `Design.NowPlaying.progressTimeColumn` (line 223)
+- font 12: `Design.TextSize.caption` (line 283)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 298)
+- font 12: `Design.TextSize.caption` (line 301)
+- size 14.133: `Design.NowPlaying.progressTimeHeight` (line 308)
+- padding 5.73: `Design.NowPlaying.progressLabelTop` (line 316)
 
 **ProgressBarView** (`NowPlaying/NowPlayingProgressBars.swift`)
 
@@ -921,9 +921,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **WaveformShape** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- other 2: `Design.NowPlaying.waveBarGap` (line 394)
-- other 2: `Design.NowPlaying.waveBarGap` (line 394)
-- other 0.5: `Design.NowPlaying.waveBarPressedGap` (line 394)
+- other 2: `Design.NowPlaying.waveBarGap` (line 393)
+- other 2: `Design.NowPlaying.waveBarGap` (line 393)
+- other 0.5: `Design.NowPlaying.waveBarPressedGap` (line 393)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 
@@ -1104,66 +1104,65 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongCommentRow** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 10: `Design.Space.ml` (line 418)
-- spacing 3: `Design.NowPlaying.commentRowGap` (line 421)
-- padding 7: `Design.NowPlaying.commentReplyVertical` (line 438)
-- padding 9: `Design.NowPlaying.commentRowVertical` (line 438)
-- corner 12: `Design.Corner.card` (line 440)
-- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 440)
-- padding 40: `Design.NowPlaying.commentReplyIndent` (line 453)
-- spacing 6: `Design.Space.s` (line 460)
-- spacing 4: `Design.Space.xs` (line 466)
-- spacing 6: `Design.Space.s` (line 474)
-- spacing 3: `Design.NowPlaying.iconGap` (line 499)
-- spacing 16: `Design.Space.xl` (line 535)
-- padding 2: `Design.Space.xxs` (line 553)
-- spacing 1: `Design.NowPlaying.commentLikeGap` (line 568)
-- size 34: `Design.NowPlaying.commentLikeWidth` (line 579)
-- size 40: `Design.NowPlaying.commentLikeHeight` (line 579)
+- spacing 10: `Design.Space.ml` (line 416)
+- spacing 3: `Design.NowPlaying.commentRowGap` (line 419)
+- padding 7: `Design.NowPlaying.commentReplyVertical` (line 436)
+- padding 9: `Design.NowPlaying.commentRowVertical` (line 436)
+- corner 12: `Design.Corner.card` (line 438)
+- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 438)
+- padding 40: `Design.NowPlaying.commentReplyIndent` (line 451)
+- spacing 6: `Design.Space.s` (line 458)
+- spacing 4: `Design.Space.xs` (line 464)
+- spacing 6: `Design.Space.s` (line 472)
+- spacing 3: `Design.NowPlaying.iconGap` (line 497)
+- spacing 16: `Design.Space.xl` (line 533)
+- padding 2: `Design.Space.xxs` (line 551)
+- spacing 1: `Design.NowPlaying.commentLikeGap` (line 566)
+- size 34: `Design.NowPlaying.commentLikeWidth` (line 577)
+- size 40: `Design.NowPlaying.commentLikeHeight` (line 577)
 
 **SongCommentTimeButton** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 4: `Design.Space.xs` (line 378)
-- padding 12: `Design.Space.l` (line 391)
-- size 32: `Design.Control.small` (line 392)
+- spacing 4: `Design.Space.xs` (line 376)
+- padding 12: `Design.Space.l` (line 389)
+- size 32: `Design.Control.small` (line 390)
 
 **SongCommentsPane** (`NowPlaying/SongCommentsViews.swift`)
 
-- constant 481: `Design.NowPlaying.commentsPaneHeight` (line 161)
-- padding 14: `Design.NowPlaying.commentChipsTop` (line 171)
-- padding 20: `Design.Page.side` (line 172)
-- spacing 6: `Design.Space.s` (line 193)
-- spacing 4: `Design.Space.xs` (line 206)
-- size 32: `Design.Control.small` (line 213)
-- padding 6: `Design.Space.s` (line 214)
-- spacing 6: `Design.NowPlaying.commentChipGap` (line 226)
-- size 11: `Design.NowPlaying.commentEqualizerWidth` (line 232)
-- size 12: `Design.NowPlaying.commentEqualizerHeight` (line 232)
-- padding 12: `Design.Space.l` (line 235)
-- size 32: `Design.Control.small` (line 236)
-- padding 48: `Design.NowPlaying.commentEmptyTop` (line 253)
-- padding 20: `Design.Page.side` (line 261)
-- padding 8: `Design.Space.m` (line 262)
-- padding 12: `Design.Space.l` (line 263)
-- size 60: `Design.NowPlaying.commentComposerSlot` (line 289)
-- padding 12: `Design.Space.l` (line 293)
-- padding 6: `Design.Space.s` (line 294)
-- size 140: `Design.NowPlaying.commentKeyboardShade` (line 299)
+- padding 14: `Design.NowPlaying.commentChipsTop` (line 169)
+- padding 20: `Design.Page.side` (line 170)
+- spacing 6: `Design.Space.s` (line 191)
+- spacing 4: `Design.Space.xs` (line 204)
+- size 32: `Design.Control.small` (line 211)
+- padding 6: `Design.Space.s` (line 212)
+- spacing 6: `Design.NowPlaying.commentChipGap` (line 224)
+- size 11: `Design.NowPlaying.commentEqualizerWidth` (line 230)
+- size 12: `Design.NowPlaying.commentEqualizerHeight` (line 230)
+- padding 12: `Design.Space.l` (line 233)
+- size 32: `Design.Control.small` (line 234)
+- padding 48: `Design.NowPlaying.commentEmptyTop` (line 251)
+- padding 20: `Design.Page.side` (line 259)
+- padding 8: `Design.Space.m` (line 260)
+- padding 12: `Design.Space.l` (line 261)
+- size 60: `Design.NowPlaying.commentComposerSlot` (line 287)
+- padding 12: `Design.Space.l` (line 291)
+- padding 6: `Design.Space.s` (line 292)
+- size 140: `Design.NowPlaying.commentKeyboardShade` (line 297)
+- spacing 6: `Design.Space.s` (line 307)
 - spacing 6: `Design.Space.s` (line 309)
-- spacing 6: `Design.Space.s` (line 311)
-- size 26: `Design.NowPlaying.commentReplyX` (line 322)
-- size 26: `Design.NowPlaying.commentReplyX` (line 322)
-- padding 8: `Design.Space.m` (line 328)
-- spacing 8: `Design.Space.m` (line 330)
-- padding 16: `Design.Space.xl` (line 354)
-- padding 6: `Design.Space.s` (line 355)
-- size 44: `Design.Control.tap` (line 356)
-- corner 22: `Design.NowPlaying.commentComposerCorner` (line 357)
+- size 26: `Design.NowPlaying.commentReplyX` (line 320)
+- size 26: `Design.NowPlaying.commentReplyX` (line 320)
+- padding 8: `Design.Space.m` (line 326)
+- spacing 8: `Design.Space.m` (line 328)
+- padding 16: `Design.Space.xl` (line 352)
+- padding 6: `Design.Space.s` (line 353)
+- size 44: `Design.Control.tap` (line 354)
+- corner 22: `Design.NowPlaying.commentComposerCorner` (line 355)
 
 **View** (`NowPlaying/SongCommentsViews.swift`)
 
-- padding 8: `Design.Space.m` (line 612)
-- size 22: `Design.NowPlaying.commentBadgeHeight` (line 613)
+- padding 8: `Design.Space.m` (line 610)
+- size 22: `Design.NowPlaying.commentBadgeHeight` (line 611)
 
 **TrackInfoBody** (`NowPlaying/TrackInfoPopoverView.swift`)
 
@@ -1440,10 +1439,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 225)
-- size 29: `Design.Settings.settingsIconTile` (line 229)
-- size 29: `Design.Settings.settingsIconTile` (line 229)
-- corner 7: `Design.Settings.settingsIconCorner` (line 230)
+- spacing 12: `Design.Space.l` (line 208)
+- size 29: `Design.Settings.settingsIconTile` (line 212)
+- size 29: `Design.Settings.settingsIconTile` (line 212)
+- corner 7: `Design.Settings.settingsIconCorner` (line 213)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1622,7 +1621,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 
-- padding 10: `Design.Space.ml` (line 117)
+- padding 10: `Design.Space.ml` (line 126)
 
 **SongPages** (`Shared/SongPages.swift`)
 
@@ -1697,35 +1696,35 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Shared.glassFieldHeight` (line 208)
-- constant 8: `Design.Space.m` (line 209)
-- constant 3: `Design.Shared.listFirstBoxTop` (line 212)
+- constant 44: `Design.Shared.glassFieldHeight` (line 197)
+- constant 8: `Design.Space.m` (line 198)
+- constant 3: `Design.Shared.listFirstBoxTop` (line 201)
 
 **GlassFieldBox** (`Shared/ToolbarChrome.swift`)
 
-- padding 16: `Design.Space.xl` (line 221)
+- padding 16: `Design.Space.xl` (line 210)
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 258)
-- padding 4: `Design.Space.xs` (line 270)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 279)
-- padding 4: `Design.Space.xs` (line 282)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 285)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 247)
+- padding 4: `Design.Space.xs` (line 259)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 268)
+- padding 4: `Design.Space.xs` (line 271)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 274)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
-- size 22: `Design.Shared.topBarGlyphWidth` (line 180)
-- size 21: `Design.Shared.topBarGlyphHeight` (line 180)
-- size 30: `Design.Shared.topBarGlassSize` (line 182)
-- size 30: `Design.Shared.topBarGlassSize` (line 182)
-- size 30: `Design.Shared.topBarGlassSize` (line 185)
-- size 30: `Design.Shared.topBarGlassSize` (line 185)
+- size 22: `Design.Shared.topBarGlyphWidth` (line 169)
+- size 21: `Design.Shared.topBarGlyphHeight` (line 169)
+- size 30: `Design.Shared.topBarGlassSize` (line 171)
+- size 30: `Design.Shared.topBarGlassSize` (line 171)
+- size 30: `Design.Shared.topBarGlassSize` (line 174)
+- size 30: `Design.Shared.topBarGlassSize` (line 174)
 
 **TopBarSize** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Control.tap` (line 79)
-- constant 8: `Design.Space.m` (line 80)
+- constant 44: `Design.Control.tap` (line 68)
+- constant 8: `Design.Space.m` (line 69)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
@@ -1773,21 +1772,21 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 110)
-- spacing 12: `Design.Space.l` (line 113)
-- spacing 2: `Design.Space.xxs` (line 116)
-- padding 8: `Design.Space.m` (line 131)
+- constant 58: `Design.Social.reactionCover` (line 118)
+- spacing 12: `Design.Space.l` (line 121)
+- spacing 2: `Design.Space.xxs` (line 124)
+- padding 8: `Design.Space.m` (line 138)
 
 **SocialReactionSheet** (`Social/SocialInbox.swift`)
 
-- spacing 20: `Design.Space.xxl` (line 40)
-- other 200: `Design.Social.reactionSheetCover` (line 42)
-- spacing 2: `Design.Space.xxs` (line 49)
+- spacing 20: `Design.Space.xxl` (line 42)
+- other 200: `Design.Social.reactionSheetCover` (line 44)
+- spacing 2: `Design.Space.xxs` (line 51)
 - padding 12: `Design.Space.l` (line 57)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 102)
+- padding 6: `Design.Space.s` (line 110)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
@@ -1934,10 +1933,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 4: `Design.Space.xs` (line 210)
 - padding 4: `Design.Space.xs` (line 212)
 - corner 4: `Design.Space.xs` (line 213)
-- size 34: `Design.Social.podiumBadge` (line 219)
-- size 34: `Design.Social.podiumBadge` (line 219)
-- padding 18: `Design.Social.podiumMedalBottom` (line 223)
-- padding 64: `Design.Social.podiumDrop` (line 232)
+- size 34: `Design.Social.podiumBadge` (line 218)
+- size 34: `Design.Social.podiumBadge` (line 218)
+- padding 18: `Design.Social.podiumMedalBottom` (line 222)
+- padding 64: `Design.Social.podiumDrop` (line 231)
 
 **SocialRecapReveal** (`Social/SocialRecapReveal.swift`)
 
