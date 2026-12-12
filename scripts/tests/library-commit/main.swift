@@ -4,7 +4,7 @@ let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _
                            unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                            renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                            createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                           playlistHistory: { _ in false }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
+                           playlistHistory: { _ in false }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in }, files: .unused)
 
 let songIDs = [
     "local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3",
