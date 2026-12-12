@@ -350,3 +350,4 @@ scripts/core-release.sh
 scripts/tests/core-release.test.sh
 scripts/tests/library-write.test.sh
 scripts/tests/build-label.test.sh
+scripts/tests/screens-take.test.sh
