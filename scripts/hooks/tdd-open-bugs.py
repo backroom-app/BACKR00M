@@ -3,7 +3,7 @@ import datetime, hashlib, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from workflow_transcript import entries, is_owner_message, warn_once
 
-BUG = re.compile(r"\b(doesn't|does not|don't work|isn't|is not|aren't|not working|broken|still|wrong|missing|too (small|big|far|close|slow|fast)|can't|cannot|won't|no longer|crash\w*|bug)\b")
+BUG = re.compile(r"\b(doesn't|does not|don't work|isn't|is not|aren't|not working|broken|still|wrong|missing|too (small|big|far|close|slow|fast)|can't|cannot|won't|no longer|crash\w*|bug|lag\w*|slow\w*|stutter\w*|hitch\w*|freez\w*|froze\w*|smooth\w*|jank\w*|choppy)\b")
 PORTS = ("Backroom/Views/MCUI/", "Backroom/Views/MusicNP/")
 data = json.load(sys.stdin)
 if data.get("stop_hook_active"):
@@ -72,22 +72,23 @@ for record in git("log", "-200", "--format=%H %ct%n%B%x00").split("\0"):
     h, ct = head.split()
     commits.append((h, int(ct)))
     messages[h] = msg
+oldest = list(reversed(commits))
+place = {h[:9]: i for i, (h, _) in enumerate(oldest)}
 for b in bugs:
-    if b.get("closed"):
-        continue
-    for h, ct in reversed(commits):
+    last = (b.get("closed") or b.get("reopened") or {}).get("commit")
+    for h, ct in oldest[place.get(last, -1) + 1:]:
         if ct < b["time"]:
             continue
         msg = messages[h]
-        said = {k: v for k, v in re.findall(r"^(Not-a-bug|No-test|Closes-bug):(.*)$", msg, re.M) if quotes(b["text"], v)}
-        if "Not-a-bug" in said:
+        said = {k: v for k, v in re.findall(r"^(Not-a-bug|No-test|Closes-bug|Reopens-bug):(.*)$", msg, re.M) if quotes(b["text"], v)}
+        if "Reopens-bug" in said:
+            b["closed"], b["reopened"] = None, {"commit": h[:9]}
+        elif "Not-a-bug" in said:
             b["closed"] = {"commit": h[:9], "how": "not a bug"}
         elif "No-test" in said:
             b["closed"] = {"commit": h[:9], "how": "no-test"}
         elif "Closes-bug" in said and red_proved(h):
             b["closed"] = {"commit": h[:9], "how": "red test"}
-        if b.get("closed"):
-            break
 
 if bugs:
     os.makedirs(os.path.dirname(store), exist_ok=True)
