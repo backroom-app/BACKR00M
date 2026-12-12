@@ -1,0 +1,6 @@
+test: scripts/tests/probe-passes-taps.test.sh
+time: 2026-12-12T04:02:32Z
+head: 47abf46e36be0d47ca8ef373416b1fb719819ac4
+exit: 1
+failure:
+TabBarControllerProbe is a full-size view that takes taps: after the album Edit panel closes, the album page can't be pressed (owner, Dec 12). Its view must let touches through (isUserInteractionEnabled = false)

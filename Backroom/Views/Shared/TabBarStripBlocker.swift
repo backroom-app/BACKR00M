@@ -6,6 +6,7 @@ struct TabBarControllerProbe: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ProbeView {
         let view = ProbeView()
+        view.isUserInteractionEnabled = false
         view.found = found
         return view
     }
