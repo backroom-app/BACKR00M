@@ -1,21 +1,24 @@
 import Foundation
 
+protocol PlainSaid: Error {}
+
 enum PlainReason {
-    static func playFailure(_ error: Error, provider: String?, online: Bool?) -> Notice {
+    static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {
+        if error.isCancellation { return nil }
         if online == false || isOffline(error) { return "You're offline." }
         let why = reason(error)
         guard let provider else { return why }
         return "\(name: provider) isn't working right now. \(why)"
     }
 
-    static func isOffline(_ error: Error) -> Bool {
+    static func isOffline(_ error: any Error) -> Bool {
         guard let code = (error as? URLError)?.code else { return false }
         return [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed,
                 .internationalRoamingOff].contains(code)
     }
 
-    private static func reason(_ error: Error) -> Notice {
-        if let playback = error as? PlaybackCoordinator.PlaybackError { return Notice.error(playback) ?? "Something went wrong while loading the song." }
+    private static func reason(_ error: any Error) -> Notice {
+        if error is PlainSaid { return Notice.error(error) ?? "Something went wrong while loading the song." }
         guard let code = (error as? URLError)?.code else { return "Something went wrong while loading the song." }
         switch code {
         case .timedOut:
