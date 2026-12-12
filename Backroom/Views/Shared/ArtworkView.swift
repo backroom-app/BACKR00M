@@ -143,11 +143,18 @@ extension View {
     }
 }
 
+extension ArtworkView {
+    init(cover: SongCover.Shown, size: CGFloat, fit: PictureFit = .alone, keepsOnDisk: Bool = false) {
+        self.init(url: cover.url, size: size, fit: fit, keepsOnDisk: keepsOnDisk, dimmed: cover.dimmed)
+    }
+}
+
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
     var fit: PictureFit = .alone
     var keepsOnDisk: Bool = false
+    var dimmed: Bool = false
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
@@ -236,6 +243,7 @@ struct ArtworkView: View {
                 Image(uiImage: shown)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
+                    .opacity(dimmed ? Design.Shared.goneCoverOpacity : 1)
             } else {
                 // Remote misses load through the retry task below (shared,
                 // de-duplicated cache). An AsyncImage here fetched every cover
