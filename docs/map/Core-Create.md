@@ -128,7 +128,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:93`
 
@@ -195,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (4 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Artwork/ImageStore.swift:222`
+- ImageStore: `Backend/Artwork/ImageStore.swift:223`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:159`
 
@@ -239,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### send (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
@@ -282,7 +282,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### source (5 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
-- ImageKey: `Backend/Artwork/ImageStore.swift:40`
+- ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`

@@ -165,7 +165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### object (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:63`
-- ImagePayload: `Backend/Artwork/ImageStore.swift:46`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:47`
 - LaunchHooks: `Debug/LaunchHooks.swift:45`
 
 ### pinAnimatedArtwork (2 types)

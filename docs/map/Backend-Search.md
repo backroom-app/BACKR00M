@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 303 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Support (3), Backend-Library (2), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
+Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Core-Shared (5), Backend-Artwork (4), Backend-Support (3), Backend-Library (2), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -35,7 +35,7 @@ Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
 Used by 7 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 4, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
-Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtworkStore, CacheMisses, Covers, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
+Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
 
 - `nonisolated static let file` (Backend/Search/AlbumFactsStore.swift:9)
 - `nonisolated static func all() -> Saved` (Backend/Search/AlbumFactsStore.swift:12)
@@ -43,14 +43,14 @@ Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggesti
 - `static func facts(title: String, artist: String) -> AppleSearchSuggestions.AlbumFacts?` (Backend/Search/AlbumFactsStore.swift:38)
 - `static func needsFetch(title: String, artist: String) -> Bool` (Backend/Search/AlbumFactsStore.swift:44)
 - `static func save(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String)` (Backend/Search/AlbumFactsStore.swift:49)
-- `static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, fileExists: (URL) -> Bool) -> Bool` (Backend/Search/AlbumFactsStore.swift:61)
+- `static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, saved: (String) -> URL?) -> Bool` (Backend/Search/AlbumFactsStore.swift:61)
 - `static func hasOwnCover(_ item: MediaItem) -> Bool` (Backend/Search/AlbumFactsStore.swift:89)
-- `static func resolved(_ item: MediaItem) -> MediaItem` (Backend/Search/AlbumFactsStore.swift:99)
-- `static func resolved(_ items: [MediaItem]) -> [MediaItem]` (Backend/Search/AlbumFactsStore.swift:103)
-- `static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async` (Backend/Search/AlbumFactsStore.swift:113)
-- `static func catalogTrackID(of album: LocalAlbum) -> String?` (Backend/Search/AlbumFactsStore.swift:117)
-- `static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts?` (Backend/Search/AlbumFactsStore.swift:124)
-- `static func fillCover(of album: LocalAlbum) async` (Backend/Search/AlbumFactsStore.swift:135)
+- `static func resolved(_ item: MediaItem) -> MediaItem` (Backend/Search/AlbumFactsStore.swift:98)
+- `static func resolved(_ items: [MediaItem]) -> [MediaItem]` (Backend/Search/AlbumFactsStore.swift:102)
+- `static func applyArtwork(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async` (Backend/Search/AlbumFactsStore.swift:112)
+- `static func catalogTrackID(of album: LocalAlbum) -> String?` (Backend/Search/AlbumFactsStore.swift:116)
+- `static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts?` (Backend/Search/AlbumFactsStore.swift:123)
+- `static func fillCover(of album: LocalAlbum) async` (Backend/Search/AlbumFactsStore.swift:134)
 
 ### AlbumTrackList (struct)
 
@@ -833,8 +833,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumID (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:60`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
@@ -848,7 +848,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
 - LibraryState: `Backend/State/LibraryState.swift:255`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
@@ -877,7 +877,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -964,7 +964,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:93`
 
@@ -1028,9 +1028,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fetch (3 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:124`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:123`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
-- Covers: `Backend/Artwork/Covers.swift:200`
+- Covers: `Backend/Artwork/Covers.swift:199`
 
 ### file (7 types)
 
@@ -1198,7 +1198,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
@@ -1242,7 +1242,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### order (7 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:56`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:48`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
@@ -1354,7 +1354,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### resolved (4 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:99`, `Backend/Search/AlbumFactsStore.swift:103`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:98`, `Backend/Search/AlbumFactsStore.swift:102`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
@@ -1388,7 +1388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:103`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -1588,7 +1588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:55`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:47`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
