@@ -370,7 +370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### source (5 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:16`
-- ImageKey: `Backend/Store/ImageStore.swift:39`
+- ImageKey: `Backend/Store/ImageStore.swift:40`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Store/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

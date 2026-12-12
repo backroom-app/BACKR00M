@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (66), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Backend-Store (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Backend-Artwork (3), Backend-Support (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Core-Tracker (1).
+Uses types from: Views-Shared (64), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Backend-Artwork (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Backend-Support (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Store (1), Core-Tracker (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -106,7 +106,7 @@ Declared: `Views/Album/AlbumBackdrop.swift:38`
 
 Used by 3 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1
 
-Uses: AlbumBackdropBlur, ArtworkCache, ArtworkView, Design, DiscBackdropLayer, DiscBackdropTops, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `let url: URL?` (Views/Album/AlbumBackdrop.swift:39)
 - `func makeUIView(context: Context) -> TouchlessView` (Views/Album/AlbumBackdrop.swift:41)
@@ -119,7 +119,7 @@ Declared: `Views/Album/AlbumBackdrop.swift:59`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumBackdropBlur, ArtworkCache, ArtworkView, Design, DiscBackdropLayer, DiscBackdropTops, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `var url: URL?` (Views/Album/AlbumBackdrop.swift:60)
 
@@ -129,12 +129,12 @@ Declared: `Views/Album/AlbumBackdrop.swift:125`
 
 Used by 1 files: `Views/Album/AlbumZoomPush.swift` 2
 
-Uses: AlbumBackdrop, ArtworkCache, ArtworkView, Design, DiscBackdropLayer, DiscBackdropTops, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `static let canvasScale` (Views/Album/AlbumBackdrop.swift:129)
-- `static func cached(_ url: URL?) -> UIImage?` (Views/Album/AlbumBackdrop.swift:144)
-- `static func prepare(_ url: URL?)` (Views/Album/AlbumBackdrop.swift:149)
-- `static func load(_ url: URL) async -> UIImage?` (Views/Album/AlbumBackdrop.swift:155)
+- `static func cached(_ url: URL?) -> UIImage?` (Views/Album/AlbumBackdrop.swift:143)
+- `static func prepare(_ url: URL?)` (Views/Album/AlbumBackdrop.swift:148)
+- `static func load(_ url: URL) async -> UIImage?` (Views/Album/AlbumBackdrop.swift:154)
 
 ### AlbumDescription (struct)
 
@@ -299,7 +299,7 @@ Declared: `Views/Album/AlbumDrawClock.swift:6`
 
 Used by 5 files: `Debug/FrameHitchMeter.swift` 2, `Views/Album/AlbumDetailView.swift` 8, `Views/Album/AlbumSongRow.swift` 2, `Views/Album/AlbumZoomPush.swift` 4, `Views/Album/LocalAlbumView.swift` 4
 
-Uses: AlbumLandingMeter, ArtworkCache, ArtworkView, FrameHitchMeter, TouchLog, TrailingSwipeMarker.View
+Uses: AlbumLandingMeter, Covers, FrameHitchMeter, TouchLog, TrailingSwipeMarker.View
 
 - `private(set) static var generation` (Views/Album/AlbumDrawClock.swift:10)
 - `static func tileTapped(generation page: Int? = nil)` (Views/Album/AlbumDrawClock.swift:17)
@@ -440,7 +440,7 @@ Declared: `Views/Album/AlbumDrawClock.swift:95`
 
 Used by: no other file.
 
-Uses: AlbumDrawClock, ArtworkCache, ArtworkView, FrameHitchMeter, TouchLog, TrailingSwipeMarker.View
+Uses: AlbumDrawClock, Covers, FrameHitchMeter, TouchLog, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Album/AlbumDrawClock.swift:96)
 - `func start()` (Views/Album/AlbumDrawClock.swift:105)
@@ -547,7 +547,7 @@ Declared: `Views/Album/AlbumZoomPush.swift:6`
 
 Used by 1 files: `Views/Album/AlbumPageHost.swift` 4
 
-Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageNavigator, AlbumPageRetirement, AlbumVersionsPage, AlbumZoomGrid, ArtworkView, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
+Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageNavigator, AlbumPageRetirement, AlbumVersionsPage, AlbumZoomGrid, ArtworkView, Covers, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
 
 - `static var downAt: CFAbsoluteTime` (Views/Album/AlbumZoomPush.swift:7)
 - `static var tapAt: CFAbsoluteTime` (Views/Album/AlbumZoomPush.swift:8)
@@ -661,16 +661,16 @@ Uses: AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageDismiss
 
 ### AlbumPageNavigator (struct)
 
-Declared: `Views/Album/AlbumZoomPush.swift:247`
+Declared: `Views/Album/AlbumZoomPush.swift:250`
 
 Used by 1 files: `Views/Album/AlbumPageLink.swift` 1
 
-Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumOpenClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageRetirement, AlbumVersionsPage, AlbumZoomGrid, ArtworkView, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
+Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumOpenClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageRetirement, AlbumVersionsPage, AlbumZoomGrid, ArtworkView, Covers, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
 
-- `weak var nav: UINavigationController?` (Views/Album/AlbumZoomPush.swift:248)
-- `func push<Page: View>(_ page: Page, zoomSource: (() -> UIView?)? = nil)` (Views/Album/AlbumZoomPush.swift:250)
-- `func push(_ host: AlbumPageHost)` (Views/Album/AlbumZoomPush.swift:254)
-- `func makeHost<Page: View>(_ page: Page, name: String = "", zoomSource: (() -> UIView?)? = nil) -> AlbumPageHost` (Views/Album/AlbumZoomPush.swift:266)
+- `weak var nav: UINavigationController?` (Views/Album/AlbumZoomPush.swift:251)
+- `func push<Page: View>(_ page: Page, zoomSource: (() -> UIView?)? = nil)` (Views/Album/AlbumZoomPush.swift:253)
+- `func push(_ host: AlbumPageHost)` (Views/Album/AlbumZoomPush.swift:257)
+- `func makeHost<Page: View>(_ page: Page, name: String = "", zoomSource: (() -> UIView?)? = nil) -> AlbumPageHost` (Views/Album/AlbumZoomPush.swift:269)
 
 ### AlbumPageRetirement (class)
 
@@ -754,12 +754,12 @@ Declared: `Views/Album/AlbumZoomPush.swift:49`
 
 Used by 4 files: `Views/Library/LibraryHome.swift` 4, `Views/Library/LibraryListsView.swift` 2, `Views/Library/LibraryView.swift` 2, `Views/Search/SearchView.swift` 1
 
-Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumOpenClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageNavigator, AlbumPageRetirement, AlbumVersionsPage, ArtworkView, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
+Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumOpenClock, AlbumPageActivity, AlbumPageCloser, AlbumPageDestination, AlbumPageHost, AlbumPageNavigator, AlbumPageRetirement, AlbumVersionsPage, ArtworkView, Covers, Design.Page, FrameHitchMeter, LaunchProbe, LocalAlbum, TouchLog, TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, ZoomCoverGrow, ZoomCoverHost
 
-- `func open(_ album: LocalAlbum)` (Views/Album/AlbumZoomPush.swift:131)
-- `func open<Page: View>(id: String, title: String, page: Page, onClosed: (() -> Void)? = nil) -> Bool` (Views/Album/AlbumZoomPush.swift:161)
-- `var canCover: Bool` (Views/Album/AlbumZoomPush.swift:178)
-- `func cover<Page: View>( id: String, page: Page, onClosing: (() -> Void)? = nil, onClosed: () -> Void ) -> Bool` (Views/Album/AlbumZoomPush.swift:181)
+- `func open(_ album: LocalAlbum)` (Views/Album/AlbumZoomPush.swift:134)
+- `func open<Page: View>(id: String, title: String, page: Page, onClosed: (() -> Void)? = nil) -> Bool` (Views/Album/AlbumZoomPush.swift:164)
+- `var canCover: Bool` (Views/Album/AlbumZoomPush.swift:181)
+- `func cover<Page: View>( id: String, page: Page, onClosing: (() -> Void)? = nil, onClosed: () -> Void ) -> Bool` (Views/Album/AlbumZoomPush.swift:184)
 
 ### BottomChromeTop (class)
 
@@ -814,7 +814,7 @@ Declared: `Views/Album/AlbumBackdrop.swift:8`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumBackdrop, AlbumBackdropBlur, ArtworkCache, ArtworkView, Design, DiscBackdropTops, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `let url: URL` (Views/Album/AlbumBackdrop.swift:9)
 - `let disc: Int` (Views/Album/AlbumBackdrop.swift:10)
@@ -827,7 +827,7 @@ Declared: `Views/Album/AlbumBackdrop.swift:34`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumBackdrop, AlbumBackdropBlur, ArtworkCache, ArtworkView, Design, DiscBackdropLayer, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `var tops: [Int: CGFloat]` (Views/Album/AlbumBackdrop.swift:35)
 
@@ -1388,7 +1388,7 @@ Extended in: `Views/Album/OnlineAlbumView.swift:353`
 
 ### View (a system type)
 
-Extended in: `Views/Album/AlbumActionMenu.swift:300`, `Views/Album/AlbumActionMenu.swift:443`, `Views/Album/AlbumActionMenu.swift:477`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:116`, `Views/Album/AlbumDetailView.swift:1895`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:117`, `Views/Album/AlbumZoomPush.swift:295`
+Extended in: `Views/Album/AlbumActionMenu.swift:300`, `Views/Album/AlbumActionMenu.swift:443`, `Views/Album/AlbumActionMenu.swift:477`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:116`, `Views/Album/AlbumDetailView.swift:1895`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:117`, `Views/Album/AlbumZoomPush.swift:298`
 
 - `func emptiedFolderAlert() -> some View` (Views/Album/AlbumActionMenu.swift:301)
 - `func albumHoldMenu(_ album: OnlineAlbum) -> some View` (Views/Album/AlbumActionMenu.swift:444)
@@ -1402,12 +1402,12 @@ Extended in: `Views/Album/AlbumActionMenu.swift:300`, `Views/Album/AlbumActionMe
 - `func albumDrawGeometryMark(generation: Int) -> some View` (Views/Album/AlbumDrawClock.swift:159)
 - `func hiddenWhile(_ condition: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:119)
 - `func hiddenUntil(_ shown: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:123)
-- `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:297)
-- `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid) -> some View` (Views/Album/AlbumZoomPush.swift:306)
-- `func albumZoomSource(_ album: LocalAlbum, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:311)
-- `func albumZoomTap(_ album: LocalAlbum, in grid: AlbumZoomGrid?) -> some View` (Views/Album/AlbumZoomPush.swift:325)
-- `func albumZoomProbe(_ grid: AlbumZoomGrid) -> some View` (Views/Album/AlbumZoomPush.swift:335)
-- `func albumPageDestination<Item: Hashable, Page: View>( item: Binding<Item?>, page: (Item) -> Page ) -> some View` (Views/Album/AlbumZoomPush.swift:339)
+- `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:300)
+- `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid) -> some View` (Views/Album/AlbumZoomPush.swift:309)
+- `func albumZoomSource(_ album: LocalAlbum, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:314)
+- `func albumZoomTap(_ album: LocalAlbum, in grid: AlbumZoomGrid?) -> some View` (Views/Album/AlbumZoomPush.swift:328)
+- `func albumZoomProbe(_ grid: AlbumZoomGrid) -> some View` (Views/Album/AlbumZoomPush.swift:338)
+- `func albumPageDestination<Item: Hashable, Page: View>( item: Binding<Item?>, page: (Item) -> Page ) -> some View` (Views/Album/AlbumZoomPush.swift:342)
 
 ## Same name in several places
 
@@ -1555,15 +1555,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (9 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:144`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:804`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:168`
+- ImageStore: `Backend/Store/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Store.swift:92`
+- Store: `Backend/Store/Cache.swift:92`
 
 ### callAsFunction (2 types)
 
@@ -1619,7 +1619,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cover (6 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:181`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:172`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
@@ -1842,7 +1842,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
@@ -1904,12 +1904,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (15 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- CoverPicture: `Views/Social/SongShareSheet.swift:242`
+- Covers: `Backend/Artwork/Covers.swift:34`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Store/ImageStore.swift:241`
+- ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -2027,7 +2027,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### open (9 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
 - MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1605`
@@ -2120,7 +2120,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:149`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
@@ -2144,7 +2144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### push (2 types)
 
-- AlbumPageNavigator: `Views/Album/AlbumZoomPush.swift:250`, `Views/Album/AlbumZoomPush.swift:254`
+- AlbumPageNavigator: `Views/Album/AlbumZoomPush.swift:253`, `Views/Album/AlbumZoomPush.swift:257`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:139`
 
 ### putBack (3 types)
@@ -2210,7 +2210,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Store/ImageStore.swift:226`
+- ImageStore: `Backend/Store/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -2290,7 +2290,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
-- SongOutbox: `Views/Social/SongShareSheet.swift:258`
+- SongOutbox: `Views/Social/SongShareSheet.swift:245`
 
 ### setOrder (2 types)
 
@@ -2324,7 +2324,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- ImageOrigin: `Backend/Store/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -2425,7 +2425,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Store/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
