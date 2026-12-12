@@ -32,12 +32,12 @@ struct SessionPlaceStepsTests {
 
     @Test func sayingNoAfterTurningTheSwitchOnSaysWhy() {
         var steps = SessionPlaceSteps()
-        #expect(steps.turnedOn(.unknown) == [.ask])
+        #expect(steps.switched(on: true, access: .unknown) == [.ask])
         #expect(steps.answered(.refused) == [.refuseLoudly])
         var refused = SessionPlaceSteps()
-        #expect(refused.turnedOn(.refused) == [.refuseLoudly], "switching on with location already refused says where to allow it")
+        #expect(refused.switched(on: true, access: .refused) == [.refuseLoudly], "switching on with location already refused says where to allow it")
         var allowed = SessionPlaceSteps()
-        #expect(allowed.turnedOn(.allowed).isEmpty)
+        #expect(allowed.switched(on: true, access: .allowed).isEmpty)
     }
 
     @Test func allowedSessionsTakeOneFixEach() {
@@ -69,46 +69,46 @@ struct SessionPlaceStepsTests {
     @Test func aFailedFixForgetsTheWaitingSessions() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.lasting, on: true, open: true).isEmpty)
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 1, on: true, open: true).isEmpty)
         #expect(steps.located(at: now).isEmpty)
     }
 
     @Test func switchingOnWhileRefusedForgetsTheWaitingSessions() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true)
-        #expect(steps.turnedOn(.refused) == [.refuseLoudly])
+        #expect(steps.switched(on: true, access: .refused) == [.refuseLoudly])
         #expect(steps.located(at: now).isEmpty, "a session that waited before location was refused never takes a later fix (recheck-9)")
     }
 
     @Test func aPassingFailureTriesAgainAndKeepsTheSessions() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
         #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)], "the session still takes the next fix")
     }
 
     @Test func passingFailuresGiveUpAfterTwoTries() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
-        #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no endless asking when the phone cannot find itself")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate])
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate])
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true).isEmpty, "no endless asking when the phone cannot find itself")
         #expect(steps.located(at: now).isEmpty)
     }
 
     @Test func aFixTriesAgainFromTheStart() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        _ = steps.failed(.passing, on: true, open: true)
-        _ = steps.failed(.passing, on: true, open: true)
+        _ = steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true)
+        _ = steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true)
         _ = steps.located(at: now)
         _ = steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "a good fix resets the tries")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "a good fix resets the tries")
     }
 
     @Test func aPassingFailureWithNothingWaitingAsksNothing() {
         var steps = SessionPlaceSteps()
-        #expect(steps.failed(.passing, on: true, open: true).isEmpty)
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true).isEmpty)
     }
 
     @Test func aLateFixSkipsSessionsThatWaitedTooLong() {
@@ -139,22 +139,22 @@ struct SessionPlaceStepsTests {
     @Test func turningTheSwitchOffStopsTheRetries() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        _ = steps.turnedOff()
+        _ = steps.switched(on: false, access: .allowed)
         #expect(steps.waiting.isEmpty, "turning Name Sessions by Place off forgets the sessions waiting for a place (review B3)")
-        #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no location ask after the switch went off")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true).isEmpty, "no location ask after the switch went off")
     }
 
     @Test func aPassingFailureWithTheSwitchOffAsksNothing() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: false, open: true).isEmpty, "the switch is off: no second location ask (review B3)")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: false, open: true).isEmpty, "the switch is off: no second location ask (review B3)")
         #expect(steps.waiting.isEmpty)
     }
 
     @Test func aPassingFailureAfterLeavingTheAppAsksNothing() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: true, open: false).isEmpty, "location is asked for only while the app is open (review B3)")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: false).isEmpty, "location is asked for only while the app is open (review B3)")
         #expect(steps.waiting.isEmpty)
     }
 
@@ -174,7 +174,7 @@ struct SessionPlaceStepsTests {
     @Test func aPromptAnsweredAfterTheSwitchWentOffChangesNothing() {
         var steps = SessionPlaceSteps()
         #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
-        _ = steps.turnedOff()
+        _ = steps.switched(on: false, access: .allowed)
         #expect(steps.answered(.refused).isEmpty, "the switch is already off: a no to the prompt it raised changes nothing (review c, L5)")
         #expect(steps.answered(.allowed).isEmpty, "the switch is off: a yes asks no location (review c, L5)")
     }
@@ -182,18 +182,18 @@ struct SessionPlaceStepsTests {
     @Test func turningTheSwitchOffStopsTheLocationAsk() {
         var steps = SessionPlaceSteps()
         #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
-        #expect(steps.turnedOff() == [.stop], "the fix already asked for is cancelled when the switch goes off (review c, L5)")
+        #expect(steps.switched(on: false, access: .allowed) == [.stop], "the fix already asked for is cancelled when the switch goes off (review c, L5)")
     }
 
     @Test func turningTheSwitchOffAndOnStartsTheTriesAgain() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
-        _ = steps.turnedOff()
-        #expect(steps.turnedOn(.allowed).isEmpty)
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate])
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate])
+        _ = steps.switched(on: false, access: .allowed)
+        #expect(steps.switched(on: true, access: .allowed).isEmpty)
         #expect(steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true) == [.locate])
-        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "off and on again gives the next session its own two tries (review c, L4)")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "off and on again gives the next session its own two tries (review c, L4)")
     }
 
     @Test func theSwitchOnAsksAndOffStops() {

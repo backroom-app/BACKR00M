@@ -51,7 +51,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         on ? turnedOn(access) : turnedOff()
     }
 
-    mutating func turnedOn(_ access: Access) -> [Step] {
+    private mutating func turnedOn(_ access: Access) -> [Step] {
         switch access {
         case .unknown: return ask(bySwitch: true)
         case .refused:
@@ -79,7 +79,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
-    mutating func turnedOff() -> [Step] {
+    private mutating func turnedOff() -> [Step] {
         (queue, tries, asking) = ([], 0, false)
         return [.stop]
     }
@@ -93,7 +93,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         failed(.of(domain: domain, code: code), on: on, open: open)
     }
 
-    mutating func failed(_ failure: Failure, on: Bool, open: Bool) -> [Step] {
+    private mutating func failed(_ failure: Failure, on: Bool, open: Bool) -> [Step] {
         guard on, open, failure == .passing, tries < Self.retries, !queue.isEmpty else {
             forget()
             return []
