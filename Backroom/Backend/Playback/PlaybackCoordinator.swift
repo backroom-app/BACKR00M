@@ -11,7 +11,7 @@ import UIKit
 final class PlaybackCoordinator: ObservableObject {
     enum RepeatMode: Equatable { case off, all, one }
 
-    struct PlaybackError: LocalizedError, Equatable, PlainSaid {
+    struct PlaybackError: LocalizedError, Equatable, ListenerFacingError {
         let reason: String
         var errorDescription: String? { reason }
     }

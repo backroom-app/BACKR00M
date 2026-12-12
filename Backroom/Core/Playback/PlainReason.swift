@@ -1,6 +1,6 @@
 import Foundation
 
-protocol PlainSaid: Error {}
+protocol ListenerFacingError: Error {}
 
 struct PlayFailureReport: Equatable, Sendable {
     let notice: Notice
@@ -28,7 +28,7 @@ enum PlainReason {
     }
 
     private static func reason(_ error: any Error) -> Notice {
-        if error is PlainSaid { return Notice.error(error) ?? "Something went wrong while loading the song." }
+        if error is ListenerFacingError { return Notice.error(error) ?? "Something went wrong while loading the song." }
         guard let code = (error as? URLError)?.code else { return "Something went wrong while loading the song." }
         switch code {
         case .timedOut:

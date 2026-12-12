@@ -8,6 +8,10 @@ for want in Sample.swift:6: ClosureForms.swift:6: ClosureForms.swift:7: LinkTool
   print -r -- "$out" | grep -qF "$want" || { print -r -- "guard missed $want"; fail=1 }
 done
 tmpdir=$(mktemp -d)
+empty=$(mktemp -d)
+python3 text-button-universal.py $empty/none >/dev/null 2>&1 && { print -r -- "FAIL the guard passes a folder that is not there (review M13)"; fail=1 }
+python3 text-button-universal.py $empty >/dev/null 2>&1 && { print -r -- "FAIL the guard passes a folder with no Swift files (review M13)"; fail=1 }
+rm -rf $empty
 cat > $tmpdir/HoldMenu.swift <<'SWIFT'
 import SwiftUI
 

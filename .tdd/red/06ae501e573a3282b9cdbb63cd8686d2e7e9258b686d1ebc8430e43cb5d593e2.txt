@@ -1,0 +1,7 @@
+test: scripts/tests/text-button.test.sh
+time: 2026-12-12T16:18:28Z
+tree: 2376c1fbfddac9cdd8592d10b3edd0fe413f022d
+exit: 1
+failure:
+FAIL the guard passes a folder that is not there (review M13)
+FAIL the guard passes a folder with no Swift files (review M13)

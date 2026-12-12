@@ -9,6 +9,10 @@ for f in OrangeLine RedSection WarningLabel BottomNotice; do
   print -r -- "$out" | grep -q "$f.swift" || { print -r -- "FAIL the guard missed $f.swift"; fail=1 }
 done
 out=$(ONE_TOAST_BASELINE=$dir/listed.baseline scripts/one-toast.sh $dir/bad 2>&1) || { print -r -- "FAIL a listed site was flagged:"; print -r -- "$out"; fail=1 }
+empty=$(mktemp -d)
+ONE_TOAST_BASELINE=$dir/empty.baseline scripts/one-toast.sh $empty/none >/dev/null 2>&1 && { print -r -- "FAIL the guard passes a folder that is not there (review M13)"; fail=1 }
+ONE_TOAST_BASELINE=$dir/empty.baseline scripts/one-toast.sh $empty >/dev/null 2>&1 && { print -r -- "FAIL the guard passes a folder with no Swift files (review M13)"; fail=1 }
+rm -rf $empty
 out=$(scripts/one-toast.sh 2>&1) || { print -r -- "FAIL the app still has inline notices that push the page down:"; print -r -- "$out"; fail=1 }
 app=$PWD/Backroom
 toast=$app/Views/Shared/Toast.swift

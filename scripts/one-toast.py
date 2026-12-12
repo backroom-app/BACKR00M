@@ -74,6 +74,12 @@ def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = args[0] if args else "Backroom"
     baseline = Path(os.environ.get("ONE_TOAST_BASELINE", "scripts/one-toast.baseline"))
+    if not Path(root).is_dir():
+        print(f"{root}: no such folder, so no notice was read")
+        return 1
+    if not any(Path(root).rglob("*.swift")):
+        print(f"{root}: no Swift files, so no notice was read")
+        return 1
     found = sites(root)
     keys = [f"{name}\t{text}" for name, _, text in found]
     if "--write-baseline" in sys.argv:
