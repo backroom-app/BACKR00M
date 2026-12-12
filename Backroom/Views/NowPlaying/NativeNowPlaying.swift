@@ -129,7 +129,7 @@ struct NowPlayingScreen: View {
     var morphState: NativeMorphState? = nil
     var onExpand: () -> Void = {}
     @Namespace private var namespace
-    @ObservedObject private var historyLanding = PlayHistoryStore.shared.landing
+    private let playHistory = PlayHistory.shared
 
     var body: some View {
         if let morphState {
@@ -225,8 +225,8 @@ struct NowPlayingScreen: View {
                 onPlayUpNext: { row in
                     player.playAtQueueIndex(nextStart + row)
                 },
-                history: PlayHistoryStore.shared.entries,
-                onClearHistory: { PlayHistoryStore.shared.clear() },
+                history: playHistory.recentPlays,
+                onClearHistory: { playHistory.clearRecentPlays() },
                 onPlayHistory: { item in
                     StartPlayback.song(item)
                 }
