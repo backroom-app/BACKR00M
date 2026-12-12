@@ -23,6 +23,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Album page follows its album (AlbumLookup, Core): LocalAlbumView.swift's page model builds from LibraryState (albums, renamed, version) and watches LibraryState.Signal.album(id); TrackDestination.swift:33 calls LibraryState.shared.holdingAlbum(of:); new Backend/State/LibraryStateAlbums.swift; MediaLibrary.loadedAlbum and album(containing:) deleted.
 - Edits own their reload (FileTags, Core): LibraryState.apply(.tags/.merge/.unmerge) with LibraryWriter.reload and mergeRecords; DatabaseStore typealias OwnTags = FileTags, unmergeEdits, fileTags(of:); call sites in TagEditorPopoverView, AlbumEditPanel, LibraryAlbumOrdering, AlbumMergerView, TrackInfoPopoverView lose their settled/refresh lines.
 - Favorites read from LibraryState: QueueListView, NowPlayingView, AlbumRowDownloads, BackroomAccessories, LocalArtistCatalogView, PlaybackMenuContent, AlbumDetailView call LibraryState.shared.isFavorite; FavoritesStore.isFavorite deleted, set(_:_:favorite:) added; CreateService.swift:393 reads LibraryState.shared.favoriteSongs.
+- Threads front door (fifth writer): `Work.onMain` / `Work.main` (Work.swift, `MainActor.assumeIsolated` inside `DispatchQueue.main.async`); `Newest` (Core/Work) at its call sites: HomeExploreView, ArtistCatalogRegroup (`publish(token: Newest.Ticket)` from `Work.later`), PullDownToOpen's KeyboardPeek, SearchView's scope switch, HistoryStore, LyricsPane (LyricTurn deleted).
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
@@ -33,3 +34,4 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - The first pictures of the five named screens (C0 to C6); which leg made them and where they are.
 - The BackroomTests bundle on the simulator (unit 9).
 - SongCover batch 1 (cover writer): ArtworkStore.rebasedArtworkURL now calls Core SongCover.rebased; LyricVideoStore.coverFile names its still after the cover (SongCover.tag) and deletes the track's older stills; Favorites, Playlists, online album and playlist pages and artist sections pick their cover with SongCover.listCover. Not compiled for iOS.
+- Threads: scripts/tests/lyric-late.test.sh (Mac list, needs CryptoKit) now drives Newest instead of LyricTurn; its next Mac run proves the new compile and grep lines.
