@@ -639,7 +639,7 @@ struct NowPlayingView: View {
                     }
                     // Favorite star for the CURRENT song (per-track, persisted).
                     Button {
-                        if let currentTrack { LibraryState.shared.apply(.favorite(currentTrack, !favorites.isFavorite(songID: currentTrack.id)), reported: false) }
+                        if let currentTrack { LibraryState.shared.apply(.favoriteToggled(currentTrack)) }
                     } label: {
                         // Semibold: the reference app's stroke measured 1.29x ours at regular (IMG_0404).
                         // FIX(star-center): the SF star glyph carries extra
@@ -662,7 +662,7 @@ struct NowPlayingView: View {
                         favorited: songFavorited,
                         enabled: songID != nil && currentTrack != nil,
                         onToggleFavorite: {
-                            if let currentTrack { LibraryState.shared.apply(.favorite(currentTrack, !favorites.isFavorite(songID: currentTrack.id)), reported: false) }
+                            if let currentTrack { LibraryState.shared.apply(.favoriteToggled(currentTrack)) }
                         },
                         onAddToPlaylist: {
                             if let track = currentTrack { AddToPlaylist.present([track]) }
