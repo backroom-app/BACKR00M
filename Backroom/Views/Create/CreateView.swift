@@ -494,18 +494,18 @@ private struct CreateDropsView: View {
     }
 
     private func load() async {
-        do { drops = try await service.drops(); error = nil } catch { self.error = error.localizedDescription }
+        do { drops = try await service.drops(); error = nil } catch { self.error = ErrorNotice.text(error) }
     }
 
     private func create() async {
         let title = newTitle.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return }
         do { drops.insert(try await service.createDrop(title: title), at: 0) }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = ErrorNotice.text(error) }
     }
 
     private func deleteAccount() async {
-        do { try await service.deleteAccount() } catch { self.error = error.localizedDescription }
+        do { try await service.deleteAccount() } catch { self.error = ErrorNotice.text(error) }
     }
 }
 
@@ -585,7 +585,7 @@ private struct CreateDropView: View {
 
     private func load() async {
         do { tracks = try await CreateService.shared.tracks(in: drop.id); error = nil }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = ErrorNotice.text(error) }
     }
 
     private func rename() async {
@@ -595,7 +595,7 @@ private struct CreateDropView: View {
             try await CreateService.shared.renameDrop(drop.id, to: new)
             title = new
             onRename(new)
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = ErrorNotice.text(error) }
     }
 
     private func pickFiles() {

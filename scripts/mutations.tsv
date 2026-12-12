@@ -161,8 +161,6 @@ Backroom/Core/Modules/DefaultModules.swift	offered.contains(id) ? offered : offe
 Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
 Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
 Backroom/Core/Import/LibraryImportFile.swift	Self.allCases.first(where: { $0.appStoreID == appStoreID })	Self.allCases.first(where: { $0.appStoreID != appStoreID })	ImportServiceIconTests	review: app icon matched to the wrong service
-Backroom/Core/Shared/ToastText.swift	!cancelled.contains(plain(text))	cancelled.contains(plain(text))	ToastTextTests	review: cancelled toast shows
-Backroom/Core/Shared/ToastText.swift	.whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))	.whitespacesAndNewlines	ToastTextTests	review: cancelled. with a full stop shows
 Backroom/Core/Shared/RectEdge.swift	var result = edge & 5	var result = edge	RectEdgeTests	leading passes through as a raw bit instead of turning into left or right
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result |= left	RectEdgeTests	leading ignores right-to-left
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
@@ -175,3 +173,8 @@ Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replaci
 Backroom/Core/Shared/Hashing.swift	case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(SHA512.hash(data: data))	case .sha512: Data(SHA384.hash(data: data))	ModuleHashTests	SHA-512 digest computed with SHA-384
 Backroom/Core/Shared/Hashing.swift	        case .md5: nil	        case .md5: Data()	ModuleHashTests	MD5 gets an empty HMAC instead of none
+Backroom/Core/Shared/ErrorNotice.swift	guard !error.isCancellation else { return nil }	_ = error	ErrorNoticeTests	review P1: a cancelled request gives no notice text (CLAUDE.md: a cancelled request never becomes a notice)
+Backroom/Core/Shared/ErrorNotice.swift	return text.isEmpty ? nil : text	return text	ErrorNoticeTests	review P1: an empty description is no notice
+Backroom/Core/Shared/ErrorNotice.swift	text(error).map(wrap)	text(error)	ErrorNoticeTests	review P1: the wrapped notice keeps the screen's words
+Backroom/Core/Create/DropUpload.swift	if let text = ErrorNotice.text(error) { failure = "\(url.lastPathComponent): \(text)" }	failure = "\(url.lastPathComponent): \(error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
+Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled

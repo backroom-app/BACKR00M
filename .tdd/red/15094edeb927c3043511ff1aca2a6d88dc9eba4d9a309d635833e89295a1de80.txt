@@ -1,0 +1,8 @@
+test: scripts/tests/error-notice.test.sh
+time: 2026-12-12T05:49:22Z
+head: 6403c2865bed10cbf6877bf2ed53769d4154f5ce
+exit: 1
+failure:
+FAIL: a screen that shows error.localizedDescription passed: notice text comes from ErrorNotice.text, which gives nothing for a cancelled request (owner, Dec 12: a toast that just says cancelled)
+FAIL: a screen with a hand-written cancellation check passed: screens use error.isCancellation too
+FAIL: the toast still filters notices by their text (ToastText): screens give no notice for a cancelled request instead

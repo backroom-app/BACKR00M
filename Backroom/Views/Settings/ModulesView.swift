@@ -205,7 +205,7 @@ struct ModulesScreen: View {
                 message = "Installed \(info.name)."
             } catch {
                 installingURL = nil
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }
@@ -220,7 +220,7 @@ struct ModulesScreen: View {
                 customURL = ""
                 message = "Installed \(info.name)."
             } catch {
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }

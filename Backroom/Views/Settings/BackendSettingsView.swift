@@ -333,7 +333,7 @@ extension BackendSettingsView {
                 password = ""
                 await scrobbles.flushCache()
             } catch {
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }

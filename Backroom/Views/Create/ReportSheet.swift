@@ -48,6 +48,6 @@ struct ReportSheet: View {
             try await CreateService.shared.report(trackID: track.id,
                                                   reason: text.isEmpty ? category : "\(category): \(text)")
             dismiss()
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = ErrorNotice.text(error) }
     }
 }
