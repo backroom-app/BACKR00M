@@ -76,9 +76,14 @@ final class PlaylistStore: ObservableObject {
 
     @discardableResult
     func create(name: String) -> UserPlaylist {
+        create(id: UUID(), name: name)
+    }
+
+    @discardableResult
+    func create(id: UUID, name: String) -> UserPlaylist {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let playlist = UserPlaylist(
-            id: UUID(),
+            id: id,
             name: trimmed.isEmpty ? "New Playlist" : trimmed,
             items: [],
             createdAt: Date(),
