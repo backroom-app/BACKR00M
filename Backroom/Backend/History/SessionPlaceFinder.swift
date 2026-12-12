@@ -72,9 +72,11 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
-        let failure: SessionPlaceSteps.Failure = (error as? CLError)?.code == .locationUnknown ? .passing : .lasting
+        let raw = error as NSError
+        let domain = raw.domain
+        let code = raw.code
         Task { @MainActor in
-            self.perform(self.steps.failed(failure, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
+            self.perform(self.steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
         }
     }
 
