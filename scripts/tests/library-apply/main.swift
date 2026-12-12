@@ -255,7 +255,61 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(Activity.subjects == ["Road"], "a reported removal names the playlist")
 }
 
+@MainActor func runState() {
+    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true })
+    let state = LibraryState(writer: writer)
+    func item(_ id: String, album: String) -> MediaItem {
+        MediaItem(id: id, title: "Old \(id)", artistName: "Artist", albumTitle: album, albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+    }
+    func holder(_ songID: String) -> LocalAlbum? {
+        state.albumIDs.compactMap { state.album($0) }.first { $0.tracks.contains { $0.id == songID } }
+    }
+    state.apply(.albums([LocalAlbum(id: "album.first", title: "First", artistName: "Artist", artworkURL: nil,
+                                    tracks: [item("s1", album: "First"), item("s2", album: "First")])]))
+
+    state.apply(.tags(["s1": DatabaseStore.TagOverride(title: "New Title")]))
+    expect(state.song("s1")?.title == "New Title" && holder("s1")?.tracks.first { $0.id == "s1" }?.title == "New Title",
+           "a tag edit shows the new title on the song and in the album that holds it")
+
+    let streamed = item("m.s9", album: "Elsewhere")
+    state.apply(.queue([streamed], position: 0))
+    state.apply(.tags(["m.s9": DatabaseStore.TagOverride(title: "Kept Title")]))
+    expect(state.song("m.s9")?.title == "Kept Title", "a tag edit to a song kept outside the library shows on that song")
+
+    state.apply(.merge(albumIDs: [holder("s2")?.id ?? "none"], title: "Joined", artist: nil))
+    expect(holder("s2")?.title == "Joined", "a merge moves the songs into an album with the merged title: \(holder("s2")?.title ?? "none")")
+
+    let cover = URL(fileURLWithPath: "/tmp/cover.jpg")
+    let joined = holder("s2")?.id ?? "none"
+    state.apply(.cover(albumID: joined, cover))
+    expect(state.album(joined)?.artworkURL == cover && state.album(joined)?.tracks.allSatisfy { $0.artworkURL == cover } == true
+           && state.song("s2")?.artworkURL == cover,
+           "a new cover shows on the album, on each of its songs in the album, and on the song itself")
+
+    state.apply(.downloads(["s1": .init(progress: 0.25)]))
+    state.apply(.downloads(["s1": .init(progress: 0.75), "s2": .init(progress: 0.5)]))
+    expect(state.downloads == ["s1": .init(progress: 0.75), "s2": .init(progress: 0.5)], "every new download list replaces the shown one")
+
+    state.apply(.queue([item("q1", album: "Q"), item("q2", album: "Q"), item("q3", album: "Q")], position: 2))
+    expect(state.queue == ["q1", "q2", "q3"] && state.queuePosition == 2, "the queue and its position show as sent")
+
+    let road = UUID(), night = UUID()
+    let lists = [UserPlaylist(id: road, name: "Road", items: [item("p1", album: "P")], createdAt: Date(), updatedAt: Date()),
+                 UserPlaylist(id: night, name: "Night", items: [], createdAt: Date(), updatedAt: Date())]
+    state.apply(.playlists(lists))
+    state.apply(.playlists([lists[0]]))
+    expect(state.playlistIDs == [road.uuidString] && state.playlistNames[night.uuidString] == nil
+           && state.playlistSongs(night.uuidString).isEmpty && state.playlistNames[road.uuidString] == "Road",
+           "a deleted playlist leaves the shown list, its name and its songs")
+}
+
 run()
+runState()
 await runHistory()
 await runDisk()
 exit(failures == 0 ? 0 : 1)
