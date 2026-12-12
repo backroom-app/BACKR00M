@@ -119,7 +119,7 @@ final class KeyboardPeek {
     private(set) var keyboardTop: CGFloat?
     private let field = PeekField(frame: CGRect(x: 0, y: 0, width: 1, height: 1))
     private weak var host: UIView?
-    private var generation = 0
+    private var turns = Newest()
     private var frameWatch: NSObjectProtocol?
     private var editWatch: NSObjectProtocol?
     private var keyboardWatches: [NSObjectProtocol] = []
@@ -181,7 +181,7 @@ final class KeyboardPeek {
     }
 
     func peek(in view: UIView, onNoHost: @escaping () -> Void) {
-        generation += 1
+        turns.next()
         host = nil
         self.onNoHost = onNoHost
         if field.superview !== view { view.addSubview(field) }
@@ -217,7 +217,7 @@ final class KeyboardPeek {
     }
 
     func release() {
-        generation += 1
+        turns.next()
         waitingForHost = false
         guard let host else { return }
         log("release start", host)
@@ -229,19 +229,18 @@ final class KeyboardPeek {
     }
 
     func checkHandOff() {
-        let token = generation
+        let token = turns.latest
         DispatchQueue.main.async {
             DispatchQueue.main.async { [self] in
-                guard token == generation else { return }
+                guard turns.holds(token) else { return }
                 TouchLog.log("keyboard peek hand-off \(field.isFirstResponder ? "missed: Library field still owns the keyboard" : "done")")
             }
         }
     }
 
     func cancel() {
-        generation += 1
+        let token = turns.next()
         waitingForHost = false
-        let token = generation
         guard let host else {
             giveUpFocus()
             return
@@ -250,7 +249,7 @@ final class KeyboardPeek {
         UIView.animate(withDuration: 0.2, delay: 0, options: [.beginFromCurrentState, .curveEaseIn]) {
             host.transform = CGAffineTransform(translationX: 0, y: host.bounds.height)
         } completion: { [weak self] _ in
-            guard let self, token == generation else { return }
+            guard let self, turns.holds(token) else { return }
             self.giveUpFocus()
             host.transform = .identity
             self.host = nil
