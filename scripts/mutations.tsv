@@ -472,7 +472,6 @@ Backroom/Core/SongState/SongState.swift	download: download,	download: .notDownlo
 Backroom/Core/SongState/SongState.swift	isFavorite: state.favorites.contains(key),	isFavorite: state.favorites.contains(item.id),	SongShownTests	songshown: favorite by raw id misses another path spelling
 Backroom/Core/SongState/SongState.swift	if audioGone { return .gone }	if false { return .gone }	SongShownTests	songshown: a file deleted outside the app shows as on the phone
 Backroom/Core/SongState/SongState.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
-Backroom/Core/SongState/SongState.swift	guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }	guard item.source.isLocalFile else { return .online }	SongShownTests	songshown: a saved stream shows as online only
 Backroom/Core/SongState/SongState.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
 Backroom/Core/SongState/SongState.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
 Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
@@ -499,3 +498,7 @@ Backroom/Core/Library/SongKey.swift	guard live != path || liveID != id else { re
 Backroom/Core/Library/ScanDiff.swift	let found = Set(files.map(key))	let found = Set(files)	ScanDiffTests	scan lists a present file as removed
 Backroom/Core/Library/ScanDiff.swift	guard let row = rows[key(file)] else { return true }	guard let row = rows[file] else { return true }	ScanDiffTests	scan reads a known file again as new
 Backroom/Core/Library/ScanDiff.swift	for path in removed where !fileExists(path) { out.removeValue(forKey: path) }	for path in removed { out.removeValue(forKey: path) }	ScanDiffTests	a file back on disk is dropped
+Backroom/Core/SongState/SongState.swift	guard item.source.isLocalFile else { return .online }	guard item.source.isLocalFile || true else { return .online }	SongShownTests	songshown: a streamed song shows as a file only in history
+Backroom/Core/SongState/SongState.swift	favorites: Set(keys.filter(isFavorite)),	favorites: Set(items.map(\.id).filter(isFavorite)),	SongShownTests	songshown: a list reads favorites by raw id
+Backroom/Core/SongState/SongState.swift	audioGone: audioGone($0), in: state)	audioGone: false, in: state)	SongShownTests	songshown: a list drops the file-gone answer
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, SongKey.stable(loading) == key { return .loading }	SongShownTests	songshown: the ring marks the tapped row's twins too
