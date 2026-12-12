@@ -96,7 +96,7 @@ final class AutoLibraryDownloader {
             let pending = pendingItems()
             guard !pending.isEmpty else { return }
             guard Self.hasRoom() else { return }
-            NSLog("[AMR][autodl] downloading %d library song(s)", pending.count)
+            debugLog("[AMR][autodl] downloading %d library song(s)", pending.count)
             var attempted: [MediaItem] = []
             for offset in stride(from: 0, to: pending.count, by: Self.batchSize) {
                 guard Self.hasRoom() else { break }
@@ -117,7 +117,7 @@ final class AutoLibraryDownloader {
     private static func hasRoom() -> Bool {
         guard let free = DiskSpace.free() else { return false }
         guard free > minFreeBytes else {
-            NSLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
+            debugLog("[AMR][autodl] paused: only %lld MB free", free / 1_000_000)
             return false
         }
         return true

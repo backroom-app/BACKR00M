@@ -176,7 +176,7 @@ enum LaunchHooks {
                 let albums = MediaLibrary.shared.albums
                 let pick = albums.first { $0.title.lowercased().contains(needle) }
                     ?? albums.first
-                NSLog("[AMR-AUTOALBUM] pick=\(pick?.title ?? "none") needle=\(needle)")
+                debugLog("[AMR-AUTOALBUM] pick=\(pick?.title ?? "none") needle=\(needle)")
                 presentAlbum(pick)
             }
             // Layout, first paint and the blurred backdrop all land inside
@@ -184,7 +184,7 @@ enum LaunchHooks {
             try? await Task.sleep(nanoseconds: 2_500_000_000)
             #if DEBUG
             DebugSnapshot.save(tag: "auto")
-            NSLog("[AMR-AUTOALBUM] snapshot written")
+            debugLog("[AMR-AUTOALBUM] snapshot written")
             #endif
         }
         // ROUND 45 autonomous-probe hook: `-AMR-openplayer YES` loads the
@@ -216,7 +216,7 @@ enum LaunchHooks {
                     setPopupOpen(true)
                     return
                 }
-                NSLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
+                debugLog("[AMR-VERIFY] album=\(pick?.title ?? "?") track=\(t.title) needle=\(needle ?? "<first>")")
                 player.setVolume(Float(UserDefaults.standard.double(forKey: "AMR-volume"))) // default 0 = muted
                 Task { try? await player.play(t) }
             }
@@ -225,7 +225,7 @@ enum LaunchHooks {
             // `-AMR-resume YES`: make sure playback is RUNNING (volume stays whatever -AMR-volume says, default 0).
             if UserDefaults.standard.bool(forKey: "AMR-resume") {
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
-                await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; NSLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
+                await MainActor.run { if !player.isPlaying { player.togglePlayPause() }; debugLog("[AMR-RESUME] isPlaying=\(player.isPlaying)") }
             }
         }
         #endif
@@ -239,10 +239,10 @@ enum LaunchHooks {
             let tracks: [MediaItem] = await MainActor.run {
                 let albums = MediaLibrary.shared.albums
                 let pick = albums.first { $0.title.lowercased().contains(needle) } ?? albums.first
-                NSLog("[AMR-PLAYTEST] album=\(pick?.title ?? "none")")
+                debugLog("[AMR-PLAYTEST] album=\(pick?.title ?? "none")")
                 // Main-thread stall watchdog: logs any gap >120ms in main's response.
                 Work.watchMainThread(limit: 0.12, interval: 0.05) { lagMs in
-                    NSLog("[AMR][stall] main blocked %dms", lagMs)
+                    debugLog("[AMR][stall] main blocked %dms", lagMs)
                 }
                 player.setVolume(0)
                 return pick?.tracks ?? []
@@ -251,7 +251,7 @@ enum LaunchHooks {
                 await MainActor.run { Task { try? await player.play(t, queue: tracks) } }
                 try? await Task.sleep(nanoseconds: 5_000_000_000)
             }
-            NSLog("[AMR-PLAYTEST] done")
+            debugLog("[AMR-PLAYTEST] done")
         }
         // AMR_SEARCHTEST="query|query|…": search each, play the top song MUTED,
         // as a tap on a search result would; [AMR][timing] gives match/link/audible.
@@ -272,7 +272,7 @@ enum LaunchHooks {
                     let head = await MainActor.run { SearchService.shared.rows.map(\.id) }
                     if !songs.isEmpty, head != before { break }
                 }
-                NSLog("[AMR-SEARCHTEST] \"%@\" results in %dms (%d songs)", query,
+                debugLog("[AMR-SEARCHTEST] \"%@\" results in %dms (%d songs)", query,
                       Int((CFAbsoluteTimeGetCurrent() - t0) * 1000), songs.count)
                 // Settle: the final (ranked) list is what a real tap gets.
                 for _ in 0..<60 {
@@ -282,19 +282,19 @@ enum LaunchHooks {
                 songs = await MainActor.run {
                     SearchService.shared.rows.compactMap { if case .song(let s) = $0 { return s }; return nil }
                 }
-                NSLog("[AMR-SEARCHTEST] final top: %@", songs.prefix(3).map { "\($0.title) — \($0.artistName)" }.joined(separator: " | "))
+                debugLog("[AMR-SEARCHTEST] final top: %@", songs.prefix(3).map { "\($0.title) — \($0.artistName)" }.joined(separator: " | "))
                 guard let first = songs.first else { continue }
-                NSLog("[AMR-SEARCHTEST] playing \"%@\"", first.title)
+                debugLog("[AMR-SEARCHTEST] playing \"%@\"", first.title)
                 if let id = first.appleStoreID {
                     let f0 = CFAbsoluteTimeGetCurrent()
                     let facts = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id)
-                    NSLog("[AMR-SEARCHTEST] album facts fetched in %dms (%@)",
+                    debugLog("[AMR-SEARCHTEST] album facts fetched in %dms (%@)",
                           Int((CFAbsoluteTimeGetCurrent() - f0) * 1000), facts == nil ? "none" : "ok")
                 }
                 await MainActor.run { Task { try? await player.play(first, queue: songs) } }
                 try? await Task.sleep(nanoseconds: 9_000_000_000)
             }
-            NSLog("[AMR-SEARCHTEST] done")
+            debugLog("[AMR-SEARCHTEST] done")
         }
         // AMR_PERF="artist name": times the artist page data three times in a
         // row (first = network, rest = remembered) and, for the first five
@@ -311,11 +311,11 @@ enum LaunchHooks {
                 for pass in 1...3 {
                     let t0 = CFAbsoluteTimeGetCurrent()
                     let content = try? await SearchService.shared.artistContent(for: artist)
-                    NSLog("[AMR-PERF] artist \"%@\" pass %d: %dms (%d songs, %d albums)",
+                    debugLog("[AMR-PERF] artist \"%@\" pass %d: %dms (%d songs, %d albums)",
                           artist.name, pass, ms(t0), content?.songs.count ?? -1, content?.albums.count ?? -1)
                 }
             } else {
-                NSLog("[AMR-PERF] artist lookup failed for \"%@\"", name)
+                debugLog("[AMR-PERF] artist lookup failed for \"%@\"", name)
             }
             await MediaLibrary.shared.refresh()
             let albums = await MainActor.run { Array(MediaLibrary.shared.albums.sorted { $0.tracks.count > $1.tracks.count }.prefix(5)) }
@@ -334,7 +334,7 @@ enum LaunchHooks {
                     return false
                 }.count
                 let existsMs = ms(e0)
-                NSLog("[AMR-PERF] album open \"%@\" (%d tracks): sort %dms, build %dms, file checks %dms (%d files)",
+                debugLog("[AMR-PERF] album open \"%@\" (%d tracks): sort %dms, build %dms, file checks %dms (%d files)",
                       album.title, tracks.count, orderMs, makeMs, existsMs, onDisk)
                 let c0 = CFAbsoluteTimeGetCurrent()
                 let before = await MainActor.run { AlbumQualityScanner.cached(tracks) }
@@ -344,10 +344,10 @@ enum LaunchHooks {
                 let scanMs = ms(s0)
                 let a0 = CFAbsoluteTimeGetCurrent()
                 _ = await MainActor.run { AlbumQualityScanner.cached(tracks) }
-                NSLog("[AMR-PERF] file info \"%@\": first lookup %dms (%@), scan %dms, lookup after %dms",
+                debugLog("[AMR-PERF] file info \"%@\": first lookup %dms (%@), scan %dms, lookup after %dms",
                       album.title, beforeMs, before == nil ? "miss" : "saved copy", scanMs, ms(a0))
             }
-            NSLog("[AMR-PERF] done")
+            debugLog("[AMR-PERF] done")
         }
         #endif
         // ROUND 47 autonomous-probe hook: `-AMR-cycle` runs a full
@@ -367,7 +367,7 @@ enum LaunchHooks {
                 }
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
             }
-            NSLog("[AMR-CYCLE] begin")
+            debugLog("[AMR-CYCLE] begin")
             let stops: [(open: Bool, delay: Double)] = [
                 (true, 3.0), (false, 2.5), (true, 3.0), (false, 2.5), (true, 3.0)
             ]
@@ -375,7 +375,7 @@ enum LaunchHooks {
                 await MainActor.run { setPopupOpen(stop.open) }
                 try? await Task.sleep(nanoseconds: UInt64(stop.delay * 1_000_000_000))
             }
-            NSLog("[AMR-CYCLE] done")
+            debugLog("[AMR-CYCLE] done")
             return
         }
         #endif
@@ -400,7 +400,7 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
     static func present(useSourceFrame: Bool) {
         guard let window = UIApplication.shared.connectedScenes
                 .compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first,
-              var top = window.rootViewController else { NSLog("[AMR][sheet] no window"); return }
+              var top = window.rootViewController else { debugLog("[AMR][sheet] no window"); return }
         while let p = top.presentedViewController { top = p }
         let spike = SheetSpike(useSourceFrame: useSourceFrame)
         current = spike
@@ -449,13 +449,13 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         guard let cls = NSClassFromString("_UIPresentationControllerDefaultVisualStyleProvider") as? NSObject.Type,
               let shared = cls.value(forKey: "sharedInstance") as? NSObject,
               let metrics = shared.value(forKey: "defaultSheetMetrics") as? NSObject else {
-            NSLog("[AMR][sheet] no sheet metrics"); return
+            debugLog("[AMR][sheet] no sheet metrics"); return
         }
         for high in [false, true] {
             // BOOL arg: nil passes NO, any object passes YES.
             let p = metrics.perform(NSSelectorFromString("transitionSpringParametersHighSpeed:"), with: high ? metrics : nil)?
                 .takeUnretainedValue() as? NSObject
-            NSLog("[AMR][sheet] spring highSpeed=%d response=%@ dampingRatio=%@", high ? 1 : 0,
+            debugLog("[AMR][sheet] spring highSpeed=%d response=%@ dampingRatio=%@", high ? 1 : 0,
                   String(describing: p?.value(forKey: "response") ?? "?"),
                   String(describing: p?.value(forKey: "dampingRatio") ?? "?"))
         }
@@ -500,7 +500,7 @@ final class SheetSpike: NSObject, UIViewControllerTransitioningDelegate {
         var top: UIView = v
         while let s = top.superview, !(s is UIWindow), s.superview != nil, !(s.superview is UIWindow) { top = s }
         let f = top.layer.presentation()?.frame ?? top.frame
-        NSLog("[AMR][sheet] t=%.3f x=%.1f y=%.1f w=%.1f h=%.1f", dt, f.minX, f.minY, f.width, f.height)
+        debugLog("[AMR][sheet] t=%.3f x=%.1f y=%.1f w=%.1f h=%.1f", dt, f.minX, f.minY, f.width, f.height)
         if dt > 1.5 { link?.invalidate() }
         _ = w
     }
