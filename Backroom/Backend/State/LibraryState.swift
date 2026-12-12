@@ -21,6 +21,7 @@ enum LibraryChange: Sendable {
     case streamDownloaded(streamIDs: [String], as: MediaItem)
     case mirrored(LibraryMirror)
     case remember([MediaItem])
+    case addedToLibrary([MediaItem])
     case downloads([String: OfflineDownloadManager.JobProgress])
     case downloadRemoved(restoring: [MediaItem])
     case albumDeleted(songIDs: Set<String>)
@@ -394,6 +395,9 @@ final class LibraryState {
             show(feed.shown)
         case .remember(let items):
             writer.remember(items)
+        case .addedToLibrary(let items):
+            guard !items.isEmpty else { return }
+            writer.restoreRows(items)
         case .downloads(let all):
             if downloads != all { fields.downloads = all }
         case .downloadRemoved(let rows):
@@ -445,7 +449,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
+        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
             break
         }
     }
