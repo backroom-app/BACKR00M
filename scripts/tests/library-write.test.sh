@@ -102,38 +102,84 @@ if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/main.swift -o
 else
   print -r -- "FAIL: the Mirror probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
 fi
-mkdir -p $tmpdir/graph $tmpdir/paths
-if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/graph/Harness.swiftmodule $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
-  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
-    -minimum-access-level internal -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
-  python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
-import json, sys
-roots = {"LibraryShelf": "LibraryShelf<[UserPlaylist]>", "SavedRead": "SavedRead<[UserPlaylist]>",
-         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore", "LibraryState": "LibraryState"}
-print("import Foundation")
-print("func probe<Root, Value>(_ name: String, _ path: KeyPath<Root, Value>) {")
-print('    print(path is ReferenceWritableKeyPath<Root, Value> || path is WritableKeyPath<Root, Value> ? "FAIL: a writable key path to \\(name) forms from another file" : "ok: \\(name) reads through a key path that cannot write")')
-print("}")
-print("MainActor.assumeIsolated {")
-seen = 0
-for symbol in json.load(open(sys.argv[1]))["symbols"]:
-    path, kind = symbol["pathComponents"], symbol["kind"]["identifier"]
-    if len(path) != 2 or path[0] not in roots or kind not in ("swift.property", "swift.type.property"):
+mkdir -p $tmpdir/graph $tmpdir/located
+if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/located/Harness.swiftmodule \
+    -emit-symbol-graph -emit-symbol-graph-dir $tmpdir/located -symbol-graph-minimum-access-level private $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
+  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/located -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
+    -minimum-access-level private -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
+  python3 - $tmpdir/graph/Harness.symbols.json $tmpdir/located/Harness.symbols.json <<'PY'
+import json, re, sys
+lock = ("Backroom/Backend/State/LibraryState.swift", "Backroom/Backend/State/LibraryShelf.swift",
+        "Backroom/Backend/Library/PlaylistStore.swift", "Backroom/Backend/Library/FavoritesStore.swift")
+reads = {"func watch(_ receive: @escaping (Value) -> Void) -> AnyCancellable",
+         "func watchChanges(_ receive: @escaping (Value) -> Void) -> AnyCancellable",
+         "static func watch<Other>(_ first: LibraryShelf<Value>, and second: LibraryShelf<Other>, _ receive: @escaping (Value, Other) -> Void) -> [AnyCancellable] where Other : Equatable, Other : Sendable"}
+rank = {"private": 0, "fileprivate": 1, "internal": 2, "package": 3, "public": 4, "open": 5}
+graph = json.load(open(sys.argv[1]))["symbols"]
+located = {s["identifier"]["precise"]: s for s in json.load(open(sys.argv[2]))["symbols"]}
+def text(fragments): return "".join(f["spelling"] for f in fragments)
+def file_of(symbol):
+    uri = located.get(symbol["identifier"]["precise"], {}).get("location", {}).get("uri", "")
+    return next((f for f in lock if uri.endswith(f)), None)
+homes = {tuple(s["pathComponents"]): file_of(s) for s in graph if file_of(s)}
+def where(symbol):
+    path = tuple(symbol["pathComponents"])
+    return file_of(symbol) or next((homes[path[:depth]] for depth in range(len(path) - 1, 0, -1) if path[:depth] in homes), None)
+types = {}
+for symbol in graph:
+    if where(symbol) and symbol["kind"]["identifier"] in ("swift.struct", "swift.class", "swift.enum", "swift.protocol", "swift.actor"):
+        types[tuple(symbol["pathComponents"])] = symbol["accessLevel"]
+bad, seen = [], {"vars": 0, "shelf": 0, "params": 0}
+for symbol in graph:
+    file, kind, path = where(symbol), symbol["kind"]["identifier"], symbol["pathComponents"]
+    if not file or kind == "swift.var":
         continue
-    root = roots[path[0]] + (".Type" if kind == "swift.type.property" else "")
-    print(f'    probe("{path[0]}.{path[1]}", \\{root}.{path[1]})')
-    seen += 1
-print("}")
-print(f'print("key path probes: {seen}")')
+    name = ".".join(path)
+    declaration = text(symbol.get("declarationFragments", []))
+    head = re.sub(r"^(@\w+(\([^)]*\))?\s+)*", "", declaration)
+    if kind in ("swift.property", "swift.type.property", "swift.subscript"):
+        seen["vars"] += 1
+        accessors = re.search(r"\{([^{}]*)\}\s*$", declaration)
+        settable = ("set" in accessors.group(1).split()) if accessors else re.search(r"(^|\s)var\s", head) is not None
+        if settable:
+            setter = symbol["accessLevel"]
+            limited = re.search(r"\b(private|fileprivate|internal|package|public)\(set\)", declaration)
+            if limited and rank[limited.group(1)] < rank[setter]:
+                setter = limited.group(1)
+            for depth in range(1, len(path)):
+                outer = types.get(tuple(path[:depth]))
+                if outer and rank[outer] < rank[setter]:
+                    setter = outer
+            if rank[setter] >= rank["internal"]:
+                bad.append(f"{file}: {name} can be set from other files ({setter} setter): {declaration}; make it a let or give it a private setter")
+    signature = located.get(symbol["identifier"]["precise"], symbol).get("functionSignature")
+    tokens = []
+    for parameter in (signature or {}).get("parameters", []):
+        fragments = parameter.get("declarationFragments", [])
+        if any(f.get("spelling") == "LibraryWrite" and f.get("kind") == "typeIdentifier" for f in fragments):
+            seen["params"] += 1
+            kind_of = re.sub(r"^[^:]*:\s*", "", text(fragments)).strip()
+            tokens.append(kind_of)
+            if kind_of != "borrowing LibraryWrite":
+                bad.append(f"{file}: {name} takes its LibraryWrite as `{kind_of}`; a token parameter is `borrowing LibraryWrite`")
+    if path[0] == "LibraryShelf" and symbol["accessLevel"] not in ("private", "fileprivate"):
+        writes = kind in ("swift.method", "swift.type.method", "swift.func", "swift.init", "swift.func.op", "swift.method.op") or \
+                 (kind == "swift.subscript" and "set" in (re.search(r"\{([^{}]*)\}\s*$", declaration) or [None, ""])[1].split())
+        if writes:
+            seen["shelf"] += 1
+            if "borrowing LibraryWrite" not in tokens and head not in reads:
+                bad.append(f"{file}: {name} is a LibraryShelf {kind.replace('swift.', '')} with no `borrowing LibraryWrite` parameter: {declaration}")
+for line in bad:
+    print("FAIL: " + line)
+if not bad:
+    print(f"ok: the symbol graph of the four locked files has no var settable from another file ({seen['vars']} properties and subscripts),"
+          f" every LibraryShelf func, init and subscript setter but the three watches takes a LibraryWrite ({seen['shelf']}),"
+          f" and every LibraryWrite parameter is borrowing ({seen['params']})")
+if not all(seen.values()):
+    print(f"FAIL: the symbol graph check saw nothing to check: {seen}")
+sys.exit(1 if bad or not all(seen.values()) else 0)
 PY
-  if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/paths/main.swift -o $tmpdir/paths/run >$tmpdir/build.log 2>&1; then
-    $tmpdir/paths/run > $tmpdir/paths.out 2>&1
-    grep -v '^ok' $tmpdir/paths.out
-    grep -q '^FAIL' $tmpdir/paths.out && fail=1
-    grep -q '^key path probes: [1-9]' $tmpdir/paths.out || { print -r -- "FAIL: the key path probe found no property"; fail=1 }
-  else
-    print -r -- "FAIL: the key path probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
-  fi
+  (( $? == 0 )) || fail=1
 else
   print -r -- "FAIL: the symbol graph of the real stores could not be made:"; grep -m5 'error' $tmpdir/build.log $tmpdir/graph.log; fail=1
 fi
@@ -144,7 +190,7 @@ roots = {"LibraryShelf", "SavedRead", "PlaylistStore", "FavoritesStore", "Librar
 seen, bad = 0, []
 for symbol in json.load(open(sys.argv[1]))["symbols"]:
     path = symbol["pathComponents"]
-    if len(path) < 2 or path[0] not in roots:
+    if len(path) < 2 or path[0] not in roots or symbol["accessLevel"] in ("private", "fileprivate"):
         continue
     seen += 1
     declaration = "".join(f["spelling"] for f in symbol.get("declarationFragments", []))
