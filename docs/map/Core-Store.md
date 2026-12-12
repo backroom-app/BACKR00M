@@ -1,0 +1,60 @@
+# Core-Store
+
+Folder `Backroom/Core/Store`: 2 files, 2 types, 7 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Its types are used from: Backend-Store (3), Backend-Support (1).
+
+## Files
+
+- `Core/Store/SealedPlace.swift`: SealedPlace
+- `Core/Store/StableJSON.swift`: StableJSON
+
+## Types
+
+### SealedPlace (struct)
+
+Declared: `Core/Store/SealedPlace.swift:3`
+
+Used by 1 files: `Backend/Support/KeychainStore.swift` 1
+
+- `let folder: URL` (Core/Store/SealedPlace.swift:4)
+- `static let live` (Core/Store/SealedPlace.swift:6)
+- `func url(_ name: String) -> URL` (Core/Store/SealedPlace.swift:10)
+- `func backupURL(_ name: String) -> URL` (Core/Store/SealedPlace.swift:14)
+- `func adopt(_ name: String, movingFrom old: URL, backup oldBackup: URL) -> (url: URL, backupURL: URL)` (Core/Store/SealedPlace.swift:18)
+
+### StableJSON (enum)
+
+Declared: `Core/Store/StableJSON.swift:3`
+
+Used by 3 files: `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/CredentialsFile.swift` 1, `Backend/Store/SavedFile.swift` 2
+
+- `static func encoder() -> JSONEncoder` (Core/Store/StableJSON.swift:8)
+- `static func decoder() -> JSONDecoder` (Core/Store/StableJSON.swift:16)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### backupURL (3 types)
+
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:86`, `Backend/Store/AppDataRegistry.swift:285`
+- SavedFile: `Backend/Store/SavedFile.swift:70`
+- SealedPlace: `Core/Store/SealedPlace.swift:14`
+
+### folder (8 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:4`
+- ScreenPictures: `Debug/ScreenPictures.swift:7`
+- SealedPlace: `Core/Store/SealedPlace.swift:4`
+
+### live (3 types)
+
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:17`
+- SealedPlace: `Core/Store/SealedPlace.swift:6`
+- SocialPerson: `Views/Social/SocialSample.swift:12`

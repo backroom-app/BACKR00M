@@ -48,6 +48,12 @@ struct ContentView: View {
     // LNPopup owns the bar + sheet again (OwnSheet MiniBar reverted —
     // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
     @State private var barArt: [String: UIImage] = [:]
+
+    private var barCoverKey: String {
+        guard let track = player.currentTrack else { return "" }
+        let cover = player.displayCover(for: track)
+        return "\(track.id)|\(cover.url?.absoluteString ?? "")|\(cover.dimmed)"
+    }
     // ANIMATION SPEC: shared open/dismiss progress — drives the bar-content
     // blanking here and (via the controller) the art morph.
     // NOT observed: `progress` publishes every frame of a flight, and observing the
@@ -250,7 +256,7 @@ struct ContentView: View {
                 Task { await MusicBackend.shared.scrobbleService.flushCache() }
             }
         }
-        .task(id: player.currentTrack?.id) {
+        .task(id: barCoverKey) {
             // Cover art for the popup bar items (real artwork from the file's
             // own tags or the catalog — no more stock glyph). Baked with the
             // traced border: the bar image view is framework-rendered.
@@ -262,8 +268,9 @@ struct ContentView: View {
             var loaded: UIImage? = nil
             var attempt = 0
             while loaded == nil, attempt < 20, !Task.isCancelled {
-                let url = player.currentTrack?.artworkURL
-                loaded = await ArtworkLoader.barImage(from: url)
+                let cover = player.currentTrack.map(player.displayCover) ?? .none
+                let url = cover.url
+                loaded = await ArtworkLoader.barImage(from: url, dimmed: cover.dimmed)
                 if loaded == nil, let url {
                     // The bar's own load failed while fullscreen shows art:
                     // reuse whatever the grid/fullscreen pipeline already
@@ -271,7 +278,7 @@ struct ContentView: View {
                     // the bar treatment synchronously.
                     await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 90))
                     if let img = ArtworkCache.shared.image(for: url) {
-                        loaded = ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90")
+                        loaded = ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90", dimmed: cover.dimmed)
                     }
                 }
                 if loaded != nil || url == nil { break }
@@ -518,13 +525,13 @@ struct ContentView: View {
         // of the way down — the chrome driver owns that timing, so here the
         // text just blanks for the whole open-transition window.
         let blank = transitioning && !dismissing
-        // Missing audio: placeholder art, no artist, title "Now Playing".
+        // Missing audio: dimmed cover, no artist, title "Now Playing".
         let missing = track.id == player.currentTrack?.id && player.isTrackMissing(track)
         return PopupItem(
             id: track.id,
             title: blank ? "" : (missing ? "Now Playing" : track.title),
             subtitle: blank ? "" : (missing ? "" : Self.subtitle(for: track)),
-            image: Image(uiImage: missing ? ArtworkLoader.barPlaceholder : (barArt[track.id] ?? ArtworkLoader.barPlaceholder)),
+            image: Image(uiImage: barArt[track.id] ?? ArtworkLoader.barPlaceholder),
             progress: player.duration > 0 ? Float(player.clock.time / player.duration) : 0
         ) {
             PopupBarTransport(minimized: minimizationWatch, player: player)

@@ -52,6 +52,15 @@ struct SongCoverTests {
                 "a gone song with no cover shows the same empty cover as any other")
     }
 
+    @Test func knownCover() {
+        let own = folder.appendingPathComponent("own.jpg")
+        #expect(SongCover.known(own, audioGone: false) == .file(own, waiting: false), "a known cover file is shown as a file")
+        #expect(SongCover.known(apple, audioGone: false) == .remote(apple), "a known web cover is shown from the web")
+        #expect(SongCover.known(own, audioGone: true).dimmed, "the player's song whose audio file is gone keeps its cover, dimmed")
+        #expect(SongCover.known(own, audioGone: true).url == own, "the dimmed cover is the song's own")
+        #expect(SongCover.known(nil, audioGone: true) == .none, "no cover stays the plain empty cover, never dimmed")
+    }
+
     @Test func movedContainer() {
         let live = folder.appendingPathComponent("A1.jpg")
         let liveOnly: (URL) -> Bool = { $0 == live }

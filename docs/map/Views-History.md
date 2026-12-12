@@ -1,0 +1,673 @@
+# Views-History
+
+Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Support (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
+
+Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
+
+## Files
+
+- `Views/History/HistoryPieces.swift`: HistoryOutcomeAlert, HistorySongRow, ShowAllButton, UndoToasts, View (extension)
+- `Views/History/HistorySessionPlays.swift`: HistoryJump, HistorySessionPlays
+- `Views/History/HistorySongSection.swift`: HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection
+- `Views/History/LibraryChangesView.swift`: ChangeCover, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryChangesView, LibraryChangesView.ChangeDay
+- `Views/History/PlaylistHistoryView.swift`: PlaylistHistoryView, RevisionDetailView, VersionRow
+- `Views/History/SessionDetailView.swift`: SessionDetailView
+- `Views/History/SessionsHeader.swift`: FilterPill, SessionFilters
+
+## Types
+
+### ChangeCover (struct)
+
+Declared: `Views/History/LibraryChangesView.swift:398`
+
+Used by: no other file.
+
+Uses: Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `static let badgeOverhang: CGFloat` (Views/History/LibraryChangesView.swift:399)
+- `let items: [MediaItem]` (Views/History/LibraryChangesView.swift:400)
+- `let icon: String?` (Views/History/LibraryChangesView.swift:401)
+- `let size: CGFloat` (Views/History/LibraryChangesView.swift:402)
+- `var tone: Color?` (Views/History/LibraryChangesView.swift:403)
+- `var body: some View` (Views/History/LibraryChangesView.swift:405)
+
+### FilterPill (struct)
+
+Declared: `Views/History/SessionsHeader.swift:54`
+
+Used by: no other file.
+
+Uses: ArtistPhotoView, Design, Design.Space, Palette, PickList, PickListPopover, PlaySessions, SessionFilters, TrailingSwipeMarker.View
+
+- `let text: String` (Views/History/SessionsHeader.swift:55)
+- `var icon: String?` (Views/History/SessionsHeader.swift:56)
+- `var fills` (Views/History/SessionsHeader.swift:57)
+- `var body: some View` (Views/History/SessionsHeader.swift:59)
+
+### HistoryJump (class)
+
+Declared: `Views/History/HistorySessionPlays.swift:3`
+
+Used by 1 files: `Views/Stats/RadioView.swift` 1
+
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
+
+- `static let shared` (Views/History/HistorySessionPlays.swift:4)
+- `var range: DateInterval?` (Views/History/HistorySessionPlays.swift:5)
+
+### HistoryOutcomeAlert (enum)
+
+Declared: `Views/History/HistoryPieces.swift:77`
+
+Used by 2 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1
+
+Uses: ArtworkView, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+
+- `static func title(_ outcome: HistoryStore.Outcome) -> String` (Views/History/HistoryPieces.swift:78)
+
+### HistorySessionPlays (struct)
+
+Declared: `Views/History/HistorySessionPlays.swift:8`
+
+Used by 1 files: `Views/Stats/RadioView.swift` 1
+
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
+
+- `let row: (PlayHistoryEntry) -> Row` (Views/History/HistorySessionPlays.swift:9)
+- `var body: some View` (Views/History/HistorySessionPlays.swift:36)
+
+### HistorySongAction (struct)
+
+Declared: `Views/History/HistorySongSection.swift:22`
+
+Used by 1 files: `Views/History/PlaylistHistoryView.swift` 2
+
+Uses: HistoryPreview, HistorySongLine, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+
+- `let title: String` (Views/History/HistorySongSection.swift:23)
+- `let short: String` (Views/History/HistorySongSection.swift:24)
+- `let icon: String` (Views/History/HistorySongSection.swift:25)
+- `let tone: Color` (Views/History/HistorySongSection.swift:26)
+- `let perform: () -> Void` (Views/History/HistorySongSection.swift:27)
+
+### HistorySongLine (struct)
+
+Declared: `Views/History/HistorySongSection.swift:3`
+
+Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 5, `Views/History/SessionDetailView.swift` 4
+
+Uses: HistoryPreview, HistorySongAction, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+
+- `let id: String` (Views/History/HistorySongSection.swift:4)
+- `var detail: String?` (Views/History/HistorySongSection.swift:5)
+
+### HistorySongMark (struct)
+
+Declared: `Views/History/HistorySongSection.swift:8`
+
+Used by 1 files: `Views/History/PlaylistHistoryView.swift` 1
+
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+
+- `let icon: String` (Views/History/HistorySongSection.swift:9)
+- `let tone: Color` (Views/History/HistorySongSection.swift:10)
+- `let hint: String` (Views/History/HistorySongSection.swift:11)
+- `static func added(_ hint: String) -> HistorySongMark` (Views/History/HistorySongSection.swift:13)
+- `static func removed(_ hint: String) -> HistorySongMark` (Views/History/HistorySongSection.swift:17)
+
+### HistorySongRow (struct)
+
+Declared: `Views/History/HistoryPieces.swift:3`
+
+Used by 2 files: `Debug/CornersView.swift` 2, `Views/History/HistorySongSection.swift` 1
+
+Uses: ArtworkView, HistoryOutcomeAlert, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+
+- `let item: MediaItem?` (Views/History/HistoryPieces.swift:4)
+- `let fallbackTitle: String` (Views/History/HistoryPieces.swift:5)
+- `var detail: String?` (Views/History/HistoryPieces.swift:6)
+- `var available` (Views/History/HistoryPieces.swift:7)
+- `var body: some View` (Views/History/HistoryPieces.swift:9)
+
+### HistorySongSection (struct)
+
+Declared: `Views/History/HistorySongSection.swift:30`
+
+Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1
+
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongRow, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+
+- `let title: String` (Views/History/HistorySongSection.swift:31)
+- `let lines: [HistorySongLine]` (Views/History/HistorySongSection.swift:32)
+- `let preview: Int` (Views/History/HistorySongSection.swift:33)
+- `var expanded: Bool` (Views/History/HistorySongSection.swift:34)
+- `var mark: HistorySongMark?` (Views/History/HistorySongSection.swift:35)
+- `var note: String?` (Views/History/HistorySongSection.swift:36)
+- `let item: (String) -> MediaItem?` (Views/History/HistorySongSection.swift:37)
+- `let isAvailable: (String) -> Bool` (Views/History/HistorySongSection.swift:38)
+- `var action: (String) -> HistorySongAction?` (Views/History/HistorySongSection.swift:39)
+- `var body: some View` (Views/History/HistorySongSection.swift:41)
+
+### LibraryChangeDetailView (struct)
+
+Declared: `Views/History/LibraryChangesView.swift:225`
+
+Used by: no other file.
+
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `let operationID: UUID` (Views/History/LibraryChangesView.swift:226)
+- `var body: some View` (Views/History/LibraryChangesView.swift:253)
+
+### LibraryChangeDetailView.Side (struct)
+
+Declared: `Views/History/LibraryChangesView.swift:229`
+
+Used by: no other file.
+
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `let id: UUID` (Views/History/LibraryChangesView.swift:230)
+- `let playlistID: UUID` (Views/History/LibraryChangesView.swift:231)
+- `let name: String` (Views/History/LibraryChangesView.swift:232)
+- `let oldName: String?` (Views/History/LibraryChangesView.swift:233)
+- `let added: [String]` (Views/History/LibraryChangesView.swift:234)
+- `let removed: [String]` (Views/History/LibraryChangesView.swift:235)
+- `let moved: Int` (Views/History/LibraryChangesView.swift:236)
+- `let exists: Bool` (Views/History/LibraryChangesView.swift:237)
+
+### LibraryChangesView (struct)
+
+Declared: `Views/History/LibraryChangesView.swift:3`
+
+Used by 2 files: `Views/History/PlaylistHistoryView.swift` 1, `Views/Stats/RadioView.swift` 1
+
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `var body: some View` (Views/History/LibraryChangesView.swift:44)
+- `static func tone(_ summary: OperationSummary) -> Color?` (Views/History/LibraryChangesView.swift:201)
+- `static func icon(_ kind: LibraryOperation.Kind) -> String` (Views/History/LibraryChangesView.swift:209)
+
+### LibraryChangesView.ChangeDay (struct)
+
+Declared: `Views/History/LibraryChangesView.swift:26`
+
+Used by: no other file.
+
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `let day: Date` (Views/History/LibraryChangesView.swift:27)
+- `var changes: [LibraryOperation]` (Views/History/LibraryChangesView.swift:28)
+- `static func grouped(_ operations: [LibraryOperation], calendar: Calendar = .current) -> [ChangeDay]` (Views/History/LibraryChangesView.swift:30)
+
+### PlaylistHistoryView (struct)
+
+Declared: `Views/History/PlaylistHistoryView.swift:3`
+
+Used by 2 files: `Views/History/LibraryChangesView.swift` 2, `Views/Library/PlaylistsView.swift` 1
+
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
+
+- `let playlistID: UUID` (Views/History/PlaylistHistoryView.swift:4)
+- `var body: some View` (Views/History/PlaylistHistoryView.swift:20)
+
+### RevisionDetailView (struct)
+
+Declared: `Views/History/PlaylistHistoryView.swift:173`
+
+Used by: no other file.
+
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistHistoryView, PlaylistState, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
+
+- `let revisionID: UUID` (Views/History/PlaylistHistoryView.swift:174)
+- `let label: String?` (Views/History/PlaylistHistoryView.swift:175)
+- `var body: some View` (Views/History/PlaylistHistoryView.swift:211)
+
+### SessionDetailView (struct)
+
+Declared: `Views/History/SessionDetailView.swift:3`
+
+Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
+
+Uses: Design, Design.List, Design.Space, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, ListActionSection, ListeningSession, MediaItem, ModSettings, MusicBackend, Notice, PlayCount, PlayHistoryStore, SearchService.Section, SessionArtists, SessionCalendar, SessionHeader, SessionOrigin, SessionRecorder, SongLength, StatNumberRow, TopBarMenu, TrailingSwipeMarker.View, Work
+
+- `let sessionID: UUID` (Views/History/SessionDetailView.swift:4)
+- `var body: some View` (Views/History/SessionDetailView.swift:26)
+
+### SessionFilters (struct)
+
+Declared: `Views/History/SessionsHeader.swift:3`
+
+Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
+
+Uses: ArtistPhotoView, Design, Design.Space, FilterPill, Palette, PickList, PickListPopover, PlaySessions, TrailingSwipeMarker.View
+
+- `var artist: String?` (Views/History/SessionsHeader.swift:4)
+- `var order: PlaySessions.Order` (Views/History/SessionsHeader.swift:5)
+- `let artistNames: [String]` (Views/History/SessionsHeader.swift:6)
+- `var body: some View` (Views/History/SessionsHeader.swift:13)
+
+### ShowAllButton (struct)
+
+Declared: `Views/History/HistoryPieces.swift:67`
+
+Used by 1 files: `Views/History/HistorySongSection.swift` 1
+
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+
+- `let count: Int` (Views/History/HistoryPieces.swift:68)
+- `var expanded: Bool` (Views/History/HistoryPieces.swift:69)
+- `var body: some View` (Views/History/HistoryPieces.swift:71)
+
+### UndoToasts (struct)
+
+Declared: `Views/History/HistoryPieces.swift:44`
+
+Used by: no other file.
+
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View
+
+- `func body(content: Content) -> some View` (Views/History/HistoryPieces.swift:47)
+
+### VersionRow (struct)
+
+Declared: `Views/History/PlaylistHistoryView.swift:136`
+
+Used by: no other file.
+
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistHistoryView, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, Work
+
+- `static let side: CGFloat` (Views/History/PlaylistHistoryView.swift:137)
+- `let icon: String` (Views/History/PlaylistHistoryView.swift:138)
+- `let title: String` (Views/History/PlaylistHistoryView.swift:139)
+- `let line: String` (Views/History/PlaylistHistoryView.swift:140)
+- `var delta: Int?` (Views/History/PlaylistHistoryView.swift:141)
+- `var current` (Views/History/PlaylistHistoryView.swift:142)
+- `var dimmed` (Views/History/PlaylistHistoryView.swift:143)
+- `var body: some View` (Views/History/PlaylistHistoryView.swift:150)
+
+## Extensions here of types from elsewhere
+
+### View (a system type)
+
+Extended in: `Views/History/HistoryPieces.swift:61`
+
+- `func undoToasts() -> some View` (Views/History/HistoryPieces.swift:62)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### action (21 types)
+
+- ActionPill: `Views/Album/AlbumActionRow.swift:159`
+- AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
+- AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
+- ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
+- ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
+- DestructiveButton: `Views/Shared/UniversalButton.swift:64`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:81`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
+- HistorySongSection: `Views/History/HistorySongSection.swift:39`
+- OperationText: `Core/History/OperationText.swift:46`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:51`
+- SocialIconButton: `Views/Social/SocialProfile.swift:40`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
+- Toast.Item: `Views/Shared/Toast.swift:21`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:81`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
+- TourStep: `Views/Onboarding/Tour.swift:39`
+
+### added (4 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:13`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:234`
+- OperationSummary: `Core/History/HistoryModels.swift:81`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
+
+### artist (21 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
+### available (2 types)
+
+- HistorySongRow: `Views/History/HistoryPieces.swift:7`
+- NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:12`
+
+### changes (4 types)
+
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:210`, `Backend/Store/AppDataRegistry.swift:287`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
+
+### count (17 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:36`
+- ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
+- FreezeEntry: `Debug/FreezeEntry.swift:21`
+- HomeUnread: `Views/Library/LibraryView.swift:195`
+- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:67`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
+- SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:11`
+- SwipePager: `Views/Shared/SwipePager.swift:19`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:90`
+
+### current (18 types)
+
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
+- LibraryPins: `Views/Library/LibraryPins.swift:21`
+- ListeningSession: `Core/History/ListeningSession.swift:49`
+- Locked: `Backend/Store/Locked.swift:14`
+- ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
+- NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:25`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:97`
+- ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- StoreLoad: `Backend/Store/Store.swift:45`
+- SystemVolume: `Backend/Playback/SystemVolume.swift:46`
+- TourController: `Views/Onboarding/Tour.swift:95`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
+
+### day (4 types)
+
+- HistoryText: `Core/History/HistoryText.swift:4`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:27`
+- SessionCalendar: `Core/History/ListeningSession.swift:248`
+- SocialMessage: `Views/Social/SocialChatPage.swift:9`
+
+### delta (3 types)
+
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:7`
+- RevisionItems: `Core/History/HistoryModels.swift:57`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:141`
+
+### detail (11 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:35`
+- ActivityRow: `Backend/Support/WorkActivity.swift:206`
+- ActivityScan: `Backend/Support/WorkActivity.swift:61`
+- AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
+- HistorySongLine: `Views/History/HistorySongSection.swift:5`
+- HistorySongRow: `Views/History/HistoryPieces.swift:6`
+- OperationText: `Core/History/OperationText.swift:91`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
+- SocialSign: `Views/Social/SocialSample.swift:70`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
+
+### dimmed (3 types)
+
+- ArtworkView: `Views/Shared/ArtworkView.swift:157`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:12`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:143`
+
+### exists (2 types)
+
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:237`
+- SavedFolder: `Backend/Store/SavedFolder.swift:136`
+
+### expanded (4 types)
+
+- HistorySongSection: `Views/History/HistorySongSection.swift:34`
+- ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:14`
+- ShowAllButton: `Views/History/HistoryPieces.swift:69`
+- SongComments: `Views/NowPlaying/SongComments.swift:85`
+
+### icon (18 types)
+
+- ActionPill: `Views/Album/AlbumActionRow.swift:156`
+- AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:193`
+- ChangeCover: `Views/History/LibraryChangesView.swift:401`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
+- FilterPill: `Views/History/SessionsHeader.swift:56`
+- FriendSymbol: `Views/Social/SocialProfile.swift:6`
+- HistorySongAction: `Views/History/HistorySongSection.swift:25`
+- HistorySongMark: `Views/History/HistorySongSection.swift:9`
+- LibraryChangesView: `Views/History/LibraryChangesView.swift:209`
+- ModuleRole: `Backend/Modules/ModuleRoles.swift:7`
+- SocialIcon: `Views/Social/SocialProfile.swift:25`
+- SocialIconButton: `Views/Social/SocialProfile.swift:38`
+- StatsRow: `Views/Shared/StatsLook.swift:62`
+- StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
+- Toast.Item: `Views/Shared/Toast.swift:20`
+- UIImage: `Views/Shared/HandIcons.swift:92`, `Views/Shared/HandIcons.swift:97`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:138`
+
+### isAvailable (3 types)
+
+- HistorySongSection: `Views/History/HistorySongSection.swift:38`
+- HistoryStore: `Backend/History/HistoryStore.swift:383`
+- VocalSplitter: `Backend/Clean/CleanAudio.swift:166`
+
+### item (19 types)
+
+- AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
+- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
+- HistorySongRow: `Views/History/HistoryPieces.swift:4`
+- HistorySongSection: `Views/History/HistorySongSection.swift:37`
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
+- LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
+- SocialPlay: `Views/Social/SocialSample.swift:97`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongShareSheet: `Views/Social/SongShareSheet.swift:6`
+- Toast: `Views/Shared/Toast.swift:26`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+
+### items (15 types)
+
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
+- ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- EraActionRow: `Views/Album/AlbumActionRow.swift:50`
+- HistoryStore: `Backend/History/HistoryStore.swift:370`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:43`
+- PlaylistState: `Core/History/HistoryModels.swift:9`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:305`
+- SongPages: `Views/Shared/SongPages.swift:4`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+
+### label (24 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+
+### line (2 types)
+
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:140`
+
+### lines (7 types)
+
+- HistorySongSection: `Views/History/HistorySongSection.swift:32`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:4`, `Backend/Lyrics/LyricFileRead.swift:18`
+- LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
+- Lyrics: `Core/Models/MusicModels.swift:172`
+- MeaningPages: `Views/Shared/PageSwipeLanding.swift:183`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
+
+### mark (4 types)
+
+- AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
+- HistorySongSection: `Views/History/HistorySongSection.swift:35`
+- LaunchProbe: `App/BackroomApp.swift:375`, `App/BackroomApp.swift:382`
+- ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
+
+### moved (7 types)
+
+- ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
+- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
+- OperationSummary: `Core/History/HistoryModels.swift:83`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:71`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
+
+### note (6 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:136`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:142`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
+- HistorySongSection: `Views/History/HistorySongSection.swift:36`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
+- TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
+
+### oldName (2 types)
+
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:233`
+- OperationSummary: `Core/History/HistoryModels.swift:80`
+
+### order (6 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:61`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
+- ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
+- PlaySessions: `Core/History/PlaySessions.swift:97`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:26`
+- SessionFilters: `Views/History/SessionsHeader.swift:5`
+
+### playlistID (6 types)
+
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:231`
+- NamedSnapshot: `Core/History/HistoryModels.swift:106`
+- PlaylistChangeInput: `Core/History/HistoryModels.swift:139`
+- PlaylistDetailView: `Views/Library/PlaylistsView.swift:112`
+- PlaylistHistoryView: `Views/History/PlaylistHistoryView.swift:4`
+- RevisionHeader: `Core/History/HistoryModels.swift:62`
+
+### preview (2 types)
+
+- HistorySongSection: `Views/History/HistorySongSection.swift:33`
+- SocialChatSummary: `Views/Social/SocialSample.swift:34`
+
+### range (2 types)
+
+- HistoryJump: `Views/History/HistorySessionPlays.swift:5`
+- StatsDay: `Views/Stats/StatsGraph.swift:18`
+
+### removed (6 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:17`
+- ItemDelta: `Core/History/HistoryModels.swift:18`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:235`
+- OperationSummary: `Core/History/HistoryModels.swift:82`
+- Palette: `Views/Shared/Theme.swift:6`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+
+### row (6 types)
+
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
+- HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
+- ImageStore: `Backend/Store/ImageStore.swift:175`
+- SocialChartRow: `Views/Social/SocialProfile.swift:690`
+- SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
+- SongPages: `Views/Shared/SongPages.swift:6`
+
+### size (22 types)
+
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1147`
+- ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
+- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
+- BigIcon: `Views/Shared/HandIcons.swift:36`
+- ChangeCover: `Views/History/LibraryChangesView.swift:402`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
+- IconBox: `Views/Shared/IconBox.swift:14`
+- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- ItemDelta: `Core/History/HistoryModels.swift:21`
+- LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
+- LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
+- MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
+- RealFFT: `Backend/Clean/CleanAudio.swift:114`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
+- StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
+
+### tone (5 types)
+
+- ChangeCover: `Views/History/LibraryChangesView.swift:403`
+- CoverShade: `Core/Library/AlbumOrder.swift:69`
+- HistorySongAction: `Views/History/HistorySongSection.swift:26`
+- HistorySongMark: `Views/History/HistorySongSection.swift:10`
+- LibraryChangesView: `Views/History/LibraryChangesView.swift:201`
