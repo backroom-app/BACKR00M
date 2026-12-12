@@ -1779,7 +1779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:723`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:720`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -1793,7 +1793,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:239`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:318`
@@ -2319,7 +2319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:665`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:662`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -2576,7 +2576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Backend/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:298`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
 
 ### player (16 types)
 
