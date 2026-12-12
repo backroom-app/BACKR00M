@@ -248,18 +248,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumEditDot** (`Album/AlbumEditPanel.swift`)
 
-- size 66: `Design.Album.editDotSide` (line 310)
-- size 66: `Design.Album.editDotSide` (line 310)
+- size 66: `Design.Album.editDotSide` (line 302)
+- size 66: `Design.Album.editDotSide` (line 302)
 
 **AlbumEditDotLayer** (`Album/AlbumEditPanel.swift`)
 
-- padding 20: `Design.Page.side` (line 381)
-- padding 14: `Design.Album.editDotLift` (line 382)
+- padding 20: `Design.Page.side` (line 373)
+- padding 14: `Design.Album.editDotLift` (line 374)
 
 **AlbumEditPanel** (`Album/AlbumEditPanel.swift`)
 
-- padding 16: `Design.Space.xl` (line 220)
-- padding 8: `Design.Space.m` (line 221)
+- padding 16: `Design.Space.xl` (line 212)
+- padding 8: `Design.Space.m` (line 213)
 
 **CoverEditButtons** (`Album/AlbumEditPieces.swift`)
 
