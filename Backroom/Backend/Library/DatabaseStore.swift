@@ -149,13 +149,7 @@ enum DatabaseStore {
     /// failed the filename fallback as "ambiguous" (Pink Tape's "Aye" lost
     /// its album). Item-id keys (catalog rows) pass through.
     static func canonicalOverrideKey(_ key: String) -> String {
-        guard key.hasPrefix("/") else { return key }
-        if let r = key.range(of: "/Containers/Data/Application/") {
-            let tail = key[r.upperBound...]
-            if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
-        }
-        if key.hasPrefix("/var/") { return "/private" + key }
-        return key
+        SongKey.canonicalPath(key)
     }
 
     nonisolated static func canonicalLocalPath(_ path: String) -> String {
