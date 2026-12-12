@@ -18,6 +18,9 @@ typealias NSRecursiveLock = Foundation.NSRecursiveLock
 @available(*, unavailable, message: "locks live in Backend/Store/: use Locked")
 typealias NSCondition = Foundation.NSCondition
 
+@available(*, unavailable, message: "locks live in Backend/Store/: use Locked")
+typealias NSConditionLock = Foundation.NSConditionLock
+
 @available(*, unavailable, message: "background work goes through Work.background / Work.later (Backend/Support/Work.swift)")
 typealias OperationQueue = Foundation.OperationQueue
 
