@@ -241,7 +241,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -253,7 +253,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### tap (2 types)
 

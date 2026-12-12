@@ -328,7 +328,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:105`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`

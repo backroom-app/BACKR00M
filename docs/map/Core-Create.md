@@ -119,13 +119,14 @@ Cases: phone, kept, doubted, catalog
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### cached (9 types)
+### cached (10 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:839`
+- ArtistPageLink: `Backend/Search/SearchService.swift:858`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -168,34 +169,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-
-### key (25 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:34`
-- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
-- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
-- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
-- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
-- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
-- HistoryHash: `Backend/History/HistoryHash.swift:4`
-- Lantern: `Backend/Support/Lantern.swift:81`
-- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
-- LibraryPin: `Core/Library/LibraryPinList.swift:17`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/SongState/SongState.swift:31`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
-- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
 
 ### longest (4 types)
 
@@ -245,7 +218,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:39`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:139`
 
@@ -307,7 +280,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### source (5 types)
 
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:16`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:14`
 - ImageKey: `Backend/Artwork/ImageStore.swift:40`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`

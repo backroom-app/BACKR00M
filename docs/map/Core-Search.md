@@ -535,7 +535,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### bannerURL (2 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:18`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:385`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:404`
 
 ### begin (9 types)
 
@@ -691,34 +691,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:234`
 
-### key (25 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:34`
-- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
-- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
-- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
-- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
-- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
-- HistoryHash: `Backend/History/HistoryHash.swift:4`
-- Lantern: `Backend/Support/Lantern.swift:81`
-- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
-- LibraryPin: `Core/Library/LibraryPinList.swift:17`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/SongState/SongState.swift:31`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
-- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
-
 ### keys (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
@@ -786,7 +758,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### note (6 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
-- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:115`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -805,7 +777,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:128`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:140`
 
 ### photo (3 types)
 

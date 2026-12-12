@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Shared`: 24 files, 69 types, 727 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Backend-Artwork (9), Views-Create (7), Backend-History (5), Backend-Search (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Models (2), Backend-Modules (2), Backend-Store (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Backend-Artwork (10), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (5), Core-Library (5), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Store (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Playback (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -234,7 +234,7 @@ Cases: data, refused, failed
 
 Declared: `Core/Shared/StoreLookup.swift:16`
 
-Used by 2 files: `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Search/AlbumFactsStore.swift` 2
+Used by 5 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Search/AlbumFactsStore.swift` 2
 
 Uses: StoreLookup
 
@@ -1065,7 +1065,7 @@ Used by 10 files: `Core/Library/HomePage.swift` 1, `Views/Album/AlbumDetailView.
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1
+Used by 10 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1
 
 Uses: ModuleHash
 
@@ -1653,34 +1653,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:164`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:79`
 
-### key (25 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:34`
-- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
-- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
-- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
-- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
-- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
-- HistoryHash: `Backend/History/HistoryHash.swift:4`
-- Lantern: `Backend/Support/Lantern.swift:81`
-- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
-- LibraryPin: `Core/Library/LibraryPinList.swift:17`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/SongState/SongState.swift:31`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
-- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
-
 ### lane (3 types)
 
 - BottomStack: `Core/Shared/BottomStack.swift:81`
@@ -1838,7 +1810,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:39`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:139`
 
