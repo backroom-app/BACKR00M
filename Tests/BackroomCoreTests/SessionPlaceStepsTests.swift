@@ -203,4 +203,24 @@ struct SessionPlaceStepsTests {
         #expect(steps.switched(on: false, access: .allowed) == [.stop], "turning it off stops the location ask (review c, L5)")
         #expect(steps.waiting.isEmpty)
     }
+
+    @Test func withTheSwitchOffASessionAsksNothingAndWaitsForNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: false, open: true).isEmpty,
+                "with Name Sessions by Place off, no location prompt is shown (review M4)")
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: false, open: true).isEmpty,
+                "with the switch off, no location fix is asked for (review M4)")
+        #expect(steps.waiting.isEmpty, "a session started with the switch off waits for no place")
+        #expect(steps.answered(.allowed).isEmpty, "no prompt is open, so an answer asks for nothing")
+    }
+
+    @Test func withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: true, for: first, at: now, access: .unknown, on: true, open: false).isEmpty,
+                "location is asked for only while the app is open (review M4)")
+        #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: false).isEmpty)
+        #expect(steps.waiting.isEmpty, "a session that ended off screen waits for no place")
+        #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) == [.locate],
+                "the end place is not held back by a request the steps refused off screen")
+    }
 }
