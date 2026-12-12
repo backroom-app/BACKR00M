@@ -1,0 +1,35 @@
+test: Tests/BackroomCoreTests/HistoryModelsTests.swift
+time: 2026-12-12T00:18:48Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 00:18:48.146
+Test Suite 'Selected tests' passed at 2026-12-12 00:18:48.147
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite HistoryModelsTests started.
+◇ Test removalPastTheEndFails() started.
+◇ Test deltaSizeCountsChanges() started.
+◇ Test insertPastTheEndFails() started.
+◇ Test operationSurvivesJSON() started.
+◇ Test deletedRevisionHasNoName() started.
+◇ Test deltaRebuildsTheNewList() started.
+◇ Test newRecordsStartAtTheCurrentSchema() started.
+◇ Test deltaListsAreOrdered() started.
+◇ Test unorderedDeltaIsStillApplied() started.
+✔ Test removalPastTheEndFails() passed after 0.001 seconds.
+✔ Test insertPastTheEndFails() passed after 0.001 seconds.
+✔ Test deletedRevisionHasNoName() passed after 0.001 seconds.
+✔ Test deltaSizeCountsChanges() passed after 0.001 seconds.
+✔ Test newRecordsStartAtTheCurrentSchema() passed after 0.001 seconds.
+✔ Test unorderedDeltaIsStillApplied() passed after 0.001 seconds.
+✔ Test deltaRebuildsTheNewList() passed after 0.001 seconds.
+✔ Test operationSurvivesJSON() passed after 0.001 seconds.
+✘ Test deltaListsAreOrdered() recorded an issue at HistoryModelsTests.swift:35:9: Expectation failed: (delta.inserted.map(\.at) → [3, 2, 0]) == (delta.inserted.map(\.at).sorted() → [0, 2, 3])
+± inserted [2, 0], removed [0, 2]
+↳ inserts are kept from the front to the back
+✘ Test deltaListsAreOrdered() failed after 0.001 seconds with 1 issue.
+✘ Suite HistoryModelsTests failed after 0.001 seconds with 1 issue.
+✘ Test run with 9 tests in 1 suite failed after 0.001 seconds with 1 issue.

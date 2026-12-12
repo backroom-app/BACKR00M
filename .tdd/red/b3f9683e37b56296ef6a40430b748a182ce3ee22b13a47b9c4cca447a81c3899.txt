@@ -1,0 +1,38 @@
+test: Tests/BackroomCoreTests/FolderTrimEvictionTests.swift
+time: 2026-12-12T00:20:53Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 00:20:53.046
+Test Suite 'Selected tests' passed at 2026-12-12 00:20:53.047
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite FolderTrimEvictionTests started.
+◇ Test roomLeavesSpaceForTheNewFile() started.
+◇ Test nothingGoesAtOrUnderTheLimit() started.
+◇ Test oldestGoFirstAndStopOnceUnderTheLimit() started.
+◇ Test trimDeletesOldestFilesOnDisk() started.
+◇ Test keptFilesAreNeverEvicted() started.
+◇ Test roomFailsWhenKeptFilesBlockIt() started.
+✘ Test oldestGoFirstAndStopOnceUnderTheLimit() recorded an issue at FolderTrimEvictionTests.swift:21:9: Expectation failed: (names(FolderTrim.evictions(entries, limit: 100)) → ["old", "mid"]) == ["old"]
+± inserted ["mid"]
+↳ only the oldest goes when that is enough
+✘ Test roomLeavesSpaceForTheNewFile() recorded an issue at FolderTrimEvictionTests.swift:33:9: Expectation failed: (names(FolderTrim.room(for: 40, in: entries, limit: 100)) → ["old", "new"]) == ["old"]
+± inserted ["new"]
+↳ the folder is cut so the new file fits exactly
+✘ Test keptFilesAreNeverEvicted() recorded an issue at FolderTrimEvictionTests.swift:28:9: Expectation failed: (names(gone) → ["mid", "new"]) == ["mid"]
+± inserted ["new"]
+↳ a kept file is skipped and the next oldest goes
+✘ Test oldestGoFirstAndStopOnceUnderTheLimit() recorded an issue at FolderTrimEvictionTests.swift:22:9: Expectation failed: (names(FolderTrim.evictions(entries, limit: 50)) → ["old", "mid", "new"]) == ["old", "mid"]
+± inserted ["new"]
+↳ the next oldest follow until the folder fits
+✔ Test nothingGoesAtOrUnderTheLimit() passed after 0.001 seconds.
+✘ Test keptFilesAreNeverEvicted() failed after 0.001 seconds with 1 issue.
+✘ Test roomLeavesSpaceForTheNewFile() failed after 0.001 seconds with 1 issue.
+✔ Test roomFailsWhenKeptFilesBlockIt() passed after 0.001 seconds.
+✘ Test oldestGoFirstAndStopOnceUnderTheLimit() failed after 0.001 seconds with 2 issues.
+✔ Test trimDeletesOldestFilesOnDisk() passed after 0.002 seconds.
+✘ Suite FolderTrimEvictionTests failed after 0.003 seconds with 4 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.003 seconds with 4 issues.

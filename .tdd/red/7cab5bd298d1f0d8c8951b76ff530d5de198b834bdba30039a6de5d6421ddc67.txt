@@ -1,0 +1,24 @@
+test: Tests/BackroomCoreTests/TagFoldTests.swift
+time: 2026-12-12T00:21:21Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 00:21:21.520
+Test Suite 'Selected tests' passed at 2026-12-12 00:21:21.521
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite TagFoldTests started.
+◇ Test searchFoldedDropsEveryApostrophe() started.
+◇ Test tagFoldedTrimsAndIgnoresCaseAndAccents() started.
+◇ Test searchFoldedKeepsOtherPunctuation() started.
+✔ Test tagFoldedTrimsAndIgnoresCaseAndAccents() passed after 0.001 seconds.
+✔ Test searchFoldedKeepsOtherPunctuation() passed after 0.001 seconds.
+✘ Test searchFoldedDropsEveryApostrophe() recorded an issue at TagFoldTests.swift:15:9: Expectation failed: ("Don\u{2019}t".searchFolded → "don’t") == "dont"
+↳ a curly closing quote is dropped
+✘ Test searchFoldedDropsEveryApostrophe() recorded an issue at TagFoldTests.swift:19:9: Expectation failed: ("Rock \u{2019}n\u{2019} Roll".searchFolded → "rock ’n’ roll") == "rock n roll"
+↳ apostrophes drop and spaces stay
+✘ Test searchFoldedDropsEveryApostrophe() failed after 0.001 seconds with 2 issues.
+✘ Suite TagFoldTests failed after 0.001 seconds with 2 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.001 seconds with 2 issues.

@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/ZipOverlapTests.swift
+time: 2026-12-12T00:12:41Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 00:12:41.670
+Test Suite 'Selected tests' passed at 2026-12-12 00:12:41.671
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ZipOverlapTests started.
+◇ Test entriesSharingOneByteAreRefused() started.
+◇ Test entriesSharingManyBytesAreRefused() started.
+◇ Test entriesTouchingEndToEndAreKept() started.
+✔ Test entriesTouchingEndToEndAreKept() passed after 0.001 seconds.
+✔ Test entriesSharingManyBytesAreRefused() passed after 0.001 seconds.
+✘ Test entriesSharingOneByteAreRefused() recorded an issue at ZipOverlapTests.swift:47:9: Expectation failed: an error was expected but none was thrown and "[BackroomCore.ZIPDirectory.Entry(path: "a.txt", method: 0, data: Range(35..<45), size: 10), BackroomCore.ZIPDirectory.Entry(path: "b.txt", method: 0, data: Range(79..<89), size: 10)]" was returned
+↳ two entries overlapping by one byte are a hostile archive
+✘ Test entriesSharingOneByteAreRefused() failed after 0.001 seconds with 1 issue.
+✘ Suite ZipOverlapTests failed after 0.001 seconds with 1 issue.
+✘ Test run with 3 tests in 1 suite failed after 0.002 seconds with 1 issue.
