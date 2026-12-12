@@ -438,7 +438,7 @@ import UIKit
         overlayBornAt = CACurrentMediaTime()
         overlayVideo = nil
         if let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle,
-           let motion = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+           let motion = Covers.albumMotionNow(
                 albumTitle: album, artist: track.coverArtist) {
             let video = FlightVideoView(url: motion)
             video.frame = view.bounds

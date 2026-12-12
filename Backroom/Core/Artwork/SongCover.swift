@@ -118,32 +118,3 @@ enum SongCover {
         return trimmed.hasPrefix("/var/") ? "/private" + trimmed : trimmed
     }
 }
-
-struct CoverMisses: Sendable {
-    static let firstWait: TimeInterval = 30
-    static let longestWait: TimeInterval = 15 * 60
-
-    private var misses: [String: (count: Int, at: Date)] = [:]
-
-    init() {}
-
-    func mayTry(_ key: String, now: Date) -> Bool {
-        guard let miss = misses[key] else { return true }
-        return now.timeIntervalSince(miss.at) >= Self.wait(after: miss.count)
-    }
-
-    mutating func missed(_ key: String, now: Date) {
-        let count = (misses[key]?.count ?? 0) + 1
-        misses[key] = (count, now)
-    }
-
-    mutating func found(_ key: String) {
-        misses[key] = nil
-    }
-
-    static func wait(after count: Int) -> TimeInterval {
-        guard count > 0 else { return 0 }
-        let doubled = firstWait * pow(2, Double(min(count - 1, 16)))
-        return min(doubled, longestWait)
-    }
-}
