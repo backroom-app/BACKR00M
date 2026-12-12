@@ -23,6 +23,10 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Library: `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments` — the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 - Library: `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey` — plain value rules every screen shares, not the library's state
 - Library: `PlayHistoryStore`, `PlayHistoryEntry` — History's (parked)
+- Library: `LibraryPin`, `LibraryPinKind`, `LibraryPinList` — Core value rules for the home pins (limit 8, pin, unpin, reorder, history); the pins themselves are a home-layout setting, not library data (reviewer, Dec 12)
+- Library: `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader` — Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
+- Library: `PageDotsPlacement` — where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
+- Library: `VersionedMemo` — the shared memo rule CLAUDE.md names for "did the list change" memos
 
 ## Not seen by the map
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
@@ -34,6 +38,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
+Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
 Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers

@@ -220,7 +220,7 @@ private struct EmptiedFolderAlert: ViewModifier {
             presenting: prompt.pending.first
         ) { folder in
             Button("Delete Folder", role: .destructive) {
-                LibraryScanner.removeEmptiedFolder(folder)
+                LibraryState.shared.removeEmptiedFolder(folder)
             }
             Button("Keep", role: .cancel) {}
         } message: { folder in

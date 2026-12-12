@@ -206,7 +206,6 @@ struct LibraryAlbumsView: View {
     @State private var editing = false
     @State private var pendingMerge: PendingAlbumMerge?
     @ObservedObject private var coverColors = CoverColors.shared
-    @ObservedObject private var historyLanding = PlayHistoryStore.shared.landing
     private var albumSort: Binding<AlbumSortChoice> {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
