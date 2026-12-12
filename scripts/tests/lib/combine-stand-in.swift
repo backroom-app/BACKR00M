@@ -36,7 +36,18 @@ extension ObservableObject where ObjectWillChangePublisher == ObservableObjectPu
     public init(wrappedValue: Value) { box = Box(wrappedValue) }
     public var wrappedValue: Value {
         get { box.value }
-        nonmutating set { box.value = newValue; box.subs.forEach { $0(newValue) } }
+        nonmutating set { box.subs.forEach { $0(newValue) }; box.value = newValue }
+    }
+    public static subscript<EnclosingSelf: ObservableObject>(
+        _enclosingInstance object: EnclosingSelf,
+        wrapped wrappedKeyPath: ReferenceWritableKeyPath<EnclosingSelf, Value>,
+        storage storageKeyPath: ReferenceWritableKeyPath<EnclosingSelf, Published<Value>>
+    ) -> Value where EnclosingSelf.ObjectWillChangePublisher == ObservableObjectPublisher {
+        get { object[keyPath: storageKeyPath].box.value }
+        set {
+            object.objectWillChange.send()
+            object[keyPath: storageKeyPath].wrappedValue = newValue
+        }
     }
     public var projectedValue: Publisher { mutating get { Publisher(box: box) } set { } }
 }
