@@ -335,3 +335,5 @@ scripts/tests/stubs-pair.test.sh
 scripts/tests/lint-probes.test.sh
 scripts/no-lint-switch.sh
 scripts/tests/no-lint-switch.test.sh
+scripts/release-only-names.sh
+scripts/tests/release-only-names.test.sh
