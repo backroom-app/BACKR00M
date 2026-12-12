@@ -14,22 +14,25 @@ enum PictureAddress {
         side(url).map { min(wanted, $0) } ?? wanted
     }
 
+    private static let appleSize = try? NSRegularExpression(pattern: "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$")
+    private static let deezerSize = try? NSRegularExpression(pattern: "/([0-9]{2,5})x([0-9]{2,5})(-)")
+
     static func fetched(_ url: URL, pixels: Int) -> URL {
         guard let host = url.host?.lowercased() else { return url }
         let wanted = max(100, ((pixels + 99) / 100) * 100)
         var text = url.absoluteString
-        let pattern: String
+        let found: NSRegularExpression?
         let prefix: String
         if host.hasSuffix("mzstatic.com") {
-            pattern = "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$"
+            found = appleSize
             prefix = ""
         } else if host.contains("dzcdn.net") {
-            pattern = "/([0-9]{2,5})x([0-9]{2,5})(-)"
+            found = deezerSize
             prefix = "/"
         } else {
             return url
         }
-        guard let regex = try? NSRegularExpression(pattern: pattern),
+        guard let regex = found,
               let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
               let wRange = Range(match.range(at: 1), in: text),
               let current = Int(text[wRange]), current > wanted,
