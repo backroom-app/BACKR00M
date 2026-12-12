@@ -1,0 +1,43 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T17:18:03Z
+tree: b29c4fc8204c6b011cfa9fde2ce01035280e8aa7
+exit: 1
+failure:
+ok: the real LibraryState, LibraryShelf, PlaylistStore and FavoritesStore build
+ok: playlistDeleteWithoutToken is refused: missing argument for parameter #1 in call
+ok: favoriteToggleWithoutToken is refused: missing argument for parameter #1 in call
+ok: diskWriterOutside is refused: 'disk' is inaccessible due to 'fileprivate' protection level
+ok: secondStateOnDisk is refused: 'disk' is inaccessible due to 'fileprivate' protection level
+ok: tokenMadeOutside is refused: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: shelfBuiltWithoutToken is refused: missing argument for parameter #2 in call
+ok: shelfSetWithoutToken is refused: missing argument for parameter #2 in call
+ok: shelfValueAssigned is refused: cannot assign to property: 'value' is a get-only property
+ok: savedFileReached is refused: 'file' is inaccessible due to 'fileprivate' protection level
+ok: favoritesFormatReached is refused: 'format' is inaccessible due to 'fileprivate' protection level
+ok: wipeWithoutToken is refused: missing argument for parameter #2 in call
+ok: clearWithoutToken is refused: missing argument for parameter #2 in call
+ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
+ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
+ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
+ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
+FAIL: a view that sets the shown playlists without the store compiled; it must fail with: type 'LibraryChange' has no member 'playlists'
+FAIL: a view that sets the shown favorites without the store compiled; it must fail with: type 'LibraryChange' has no member 'favorites'
+FAIL: a mirror value made outside LibraryState.swift did not fail with: 'LibraryMirror' initializer is inaccessible due to 'fileprivate' protection level
+/tmp/tmp.WWp4DLKYiA/probe.swift:2:63: error: cannot find 'LibraryMirror' in scope
+  |                                                               `- error: cannot find 'LibraryMirror' in scope
+/tmp/tmp.WWp4DLKYiA/probe.swift:2:54: error: type 'LibraryChange' has no member 'mirrored'
+FAIL: a mirror value made by an initializer added in another file did not fail with: 'shown' is inaccessible due to 'fileprivate' protection level
+/tmp/tmp.WWp4DLKYiA/probe.swift:2:11: error: cannot find type 'LibraryMirror' in scope
+  |           `- error: cannot find type 'LibraryMirror' in scope
+ok: Mirror finds no child on LibraryState.shared
+ok: Mirror finds no child on a LibraryWriter
+ok: Mirror finds no child on PlaylistStore.shared.shelf
+ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
+ok: Mirror finds no child on a SavedRead
+key path probes: 39
+ok: 81 members of the library types checked; none hands out a Published value
+ok: the favorites feed and the playlist kicks see the same values in the same order as with Combine's combineLatest and dropFirst
+ok: each shelf set sends its store's objectWillChange once, before the new value shows, and a shelf watcher gets the new value while the shelf still shows the old one, as with Combine's @Published
+ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)

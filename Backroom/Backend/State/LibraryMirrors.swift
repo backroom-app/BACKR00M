@@ -20,16 +20,8 @@ enum LibraryMirrors {
         })
     }
 
-    static func watch(_ store: FavoritesStore) {
-        feeds += LibraryShelf.watch(store.songIDShelf, and: store.storedItemShelf) { ids, items in
-            MainActor.assumeIsolated { LibraryState.shared.apply(.favorites(ids, kept: items)) }
-        }
-    }
-
-    static func watch(_ store: PlaylistStore) {
-        feeds.append(store.shelf.watch { playlists in
-            MainActor.assumeIsolated { LibraryState.shared.apply(.playlists(playlists)) }
-        })
+    static func hold(_ more: [AnyCancellable]) {
+        feeds += more
     }
 
     static func watch(_ manager: OfflineDownloadManager) {

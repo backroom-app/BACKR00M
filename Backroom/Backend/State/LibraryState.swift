@@ -18,14 +18,38 @@ enum LibraryChange: Sendable {
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favoriteToggled(MediaItem)
-    case favorites(Set<String>, kept: [MediaItem])
+    case mirrored(LibraryMirror)
     case remember([MediaItem])
-    case playlists([UserPlaylist])
     case downloads([String: OfflineDownloadManager.JobProgress])
     case queue([MediaItem], position: Int)
     case refreshed
     case downloadBatchFinished
     case albumIndexChanged
+}
+
+struct LibraryMirror: Sendable {
+    fileprivate enum Shown: Sendable {
+        case favorites(Set<String>, kept: [MediaItem])
+        case playlists([UserPlaylist])
+    }
+
+    fileprivate let shown: Shown
+
+    fileprivate init(_ shown: Shown) { self.shown = shown }
+}
+
+extension LibraryMirrors {
+    static func watch(_ store: FavoritesStore) {
+        hold(LibraryShelf.watch(store.songIDShelf, and: store.storedItemShelf) { ids, items in
+            MainActor.assumeIsolated { LibraryState.shared.apply(.mirrored(LibraryMirror(.favorites(ids, kept: items)))) }
+        })
+    }
+
+    static func watch(_ store: PlaylistStore) {
+        hold([store.shelf.watch { playlists in
+            MainActor.assumeIsolated { LibraryState.shared.apply(.mirrored(LibraryMirror(.playlists(playlists)))) }
+        }])
+    }
 }
 
 struct LibraryWrite: ~Copyable, Sendable {
@@ -151,7 +175,15 @@ extension LibraryFields: CustomReflectable {
 }
 
 extension LibraryChange {
-    var name: String { Mirror(reflecting: self).children.first?.label ?? "\(self)" }
+    var name: String {
+        if case .mirrored(let feed) = self {
+            switch feed.shown {
+            case .favorites: return "favorites"
+            case .playlists: return "playlists"
+            }
+        }
+        return Mirror(reflecting: self).children.first?.label ?? "\(self)"
+    }
 }
 
 @MainActor
@@ -287,21 +319,10 @@ final class LibraryState {
             setFavorite(item, on)
         case .favoriteToggled(let item):
             setFavorite(item, !isFavorite(item.id))
-        case .favorites(let keys, let items):
-            keep(items)
-            if favorites != keys { fields.favorites = keys }
-            let order = items.map(\.id)
-            if favoriteOrder != order { fields.favoriteOrder = order }
+        case .mirrored(let feed):
+            show(feed.shown)
         case .remember(let items):
             writer.remember(items)
-        case .playlists(let all):
-            for playlist in all { store(playlist) }
-            let ids = all.map(\.id.uuidString)
-            for id in playlistIDs where !ids.contains(id) {
-                fields.playlists[id] = nil
-                fields.playlistNames[id] = nil
-            }
-            if playlistIDs != ids { fields.playlistIDs = ids }
         case .downloads(let all):
             if downloads != all { fields.downloads = all }
         case .queue(let items, let position):
@@ -347,7 +368,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .downloadTagged, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }
@@ -368,6 +389,24 @@ final class LibraryState {
                 #endif
                 if keepWatching { self.watch(signal, action) }
             }
+        }
+    }
+
+    private func show(_ shown: LibraryMirror.Shown) {
+        switch shown {
+        case .favorites(let keys, let items):
+            keep(items)
+            if favorites != keys { fields.favorites = keys }
+            let order = items.map(\.id)
+            if favoriteOrder != order { fields.favoriteOrder = order }
+        case .playlists(let all):
+            for playlist in all { store(playlist) }
+            let ids = all.map(\.id.uuidString)
+            for id in playlistIDs where !ids.contains(id) {
+                fields.playlists[id] = nil
+                fields.playlistNames[id] = nil
+            }
+            if playlistIDs != ids { fields.playlistIDs = ids }
         }
     }
 

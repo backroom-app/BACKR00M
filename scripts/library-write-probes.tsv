@@ -8,5 +8,8 @@ shelfSetWithoutToken	missing argument for parameter #2 in call
 shelfValueAssigned	cannot assign to property: 'value' is a get-only property
 savedFileReached	'file' is inaccessible due to 'fileprivate' protection level
 favoritesFormatReached	'format' is inaccessible due to 'fileprivate' protection level
+playlistsShownWithoutStore	type 'LibraryChange' has no member 'playlists'
+favoritesShownWithoutStore	type 'LibraryChange' has no member 'favorites'
+mirrorMadeOutside	'LibraryMirror' initializer is inaccessible due to 'fileprivate' protection level
 wipeWithoutToken	missing argument for parameter #2 in call
 clearWithoutToken	missing argument for parameter #2 in call
