@@ -137,6 +137,14 @@ struct PlaylistBookTests {
         #expect(book.playlists.first?.createdAt == then, "a restored playlist keeps when it was made")
     }
 
+    @Test func restoreKeepsAPlaylistInItsPlace() {
+        let road = list("Road", ["a"]), middle = list("Middle", ["b"]), night = list("Night", ["c"])
+        var book = PlaylistBook([road, middle, night])
+        _ = book.restore([(middle.id, PlaylistState(name: "Middle 2", items: ["a", "b"]))], known: book.knownItems, at: now)
+        #expect(book.playlists.map(\.id) == [road.id, middle.id, night.id], "undo or restore of a playlist between two others leaves it where it was in the list")
+        #expect(book.playlists[1].name == "Middle 2")
+    }
+
     @Test func restoreWithAnUnknownSongChangesNothing() {
         let road = list("Road", ["a"])
         var book = PlaylistBook([road])
