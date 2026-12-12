@@ -5,6 +5,7 @@ enum OfflineDownloadManager {
     struct JobProgress: Equatable, Sendable { var progress: Double }
     enum Place { case favorites }
     static let shared = Downloads()
+    nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL? { nil }
     final class Downloads: Sendable {
         func download(_ item: MediaItem, to place: Place) async {}
     }
