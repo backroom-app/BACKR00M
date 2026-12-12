@@ -12,12 +12,16 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - A big move is "pushed" after the Linux gate and "done" only after an iPhone build of it passes (`docs/maintainability-map/mac-owed.md`).
 
 ## The five
-- Song state: `Backroom/Core/SongState/SongState.swift` — folders: `Backroom/Core/SongState` — what a song is and its state, read by every screen; its feeder lives in `Backroom/Backend/State` (library writer)
+- Song state: `Backroom/Backend/State/LibraryStateShown.swift` — folders: `Backroom/Core/SongState`, `Backroom/Backend/State/LibraryStateShown.swift` — what a song is and its state, read by every screen through LibraryState.shown (one song or a list) and audioGone(of:); SongShown is what it hands back, SongShown.make, .list and .State are insides (library writer)
 - Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
 - Covers: `Backroom/Backend/Artwork/Covers.swift` — folders: `Backroom/Backend/Artwork`, `Backroom/Core/Artwork` — which picture a song shows and the picture itself (cache writer)
-- Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses (cache writer)
+- Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set (cache writer)
 - Threads: `Backroom/Backend/Support/Work.swift` — folders: `Backroom/Backend/Support` — work off the main thread, and late answers dropped (threads writer)
 - Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads` — saving songs to the phone and whether they are saved (threads writer)
+
+## Not seen by the map
+- Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
+- Covers: ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.

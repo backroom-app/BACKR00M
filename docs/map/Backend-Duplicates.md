@@ -106,8 +106,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### found (7 types)
 
+- CacheMisses: `Core/Shared/StoreLookup.swift:39`
 - CleanText: `Core/Clean/CleanRun.swift:166`
-- CoverMisses: `Core/Artwork/SongCover.swift:140`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
