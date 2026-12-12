@@ -106,7 +106,7 @@ struct BackroomFavoriteButton: View {
 
     private var favorited: Bool {
         guard let track = player.currentTrack else { return false }
-        return LibraryState.shared.isFavorite(track.id)
+        return LibraryState.shared.shown(track).isFavorite
     }
 
     var body: some View {
@@ -130,7 +130,7 @@ struct BackroomContextMenuButton: View {
     var body: some View {
         let track = player.currentTrack
         DotMenuButton(
-            favorited: track.map { LibraryState.shared.isFavorite($0.id) } ?? false,
+            favorited: track.map { LibraryState.shared.shown($0).isFavorite } ?? false,
             enabled: track != nil,
             onToggleFavorite: {
                 if let track {
