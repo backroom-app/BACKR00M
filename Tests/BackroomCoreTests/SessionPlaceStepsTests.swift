@@ -71,4 +71,11 @@ struct SessionPlaceStepsTests {
         steps.failed()
         #expect(steps.located().isEmpty)
     }
+
+    @Test func switchingOnWhileRefusedForgetsTheWaitingSessions() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .unknown)
+        #expect(steps.turnedOn(.refused) == [.refuseLoudly])
+        #expect(steps.located().isEmpty, "a session that waited before location was refused never takes a later fix (recheck-9)")
+    }
 }
