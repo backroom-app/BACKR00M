@@ -1,0 +1,11 @@
+test: scripts/tests/stamp-build.test.sh
+time: 2026-12-12T17:00:36Z
+tree: 74f47173d9bfffd4b31537f6ad878a3efe940773
+exit: 1
+failure:
+FAIL: no stamp settings: the real commit and time: AMRCommit is not 'f4ce123' (Add lines: none)
+FAIL: no stamp settings: the real commit and time: AMRBuiltAt is not 'Dec 12 *' (Add lines: none)
+FAIL: a changed file: the commit is marked dirty: AMRCommit is not 'f4ce123+dirty' (Add lines: none)
+FAIL: a changed file: the commit is marked dirty: AMRBuiltAt is not '*' (Add lines: none)
+FAIL: AMR_STAMP_COMMIT and AMR_STAMP_BUILT_AT set: both are stamped as given: AMRCommit is not 'screens' (Add lines: none)
+FAIL: AMR_STAMP_COMMIT and AMR_STAMP_BUILT_AT set: both are stamped as given: AMRBuiltAt is not 'screens' (Add lines: none)
