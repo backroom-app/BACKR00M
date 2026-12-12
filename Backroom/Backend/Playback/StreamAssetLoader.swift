@@ -94,7 +94,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     }
 
 
-    private struct Head {
+    private struct Head: Sendable {
         let total: Int64
         let contentType: String?
     }
@@ -102,10 +102,9 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     private struct State {
         var feeds: [ObjectIdentifier: Feed] = [:]
         var pendingInfo: Set<ObjectIdentifier> = []
-        var lengths: [String: Head] = [:]
-        var lengthOrder: [String] = []
     }
     private let state = Locked(State())
+    private let lengths = Shelf<String, Head>("StreamLengths", limit: StreamAssetLoader.lengthCacheLimit, eviction: .oldestAdded)
 
     private let session: URLSession = {
         let config = URLSessionConfiguration.ephemeral
@@ -118,7 +117,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
     private override init() { super.init() }
 
     private func cachedHead(_ url: URL) -> Head? {
-        state.withLock { $0.lengths[url.absoluteString] }
+        lengths.value(url.absoluteString)
     }
 
     private func cachedLength(_ url: URL) -> Int64? {
@@ -127,13 +126,7 @@ final class StreamAssetLoader: NSObject, AVAssetResourceLoaderDelegate, Sendable
 
     private func remember(_ total: Int64, type: String? = nil, for url: URL) {
         let key = url.absoluteString
-        state.withLock { state in
-            if state.lengths.index(forKey: key) == nil { state.lengthOrder.append(key) }
-            state.lengths[key] = Head(total: total, contentType: type ?? state.lengths[key]?.contentType)
-            while state.lengthOrder.count > Self.lengthCacheLimit {
-                state.lengths.removeValue(forKey: state.lengthOrder.removeFirst())
-            }
-        }
+        lengths.put(Head(total: total, contentType: type ?? lengths.peek(key)?.contentType), for: key)
     }
 
 
