@@ -550,7 +550,7 @@ struct LocalArtistCatalogView: View {
             Menu {
                 let isFav = favorites.isFavorite(songID: track.id)
                 Button {
-                    favorites.toggle(track)
+                    LibraryState.shared.apply(.favorite(track, !isFav), reported: false)
                 } label: {
                     Label(FavoriteSymbol.actionTitle(isFav),
                           icon: FavoriteSymbol.action(isFav))
