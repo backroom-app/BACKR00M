@@ -687,7 +687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -808,7 +808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:174`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:45`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:57`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:32`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:37`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:120`
 - MCUIMount: `Views/MCUIHost/MCUIMount.swift:403`
 - MiniPlayerSlot: `Views/NowPlaying/NativeNowPlaying.swift:506`
@@ -823,7 +823,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
@@ -1024,7 +1024,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
-- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`

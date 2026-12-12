@@ -9,10 +9,11 @@ final class FlightVideoPrewarm {
     static let shared = FlightVideoPrewarm()
     private var url: URL?
     private var player: AVPlayer?
+    private var readyWatch: NSKeyValueObservation?
 
     /// Build (or keep) the player for `url`; nil clears it.
     func prepare(_ url: URL?) {
-        guard let url else { self.url = nil; player = nil; return }
+        guard let url else { self.url = nil; player = nil; readyWatch = nil; return }
         if url == self.url, player != nil { return }
         let item = AVPlayerItem(url: url)
         let p = AVPlayer(playerItem: item)
@@ -20,13 +21,17 @@ final class FlightVideoPrewarm {
         p.automaticallyWaitsToMinimizeStalling = false
         self.url = url
         player = p
-        Task { @MainActor in
-            for _ in 0..<60 {
-                if item.status == .readyToPlay { _ = await p.preroll(atRate: 1.0); return }
-                if item.status == .failed { return }
-                try? await Task.sleep(nanoseconds: 100_000_000)
-            }
+        let watched = ObjectIdentifier(item)
+        readyWatch = item.observe(\.status, options: [.initial, .new]) { item, _ in
+            guard item.status == .readyToPlay else { return }
+            Work.onMain { FlightVideoPrewarm.shared.ready(watched) }
         }
+    }
+
+    private func ready(_ watched: ObjectIdentifier) {
+        guard let p = player, let item = p.currentItem, ObjectIdentifier(item) == watched else { return }
+        readyWatch = nil
+        Task { @MainActor in _ = await p.preroll(atRate: 1.0) }
     }
 
     func player(for url: URL) -> AVPlayer {

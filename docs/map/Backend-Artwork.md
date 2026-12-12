@@ -700,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fingerprint (3 types)
 
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:390`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
 
 ### forget (6 types)
@@ -895,7 +895,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`

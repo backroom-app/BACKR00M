@@ -434,9 +434,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:26`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
 
-### isLoaded (2 types)
+### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
+- LibraryFiles: `Backend/State/LibraryState.swift:725`
+- LibraryState: `Backend/State/LibraryState.swift:742`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -495,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### loaded (3 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:725`
+- LibraryFiles: `Backend/State/LibraryState.swift:727`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
 
 ### matches (4 types)
