@@ -27,14 +27,6 @@ enum LibraryChange: Sendable {
     case albumIndexChanged
 }
 
-struct PlaylistHistoryChange: Sendable {
-    var targets: [(UUID, PlaylistState?)]
-    var kind: LibraryOperation.Kind
-    var undoes: UUID? = nil
-    var restoredFrom: UUID? = nil
-    var label: String? = nil
-}
-
 struct LibraryWrite: Sendable {
     private let sealed: Bool
 
