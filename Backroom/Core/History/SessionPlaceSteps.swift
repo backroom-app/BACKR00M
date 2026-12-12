@@ -37,20 +37,19 @@ struct SessionPlaceSteps: Equatable, Sendable {
     }
 
     mutating func find(end: Bool, for id: UUID, at now: Date, access: Access) -> [Step] {
-        if access == .unknown { return ask(bySwitch: false) }
-        guard access == .allowed else { return [] }
+        guard access != .refused else { return [] }
         if end {
             if let last = lastEnd, last.id == id, now.timeIntervalSince(last.at) < Self.endRefresh { return [] }
             lastEnd = LastEnd(id: id, at: now)
         }
         waiting.append(Wait(id: id, end: end))
-        return [.locate]
+        return access == .allowed ? [.locate] : ask(bySwitch: false)
     }
 
     mutating func answered(_ access: Access) -> [Step] {
         guard asking, access != .unknown else { return [] }
         asking = false
-        guard access == .refused else { return [] }
+        if access == .allowed { return waiting.isEmpty ? [] : [.locate] }
         waiting = []
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }

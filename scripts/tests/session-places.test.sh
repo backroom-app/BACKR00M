@@ -7,8 +7,7 @@ finder=$h/SessionPlaceFinder.swift
 mod=$app/Backend/Settings/ModSettings.swift
 grep -qF 'static let byPlace = "AMRModNameByPlace"' $mod || { print -r -- "FAIL there is no Name Sessions by Place setting"; fail=1 }
 grep -qF 'sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true' $mod || { print -r -- "FAIL Name Sessions by Place is on until it is turned off (owner, Dec 12)"; fail=1 }
-find=$(awk '/func find\(end:/ {on=1} on {print} on && /^    }/ {exit}' $finder)
-[[ $find == *'.notDetermined'* && $find == *'ask('* ]] || { print -r -- "FAIL with the switch on by default, the first session asks for location (owner, Dec 12)"; fail=1 }
+grep -qF 'perform(steps.find(end: end, for: id' $finder || { print -r -- "FAIL sessions do not take their ask and fix steps from SessionPlaceSteps (Core, SessionPlaceStepsTests: the first session asks, owner Dec 12)"; fail=1 }
 grep -A1 -F 'Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)' $app/Views/Settings/BackendSettingsView.swift | grep -qF 'settingDescription(' \
   || { print -r -- "FAIL Settings has no Name Sessions by Place switch with its description"; fail=1 }
 grep -qF '<key>NSLocationWhenInUseUsageDescription</key>' $PWD/Info.plist || { print -r -- "FAIL the app does not say why it asks for location"; fail=1 }
