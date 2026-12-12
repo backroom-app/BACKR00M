@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/BarMotionTests.swift
+time: 2026-12-12T06:10:21Z
+head: 65ba0c2e7b16cf97b0bc5492fe8fde5b92ad81aa
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 06:10:11.920
+Test Suite 'Selected tests' passed at 2026-12-12 06:10:11.921
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite BarMotionTests started.
+◇ Test insideAnAnimationWithNothingOnTheLayer() started.
+◇ Test nothingFoundIsTheSystemEase() started.
+◇ Test theRowMovesWithTheBarsOwnSpring() started.
+◇ Test theRowMovesOnTheBarsOwnCurve() started.
+✔ Test nothingFoundIsTheSystemEase() passed after 0.001 seconds.
+✘ Test insideAnAnimationWithNothingOnTheLayer() recorded an issue at BarMotionTests.swift:19:9: Expectation failed: (BarMotion.following(nil, inheritedSeconds: 0.25) → .system) == (.curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: 0.25) → .curve(x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0, seconds: 0.25))
+↳ the bar moves inside an animation block: the row takes its length on the system ease in and out
+✘ Test insideAnAnimationWithNothingOnTheLayer() failed after 0.001 seconds with 1 issue.
+✘ Test theRowMovesOnTheBarsOwnCurve() recorded an issue at BarMotionTests.swift:13:9: Expectation failed: (BarMotion.following(curve, inheritedSeconds: 0) → .system) == (curve → .curve(x1: 0.25, y1: 0.1, x2: 0.25, y2: 1.0, seconds: 0.35))
+↳ a timed move keeps its curve and length
+✘ Test theRowMovesOnTheBarsOwnCurve() recorded an issue at BarMotionTests.swift:15:9: Expectation failed: (BarMotion.following(instant, inheritedSeconds: 0.4) → .system) == (.curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: 0.4) → .curve(x1: 0.42, y1: 0.0, x2: 0.58, y2: 1.0, seconds: 0.4))
+↳ a curve with no length falls back to the animation the bar is moving in
+✘ Test theRowMovesOnTheBarsOwnCurve() failed after 0.001 seconds with 2 issues.
+✘ Test theRowMovesWithTheBarsOwnSpring() recorded an issue at BarMotionTests.swift:8:9: Expectation failed: (BarMotion.following(spring, inheritedSeconds: 0.5) → .system) == (spring → .spring(mass: 3.0, stiffness: 1000.0, damping: 500.0, velocity: 0.0))
+↳ the music bar shrinks on a spring: the row uses that spring, not a time picked by eye (owner, Dec 12: the buttons don't move with the music bar, they overlap sometimes)
+✘ Test theRowMovesWithTheBarsOwnSpring() failed after 0.004 seconds with 1 issue.
+✘ Suite BarMotionTests failed after 0.004 seconds with 4 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.005 seconds with 4 issues.

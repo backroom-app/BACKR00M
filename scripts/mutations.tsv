@@ -181,3 +181,7 @@ Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain 
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item), 	skipped: false, 	DownloadPlanTests	review P2: an album with a music video never shows its check
+Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case .spring?: return .system	BarMotionTests	review P3: the row follows the bar's own spring, not a time picked by eye
+Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
+Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
+Backroom/Core/Shared/BarMotion.swift	return .curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: inheritedSeconds)	return .system	BarMotionTests	review P3: inside an animation block the row takes its length
