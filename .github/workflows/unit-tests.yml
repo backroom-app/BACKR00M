@@ -22,9 +22,7 @@ jobs:
           sudo xcode-select -s /Applications/Xcode_26.3.app
           xcodebuild -version
       - name: Tools
-        run: |
-          brew install xcodegen
-          xcodebuild -downloadComponent MetalToolchain || true
+        uses: ./.github/actions/tools
       - name: Simulator
         id: sim
         run: |

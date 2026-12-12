@@ -13,13 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - runner: macos-15-intel
-            xcode: "26.3"
-            early: false
-          - runner: macos-26
-            xcode: newest
-            early: true
+        include: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '[{"runner":"macos-15-intel","xcode":"26.3","early":false},{"runner":"macos-26","xcode":"newest","early":true}]' || '[{"runner":"macos-15-intel","xcode":"26.3","early":false}]') }}
     runs-on: ${{ matrix.runner }}
     continue-on-error: ${{ matrix.early }}
     timeout-minutes: 75
@@ -39,9 +33,7 @@ jobs:
           xcodebuild -version
           uname -m
       - name: Tools
-        run: |
-          brew install xcodegen
-          xcodebuild -downloadComponent MetalToolchain || true
+        uses: ./.github/actions/tools
       - name: Simulator
         id: sim
         run: |
