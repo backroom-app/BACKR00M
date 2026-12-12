@@ -181,13 +181,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
 - LibraryState: `Backend/State/LibraryState.swift:269`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
@@ -233,7 +233,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
@@ -289,7 +289,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:30`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:277`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
