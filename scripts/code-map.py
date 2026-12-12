@@ -30,6 +30,7 @@ HEADER = re.compile(r"[ \t]*" + ATTRS + MODS + r"(struct|class|enum|actor|protoc
 MEMBER = re.compile(r"[ \t]*" + ATTRS + "(" + MODS + r")(func|var|let|init|subscript)\b")
 CASE = re.compile(r"[ \t]*(?:indirect[ \t]+)?case[ \t]+")
 WORD = re.compile(r"[A-Za-z_]\w*")
+GENERICS = re.compile(r"\b(?:struct|class|enum|actor|protocol|func|init|typealias)[ \t]*[A-Za-z_]*[ \t]*<([^<>(){}]*)>")
 PRIVATE = re.compile(r"\b(?:private|fileprivate)\b(?!\()")
 
 
@@ -257,6 +258,10 @@ def collect(root):
     for rel in files:
         raw = open(os.path.join(base, rel), encoding="utf-8").read()
         decls, members, cases, words = parse_file(rel, raw)
+        for group in GENERICS.findall(raw):
+            for part in group.split(","):
+                if (g := re.match(r"\s*([A-Za-z_]\w*)", part)):
+                    words.pop(g.group(1), None)
         file_words[rel] = words
         for d in decls:
             t = types.setdefault(d["type"], {"name": d["type"], "kind": None, "decls": [], "members": [], "cases": []})

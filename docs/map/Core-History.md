@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/History`: 11 files, 48 types, 238 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (2), Core-Models (1).
+Uses types from: Core-Models (1), Core-Shared (1).
 
 Its types are used from: Backend-History (45), Views-History (28), Backend-Library (2), Backend-State (1), Core-Library (1).
 
@@ -27,8 +27,6 @@ Its types are used from: Backend-History (45), Views-History (28), Backend-Libra
 Declared: `Core/History/HistoryPreview.swift:3`
 
 Used by 1 files: `Views/History/HistorySongSection.swift` 2
-
-Uses: Design.Line
 
 - `static func shown<Line>(_ lines: [Line], preview: Int, expanded: Bool) -> [Line]` (Core/History/HistoryPreview.swift:4)
 - `static func hasMore(_ count: Int, preview: Int) -> Bool` (Core/History/HistoryPreview.swift:8)
@@ -1121,7 +1119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Store/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:13`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -1229,7 +1227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### origin (6 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:24`
-- ImageResult: `Backend/Store/ImageStore.swift:80`
+- ImageResult: `Backend/Artwork/ImageStore.swift:80`
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
@@ -1386,7 +1384,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -1484,7 +1482,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

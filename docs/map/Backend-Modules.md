@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Modules`: 7 files, 15 types, 105 members (not private).
 
 Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Search (1).
 
-Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Library (2), Backend-Playback (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Shared (1), Views-Trackers (1).
+Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Library (2), Backend-Playback (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -227,7 +227,7 @@ Uses: ModuleInfo, ModuleStreamResult, ModuleTrack
 
 Declared: `Backend/Modules/ModuleModels.swift:20`
 
-Used by 2 files: `Backend/Modules/ModuleEngine.swift` 2, `Views/Shared/ToolbarChrome.swift` 5
+Used by 1 files: `Backend/Modules/ModuleEngine.swift` 2
 
 Uses: ModuleInfo, ModuleStreamResult, ModuleTrack
 
@@ -481,7 +481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Store/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:13`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -517,7 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
-- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:105`
+- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
 
@@ -538,7 +538,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Store/ImageStore.swift:227`
+- ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`

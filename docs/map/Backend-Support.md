@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Support`: 10 files, 25 types, 153 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Library (3), Backend-Store (3), Backend-Work (3), Core-Search (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Library (3), Backend-Work (3), Backend-Store (2), Backend-Artwork (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Store (6), App (3), Backend-Library (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-SavedData (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-SavedData (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -25,7 +25,7 @@ Its types are used from: Backend-Store (6), App (3), Backend-Library (3), Debug 
 
 Declared: `Backend/Support/WorkActivity.swift:64`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2, `Backend/Store/ImageStore.swift` 2
+Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
 
 Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
 
@@ -142,7 +142,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/WorkActivity.swift:8`
 
-Used by 2 files: `Backend/State/LibraryState.swift` 1, `Backend/Store/ImageStore.swift` 1
+Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/State/LibraryState.swift` 1
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, ImageStore, Locked
 
@@ -176,7 +176,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/WorkActivity.swift:211`
 
-Used by 2 files: `Backend/Store/Cache.swift` 1, `Backend/Store/ImageStore.swift` 2
+Used by 2 files: `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 1
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, ImageStore, Locked
 
@@ -354,7 +354,7 @@ Declared: `Backend/Support/PrivateSymbol.swift:3`; extended: `Debug/HiddenNamesL
 
 Used by 2 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 10
 
-Uses: RecordingPick.Result, TouchLog
+Uses: TouchLog
 
 Cases: backdropViewConformance, backdropViewInit, backdropViewMetadata, backdropViewDescriptor, backdropIntensity, backdropIntensityOpaqueType, linearGradientInit, gradientStopInit, gradientStopsInit, gradientColorsInit, uiEnhancedLandscapeEnabled
 
@@ -499,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:92`
 
@@ -679,8 +679,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:24`
 - Covers: `Backend/Artwork/Covers.swift:29`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Store/ImageStore.swift:59`
-- ImageStore: `Backend/Store/ImageStore.swift:180`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:59`
+- ImageStore: `Backend/Artwork/ImageStore.swift:180`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -859,7 +859,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
-- ImageStore: `Backend/Store/ImageStore.swift:209`
+- ImageStore: `Backend/Artwork/ImageStore.swift:209`
 
 ### save (10 types)
 
@@ -946,7 +946,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -982,7 +982,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### subject (2 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
-- ImageSource: `Backend/Store/ImageStore.swift:21`
+- ImageSource: `Backend/Artwork/ImageStore.swift:21`
 
 ### tag (2 types)
 

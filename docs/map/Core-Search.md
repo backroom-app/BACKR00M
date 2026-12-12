@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 9 files, 27 types, 143 members (not private). Wri
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (24), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Support (1), Backend-Tracker (1), Backend-Work (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (24), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -266,7 +266,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 
 Declared: `Core/Search/CatalogIdentity.swift:278`
 
-Used by 7 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Support/PrivateSymbol.swift` 4, `Backend/Work/Locked.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 1
+Used by 5 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, SongVideoPairs
 
@@ -522,8 +522,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
-- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
-- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:20`
+- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:92`
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
@@ -801,7 +801,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### origin (6 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:24`
-- ImageResult: `Backend/Store/ImageStore.swift:80`
+- ImageResult: `Backend/Artwork/ImageStore.swift:80`
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
@@ -873,7 +873,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`

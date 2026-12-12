@@ -1,7 +1,7 @@
 #!/bin/sh
 root="${1:-$(dirname "$0")/../Backroom}"
 fail=0
-for file in Backend/Artwork/ArtworkDownload.swift Backend/Store/ImageStore.swift \
+for file in Backend/Artwork/ArtworkDownload.swift Backend/Artwork/ImageStore.swift \
   Backend/Artwork/LyricVideoStore.swift Backend/Artwork/LyricVideoRenderer.swift; do
   if [ ! -f "$root/$file" ]; then
     echo "artwork-download-one-path: $file is missing; point this check at where it moved."
@@ -14,8 +14,8 @@ if ! grep -rqE --include='*.swift' "$(echo "$named" | sed 's/(enum|extension)/en
   fail=1
 fi
 [ $fail -eq 0 ] || exit 1
-guarded=$(for dir in "$root/Backend/Artwork" "$root/Core/Artwork"; do [ -d "$dir" ] && find "$dir" -name '*.swift'; done; echo "$root/Backend/Store/ImageStore.swift"
-  grep -rlE --include='*.swift' "$named" "$root" | grep -vE '/(Backend|Core)/Artwork/' | grep -v '/Backend/Store/ImageStore\.swift$')
+guarded=$(for dir in "$root/Backend/Artwork" "$root/Core/Artwork"; do [ -d "$dir" ] && find "$dir" -name '*.swift'; done
+  grep -rlE --include='*.swift' "$named" "$root" | grep -vE '/(Backend|Core)/Artwork/')
 found=$(echo "$guarded" | awk '
   function arg(s,   i, c, w, after) {
     sub(/^[ \t]+/, "", s)
@@ -201,9 +201,9 @@ found=$(echo "$guarded" | awk '
   }
   {
     file = $0
-    whole = (file ~ /\/(Backend|Core)\/Artwork\// || file ~ /\/Backend\/Store\/ImageStore\.swift$/)
+    whole = (file ~ /\/(Backend|Core)\/Artwork\// || file ~ /\/Backend\/Artwork\/ImageStore\.swift$/)
     shared = (file ~ /\/Backend\/Artwork\/ArtworkDownload\.swift$/)
-    store = (file ~ /\/Backend\/Store\/ImageStore\.swift$/)
+    store = (file ~ /\/Backend\/Artwork\/ImageStore\.swift$/)
     before = ""; beforeSrc = ""; earlierSrc = ""; logo = 0; n = 0; open = 0; blk = 0; ml = 0; mlh = 0; rx = 0; rxh = 0
     while ((getline line < file) > 0) {
       n++
