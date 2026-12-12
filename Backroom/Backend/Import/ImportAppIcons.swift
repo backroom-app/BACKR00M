@@ -17,11 +17,8 @@ final class ImportAppIcons: ObservableObject {
         }
         var found: [ImportService: URL] = [:]
         for row in rows {
-            let number = (row["trackId"] as? Int) ?? (row["trackId"] as? Double).map { Int($0) }
-            let art = (row["artworkUrl512"] as? String) ?? (row["artworkUrl100"] as? String)
-            guard let id = number.map(String.init), let service = ImportService(appStoreID: id),
-                  let url = SearchHTTP.artworkSized(art, to: 120) else { continue }
-            found[service] = url
+            guard let icon = ITunesProvider.appIcon(row, side: 120), let service = ImportService(appStoreID: icon.id) else { continue }
+            found[service] = icon.url
         }
         icons = found
     }

@@ -1,0 +1,7 @@
+test: scripts/tests/push-tdd-check.test.sh
+time: 2026-12-12T18:21:03Z
+tree: ed4a45f92f509848a41207e3d06c8db63f5bedb9
+exit: 1
+failure:
+FAIL: a commit GitHub lists as green (a landed branch's tip) is checked again from the remote head and refused (exit 2): push-tdd-check: the commits pushed to origin/main fail the test-first check (scripts/tdd-check.sh from 360e1011af45), so the push was stopped:
+tdd: commit cb59eaf (drop a check) deletes, renames, removes lines from or unlists scripts/tests/x.test.sh. Say why in a 'Test-edit: <why>' trailer that names x.test.sh.

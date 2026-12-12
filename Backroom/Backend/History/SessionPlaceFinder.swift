@@ -21,13 +21,13 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func turnedOn() {
-        perform(steps.turnedOn(Self.access(manager.authorizationStatus)))
+    func switched(_ on: Bool) {
+        perform(steps.switched(on: on, access: Self.access(manager.authorizationStatus)))
     }
 
     func find(end: Bool, for id: UUID) {
-        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active else { return }
-        perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus)))
+        perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus),
+                           on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
     }
 
     private func perform(_ wanted: [SessionPlaceSteps.Step]) {
@@ -37,6 +37,8 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
                 manager.requestWhenInUseAuthorization()
             case .locate:
                 manager.requestLocation()
+            case .stop:
+                manager.stopUpdatingLocation()
             case .refuseLoudly:
                 guard ModSettings.shared.sessionPlaces else { continue }
                 ModSettings.shared.sessionPlaces = false
@@ -48,7 +50,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     private func located(latitude: Double, longitude: Double, at date: Date) {
-        let asked = steps.located()
+        let asked = steps.located(at: date)
         guard !asked.isEmpty else { return }
         Task {
             let name = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
@@ -68,7 +70,12 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
-        Task { @MainActor in self.steps.failed() }
+        let raw = error as NSError
+        let domain = raw.domain
+        let code = raw.code
+        Task { @MainActor in
+            self.perform(self.steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
+        }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {

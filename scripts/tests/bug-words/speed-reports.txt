@@ -1,0 +1,54 @@
+# Every line not starting with # must be logged as a report by scripts/hooks/tdd-open-bugs.py.
+# The review's nine (review c, L1), word for word.
+there's a bit of delay / lag when opening the search. I think it's because of like the way the keyboard is like rendered or something.
+online covers load slowly
+search opens with a lag
+album pages load slow
+the swipe has a hitch at the start
+there's a freeze when i rotate the phone
+lag when swiping to settings
+it's way slower now
+there's lag on the stats page
+# Owner speed reports in docs/BUGS-2026-12-11.md (13, 28) and docs/BUGS-2026-12-11-round2.md (49).
+the app does be freezing sometimes, and like it doesn't crash, so I have no idea what's going on.
+Search opens with a lag
+Online covers load slowly
+# Owner speed and look reports of Dec 12 (TODO.md, Owner bugs).
+even on low power mode app should be smooth
+Swiping between inbox social lags
+When in a album from a artist page from search results is laggy
+Swiping to close search is laggy
+some of the text, like the name and how many times they played, is pixelated in that view too
+# One sentence for each speed or look shape the hook counts, caught by that shape alone.
+scrolling the Library list stutters
+the album swipe hitches a lot
+the app froze opening the Stats page
+the queue feels janky
+scrolling Stats is choppy
+the library feels sluggish
+there's a delay before a song starts
+the artist page takes forever to load
+opening an album should be instant
+the covers in Search are blurry
+# Speed complaints both the Dec 12 hook and the first word list missed (review M8), one each, caught by that shape alone.
+Settings hangs when I open it
+the app hung on launch
+the queue is unresponsive after a skip
+Now Playing drops frames when it opens
+I see frame drops in the album wheel
+the Stats graph runs at 30fps
+the import took forever
+the artist page takes so long to open
+covers take a while to show up
+the album swipe is jerky
+the mini bar is jittery
+the page gets stuck halfway
+playback stalls after a skip
+the search could be snappier
+the album art loads in late
+the app legs when I open search
+covers are sloe to show
+sloooow covers in Search
+# The hook reads a message in lower case and with curly apostrophes made straight (review M8).
+LAG ON THE STATS PAGE
+Search doesn’t open

@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/LibraryImportTests.swift
+time: 2026-12-12T11:49:04Z
+head: 7fbf237e6a710556d6a4729a1e0e815f651e1938
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 11:49:03.279
+Test Suite 'Selected tests' passed at 2026-12-12 11:49:03.280
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite LibraryImportTests started.
+◇ Test theAskedArtistAmongTheCreditsStillMatches() started.
+◇ Test importFiles() started.
+◇ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() started.
+✔ Test theAskedArtistAmongTheCreditsStillMatches() passed after 0.004 seconds.
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() recorded an issue at LibraryImportTests.swift:54:13: Expectation failed: (ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Drake never picks Drake Bell's song (review c, rootcause-1)
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() recorded an issue at LibraryImportTests.swift:54:13: Expectation failed: (ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Ye never picks Yeat's song (review c, rootcause-1)
+✔ Test importFiles() passed after 0.004 seconds.
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() recorded an issue at LibraryImportTests.swift:54:13: Expectation failed: (ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Eve never picks Steve Lacy's song (review c, rootcause-1)
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() recorded an issue at LibraryImportTests.swift:54:13: Expectation failed: (ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Shaggy never picks Shaggy 2 Dope's song (review c, rootcause-1)
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() recorded an issue at LibraryImportTests.swift:54:13: Expectation failed: (ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Adele never picks Adele Tribute Band's song (review c, rootcause-1)
+✘ Test anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() failed after 0.005 seconds with 5 issues.
+✘ Suite LibraryImportTests failed after 0.006 seconds with 5 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.006 seconds with 5 issues.

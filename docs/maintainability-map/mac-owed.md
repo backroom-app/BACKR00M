@@ -1,0 +1,24 @@
+# Proven on Linux only: what still owes a Mac proof
+
+The owner's rule (Dec 12, 18:14 UTC): nothing waits for a Mac. Pushes and landings are held only by the local full gate, Gate and Mutations. IPA (build and Mac list), the Release build, pictures and app tests are read when they arrive; a red one is fixed forward first. This list is what they still have to prove. The day the owner's Mac arrives it is the first job. A Mac run that covers an item strikes it here (write `struck: <run id>` in front of the line), and every new landing that touches app code or a Mac list step adds a line.
+
+Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d38717a (IPA 48993420514, Release 48993420493).
+
+## Owed by the iPhone build (IPA Build and Release build compile them)
+- R13 47ac23cb: shelves hand out watch callbacks, no publisher; LibraryMirrors and AutoLibraryDownloader use them.
+- Z2 step one 7238564d: `.downloadTagged` through apply.
+- U2 26dccf8d: SongKey in Core, used by the app.
+- R2b fdecebd5: LibraryState's fields in the fileprivate `LibraryFields` (Observation per field).
+- C1, C4, C6 (6a3f11c2, 828169cd, 0b763bc1): the named screens, `-AMR-screen`, `.screenMark`, FirstLaunchView's `needsShowing`.
+- R6 1189fdc7: `.mirrored(LibraryMirror)`, the feeds moved into LibraryState.swift, `LibraryMirrors.hold`.
+- R16 7bc4c46b: LibraryWriter's closures are `let` with an explicit init.
+- Z5/Z6 b313736b: Core only; the app compiles the same file.
+- The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
+
+## Owed by the Mac list
+- `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
+- R13 (e), not built: the stand-alone program that runs copy-and-assign against Apple's Combine.
+
+## Owed by the Screens and App tests jobs (the Mac writer's lane)
+- The first pictures of the five named screens (C0 to C6); which leg made them and where they are.
+- The BackroomTests bundle on the simulator (unit 9).

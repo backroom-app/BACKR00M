@@ -86,7 +86,7 @@ final class AlbumLightMatch {
     }
 }
 
-struct AlbumRowRule: UIViewRepresentable {
+struct AlbumRowRule: TouchlessRepresentable {
     static let color = Color.white.opacity(0.2)
 
     func makeUIView(context: Context) -> RuleView { RuleView() }
@@ -135,7 +135,7 @@ struct AlbumRowRule: UIViewRepresentable {
     }
 }
 
-struct TransitionEndProbe: UIViewRepresentable {
+struct TransitionEndProbe: TouchlessRepresentable {
     let onEnd: () -> Void
     func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
     func updateUIView(_ uiView: ProbeView, context: Context) {}

@@ -167,9 +167,7 @@ struct BackendSettingsView: View {
                 Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)
                 settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places are looked up in a list kept in the app (GeoNames, CC BY 4.0), so your location never leaves your iPhone.")
             }
-            .onChange(of: mod.sessionPlaces) { _, on in
-                if on { SessionPlaceFinder.shared.turnedOn() }
-            }
+            .onChange(of: mod.sessionPlaces) { _, on in SessionPlaceFinder.shared.switched(on) }
             #if DEBUG
             SettingRow {
                 Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
@@ -284,7 +282,7 @@ struct BackendSettingsView: View {
                 Label("Connected", icon: "checkmark.circle")
                     .foregroundStyle(.green)
             } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy || spotifyTried {
-                Label(error, icon: "exclamationmark.triangle")
+                Label(error.text, icon: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }
