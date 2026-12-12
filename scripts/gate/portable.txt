@@ -333,3 +333,4 @@ scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
 scripts/tests/probe-passes-taps.test.sh
 scripts/tests/album-edit-no-merge.test.sh
+scripts/tests/button-swell-unclipped.test.sh
