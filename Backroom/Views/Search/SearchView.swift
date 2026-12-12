@@ -1067,7 +1067,7 @@ struct SearchView: View {
             downloadOffline: {
                 Task {
                     guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
-                    await OfflineDownloadManager.shared.downloadBatch(tracks, label: album.title)
+                    await AlbumDownloads.download(tracks, label: album.title)
                 }
             },
             shareItems: { [ShareText.card(album.title, album.artistName)] }
@@ -1109,7 +1109,7 @@ struct SearchView: View {
                     },
                     onAddToPlaylist: {},
                     addToLibrary: { DatabaseStore.addToLibrary([song]) },
-                    downloadOffline: { Task { await OfflineDownloadManager.shared.download(song) } },
+                    downloadOffline: { Task { await AlbumDownloads.downloadSong(song) } },
                     shareItems: { ShareKit.items(for: song) },
                     shareSong: song
                 )
