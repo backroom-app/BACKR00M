@@ -168,7 +168,7 @@ struct SocialRecapPodium: View {
     var body: some View {
         VStack(spacing: Design.Social.podiumGap) {
             VStack(spacing: Design.Space.xxs) {
-                Text("Your week").font(.headline).foregroundStyle(SocialMedal.colors[0])
+                Text("Your week").font(.headline).foregroundStyle(Palette.secondaryText)
                 Text("Top artists").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             }
             HStack(alignment: .top, spacing: Design.Space.s) {
@@ -211,7 +211,6 @@ struct SocialRecapPodium: View {
             ArtistPhotoView(name: artist.name, size: side)
                 .padding(Design.Space.xs)
                 .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs, .person), style: .continuous))
-                .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
                         .font(.headline.weight(.black))

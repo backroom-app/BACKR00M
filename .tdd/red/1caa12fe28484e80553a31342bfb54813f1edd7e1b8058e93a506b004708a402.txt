@@ -1,0 +1,7 @@
+test: scripts/tests/recap-podium-plain.test.sh
+time: 2026-12-12T04:16:40Z
+head: fd1b268c046efb6346db6713f427e9ab41770851
+exit: 1
+failure:
+No glow behind the top artists on the recap (owner, Dec 12)
+No gold text on the recap's Top Artists page (owner, Dec 12)
