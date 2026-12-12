@@ -437,7 +437,7 @@ struct AudioImportPicker: ViewModifier {
                     for url in urls {
                         totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
                     }
-                    await MediaLibrary.shared.refresh(forceScan: true)
+                    await LibraryState.shared.rescan()
                     message = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
                 }
             }
