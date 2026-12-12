@@ -100,22 +100,23 @@ Cases: tracker, library, apple
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### item (19 types)
+### item (20 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
+- Song: `Backend/Models/Models.swift:64`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -149,9 +150,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (22 types)
 
-- Album: `Backend/Models/Models.swift:80`
+- Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
-- AlbumSection: `Backend/Models/Models.swift:133`
+- AlbumSection: `Backend/Models/Models.swift:134`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
@@ -161,7 +162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:233`
+- LibraryState: `Backend/State/LibraryState.swift:240`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

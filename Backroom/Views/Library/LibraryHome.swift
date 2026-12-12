@@ -308,12 +308,13 @@ struct LibraryHome: View {
     private func songsSection(_ songs: [MediaItem]) -> some View {
         if !songs.isEmpty {
             LibrarySectionHeader(title: "Songs") { LibrarySongsView() }
+            let shown = Dictionary(state.shown(songs).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             SongPages(items: songs) { song in
                 Button {
                     let queue = LibraryListsMemo.shared.recentSongs(state)
                     StartPlayback.song(song, in: queue)
                 } label: {
-                    LibrarySongRow(song: song)
+                    LibrarySongRow(song: song, shown: shown[song.id] ?? state.shown(song))
                 }
                 .buttonStyle(.plain)
                 .songMenu(song)
@@ -478,6 +479,7 @@ struct LibraryArtistTile: View {
 
 struct LibrarySongRow: View {
     let song: MediaItem
+    let shown: SongShown
 
     private static var titleSize: CGFloat { UIFont.preferredFont(forTextStyle: .body).pointSize }
     private static var artistSize: CGFloat { UIFont.preferredFont(forTextStyle: .caption1).pointSize }
@@ -489,12 +491,12 @@ struct LibrarySongRow: View {
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
                 HStack(spacing: Design.Space.s) {
                     FittedMarquee(text: song.displayTitle, size: Self.titleSize, weight: .regular, color: .white, hugs: true)
-                    if song.isExplicit { ExplicitBadge.song(song.id) }
+                    if shown.rating != .plain { ExplicitBadge.song(shown: shown) }
                 }
                 FittedMarquee(text: song.displayArtist, size: Self.artistSize, weight: .regular, color: Palette.secondaryText)
             }
             Spacer(minLength: 8)
-            if let length = SongLength.text(song.duration) {
+            if let length = SongLength.text(shown.length) {
                 Text(length).font(.caption).foregroundStyle(Palette.secondaryText)
             }
         }

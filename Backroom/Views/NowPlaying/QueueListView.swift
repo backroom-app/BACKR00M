@@ -113,7 +113,7 @@ struct QueueHeaderOverlay: View {
                 Spacer(minLength: 0)
 
                 HStack(spacing: Design.Space.xl) {
-                    let isFav = currentTrack.map { LibraryState.shared.isFavorite($0.id) } ?? false
+                    let isFav = currentTrack.map { LibraryState.shared.shown($0).isFavorite } ?? false
                     if showsComments {
                         SongCommentCountButton(isOn: tab == .comments, action: onComments)
                             .padding(.leading, Design.Space.l)

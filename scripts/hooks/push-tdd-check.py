@@ -139,7 +139,10 @@ def listed_green(repo):
         if m and not env.get("GITHUB_REPOSITORY"):
             env["GITHUB_REPOSITORY"] = m.group(1)
         if not env.get("GH_TOKEN"):
-            env["GH_TOKEN"] = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
+            try:
+                env["GH_TOKEN"] = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True, timeout=30).stdout.strip()
+            except Exception:
+                env.pop("GH_TOKEN", None)
         out = subprocess.run(ask, shell=True, cwd=repo, env=env, capture_output=True, text=True, timeout=60).stdout
     except Exception:
         return []
