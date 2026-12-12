@@ -13,7 +13,8 @@ if ! print -r -- "$update" | grep -q 'withAnimation(BottomStack.follow(motion, p
   bad=1
 fi
 grep -qE 'Timer\(|DispatchQueue\.main\.async' Backroom/Views/Onboarding/Tips.swift && { print "FAIL the music bar's place is polled or read again on a later turn: read it when the bar or tab bar moves (layer observation) and follow with the bar's own move (BarMotion)"; bad=1 }
-tips=Backroom/Views/Onboarding/Tips.swift
+app=Backroom
+tips=$app/Views/Onboarding/Tips.swift
 grep -qF 'BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, tabBar: tabBar,' $tips || { print "FAIL MiniBarFrame watches the bar's capsule glass (BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, ...)): the row is placed from it, so it moving inside a still bar must move the row (review c, guards-3)"; bad=1 }
 grep -qF 'watches = layers.flatMap { layer in BarWatch.Fact.allCases.map { observe(layer, $0) } }' $tips || { print "FAIL MiniBarFrame observes every BarWatch.Fact on every watched layer"; bad=1 }
 for pair in position:position bounds:bounds transform:transform opacity:opacity hidden:isHidden; do
