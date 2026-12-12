@@ -1,4 +1,4 @@
-name: Screens
+name: Screens (pictures, not part of the gate)
 on:
   workflow_dispatch:
   push:
@@ -13,27 +13,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15, macos-26]
+        include:
+          - runner: macos-15
+            xcode: "26.3"
+          - runner: macos-26
+            xcode: newest
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - name: Newest Xcode 26
+      - name: Xcode ${{ matrix.xcode }}
         run: |
-          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          if [ "${{ matrix.xcode }}" = newest ]; then
+            app=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          else
+            app=/Applications/Xcode_${{ matrix.xcode }}.app
+            test -d "$app" || { echo "Xcode ${{ matrix.xcode }} is not on this image (it has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')). Moving the pin is its own commit."; exit 1; }
+          fi
+          sudo xcode-select -s "$app"
           xcodebuild -version
           uname -m
       - name: Tools
         run: |
           brew install xcodegen
           xcodebuild -downloadComponent MetalToolchain || true
-      - name: Stubs from Stubs/gen.sh
-        run: |
-          ./Stubs/gen.sh
-          git status --porcelain Stubs
-          git diff --stat Stubs
       - name: Simulator
         id: sim
         run: |
@@ -94,6 +99,5 @@ jobs:
             screens/
             build.log
             launch.log
-            Stubs/*.framework/Modules/
           if-no-files-found: ignore
           retention-days: 14

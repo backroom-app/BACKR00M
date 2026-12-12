@@ -20,6 +20,10 @@ cp $probe_root/list.orig $list
 sed -i.bak 's/^    case [A-Za-z]* = "\(.*\)"$/    case \1/' $list && rm -f $list.bak
 AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh >/dev/null 2>&1 && { print "FAIL: a list with no readable names passed"; fail=1 }
 cp $probe_root/list.orig $list
+sed -i.bak 's/^    case uiEnhancedLandscapeEnabled = /    case spaced="_UIMadeUpNameForTheTest"\n    case uiEnhancedLandscapeEnabled = /' $list && rm -f $list.bak
+out=$(AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh 2>&1) && { print -r -- "FAIL: a case spelled another way was skipped silently"; fail=1 }
+[[ $out == *"cases"* ]] || { print -r -- "FAIL: the count mismatch is not explained: $out"; fail=1 }
+cp $probe_root/list.orig $list
 print -r -- 'let zz = dlsym(nil, "x")' > $probe_root/Backroom/Views/ZZPrivateProbe.swift
 AMR_GUARD_ROOT=$probe_root scripts/private-symbols.sh >/dev/null 2>&1 && { print "FAIL: a raw dlsym passed"; fail=1 }
 [[ $fail -eq 0 ]] && print "private-symbols: ok"
