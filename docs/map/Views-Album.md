@@ -1914,7 +1914,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -1945,7 +1945,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
-- SavedFolder: `Backend/Store/SavedFolder.swift:119`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### onAddToPlaylist (7 types)
@@ -2217,8 +2217,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/Store/SavedFile.swift:123`
-- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -2269,8 +2269,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/Store/SavedFile.swift:94`
-- SavedFolder: `Backend/Store/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:94`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
 ### saved (10 types)
 
@@ -2346,7 +2346,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### snapshot (4 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:214`, `Backend/Store/AppDataRegistry.swift:288`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:214`, `Backend/SavedData/AppDataRegistry.swift:288`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
@@ -2515,7 +2515,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracked (2 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:8`, `Backend/Store/AppDataRegistry.swift:74`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:74`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 
 ### tracks (16 types)

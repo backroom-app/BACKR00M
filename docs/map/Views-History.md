@@ -363,7 +363,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### changes (4 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:210`, `Backend/Store/AppDataRegistry.swift:287`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:210`, `Backend/SavedData/AppDataRegistry.swift:287`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
@@ -445,7 +445,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### exists (2 types)
 
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:237`
-- SavedFolder: `Backend/Store/SavedFolder.swift:136`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:136`
 
 ### expanded (4 types)
 
