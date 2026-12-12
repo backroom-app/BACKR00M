@@ -53,6 +53,13 @@ custom_rules:
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "Sealing happens only in KeychainStore and CredentialsFile, hashing in Hashing."
     severity: error
+  no_deliberate_trick:
+    excluded: "(^|/)(Tests|Backroom/Debug|Backroom/Views/MCUI|Backroom/Views/Settings/Chroma)/|Core/Shared/Unavailable\\.swift"
+    name: "Trick around a type's access"
+    regex: "(?<![A-Za-z0-9_])(Mirror\\s*\\(\\s*reflecting\\s*:|unsafeBitCast\\s*\\(|unsafeDowncast\\s*\\(|withUnsafeMutable(Pointer|Bytes)\\s*\\(|UnsafeMutableRawPointer\\s*\\(|UnsafeMutablePointer\\s*<)|\\bas\\s*[!?]\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b|\\.\\s*assign\\s*\\(\\s*to\\s*:"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Library data changes through LibraryState.apply; tricks around a type's access (Mirror, unsafe casts and pointers, key-path casts, assign(to:)) are not allowed in app code. Use the type's own API."
+    severity: error
   np_host_fence:
     excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
     name: "Now Playing host switch read twice"

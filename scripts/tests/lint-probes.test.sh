@@ -5,7 +5,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf $tmpdir' EXIT
 cp $here/../.swiftlint.yml $tmpdir/
 fail=0
 n=0
-rules=(no_qualified_system_name no_qualified_log no_qualified_cache no_qualified_lock_or_queue no_qualified_keychain no_qualified_crypto_name np_host_fence)
+rules=(no_qualified_system_name no_qualified_log no_qualified_cache no_qualified_lock_or_queue no_qualified_keychain no_qualified_crypto_name np_host_fence no_deliberate_trick)
 fired() {
   local out=$1 rule found=()
   for rule in $rules; do [[ $out == *"($rule)"* ]] && found+=$rule; done
@@ -99,5 +99,35 @@ check $ordinary 'func zz(_ key: CryptoKit.SymmetricKey) {}' 'no_qualified_crypto
 check $places[debuglog] 'func zz(_ list: CVaListPointer) { Foundation.NSLogv("x", list) }' ''
 check $places[nphost] 'let zz = "AMR_NP_HOST"' ''
 check $ordinary 'let zz = "Foundation.NSLock"' ''
+tricks=(
+  'let zz = Mirror(reflecting: 1).children'
+  $'let zz = Mirror(\n    reflecting: 1)'
+  'let zz = unsafeBitCast(1, to: UInt.self)'
+  'let zz = Swift.unsafeBitCast(1, to: UInt.self)'
+  'func zz(_ a: AnyObject) -> ZZ { unsafeDowncast(a, to: ZZ.self) }'
+  'func zz() { var a = 1; withUnsafeMutablePointer(to: &a) { _ in } }'
+  'func zz() { var a = [UInt8](); a.withUnsafeMutableBytes({ _ in }) }'
+  'let zz = UnsafeMutableRawPointer(bitPattern: 1)'
+  'let zz: UnsafeMutablePointer<Int>? = nil'
+  'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }'
+  'func zz(_ k: AnyKeyPath) { _ = k as? ReferenceWritableKeyPath<ZZ, Int> }'
+  'func zz(_ k: AnyKeyPath) { _ = k as! WritableKeyPath<ZZ, Int> }'
+  'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }'
+  'func zz() { a.$b.assign(to: &$c) }'
+  'func zz() { a.$b.assign(to: \.c, on: d) }'
+)
+for form in $tricks; do
+  check $ordinary "$form" 'no_deliberate_trick'
+  check Backroom/Backend/State/ZZProbe.swift "$form" 'no_deliberate_trick'
+  check Backroom/Debug/ZZProbe.swift "$form" ''
+  check $places[mcui] "$form" ''
+  check $places[chroma] "$form" ''
+  check Tests/BackroomCoreTests/ZZProbe.swift "$form" ''
+done
+check $places[unavailable] 'func zz(_ r: UnsafeMutablePointer<CFTypeRef?>?) -> Int32 { 0 }' ''
+check $ordinary 'let zz = "Mirror(reflecting: x) unsafeBitCast("' ''
+check $ordinary 'let zz = withUnsafePointer(to: 1) { _ in 0 }' ''
+check $ordinary 'let zz: WritableKeyPath<ZZ, Int> = \ZZ.a' ''
+check $ordinary 'func zz() { a.assign(from: b) }' ''
 [[ $fail -eq 0 ]] && print "lint-probes: $n probes ok"
 exit $fail
