@@ -71,8 +71,10 @@ final class Calls: @unchecked Sendable {
     expect(Activity.notes.isEmpty, "a new playlist adds no note, as New Playlist adds none today")
 
     Activity.notes = []
-    state.apply(.playlistItemsAdded([], playlistID: list))
-    expect(calls.added.count == 1 && calls.added[0].0.isEmpty && calls.added[0].1 == list,
+    let added = MediaItem(id: "m.t9", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+                          duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "t9"), trackNumber: 1)
+    state.apply(.playlistItemsAdded([added], playlistID: list))
+    expect(calls.added.count == 1 && calls.added[0].0 == ["m.t9"] && calls.added[0].1 == list,
            "adding songs calls the writer once with the same songs and playlist")
     expect(Activity.notes.isEmpty, "adding songs adds no note, as Add to Playlist adds none today")
 
@@ -92,6 +94,13 @@ final class Calls: @unchecked Sendable {
     expect(Activity.notes.isEmpty, "an unreported favorite adds no note, as the menus' and accessories' toggles add none today")
     state.apply(.favorite(track, true))
     expect(Activity.notes == ["Favorite"], "a reported favorite still adds the note the star adds today")
+    expect(calls.favorited.count == 2 && calls.favorited[1].1, "a reported favorite calls the writer too")
+    Activity.notes = []
+    state.apply(.favorite(track, false), reported: false)
+    expect(calls.favorited.count == 3 && calls.favorited[2].0 == "m.t1" && !calls.favorited[2].1,
+           "an unfavorite calls the writer with false")
+    state.apply(.favorite(track, false))
+    expect(Activity.notes == ["Unfavorite"], "a reported unfavorite adds the Unfavorite note")
 }
 
 @MainActor func runHistory() async {
@@ -112,6 +121,60 @@ final class Calls: @unchecked Sendable {
     expect(Activity.notes.isEmpty, "undo and restore add no note, as they add none today")
 }
 
+@MainActor func runDisk() async {
+    let state = LibraryState(writer: .disk)
+    let store = PlaylistStore.shared
+    let list = UUID(), other = UUID(), made = UUID(), operation = UUID()
+    let song = MediaItem(id: "m.d1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+                         duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "d1"), trackNumber: 1)
+    store.log = []
+    state.apply(.playlistCreated(id: made, name: "Night"))
+    state.apply(.playlistItemsAdded([song], playlistID: made))
+    state.apply(.playlistItemsMoved(itemIDs: ["m.d1"], from: made, to: other))
+    state.apply(.playlistRenamed(id: list, name: "Road"))
+    state.apply(.playlistReordered(id: list, itemIDs: ["b", "a"]))
+    state.apply(.playlistItemRemoved(itemID: "a", playlistID: list), reported: false)
+    state.apply(.playlistDeleted(id: list))
+    state.apply(.playlistArtwork(file: URL(fileURLWithPath: "/tmp/cover.jpg"), where: { _ in true }))
+    expect(store.log == [
+        "create \(made) Night",
+        "add [\"m.d1\"] to \(made)",
+        "move [\"m.d1\"] from \(made) to \(other)",
+        "rename \(list) Road",
+        "reorder \(list) [\"b\", \"a\"]",
+        "remove a from \(list)",
+        "delete \(list)",
+        "artwork cover.jpg",
+    ], "the disk writer makes the store calls the views made, with the same arguments, in order: \(store.log)")
+
+    store.log = []
+    store.historyAnswer = false
+    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"]))], kind: .undo, undoes: operation))
+    let restored = await state.applyHistory(.init(targets: [(other, nil)], kind: .restore, restoredFrom: operation, label: "Monday"))
+    expect(!undone && !restored, "undo and restore return the store's answer")
+    expect(store.log == [
+        "history undo [\"\(list)=[\\\"a\\\"]\"] undoes \(operation.uuidString) from - label -",
+        "history restore [\"\(other)=[]\"] undoes - from \(operation.uuidString) label Monday",
+    ], "the disk writer passes undo and restore to the store as History sent them: \(store.log)")
+
+    let favorites = FavoritesStore.shared
+    favorites.toggled = []
+    state.apply(.favorite(song, false), reported: false)
+    state.apply(.favorite(song, true), reported: false)
+    state.apply(.favorite(song, true), reported: false)
+    state.apply(.favorite(song, false), reported: false)
+    expect(favorites.toggled == ["m.d1", "m.d1"], "the disk writer toggles only when the stored answer differs")
+
+    Activity.notes = []
+    Activity.subjects = []
+    state.apply(.playlists([UserPlaylist(id: list, name: "Road", items: [])]))
+    Activity.notes = []
+    Activity.subjects = []
+    state.apply(.playlistItemRemoved(itemID: "a", playlistID: list))
+    expect(Activity.subjects == ["Road"], "a reported removal names the playlist")
+}
+
 await run()
 await runHistory()
+await runDisk()
 exit(failures == 0 ? 0 : 1)
