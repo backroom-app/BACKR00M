@@ -27,7 +27,7 @@ Declared: `Backend/Support/WorkActivity.swift:64`
 
 Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Artwork/ImageStore.swift` 2, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2
 
-Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `static let limit` (Backend/Support/WorkActivity.swift:65)
 - `static let publishEvery: TimeInterval` (Backend/Support/WorkActivity.swift:66)
@@ -46,7 +46,7 @@ Declared: `Backend/Support/WorkActivity.swift:68`
 
 Used by: not traced (another type has the same name).
 
-Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `var running: [ActivityItem]` (Backend/Support/WorkActivity.swift:69)
 - `var recent: [ActivityItem]` (Backend/Support/WorkActivity.swift:70)
@@ -59,7 +59,7 @@ Declared: `Backend/Support/WorkActivity.swift:240`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 4
 
-Uses: Activity, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `static let shared` (Backend/Support/WorkActivity.swift:241)
 - `private(set) var running: [ActivityRow]` (Backend/Support/WorkActivity.swift:243)
@@ -77,7 +77,7 @@ Declared: `Backend/Support/WorkActivity.swift:27`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `let key: Key` (Backend/Support/WorkActivity.swift:34)
 - `var detail: String?` (Backend/Support/WorkActivity.swift:35)
@@ -91,7 +91,7 @@ Declared: `Backend/Support/WorkActivity.swift:28`
 
 Used by: not traced (another type has the same name).
 
-Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `let kind: ActivityKind` (Backend/Support/WorkActivity.swift:29)
 - `let tag: String` (Backend/Support/WorkActivity.swift:30)
@@ -103,7 +103,7 @@ Declared: `Backend/Support/WorkActivity.swift:4`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 Cases: scan, cache, artwork, saving, library, lyrics
 
@@ -113,7 +113,7 @@ Declared: `Backend/Support/WorkActivity.swift:203`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityScan, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `var id: String` (Backend/Support/WorkActivity.swift:204)
 - `let title: String` (Backend/Support/WorkActivity.swift:205)
@@ -127,7 +127,7 @@ Declared: `Backend/Support/WorkActivity.swift:52`
 
 Used by: no other file.
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivitySubject, CacheBook, CacheRow, Covers, Locked
 
 - `var folder: String?` (Backend/Support/WorkActivity.swift:53)
 - `var album: String?` (Backend/Support/WorkActivity.swift:54)
@@ -144,7 +144,7 @@ Declared: `Backend/Support/WorkActivity.swift:8`
 
 Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/State/LibraryState.swift` 1
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, CacheBook, CacheRow, Covers, Locked
 
 Cases: text, url, artwork
 
@@ -167,7 +167,7 @@ Declared: `Backend/Support/WorkActivity.swift:220`
 
 Used by 1 files: `Backend/Store/Cache.swift` 1
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Covers, Locked
 
 - `static func add(_ owner: AnyObject, _ row: () -> CacheRow)` (Backend/Support/WorkActivity.swift:228)
 - `static var rows: [CacheRow]` (Backend/Support/WorkActivity.swift:233)
@@ -178,7 +178,7 @@ Declared: `Backend/Support/WorkActivity.swift:211`
 
 Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 1
 
-Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, ImageStore, Locked
+Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Covers, Locked
 
 - `var id: String` (Backend/Support/WorkActivity.swift:212)
 - `let name: String` (Backend/Support/WorkActivity.swift:213)
@@ -698,7 +698,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### keep (6 types)
 
-- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -864,7 +864,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -878,7 +878,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -913,7 +913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

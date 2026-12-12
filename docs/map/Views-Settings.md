@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Views-Create (1), Views-Social (1).
+Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-Artwork (3), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
 
@@ -27,7 +27,7 @@ Declared: `Views/Settings/ArchiveView.swift:4`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: ArchiveTitle, ArtworkStore, BoxRowPlace, Design.List, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
+Uses: ArchiveTitle, BoxRowPlace, Covers, Design.List, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/ArchiveView.swift:13)
 
@@ -37,7 +37,7 @@ Declared: `Views/Settings/ArtworkManagerView.swift:10`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, Design, Design.List, Design.Space, MediaLibrary, ModSettings, SearchService.Section, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, Covers, Design, Design.List, Design.Space, MediaLibrary, ModSettings, SearchService.Section, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/Settings/ArtworkManagerView.swift:17)
 
