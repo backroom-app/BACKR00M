@@ -679,7 +679,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -697,7 +697,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`

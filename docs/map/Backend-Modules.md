@@ -587,7 +587,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### setOrder (2 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:106`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:101`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:65`
 
 ### settings (4 types)
@@ -665,4 +665,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warmUp (2 types)
 
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:64`
-- MusicBackend: `Backend/Playback/MusicBackend.swift:95`
+- MusicBackend: `Backend/Playback/MusicBackend.swift:69`
