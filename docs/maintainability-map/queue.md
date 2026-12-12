@@ -353,3 +353,4 @@ FIFTH WRITER (session_017c3W6pai5idm3uDsWkoQBG, Dec 12 evening; kickoff in the m
 - R5: no lock; the count (79 lines, by folder) is in the ledger's T11 gap row.
 - no_writable_key_path_cast takes an optional `Swift.` before the type (probe in lint-probes).
 - Z8: five build-label cases (docs/legal, staged, deleted, ignored, renamed), each proven by a plant.
+Parked (Mac writer, Dec 12 evening, owner: stop the BackroomTests-to-Core moves): PageSwipeDrag to Core is built in helper commit da211eeb (PageSlide made generic over a PageSlideCurve so SwiftUI's Spring stays in the view; 3 cases and 2 mutation rows) but only compiled against a stand-in Spring, so it waits for a Mac build; the other 77 BackroomTests files are sorted in docs/maintainability-map/backroomtests-sort.tsv (classes A 49, MIXED 20, B 11, DONE 4) and wait.

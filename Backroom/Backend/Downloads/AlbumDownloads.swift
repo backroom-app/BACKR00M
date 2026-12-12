@@ -20,8 +20,17 @@ enum AlbumDownloads {
         }
     }
 
-    private static func saved(_ id: String) -> Bool {
-        OfflineDownloadManager.localURL(forRemoteID: id) != nil
+    nonisolated static func saved(_ id: String) -> Bool {
+        OfflineDownloadManager.localURL(forRemoteID: id) != nil || OfflineDownloadManager.fallbackMatchURL(forRemoteID: id) != nil
+    }
+
+    nonisolated static func isSaved(_ item: MediaItem) -> Bool {
+        item.remoteIDs.contains(where: saved)
+    }
+
+    nonisolated static func savedFile(for item: MediaItem) -> URL? {
+        item.remoteIDs.lazy.compactMap(OfflineDownloadManager.localURL(forRemoteID:)).first
+            ?? item.remoteIDs.lazy.compactMap(OfflineDownloadManager.fallbackMatchURL(forRemoteID:)).first
     }
 
     static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase {

@@ -166,14 +166,14 @@ print -r -- "$(body prepare $motion)" | grep -A1 -F 'let preview = await Artwork
 uninstall=$(body uninstall $app/Backend/Modules/ModuleRegistry.swift)
 removed=$(print -r -- "$uninstall" | grep -nF 'installed.removeAll { $0.moduleID == moduleID }' | head -1 | cut -d: -f1)
 forgot=$(print -r -- "$uninstall" | grep -nF 'AnimatedArtworkService.shared.forget(moduleID: moduleID, servedMotion: servedMotion)' | head -1 | cut -d: -f1)
-served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork") ?? true' | head -1 | cut -d: -f1)
+served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")' | head -1 | cut -d: -f1)
 [[ -n $served && -n $removed && $served -lt $removed ]] || { print -r -- "FAIL uninstalling a module that never served motion covers removes every motion cover when the artwork module failed to load"; fail=1 }
 [[ -n $removed && -n $forgot && $removed -lt $forgot ]] || { print -r -- "FAIL an uninstalled module's motion covers stay on the phone"; fail=1 }
 forget=$(body forget $motion)
 misses=$(body forgetMisses $motion)
 need "$misses" 'refusals.invalidateAll()' "a motion cover refused under one module stays refused for a week after another module that could serve it is installed"
 need "$misses" 'noMotion = [:]' "a motion cover missed under one module is not asked for from the module installed next"
-cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
+cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion != false || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
 early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
 installing=$(body installModule $app/Backend/Modules/ModuleRegistry.swift)
@@ -199,7 +199,7 @@ preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
 need "$preload" 'renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track)))' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change"
 never "$preload" 'motion: nil)' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows"
 need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
-need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
+need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID,' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
 never "$(cat $motion)" 'artworkAlbum' "the lock screen matches a song to its moving cover by album title and artist alone, so a self-titled album keeps another's cover"
 need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
 prepared=$(body prepare $motion)

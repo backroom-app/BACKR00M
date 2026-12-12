@@ -2,6 +2,12 @@
 here=${0:A:h}
 cd "${MUTATIONS_ROOT:-$here/..}" || exit 1
 list=${MUTATIONS_LIST:-scripts/mutations.tsv}
+shard=${MUTATIONS_SHARD-0/1}
+if [[ $shard =~ '^([0-9]+)/([0-9]+)$' ]] && (( match[2] > 0 && match[1] < match[2] )); then
+  part=$(( match[1] )) parts=$(( match[2] ))
+else
+  print -r -- "mutations: MUTATIONS_SHARD must be i/n with 0 <= i < n (for example 0/3), not '$shard'"; exit 2
+fi
 command -v swift >/dev/null 2>&1 || { print -r -- "mutations: needs swift"; exit 2 }
 copy=$(mktemp -d) || exit 2
 trap 'rm -rf "$copy"' EXIT
@@ -15,9 +21,12 @@ write() {
   stamp=$((stamp + 2))
   python3 -c 'import os, sys; p, src, t = sys.argv[1:4]; open(p, "w").write(open(src).read()); os.utime(p, (int(t), int(t)))' $1 $2 $stamp
 }
-killed=0 survived=0 unbuilt=0 stale=0
+killed=0 survived=0 unbuilt=0 stale=0 index=-1 picked=0
 while IFS=$'\t' read -r file original replacement suite why; do
   [[ $file == file || -z $file ]] && continue
+  index=$((index + 1))
+  (( index % parts == part )) || continue
+  picked=$((picked + 1))
   target=$copy/$file
   n=$(python3 -c 'import sys; print(open(sys.argv[1]).read().count(sys.argv[2]))' $target "$original" 2>/dev/null)
   if [[ $n != 1 ]]; then
@@ -38,5 +47,6 @@ while IFS=$'\t' read -r file original replacement suite why; do
     survived=$((survived + 1)); print -r -- "SURVIVED $suite (${ran:-0} tests ran): $why: $file '$original' -> '$replacement'"
   fi
 done < $list
+print -r -- "mutations: shard $part/$parts planted $picked of $((index + 1)) rows"
 print -r -- "mutations: $killed killed, $survived survived, $unbuilt did not build, $stale stale"
 (( survived == 0 && unbuilt == 0 && stale == 0 ))
