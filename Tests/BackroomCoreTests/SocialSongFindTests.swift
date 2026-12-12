@@ -41,6 +41,17 @@ struct SocialSongFindTests {
         #expect(SocialSongFind.searchSize == 5)
     }
 
+    @Test func theFifthHitStillCounts() {
+        let filler = Array(repeating: ("Espresso", "Somebody Else"), count: SocialSongFind.searchSize - 1)
+        #expect(SocialSongFind.pick(espresso, among: filler + [("Espresso", "Sabrina Carpenter")]) == SocialSongFind.searchSize - 1,
+                "the same recording at the last searched place is picked (review c, tests-6)")
+    }
+
+    @Test func oneTitleByTwoArtistsWarmsBoth() {
+        let other = ImportedSong(title: "Espresso", artist: "Lofi Covers")
+        #expect(SocialSongFind.warming([espresso, other], ready: { _ in false }) == [espresso, other], "two songs that share a title are two songs (review c, tests-6)")
+    }
+
     @Test func aProfileWarmsOnlySongsNotFoundYet() {
         let ready: Set<String> = ["Espresso"]
         let warmed = SocialSongFind.warming([espresso, birds], ready: { ready.contains($0.title) })
