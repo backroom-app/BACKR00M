@@ -97,35 +97,43 @@ struct BarWatchTests {
 
     @Test func theMotionIsReadFromTheNewestMovesRawFacts() {
         let spring = BarWatch.Move.Spring(mass: 1, stiffness: 200, damping: 20, velocity: 0.5)
-        let ease = BarWatch.Move.Curve(x1: 0.17, y1: 0.67, x2: 0.83, y2: 0.33)
+        let ease = BarWatch.Move.Curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1)
         #expect(BarWatch.motion(among: [move("position", curve: ease, seconds: 0.4), move("bounds.size", spring: spring, curve: ease)])
                 == .spring(mass: 1, stiffness: 200, damping: 20, velocity: 0.5),
                 "the newest move sets where the bar ends, and a spring is followed as a spring even with a curve of its own (review c, tests-3)")
         #expect(BarWatch.motion(among: [move("bounds", curve: ease, seconds: 0.4), move("opacity", spring: spring)])
-                == .curve(x1: 0.17, y1: 0.67, x2: 0.83, y2: 0.33, seconds: 0.4), "a fade after a move does not take the move's place, and each of the four numbers keeps its place (review M1)")
+                == .curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1, seconds: 0.4), "a fade after a move does not take the move's place, and each of the four numbers keeps its place (review M1)")
         #expect(BarWatch.motion(among: [move("opacity", spring: spring)]) == nil, "a fade alone is no move")
         #expect(BarWatch.motion(among: [move("position")]) == nil, "a move with no spring and no curve has nothing to copy")
         #expect(BarWatch.motion(among: []) == nil)
     }
 
     @Test func theCurveIsBuiltFromTheTimingFunctionsMiddleTwoPointsInTheOrderRead() {
-        let points: [[Double]] = [[0, 0], [0.17, 0.67], [0.83, 0.33], [1, 1]]
-        #expect(BarWatch.curve(points: points) == BarWatch.Move.Curve(x1: 0.17, y1: 0.67, x2: 0.83, y2: 0.33),
+        let points: [[Double]] = [[0, 0], [0.2, 0.7], [0.6, 0.1], [1, 1]]
+        #expect(BarWatch.curve(points: points) == BarWatch.Move.Curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1),
                 "a timing function's control points 1 and 2 are the curve; 0 and 3 are its fixed ends (review M1)")
-        #expect(BarWatch.curve(points: [[0, 0], [0.17, 0.67], [0.83, 0.33]]) == nil, "a curve read with a point missing is no curve to copy")
-        #expect(BarWatch.curve(points: [[0, 0], [0.17], [0.83, 0.33], [1, 1]]) == nil, "a point read with one number is no curve to copy")
+        #expect(BarWatch.curve(points: [[0, 0], [0.2, 0.7], [0.6, 0.1]]) == nil, "a curve read with a point missing is no curve to copy")
+        #expect(BarWatch.curve(points: [[0, 0], [0.2], [0.6, 0.1], [1, 1]]) == nil, "a point read with one number is no curve to copy")
         #expect(BarWatch.curve(points: []) == nil, "an animation with no timing function has no curve")
     }
 
     @Test func aMoveKeepsEveryRawFactTheViewRead() {
         let spring = BarWatch.Move.Spring(mass: 2, stiffness: 300, damping: 25, velocity: 0.75)
-        let read = BarWatch.move(key: "position", spring: spring, points: [[0, 0], [0.17, 0.67], [0.83, 0.33], [1, 1]], seconds: 0.45)
-        #expect(read == BarWatch.Move(key: "position", spring: spring, curve: BarWatch.Move.Curve(x1: 0.17, y1: 0.67, x2: 0.83, y2: 0.33), seconds: 0.45),
+        let read = BarWatch.move(key: "position", spring: spring, points: [[0, 0], [0.2, 0.7], [0.6, 0.1], [1, 1]], seconds: 0.45)
+        #expect(read == BarWatch.Move(key: "position", spring: spring, curve: BarWatch.Move.Curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1), seconds: 0.45),
                 "the key, the spring, the curve and the length all reach the move unchanged (review M1)")
-        #expect(BarWatch.motion(among: [BarWatch.move(key: "bounds", spring: nil, points: [[0, 0], [0.17, 0.67], [0.83, 0.33], [1, 1]], seconds: 0.45)])
-                == .curve(x1: 0.17, y1: 0.67, x2: 0.83, y2: 0.33, seconds: 0.45), "a curve read from the layer is followed with its own length")
+        #expect(BarWatch.motion(among: [BarWatch.move(key: "bounds", spring: nil, points: [[0, 0], [0.2, 0.7], [0.6, 0.1], [1, 1]], seconds: 0.45)])
+                == .curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1, seconds: 0.45), "a curve read from the layer is followed with its own length")
         #expect(BarWatch.motion(among: [BarWatch.move(key: "bounds", spring: nil, points: [], seconds: 0.45)]) == nil,
                 "a move with no timing function and no spring has nothing to copy")
+    }
+
+    @Test func aMoveReadFromTheLayerKeepsItsOwnKeySoANewerFadeIsNotFollowed() {
+        let slide = BarWatch.move(key: "transform.translation.y", spring: nil, points: [[0, 0], [0.2, 0.7], [0.6, 0.1], [1, 1]], seconds: 0.35)
+        let fade = BarWatch.move(key: "opacity", spring: BarWatch.Move.Spring(mass: 1, stiffness: 120, damping: 14, velocity: 0), points: [], seconds: 0.5)
+        #expect(slide.key == "transform.translation.y" && fade.key == "opacity", "a move read from the layer keeps the key the layer gave it (review N2)")
+        #expect(BarWatch.motion(among: [slide, fade]) == .curve(x1: 0.2, y1: 0.7, x2: 0.6, y2: 0.1, seconds: 0.35),
+                "a fade that is newer than the bar's move is not followed: the move it came after is (review N2)")
     }
 
     @Test func everyPropertyThatCanMoveOrHideTheBarIsWatched() {
