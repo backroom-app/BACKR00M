@@ -372,8 +372,7 @@ struct SocialReplySheet: View {
                     LazyVGrid(columns: columns, spacing: Design.Space.xl) {
                         ForEach(SocialStamp.picks, id: \.self) { stamp in
                             Button { react(stamp) } label: {
-                                SocialStampView(stamp: stamp, font: .system(.largeTitle).width(.expanded))
-                                    .scaleEffect(1.4)
+                                SocialStampView(stamp: stamp, font: .system(size: Design.Social.replyStamp))
                                     .frame(maxWidth: .infinity)
                                     .aspectRatio(1, contentMode: .fit)
                                     .contentShape(Rectangle())
