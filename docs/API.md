@@ -1,34 +1,23 @@
-# The backend is a list of API files
+# Jobs and their front doors
 
-The owner (Dec 12): "make everything an API, and then like that would separate it completely from the front end."
+The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being untangled now; everything else is parked.
 
 ## Rules
-- An API file owns one kind of work completely. It is one file; its insides are `private` to it; small plain functions; no SwiftUI or UIKit in its function signatures.
-- Every other file does that work only by calling the API's functions. A second way of doing the same work is moved onto the API and deleted, and its old spelling is made a compile error (the `Core/Shared/Unavailable.swift` pattern).
-- Two layers. Foundations are used by every API. Domain APIs are used by the screens. An API calls a lower API's functions, never its insides and never a screen.
-- Screens (`Backroom/Views`) hold no logic: they show what an API hands them and send actions to an API. A screen that names backend code that is not an API is a loose end; `docs/map/INDEX.md` counts them (written from the code by `scripts/code-map.py`).
-- When a Mac builds the app again, the backend becomes its own module and screens see nothing but the APIs.
+- A job lives in its folders. One file in them, named for the job, is the front door: the only functions the rest of the app may call. The other files are its insides; keep them private or fileprivate wherever Swift allows.
+- When a Mac builds the app again, each job's folders become their own module, so the compiler shuts everything but the front door. Front-door signatures carry no view types.
+- A second way of doing a job's work is moved onto its front door and deleted in the same batch.
+- Screens (`Backroom/Views`) show what a front door hands them and send actions to it; they work none of the five out themselves.
+- A loose end is a file outside a job's folders that names something of that job other than its front door. `docs/map/INDEX.md` counts them per job (written from the code by `scripts/code-map.py`).
 - Before adding a type or function, read `docs/map/<folder>.md` for the folder you work in: a job that already has an owner is used, not rebuilt.
+- A big move is "pushed" after the Linux gate and "done" only after an iPhone build of it passes (`docs/maintainability-map/mac-owed.md`).
 
-## Foundations
-- Cache: `Backroom/Backend/Store/Cache.swift` — keeps, reads, expires and throws away every fetched answer and picture; remembers misses and tries again later
-- Threads: `Backroom/Backend/Support/Work.swift` — runs work off the main thread, in order, with time limits, and drops late answers
-- Saved data: `Backroom/Backend/Store/SavedFile.swift` — the owner's files and settings in Documents, written safely with a backup
-- Network: `Backroom/Backend/Network/Network.swift` — every request to the web, with size limits, time limits and retries
+## The five
+- Song state: `Backroom/Core/Library/SongShown.swift` — folders: `Backroom/Core/Library` — what a song is and its state, read by every screen (library writer)
+- Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
+- Covers: `Backroom/Backend/Artwork/Covers.swift` — folders: `Backroom/Backend/Artwork`, `Backroom/Core/Artwork` — which picture a song shows and the picture itself (cache writer)
+- Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses (cache writer)
+- Threads: `Backroom/Backend/Support/Work.swift` — folders: `Backroom/Backend/Support` — work off the main thread, and late answers dropped (threads writer)
+- Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads` — saving songs to the phone and whether they are saved (threads writer)
 
-## Domain
-- Metadata: `Backroom/Core/Library/Metadata.swift` — what a song, album, artist and playlist is and its state, cover included
-- Library: `Backroom/Backend/State/LibraryState.swift` — the songs, albums, playlists, favorites and queue, changed only through apply
-- Playback: `Backroom/Backend/Playback/Playback.swift` — starting, pausing, skipping and the queue order
-- Downloads: `Backroom/Backend/Downloads/Downloads.swift` — saving songs to the phone and whether they are saved
-- Search: `Backroom/Backend/Search/Search.swift` — finding songs, albums and artists in the library, Apple's catalog and modules
-- Pictures: `Backroom/Backend/Artwork/Pictures.swift` — album covers, moving covers, artist photos and lock-screen pictures
-- Lyrics: `Backroom/Backend/Lyrics/Lyrics.swift` — finding, saving and timing lyrics
-- History: `Backroom/Backend/History/History.swift` — plays, sessions, library changes and playlist versions
-- Import: `Backroom/Backend/Import/Import.swift` — bringing music and playlists in from files and other services
-- Social: `Backroom/Backend/Create/Social.swift` — accounts, friends, notes, uploads and sharing
-- Modules: `Backroom/Backend/Modules/Modules.swift` — installing and running streaming and lyrics modules
-- Clean: `Backroom/Backend/Clean/Clean.swift` — making clean copies of explicit songs
-
-## Owners
-Cache, Network, Pictures, Lyrics: the cache writer. Metadata, Saved data, Library, History, Import: the library writer. Threads, Playback, Downloads, Search, Modules, Clean, Social: the threads writer. A path is a first cut; its owner may change it and updates this list in the same commit.
+## Parked
+Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
