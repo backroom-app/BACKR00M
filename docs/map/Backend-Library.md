@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Library`: 16 files, 45 types, 400 members (not private)
 
 Uses types from: Core-Library (29), Backend-SavedData (14), Backend-State (13), Backend-Work (10), Core-Models (8), Backend-Artwork (7), Backend-Albums (5), Backend-Playback (5), Debug (5), Backend-Downloads (4), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Backend-Store (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (26), Views-Library (16), Backend-State (13), Views-Settings (12), Backend-Downloads (9), Views-Stats (9), Views-QueueTab (7), Backend-Artwork (6), Views-NowPlaying (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Playback (4), Views-Search (4), Backend-History (3), Backend-Support (3), Views-History (3), App (2), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Backend-Search (2), Views-Artist (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Backend-Tracker (1).
+Its types are used from: Views-Album (25), Views-Library (16), Backend-State (13), Views-Settings (12), Backend-Downloads (9), Views-Stats (9), Views-QueueTab (7), Backend-Artwork (6), Views-NowPlaying (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Playback (4), Views-Search (4), Backend-History (3), Backend-Support (3), Views-History (3), App (2), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Backend-Search (2), Views-Artist (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Backend-Tracker (1).
 
 ## Files
 
@@ -535,7 +535,7 @@ Uses: DatabaseStore, LibraryScanner, MainQueueFilePresenter, MediaLibrary, Music
 
 Declared: `Backend/Library/OfflineDownloadManager.swift:24`
 
-Used by 21 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Downloads/Downloads.swift` 26, `Backend/Downloads/OwnCopies.swift` 10, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 4, `Backend/State/LibraryMirrors.swift` 2, `Backend/State/LibraryState.swift` 3, `Backend/Tracker/TrackerRules.swift` 1, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumRowDownloads.swift` 7, `Views/Album/LocalAlbumView.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/QueueTab/QueueTabView.swift` 4, `Views/Trackers/ArtistCatalogRegroup.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 4, `Views/Trackers/TrackerSongs.swift` 1
+Used by 20 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Downloads/Downloads.swift` 26, `Backend/Downloads/OwnCopies.swift` 10, `Backend/Library/DatabaseStore.swift` 3, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 4, `Backend/State/LibraryMirrors.swift` 2, `Backend/State/LibraryState.swift` 3, `Backend/Tracker/TrackerRules.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumRowDownloads.swift` 7, `Views/Album/LocalAlbumView.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/QueueTab/QueueTabView.swift` 4, `Views/Trackers/ArtistCatalogRegroup.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/TrackerSongs.swift` 1
 
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryMirrors, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, Work
 
@@ -1750,7 +1750,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
-- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
