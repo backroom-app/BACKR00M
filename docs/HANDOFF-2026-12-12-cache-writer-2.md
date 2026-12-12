@@ -19,3 +19,10 @@ Read with it: docs/HANDOFF-2026-12-12-cache-writer.md (the plan and the reviewed
 
 ## Tools
 Swift 6.2.4 in /opt/swift, swiftlint 0.65.1 (LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib), zsh: `dpkg --configure -a --force-confold` (answer N), then `sh scripts/ci-tools.sh`. Gate in a separate worktree (scratchpad gate.sh: checkout commit, ./gate.sh, log).
+
+## Orders from the main chat, 21:14-21:20 (not started)
+- First: move SavedFile, SavedFolder, AppDataRegistry, CredentialsFile (and their private helpers) into their own folder as one commit of file moves and path updates only (guard scripts, .swiftlint.yml paths, CLAUDE.md rows, docs/STORE.md, the map); docs/API.md lists it under Parked as "Saved data", door SavedFile.swift. If it drags in more than paths, stop and tell the main chat. Then report Cache's number without them.
+- Then the 64 own cache places and the remaining cover callers, through five helpers in their own worktrees, file-disjoint, split by folder; the writer only merges, gates and pushes. Nothing that does not lower the loose-end counts.
+- The threads writer (session_017c3W6sVSv3W1dntgrLSGWw) sends a patch making Cache.swift's `loads[key]?.load === run` checks use Newest (Core/Work/Newest.swift); take it as the Store owner.
+- Reports: two lines; line 2 gives the local gate and GitHub's Gate for that push. GitHub Gate has been red since 18:27 on push-tdd-check.test.sh only (the threads writer is fixing it, may touch .github: let it); after each push check that is the only failure.
+- Unpushed at hand-off: this note's commits (gated green at 5a016a7b). The library writer pushes first (gate until ~21:45); merge theirs, gate, then push.
