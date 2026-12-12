@@ -346,7 +346,8 @@ struct PinnedTile: View {
         switch state.shown(current).playback {
         case .idle: return nil
         case .paused: return false
-        case .playing, .loading: return true
+        case .playing: return true
+        case .loading(let showsPlaying): return showsPlaying
         }
     }
 
