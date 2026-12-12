@@ -48,7 +48,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     private func located(latitude: Double, longitude: Double, at date: Date) {
-        let asked = steps.located()
+        let asked = steps.located(at: date)
         guard !asked.isEmpty else { return }
         Task {
             let name = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
@@ -68,7 +68,8 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
-        Task { @MainActor in self.steps.failed() }
+        let failure: SessionPlaceSteps.Failure = (error as? CLError)?.code == .locationUnknown ? .passing : .lasting
+        Task { @MainActor in self.perform(self.steps.failed(failure)) }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
