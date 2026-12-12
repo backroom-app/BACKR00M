@@ -1,0 +1,93 @@
+name: Screens
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        description: Mac image to run the simulator on
+        default: macos-15-intel
+  push:
+    paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
+permissions:
+  contents: read
+concurrency:
+  group: screens-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}
+  cancel-in-progress: true
+jobs:
+  screens:
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Newest Xcode 26
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+          uname -m
+      - name: Tools
+        run: |
+          brew install xcodegen
+          xcodebuild -downloadComponent MetalToolchain || true
+      - name: Simulator
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          udid=$(xcrun simctl list devices available -j | python3 -I -c '
+          import json, sys
+          rows = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              if ".iOS-" not in runtime:
+                  continue
+              version = [int(p) for p in runtime.rsplit(".iOS-", 1)[1].split("-")]
+              for d in devices:
+                  if d["name"].startswith("iPhone") and d.get("isAvailable"):
+                      rows.append((version, d["name"], d["udid"]))
+          rows.sort()
+          print(rows[-1][2] if rows else "")
+          ')
+          test -n "$udid" || { echo "no available iPhone simulator"; exit 1; }
+          xcrun simctl list devices | grep "$udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Build for the simulator
+        run: |
+          xcodegen generate --quiet
+          if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
+              -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+              CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; then
+            grep -E "(error|fatal error|warning: ignoring file|ld: )" build.log | sed 's|^/Users/runner/work/BACKR00M/BACKR00M/||' | sort -u | head -300
+            tail -60 build.log
+            exit 1
+          fi
+          ls build/dd/Build/Products/
+      - name: Launch and take one picture
+        run: |
+          udid=${{ steps.sim.outputs.udid }}
+          app=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/Backroom.app)
+          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+          xcrun simctl boot "$udid"
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl install "$udid" "$app"
+          xcrun simctl launch --console-pty "$udid" "$bundle" > launch.log 2>&1 &
+          for i in $(seq 1 60); do
+            xcrun simctl spawn "$udid" launchctl list 2>/dev/null | grep -q "UIKitApplication:$bundle" && break
+            sleep 1
+          done
+          xcrun simctl spawn "$udid" launchctl list | grep "UIKitApplication:$bundle" || { echo "the app is not running"; cat launch.log; exit 1; }
+          mkdir -p screens
+          for i in $(seq 1 30); do
+            xcrun simctl io "$udid" screenshot screens/launch.png >/dev/null 2>&1 && [ -s screens/launch.png ] && break
+            sleep 1
+          done
+          test -s screens/launch.png
+          xcrun simctl spawn "$udid" launchctl list | grep "UIKitApplication:$bundle" || { echo "the app quit after launch"; cat launch.log; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-${{ inputs.runner || 'macos-15-intel' }}
+          path: |
+            screens/
+            build.log
+            launch.log
+          if-no-files-found: ignore
+          retention-days: 14
