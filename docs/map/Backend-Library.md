@@ -1522,7 +1522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:147`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:175`
 
-### remove (13 types)
+### remove (14 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
@@ -1535,6 +1535,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
+- Shelf: `Backend/Store/Shelf.swift:47`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -1640,7 +1641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
-- LRUCache: `Backend/Store/LRUCache.swift:28`
+- LRUCache: `Core/Shared/LRUCache.swift:38`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
 - Locked: `Backend/Work/Locked.swift:18`

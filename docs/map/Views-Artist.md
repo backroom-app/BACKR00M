@@ -462,14 +462,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
 
-### peek (7 types)
+### peek (8 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
-- LRUCache: `Backend/Store/LRUCache.swift:24`
+- LRUCache: `Core/Shared/LRUCache.swift:34`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Store: `Backend/Store/Cache.swift:99`
+- Shelf: `Backend/Store/Shelf.swift:32`
+- Store: `Backend/Store/Cache.swift:101`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### positions (2 types)
