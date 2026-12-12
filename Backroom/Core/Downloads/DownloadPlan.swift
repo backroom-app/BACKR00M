@@ -41,7 +41,8 @@ enum DownloadPlan {
     }
 
     static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume {
-        automatic == true ? .drop : .batch
+        if automatic == true { return .drop }
+        return favorites == true ? .favoritesSong : .batch
     }
 
     static func offersModules(outOfSpace: Int) -> Bool {
