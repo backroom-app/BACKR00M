@@ -57,6 +57,16 @@ Only one session writes to the branch at any moment. The long work runs in its o
 
 Each unit ends pushed with the Gate run green. Say in the commit what was proven and how.
 
+### The queue from Dec 12 (main chat; the owner re-sent points 3, 4 and 5)
+
+The units keep their numbers below; this is the order they now run in. Every report and review reads the numbers from `scripts/scoreboard.sh` (guard scripts, baseline files and entries, custom SwiftLint rules and lint-baseline entries, tests that grep app source, CLAUDE.md rule rows).
+
+- Q1, unit 10 (point 3). The ladder per rule, best first: (1) a type whose only way to exist is the approved function; (2) `private` / `fileprivate` next to the one approved entry point; (3) for an Apple API nobody may call directly, a same-named `@available(*, unavailable, message: "use X")` declaration in one file, approved callers writing the module-qualified name; (4) a module fence; (5) one SwiftLint rule with an empty baseline. A rule that moves deletes its guard, test, baseline, step-list line and CLAUDE.md row in the same commit and updates its ledger row. Order: family F (release-nslog, one_timing_log), settling first what rung 3 can do; then family C's cache, save, thread, state, settings and Keychain rules (one-store, one-file-store, one-work, one-state, settings_in_settings_file, one-keychain and their lint siblings); then family A, then family B. A rule whose type is in Core is proven by a must-not-compile snippet on Linux. Families D and E wait for Q2's pictures.
+- Q2, unit 14 moved up and run on GitHub's Mac (not the owner's): a workflow builds the Debug app for the simulator, seeds a made-up library, tours every screen from one list, and fails when a picture differs from the last green run unless the commit names the screen. Built in steps, each its own green commit, alongside Q1.
+- Q3, unit 11 (point 4): logic out of mixed files into Core with swift-testing suites; pure moves now, anything that could change a screen after Q2.
+- Later: 15, 12, 13, then gate time, 9b, 9c, 9.
+- Rules for the queue: one writer; one rule per commit; up to four rule commits of one family per push; the next push after the last one is green (Gate; IPA Build, Package and upload; Mac list red only at private-symbols for the two UIKit names). No look or behavior change: a rule whose migration would change a screen is marked "waits for pictures" in the ledger.
+
 Stage 1 needs no Mac (what the iOS build compiles does not change):
 
 1. Delete the guards the map marks DELETE, after checking each is dead (0 live hits, nothing reads its output). `scripts/design-map.sh` stays: the owner uses the design map page.
