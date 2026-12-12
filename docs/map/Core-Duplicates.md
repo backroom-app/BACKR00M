@@ -87,7 +87,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### automatic (2 types)
 
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:684`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:692`
 
 ### bitrate (3 types)
 
@@ -146,7 +146,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (7 types)
 
-- AlbumSection: `Backend/Models/Models.swift:145`
+- AlbumSection: `Backend/Models/Models.swift:146`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -186,7 +186,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:234`
+- LibraryState: `Backend/State/LibraryState.swift:241`
 
 ### next (6 types)
 
@@ -205,7 +205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
-### shown (19 types)
+### shown (22 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -217,13 +217,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
+- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
