@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-12T05:22:40Z
+head: 79d2b98bb187b3b8ebeac3913772110c520a9838
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 05:22:39.958
+Test Suite 'Selected tests' passed at 2026-12-12 05:22:39.965
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DefaultModulesTests started.
+◇ Test installedByIDFromAnyAddressIsOfferedAndUntouched() started.
+◇ Test addressesSavedByOlderBuildsCount() started.
+◇ Test freshInstallGetsBoth() started.
+◇ Test removedAfterOfferedNeverComesBack() started.
+◇ Test offeringRecordsOnce() started.
+◇ Test oneInstallAtATime() started.
+✘ Test installedByIDFromAnyAddressIsOfferedAndUntouched() recorded an issue at DefaultModulesTests.swift:20:9: Expectation failed: (ids(plan) → ["youtube-music-direct", "web-catalog"]) == ([web] → ["web-catalog"])
+± inserted ["youtube-music-direct"]
+↳ a YouTube Music the user added from another address is not installed over
+✘ Test removedAfterOfferedNeverComesBack() recorded an issue at DefaultModulesTests.swift:27:9: Expectation failed: (ids(afterRemoving) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ YouTube Music removed by the user is not added back
+✘ Test addressesSavedByOlderBuildsCount() recorded an issue at DefaultModulesTests.swift:35:9: Expectation failed: (plan.offered → ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js"]) == ([youTube] → ["youtube-music-direct"])
+± inserted ["https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js"], removed ["youtube-music-direct"]
+↳ the address becomes the module's name
+✘ Test installedByIDFromAnyAddressIsOfferedAndUntouched() recorded an issue at DefaultModulesTests.swift:21:9: Expectation failed: (plan.offered → []) == ([youTube] → ["youtube-music-direct"])
+± removed ["youtube-music-direct"]
+↳ a default already on the phone is recorded as offered, so removing it later sticks
+✘ Test oneInstallAtATime() recorded an issue at DefaultModulesTests.swift:40:9: Expectation failed: (ids(busy) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ nothing more is installed while an install of the defaults is still running
+✘ Test offeringRecordsOnce() recorded an issue at DefaultModulesTests.swift:45:9: Expectation failed: (DefaultModules.offering(youTube, to: [youTube]) → ["youtube-music-direct", "youtube-music-direct"]) == ([youTube] → ["youtube-music-direct"])
+± inserted ["youtube-music-direct"]
+↳ recorded once
+✘ Test addressesSavedByOlderBuildsCount() failed after 0.001 seconds with 1 issue.
+✔ Test freshInstallGetsBoth() passed after 0.001 seconds.
+✘ Test removedAfterOfferedNeverComesBack() recorded an issue at DefaultModulesTests.swift:28:9: Expectation failed: (Set(afterRemoving.offered) → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+✘ Test oneInstallAtATime() failed after 0.001 seconds with 1 issue.
+✘ Test offeringRecordsOnce() failed after 0.001 seconds with 1 issue.
+✘ Test installedByIDFromAnyAddressIsOfferedAndUntouched() failed after 0.002 seconds with 2 issues.
+✘ Test removedAfterOfferedNeverComesBack() recorded an issue at DefaultModulesTests.swift:29:9: Expectation failed: (ids(DefaultModules.plan(installed: [], offered: [youTube, web], busy: false)) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ both removed stay removed
+✘ Test removedAfterOfferedNeverComesBack() failed after 0.002 seconds with 3 issues.
+✘ Suite DefaultModulesTests failed after 0.002 seconds with 8 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.003 seconds with 8 issues.
