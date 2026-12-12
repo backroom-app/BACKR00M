@@ -23,9 +23,10 @@ class TouchlessView: UIView {
 
 class TouchlessController: UIViewController {
     override final func loadView() {
-        view = TouchlessView(frame: .zero)
+        super.view = TouchlessView(frame: .zero)
     }
 
+    @available(*, unavailable, message: "a TouchlessController's view is always its TouchlessView")
     override final var view: UIView! {
         get { super.view }
         set {
