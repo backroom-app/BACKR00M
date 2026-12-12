@@ -104,8 +104,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -144,6 +144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -163,7 +164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -187,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -200,11 +201,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:73`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:62`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
+- FileTags: `Core/Library/FileTags.swift:11`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
 - MediaItem: `Core/Models/MusicModels.swift:34`

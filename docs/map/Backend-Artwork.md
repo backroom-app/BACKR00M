@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 9 files, 23 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (17), Core-Artwork (16), Backend-Library (6), Backend-Playback (5), Core-Models (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Support (4), Backend-Settings (3), Debug (2), Backend-Create (1), Backend-Lyrics (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Backend-Store (17), Core-Artwork (16), Backend-Library (6), Backend-Playback (5), Core-Models (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Support (4), Backend-Settings (3), Debug (2), Backend-Lyrics (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Playback (7), Backend-Library (5), Views-Settings (5), Views-Shared (5), Backend-Search (4), Views-NowPlaying (4), App (3), Backend-Lyrics (3), Views-Album (3), Views-QueueTab (2), Backend-Modules (1), Backend-Store (1), Views-Artist (1), Views-Library (1), Views-Social (1), Vitrine (1).
 
@@ -76,7 +76,7 @@ Declared: `Backend/Artwork/ArtworkDownload.swift:3`
 
 Used by 8 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Store/ImageStore.swift` 1
 
-Uses: ArtworkLimits, ArtworkLimits.Intake, Locked, SocialFriends.State
+Uses: ArtworkLimits, ArtworkLimits.Intake, Locked
 
 - `static func data(for request: URLRequest, limit: Int) async -> Data?` (Backend/Artwork/ArtworkDownload.swift:10)
 - `static func outcome(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool = false) async -> ArtworkLimits.Outcome` (Backend/Artwork/ArtworkDownload.swift:14)
@@ -88,7 +88,7 @@ Declared: `Backend/Artwork/ArtworkDownload.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtworkLimits, ArtworkLimits.Intake, Locked, SocialFriends.State
+Uses: ArtworkLimits, ArtworkLimits.Intake, Locked
 
 - `let outcome: ArtworkLimits.Outcome` (Backend/Artwork/ArtworkDownload.swift:5)
 - `let status: Int?` (Backend/Artwork/ArtworkDownload.swift:6)
@@ -434,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### data (4 types)
 
@@ -443,11 +443,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
-### disc (3 types)
+### disc (4 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:390`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
+- SongShown: `Core/Library/SongShown.swift:38`
 
 ### discs (2 types)
 
@@ -502,7 +503,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
 - TourController: `Views/Onboarding/Tour.swift:87`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -524,6 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -576,7 +578,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:41`
 - CreateService: `Backend/Create/CreateService.swift:266`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:112`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:114`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:66`
 
@@ -586,10 +588,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:22`
 - NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:26`
 
-### resolve (3 types)
+### resolve (4 types)
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:113`
-- LibraryState: `Backend/State/LibraryState.swift:261`
+- AlbumLookup: `Core/Library/AlbumLookup.swift:4`
+- LibraryState: `Backend/State/LibraryState.swift:265`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
 ### rows (19 types)
@@ -628,7 +631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -662,17 +665,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
-### version (13 types)
+### version (14 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:92`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
+- PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`

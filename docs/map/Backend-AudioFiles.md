@@ -91,7 +91,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -123,7 +123,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### headCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:327`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:294`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:12`
 
 ### isLossless (4 types)
@@ -159,7 +159,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tailCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:328`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:295`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:13`
 
 ### trim (2 types)

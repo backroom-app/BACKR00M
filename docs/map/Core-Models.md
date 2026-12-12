@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Models`: 1 files, 7 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (8), Backend-Playback (8), Backend-Search (8), Views-Album (7), Views-Library (7), Views-NowPlaying (7), Backend-Lyrics (6), Backend-Artwork (5), Views-History (5), Core-Library (4), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Artist (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), Views-Social (3), App (2), Backend-Albums (2), Backend-Create (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Downloads (2), Views-Search (2), Views-Trackers (2), Vitrine (2), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Import (1), Backend-Settings (1), Backend-State (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
+Its types are used from: Backend-Library (8), Backend-Playback (8), Backend-Search (8), Core-Library (7), Views-Album (7), Views-Library (7), Views-NowPlaying (7), Backend-Lyrics (6), Backend-Artwork (5), Views-History (5), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Artist (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), Views-Social (3), App (2), Backend-Albums (2), Backend-Create (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Backend-State (2), Core-Downloads (2), Views-Search (2), Views-Trackers (2), Vitrine (2), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Import (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
 
 ## Files
 
@@ -68,13 +68,13 @@ Uses: DefaultFalse, LyricLine, LyricWord, MediaItem, ScrobbleItem, TrackSource
 
 ### MediaItem (struct)
 
-Declared: `Core/Models/MusicModels.swift:22`; extended: `Backend/Library/DatabaseStore.swift:693`, `Backend/Library/MediaLibrary.swift:63`, `Backend/Models/SourceState.swift:16`, `Backend/Search/SearchProvider.swift:266`, `Core/Models/MusicModels.swift:84`, `Core/Models/MusicModels.swift:113`, `Core/Models/MusicModels.swift:189`, `Core/Support/TagText.swift:19`
+Declared: `Core/Models/MusicModels.swift:22`; extended: `Backend/Library/DatabaseStore.swift:669`, `Backend/Library/MediaLibrary.swift:63`, `Backend/Models/SourceState.swift:16`, `Backend/Search/SearchProvider.swift:266`, `Core/Models/MusicModels.swift:84`, `Core/Models/MusicModels.swift:113`, `Core/Models/MusicModels.swift:189`, `Core/Support/TagText.swift:19`
 
-Used by 115 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 2, `Backend/Albums/AlbumQuality.swift` 8, `Backend/Albums/AlbumVersions.swift` 6, `Backend/Artwork/AnimatedArtworkService.swift` 11, `Backend/Artwork/ArtworkStore.swift` 3, `Backend/Artwork/LyricVideoStore.swift` 9, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Clean/CleanJobs.swift` 5, `Backend/Clean/CleanPipeline.swift` 5, `Backend/Create/CreateService.swift` 6, `Backend/Create/SocialSongFinder.swift` 4, `Backend/Downloads/AlbumDownloads.swift` 7, `Backend/Downloads/AutoLibraryDownloader.swift` 6, `Backend/Duplicates/DuplicateLibrary.swift` 3, `Backend/History/HistoryStore.swift` 6, `Backend/History/SessionRecorder.swift` 5, `Backend/Import/LibraryImporter.swift` 2, `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Library/FavoritesStore.swift` 13, `Backend/Library/LibraryAlbumIndex.swift` 2, `Backend/Library/LibraryScanner.swift` 42, `Backend/Library/LocalSearchIndex.swift` 8, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 8, `Backend/Library/PlaylistStore.swift` 3, `Backend/Library/TrackOrder.swift` 4, `Backend/Lyrics/LyricFileRead.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 4, `Backend/Lyrics/LyricsService.swift` 21, `Backend/Modules/ModuleRegistry.swift` 4, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/MusicBackend.swift` 3, `Backend/Playback/NowPlayingArtwork.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 9, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 8, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 32, `Backend/Playback/PlaybackSessionStore.swift` 9, `Backend/Playback/StartPlayback.swift` 9, `Backend/Search/AlbumFactsStore.swift` 11, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleStoreLookup.swift` 5, `Backend/Search/ArtistAlbumIndex.swift` 1, `Backend/Search/CatalogMerge.swift` 12, `Backend/Search/CatalogProviders.swift` 8, `Backend/Search/PlaybackResolver.swift` 23, `Backend/Search/SearchService.swift` 40, `Backend/Settings/ModSettings.swift` 2, `Backend/State/LibraryState.swift` 35, `Core/Artwork/SongCover.swift` 4, `Core/Create/SocialSongFind.swift` 20, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Core/Downloads/DownloadPlan.swift` 4, `Core/Import/ImportPlaylist.swift` 3, `Core/Library/PlayHistoryList.swift` 1, `Core/Library/PlaylistBook.swift` 6, `Core/Library/ScanProgressList.swift` 6, `Core/Library/UserPlaylist.swift` 6, `Core/Playback/PlaybackRules.swift` 13, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 2, `Debug/LibraryWriteProbes.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 8, `Views/Album/LocalAlbumView.swift` 19, `Views/Album/OnlineAlbumView.swift` 3, `Views/Album/SongVideoSwitch.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/LocalArtistSections.swift` 8, `Views/Artist/OnlineArtistView.swift` 5, `Views/Create/CreateView.swift` 2, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/FavoritesView.swift` 3, `Views/Library/LibraryHome.swift` 6, `Views/Library/LibraryListsView.swift` 11, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 11, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/MCUIHost/MCUIFeed.swift` 1, `Views/MCUIHost/MCUIFrame.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 5, `Views/NowPlaying/PlaybackMenuContent.swift` 6, `Views/NowPlaying/QueueListView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 3, `Views/NowPlaying/TrackInfoPopoverView.swift` 6, `Views/NowPlaying/UpNextList.swift` 6, `Views/QueueTab/QueueFileRows.swift` 4, `Views/Search/SearchGenres.swift` 2, `Views/Search/SearchView.swift` 13, `Views/Settings/ArchiveView.swift` 3, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/TrimManagerView.swift` 12, `Views/Shared/NativeDotsMenu.swift` 1, `Views/Shared/ShareKit.swift` 3, `Views/Shared/SongMenu.swift` 5, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialSample.swift` 2, `Views/Social/SongShareSheet.swift` 4, `Views/Stats/RadioView.swift` 5, `Views/Trackers/ArtistCatalogView.swift` 5, `Views/Trackers/TrackerSongs.swift` 4, `Vitrine/VitrineNowPlayingAdapter.swift` 3
+Used by 120 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 2, `Backend/Albums/AlbumQuality.swift` 8, `Backend/Albums/AlbumVersions.swift` 6, `Backend/Artwork/AnimatedArtworkService.swift` 11, `Backend/Artwork/ArtworkStore.swift` 3, `Backend/Artwork/LyricVideoStore.swift` 9, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Clean/CleanJobs.swift` 5, `Backend/Clean/CleanPipeline.swift` 5, `Backend/Create/CreateService.swift` 6, `Backend/Create/SocialSongFinder.swift` 4, `Backend/Downloads/AlbumDownloads.swift` 7, `Backend/Downloads/AutoLibraryDownloader.swift` 6, `Backend/Duplicates/DuplicateLibrary.swift` 3, `Backend/History/HistoryStore.swift` 6, `Backend/History/SessionRecorder.swift` 5, `Backend/Import/LibraryImporter.swift` 2, `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Library/FavoritesStore.swift` 14, `Backend/Library/LibraryAlbumIndex.swift` 2, `Backend/Library/LibraryScanner.swift` 42, `Backend/Library/LocalSearchIndex.swift` 8, `Backend/Library/OfflineDownloadManager.swift` 34, `Backend/Library/PlayHistoryStore.swift` 8, `Backend/Library/PlaylistStore.swift` 3, `Backend/Library/TrackOrder.swift` 4, `Backend/Lyrics/LyricFileRead.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 4, `Backend/Lyrics/LyricsService.swift` 21, `Backend/Modules/ModuleRegistry.swift` 4, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/MusicBackend.swift` 3, `Backend/Playback/NowPlayingArtwork.swift` 2, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 9, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 8, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 32, `Backend/Playback/PlaybackSessionStore.swift` 9, `Backend/Playback/StartPlayback.swift` 9, `Backend/Search/AlbumFactsStore.swift` 11, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleStoreLookup.swift` 5, `Backend/Search/ArtistAlbumIndex.swift` 1, `Backend/Search/CatalogMerge.swift` 12, `Backend/Search/CatalogProviders.swift` 8, `Backend/Search/PlaybackResolver.swift` 23, `Backend/Search/SearchService.swift` 40, `Backend/Settings/ModSettings.swift` 2, `Backend/State/LibraryState.swift` 34, `Backend/State/LibraryStateAlbums.swift` 1, `Core/Artwork/SongCover.swift` 4, `Core/Create/SocialSongFind.swift` 20, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/PlaylistHistoryModel.swift` 2, `Core/Import/ImportPlaylist.swift` 3, `Core/Library/FileTags.swift` 6, `Core/Library/LibraryLists.swift` 4, `Core/Library/PlayHistoryList.swift` 1, `Core/Library/PlaylistBook.swift` 6, `Core/Library/ScanProgressList.swift` 6, `Core/Library/SongShown.swift` 3, `Core/Library/UserPlaylist.swift` 6, `Core/Playback/PlaybackRules.swift` 13, `Debug/CornersView.swift` 2, `Debug/LaunchHooks.swift` 2, `Debug/LibraryWriteProbes.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 8, `Views/Album/LocalAlbumView.swift` 19, `Views/Album/OnlineAlbumView.swift` 3, `Views/Album/SongVideoSwitch.swift` 2, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/LocalArtistSections.swift` 8, `Views/Artist/OnlineArtistView.swift` 5, `Views/Create/CreateView.swift` 2, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/FavoritesView.swift` 3, `Views/Library/LibraryHome.swift` 6, `Views/Library/LibraryListsView.swift` 9, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 11, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/MCUIHost/MCUIFeed.swift` 1, `Views/MCUIHost/MCUIFrame.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 5, `Views/NowPlaying/PlaybackMenuContent.swift` 6, `Views/NowPlaying/QueueListView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 3, `Views/NowPlaying/TrackInfoPopoverView.swift` 6, `Views/NowPlaying/UpNextList.swift` 6, `Views/QueueTab/QueueFileRows.swift` 4, `Views/Search/SearchGenres.swift` 2, `Views/Search/SearchView.swift` 13, `Views/Settings/ArchiveView.swift` 3, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/TrimManagerView.swift` 12, `Views/Shared/NativeDotsMenu.swift` 1, `Views/Shared/ShareKit.swift` 3, `Views/Shared/SongMenu.swift` 5, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialSample.swift` 2, `Views/Social/SongShareSheet.swift` 4, `Views/Stats/RadioView.swift` 5, `Views/Trackers/ArtistCatalogView.swift` 5, `Views/Trackers/TrackerSongs.swift` 4, `Vitrine/VitrineNowPlayingAdapter.swift` 3
 
-Uses: Activity, AddressCheck, AlbumEditionKey, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumTrackList, AlbumVersions, AppDataFile, AppDataRegistry, ArtistCredits, ArtistLogo, ArtworkDownload, ArtworkLimits, ArtworkStore, AudioQuality, CatalogMerge, DatabaseStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.OwnTags, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DefaultFalse, DownloadedVideos, ImageStore, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, LyricLine, LyricWord, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, ModuleRank, ModuleRegistry, Notice, OfflineDownloadManager, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SameRecording, SavedFile, SavedFileFormat, ScanProgressList, ScanQueue, ScrobbleItem, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SilenceTrimmer, SongKey, SourceState, TagOverrideMatch, TagText, TouchLog, TrackNumberPrefix, TrackOrder, TrackSource, VersionDuplicates, Work
+Uses: Activity, AddressCheck, AlbumEditionKey, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumTrackList, AlbumVersions, AppDataFile, AppDataRegistry, ArtistCredits, ArtistLogo, ArtworkDownload, ArtworkLimits, ArtworkStore, AudioQuality, CatalogMerge, DatabaseStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.SilenceCacheEntry, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DefaultFalse, DownloadedVideos, FileTags, ImageStore, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, LyricLine, LyricWord, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, ModuleRank, ModuleRegistry, Notice, OfflineDownloadManager, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, SameRecording, SavedFile, SavedFileFormat, ScanProgressList, ScanQueue, ScrobbleItem, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SilenceTrimmer, SongKey, SourceState, TagOverrideMatch, TagText, TouchLog, TrackNumberPrefix, TrackOrder, TrackSource, VersionDuplicates, Work
 
-- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:694)
+- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:670)
 - `var libraryArtist: String` (Backend/Library/MediaLibrary.swift:64)
 - `func sourceState(downloadedPaths: Set<String> = SourceState.downloadedPaths()) -> SourceState` (Backend/Models/SourceState.swift:17)
 - `static func catalog( provider: SearchProviderID, trackID: String, title: String, artist: String, album: String?, albumArtist: String? = nil, duration: TimeInterval?, artworkURL: URL?, streamURL: URL, genre: String? = nil, year: Int? = nil ) -> MediaItem` (Backend/Search/SearchProvider.swift:267)
@@ -168,46 +168,52 @@ Extended in: `Core/Models/MusicModels.swift:16`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### album (24 types)
+### album (25 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:704`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:728`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:380`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:412`
+- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:270`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:243`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:761`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
+- LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
+- SongShown: `Core/Library/SongShown.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
 
+### albumArtist (2 types)
+
+- ScrobbleItem: `Core/Models/MusicModels.swift:184`
+- SongShown: `Core/Library/SongShown.swift:35`
+
 ### albumArtistName (5 types)
 
 - ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:90`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:58`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:26`
+- FileTags: `Core/Library/FileTags.swift:7`
 - MediaItem: `Core/Models/MusicModels.swift:27`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:8`
 
 ### albumTitle (9 types)
 
-- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:68`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:57`
+- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:67`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
+- FileTags: `Core/Library/FileTags.swift:6`
 - MediaItem: `Core/Models/MusicModels.swift:26`
 - MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:666`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
@@ -215,9 +221,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
 
-### artist (20 types)
+### artist (21 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
@@ -235,18 +241,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
 ### artistName (12 types)
 
 - ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:56`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
+- FileTags: `Core/Library/FileTags.swift:5`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:768`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:756`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:74`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
@@ -255,8 +262,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### discNumber (4 types)
 
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:59`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:27`
+- FileTags: `Core/Library/FileTags.swift:8`
 - MediaItem: `Core/Models/MusicModels.swift:31`, `Core/Models/MusicModels.swift:143`
 - Song: `Backend/Models/Models.swift:20`
 
@@ -272,7 +279,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -303,9 +310,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genre (4 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:72`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:61`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:59`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:29`
+- FileTags: `Core/Library/FileTags.swift:10`
 - MediaItem: `Core/Models/MusicModels.swift:33`
 
 ### isExplicit (8 types)
@@ -436,8 +443,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### trackNumber (4 types)
 
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:60`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
+- FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
 - Palette: `Views/Shared/Theme.swift:13`
 
@@ -461,11 +468,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:73`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:62`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
+- FileTags: `Core/Library/FileTags.swift:11`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
 - MediaItem: `Core/Models/MusicModels.swift:34`

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Store`: 10 files, 32 types, 154 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Support (13), Backend-Create (4), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1), Core-Search (1).
+Uses types from: Backend-Support (13), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1), Core-Search (1).
 
 Its types are used from: Backend-Library (21), Backend-Search (20), Backend-Artwork (17), Backend-Playback (11), Backend-Support (10), Backend-Lyrics (7), Views-Artist (7), Backend-History (6), Views-Album (6), Backend-Albums (4), Debug (4), Views-NowPlaying (4), Views-Shared (4), Backend-Settings (3), Backend-Create (2), Backend-Modules (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Views-Library (1).
 
@@ -27,7 +27,7 @@ Declared: `Backend/Store/AppDataRegistry.swift:3`
 
 Used by 2 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Store/SavedFile.swift` 1
 
-Uses: AppDataRegistry, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, SocialFriends.State, StableJSON
+Uses: AppDataRegistry, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
 
 - `func reloadFromDisk()` (Backend/Store/AppDataRegistry.swift:4)
 
@@ -37,7 +37,7 @@ Declared: `Backend/Store/AppDataRegistry.swift:7`
 
 Used by 6 files: `App/BackroomApp.swift` 6, `Backend/History/HistoryStore.swift` 1, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Support/KeychainStore.swift` 1
 
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, SocialFriends.State, StableJSON
+Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
 
 - `static let tracked: [String]` (Backend/Store/AppDataRegistry.swift:8)
 - `static let live` (Backend/Store/AppDataRegistry.swift:17)
@@ -68,7 +68,7 @@ Declared: `Backend/Store/AppDataRegistry.swift:23`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, SocialFriends.State, StableJSON
+Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
 
 - `let name: String` (Backend/Store/AppDataRegistry.swift:23)
 - `let kind: Kind` (Backend/Store/AppDataRegistry.swift:23)
@@ -79,7 +79,7 @@ Declared: `Backend/Store/AppDataRegistry.swift:22`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, SocialFriends.State, StableJSON
+Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
 
 Cases: deleted, modified
 
@@ -101,7 +101,7 @@ Declared: `Backend/Store/ImageStore.swift:38`
 
 Used by 6 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Playback/NowPlayingArtwork.swift` 2, `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/Shared/ArtworkView.swift` 4
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let source: ImageSource` (Backend/Store/ImageStore.swift:39)
 - `let pixels: Int` (Backend/Store/ImageStore.swift:40)
@@ -113,7 +113,7 @@ Declared: `Backend/Store/ImageStore.swift:66`
 
 Used by 1 files: `Backend/Playback/NowPlayingArtwork.swift` 1
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 Cases: disk, decode
 
@@ -125,7 +125,7 @@ Declared: `Backend/Store/ImageStore.swift:44`
 
 Used by 6 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Playback/NowPlayingArtwork.swift` 2, `Views/Album/AlbumBackdrop.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/Shared/ArtworkView.swift` 4
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let object: AnyObject` (Backend/Store/ImageStore.swift:45)
 - `let cost: Int` (Backend/Store/ImageStore.swift:46)
@@ -140,7 +140,7 @@ Declared: `Backend/Store/ImageStore.swift:77`
 
 Used by 5 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Playback/NowPlayingArtwork.swift` 2, `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1, `Views/Shared/ArtworkView.swift` 2
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageSource, ImageStore, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let payload: ImagePayload` (Backend/Store/ImageStore.swift:78)
 - `let origin: ImageOrigin` (Backend/Store/ImageStore.swift:79)
@@ -152,7 +152,7 @@ Declared: `Backend/Store/ImageStore.swift:4`
 
 Used by 4 files: `Backend/Artwork/ArtworkCache.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 2, `Views/Album/AlbumBackdrop.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageStore, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 Cases: file, remote, id
 
@@ -166,7 +166,7 @@ Declared: `Backend/Store/ImageStore.swift:87`; extended: `Backend/Store/ImageSto
 
 Used by 16 files: `Backend/Artwork/ArtworkCache.swift` 8, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 4, `Backend/Create/OwnAvatar.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Backend/Playback/NowPlayingArtwork.swift` 6, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Support/WorkActivity.swift` 1, `Views/Album/AlbumBackdrop.swift` 4, `Views/Album/AlbumEditPanel.swift` 3, `Views/Artist/OnlineArtistView.swift` 4, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/Shared/ArtworkView.swift` 13
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageVariant, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageVariant, Locked, TouchLog, Work
 
 - `static let shared` (Backend/Store/ImageStore.swift:88)
 - `init(costLimit: Int)` (Backend/Store/ImageStore.swift:160)
@@ -201,7 +201,7 @@ Declared: `Backend/Store/ImageStore.swift:30`
 
 Used by: no other file.
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, Locked, SocialFriends.State, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, Locked, TouchLog, Work
 
 Cases: plain, blurredBackdrop, backdropTextures, lockScreen, bar
 
@@ -271,7 +271,7 @@ Declared: `Backend/Store/SavedFile.swift:53`; extended: `Backend/Store/SavedFile
 
 Used by 16 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Store/LibraryFirstScreen.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Views/Library/LibraryPins.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, SocialFriends.State, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
 - `let url: URL` (Backend/Store/SavedFile.swift:69)
 - `let backupURL: URL` (Backend/Store/SavedFile.swift:70)
@@ -290,7 +290,7 @@ Declared: `Backend/Store/SavedFile.swift:4`; extended: `Backend/Store/SavedFile.
 
 Used by 7 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Settings/FileDefaults.swift` 1, `Backend/State/LibraryShelf.swift` 1, `Backend/Store/CredentialsFile.swift` 4, `Backend/Store/SavedFolder.swift` 2, `Debug/LibraryWriteProbes.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, SocialFriends.State, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
 - `var encode: (Value) throws -> Data` (Backend/Store/SavedFile.swift:5)
 - `var decode: (Data) throws -> Value` (Backend/Store/SavedFile.swift:6)
@@ -303,7 +303,7 @@ Declared: `Backend/Store/SavedFile.swift:28`
 
 Used by 3 files: `Backend/Library/FavoritesStore.swift` 1, `Backend/Settings/FileDefaults.swift` 2, `Backend/Store/CredentialsFile.swift` 2
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFiles, SavedFolder.Read, SavedMoveLog, SocialFriends.State, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
 ### SavedFiles (enum)
 
@@ -311,7 +311,7 @@ Declared: `Backend/Store/SavedFile.swift:42`
 
 Used by 6 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Store/AppDataRegistry.swift` 4, `Backend/Store/SavedFolder.swift` 6, `Backend/Store/StoreDisk.swift` 1, `Backend/Support/KeychainStore.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFolder.Read, SavedMoveLog, SocialFriends.State, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
 - `static let log` (Backend/Store/SavedFile.swift:43)
 - `static func report(_ short: String, _ detail: String)` (Backend/Store/SavedFile.swift:45)
@@ -322,7 +322,7 @@ Declared: `Backend/Store/SavedFolder.swift:3`
 
 Used by 4 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
 
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, SocialFriends.State, Work
+Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
 
 - `init(directory: URL, format: SavedFileFormat<Value> = .json)` (Backend/Store/SavedFolder.swift:24)
 - `func url(_ name: String) -> URL` (Backend/Store/SavedFolder.swift:29)
@@ -344,7 +344,7 @@ Declared: `Backend/Store/SavedFolder.swift:33`
 
 Used by 3 files: `Backend/History/HistoryChunks.swift` 1, `Backend/History/HistoryStore.swift` 1, `Backend/Store/SavedFile.swift` 2
 
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, SocialFriends.State, Work
+Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
 
 Cases: missing, found, unreadable, unreachable
 
@@ -354,7 +354,7 @@ Declared: `Backend/Store/SavedFile.swift:31`
 
 Used by 5 files: `Backend/Library/FavoritesStore.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SocialFriends.State, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, StableJSON, TouchLog, Work
 
 - `static func log(_ old: String, _ file: String, ok: Bool)` (Backend/Store/SavedFile.swift:34)
 
@@ -487,9 +487,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:18`
 - Store: `Backend/Store/Store.swift:119`
 
-### artist (20 types)
+### artist (21 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
@@ -507,6 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -565,7 +566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -596,7 +597,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentVersion (2 types)
 
@@ -682,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Store.swift:108`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
-### kind (12 types)
+### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
@@ -692,14 +693,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### label (23 types)
+### label (24 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -708,13 +710,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
 - SocialIconButton: `Views/Social/SocialProfile.swift:39`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
@@ -825,9 +828,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:244`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:16`
 
-### reload (2 types)
+### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
+- LibraryWriter: `Backend/State/LibraryState.swift:78`
 - SavedFile: `Backend/Store/SavedFile.swift:114`
 
 ### reloadFromDisk (2 types)
@@ -902,11 +906,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:129`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:20`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
@@ -916,7 +920,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -926,9 +930,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 
-### set (10 types)
+### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -950,14 +955,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:132`
 - StorePolicy: `Backend/Store/Store.swift:16`
 
-### shown (16 types)
+### shown (17 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:389`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
+- HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -1044,17 +1050,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Support/Work.swift:105`
 
-### version (13 types)
+### version (14 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:92`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
+- PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`
@@ -1067,7 +1074,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:412`
+- LibraryState: `Backend/State/LibraryState.swift:420`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
 
@@ -1079,11 +1086,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:73`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:62`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
+- FileTags: `Core/Library/FileTags.swift:11`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
 - MediaItem: `Core/Models/MusicModels.swift:34`

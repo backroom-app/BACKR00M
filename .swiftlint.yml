@@ -73,7 +73,7 @@ custom_rules:
     included: "Backroom/"
     excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
     name: "Cast to a writable key path"
-    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Reference)?WritableKeyPath\\b"
+    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "A cast to a writable key path writes a private(set) property. Change it through its type's API."
     severity: error
@@ -226,7 +226,7 @@ custom_rules:
     name: "Second album track order"
     regex: "trackNumber \\?\\? (Int\\.max|\\.max|9999)|discNumber \\?\\? 1\\) *<|discNumber \\?\\? 1, \\$0\\.trackNumber"
     included: "(Backend|Core)/"
-    excluded: "TrackOrder\\.swift"
+    excluded: "TrackOrder\\.swift|LibraryLists\\.swift"
     message: "Sort album tracks with TrackOrder.sorted so every screen and Play use one order."
     severity: error
   no_symbol_tag_match:

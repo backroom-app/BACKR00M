@@ -225,11 +225,11 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     DatabaseStore.log = []
     Activity.notes = []
     state.apply(.tags(["t1": DatabaseStore.TagOverride(title: "New"), "t2": Optional<DatabaseStore.TagOverride>.none, "gone": DatabaseStore.TagOverride(title: "X")]))
-    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil"],
+    expect(DatabaseStore.log == ["tags gone=X,key.t1=New,key.t2=nil"],
            "a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: \(DatabaseStore.log)")
     await LibraryWriter.settled()
-    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil", "persist"],
-           "a tag edit writes every known song under its override key, a cleared one as nil, then rebuilds the entries: \(DatabaseStore.log)")
+    expect(DatabaseStore.log == ["tags gone=X,key.t1=New,key.t2=nil", "persist"],
+           "a tag edit writes every song under its override key, a cleared one as nil and one the state does not hold under the key its id names, then rebuilds the entries: \(DatabaseStore.log)")
     expect(Activity.notes == ["Editing tags for"], "a reported tag edit adds its note")
     DatabaseStore.log = []
     Activity.notes = []
@@ -284,6 +284,11 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(state.song("s1")?.title == "New Title" && holder("s1")?.tracks.first { $0.id == "s1" }?.title == "New Title",
            "a tag edit shows the new title on the song and in the album that holds it")
 
+    DatabaseStore.fileTagsTable = ["s1": FileTags(item("s1", album: "First")), "s2": FileTags(item("s2", album: "First"))]
+    state.apply(.tags(["s1": Optional<DatabaseStore.TagOverride>.none]))
+    expect(state.song("s1")?.title == "Old s1" && holder("s1")?.tracks.first { $0.id == "s1" }?.title == "Old s1",
+           "Reset to File Tags shows the file's own title at once, on the song and in its album: \(state.song("s1")?.title ?? "none")")
+
     let streamed = item("m.s9", album: "Elsewhere")
     state.apply(.queue([streamed], position: 0))
     state.apply(.tags(["m.s9": DatabaseStore.TagOverride(title: "Kept Title")]))
@@ -298,6 +303,13 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(state.album(joined)?.artworkURL == cover && state.album(joined)?.tracks.allSatisfy { $0.artworkURL == cover } == true
            && state.song("s2")?.artworkURL == cover,
            "a new cover shows on the album, on each of its songs in the album, and on the song itself")
+
+    DatabaseStore.unmergeTable["r9"] = ["key.s1": Optional<DatabaseStore.TagOverride>.none, "key.s2": Optional<DatabaseStore.TagOverride>.none]
+    state.apply(.unmerge(recordID: "r9"))
+    expect(holder("s2")?.title == "First" && holder("s1")?.title == "First",
+           "Unmerge puts the songs back in their own album at once: \(holder("s2")?.title ?? "none")")
+    DatabaseStore.fileTagsTable = [:]
+    DatabaseStore.unmergeTable = [:]
 
     state.apply(.downloads(["s1": .init(progress: 0.25)]))
     state.apply(.downloads(["s1": .init(progress: 0.75), "s2": .init(progress: 0.5)]))
@@ -363,8 +375,49 @@ final class Woke: @unchecked Sendable {
     expect(woke.names.sorted() == ["playlistNames"], "a new playlist wakes a reader of playlist names and no reader of another field: \(woke.names)")
 }
 
+
+final class Reloads: @unchecked Sendable {
+    var count = 0
+}
+
+@MainActor func runReload() async {
+    let reloads = Reloads()
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true }, reload: { reloads.count += 1 })
+    let state = LibraryState(writer: writer)
+    func settle() async { for _ in 0..<5 { await Task.yield() } }
+    let song = MediaItem(id: "r1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
+                         artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "r1"), trackNumber: 1)
+    state.apply(.albums([LocalAlbum(id: "album.album", title: "Album", artistName: "Artist", artworkURL: nil, tracks: [song])]))
+    await settle()
+    expect(reloads.count == 0, "a new album list does not reload the library")
+    DatabaseStore.mergeTable = [.init(id: "m1"), .init(id: "m2")]
+    expect(state.mergeRecords.map(\.id) == ["m1", "m2"], "the merge list is read from disk until an edit sets it")
+    state.apply(.tags(["r1": DatabaseStore.TagOverride(title: "New")]))
+    await settle()
+    expect(reloads.count == 1, "a tag edit reloads the library itself, so no screen has to: \(reloads.count)")
+    state.apply(.tags([:]))
+    state.apply(.merge(albumIDs: ["album.none"], title: "Joined", artist: nil))
+    await settle()
+    expect(reloads.count == 1, "an empty edit and a merge of no album reload nothing: \(reloads.count)")
+    state.apply(.merge(albumIDs: ["album.album"], title: "Joined", artist: nil))
+    await settle()
+    expect(reloads.count == 2, "a merge reloads the library itself: \(reloads.count)")
+    state.apply(.unmerge(recordID: "m1"))
+    expect(state.mergeRecords.map(\.id) == ["m2"], "an unmerged record leaves the merge list at once")
+    DatabaseStore.mergeTable = [.init(id: "m2"), .init(id: "m3")]
+    await settle()
+    expect(reloads.count == 3 && state.mergeRecords.map(\.id) == ["m2", "m3"],
+           "an unmerge reloads the library, then the merge list is read again from disk: \(reloads.count) \(state.mergeRecords.map(\.id))")
+    DatabaseStore.mergeTable = []
+}
+
 runObservation()
 runState()
+await runReload()
 await runHistory()
 await runDisk()
 exit(failures == 0 ? 0 : 1)

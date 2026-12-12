@@ -156,7 +156,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### expiry (2 types)
 
@@ -188,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:16`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 
@@ -214,6 +214,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:11`
 - Lyrics: `Core/Models/MusicModels.swift:177`
+
+### ordered (2 types)
+
+- LibraryLists: `Core/Library/LibraryLists.swift:40`
+- ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
 ### plan (2 types)
 
