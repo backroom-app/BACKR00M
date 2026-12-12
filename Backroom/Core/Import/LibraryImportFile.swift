@@ -23,6 +23,10 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    var appStoreID: String { "" }
+
+    init?(appStoreID: String) { return nil }
+
     var steps: [String] {
         switch self {
         case .spotify:
