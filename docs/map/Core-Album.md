@@ -69,7 +69,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### arrows (2 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:17`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:306`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:307`
 
 ### at (12 types)
 
@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumShelfOrder: `Core/Album/AlbumShelf.swift:34`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:47`
-- OnlineAlbum: `Views/Album/OnlineAlbumView.swift:354`
+- OnlineAlbum: `Views/Album/OnlineAlbumView.swift:355`
 
 ### start (24 types)
 

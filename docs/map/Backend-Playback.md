@@ -459,14 +459,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -504,14 +504,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canSkipNext (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
 
 ### canSkipPrevious (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:97`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:197`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
 
 ### clear (5 types)
 
@@ -683,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -961,11 +961,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:481`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:485`
 - LibraryState: `Backend/State/LibraryState.swift:280`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:142`
 - SocialCover: `Views/Social/SocialSample.swift:283`
