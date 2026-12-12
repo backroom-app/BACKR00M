@@ -196,8 +196,8 @@ scripts/tests/one-work.test.sh
 scripts/one-state.sh
 scripts/one-local-id.sh
 scripts/tests/one-local-id.test.sh
-scripts/shared-pieces-left.sh
-scripts/tests/shared-pieces-left.test.sh
+scripts/scoreboard.sh
+scripts/tests/scoreboard.test.sh
 scripts/tests/one-state.test.sh
 scripts/no-build-wait-loops.sh
 scripts/tests-own-temp.sh
