@@ -189,7 +189,7 @@ Uses: BoundedIntake, Locked
 
 Declared: `Backend/Support/WorkActivity.swift:220`
 
-Used by 1 files: `Backend/Store/Cache.swift` 1
+Used by 1 files: `Backend/Store/Cache.swift` 2
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Covers, Locked
 
@@ -200,7 +200,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/WorkActivity.swift:211`
 
-Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 1
+Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 4
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Covers, Locked
 
@@ -444,7 +444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (6 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -471,7 +471,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -486,7 +486,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### answer (2 types)
 
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- Store: `Backend/Store/Cache.swift:120`
+- Store: `Backend/Store/Cache.swift:122`
 
 ### at (12 types)
 
@@ -525,13 +525,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:93`
+- Store: `Backend/Store/Cache.swift:95`
 
 ### category (2 types)
 
@@ -543,19 +543,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern.swift:85`
 - SameRecording: `Backend/Albums/AlbumVersions.swift:178`
 
-### count (17 types)
+### count (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
-- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Cache.swift:330`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -660,7 +662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### forget (6 types)
 
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
@@ -718,8 +720,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:22`
 - Covers: `Backend/Artwork/Covers.swift:35`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Artwork/ImageStore.swift:59`
-- ImageStore: `Backend/Artwork/ImageStore.swift:180`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:60`
+- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -760,11 +762,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
-### limit (8 types)
+### limit (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- CacheMisses: `Core/Shared/StoreLookup.swift:30`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -801,7 +804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:48`
+- CoverColors: `Backend/Library/CoverColors.swift:45`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -836,7 +839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### resolved (4 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:99`, `Backend/Search/AlbumFactsStore.swift:103`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:98`, `Backend/Search/AlbumFactsStore.swift:102`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
@@ -850,7 +853,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:140`
+- Store: `Backend/Store/Cache.swift:142`
 
 ### rows (19 types)
 
@@ -869,7 +872,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
-- SearchService: `Backend/Search/SearchService.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
@@ -878,11 +881,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
-- ImageStore: `Backend/Artwork/ImageStore.swift:209`
+- ImageStore: `Backend/Artwork/ImageStore.swift:210`
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:103`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -896,7 +899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -910,7 +913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:71`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:245`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:56`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:54`
 
 ### scanFinished (2 types)
 
@@ -965,7 +968,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:251`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -1001,7 +1004,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### subject (2 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
-- ImageSource: `Backend/Artwork/ImageStore.swift:21`
+- ImageSource: `Backend/Artwork/ImageStore.swift:22`
 
 ### tag (2 types)
 

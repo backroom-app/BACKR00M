@@ -322,19 +322,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:96`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:43`
 
-### count (17 types)
+### count (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:36`
 - ActivityRow: `Backend/Support/WorkActivity.swift:207`
+- CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
-- LRUCache: `Backend/Store/LRUCache.swift:15`
+- LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
+- Shelf: `Backend/Store/Cache.swift:330`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -425,7 +427,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
 - CleanRun: `Core/Clean/CleanRun.swift:114`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
-- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 
 ### follow (15 types)
 
@@ -447,7 +449,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### found (7 types)
 
-- CacheMisses: `Core/Shared/StoreLookup.swift:39`
+- CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
@@ -480,7 +482,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
 - MediaItem: `Core/Models/MusicModels.swift:36`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:63`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
@@ -581,7 +583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:251`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

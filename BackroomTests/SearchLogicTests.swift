@@ -450,12 +450,12 @@ final class SearchLogicTests: XCTestCase {
 
     func testOneFailureAfterARestDoesNotRestTheSourceAgain() {
         let start = Date(timeIntervalSince1970: 1000)
-        var health = ProviderHealth()
-        for _ in 0..<ProviderHealth.failuresBeforeBench { health.recordFailure("network", at: start) }
-        XCTAssertTrue(health.isBenched(at: start))
+        var bench = ProviderHealth.bench()
+        for _ in 0..<ProviderHealth.failuresBeforeBench { bench.missed("itunes", now: start) }
+        XCTAssertFalse(bench.mayTry("itunes", now: start))
         let later = start.addingTimeInterval(ProviderHealth.benchSeconds + 1)
-        health.recordFailure("network", at: later)
-        XCTAssertFalse(health.isBenched(at: later))
+        bench.missed("itunes", now: later)
+        XCTAssertTrue(bench.mayTry("itunes", now: later))
     }
 
     func testSavedNoteWaitsForTheRoundToFail() {
