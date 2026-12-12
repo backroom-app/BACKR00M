@@ -277,3 +277,6 @@ Backroom/Core/History/SessionPlaceSteps.swift	        tries += 1	        _ = tri
 Backroom/Core/History/SessionPlaceSteps.swift	            forget()	            tries = 0	SessionPlaceStepsTests	recheck-7: sessions that waited through a lasting failure take a much later fix
 Backroom/Core/History/SessionPlaceSteps.swift	        return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)	        return queue.map(\.wait)	SessionPlaceStepsTests	recheck-7: a session that started minutes before Allow gets the place the phone is at now
 Backroom/Core/History/SessionPlaceSteps.swift	        defer { forget() }	        defer { queue = [] }	SessionPlaceStepsTests	recheck-7: a good fix leaves the failed tries counted against the next session
+Backroom/Core/History/SessionPlaceSteps.swift	func turnedOff() { forget() }	func turnedOff() {}	SessionPlaceStepsTests	B3: sessions keep waiting for a place after the switch went off
+Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, failure	guard open, failure	SessionPlaceStepsTests	B3: the phone asks for location again after Name Sessions by Place was turned off
+Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, failure	guard on, failure	SessionPlaceStepsTests	B3: the phone asks for location again after the app left the screen
