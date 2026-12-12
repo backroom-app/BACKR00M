@@ -18,7 +18,7 @@ if [[ -z "${MCUI_TC_SLOT:-}" ]]; then
 fi
 snap="$locks/snap$MCUI_TC_SLOT"
 mkdir -p "$snap"
-sources=(Backroom/Views/MCUI/*.swift Backroom/Backend/Support/PrivateSymbol.swift)
+sources=(Backroom/Views/MCUI/*.swift Backroom/Backend/Support/PrivateSymbol.swift Backroom/Core/Shared/RectEdge.swift)
 cp "${sources[@]}" "$snap/"
 copies=(); for f in "${sources[@]}"; do copies+=("$snap/${f:t}"); done
 D=(); for f in "$@"; do D+=(-D "$f"); done

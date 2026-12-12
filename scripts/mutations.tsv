@@ -160,3 +160,7 @@ Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrde
 Backroom/Core/Import/LibraryImportFile.swift	Self.allCases.first(where: { $0.appStoreID == appStoreID })	Self.allCases.first(where: { $0.appStoreID != appStoreID })	ImportServiceIconTests	review: app icon matched to the wrong service
 Backroom/Core/Shared/ToastText.swift	!cancelled.contains(plain(text))	cancelled.contains(plain(text))	ToastTextTests	review: cancelled toast shows
 Backroom/Core/Shared/ToastText.swift	.whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))	.whitespacesAndNewlines	ToastTextTests	review: cancelled. with a full stop shows
+Backroom/Core/Shared/RectEdge.swift	var result = edge & 5	var result = edge	RectEdgeTests	leading passes through as a raw bit instead of turning into left or right
+Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result |= left	RectEdgeTests	leading ignores right-to-left
+Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
+Backroom/Core/Shared/RectEdge.swift	if edge & 8 != 0	if edge & 8 == 0	RectEdgeTests	trailing turned on when it is not asked for

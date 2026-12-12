@@ -613,16 +613,13 @@ func fn_1cdfda3dc(_ view: UIView, _ extent: CGFloat) -> (CGRect, CGRect, CGRect)
 func fn_1d01784d0(_ view: UIView, _ edge: NSDirectionalRectEdge, extent: CGFloat) -> UIEdgeInsets {
     precondition([1, 2, 4, 8].contains(edge.rawValue))                       // 0x1862b3a64
     precondition(extent >= 0)                                                 // 0x1862b3a80
-    let rectEdge = mcuiUIRectEdgeFromDirectionalRectEdge!(edge.rawValue, view._shouldReverseLayoutDirection())   // 0x1849c0b30, 0x1849c0b3c
+    let rectEdge = uiRectEdgeFromDirectionalRectEdge(edge.rawValue, view._shouldReverseLayoutDirection())   // 0x1849c0b30, 0x1849c0b3c
     return view._edgeInsetsForBarLayoutRegion(on: UIRectEdge(rawValue: rectEdge), withExtent: extent)   // 0x1849c0bfc
 }
 
-// 0x18569a040
-private let mcuiUIRectEdgeFromDirectionalRectEdge = privateSymbol("_UIRectEdgeFromDirectionalRectEdge", as: (@convention(c) (UInt, Bool) -> UInt).self)
-
 
 func uiEnhancedLandscapeEnabled() -> Bool {
-    mcuiUIEnhancedLandscapeEnabled!()
+    PrivateSymbol.uiEnhancedLandscapeEnabled.resolved({ unsafeBitCast($0, to: (@convention(c) () -> Bool).self)() }, absent: false)
 }
 
 
@@ -1191,9 +1188,6 @@ extension MCUI.NowPlayingViewController: MCUI.NPVM.BackgroundArtworkSnapshotter 
 
 // 0x1d0154b30
 fileprivate func mcuiViewIgnoresTouchEvents(_ view: UIView) -> Bool { UIViewIgnoresTouchEvents(view) }
-
-// 0x1d0178620
-private let mcuiUIEnhancedLandscapeEnabled = privateSymbol("_UIEnhancedLandscapeEnabled", as: (@convention(c) () -> Bool).self)
 
 // 0x1ce1ba75c
 // 0x1ce1bfb68
