@@ -17,15 +17,18 @@ enum TrackDownloadStatus: Equatable {
     case offline
     case downloading(Double)
     case notDownloaded
+    case failed(String)
     case skipped
 
     var isDownloading: Bool { if case .downloading = self { true } else { false } }
+    var isFailed: Bool { if case .failed = self { true } else { false } }
 
     static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus {
         if skipped { return .skipped }
         if isOffline { return .offline }
         guard let job else { return .notDownloaded }
-        if job.error != nil || job.isCompleted { return .notDownloaded }
+        if let error = job.error { return .failed(error) }
+        if job.isCompleted { return .notDownloaded }
         return .downloading(job.progress)
     }
 
@@ -77,6 +80,11 @@ enum AlbumDownloadSummary {
         old == .downloading && new != .downloading ? nil : started
     }
 
+    static func failure(_ statuses: [TrackDownloadStatus]) -> String? {
+        for status in statuses { if case .failed(let reason) = status { return reason } }
+        return nil
+    }
+
     static func fraction(_ statuses: [TrackDownloadStatus]) -> Double {
         let counted = Self.counted(statuses)
         guard !counted.isEmpty else { return 1 }
@@ -85,7 +93,7 @@ enum AlbumDownloadSummary {
             switch status {
             case .offline: total += 1
             case .downloading(let progress): total += max(0.02, progress)
-            case .notDownloaded, .skipped: break
+            case .notDownloaded, .failed, .skipped: break
             }
         }
         return min(1, total / Double(counted.count))
