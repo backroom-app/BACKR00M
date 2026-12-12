@@ -112,18 +112,6 @@ final class PlayHistoryStore: ObservableObject {
         apply(.remove(isRemoved))
     }
 
-    private var albumPlays: (revision: Int, counts: [String: Int])?
-
-    func albumPlayCounts() -> [String: Int] {
-        if let albumPlays, albumPlays.revision == statsRevision { return albumPlays.counts }
-        var counts: [String: Int] = [:]
-        for entry in statsEntries {
-            if let key = Covers.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
-        }
-        albumPlays = (statsRevision, counts)
-        return counts
-    }
-
     private func apply(_ change: PlayHistoryList.Change) {
         guard list.apply(change) else { return }
         publish()

@@ -25,10 +25,12 @@ grep -qF 'list.land(' $store || { print -r -- "FAIL PlayHistoryStore does not re
 door=$app/Backend/History/PlayHistory.swift
 grep -qF 'await history.playStats(' $app/Views/Stats/RadioView.swift || { print -r -- "FAIL Stats does not take its totals from PlayHistory.playStats"; fail=1 }
 body 'func playStats\(' $door | grep -qF 'await store.loaded()' || { print -r -- "FAIL Stats tallies before the saved history has loaded"; fail=1 }
-grep -qF 'PlayHistoryStore.shared.landing' $app/Views/Library/LibraryListsView.swift || { print -r -- "FAIL the Most Listened sort does not redo itself when the saved history lands"; fail=1 }
+grep -qF 'PlayHistory.shared.albumPlays()' $app/Views/Library/LibraryAlbumOrdering.swift || { print -r -- "FAIL the Most Listened sort does not count plays through PlayHistory.albumPlays"; fail=1 }
+body 'func albumPlays\(' $door | grep -qF 'let version = playsVersion' || { print -r -- "FAIL the Most Listened sort does not redo itself when the saved history lands"; fail=1 }
+grep -qF 'watch = store.$statsRevision.sink' $door || { print -r -- "FAIL PlayHistory.playsVersion does not move when plays change or land"; fail=1 }
 nowplaying=$(awk '/^struct NowPlayingScreen: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/NowPlaying/NativeNowPlaying.swift)
-print -r -- "$nowplaying" | grep -qF 'history: PlayHistoryStore.shared.entries' || { print -r -- "FAIL Now Playing no longer takes its history from PlayHistoryStore"; fail=1 }
-print -r -- "$nowplaying" | grep -qE '@ObservedObject private var [A-Za-z]+ = PlayHistoryStore\.shared\.landing' || { print -r -- "FAIL Now Playing keeps an empty history when it is drawn before the saved history lands"; fail=1 }
+print -r -- "$nowplaying" | grep -qF 'history: playHistory.recentPlays' || { print -r -- "FAIL Now Playing no longer takes its history from PlayHistory"; fail=1 }
+body 'var recentPlays' $door | grep -qF 'access(keyPath: \.playsVersion)' || { print -r -- "FAIL Now Playing keeps an empty history when it is drawn before the saved history lands"; fail=1 }
 recording=$(body 'recordListen\(' $app/Backend/Playback/PlaybackCoordinator.swift)
 print -r -- "$recording" | grep -qF 'listen.take()' || { print -r -- "FAIL a play is kept only past the old listen threshold, so short plays never reach History"; fail=1 }
 print -r -- "$recording" | grep -qF 'counted: PlayCount.counts(heard)' || { print -r -- "FAIL plays are not saved with whether they counted (PlayCount.counts)"; fail=1 }
