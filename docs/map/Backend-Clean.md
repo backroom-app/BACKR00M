@@ -281,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -371,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:833`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:233`
+- LibraryState: `Backend/State/LibraryState.swift:236`
 
 ### longest (4 types)
 
@@ -380,12 +380,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
 
-### make (5 types)
+### make (6 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- SongShown: `Core/Library/SongShown.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
 
 ### message (21 types)
@@ -518,7 +519,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`

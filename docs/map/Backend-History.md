@@ -372,7 +372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### content (10 types)
 
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:178`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
 - HistoryHash: `Backend/History/HistoryHash.swift:9`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:84`
 - PictureCard: `Views/Shared/ArtworkView.swift:72`
@@ -461,7 +461,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -483,6 +483,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -598,7 +599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Store.swift:98`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
-### place (8 types)
+### place (9 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
@@ -607,6 +608,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
+- SongShown: `Core/Library/SongShown.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
 ### rebuild (2 types)
@@ -660,7 +662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### renamed (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:235`
+- LibraryState: `Backend/State/LibraryState.swift:238`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### reordered (2 types)
@@ -712,7 +714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -755,7 +757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -797,7 +799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### undo (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:94`
 - HistoryStore: `Backend/History/HistoryStore.swift:389`
 - UndoLink: `Core/History/HistoryModels.swift:121`
 

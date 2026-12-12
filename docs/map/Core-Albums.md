@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Albums`: 2 files, 4 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-Clean (1).
+Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-Clean (1), Core-Library (1).
 
 ## Files
 
@@ -30,7 +30,7 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 2 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11
+Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11, `Core/Library/SongShown.swift` 1
 
 - `static func copies(_ entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool, same: (String, String) -> Bool) -> [String: [Copy]]` (Core/Albums/VersionDuplicates.swift:17)
 - `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:37)
@@ -63,7 +63,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumID (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:78`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:65`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
@@ -71,9 +71,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumTitle (9 types)
 
-- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:68`
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:57`
+- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:67`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
+- FileTags: `Core/Library/FileTags.swift:6`
 - MediaItem: `Core/Models/MusicModels.swift:26`
 - MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:666`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
@@ -87,12 +87,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService: `Backend/Lyrics/LyricsService.swift:155`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:65`
 
-### copies (2 types)
+### copies (3 types)
 
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
+- SongShown.State: `Core/Library/SongShown.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
-### key (23 types)
+### key (24 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
@@ -114,6 +115,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- SongShown: `Core/Library/SongShown.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -142,7 +144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceID (4 types)
 
-- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:67`
+- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:66`
 - MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`

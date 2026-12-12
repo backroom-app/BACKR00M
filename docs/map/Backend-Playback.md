@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Playback`: 19 files, 28 types, 175 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (11), Core-Playback (10), Backend-Library (8), Core-Models (8), Backend-Artwork (7), Backend-Support (6), Core-Artwork (5), Backend-Settings (4), Core-Search (4), Backend-Create (3), Backend-Downloads (3), Backend-Search (3), Backend-State (3), Core-Shared (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Core-Library (2), App (1), Backend-History (1), Views-Album (1), Views-NowPlaying (1).
+Uses types from: Backend-Store (11), Core-Playback (10), Backend-Library (8), Core-Models (8), Backend-Artwork (7), Backend-Support (6), Core-Artwork (5), Backend-Settings (4), Core-Search (4), Backend-Downloads (3), Backend-Search (3), Backend-State (3), Core-Shared (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Core-Library (2), App (1), Backend-History (1), Views-Album (1), Views-NowPlaying (1).
 
 Its types are used from: Views-NowPlaying (24), Views-Album (12), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Backend-Search (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-Clean (1), Backend-State (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
@@ -429,7 +429,7 @@ Declared: `Backend/Playback/StreamAssetLoader.swift:21`
 
 Used by 4 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Modules/ModuleRegistry.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Playback/RangedDownload.swift` 1
 
-Uses: AddressCheck, Locked, SafeLog, SocialFriends.State, Work
+Uses: AddressCheck, Locked, SafeLog, Work
 
 - `static let shared` (Backend/Playback/StreamAssetLoader.swift:22)
 - `static var queue: DispatchQueue` (Backend/Playback/StreamAssetLoader.swift:25)
@@ -481,29 +481,30 @@ Extended in: `Backend/Playback/HTTPRange.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### album (24 types)
+### album (25 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:704`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:728`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:380`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:412`
+- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:270`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:243`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:761`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
+- LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
+- SongShown: `Core/Library/SongShown.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -584,7 +585,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -615,7 +616,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentTrack (3 types)
 
@@ -638,14 +639,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:133`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+MissingTracks.swift:28`
 
-### download (2 types)
+### download (3 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
+- SongShown: `Core/Library/SongShown.swift:43`
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -722,9 +724,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:68`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1617`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -732,12 +734,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ToastTopBarHiding.MarkView: `Views/Shared/Toast.swift:247`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:46`
 
-### found (8 types)
+### found (7 types)
 
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - CoverMisses: `Core/Artwork/SongCover.swift:140`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:5`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
@@ -814,12 +815,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:8`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 
-### make (5 types)
+### make (6 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- SongShown: `Core/Library/SongShown.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
 
 ### mayPreload (2 types)
@@ -847,10 +849,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### player (16 types)
 
-- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:128`
+- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:127`
 - BackroomController: `Views/MCUIHost/BackroomController.swift:9`
 - BackroomFavoriteButton: `Views/MCUIHost/BackroomAccessories.swift:105`
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:174`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:45`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:57`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:32`
@@ -883,7 +885,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:242`
+- LibraryState: `Backend/State/LibraryState.swift:245`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -895,7 +897,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### queuePosition (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:243`
+- LibraryState: `Backend/State/LibraryState.swift:246`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:6`
 
@@ -940,7 +942,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### reset (2 types)
 
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:30`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:231`
 
 ### resume (4 types)
@@ -952,11 +954,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:129`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:20`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
@@ -966,7 +968,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -985,9 +987,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchProvider: `Backend/Search/SearchProvider.swift:169`
 - SearchService: `Backend/Search/SearchService.swift:124`
 
-### set (10 types)
+### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -1017,7 +1020,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:274`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -1070,7 +1073,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:365`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`

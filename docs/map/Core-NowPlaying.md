@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/NowPlaying`: 3 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (5).
+Uses types from: Core-Shared (3).
 
 Its types are used from: Views-NowPlaying (3).
 
@@ -20,7 +20,7 @@ Declared: `Core/NowPlaying/NowPlayingPlacement.swift:3`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: Design, Design.NowPlaying, Design.Space
+Uses: Design, Design.Space
 
 - `static let paneGap: CGFloat` (Core/NowPlaying/NowPlayingPlacement.swift:4)
 - `static func paneBottom(barRowTop: CGFloat) -> CGFloat` (Core/NowPlaying/NowPlayingPlacement.swift:6)
@@ -54,7 +54,7 @@ Declared: `Core/NowPlaying/WaveformBars.swift:3`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.NowPlaying
+Uses: Design
 
 - `static let quietest: Float` (Core/NowPlaying/WaveformBars.swift:4)
 - `static func frames(_ bars: [Float], in rect: CGRect, restWidth: CGFloat) -> [CGRect]` (Core/NowPlaying/WaveformBars.swift:6)
@@ -71,9 +71,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:68`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1617`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`

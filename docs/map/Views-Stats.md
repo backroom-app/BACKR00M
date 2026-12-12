@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 11 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Backend-Create (3), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 
@@ -72,7 +72,7 @@ Declared: `Views/Stats/RadioView.swift:56`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, SafeLog, ShareKit, ShareText, SlidingPageTitle, SocialFriends.State, StartPlayback, StatNumberRow, StatsChromeState, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsChromeState, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/Stats/RadioView.swift:172)
 
@@ -82,7 +82,7 @@ Declared: `Views/Stats/RadioView.swift:9`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, RadioView, SafeLog, ShareKit, ShareText, SlidingPageTitle, SocialFriends.State, StartPlayback, StatNumberRow, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, RadioView, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Stats/RadioView.swift:10)
 - `private(set) var hidden` (Views/Stats/RadioView.swift:11)
@@ -94,7 +94,7 @@ Declared: `Views/Stats/StatsGraph.swift:23`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, SocialFriends.State, StatsDay, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, StatsDay, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
 
 - `static let maxBars` (Views/Stats/StatsGraph.swift:24)
 - `static func days(entries: [PlayHistoryEntry], window: PlayHistoryStore.StatsWindow, now: Date = Date()) -> [StatsDay]` (Views/Stats/StatsGraph.swift:40)
@@ -105,7 +105,7 @@ Declared: `Views/Stats/StatsGraph.swift:9`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, SocialFriends.State, StatsDaily, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, StatsDaily, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
 
 - `let id: Int` (Views/Stats/StatsGraph.swift:10)
 - `let start: Date` (Views/Stats/StatsGraph.swift:11)
@@ -122,7 +122,7 @@ Declared: `Views/Stats/StatsGraph.swift:84`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, SocialFriends.State, StatsDaily, StatsDay, StatsGraphHold, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, StatsDaily, StatsDay, StatsGraphHold, StatsGraphView, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
 
 Cases: overview, artists, albums, songs
 
@@ -132,7 +132,7 @@ Declared: `Views/Stats/StatsGraph.swift:88`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 2
 
-Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, SocialFriends.State, StatsDaily, StatsDay, StatsGraphHold, StatsGraphKind, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, StatsDaily, StatsDay, StatsGraphHold, StatsGraphKind, StatsLook, StatsRanked, TopBarSize, TrailingSwipeMarker.View
 
 - `let days: [StatsDay]` (Views/Stats/StatsGraph.swift:89)
 - `let kind: StatsGraphKind` (Views/Stats/StatsGraph.swift:90)
@@ -146,7 +146,7 @@ Declared: `Views/Stats/StatsPageDots.swift:5`
 
 Used by 2 files: `Views/Shared/SwipePager.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: AppRouter, BottomStack, Design, Design.Stats, MiniBarFrame, PageDotsPlacement, PageSwipeState, PopupTransitionProgress, SocialFriends.State, TouchLog, TrailingSwipeMarker.View
+Uses: AppRouter, BottomStack, Design, Design.Stats, MiniBarFrame, PageDotsPlacement, PageSwipeState, PopupTransitionProgress, TouchLog, TrailingSwipeMarker.View
 
 - `let count: Int` (Views/Stats/StatsPageDots.swift:6)
 - `let index: Int` (Views/Stats/StatsPageDots.swift:7)
@@ -159,7 +159,7 @@ Declared: `Views/Stats/StatsGraph.swift:3`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, SocialFriends.State, StatsDaily, StatsDay, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow, ReorderLock, StatsDaily, StatsDay, StatsGraphHold, StatsGraphKind, StatsGraphView, StatsLook, TopBarSize, TrailingSwipeMarker.View
 
 - `let name: String` (Views/Stats/StatsGraph.swift:4)
 - `let plays: Int` (Views/Stats/StatsGraph.swift:5)
@@ -183,7 +183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:229`
+- LibraryState: `Backend/State/LibraryState.swift:232`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -195,8 +195,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:78`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1723`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:62`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
@@ -229,7 +229,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -293,7 +293,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:84`
 
-### kind (12 types)
+### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
@@ -303,6 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
 - SessionOrigin: `Core/History/ListeningSession.swift:6`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:90`
@@ -368,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

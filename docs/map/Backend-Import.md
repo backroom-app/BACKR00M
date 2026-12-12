@@ -38,7 +38,7 @@ Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, I
 - `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:35)
 - `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:40)
 - `func resume()` (Backend/Import/LibraryImporter.swift:56)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:155)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:158)
 
 ### LibraryImporter.Phase (enum)
 
@@ -67,12 +67,11 @@ Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, I
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### found (8 types)
+### found (7 types)
 
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - CoverMisses: `Core/Artwork/SongCover.swift:140`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:5`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`

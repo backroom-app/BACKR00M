@@ -354,7 +354,6 @@ extension View {
             Button("Merge") {
                 if let dragged, let target {
                     state.apply(.merge(albumIDs: [target.id, dragged.id], title: target.title, artist: target.artistName))
-                    AlbumEdits.refresh()
                 }
                 pending.wrappedValue = nil
             }

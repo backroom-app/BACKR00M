@@ -111,6 +111,7 @@ tricks=(
   no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }'
   no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }'
   no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as! (ReferenceWritableKeyPath<A, B>) }'
+  no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as? Swift.ReferenceWritableKeyPath<ZZ, Int> }'
   no_publisher_copy_assign 'func zz() { a.$b.assign(to: &c.$d) }'
   no_publisher_copy_assign 'func zz() { a.$b.assign(to: &other) }'
   no_raw_object_write 'func zz(_ a: AnyObject) { _ = Unmanaged.passUnretained(a).toOpaque() }'

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (18), Views-Social (16), Backend-Support (8), Backend-Search (7), Backend-State (7), Core-Support (6), Backend-Library (5), Views-Album (5), App (4), Backend-Store (4), Views-NowPlaying (4), Backend-Create (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
+Uses types from: Views-Shared (18), Views-Social (16), Backend-Support (8), Backend-Search (7), Backend-State (7), Core-Support (6), Backend-Library (5), Views-Album (5), App (4), Backend-Store (4), Views-NowPlaying (4), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
 Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Backend-Library (5), Views-Library (5), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Backend-Store (3), Views-Settings (3), Views-Stats (3), Backend-Albums (2), Backend-Artwork (2), Backend-Search (2), Backend-Support (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-State (1), Views-Trackers (1).
 
@@ -33,7 +33,7 @@ Declared: `Debug/CornersView.swift:5`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: ArtistPlayButton, ArtworkGridTile, ArtworkView, BackroomLink, BackroomShareTile, Design, Design.Space, DestructiveButton, ExplicitBadge, GlassSearchField, GlassSwitcher, HistorySongRow, LibraryAlbumTile, LibraryArtistTile, LibrarySongRow, ListActionSection, LocalAlbum, MediaItem, SearchService.Section, SettingsSongRow, SocialAvatar, SocialChatRow, SocialChips, SocialFaces, SocialFriends.State, SocialLinkBar, SocialMessage, SocialMessageRow, SocialNotesRow, SocialRecapCard, SocialRecapPodium, SocialRepliedCard, SocialSample, SocialSentSongCard, SongCodeCard, StatsShareBar, TileGrid, TopBarSize, TrailingSwipeMarker.View, UpNextRow, Work
+Uses: ArtistPlayButton, ArtworkGridTile, ArtworkView, BackroomLink, BackroomShareTile, Design, Design.Space, DestructiveButton, ExplicitBadge, GlassSearchField, GlassSwitcher, HistorySongRow, LibraryAlbumTile, LibraryArtistTile, LibrarySongRow, ListActionSection, LocalAlbum, MediaItem, SearchService.Section, SettingsSongRow, SocialAvatar, SocialChatRow, SocialChips, SocialFaces, SocialLinkBar, SocialMessage, SocialMessageRow, SocialNotesRow, SocialRecapCard, SocialRecapPodium, SocialRepliedCard, SocialSample, SocialSentSongCard, SongCodeCard, StatsShareBar, TileGrid, TopBarSize, TrailingSwipeMarker.View, UpNextRow, Work
 
 - `var body: some View` (Debug/CornersView.swift:19)
 
@@ -87,7 +87,7 @@ Declared: `Debug/FreezeLog.swift:7`
 
 Used by 1 files: `App/BackroomApp.swift` 6
 
-Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, SocialFriends.State, TouchLog, TrailingSwipeMarker.View, Work
+Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
 
 - `static let limit: TimeInterval` (Debug/FreezeLog.swift:8)
 - `static let file` (Debug/FreezeLog.swift:9)
@@ -103,7 +103,7 @@ Declared: `Debug/FreezeLog.swift:17`
 
 Used by 6 files: `Backend/Albums/AlbumQuality.swift` 6, `Backend/Artwork/AnimatedArtworkService.swift` 6, `Backend/History/HistoryStore.swift` 3, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Search/AlbumFactsStore.swift` 7, `Backend/Store/StoreDisk.swift` 3
 
-Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, SocialFriends.State, TouchLog, TrailingSwipeMarker.View, Work
+Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
 
 - `var freezes` (Debug/FreezeLog.swift:18)
 - `var log: URL?` (Debug/FreezeLog.swift:19)
@@ -116,7 +116,7 @@ Declared: `Debug/FreezeLog.swift:116`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: DatabaseStore, FreezeEntry, FreezeLog, FreezeLog.Saved, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, SocialFriends.State, TouchLog, TrailingSwipeMarker.View, Work
+Uses: DatabaseStore, FreezeEntry, FreezeLog, FreezeLog.Saved, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Debug/FreezeLog.swift:119)
 
@@ -313,7 +313,7 @@ Declared: `Debug/ScreenPictureSections.swift:4`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: ListActionSection, ScreenPictureBook, ScreenPictures, SearchService.Section, SettingRow, ShareKit, SocialFriends.State, TrailingSwipeMarker.View, Work
+Uses: ListActionSection, ScreenPictureBook, ScreenPictures, SearchService.Section, SettingRow, ShareKit, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Debug/ScreenPictureSections.swift:9)
 
@@ -480,7 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### double (2 types)
 
@@ -679,7 +679,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -694,14 +694,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:60`
 - TipArea: `Views/Onboarding/Tips.swift:138`
 
-### shown (16 types)
+### shown (17 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:389`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
+- HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -788,6 +789,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:412`
+- LibraryState: `Backend/State/LibraryState.swift:420`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`

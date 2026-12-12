@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (62), Views-Shared (42), Backend-Playback (24), Backend-Create (10), Backend-Library (10), Core-Models (7), Debug (7), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Backend-Support (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Backend-Support (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Album (2), Views-Lyrics (2), Backend-Playback (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -70,7 +70,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:52`
 
 Used by 1 files: `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `static let diameter: CGFloat` (Views/NowPlaying/PlaybackMenuContent.swift:53)
 
@@ -155,7 +155,7 @@ Declared: `Views/NowPlaying/NativeBackdrop.swift:372`
 
 Used by: no other file.
 
-Uses: AppleBackdropView, BackdropDump, Design, Design.NowPlaying, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, SocialFriends.State, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppleBackdropView, BackdropDump, Design, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `func makeUIView(context: Context) -> V` (Views/NowPlaying/NativeBackdrop.swift:388)
 - `func updateUIView(_ v: V, context: Context)` (Views/NowPlaying/NativeBackdrop.swift:389)
@@ -166,7 +166,7 @@ Declared: `Views/NowPlaying/NativeBackdrop.swift:373`
 
 Used by 2 files: `Views/Album/LocalAlbumView.swift` 6, `Views/Library/LibraryHome.swift` 2
 
-Uses: AppleBackdropView, BackdropDump, Design, Design.NowPlaying, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, SocialFriends.State, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppleBackdropView, BackdropDump, Design, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `var fx: CALayer?` (Views/NowPlaying/NativeBackdrop.swift:374)
 - `override init(frame: CGRect)` (Views/NowPlaying/NativeBackdrop.swift:375)
@@ -219,7 +219,7 @@ Declared: `Views/NowPlaying/NativeBackdrop.swift:126`
 
 Used by: no other file.
 
-Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, Design, Design.NowPlaying, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, SocialFriends.State, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, Design, LaunchHooks, NativeBackdrop, NativeBackdropView, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `static func run()` (Views/NowPlaying/NativeBackdrop.swift:127)
 - `static func logSpectrum() async` (Views/NowPlaying/NativeBackdrop.swift:280)
@@ -384,7 +384,7 @@ Declared: `Views/NowPlaying/CleanSongSheet.swift:3`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.NowPlaying, Design.Space, DownloadRing, ExplicitBadge, MediaItem, MusicBackend, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.Space, DownloadRing, ExplicitBadge, MediaItem, MusicBackend, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `let track: MediaItem` (Views/NowPlaying/CleanSongSheet.swift:4)
 - `var body: some View` (Views/NowPlaying/CleanSongSheet.swift:13)
@@ -395,7 +395,7 @@ Declared: `Views/NowPlaying/PressStyles.swift:35`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 3
 
-Uses: Design, Design.NowPlaying, PlayCirclePressStyle, PlayerGlass, TrailingSwipeMarker.View
+Uses: Design, PlayCirclePressStyle, PlayerGlass, TrailingSwipeMarker.View
 
 - `static let pressedOpacity` (Views/NowPlaying/PressStyles.swift:36)
 - `func makeBody(configuration: Configuration) -> some View` (Views/NowPlaying/PressStyles.swift:37)
@@ -406,7 +406,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:56`
 
 Used by 2 files: `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `var favorited: Bool` (Views/NowPlaying/PlaybackMenuContent.swift:57)
 - `var enabled: Bool` (Views/NowPlaying/PlaybackMenuContent.swift:58)
@@ -426,7 +426,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:110`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `var favorited: Bool` (Views/NowPlaying/PlaybackMenuContent.swift:111)
 - `var onToggleFavorite: () -> Void` (Views/NowPlaying/PlaybackMenuContent.swift:112)
@@ -478,7 +478,7 @@ Declared: `Views/NowPlaying/GlassMorph.swift:24`
 
 Used by 3 files: `Views/NowPlaying/ArtMorphController.swift` 2, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/SharedGlassController.swift` 15
 
-Uses: Design, Design.NowPlaying
+Uses: Design
 
 - `static func shaped(_ p: CGFloat, dismissing: Bool) -> CGFloat` (Views/NowPlaying/GlassMorph.swift:25)
 - `static func radius(_ p: CGFloat, dismissing: Bool) -> CGFloat` (Views/NowPlaying/GlassMorph.swift:39)
@@ -559,7 +559,7 @@ Declared: `Views/NowPlaying/ListFadeMask.swift:9`
 
 Used by 6 files: `Views/Lyrics/LyricsPane.swift` 1, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/QueueListView.swift` 3, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/QueueTab/DuplicatesView.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: Design, Design.NowPlaying, TrailingSwipeMarker.View
+Uses: Design, TrailingSwipeMarker.View
 
 - `let atTop: Bool` (Views/NowPlaying/ListFadeMask.swift:10)
 - `let atBottom: Bool` (Views/NowPlaying/ListFadeMask.swift:11)
@@ -571,7 +571,7 @@ Declared: `Views/NowPlaying/MarqueeText.swift:12`
 
 Used by 2 files: `Views/Library/LibraryListsView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 4
 
-Uses: Design, Design.NowPlaying, MarqueeWidthKey, SocialFriends.State, TrailingFade, TrailingSwipeMarker.View
+Uses: Design, MarqueeWidthKey, TrailingFade, TrailingSwipeMarker.View
 
 - `let text: String` (Views/NowPlaying/MarqueeText.swift:13)
 - `let size: CGFloat` (Views/NowPlaying/MarqueeText.swift:14)
@@ -591,21 +591,21 @@ Declared: `Views/NowPlaying/MarqueeText.swift:103`
 
 Used by 1 files: `Views/Library/LibraryListsView.swift` 1
 
-Uses: Design, Design.NowPlaying, MarqueeText, SocialFriends.State, TrailingFade, TrailingSwipeMarker.View
+Uses: Design, MarqueeText, TrailingFade, TrailingSwipeMarker.View
 
 - `static let defaultValue: CGFloat` (Views/NowPlaying/MarqueeText.swift:104)
 - `static func reduce(value: inout CGFloat, nextValue: () -> CGFloat)` (Views/NowPlaying/MarqueeText.swift:105)
 
 ### MenuSlidersView (class)
 
-Declared: `Views/NowPlaying/PlaybackMenuContent.swift:328`
+Declared: `Views/NowPlaying/PlaybackMenuContent.swift:327`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
-- `override init(frame: CGRect)` (Views/NowPlaying/PlaybackMenuContent.swift:337)
-- `required init?(coder: NSCoder)` (Views/NowPlaying/PlaybackMenuContent.swift:377)
+- `override init(frame: CGRect)` (Views/NowPlaying/PlaybackMenuContent.swift:336)
+- `required init?(coder: NSCoder)` (Views/NowPlaying/PlaybackMenuContent.swift:376)
 
 ### MiniBarLoading (enum)
 
@@ -623,7 +623,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:266`
 
 Used by 2 files: `App/ContentView.swift` 1, `Views/MCUIHost/BackroomController.swift` 2
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `static let shared` (Views/NowPlaying/PlaybackMenuContent.swift:267)
 - `init(player: PlaybackCoordinator)` (Views/NowPlaying/PlaybackMenuContent.swift:271)
@@ -636,7 +636,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:505`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `let player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:506)
 - `let skipGate: LNPopupSkipGate` (Views/NowPlaying/NativeNowPlaying.swift:507)
@@ -649,20 +649,20 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:517`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `override func viewDidLayoutSubviews()` (Views/NowPlaying/NativeNowPlaying.swift:518)
 
 ### MusicVideoScreen (enum)
 
-Declared: `Views/NowPlaying/NowPlayingView.swift:1603`
+Declared: `Views/NowPlaying/NowPlayingView.swift:1602`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.NowPlaying, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FavoritesStore, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SocialFriends.State, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
-- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1606)
-- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1617)
+- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1605)
+- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1616)
 
 ### NativeBackdrop (enum)
 
@@ -670,7 +670,7 @@ Declared: `Views/NowPlaying/NativeBackdrop.swift:11`
 
 Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 1
 
-Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, BackdropDump, Design, Design.NowPlaying, LaunchHooks, NativeBackdropView, PrivateSymbol, SocialFriends.State, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, BackdropDump, Design, LaunchHooks, NativeBackdropView, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `static let available: Bool` (Views/NowPlaying/NativeBackdrop.swift:12)
 - `static let hasIntensity: Bool` (Views/NowPlaying/NativeBackdrop.swift:25)
@@ -682,7 +682,7 @@ Declared: `Views/NowPlaying/NativeBackdrop.swift:67`
 
 Used by 1 files: `Views/NowPlaying/AnimatedArtworkBackground.swift` 1
 
-Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, BackdropDump, Design, Design.NowPlaying, LaunchHooks, NativeBackdrop, PrivateSymbol, SocialFriends.State, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppleBackdropView, AppleEffectOverlay, AppleEffectOverlay.V, BackdropDump, Design, LaunchHooks, NativeBackdrop, PrivateSymbol, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `let artworkURL: URL?` (Views/NowPlaying/NativeBackdrop.swift:68)
 - `let fallbackName: String` (Views/NowPlaying/NativeBackdrop.swift:69)
@@ -694,7 +694,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:36`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:37)
 - `var onExpand: () -> Void` (Views/NowPlaying/NativeNowPlaying.swift:38)
@@ -709,7 +709,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:105`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `let enabled: Bool` (Views/NowPlaying/NativeNowPlaying.swift:106)
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:107)
@@ -722,7 +722,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:23`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `static let artID` (Views/NowPlaying/NativeNowPlaying.swift:24)
 - `let namespace: Namespace.ID` (Views/NowPlaying/NativeNowPlaying.swift:25)
@@ -761,7 +761,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:13`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var style: NativePlayerStyle` (Views/NowPlaying/NativeNowPlaying.swift:14)
 - `var phase: NativeTransitionPhase` (Views/NowPlaying/NativeNowPlaying.swift:15)
@@ -774,7 +774,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:288`
 
 Used by 2 files: `Debug/LaunchHooks.swift` 2, `Views/Library/LibraryJump.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `static let shared` (Views/NowPlaying/NativeNowPlaying.swift:290)
 - `var miniPlayerView: UIView?` (Views/NowPlaying/NativeNowPlaying.swift:296)
@@ -798,7 +798,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:5`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 Cases: mini, fullScreen
 
@@ -808,7 +808,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:8`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 Cases: expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively
 
@@ -818,7 +818,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:244`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var morph: NativeMorphState?` (Views/NowPlaying/NativeNowPlaying.swift:245)
 - `override func interruptibleAnimator(using ctx: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating` (Views/NowPlaying/NativeNowPlaying.swift:250)
@@ -854,7 +854,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:123`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:124)
 - `let isOpen: Bool` (Views/NowPlaying/NativeNowPlaying.swift:125)
@@ -870,7 +870,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:12`
 
 Used by 1 files: `Views/NowPlaying/NativeNowPlaying.swift` 1
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.NowPlaying, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FavoritesStore, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SocialFriends.State, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `let song: Song` (Views/NowPlaying/NowPlayingView.swift:13)
 - `let artists: String` (Views/NowPlaying/NowPlayingView.swift:14)
@@ -901,8 +901,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, Arti
 - `var history: [PlayHistoryEntry]` (Views/NowPlaying/NowPlayingView.swift:74)
 - `var onClearHistory: () -> Void` (Views/NowPlaying/NowPlayingView.swift:76)
 - `var onPlayHistory: (MediaItem) -> Void` (Views/NowPlaying/NowPlayingView.swift:78)
-- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:411)
-- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:1250)
+- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:410)
+- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:1249)
 
 ### PanacheDirect (enum)
 
@@ -1022,7 +1022,7 @@ Declared: `Views/NowPlaying/PressStyles.swift:8`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: Design, Design.NowPlaying, DimPressStyle, PlayerGlass, TrailingSwipeMarker.View
+Uses: Design, DimPressStyle, PlayerGlass, TrailingSwipeMarker.View
 
 - `static let pressedCircle: CGFloat` (Views/NowPlaying/PressStyles.swift:11)
 - `static let restCircle: CGFloat` (Views/NowPlaying/PressStyles.swift:12)
@@ -1036,7 +1036,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:179`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AudioEnvelope, Design, Design.Control, Design.NowPlaying, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SocialFriends.State, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
 
 - `var clock: PlaybackClock` (Views/NowPlaying/NowPlayingProgressBars.swift:180)
 - `let duration: TimeInterval` (Views/NowPlaying/NowPlayingProgressBars.swift:181)
@@ -1058,7 +1058,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:204`
 
 Used by 1 files: `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `let track: MediaItem?` (Views/NowPlaying/PlaybackMenuContent.swift:206)
 - `var favorited: Bool` (Views/NowPlaying/PlaybackMenuContent.swift:209)
@@ -1073,7 +1073,7 @@ Declared: `Views/NowPlaying/PressStyles.swift:44`
 
 Used by: no other file.
 
-Uses: Design, Design.NowPlaying, DimPressStyle, PlayCirclePressStyle, TrailingSwipeMarker.View
+Uses: Design, DimPressStyle, PlayCirclePressStyle, TrailingSwipeMarker.View
 
 - `let shape: S` (Views/NowPlaying/PressStyles.swift:45)
 - `let on: Bool` (Views/NowPlaying/PressStyles.swift:46)
@@ -1182,7 +1182,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AudioEnvelope, Design, Design.Control, Design.NowPlaying, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SocialFriends.State, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
 
 - `var progress: CGFloat` (Views/NowPlaying/NowPlayingProgressBars.swift:12)
 - `var expanded: Bool` (Views/NowPlaying/NowPlayingProgressBars.swift:14)
@@ -1197,11 +1197,11 @@ Uses: AudioEnvelope, Design, Design.Control, Design.NowPlaying, Design.TextSize,
 
 ### QueueHeaderOverlay (struct)
 
-Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:320`
+Declared: `Views/NowPlaying/QueueListView.swift:43`; extended: `Views/NowPlaying/QueueListView.swift:319`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AddToPlaylist, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesStore, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, SocialFriends.State, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 - `let song: Song` (Views/NowPlaying/QueueListView.swift:44)
 - `let artists: String` (Views/NowPlaying/QueueListView.swift:45)
@@ -1220,7 +1220,7 @@ Uses: AddToPlaylist, Design, Design.Control, Design.NowPlaying, Design.Space, De
 - `var showsComments` (Views/NowPlaying/QueueListView.swift:73)
 - `var onComments: () -> Void` (Views/NowPlaying/QueueListView.swift:74)
 - `var onOpenFullHistory: (() -> Void)?` (Views/NowPlaying/QueueListView.swift:75)
-- `var body: some View` (Views/NowPlaying/QueueListView.swift:97)
+- `var body: some View` (Views/NowPlaying/QueueListView.swift:96)
 
 ### QueueTab (enum)
 
@@ -1228,7 +1228,7 @@ Declared: `Views/NowPlaying/QueueListView.swift:36`
 
 Used by: not traced (another type has the same name).
 
-Uses: AddToPlaylist, Design, Design.Control, Design.NowPlaying, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesStore, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, SocialFriends.State, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
+Uses: AddToPlaylist, Design, Design.Control, Design.Space, Design.TextSize, FavoriteSymbol, LibraryState, ListFadeMask, LyricsPane, MediaItem, MusicBackend, Palette, PlayHistoryEntry, PlaybackClock, PlaybackRules, PlayerDotMenuButton, QueueHeaderOverlay, SongCommentCountButton, SongCommentsPane, TileLabel, TrailingSwipeMarker.View, UpNextList, UpNextRow
 
 Cases: queue, history, lyrics, comments
 
@@ -1329,14 +1329,14 @@ Cases: artist, badge, titleActions
 
 ### SliderMenuBuilder (enum)
 
-Declared: `Views/NowPlaying/PlaybackMenuContent.swift:298`
+Declared: `Views/NowPlaying/PlaybackMenuContent.swift:297`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
-- `static func children() -> [UIMenuElement]` (Views/NowPlaying/PlaybackMenuContent.swift:301)
-- `static func customElement(_ make: () -> UIView) -> UIMenuElement?` (Views/NowPlaying/PlaybackMenuContent.swift:315)
+- `static func children() -> [UIMenuElement]` (Views/NowPlaying/PlaybackMenuContent.swift:300)
+- `static func customElement(_ make: () -> UIView) -> UIMenuElement?` (Views/NowPlaying/PlaybackMenuContent.swift:314)
 
 ### SongComment (struct)
 
@@ -1369,7 +1369,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:128`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:129)
 - `let side: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:130)
@@ -1382,7 +1382,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:85`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:86)
 - `let time: TimeInterval` (Views/NowPlaying/SongCommentsViews.swift:87)
@@ -1396,7 +1396,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:39`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let anchorX: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:40)
 - `let top: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:41)
@@ -1412,7 +1412,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:4`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let isOn: Bool` (Views/NowPlaying/SongCommentsViews.swift:5)
 - `let action: () -> Void` (Views/NowPlaying/SongCommentsViews.swift:6)
@@ -1460,7 +1460,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:398`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:399)
 - `let parentID: String` (Views/NowPlaying/SongCommentsViews.swift:400)
@@ -1498,7 +1498,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:69`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `func path(in rect: CGRect) -> Path` (Views/NowPlaying/SongCommentsViews.swift:70)
 
@@ -1508,7 +1508,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:367`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `var clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:368)
 - `let version: String` (Views/NowPlaying/SongCommentsViews.swift:369)
@@ -1558,7 +1558,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:148`
 
 Used by 1 files: `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.NowPlaying, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SocialFriends.State, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongLength, TrailingSwipeMarker.View
 
 - `let clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:149)
 - `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:150)
@@ -1570,7 +1570,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:15`
 
 Used by 1 files: `Debug/MenuLabView.swift` 2
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, TapMenuButton, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/NowPlaying/PlaybackMenuContent.swift:18)
 
@@ -1603,7 +1603,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:160`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/StatsLook.swift` 1
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `var children: () -> [UIMenuElement]` (Views/NowPlaying/PlaybackMenuContent.swift:161)
 - `var text: String?` (Views/NowPlaying/PlaybackMenuContent.swift:164)
@@ -1619,7 +1619,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:192`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TrackInfoPopoverView, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `var children: () -> [UIMenuElement]` (Views/NowPlaying/PlaybackMenuContent.swift:193)
 - `init(children: () -> [UIMenuElement])` (Views/NowPlaying/PlaybackMenuContent.swift:194)
@@ -1630,7 +1630,7 @@ Declared: `Views/NowPlaying/TrackDestination.swift:5`
 
 Used by 2 files: `Views/Library/LibraryJump.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtistPageView, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
+Uses: ArtistPageView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, OnlineAlbum, OnlineAlbumView, OnlineArtist, OnlineArtistView, TrailingSwipeMarker.View
 
 Cases: localAlbum, onlineAlbum, localArtist, onlineArtist
 
@@ -1647,11 +1647,11 @@ Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:7`
 
 Used by 3 files: `Views/Album/LocalAlbumView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 2
 
-Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.NowPlaying, Design.TextSize, LibraryState, LibraryWriter, MediaItem, MediaLibrary, SearchService.Section, SocialFriends.State, SwipePager, TrailingSwipeMarker.View, Work
+Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
 
 - `init(track: MediaItem, in list: [MediaItem] = [])` (Views/NowPlaying/TrackInfoPopoverView.swift:10)
 - `var body: some View` (Views/NowPlaying/TrackInfoPopoverView.swift:37)
-- `static func inspect(_ track: MediaItem) async -> AudioSpecs` (Views/NowPlaying/TrackInfoPopoverView.swift:117)
+- `static func inspect(_ track: MediaItem) async -> AudioSpecs` (Views/NowPlaying/TrackInfoPopoverView.swift:102)
 
 ### TrackInfoPopoverView.AudioSpecs (struct)
 
@@ -1659,7 +1659,7 @@ Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:16`
 
 Used by: no other file.
 
-Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.NowPlaying, Design.TextSize, LibraryState, LibraryWriter, MediaItem, MediaLibrary, SearchService.Section, SocialFriends.State, SwipePager, TrailingSwipeMarker.View, Work
+Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
 
 - `var formatName: String` (Views/NowPlaying/TrackInfoPopoverView.swift:17)
 - `var sampleRateHz: Double?` (Views/NowPlaying/TrackInfoPopoverView.swift:18)
@@ -1677,7 +1677,7 @@ Declared: `Views/NowPlaying/PlaybackMenuContent.swift:244`
 
 Used by 1 files: `Views/MCUIHost/BackroomAccessories.swift` 1
 
-Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SocialFriends.State, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View
+Uses: AccessoryCircle, AddToPlaylist, DatabaseStore, Design, Design.Control, Design.TextSize, DotMenuButton, FavoriteSymbol, LibraryState, MediaItem, MenuSlidersView, MiniBarMenu, MusicBackend, PlaybackCoordinator, PlayerDotMenuButton, SearchService.Section, ShareKit, SliderMenuBuilder, SpeedPitchMenuContent, TapMenuButton, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View
 
 - `static func trackInfo(_ track: MediaItem, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:250)
 - `static func present(_ controller: UIViewController, from view: UIView?)` (Views/NowPlaying/PlaybackMenuContent.swift:259)
@@ -1708,7 +1708,7 @@ Declared: `Views/NowPlaying/UpNextList.swift:4`
 
 Used by 2 files: `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/QueueListView.swift` 2
 
-Uses: ArtworkView, Design, Design.Corner, Design.NowPlaying, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SocialFriends.State, TrailingSwipeMarker.View, UpNextRow
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, TrailingSwipeMarker.View, UpNextRow
 
 - `var onPlayUpNext: (Int) -> Void` (Views/NowPlaying/UpNextList.swift:5)
 - `var onEdges: (Bool, Bool) -> Void` (Views/NowPlaying/UpNextList.swift:6)
@@ -1721,7 +1721,7 @@ Declared: `Views/NowPlaying/UpNextList.swift:226`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: ArtworkView, Design, Design.Corner, Design.NowPlaying, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, SocialFriends.State, TrailingSwipeMarker.View, UpNextList
+Uses: ArtworkView, Design, Design.Corner, Design.Space, Design.TextSize, LibraryState, MediaItem, MusicBackend, PlaybackRules, QueueSwipeTip, TrailingSwipeMarker.View, UpNextList
 
 - `let item: MediaItem` (Views/NowPlaying/UpNextList.swift:227)
 - `let artists: String` (Views/NowPlaying/UpNextList.swift:228)
@@ -1738,12 +1738,12 @@ Extended in: `Views/NowPlaying/NativeNowPlaying.swift:29`
 
 ### LibraryState (from Backend-State)
 
-Extended in: `Views/NowPlaying/QueueListView.swift:531`
+Extended in: `Views/NowPlaying/QueueListView.swift:530`
 
-- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:532)
-- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:536)
-- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:541)
-- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:545)
+- `var queueSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:531)
+- `var upNextSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:535)
+- `var hasUpNext: Bool` (Views/NowPlaying/QueueListView.swift:540)
+- `var barSongs: [MediaItem]` (Views/NowPlaying/QueueListView.swift:544)
 
 ### UIView (a system type)
 
@@ -1772,7 +1772,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:323`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -1791,29 +1791,30 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
-### album (24 types)
+### album (25 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:704`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:728`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:380`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:412`
+- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:270`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:243`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:761`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
+- LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
+- SongShown: `Core/Library/SongShown.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -1827,7 +1828,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:312`
+- LibraryState: `Backend/State/LibraryState.swift:319`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -1838,9 +1839,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 
-### artist (20 types)
+### artist (21 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
@@ -1858,14 +1859,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:78`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1723`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:62`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
@@ -1880,7 +1882,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:356`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:341`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
@@ -1961,7 +1963,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### children (4 types)
 
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:123`
-- SliderMenuBuilder: `Views/NowPlaying/PlaybackMenuContent.swift:301`
+- SliderMenuBuilder: `Views/NowPlaying/PlaybackMenuContent.swift:300`
 - TapMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:161`
 - TapMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:193`
 
@@ -1986,7 +1988,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### color (7 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:432`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:373`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - SocialPerson: `Views/Social/SocialSample.swift:11`
@@ -2029,7 +2031,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -2060,7 +2062,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentTrack (3 types)
 
@@ -2098,7 +2100,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -2183,9 +2185,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:68`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1617`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2244,8 +2246,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:50`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:20`
 
-### isDeleted (2 types)
+### isDeleted (3 types)
 
+- PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:26`
 - RevisionHeader: `Core/History/HistoryModels.swift:74`
 - SongComment: `Views/NowPlaying/SongComments.swift:15`
 
@@ -2327,8 +2330,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
@@ -2345,9 +2348,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### label (23 types)
+### label (24 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -2356,13 +2359,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
 - SocialIconButton: `Views/Social/SocialProfile.swift:39`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
@@ -2405,12 +2409,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:8`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 
-### make (5 types)
+### make (6 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- SongShown: `Core/Library/SongShown.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
 
 ### makeBody (7 types)
@@ -2539,15 +2544,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:131`, `Views/Album/AlbumZoomPush.swift:161`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1606`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1605`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
 - SocialPush: `Views/Social/SocialView.swift:99`
 - SocialRoute: `Views/Social/SocialView.swift:119`
 
-### page (11 types)
+### page (12 types)
 
+- AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
@@ -2602,10 +2608,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### player (16 types)
 
-- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:128`
+- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:127`
 - BackroomController: `Views/MCUIHost/BackroomController.swift:9`
 - BackroomFavoriteButton: `Views/MCUIHost/BackroomAccessories.swift:105`
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:174`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:45`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:57`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:32`
@@ -2722,9 +2728,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRelevance: `Backend/Search/SearchProvider.swift:365`
 - SongComment: `Views/NowPlaying/SongComments.swift:20`
 
-### set (10 types)
+### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -2743,7 +2750,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### show (3 types)
 
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:115`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
 - SongComments: `Views/NowPlaying/SongComments.swift:154`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
@@ -2752,14 +2759,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongRow: `Views/Album/AlbumSongRow.swift:22`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
 
-### shown (16 types)
+### shown (17 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:389`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
+- HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -2785,7 +2793,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -2821,7 +2829,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:274`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -2868,7 +2876,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:365`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
@@ -2936,17 +2944,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:57`
 
-### version (13 types)
+### version (14 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:92`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
+- PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`
@@ -2958,7 +2967,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:232`
+- LibraryState: `Backend/State/LibraryState.swift:235`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
@@ -2972,7 +2981,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### view (3 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
-- BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:158`
+- BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
 
 ### watch (8 types)
@@ -2982,14 +2991,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:412`
+- LibraryState: `Backend/State/LibraryState.swift:420`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
 
 ### weight (3 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:28`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:431`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:372`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
 ### width (7 types)
@@ -2997,7 +3006,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:382`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:323`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`
 - TrailingFade: `Views/Shared/TrailingFade.swift:4`
