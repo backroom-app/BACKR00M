@@ -1,0 +1,200 @@
+# Backend-Duplicates
+
+Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 24 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Backend-Library (4), Backend-Albums (1), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
+
+Its types are used from: Views-QueueTab (2), Backend-Clean (1), Views-Social (1).
+
+## Files
+
+- `Backend/Duplicates/DuplicateLibrary.swift`: DuplicateLibrary, DuplicateLibrary.Info
+- `Backend/Duplicates/SongCopies.swift`: SongCopies
+
+## Types
+
+### DuplicateLibrary (class)
+
+Declared: `Backend/Duplicates/DuplicateLibrary.swift:5`
+
+Used by 2 files: `Views/QueueTab/DuplicatesView.swift` 7, `Views/QueueTab/QueueFileRows.swift` 1
+
+Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryScanner, MediaItem, MediaLibrary, SameRecording, SongCopies, TouchLog, Work
+
+- `static let shared` (Backend/Duplicates/DuplicateLibrary.swift:6)
+- `private(set) var groups: [DuplicateFinder.Group]` (Backend/Duplicates/DuplicateLibrary.swift:16)
+- `private(set) var checked` (Backend/Duplicates/DuplicateLibrary.swift:17)
+- `private(set) var toCheck` (Backend/Duplicates/DuplicateLibrary.swift:18)
+- `private(set) var looking` (Backend/Duplicates/DuplicateLibrary.swift:19)
+- `private(set) var tracks: [String: MediaItem]` (Backend/Duplicates/DuplicateLibrary.swift:20)
+- `private(set) var info: [String: Info]` (Backend/Duplicates/DuplicateLibrary.swift:21)
+- `var offerShown` (Backend/Duplicates/DuplicateLibrary.swift:22)
+- `var isChecking: Bool` (Backend/Duplicates/DuplicateLibrary.swift:27)
+- `var found: [DuplicateFinder.Group]` (Backend/Duplicates/DuplicateLibrary.swift:31)
+- `var archiveCount: Int` (Backend/Duplicates/DuplicateLibrary.swift:32)
+- `var archiveBytes: Int64` (Backend/Duplicates/DuplicateLibrary.swift:33)
+- `func refresh(offering: Bool = false)` (Backend/Duplicates/DuplicateLibrary.swift:35)
+- `func offerDismissed()` (Backend/Duplicates/DuplicateLibrary.swift:159)
+- `func keep(_ id: String)` (Backend/Duplicates/DuplicateLibrary.swift:164)
+- `func keepBest()` (Backend/Duplicates/DuplicateLibrary.swift:173)
+- `func archive(_ ids: [String])` (Backend/Duplicates/DuplicateLibrary.swift:178)
+
+### DuplicateLibrary.Info (struct)
+
+Declared: `Backend/Duplicates/DuplicateLibrary.swift:8`
+
+Used by 1 files: `Views/Social/SocialProfile.swift` 2
+
+Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryScanner, MediaItem, MediaLibrary, SameRecording, SongCopies, TouchLog, Work
+
+- `let quality: String` (Backend/Duplicates/DuplicateLibrary.swift:9)
+- `let bytes: Int64` (Backend/Duplicates/DuplicateLibrary.swift:10)
+- `let isLossless: Bool` (Backend/Duplicates/DuplicateLibrary.swift:11)
+- `let bitrate: Int` (Backend/Duplicates/DuplicateLibrary.swift:12)
+- `var codec` (Backend/Duplicates/DuplicateLibrary.swift:13)
+
+### SongCopies (enum)
+
+Declared: `Backend/Duplicates/SongCopies.swift:4`
+
+Used by 2 files: `Backend/Clean/CleanPipeline.swift` 2, `Backend/Duplicates/DuplicateLibrary.swift` 1
+
+Uses: MediaLibrary
+
+- `static func recordings() -> [[String]]` (Backend/Duplicates/SongCopies.swift:5)
+- `static func of(_ id: String) -> [String]` (Backend/Duplicates/SongCopies.swift:9)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### archive (2 types)
+
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:178`
+
+### archiveCount (2 types)
+
+- DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:74`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:32`
+
+### bitrate (3 types)
+
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:7`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:12`
+- ModuleStreamResult: `Backend/Modules/ModuleModels.swift:16`
+
+### bytes (6 types)
+
+- BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
+- ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
+- ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
+
+### checked (2 types)
+
+- CleanText: `Core/Clean/CleanRun.swift:174`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
+
+### codec (3 types)
+
+- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:17`
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:9`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:13`
+
+### found (8 types)
+
+- CleanText: `Core/Clean/CleanRun.swift:166`
+- CoverMisses: `Core/Artwork/SongCover.swift:140`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:5`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:26`
+- TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
+- TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
+
+### groups (6 types)
+
+- AlbumSection: `Backend/Models/Models.swift:145`
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
+- ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
+- DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
+
+### info (3 types)
+
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:318`
+- SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
+
+### isLossless (4 types)
+
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:12`
+- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:13`
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
+
+### keep (5 types)
+
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:16`
+- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+
+### of (8 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+
+### quality (4 types)
+
+- Album: `Backend/Models/Models.swift:92`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
+- QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
+
+### recordings (3 types)
+
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:77`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:5`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:37`
+
+### refresh (8 types)
+
+- ActivityFeed: `Backend/Support/WorkActivity.swift:263`
+- AlbumEdits: `Views/Album/AlbumEditPanel.swift:58`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
+- Lantern: `Backend/Support/Lantern+Device.swift:93`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:99`
+- MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+
+### tracks (16 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:645`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
+- CreateService: `Backend/Create/CreateService.swift:522`
+- CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
+- LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:263`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:330`
+- SocialRecap: `Views/Social/SocialSample.swift:78`
+- SocialRecapArtist: `Views/Social/SocialSample.swift:64`

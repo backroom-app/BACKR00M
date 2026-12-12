@@ -1,0 +1,333 @@
+# Core-Create
+
+Folder `Backroom/Core/Create`: 5 files, 7 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Import (2), Core-Shared (2), Core-Models (1), Core-Search (1).
+
+Its types are used from: Views-Create (2), Backend-Create (1), Debug (1), Views-Shared (1), Views-Social (1).
+
+## Files
+
+- `Core/Create/BackroomLink.swift`: BackroomLink
+- `Core/Create/DropUpload.swift`: DropUpload
+- `Core/Create/EmailCode.swift`: EmailCode
+- `Core/Create/PausingClock.swift`: PausingClock
+- `Core/Create/SocialSongFind.swift`: SocialSongFind, SocialSongFind.Shelf, SocialSongFind.Source
+
+## Types
+
+### BackroomLink (enum)
+
+Declared: `Core/Create/BackroomLink.swift:3`
+
+Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `Views/Social/SocialProfileCode.swift` 4
+
+- `static let site` (Core/Create/BackroomLink.swift:4)
+- `static let appScheme` (Core/Create/BackroomLink.swift:5)
+- `static let profileFolder` (Core/Create/BackroomLink.swift:6)
+- `static let songFolder` (Core/Create/BackroomLink.swift:7)
+- `static func profile(_ id: String) -> URL?` (Core/Create/BackroomLink.swift:11)
+- `static func appProfile(code: String) -> URL?` (Core/Create/BackroomLink.swift:15)
+- `static func text(_ url: URL) -> String` (Core/Create/BackroomLink.swift:19)
+- `static func song(_ catalogID: String) -> URL?` (Core/Create/BackroomLink.swift:23)
+- `static func appSong(id: String) -> URL?` (Core/Create/BackroomLink.swift:27)
+- `static func songID(from url: URL) -> String?` (Core/Create/BackroomLink.swift:31)
+- `static func profileID(from url: URL) -> String?` (Core/Create/BackroomLink.swift:42)
+- `static func profileID(fromScanned text: String) -> String?` (Core/Create/BackroomLink.swift:48)
+- `static func code(for id: String) -> String?` (Core/Create/BackroomLink.swift:52)
+- `static func id(fromCode code: String) -> String?` (Core/Create/BackroomLink.swift:61)
+
+### DropUpload (enum)
+
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:512`
+
+Used by: no other file.
+
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+
+- `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:513)
+
+### EmailCode (enum)
+
+Declared: `Core/Create/EmailCode.swift:3`
+
+Used by 1 files: `Views/Create/CreateView.swift` 5
+
+- `static let shortest` (Core/Create/EmailCode.swift:4)
+- `static let longest` (Core/Create/EmailCode.swift:5)
+- `static func digits(in text: String) -> String` (Core/Create/EmailCode.swift:8)
+- `static func canSubmit(_ code: String) -> Bool` (Core/Create/EmailCode.swift:12)
+- `static func submits(from old: String, to new: String) -> Bool` (Core/Create/EmailCode.swift:16)
+- `static func boxes(for code: String) -> Int` (Core/Create/EmailCode.swift:24)
+
+### PausingClock (struct)
+
+Declared: `Core/Create/PausingClock.swift:3`
+
+Used by 1 files: `Views/Create/CreateView.swift` 1
+
+- `func time(at now: TimeInterval) -> TimeInterval` (Core/Create/PausingClock.swift:7)
+- `mutating func run(_ on: Bool, at now: TimeInterval)` (Core/Create/PausingClock.swift:11)
+
+### SocialSongFind (enum)
+
+Declared: `Core/Create/SocialSongFind.swift:3`
+
+Used by 1 files: `Backend/Create/SocialSongFinder.swift` 4
+
+Uses: CatalogMerge, ImportMatch, ImportedSong, MediaItem, StoreLookup
+
+- `static let searchSize` (Core/Create/SocialSongFind.swift:19)
+- `static let warmMost` (Core/Create/SocialSongFind.swift:20)
+- `static func key(_ song: ImportedSong) -> String` (Core/Create/SocialSongFind.swift:22)
+- `static func query(_ song: ImportedSong) -> String` (Core/Create/SocialSongFind.swift:26)
+- `static func onPhone(_ song: ImportedSong, among songs: [MediaItem]) -> MediaItem?` (Core/Create/SocialSongFind.swift:30)
+- `static func ready(_ asked: ImportedSong, phone: [MediaItem], shelf: some Shelf) -> MediaItem?` (Core/Create/SocialSongFind.swift:36)
+- `static func item(_ asked: ImportedSong, phone: [MediaItem], shelf: some Shelf, search: (String, Int) async throws -> [MediaItem]) async -> MediaItem?` (Core/Create/SocialSongFind.swift:41)
+- `static func source(_ asked: ImportedSong, onPhone: Bool, kept: (title: String, artist: String)?) -> Source` (Core/Create/SocialSongFind.swift:53)
+- `static func pick(_ asked: ImportedSong, among hits: [(title: String, artist: String)]) -> Int?` (Core/Create/SocialSongFind.swift:59)
+- `static func chosen(_ asked: ImportedSong, among hits: [MediaItem]) -> MediaItem?` (Core/Create/SocialSongFind.swift:63)
+- `static func ready(_ asked: ImportedSong, onPhone: MediaItem?, kept: MediaItem?) -> MediaItem?` (Core/Create/SocialSongFind.swift:67)
+- `static func item(_ asked: ImportedSong, onPhone: MediaItem?, kept: MediaItem?, drop: () -> Void, search: () async -> MediaItem?) async -> MediaItem?` (Core/Create/SocialSongFind.swift:76)
+- `static func warming(_ asked: [ImportedSong], ready: (ImportedSong) -> Bool) -> [ImportedSong]` (Core/Create/SocialSongFind.swift:92)
+
+### SocialSongFind.Shelf (protocol)
+
+Declared: `Core/Create/SocialSongFind.swift:12`
+
+Used by: not traced (another type has the same name).
+
+Uses: CatalogMerge, ImportMatch, ImportedSong, MediaItem, StoreLookup
+
+- `func cached(_ key: String) -> StoreLookup<MediaItem>` (Core/Create/SocialSongFind.swift:13)
+- `func restore(_ key: String) async -> MediaItem?` (Core/Create/SocialSongFind.swift:14)
+- `func put(_ value: MediaItem, for key: String)` (Core/Create/SocialSongFind.swift:15)
+- `func invalidate(_ key: String)` (Core/Create/SocialSongFind.swift:16)
+
+### SocialSongFind.Source (enum)
+
+Declared: `Core/Create/SocialSongFind.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: CatalogMerge, ImportMatch, ImportedSong, MediaItem, StoreLookup
+
+Cases: phone, kept, doubted, catalog
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### cached (9 types)
+
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:144`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
+- ArtistPageLink: `Backend/Search/SearchService.swift:804`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
+- ImageStore: `Backend/Store/ImageStore.swift:168`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
+- Store: `Backend/Store/Store.swift:92`
+
+### chosen (2 types)
+
+- SocialSongFind: `Core/Create/SocialSongFind.swift:63`
+- SongCover.Facts: `Core/Artwork/SongCover.swift:41`
+
+### code (3 types)
+
+- AppleStorefront: `Backend/Search/AppleStorefront.swift:4`, `Backend/Search/AppleStorefront.swift:6`
+- BackroomLink: `Core/Create/BackroomLink.swift:52`
+- CreateService.APIError: `Backend/Create/CreateService.swift:41`
+
+### invalidate (2 types)
+
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:16`
+- Store: `Backend/Store/Store.swift:171`
+
+### item (19 types)
+
+- AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
+- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- HistorySongRow: `Views/History/HistoryPieces.swift:4`
+- HistorySongSection: `Views/History/HistorySongSection.swift:37`
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
+- LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
+- SocialPlay: `Views/Social/SocialSample.swift:97`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongShareSheet: `Views/Social/SongShareSheet.swift:6`
+- Toast: `Views/Shared/Toast.swift:26`
+- TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+
+### key (23 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:34`
+- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
+- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
+- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
+- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
+- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
+- HistoryHash: `Backend/History/HistoryHash.swift:4`
+- Lantern: `Backend/Support/Lantern.swift:81`
+- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
+- LibraryPin: `Core/Library/LibraryPinList.swift:17`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
+
+### longest (4 types)
+
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:220`
+- EmailCode: `Core/Create/EmailCode.swift:5`
+- SongLength: `Core/Shared/SongLength.swift:4`
+- TagText: `Core/Support/TagText.swift:4`
+
+### pick (5 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:140`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:336`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:59`
+- SongCover: `Core/Artwork/SongCover.swift:47`
+- TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
+
+### profile (3 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:11`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:439`
+- SocialSample: `Views/Social/SocialSample.swift:179`
+
+### put (4 types)
+
+- BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
+- ImageStore: `Backend/Store/ImageStore.swift:221`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
+- Store: `Backend/Store/Store.swift:158`
+
+### query (2 types)
+
+- SearchSession: `Views/Search/SearchView.swift:9`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:26`
+
+### ready (5 types)
+
+- CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
+
+### restore (8 types)
+
+- ClipRelease: `Core/Shared/ClipRelease.swift:42`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:147`
+- HistoryStore: `Backend/History/HistoryStore.swift:417`
+- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:97`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
+- Store: `Backend/Store/Store.swift:139`
+
+### run (11 types)
+
+- AMRFileListDump: `App/BackroomApp.swift:304`
+- BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:15`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
+- FrameDriver: `Views/Shared/SwipePager.swift:352`
+- PageSlideDriver: `Views/Shared/SwipePager.swift:155`
+- PausingClock: `Core/Create/PausingClock.swift:11`
+- SongMenu: `Views/Shared/SongMenu.swift:10`
+- Toast.Action: `Views/Shared/Toast.swift:14`
+
+### send (5 types)
+
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:125`
+- DropUpload: `Core/Create/DropUpload.swift:5`
+- SocialComposer: `Views/Social/SocialChatPage.swift:122`
+- SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
+- SongOutbox: `Views/Social/SongShareSheet.swift:258`
+
+### shortest (2 types)
+
+- EmailCode: `Core/Create/EmailCode.swift:4`
+- PlayCount: `Core/Library/PlayHistoryList.swift:15`
+
+### song (21 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:23`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:480`
+- LibraryState: `Backend/State/LibraryState.swift:274`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
+- QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
+- ShareKit: `Views/Shared/ShareKit.swift:39`
+- SocialChartSong: `Views/Social/SocialSample.swift:142`
+- SocialCover: `Views/Social/SocialSample.swift:283`
+- SocialMessage: `Views/Social/SocialChatPage.swift:11`
+- SocialNote: `Views/Social/SocialSample.swift:27`
+- SocialReaction: `Views/Social/SocialSample.swift:45`
+- SocialRecap: `Views/Social/SocialSample.swift:75`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:58`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:186`
+- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongRow: `Views/Album/AlbumSongRow.swift:9`
+- SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+
+### songID (2 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:31`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:40`
+
+### source (5 types)
+
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:16`
+- ImageKey: `Backend/Store/ImageStore.swift:39`
+- Lyrics: `Core/Models/MusicModels.swift:175`
+- MediaItem: `Core/Models/MusicModels.swift:30`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:53`
+
+### time (18 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:37`
+- ActivityRow: `Backend/Support/WorkActivity.swift:208`
+- HistoryText: `Core/History/HistoryText.swift:26`
+- Lantern.Mark: `Backend/Support/Lantern.swift:25`
+- LyricLine: `Core/Models/MusicModels.swift:164`
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
+- PausingClock: `Core/Create/PausingClock.swift:7`
+- PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
+- SocialChatSummary: `Views/Social/SocialSample.swift:35`
+- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialMessage: `Views/Social/SocialChatPage.swift:8`
+- SocialNote: `Views/Social/SocialSample.swift:28`
+- SocialReaction: `Views/Social/SocialSample.swift:47`
+- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SongComment: `Views/NowPlaying/SongComments.swift:12`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
