@@ -1,0 +1,6 @@
+test: scripts/tests/social-look.test.sh
+time: 2026-12-12T04:16:16Z
+head: 35b0cbd5e852d4d0b9ba4a9a1330ccd3815d9781
+exit: 1
+failure:
+The listening row in Social never disappears while signed in (owner, Dec 12): with no friend playing, it shows the samples like the rest of Social

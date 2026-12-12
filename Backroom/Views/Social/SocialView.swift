@@ -181,8 +181,8 @@ struct SocialFeed: View {
     @State private var liveOwner: String?
 
     private var notes: [SocialNote] {
-        guard let me = account.socialUserID else { return SocialSample.notes }
-        return liveOwner == me ? live : []
+        guard let me = account.socialUserID, liveOwner == me, !live.isEmpty else { return SocialSample.notes }
+        return live
     }
 
     var body: some View {
