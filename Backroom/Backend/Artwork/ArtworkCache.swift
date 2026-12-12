@@ -93,40 +93,13 @@ final class ArtworkCache {
     }
 
     private nonisolated static func fetch(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async -> ImageResult? {
-        var request = URLRequest(url: keepsOnDisk ? url : shrunkForFetch(url, pixels: pixels))
+        var request = URLRequest(url: keepsOnDisk ? url : PictureAddress.fetched(url, pixels: pixels))
         request.timeoutInterval = 8
         request.cachePolicy = .returnCacheDataElseLoad
         guard let fetched = await ImageStore.fetchRemote(url, request: request, maxPixel: pixels, keepOnDisk: keepsOnDisk) else {
             return nil
         }
         return ImageResult(ImagePayload(fetched.image), from: fetched.origin)
-    }
-
-    nonisolated static func shrunkForFetch(_ url: URL, pixels: Int) -> URL {
-        guard let host = url.host?.lowercased() else { return url }
-        let roundedUpToHundred = max(100, ((pixels + 99) / 100) * 100)
-        var text = url.absoluteString
-        let pattern: String
-        let prefix: String
-        if host.hasSuffix("mzstatic.com") {
-            pattern = "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$"
-            prefix = ""
-        } else if host.contains("dzcdn.net") {
-            pattern = "/([0-9]{2,5})x([0-9]{2,5})(-)"
-            prefix = "/"
-        } else {
-            return url
-        }
-        guard let regex = try? NSRegularExpression(pattern: pattern),
-              let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
-              let wRange = Range(match.range(at: 1), in: text),
-              let current = Int(text[wRange]), current > roundedUpToHundred,
-              let hRange = Range(match.range(at: 2), in: text), let height = Int(text[hRange]),
-              let whole = Range(match.range, in: text),
-              let tail = Range(match.range(at: 3), in: text) else { return url }
-        let scaledHeight = max(1, Int((Double(height) * Double(roundedUpToHundred) / Double(current)).rounded()))
-        text.replaceSubrange(whole, with: "\(prefix)\(roundedUpToHundred)x\(scaledHeight)\(text[tail])")
-        return URL(string: text) ?? url
     }
 }
 
