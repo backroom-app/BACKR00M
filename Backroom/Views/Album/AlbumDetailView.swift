@@ -1250,7 +1250,10 @@ struct AlbumDetailView: View {
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
-                                   side: ArtworkView.albumHeaderSide, fetch: true)
+                                   side: ArtworkView.albumHeaderSide, fetch: true,
+                                   // A neighbor page in an album pager is built
+                                   // but not shown: its cover holds still.
+                                   paused: !shownInPager)
             }
         }
         .overlay {
