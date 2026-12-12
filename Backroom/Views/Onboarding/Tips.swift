@@ -236,10 +236,13 @@ enum AppTips {
 final class MiniBarFrame: ObservableObject {
     static let shared = MiniBarFrame()
     @Published private(set) var frame: CGRect = .null
-    /// The bar has collapsed into the tab bar (scrolled down). Set by ContentView's watcher.
     @Published var minimized = false {
         // Read the new frame now, not on the next poll, so the Stats dots move with the bar.
-        didSet { if minimized != oldValue { DispatchQueue.main.async { self.update() } } }
+        didSet {
+            guard minimized != oldValue else { return }
+            update()
+            DispatchQueue.main.async { self.update() }
+        }
     }
     weak var bar: UIView? { didSet { start() } }
     weak var tabBar: UIView? { didSet { start() } }
@@ -265,7 +268,7 @@ final class MiniBarFrame: ObservableObject {
     private func update() {
         let target = shownBar
         guard target != frame || tabMoved else { return }
-        withAnimation(BottomStack.followsBar(from: lane) ? Animation.smooth : nil) {
+        withAnimation(BottomStack.followsBar(from: lane) ? Animation.spring(duration: BottomStack.followSeconds, bounce: 0) : nil) {
             frame = target
             refreshStack()
         }
