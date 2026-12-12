@@ -270,7 +270,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
-- NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 

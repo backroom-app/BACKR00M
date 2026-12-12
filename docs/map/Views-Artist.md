@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Artist`: 6 files, 17 types, 70 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (19), Backend-Search (17), Views-Shared (17), Views-Library (9), Backend-Store (7), Core-Search (5), Views-Album (5), Core-Artist (4), Backend-State (3), Core-Models (3), Backend-Artwork (2), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Work (2), Core-Support (2), Debug (2), Core-Album (1), Core-Library (1).
+Uses types from: Core-Shared (19), Backend-Search (17), Views-Shared (16), Views-Library (9), Backend-Artwork (7), Core-Search (5), Views-Album (5), Core-Artist (4), Backend-State (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-Support (2), Debug (2), Core-Album (1), Core-Library (1).
 
 Its types are used from: Views-Library (14), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -36,7 +36,7 @@ Declared: `Views/Artist/ArtistSectionHeader.swift:3`
 
 Used by 1 files: `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: ArtistSectionHeader, Design, Design.Page, Design.Space, Palette, Toast.Action, TrailingSwipeMarker.View
+Uses: ArtistSectionHeader, Design, Design.Page, Design.Space, Palette, TrailingSwipeMarker.View
 
 - `let text: String` (Views/Artist/ArtistSectionHeader.swift:4)
 - `var body: some View` (Views/Artist/ArtistSectionHeader.swift:6)
@@ -86,7 +86,7 @@ Declared: `Views/Artist/ArtistSectionHeader.swift:14`
 
 Used by 2 files: `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: ArtistEraTitle, Design, Design.Page, Design.Space, Palette, Toast.Action, TrailingSwipeMarker.View
+Uses: ArtistEraTitle, Design, Design.Page, Design.Space, Palette, TrailingSwipeMarker.View
 
 - `let title: String` (Views/Artist/ArtistSectionHeader.swift:15)
 - `let subtitle: String?` (Views/Artist/ArtistSectionHeader.swift:16)
@@ -417,7 +417,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Store/ImageStore.swift:242`
+- ImageStore: `Backend/Artwork/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
-- NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
+- NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
