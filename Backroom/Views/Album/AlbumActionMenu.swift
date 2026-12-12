@@ -183,101 +183,6 @@ struct DownloadedTrackDisc: View {
     }
 }
 
-// MARK: - Downloaded copies (a URL download, never the owner's own files)
-
-/// One place that answers "is this album's audio a download?" and that
-/// deletes those copies again. A downloaded album is addressed from two
-/// sides: the streaming row (its remote id is a key in the remote->local
-/// index) and the local file the scan turned that download into (id
-/// `local.<path>`). Both must resolve, or "Delete download" leaves the file
-/// behind and the album never goes back to streaming. The index is also what
-/// keeps the owner's OWN imports safe: a path that is not a value in it was
-/// never written by the downloader, so it is never deleted.
-@MainActor
-enum AlbumOfflineCopies {
-    /// Paths of the files the downloader wrote for these ids, in order and
-    /// without repeats.
-    static func downloadedPaths(forIDs ids: [String]) -> [String] {
-        var paths: [String] = []
-        for id in ids {
-            var path: String?
-            if id.hasPrefix("local.") {
-                let local = String(id.dropFirst("local.".count))
-                if OfflineDownloadManager.isDownloadedCopy(localPath: local) { path = local }
-            }
-            if path == nil, let url = OfflineDownloadManager.localURL(forRemoteID: id) {
-                path = url.path
-            }
-            guard let path, !path.isEmpty, !paths.contains(path) else { continue }
-            paths.append(path)
-        }
-        return paths
-    }
-
-    /// True when any of these rows already has a downloaded file behind it —
-    /// the album came from a URL, so its menu offers "Delete download"
-    /// instead of "Download Offline".
-    static func hasDownloads(_ ids: [String]) -> Bool {
-        !downloadedPaths(forIDs: ids).isEmpty
-    }
-
-    /// Delete the copies and forget their index entries so every row streams
-    /// again. The stream rows retired when these files landed are the album's
-    /// only other record of itself, so they come back too (resolved BEFORE the
-    /// index entries are dropped) — otherwise deleting a download empties the
-    /// album out of the Library.
-    static func remove(_ ids: [String]) async {
-        let paths = downloadedPaths(forIDs: ids)
-        var restoreIDs = ids
-        for path in paths {
-            restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-        }
-        var removedPaths: [String] = []
-        var emptiedFolders: [EmptiedFolder] = []
-        for path in paths {
-            // Never touch anything outside the app's own Documents tree.
-            guard path.contains("/Documents/") else { continue }
-            // Archive, not delete: older builds recorded fuzzy matches against
-            // the owner's OWN imports in the download index, and those entries
-            // can't be told apart now. Archive keeps any such file restorable
-            // (Settings > Archived Songs), where it can also be deleted for good.
-            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
-            removedPaths.append(path)
-            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
-            OfflineDownloadManager.forgetDownload(localPath: path)
-        }
-        EmptiedFolderPrompt.shared.offer(emptiedFolders)
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        // The user chose streaming for these: Auto Download must not re-fetch them.
-        AutoLibraryDownloader.optOut(ids: restoreIDs)
-        let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
-        if !retired.isEmpty { DatabaseStore.addToLibrary(retired) }
-        guard !removedPaths.isEmpty else { return }
-        await MediaLibrary.shared.refresh(forceScan: true)
-    }
-
-    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
-        var ids = album.tracks.map(\.id)
-        for item in files {
-            if let path = item.localFileURL?.path {
-                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-            }
-        }
-        let archived = LibraryScanner.archiveAlbum(tracks: files)
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-        guard !archived.moved.isEmpty else { return false }
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        for item in archived.moved {
-            if let path = item.localFileURL?.path {
-                OfflineDownloadManager.forgetDownload(localPath: path)
-            }
-        }
-        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
-        DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
-        return true
-    }
-}
-
 @MainActor
 final class EmptiedFolderPrompt: ObservableObject {
     static let shared = EmptiedFolderPrompt()
@@ -372,18 +277,18 @@ struct LocalAlbumMenu: View {
             // An album that came from a URL already has its files: the same
             // entry deletes those copies and puts the album back to
             // streaming, instead of downloading what is already on disk.
-            let downloadIDs = album.tracks.map(\.id)
             if album.sourceState() == .streamed {
-                if AlbumOfflineCopies.hasDownloads(downloadIDs) {
+                if AlbumDownloads.hasOwnCopies(album.tracks) {
                     Button {
-                        Task { await AlbumOfflineCopies.remove(downloadIDs) }
+                        let tracks = album.tracks
+                        Task { await AlbumDownloads.removeOwnCopies(tracks) }
                     } label: {
                         Label("Delete download", icon: DownloadMenuSymbol.name)
                     }
                 } else {
                     Button {
                         let tracks = album.tracks, title = album.title
-                        Task { await OfflineDownloadManager.shared.downloadBatch(tracks, label: title) }
+                        Task { await AlbumDownloads.download(tracks, label: title) }
                     } label: {
                         Label("Download Offline", icon: DownloadMenuSymbol.name)
                     }
@@ -513,11 +418,10 @@ private struct AlbumDeleteAlerts: ViewModifier {
 
     private func delete(_ album: LocalAlbum) {
         if LibraryScanner.albumHasLocalFiles(album.tracks) {
-            guard AlbumOfflineCopies.deleteAlbum(album, files: album.tracks) else { nothingFound = true; return }
+            guard AlbumDownloads.deleteAlbum(album, files: album.tracks) else { nothingFound = true; return }
         } else {
-            DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+            LibraryState.shared.apply(.albumDeleted(songIDs: Set(album.tracks.map(\.id))))
         }
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
         onRemoved()
     }
 }
