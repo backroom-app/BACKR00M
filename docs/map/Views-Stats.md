@@ -188,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:380`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
@@ -374,7 +374,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -385,8 +385,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`

@@ -139,8 +139,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (5 types)
+### keep (6 types)
 
+- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -179,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### tracks (16 types)
 

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (26), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Backend-Work (3), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (26), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -339,85 +339,85 @@ Uses: AlbumMoveTarget, CoverEditButtons, Design, Design.Space, TrailingSwipeMark
 
 ### AlbumEditDot (struct)
 
-Declared: `Views/Album/AlbumEditPanel.swift:307`
+Declared: `Views/Album/AlbumEditPanel.swift:302`
 
 Used by: no other file.
 
-Uses: AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `let action: () -> Void` (Views/Album/AlbumEditPanel.swift:308)
-- `var body: some View` (Views/Album/AlbumEditPanel.swift:310)
+- `let action: () -> Void` (Views/Album/AlbumEditPanel.swift:303)
+- `var body: some View` (Views/Album/AlbumEditPanel.swift:305)
 
 ### AlbumEditDotLayer (struct)
 
-Declared: `Views/Album/AlbumEditPanel.swift:373`
+Declared: `Views/Album/AlbumEditPanel.swift:368`
 
 Used by 1 files: `Views/Album/LocalAlbumView.swift` 1
 
-Uses: AlbumEditDot, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `let shown: Bool` (Views/Album/AlbumEditPanel.swift:374)
-- `let onTap: () -> Void` (Views/Album/AlbumEditPanel.swift:375)
-- `var body: some View` (Views/Album/AlbumEditPanel.swift:378)
+- `let shown: Bool` (Views/Album/AlbumEditPanel.swift:369)
+- `let onTap: () -> Void` (Views/Album/AlbumEditPanel.swift:370)
+- `var body: some View` (Views/Album/AlbumEditPanel.swift:373)
 
 ### AlbumEditDraft (class)
 
-Declared: `Views/Album/AlbumEditPanel.swift:55`; extended: `Views/Album/AlbumEditPanel.swift:323`
+Declared: `Views/Album/AlbumEditPanel.swift:50`; extended: `Views/Album/AlbumEditPanel.swift:318`
 
 Used by 1 files: `Views/Album/LocalAlbumView.swift` 3
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `let albumID: String` (Views/Album/AlbumEditPanel.swift:65)
-- `private(set) var saved: Fields` (Views/Album/AlbumEditPanel.swift:66)
-- `var fields: Fields` (Views/Album/AlbumEditPanel.swift:72)
-- `init(album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:76)
-- `var hasChanges: Bool` (Views/Album/AlbumEditPanel.swift:88)
-- `var canUndo: Bool` (Views/Album/AlbumEditPanel.swift:89)
-- `var canRedo: Bool` (Views/Album/AlbumEditPanel.swift:90)
-- `var staying: [String]` (Views/Album/AlbumEditPanel.swift:91)
-- `var leaving: [String]` (Views/Album/AlbumEditPanel.swift:92)
-- `func undo()` (Views/Album/AlbumEditPanel.swift:94)
-- `func redo()` (Views/Album/AlbumEditPanel.swift:100)
-- `func setOrder(_ ids: [String])` (Views/Album/AlbumEditPanel.swift:106)
-- `func send(_ songID: String, to albumID: String?)` (Views/Album/AlbumEditPanel.swift:112)
-- `func save()` (Views/Album/AlbumEditPanel.swift:116)
-- `static func moveTargets(excluding albumID: String) -> [AlbumMoveTarget]` (Views/Album/AlbumEditPanel.swift:324)
+- `let albumID: String` (Views/Album/AlbumEditPanel.swift:60)
+- `private(set) var saved: Fields` (Views/Album/AlbumEditPanel.swift:61)
+- `var fields: Fields` (Views/Album/AlbumEditPanel.swift:67)
+- `init(album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:71)
+- `var hasChanges: Bool` (Views/Album/AlbumEditPanel.swift:83)
+- `var canUndo: Bool` (Views/Album/AlbumEditPanel.swift:84)
+- `var canRedo: Bool` (Views/Album/AlbumEditPanel.swift:85)
+- `var staying: [String]` (Views/Album/AlbumEditPanel.swift:86)
+- `var leaving: [String]` (Views/Album/AlbumEditPanel.swift:87)
+- `func undo()` (Views/Album/AlbumEditPanel.swift:89)
+- `func redo()` (Views/Album/AlbumEditPanel.swift:95)
+- `func setOrder(_ ids: [String])` (Views/Album/AlbumEditPanel.swift:101)
+- `func send(_ songID: String, to albumID: String?)` (Views/Album/AlbumEditPanel.swift:107)
+- `func save()` (Views/Album/AlbumEditPanel.swift:111)
+- `static func moveTargets(excluding albumID: String) -> [AlbumMoveTarget]` (Views/Album/AlbumEditPanel.swift:319)
 
 ### AlbumEditDraft.Fields (struct)
 
-Declared: `Views/Album/AlbumEditPanel.swift:56`
+Declared: `Views/Album/AlbumEditPanel.swift:51`
 
 Used by: no other file.
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `var title` (Views/Album/AlbumEditPanel.swift:57)
-- `var artist` (Views/Album/AlbumEditPanel.swift:58)
-- `var genre` (Views/Album/AlbumEditPanel.swift:59)
-- `var year` (Views/Album/AlbumEditPanel.swift:60)
-- `var order: [String]` (Views/Album/AlbumEditPanel.swift:61)
-- `var moves: [String: String]` (Views/Album/AlbumEditPanel.swift:62)
+- `var title` (Views/Album/AlbumEditPanel.swift:52)
+- `var artist` (Views/Album/AlbumEditPanel.swift:53)
+- `var genre` (Views/Album/AlbumEditPanel.swift:54)
+- `var year` (Views/Album/AlbumEditPanel.swift:55)
+- `var order: [String]` (Views/Album/AlbumEditPanel.swift:56)
+- `var moves: [String: String]` (Views/Album/AlbumEditPanel.swift:57)
 
 ### AlbumEditPanel (struct)
 
-Declared: `Views/Album/AlbumEditPanel.swift:196`
+Declared: `Views/Album/AlbumEditPanel.swift:191`
 
 Used by 1 files: `Views/Album/LocalAlbumView.swift` 1
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `let draft: AlbumEditDraft` (Views/Album/AlbumEditPanel.swift:197)
-- `var onReset: () -> Void` (Views/Album/AlbumEditPanel.swift:198)
-- `var body: some View` (Views/Album/AlbumEditPanel.swift:207)
+- `let draft: AlbumEditDraft` (Views/Album/AlbumEditPanel.swift:192)
+- `var onReset: () -> Void` (Views/Album/AlbumEditPanel.swift:193)
+- `var body: some View` (Views/Album/AlbumEditPanel.swift:202)
 
 ### AlbumEditPanel.Tab (enum)
 
-Declared: `Views/Album/AlbumEditPanel.swift:200`
+Declared: `Views/Album/AlbumEditPanel.swift:195`
 
 Used by 2 files: `App/ContentView.swift` 2, `Views/Shared/HandIcons.swift` 1
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
 Cases: info, trim
 
@@ -427,12 +427,12 @@ Declared: `Views/Album/AlbumEditPanel.swift:7`
 
 Used by 2 files: `Views/Album/LocalAlbumView.swift` 3, `Views/Album/TagEditorPopoverView.swift` 3
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BottomChromeTop, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BottomChromeTop, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
 - `static func storeCover(albumTitle: String, disc: Int, _ makeData: () async -> Data?) async -> URL?` (Views/Album/AlbumEditPanel.swift:8)
-- `static func pastedCover() -> (() async -> Data?)?` (Views/Album/AlbumEditPanel.swift:19)
-- `static func applyCover(_ file: URL, to album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:32)
-- `static func resetTags(of album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:44)
+- `static func pastedCover() -> (() async -> Data?)?` (Views/Album/AlbumEditPanel.swift:14)
+- `static func applyCover(_ file: URL, to album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:27)
+- `static func resetTags(of album: LocalAlbum)` (Views/Album/AlbumEditPanel.swift:39)
 
 ### AlbumLandingMeter (class)
 
@@ -732,7 +732,7 @@ Uses: AddToPlaylist, AlbumBackdrop, AlbumDetailView, AlbumDetailView.RelatedAlbu
 
 - `let album: LocalAlbum` (Views/Album/LocalAlbumView.swift:726)
 - `init(album: LocalAlbum)` (Views/Album/LocalAlbumView.swift:732)
-- `var body: some View` (Views/Album/LocalAlbumView.swift:748)
+- `var body: some View` (Views/Album/LocalAlbumView.swift:744)
 
 ### AlbumZoomGrid (class)
 
@@ -749,15 +749,15 @@ Uses: AlbumBackdropBlur, AlbumDrawClock, AlbumOpenClock, AlbumPageActivity, Albu
 
 ### BottomChromeTop (class)
 
-Declared: `Views/Album/AlbumEditPanel.swift:336`
+Declared: `Views/Album/AlbumEditPanel.swift:331`
 
 Used by: no other file.
 
-Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, ArtworkStore, BoxRowPlace, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView, Work
+Uses: AlbumEditDot, AlbumEditDotLayer, AlbumEditDraft, AlbumEditDraft.Fields, AlbumEditPanel, AlbumEditPanel.Tab, AlbumEdits, AlbumMoveTarget, AlbumPresentation, ArtworkLimits, BoxRowPlace, Covers, DatabaseStore, DatabaseStore.TagOverride, Design, Design.Page, Design.Space, DestructiveButton, ImageStore, LibraryState, ListActionSection, LocalAlbum, SearchService.Section, SettingsSongRow, TabBarControllerProbe, TopBarButton, TrailingSwipeMarker.View, TrimManagerView
 
-- `var gap: CGFloat` (Views/Album/AlbumEditPanel.swift:337)
-- `func attach(_ tabs: UITabBarController)` (Views/Album/AlbumEditPanel.swift:341)
-- `func stop()` (Views/Album/AlbumEditPanel.swift:350)
+- `var gap: CGFloat` (Views/Album/AlbumEditPanel.swift:332)
+- `func attach(_ tabs: UITabBarController)` (Views/Album/AlbumEditPanel.swift:336)
+- `func stop()` (Views/Album/AlbumEditPanel.swift:345)
 
 ### CircleActionButton (struct)
 
@@ -1418,7 +1418,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:303`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -1473,7 +1473,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumID (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:65`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:60`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
@@ -1503,7 +1503,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -1545,7 +1545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:341`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:336`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
@@ -1554,17 +1554,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - LazyMenuItems: `Views/Album/AlbumRowDownloads.swift:231`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:29`
 
-### cached (9 types)
+### cached (10 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:839`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:92`
+- Store: `Backend/Store/Cache.swift:93`
 
 ### callAsFunction (2 types)
 
@@ -1579,7 +1580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:795`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
 
 ### center (3 types)
 
@@ -1661,7 +1662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### draft (2 types)
 
-- AlbumEditPanel: `Views/Album/AlbumEditPanel.swift:197`
+- AlbumEditPanel: `Views/Album/AlbumEditPanel.swift:192`
 - SocialComposer: `Views/Social/SocialChatPage.swift:121`
 
 ### drawGeneration (2 types)
@@ -1686,7 +1687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fields (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:72`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:67`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
@@ -1738,7 +1739,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### gap (7 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:332`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
@@ -1747,7 +1748,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### genre (4 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:59`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:29`
 - FileTags: `Core/Library/FileTags.swift:10`
 - MediaItem: `Core/Models/MusicModels.swift:33`
@@ -1835,7 +1836,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:689`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -1857,7 +1858,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:705`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:702`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -1882,7 +1883,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:704`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:701`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -1900,15 +1901,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:205`
 
-### load (15 types)
+### load (16 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:44`
+- Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:242`
-- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -1928,13 +1930,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:375`, `App/BackroomApp.swift:382`
+- LaunchProbe: `App/BackroomApp.swift:373`, `App/BackroomApp.swift:380`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### moveTargets (2 types)
 
 - AlbumEditCart: `Views/Album/AlbumEditPieces.swift:15`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:324`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:319`
 
 ### names (6 types)
 
@@ -2019,7 +2021,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onTap (3 types)
 
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:375`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:370`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:138`
 - SocialNotesRow: `Views/Social/SocialView.swift:230`
 
@@ -2042,7 +2044,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### order (7 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:61`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:56`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
@@ -2062,7 +2064,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2073,7 +2075,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
@@ -2186,7 +2188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### release (7 types)
 
@@ -2243,7 +2245,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -2257,7 +2259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -2269,7 +2271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### send (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:112`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
@@ -2277,7 +2279,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### setOrder (2 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:106`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:101`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:65`
 
 ### shelf (4 types)
@@ -2301,11 +2303,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:16`
+- Covers: `Backend/Artwork/Covers.swift:22`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -2380,7 +2382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -2408,8 +2410,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
@@ -2434,7 +2436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### status (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
@@ -2449,7 +2451,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
@@ -2531,7 +2533,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### undo (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:94`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:89`
 - HistoryStore: `Backend/History/HistoryStore.swift:389`
 - UndoLink: `Core/History/HistoryModels.swift:121`
 
@@ -2543,7 +2545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### year (10 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:55`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`

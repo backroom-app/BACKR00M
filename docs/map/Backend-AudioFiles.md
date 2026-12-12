@@ -1,14 +1,15 @@
 # Backend-AudioFiles
 
-Folder `Backroom/Backend/AudioFiles`: 2 files, 4 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/AudioFiles`: 3 files, 5 types, 35 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-AudioFiles (2), Backend-Lyrics (1), Backend-State (1), Backend-Work (1), Core-Models (1).
+Uses types from: Backend-Store (2), Core-AudioFiles (2), Core-Models (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-State (1), Backend-Work (1).
 
-Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplicates (1), Backend-Library (1).
+Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplicates (1), Backend-Library (1), Views-NowPlaying (1).
 
 ## Files
 
 - `Backend/AudioFiles/AudioFileFormat.swift`: AudioFileFormat, AudioFileFormat (extension)
+- `Backend/AudioFiles/AudioSpecs.swift`: AudioSpecs
 - `Backend/AudioFiles/SilenceTrimmer.swift`: SilenceTrimmer, SilenceTrimmer.TrimError, SilenceTrimmer.TrimResult
 
 ## Types
@@ -32,6 +33,27 @@ Uses: FLACMetadata
 - `var bitDepth: Int?` (Backend/AudioFiles/AudioFileFormat.swift:28)
 - `var sampleRateText: String` (Backend/AudioFiles/AudioFileFormat.swift:38)
 - `nonisolated static func read(_ url: URL, asset: AVURLAsset? = nil) async -> AudioFileFormat?` (Backend/AudioFiles/AudioFileFormat.swift:54)
+
+### AudioSpecs (struct)
+
+Declared: `Backend/AudioFiles/AudioSpecs.swift:5`
+
+Used by 1 files: `Views/NowPlaying/TrackInfoPopoverView.swift` 7
+
+Uses: AudioEnvelope, MediaItem, SameRecording, Store, StorePolicy
+
+- `var formatName: String` (Backend/AudioFiles/AudioSpecs.swift:6)
+- `var sampleRateHz: Double?` (Backend/AudioFiles/AudioSpecs.swift:7)
+- `var bitDepth: Int?` (Backend/AudioFiles/AudioSpecs.swift:8)
+- `var channels: Int?` (Backend/AudioFiles/AudioSpecs.swift:9)
+- `var fileSizeBytes: Int64?` (Backend/AudioFiles/AudioSpecs.swift:10)
+- `var estimatedBitrateKbps: Int?` (Backend/AudioFiles/AudioSpecs.swift:11)
+- `var peakDB: Float?` (Backend/AudioFiles/AudioSpecs.swift:12)
+- `var rmsDB: Float?` (Backend/AudioFiles/AudioSpecs.swift:13)
+- `var filePath: String?` (Backend/AudioFiles/AudioSpecs.swift:14)
+- `static func key(for track: MediaItem) -> String` (Backend/AudioFiles/AudioSpecs.swift:24)
+- `static func cached(for track: MediaItem) -> AudioSpecs?` (Backend/AudioFiles/AudioSpecs.swift:38)
+- `static func load(for track: MediaItem) async` (Backend/AudioFiles/AudioSpecs.swift:42)
 
 ### SilenceTrimmer (enum)
 
@@ -81,7 +103,20 @@ Names declared here that other types declare too. Check whether one of them alre
 ### bitDepth (2 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:28`
-- TrackInfoPopoverView.AudioSpecs: `Views/NowPlaying/TrackInfoPopoverView.swift:19`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:8`
+
+### cached (10 types)
+
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
+- AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
+- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
+- BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
+- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
+- Store: `Backend/Store/Cache.swift:93`
 
 ### codec (3 types)
 
@@ -121,6 +156,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:10`
 - SongDownload: `Backend/Playback/RangedDownload.swift:129`
 
+### filePath (2 types)
+
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:14`
+- SongKey: `Core/Library/SongKey.swift:24`
+
 ### headCut (2 types)
 
 - DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:291`
@@ -132,6 +172,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:13`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
+
+### load (16 types)
+
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AvatarPicture: `Views/Shared/AvatarImage.swift:57`
+- Covers: `Backend/Artwork/Covers.swift:50`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
+- ImageStore: `Backend/Artwork/ImageStore.swift:242`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
+- SearchGenres: `Views/Search/SearchGenres.swift:16`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:247`
+- VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
 
 ### read (10 types)
 

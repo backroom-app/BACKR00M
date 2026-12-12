@@ -68,6 +68,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private let policy: StorePolicy<Value>
     private var memory: LRUCache<Key, Entry>
     private var loads: [Key: Running] = [:]
+    private var asks = NewestByKey<Key>()
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
@@ -157,6 +158,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     func put(_ value: Value, for key: Key) {
         loads[key] = nil
+        asks.forget(key)
         keep(value, for: key)
     }
 
@@ -171,6 +173,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     func invalidate(_ key: Key) {
         clears += 1
         loads[key] = nil
+        asks.forget(key)
         memory.removeValue(forKey: key)
         guard policy.persistence == .disk else { return }
         let disk = disk
@@ -180,6 +183,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     func invalidateAll() {
         clears += 1
         loads = [:]
+        asks = NewestByKey<Key>()
         memory = LRUCache(limit: policy.memoryLimit)
         guard policy.persistence == .disk else { return }
         let disk = disk
@@ -194,15 +198,19 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                        _ subject: String?,
                        _ loader: @escaping @MainActor (StoreLoad<Value>) async throws -> Value) -> Running {
         let run = StoreLoad<Value>()
+        let ticket = asks.next(key)
         let shown = subject ?? (key as? String) ?? String(describing: key)
         let token = Activity.begin(.cache, policy.name, .text(shown))
         let task = Task {
             defer {
                 Activity.end(token, detail: run.failed ? "No result" : run.fromDisk ? "From disk" : nil)
-                if loads[key]?.load === run { loads[key] = nil }
+                if asks.holds(ticket) {
+                    loads[key] = nil
+                    asks.forget(key)
+                }
             }
             do {
-                return try await fill(key, run, loader)
+                return try await fill(key, run, ticket, loader)
             } catch {
                 run.failed = true
                 throw error
@@ -215,10 +223,11 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     private func fill(_ key: Key,
                       _ run: StoreLoad<Value>,
+                      _ ticket: NewestByKey<Key>.Ticket,
                       _ loader: @MainActor (StoreLoad<Value>) async throws -> Value) async throws -> Value {
         let disk = disk
         if policy.persistence == .disk, memory.peek(key) == nil, let saved = await Work.io.read({ disk.read(key) }),
-           loads[key]?.load === run, memory.peek(key) == nil {
+           asks.holds(ticket), memory.peek(key) == nil {
             memory.set(Entry(value: saved.value, stamped: saved.savedAt), for: key)
         }
         if let entry = memory.value(for: key) {
@@ -235,11 +244,11 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         do {
             value = try await loader(run)
         } catch {
-            guard hadOlder, !(error is StoreGone), loads[key]?.load === run, let shown = run.current else { throw error }
+            guard hadOlder, !(error is StoreGone), asks.holds(ticket), let shown = run.current else { throw error }
             run.failed = true
             return shown
         }
-        guard loads[key]?.load === run else { return memory.peek(key)?.value ?? value }
+        guard asks.holds(ticket) else { return memory.peek(key)?.value ?? value }
         keep(value, for: key)
         return value
     }

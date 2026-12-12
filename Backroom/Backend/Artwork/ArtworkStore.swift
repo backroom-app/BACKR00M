@@ -112,10 +112,10 @@ enum ArtworkStore {
         SongCover.rebased(url, folder: artworkFolder) { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    static func fetchRemoteArtwork(from url: URL) async -> Data? {
+    static func fetchRemoteArtwork(from url: URL, request asked: URLRequest? = nil) async -> Data? {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
-        var request = URLRequest(url: url)
-        request.timeoutInterval = ArtworkLimits.coverTimeout
+        var request = asked ?? URLRequest(url: url)
+        if asked == nil { request.timeoutInterval = ArtworkLimits.coverTimeout }
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
