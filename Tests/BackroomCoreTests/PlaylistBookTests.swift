@@ -143,6 +143,7 @@ struct PlaylistBookTests {
         _ = book.restore([(middle.id, PlaylistState(name: "Middle 2", items: ["a", "b"]))], known: book.knownItems, at: now)
         #expect(book.playlists.map(\.id) == [road.id, middle.id, night.id], "undo or restore of a playlist between two others leaves it where it was in the list")
         #expect(book.playlists[1].name == "Middle 2")
+        #expect(book.playlists[1].updatedAt == now && book.playlists[1].createdAt == then, "a restored playlist that already existed is marked changed now and keeps when it was made")
     }
 
     @Test func restoreWithAnUnknownSongChangesNothing() {
