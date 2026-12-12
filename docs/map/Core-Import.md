@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Import`: 2 files, 6 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (1), Core-Search (1).
+Uses types from: Core-Search (2), Core-Models (1).
 
 Its types are used from: Backend-Import (6), Views-Settings (3), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
 
@@ -19,7 +19,7 @@ Declared: `Core/Import/LibraryImportFile.swift:244`
 
 Used by 2 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Create/SocialSongFind.swift` 2
 
-Uses: CatalogMerge, ImportService, ImportedList, ImportedSong, LibraryImportFile
+Uses: ArtistCredit, CatalogMerge, ImportService, ImportedList, ImportedSong, LibraryImportFile
 
 - `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:245)
 
@@ -43,7 +43,7 @@ Declared: `Core/Import/LibraryImportFile.swift:15`
 
 Used by 2 files: `Backend/Import/ImportAppIcons.swift` 4, `Views/Settings/ImportLibraryView.swift` 3
 
-Uses: CatalogMerge, ImportMatch, ImportedList, ImportedSong, LibraryImportFile
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportedList, ImportedSong, LibraryImportFile
 
 Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, amazonMusic, soundcloud
 
@@ -60,7 +60,7 @@ Declared: `Core/Import/LibraryImportFile.swift:10`
 
 Used by 3 files: `Backend/Import/LibraryImporter.swift` 6, `Backend/Search/SpotifyClient.swift` 2, `Views/Settings/ImportLibraryView.swift` 1
 
-Uses: CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile
 
 - `var name: String` (Core/Import/LibraryImportFile.swift:11)
 - `var songs: [ImportedSong]` (Core/Import/LibraryImportFile.swift:12)
@@ -71,7 +71,7 @@ Declared: `Core/Import/LibraryImportFile.swift:3`
 
 Used by 5 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Views/Social/SocialSample.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportService, ImportedList, LibraryImportFile
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, LibraryImportFile
 
 - `let title: String` (Core/Import/LibraryImportFile.swift:4)
 - `let artist: String` (Core/Import/LibraryImportFile.swift:5)
@@ -84,7 +84,7 @@ Declared: `Core/Import/LibraryImportFile.swift:73`
 
 Used by 2 files: `Backend/Import/LibraryImporter.swift` 1, `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong
 
 - `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:79)
 - `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:90)
@@ -109,13 +109,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
 - LibraryState: `Backend/State/LibraryState.swift:269`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:218`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:276`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
@@ -136,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`

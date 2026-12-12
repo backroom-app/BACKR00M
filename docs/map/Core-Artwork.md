@@ -398,9 +398,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverMisses: `Core/Artwork/SongCover.swift:135`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 
-### names (5 types)
+### names (6 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - SavedFolder: `Backend/Store/SavedFolder.swift:119`
@@ -420,7 +421,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pick (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:140`
-- RecordingPick: `Core/Search/CatalogIdentity.swift:336`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:334`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:59`
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`

@@ -512,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lengthSlack (2 types)
 
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:61`
-- RecordingPick: `Core/Search/CatalogIdentity.swift:271`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:269`
 
 ### level (2 types)
 

@@ -101,7 +101,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:30`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:277`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
@@ -148,7 +148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rulesVersion (2 types)
 
-- RecordingPick: `Core/Search/CatalogIdentity.swift:270`
+- RecordingPick: `Core/Search/CatalogIdentity.swift:268`
 - SilenceTrimmer: `Backend/AudioFiles/SilenceTrimmer.swift:6`
 
 ### sampleRate (3 types)

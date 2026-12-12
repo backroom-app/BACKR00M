@@ -503,12 +503,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
 - TourController: `Views/Onboarding/Tour.swift:87`
 
-### key (24 types)
+### key (25 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
 - ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
@@ -590,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### resolve (4 types)
 
-- AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:113`
+- AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
 - LibraryState: `Backend/State/LibraryState.swift:265`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`

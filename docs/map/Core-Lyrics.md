@@ -96,10 +96,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
 
-### matches (3 types)
+### matches (4 types)
 
+- ArtistCredit: `Core/Search/ArtistCredit.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
-- LibraryTwin: `Core/Search/CatalogIdentity.swift:222`
+- LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 
 ### parse (5 types)

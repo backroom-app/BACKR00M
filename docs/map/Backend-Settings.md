@@ -148,10 +148,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:27`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:19`
 
-### keys (3 types)
+### keys (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:23`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 
 ### lockScreenLyrics (2 types)
