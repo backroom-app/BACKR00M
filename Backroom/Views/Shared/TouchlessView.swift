@@ -1,4 +1,7 @@
+import SwiftUI
 import UIKit
+
+protocol TouchlessRepresentable: UIViewRepresentable where UIViewType: TouchlessView {}
 
 class TouchlessView: UIView {
     override init(frame: CGRect) {
@@ -8,10 +11,10 @@ class TouchlessView: UIView {
 
     required init?(coder: NSCoder) { nil }
 
-    override var isUserInteractionEnabled: Bool {
+    override final var isUserInteractionEnabled: Bool {
         get { false }
         set {}
     }
 
-    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
+    override final func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
 }
