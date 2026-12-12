@@ -855,7 +855,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:78`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1718`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1063,7 +1063,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:684`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
@@ -1084,7 +1084,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:697`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
