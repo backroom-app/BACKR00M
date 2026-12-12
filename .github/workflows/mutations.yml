@@ -15,7 +15,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: mutations-${{ github.ref }}
+  group: mutations-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   shard:

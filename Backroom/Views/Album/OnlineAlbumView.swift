@@ -103,7 +103,7 @@ struct OnlineAlbumView: View {
         actions.append(AlbumMenuAction(title: "Download Offline", icon: DownloadMenuSymbol.name) {
             let items = tracks
             let title = album.title
-            Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+            Task { await AlbumDownloads.download(items, label: title) }
         })
         actions.append(AlbumMenuAction(title: "Add to Playlist…", icon: "text.badge.plus") {
             AddToPlaylist.present(tracks)
@@ -142,7 +142,7 @@ struct OnlineAlbumView: View {
                     },
                     onDownloadSong: { song in
                         guard let track = tracks.first(where: { $0.id == song.sourceID }) else { return }
-                        Task { await OfflineDownloadManager.shared.download(track) }
+                        Task { await AlbumDownloads.downloadSong(track) }
                     },
                     activeSourceID: player.currentTrack?.id,
                     activeIsPlaying: player.isPlaying,
@@ -152,7 +152,7 @@ struct OnlineAlbumView: View {
                         let partners = versionPartners
                         Task {
                             let all = await items + OnlineAlbumVersionsPage.tracks(of: partners)
-                            await OfflineDownloadManager.shared.downloadBatch(all, label: title)
+                            await AlbumDownloads.download(all, label: title)
                         }
                     } : nil,
                     onCancelAlbumDownload: {

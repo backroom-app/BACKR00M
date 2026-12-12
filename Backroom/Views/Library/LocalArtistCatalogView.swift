@@ -497,7 +497,7 @@ struct LocalArtistCatalogView: View {
                          downloadItems: section.tracks,
                          onDownload: {
                              let streams = section.tracks.filter(AlbumDownloads.isStream)
-                             Task { await OfflineDownloadManager.shared.downloadBatch(streams, label: section.name) }
+                             Task { await AlbumDownloads.download(streams, label: section.name) }
                          })
         }
         .task(id: section.id) { await loadTracks(of: section) }

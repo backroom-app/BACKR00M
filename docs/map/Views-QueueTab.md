@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (8), Views-Settings (4), Backend-Support (3), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (7), Views-Settings (4), Backend-Support (3), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Core-Downloads (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -106,7 +106,7 @@ Declared: `Views/QueueTab/QueueTabView.swift:3`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ActivityFeed, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadRing, LibraryState, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, QueueFileRows, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
+Uses: ActivityFeed, AlbumDownloads, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadBatchSnapshot, DownloadRing, LibraryState, OfflineDownloadManager, OfflineDownloadManager.JobProgress, QueueFileRows, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/QueueTab/QueueTabView.swift:12)
 
@@ -175,7 +175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:240`
+- LibraryState: `Backend/State/LibraryState.swift:256`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

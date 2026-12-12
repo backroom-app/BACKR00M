@@ -5,7 +5,7 @@ enum SourceState: Sendable {
     case streamed
 
     static func downloadedPaths() -> Set<String> {
-        Set(OfflineDownloadManager.loadRemap().values)
+        Set(AlbumDownloads.ownFiles().values)
     }
 
     fileprivate static func keys(_ paths: Set<String>) -> Set<String> {
