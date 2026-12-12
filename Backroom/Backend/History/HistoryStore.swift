@@ -254,7 +254,7 @@ final class HistoryStore {
         changeChunks.update(Self.changesFile(chunk), [recorded.operation.id.uuidString: recorded.operation])
         knownMonths.insert(chunk)
         saveHeads()
-        if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: OperationText.describe(recorded.operation), at: date) }
+        if offerUndo { undoOffer = UndoOffer(id: recorded.operation.id, text: "\(name: OperationText.describe(recorded.operation))", at: date) }
         revision += 1
     }
 
