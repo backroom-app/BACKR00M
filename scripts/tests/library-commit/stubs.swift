@@ -60,6 +60,7 @@ final class PlaylistStore {
     func rename(id: UUID, name: String) {}
     func reorder(id: UUID, orderedItemIDs: [String]) {}
     func delete(id: UUID) {}
+    func add(_ items: [MediaItem], to id: UUID) {}
     @discardableResult func create(id: UUID, name: String) -> UUID { id }
     func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
 }
