@@ -221,7 +221,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
 
 ### albums (12 types)
@@ -234,9 +234,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
-- SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
-- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
+- SearchService: `Backend/Search/SearchService.swift:25`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
 ### art (4 types)

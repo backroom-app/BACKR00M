@@ -481,7 +481,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### frame (2 types)
 
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:281`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:280`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### image (20 types)

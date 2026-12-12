@@ -265,27 +265,27 @@ Used by 2 files: `Views/NowPlaying/FlightVideo.swift` 7, `Views/NowPlaying/NowPl
 
 Uses: CoverPlayhead, Covers, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View, Work
 
-- `static var latestFrames: [URL: CGImage]` (Views/Shared/AnimatedCover.swift:195)
-- `static func storeFrame(_ frame: CGImage, for url: URL)` (Views/Shared/AnimatedCover.swift:200)
-- `static weak var nowPlaying: FrameVideoSource?` (Views/Shared/AnimatedCover.swift:207)
-- `static var fullBleedActive` (Views/Shared/AnimatedCover.swift:209)
-- `let url: URL` (Views/Shared/AnimatedCover.swift:210)
-- `init(url: URL)` (Views/Shared/AnimatedCover.swift:227)
-- `func setPaused(_ paused: Bool)` (Views/Shared/AnimatedCover.swift:268)
-- `func frame() -> CGImage?` (Views/Shared/AnimatedCover.swift:281)
+- `static func lastFrame(_ url: URL) -> CGImage?` (Views/Shared/AnimatedCover.swift:196)
+- `static func storeFrame(_ frame: CGImage, for url: URL)` (Views/Shared/AnimatedCover.swift:202)
+- `static weak var nowPlaying: FrameVideoSource?` (Views/Shared/AnimatedCover.swift:206)
+- `static var fullBleedActive` (Views/Shared/AnimatedCover.swift:208)
+- `let url: URL` (Views/Shared/AnimatedCover.swift:209)
+- `init(url: URL)` (Views/Shared/AnimatedCover.swift:226)
+- `func setPaused(_ paused: Bool)` (Views/Shared/AnimatedCover.swift:267)
+- `func frame() -> CGImage?` (Views/Shared/AnimatedCover.swift:280)
 
 ### FrameVideoView (struct)
 
-Declared: `Views/Shared/AnimatedCover.swift:301`
+Declared: `Views/Shared/AnimatedCover.swift:300`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
 Uses: CoverPlayhead, Covers, FrameVideoSource, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View, Work
 
-- `let paused: Bool` (Views/Shared/AnimatedCover.swift:304)
-- `let nowPlaying: Bool` (Views/Shared/AnimatedCover.swift:305)
-- `init(url: URL, paused: Bool = false, nowPlaying: Bool = false)` (Views/Shared/AnimatedCover.swift:307)
-- `var body: some View` (Views/Shared/AnimatedCover.swift:313)
+- `let paused: Bool` (Views/Shared/AnimatedCover.swift:303)
+- `let nowPlaying: Bool` (Views/Shared/AnimatedCover.swift:304)
+- `init(url: URL, paused: Bool = false, nowPlaying: Bool = false)` (Views/Shared/AnimatedCover.swift:306)
+- `var body: some View` (Views/Shared/AnimatedCover.swift:312)
 
 ### GlassField (enum)
 
@@ -1799,7 +1799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:326`
+- Shelf: `Backend/Store/Cache.swift:330`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -1892,7 +1892,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:295`
 - GlassFieldBox: `Views/Shared/ToolbarChrome.swift:201`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:240`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:225`
 
 ### finish (9 types)
 
@@ -1967,7 +1967,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### frame (2 types)
 
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:281`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:280`
 - MiniBarFrame: `Views/Onboarding/Tips.swift:241`
 
 ### from (3 types)
@@ -2235,8 +2235,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
@@ -2327,7 +2327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2707,12 +2707,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:540`
+- ContentView: `App/ContentView.swift:546`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
-- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:101`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
@@ -2808,7 +2808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:307`
+- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
 - Store: `Backend/Store/Cache.swift:115`
