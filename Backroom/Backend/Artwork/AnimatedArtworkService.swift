@@ -1,5 +1,4 @@
 import AVFoundation
-import CryptoKit
 import Foundation
 import MediaPlayer
 import OSLog
@@ -21,7 +20,7 @@ final class AnimatedArtworkService {
     private struct AlbumLinkKey: StoreKey {
         let raw: String
         var fileName: String {
-            SHA256.hash(data: Data(raw.utf8)).hex
+            Hashing.sha256Hex(raw)
         }
     }
 
