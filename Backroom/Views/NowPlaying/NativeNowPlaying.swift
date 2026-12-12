@@ -167,6 +167,7 @@ struct NowPlayingScreen: View {
             // no artist, title "Now Playing" — never stale metadata.
             let song = AlbumPresentation.makeSong(from: track, index: index)
             let missingSong = player.currentTrackMissing
+            let cover = player.displayCover(for: track)
             let sheetOpen = morphState.map { $0.phase != .collapsed } ?? isOpen
             // Up-next rows for the queue state's Continue Playing list
             // (everything after the current position in the play queue).
@@ -186,7 +187,8 @@ struct NowPlayingScreen: View {
             NowPlayingView(
                 song: missingSong ? Song(number: song.number, title: "Now Playing", durationSeconds: song.durationSeconds, backendIndex: song.backendIndex, sourceID: song.sourceID, discNumber: song.discNumber, unnumbered: song.unnumbered) : song,
                 artists: missingSong ? "" : ContentView.subtitle(for: track),
-                artworkURL: missingSong ? nil : track.artworkURL,
+                artworkURL: cover.url,
+                artworkDimmed: cover.dimmed,
                 isPlaying: Binding(
                     get: { player.isPlaying },
                     set: { player.setPlaying($0) }

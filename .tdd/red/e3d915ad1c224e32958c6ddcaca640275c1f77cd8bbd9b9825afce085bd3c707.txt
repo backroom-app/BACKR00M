@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/ArtistCreditTableTests.swift
+time: 2026-12-12T19:14:13Z
+tree: 0606c408d61c25133bf242c25aa814355dd5904d
+exit: 1
+failure:
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:144:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ 방탄소년단's Dynamite misses the same song credited to BTS
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:145:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ a friend's 방탄소년단 song misses BTS's copy
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ Adele's Hello matches The Adele Tribute & Adele Covers's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's Adele song plays The Adele Tribute & Adele Covers
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ &'s Hello matches Lionel Richie & Adele's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's & song plays Lionel Richie & Adele
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ The's Hello matches The Lionel Richie's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's The song plays The Lionel Richie
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ Beyonce's Halo matches Beyonce Tribute's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's Beyonce song plays Beyonce Tribute
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ Kris's Jump matches Kris Kross's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's Kris song plays Kris Kross
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:136:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ Lil Nas's Industry Baby matches Lil Nas X & Jack Harlow's song
+✘ Test anotherArtistsSongNeverMatches() recorded an issue at ArtistCreditTableTests.swift:137:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → 0) == nil
+↳ a friend's Lil Nas song plays Lil Nas X & Jack Harlow
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:144:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ Ty Dolla Sign's Bang misses the same song credited to Ty Dolla $ign & Future
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:145:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ a friend's Ty Dolla Sign song misses Ty Dolla $ign & Future's copy
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:144:13: Expectation failed: (ImportMatch.best(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ Røyksopp's Song misses the same song credited to Royksopp
+✘ Test theSameArtistSpelledAnotherWayMatches() recorded an issue at ArtistCreditTableTests.swift:145:13: Expectation failed: (SocialSongFind.pick(asked, among: [(otherTitle, otherArtist)]) → nil) == 0
+↳ a friend's Røyksopp song misses Royksopp's copy
+✘ Test anotherArtistsSongNeverMatches() failed after 0.024 seconds with 82 issues.
+✘ Test theSameArtistSpelledAnotherWayMatches() failed after 0.024 seconds with 18 issues.
+✘ Suite ArtistCreditTableTests failed after 0.025 seconds with 100 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.025 seconds with 100 issues.
