@@ -8,7 +8,9 @@ struct DownloadPhaseTests {
     private let doneJob = DownloadJobSnapshot(progress: 1, isCompleted: true, error: nil)
 
     @Test func trackStatus() {
-        #expect(TrackDownloadStatus.make(isOffline: false, job: failedJob) == .notDownloaded, "a failed download is not downloading")
+        #expect(TrackDownloadStatus.make(isOffline: false, job: failedJob).isFailed, "a failed download says it failed, not downloading")
+        #expect(TrackDownloadStatus.make(isOffline: true, job: failedJob) == .offline, "a song already on the phone never shows failed")
+        #expect(TrackDownloadStatus.make(isOffline: false, job: failedJob, skipped: true) == .skipped, "a preview-only video never shows failed")
         #expect(TrackDownloadStatus.make(isOffline: false, job: runningJob) == .downloading(0.5), "a running download is downloading")
         #expect(TrackDownloadStatus.make(isOffline: false, job: doneJob) == .notDownloaded, "a song whose downloaded file was deleted outside the app still shows as downloaded while its finished job is remembered")
         #expect(TrackDownloadStatus.make(isOffline: true, job: nil) == .offline, "a file on disk is offline")
@@ -24,6 +26,13 @@ struct DownloadPhaseTests {
         #expect(AlbumDownloadSummary.phase([.offline, .downloading(0.3)]) == .downloading, "any running download shows progress")
         #expect(AlbumDownloadSummary.phase([.offline, .notDownloaded, .downloading(0.3)]) == .downloading, "running wins over missing")
         #expect(AlbumDownloadSummary.phase([.notDownloaded, TrackDownloadStatus.make(isOffline: false, job: failedJob)]) == .idle, "a failed download goes back to the arrow")
+    }
+
+    @Test func albumFailure() {
+        let failed = TrackDownloadStatus.make(isOffline: false, job: failedJob)
+        #expect(AlbumDownloadSummary.failure([.offline, failed]) == "link expired", "the album names the first song that failed")
+        #expect(AlbumDownloadSummary.failure([.offline, .notDownloaded, .skipped]) == nil, "no failure, no mark")
+        #expect(AlbumDownloadSummary.fraction([.offline, failed]) == 0.5, "a failed song counts as not saved")
     }
 
     @Test func fractionsAndTaps() {

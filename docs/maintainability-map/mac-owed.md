@@ -25,6 +25,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Favorites read from LibraryState: QueueListView, NowPlayingView, AlbumRowDownloads, BackroomAccessories, LocalArtistCatalogView, PlaybackMenuContent, AlbumDetailView call LibraryState.shared.isFavorite; FavoritesStore.isFavorite deleted, set(_:_:favorite:) added; CreateService.swift:393 reads LibraryState.shared.favoriteSongs.
 - Threads front door (fifth writer): `Work.onMain` / `Work.main` (Work.swift, `MainActor.assumeIsolated` inside `DispatchQueue.main.async`); `Newest` (Core/Work) at its call sites: HomeExploreView, ArtistCatalogRegroup (`publish(token: Newest.Ticket)` from `Work.later`), PullDownToOpen's KeyboardPeek, SearchView's scope switch, HistoryStore, LyricsPane (LyricTurn deleted).
 
+- Downloads front door (fifth writer): `TrackDownloadStatus.failed(String)` and `isFailed`; `AlbumDownloads.failure(_:)`; AlbumRowDownloads switch and its Debug count take `.failed`; LocalAlbumView's orange mark and its alert text read `AlbumDownloads.failure(tracks)` (a saved song or a preview-only video no longer turns the album orange).
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
 - R13 (e), not built: the stand-alone program that runs copy-and-assign against Apple's Combine.
