@@ -62,6 +62,13 @@ enum SongCover {
         return .file(own, waiting: !exists(own))
     }
 
+    static func known(_ url: URL?, audioGone: Bool) -> Shown {
+        var shown: Shown
+        if let url { shown = url.isFileURL ? .file(url, waiting: false) : .remote(url) } else { shown = .none }
+        shown.dimmed = audioGone && url != nil
+        return shown
+    }
+
     static func rebased(_ url: URL?, folder: URL, exists: (URL) -> Bool) -> URL? {
         guard let url else { return nil }
         guard url.isFileURL else { return url }

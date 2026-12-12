@@ -1,0 +1,158 @@
+# Backend-Import
+
+Folder `Backroom/Backend/Import`: 2 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Import (6), Backend-Search (2), Backend-Library (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Search (1).
+
+Its types are used from: Views-Settings (2), Views-Search (1).
+
+## Files
+
+- `Backend/Import/ImportAppIcons.swift`: ImportAppIcons
+- `Backend/Import/LibraryImporter.swift`: LibraryImporter, LibraryImporter.Phase, LibraryImporter.Summary
+
+## Types
+
+### ImportAppIcons (class)
+
+Declared: `Backend/Import/ImportAppIcons.swift:4`
+
+Used by 1 files: `Views/Settings/ImportLibraryView.swift` 1
+
+Uses: ITunesProvider, ImportService
+
+- `static let shared` (Backend/Import/ImportAppIcons.swift:5)
+- `private(set) var icons: [ImportService: URL]` (Backend/Import/ImportAppIcons.swift:7)
+- `func load() async` (Backend/Import/ImportAppIcons.swift:10)
+
+### LibraryImporter (class)
+
+Declared: `Backend/Import/LibraryImporter.swift:5`
+
+Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
+
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, LocalSearchIndex, MediaItem, Work
+
+- `static let shared` (Backend/Import/LibraryImporter.swift:6)
+- `private(set) var phase` (Backend/Import/LibraryImporter.swift:22)
+- `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:35)
+- `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:40)
+- `func resume()` (Backend/Import/LibraryImporter.swift:56)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:158)
+
+### LibraryImporter.Phase (enum)
+
+Declared: `Backend/Import/LibraryImporter.swift:15`
+
+Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
+
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, LocalSearchIndex, MediaItem, Work
+
+Cases: idle, working, stopped, finished
+
+### LibraryImporter.Summary (struct)
+
+Declared: `Backend/Import/LibraryImporter.swift:8`
+
+Used by: no other file.
+
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, LocalSearchIndex, MediaItem, Work
+
+- `var lists` (Backend/Import/LibraryImporter.swift:9)
+- `var found` (Backend/Import/LibraryImporter.swift:10)
+- `var total` (Backend/Import/LibraryImporter.swift:11)
+- `var missed: [ImportedSong]` (Backend/Import/LibraryImporter.swift:12)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### found (7 types)
+
+- CleanText: `Core/Clean/CleanRun.swift:166`
+- CoverMisses: `Core/Artwork/SongCover.swift:140`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:26`
+- TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
+- TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
+
+### lists (2 types)
+
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:79`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
+
+### load (15 types)
+
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
+- AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AvatarPicture: `Views/Shared/AvatarImage.swift:57`
+- CoverPicture: `Views/Social/SongShareSheet.swift:242`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
+- ImageStore: `Backend/Store/ImageStore.swift:241`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
+- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SearchGenres: `Views/Search/SearchGenres.swift:16`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:247`
+- VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
+
+### missed (2 types)
+
+- CoverMisses: `Core/Artwork/SongCover.swift:135`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
+
+### phase (9 types)
+
+- AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:62`
+- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:36`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
+- NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
+- SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
+
+### resume (4 types)
+
+- AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
+- MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1207`
+
+### start (24 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
+- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
+- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- CleanFade: `Core/Clean/CleanPlan.swift:18`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
+- HeardWord: `Core/Clean/CleanPlan.swift:5`
+- ImageStore: `Backend/Store/ImageStore.swift:249`
+- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
+- LyricWord: `Core/Models/MusicModels.swift:156`
+- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
+- PlaySession: `Core/History/PlaySessions.swift:7`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
+- ScreenPictures: `Debug/ScreenPictures.swift:23`
+- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
+- SocialListening: `Views/Social/SocialProfile.swift:308`
+- StatsDay: `Views/Stats/StatsGraph.swift:11`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:106`
+
+### total (3 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
