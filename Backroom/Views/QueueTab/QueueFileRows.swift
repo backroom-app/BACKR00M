@@ -3,7 +3,7 @@ import SwiftUI
 private struct FileLists: Sendable {
     let missing: [MediaItem]?
     let archived: [LibraryScanner.ArchivedAudioFile]
-    let artwork: [ArtworkStore.AlbumArtworkOptions]
+    let artwork: [Covers.AlbumChoices]
 }
 
 struct QueueFileRows: View {
@@ -12,7 +12,7 @@ struct QueueFileRows: View {
     private let state = LibraryState.shared
     @State private var missingTracks: [MediaItem] = []
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
-    @State private var artworkAlbums: [ArtworkStore.AlbumArtworkOptions] = []
+    @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var confirmRegenerate = false
     @State private var databaseMessage: String?
 
@@ -70,7 +70,7 @@ struct QueueFileRows: View {
             let read = await Work.background {
                 FileLists(missing: scanning ? nil : DatabaseStore.missingTracks(),
                           archived: LibraryScanner.listArchivedFiles(),
-                          artwork: ArtworkStore.artworkChoicesModel().filter { $0.hasChoices })
+                          artwork: Covers.albumChoices().filter { $0.hasChoices })
             }
             guard !Task.isCancelled else { return }
             if let missing = read.missing, !library.isScanning { missingTracks = missing }

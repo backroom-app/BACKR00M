@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 24 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Albums (1), Backend-AudioFiles (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
+Uses types from: Backend-State (2), Backend-Albums (1), Backend-AudioFiles (1), Backend-Library (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
 
 Its types are used from: Views-QueueTab (2), Backend-Clean (1).
 
@@ -19,7 +19,7 @@ Declared: `Backend/Duplicates/DuplicateLibrary.swift:5`
 
 Used by 2 files: `Views/QueueTab/DuplicatesView.swift` 7, `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryScanner, MediaItem, MediaLibrary, SameRecording, SongCopies, TouchLog, Work
+Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryState, MediaItem, SameRecording, SongCopies, TouchLog, Work
 
 - `static let shared` (Backend/Duplicates/DuplicateLibrary.swift:6)
 - `private(set) var groups: [DuplicateFinder.Group]` (Backend/Duplicates/DuplicateLibrary.swift:16)
@@ -34,10 +34,10 @@ Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, File
 - `var archiveCount: Int` (Backend/Duplicates/DuplicateLibrary.swift:32)
 - `var archiveBytes: Int64` (Backend/Duplicates/DuplicateLibrary.swift:33)
 - `func refresh(offering: Bool = false)` (Backend/Duplicates/DuplicateLibrary.swift:35)
-- `func offerDismissed()` (Backend/Duplicates/DuplicateLibrary.swift:159)
-- `func keep(_ id: String)` (Backend/Duplicates/DuplicateLibrary.swift:164)
-- `func keepBest()` (Backend/Duplicates/DuplicateLibrary.swift:173)
-- `func archive(_ ids: [String])` (Backend/Duplicates/DuplicateLibrary.swift:178)
+- `func offerDismissed()` (Backend/Duplicates/DuplicateLibrary.swift:157)
+- `func keep(_ id: String)` (Backend/Duplicates/DuplicateLibrary.swift:162)
+- `func keepBest()` (Backend/Duplicates/DuplicateLibrary.swift:171)
+- `func archive(_ ids: [String])` (Backend/Duplicates/DuplicateLibrary.swift:176)
 
 ### DuplicateLibrary.Info (struct)
 
@@ -45,7 +45,7 @@ Declared: `Backend/Duplicates/DuplicateLibrary.swift:8`
 
 Used by: no other file.
 
-Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryScanner, MediaItem, MediaLibrary, SameRecording, SongCopies, TouchLog, Work
+Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryState, MediaItem, SameRecording, SongCopies, TouchLog, Work
 
 - `let quality: String` (Backend/Duplicates/DuplicateLibrary.swift:9)
 - `let bytes: Int64` (Backend/Duplicates/DuplicateLibrary.swift:10)
@@ -59,7 +59,7 @@ Declared: `Backend/Duplicates/SongCopies.swift:4`
 
 Used by 2 files: `Backend/Clean/CleanPipeline.swift` 2, `Backend/Duplicates/DuplicateLibrary.swift` 1
 
-Uses: MediaLibrary
+Uses: LibraryState
 
 - `static func recordings() -> [[String]]` (Backend/Duplicates/SongCopies.swift:5)
 - `static func of(_ id: String) -> [String]` (Backend/Duplicates/SongCopies.swift:9)
@@ -68,10 +68,12 @@ Uses: MediaLibrary
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### archive (2 types)
+### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:178`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- LibraryFiles: `Backend/State/LibraryState.swift:729`
+- LibraryState: `Backend/State/LibraryState.swift:758`
 
 ### archiveCount (2 types)
 
@@ -137,10 +139,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (5 types)
+### keep (6 types)
 
+- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -167,7 +170,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:77`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:37`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:34`
 
 ### refresh (7 types)
 
@@ -177,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### tracks (16 types)
 
@@ -192,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:263`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:264`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:365`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
