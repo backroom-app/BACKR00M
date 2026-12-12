@@ -1,21 +1,27 @@
-# Hand-off: third writer (Playback, Downloads, Clean, Create, Search, Modules), Dec 12 evening
+# Hand-off: third writer, Dec 12 evening (session_017c3W6qMjG3xpSj1WVqdSyT)
 
-Session session_017c3W6qMjG3xpSj1WVqdSyT. Reports to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. Its standing aim (18:49 and 18:54 UTC): untangle Backend in these folders so each job has one path; first job: one download / playback answer per song for the library writer's `SongShown` (session_017c3W6pai5idm3uDsWkoQBG). Cache, threads, Artwork and .github: session_017c3W6sutanqrexJikegUuD (ask before touching Artwork).
+Successor's two areas: threads (late answers) and downloads. Plan rules (main chat, 19:50): a folder per job with one front-door file; the reviewer session_017c3W6teX8qQxMY4Vf6mKn3 reads a front door before callers move; a big move is done only when an iPhone build of it passed. Others: song state session_017c3W6pai5idm3uDsWkoQBG (`SongShown`, reads my answers), covers and cache session_017c3W6sutanqrexJikegUuD (Store API, `CacheMisses`; ask before touching Artwork). I claimed Backend/Support/Work.swift for threads.
 
-## Pushed
-- 6a11e3fa: moving covers (`ArtworkLimits.motionLeft(servedMotion: nil)`, `MotionShown.shows(knownAlbumID:)`); `TrackDownloadStatus` (a finished job without a file is not a download; every id of a song counts); `AlbumDownloads.saved` / `isSaved` / `savedFile(for:)` read by the album check, rows, loading ring, preloads, auto-downloads, Make Clean, OnlineAlbumView; the grid tile ring reads `AlbumDownloads.phase` / `.fraction`.
-- Next push (gated as the hand-off was written): `ArtistCredit` (Core/Search/ArtistCredit.swift) for ImportMatch, SocialSongFind, `CatalogMerge.leadingArtist`; `RecordingPick.sharesArtist` and its score read it. Table test: Tests/BackroomCoreTests/ArtistCreditTableTests.swift (121 pairs).
+## Threads: 110 places outside Work.swift (rough grep, MCUI and Chroma left out)
+- Spellings counted: `Task.detached`, `DispatchQueue.`, `Task.sleep`, `Timer.`, `asyncAfter`, hand-made `generation += 1`. Most: Debug 23, Views/NowPlaying 18, Backend/Playback 11, Views/Search 8, Backend/Modules 6, App 5.
+- Work.swift has: `background` (2 forms), `later`, `deadline` (+ `DeadlinePassed`), `value(of:within:)`, `watchMainThread`, `Latch` (signal / take / wait), `Lane` (serial write / read / flush / flushBlocking).
+- Lacks: "only the newest answer counts" (one type for the hand-made generation counters in PlaybackCoordinator, Search, History and views) and a named "back to the main thread". Old spellings to make unavailable afterwards (Core/Shared/Unavailable.swift pattern), then delete `scripts/one-work.sh` + baseline and the sleep / timer lint rules the compiler then covers.
 
-## Download answer: what is left (told to the library writer)
-- `TrackDownloadStatus` has no `.waiting` (a pending batch after relaunch, `OfflineDownloadManager.pendingBatches`) and no `.failed` (job error; only `AlbumDownloadIcon`'s orange mark in LocalAlbumView reads it, straight from `OfflineDownloadManager.state`). Add both as cases, decided in Core, and move AlbumDownloadIcon onto them.
-- A twin (regular/deluxe) counts as saved only once playback recorded the match (`fallbackMatchURL`); no per-row twin search.
-- Still reading the download index directly: `AlbumOfflineCopies` (delete: downloader's own files only, on purpose), CreateService (needs the downloader's own copy), PlaybackCoordinator.playbackURL (picks the file; could read `AlbumDownloads.savedFile` first, then the async twin search).
-- OfflineDownloadManager lives in Backend/Library (library writer's folder).
+## Downloads: every edge case and what the code does today (after 6a11e3fa)
+- One answer: `TrackDownloadStatus.of(item:job:saved:)` (Core/Downloads/AlbumDownloadSummary.swift), fed by `AlbumDownloads.saved(id)` = download index or recorded match file; `isSaved(item)` / `savedFile(for:)` read every id (`MediaItem.remoteIDs`).
+- Half downloaded album: phase idle, fraction counts saved songs; tile ring and page ring read the same `AlbumDownloads.fraction`.
+- Cancelled midway: `cancel` drops unfinished jobs and saves the ids as removed; row shows the arrow.
+- Failed: job error -> row `.notDownloaded`; only `AlbumDownloadIcon` (LocalAlbumView) shows the orange mark, reading `OfflineDownloadManager.state` directly. TODO: a `.failed` case.
+- File deleted outside the app: index entry kept, `localURL` checks the file, so not saved; a finished job no longer counts (fixed).
+- App closed mid-download: jobs are memory only; the batch is saved (`pendingBatches`) and resumes online; meanwhile rows show the arrow. TODO: a `.waiting` case.
+- Downloaded twice / under two ids: both ids recorded; any id counts.
+- Same recording on two albums, regular / deluxe: counts only once playback recorded the match (`fallbackMatchURL`); no per-row twin search (async in `localFallback`).
+- Stream copy (preload) next to a file: preload is "plays without network" (savedOnPhone, loading ring), never "downloaded".
+- Dead stream link / a tap while another song loads: playback side, not mapped yet (`SongLoading`, `PlaybackResolver`, `StartPlayback`).
+- Still reading the index directly on purpose: `AlbumOfflineCopies` (delete only the downloader's files), CreateService (own copy). Could move: `PlaybackCoordinator.playbackURL`. `OfflineDownloadManager` lives in Backend/Library.
 
-## Playback answer: not started
-- Loading: `SongLoading` (set only by PlaybackCoordinator, `savedOnPhone`); playing/paused: PlaybackCoordinator. Map every path before changing: start (`StartPlayback`), loading mark, stream pick (`PlaybackResolver` + `RecordingPick`), dead link renewal.
+## Pushed with this hand-off
+- `ArtistCredit` (Core/Search): ImportMatch, SocialSongFind, `leadingArtist`, `RecordingPick` read it; 121-pair table in ArtistCreditTableTests. Six scripts compile CatalogIdentity.swift alone and now list ArtistCredit.swift too.
 
 ## Tools (gone with the container)
-- Swift 6.2.4 in /opt/swift (download.swift.org ubuntu24.04 tarball; resume with `curl -C -`), `scripts/ci-tools.sh` after `dpkg --configure -a --force-confold`. Run the gate in a worktree: `CI= ./gate.sh`, ~25 min, PATH with /opt/swift/usr/bin and LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib.
-- A red proof records the parent tree: after any commit lands under the fix, move the code aside and run `scripts/tdd-red.sh` again.
-- Six scripts compile CatalogIdentity.swift alone; they now list ArtistCredit.swift too. Any new Core file CatalogIdentity reads must be added there.
+- Swift 6.2.4 in /opt/swift (download.swift.org ubuntu24.04 tarball, `curl -C -` to resume); `scripts/ci-tools.sh` after `dpkg --configure -a --force-confold`. Gate in a worktree: `CI= ./gate.sh`, ~25 min. A red proof records the parent tree: after anything lands under the fix, re-record it. A tests-only commit that edits a script line still needs a `Test-edit:` naming it.
