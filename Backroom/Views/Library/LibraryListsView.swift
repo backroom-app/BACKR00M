@@ -9,15 +9,9 @@ enum MediaGrid {
 final class LibraryListsMemo {
     static let shared = LibraryListsMemo()
 
-    struct ArtistRow: Identifiable {
-        let name: String
-        let count: Int
-        var id: String { name }
-    }
-
     private let allIDs = VersionedMemo<[String]>()
     private let songLists = VersionedMemo<[String]>()
-    private let artistRows = VersionedMemo<[ArtistRow]>()
+    private let artistRows = VersionedMemo<[LibraryArtistRow]>()
     private let foldedRecent = VersionedMemo<[LocalAlbum]>()
     private let artistLookups = VersionedMemo<LibraryArtistLookup>()
     private let artistIndexes = VersionedMemo<ArtistSongIndex>()
@@ -39,7 +33,7 @@ final class LibraryListsMemo {
 
     func libraryTracks(_ state: LibraryState) -> [MediaItem] {
         allIDs.value(version: state.contentVersion) {
-            state.albumIDs.flatMap { id in state.album(id)?.tracks.map(\.id) ?? [] }
+            LibraryLists.songIDs(albumIDs: state.albumIDs) { state.album($0)?.tracks.map(\.id) }
         }
         .compactMap { state.song($0) }
     }
@@ -59,14 +53,9 @@ final class LibraryListsMemo {
         artistIndexes.value(version: state.contentVersion) { artistLookup(state).matchIndex() }
     }
 
-    func artists(_ state: LibraryState) -> [ArtistRow] {
+    func artists(_ state: LibraryState) -> [LibraryArtistRow] {
         artistRows.value(version: state.contentVersion) {
-            artistLookup(state).named
-                .map { ArtistRow(name: $0.key, count: $0.value.count) }
-                .sorted {
-                    if $0.count != $1.count { return $0.count > $1.count }
-                    return $0.name.localizedStandardCompare($1.name) == .orderedAscending
-                }
+            LibraryLists.artistRows(artistLookup(state).named)
         }
     }
 }
@@ -86,26 +75,13 @@ struct LibrarySongsView: View {
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
 
-    private enum Sort: String, CaseIterable, Identifiable {
-        case recent, title, artist, album
-        var id: String { rawValue }
-        var label: String {
-            switch self {
-            case .recent: return "Recently Added"
-            case .title: return "Title"
-            case .artist: return "Artist"
-            case .album: return "Album"
-            }
-        }
-    }
-
     /// Sort is a plain UserDefaults string (no @AppStorage: the binding below
     /// wants a non-optional enum and @AppStorage's string bridging would
     /// store the enum raw value anyway — same key, same effect).
-    @State private var sortRaw = FileDefaults.shared.string(forKey: "AMRLibrarySongsSort") ?? Sort.recent.rawValue
+    @State private var sortRaw = FileDefaults.shared.string(forKey: "AMRLibrarySongsSort") ?? LibrarySongSort.recent.rawValue
 
-    private var sort: Sort {
-        Sort(rawValue: sortRaw) ?? .recent
+    private var sort: LibrarySongSort {
+        LibrarySongSort(raw: sortRaw)
     }
 
     private var items: [MediaItem] {
@@ -116,42 +92,7 @@ struct LibrarySongsView: View {
     }
 
     private func ordered(_ all: [MediaItem]) -> [MediaItem] {
-        switch sort {
-        case .recent:
-            return all.sorted {
-                let l = $0.dateAdded ?? .distantPast
-                let r = $1.dateAdded ?? .distantPast
-                if l != r { return l > r }
-                return $0.title.localizedStandardCompare($1.title) == .orderedAscending
-            }
-        case .title:
-            return all.sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
-        case .artist:
-            let place = albumPlace()
-            return all.sorted {
-                let artist = $0.artistName.localizedStandardCompare($1.artistName)
-                if artist != .orderedSame { return artist == .orderedAscending }
-                return Self.albumOrder($0, $1, place)
-            }
-        case .album:
-            let place = albumPlace()
-            return all.sorted { Self.albumOrder($0, $1, place) }
-        }
-    }
-
-    private func albumPlace() -> [String: Int] {
-        var place: [String: Int] = [:]
-        for (index, id) in state.albumIDs.enumerated() {
-            for track in state.album(id)?.tracks ?? [] where place[track.id] == nil { place[track.id] = index }
-        }
-        return place
-    }
-
-    private static func albumOrder(_ a: MediaItem, _ b: MediaItem, _ place: [String: Int]) -> Bool {
-        let title = (a.albumTitle ?? "").localizedStandardCompare(b.albumTitle ?? "")
-        if title != .orderedSame { return title == .orderedAscending }
-        return (place[a.id] ?? 0, a.discNumber ?? 1, a.trackNumber ?? 9999)
-            < (place[b.id] ?? 0, b.discNumber ?? 1, b.trackNumber ?? 9999)
+        LibraryLists.ordered(all, sort: sort) { state.albumIDs.map { state.album($0)?.tracks.map(\.id) ?? [] } }
     }
 
     var body: some View {
@@ -180,7 +121,7 @@ struct LibrarySongsView: View {
                     ToolbarItem(placement: .topBarTrailing) {
                         TopBarMenu(systemName: "arrow.up.arrow.down", label: "Sort") {
                             Picker("Sort By", selection: $sortRaw) {
-                                ForEach(Sort.allCases) { option in
+                                ForEach(LibrarySongSort.allCases) { option in
                                     Text(option.label).tag(option.rawValue)
                                 }
                             }
@@ -212,7 +153,7 @@ struct LibrarySongsView: View {
 struct LibraryArtistsView: View {
     private let state = LibraryState.shared
 
-    private var rows: [LibraryListsMemo.ArtistRow] {
+    private var rows: [LibraryArtistRow] {
         LibraryListsMemo.shared.artists(state)
     }
 
