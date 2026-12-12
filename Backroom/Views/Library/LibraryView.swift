@@ -182,10 +182,10 @@ private struct HomeTopBarButtons: View {
 }
 
 private struct LibraryImportToasts: View {
-    @ObservedObject private var library = MediaLibrary.shared
+    @Binding var notice: Notice?
 
     var body: some View {
-        Color.clear.toast($library.lastImportError)
+        Color.clear.toast($notice)
     }
 }
 
@@ -222,6 +222,7 @@ struct LibraryView: View {
     /// here subscribes LibraryView to every fade flip, which is the stall.
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
+    @State private var importNotice: Notice?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
@@ -252,7 +253,7 @@ struct LibraryView: View {
             .onAppear { atRoot = true }
             .onDisappear { atRoot = false }
             .modifier(AudioImportPicker(isPresented: $importing))
-            .background(LibraryImportToasts())
+            .background(LibraryImportToasts(notice: $importNotice))
             .background(LibraryToastBar(chrome: chrome))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
@@ -278,8 +279,7 @@ struct LibraryView: View {
             .onOpenURL { url in
                 guard url.isFileURL else { return }
                 Task {
-                    await library.importFiles(at: [url])
-                    await library.refresh()
+                    importNotice = await LibraryState.shared.importFiles([url]).failureNotice
                 }
             }
             .navigationBarTitleDisplayMode(.inline)

@@ -433,12 +433,7 @@ struct AudioImportPicker: ViewModifier {
             ) { result in
                 guard case .success(let urls) = result, !urls.isEmpty else { return }
                 Task {
-                    var totalImported = 0
-                    for url in urls {
-                        totalImported += (try? await LibraryScanner.importAnyItem(from: url)) ?? 0
-                    }
-                    await LibraryState.shared.rescan()
-                    message = "Imported \(totalImported) audio file\(totalImported == 1 ? "" : "s")."
+                    message = await LibraryState.shared.importFiles(urls).importedText
                 }
             }
     }
