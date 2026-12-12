@@ -5,4 +5,6 @@ out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/good" 2>&1) || { pr
 out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/bad" 2>&1)
 [[ $? -ne 0 && $out == *Hook.swift* ]] || { print -r -- "flag file read outside #if DEBUG was not caught"; fail=1 }
 [[ $out == *Argument.swift* ]] || { print -r -- "a -amr launch argument read outside #if DEBUG was not caught"; fail=1 }
+out=$(./amr-env-debug-only.sh "$PWD/tests/amr-env-debug-only/missing" 2>&1)
+[[ $? -ne 0 ]] || { print -r -- "FAIL: a folder that does not exist passed as ok: $out"; fail=1 }
 exit $fail
