@@ -326,6 +326,13 @@ custom_rules:
     excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     message: "Use SearchProviderID.allCases (declared in merge order)."
     severity: error
+  one_timeout_race:
+    name: "Hand-built timeout race"
+    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
+    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    excluded: "(Backend|Core)/Support/Work\\.swift"
+    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
+    severity: error
   one_module_quality:
     name: "Module quality chosen twice"
     regex: "(key: |key == )\"quality\""
