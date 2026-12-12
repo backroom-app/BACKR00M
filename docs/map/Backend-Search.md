@@ -822,7 +822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/Library/SongShown.swift:34`
+- SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -891,7 +891,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -1177,7 +1177,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -1222,13 +1222,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:130`
 
-### list (5 types)
+### list (6 types)
 
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
 - SocialFriends.People: `Backend/Create/SocialFriends.swift:26`
+- SongShown: `Core/SongState/SongState.swift:72`
 
 ### merge (3 types)
 
@@ -1369,7 +1370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:99`, `Backend/Search/AlbumFactsStore.swift:103`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:208`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 
 ### results (2 types)

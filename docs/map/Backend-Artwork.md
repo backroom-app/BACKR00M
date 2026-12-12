@@ -448,7 +448,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:390`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
-- SongShown: `Core/Library/SongShown.swift:38`
+- SongShown: `Core/SongState/SongState.swift:38`
 
 ### discs (2 types)
 
@@ -526,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/Library/SongShown.swift:31`
+- SongShown: `Core/SongState/SongState.swift:31`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
@@ -666,7 +666,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
-### version (14 types)
+### version (15 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -678,6 +678,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`
