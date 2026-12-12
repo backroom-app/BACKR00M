@@ -257,12 +257,16 @@ final class MiniBarFrame: ObservableObject {
         let ids = layers.map(ObjectIdentifier.init)
         guard ids != watched else { return }
         watched = ids
-        watches = layers.flatMap { layer in
-            [layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
-             layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
-             layer.observe(\.transform) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
-             layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
-             layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }]
+        watches = layers.flatMap { layer in BarWatch.Fact.allCases.map { observe(layer, $0) } }
+    }
+
+    private func observe(_ layer: CALayer, _ fact: BarWatch.Fact) -> NSKeyValueObservation {
+        switch fact {
+        case .position: return layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .bounds: return layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .transform: return layer.observe(\.transform) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .opacity: return layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .hidden: return layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
         }
     }
 
@@ -292,18 +296,23 @@ final class MiniBarFrame: ObservableObject {
     }
 
     nonisolated private static func motion(of layer: CALayer) -> BarMotion? {
-        guard let move = BarWatch.move(among: layer.animationKeys() ?? []).flatMap(layer.animation(forKey:)) else { return nil }
-        if let spring = move as? CASpringAnimation {
-            return .spring(mass: Double(spring.mass), stiffness: Double(spring.stiffness),
-                           damping: Double(spring.damping), velocity: Double(spring.initialVelocity))
+        BarWatch.motion(among: (layer.animationKeys() ?? []).compactMap { key in layer.animation(forKey: key).map { move(key, $0) } })
+    }
+
+    nonisolated private static func move(_ key: String, _ animation: CAAnimation) -> BarWatch.Move {
+        let spring = (animation as? CASpringAnimation).map {
+            BarWatch.Move.Spring(mass: Double($0.mass), stiffness: Double($0.stiffness),
+                                 damping: Double($0.damping), velocity: Double($0.initialVelocity))
         }
-        guard let timing = move.timingFunction else { return nil }
+        return BarWatch.Move(key: key, spring: spring, curve: animation.timingFunction.map(curve), seconds: animation.duration)
+    }
+
+    nonisolated private static func curve(_ timing: CAMediaTimingFunction) -> BarWatch.Move.Curve {
         var first: [Float] = [0, 0]
         var second: [Float] = [0, 0]
         timing.getControlPoint(at: 1, values: &first)
         timing.getControlPoint(at: 2, values: &second)
-        return .curve(x1: Double(first[0]), y1: Double(first[1]), x2: Double(second[0]), y2: Double(second[1]),
-                      seconds: move.duration)
+        return BarWatch.Move.Curve(x1: Double(first[0]), y1: Double(first[1]), x2: Double(second[0]), y2: Double(second[1]))
     }
 
     private var shownBar: CGRect {
