@@ -113,7 +113,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:78`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1718`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1715`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -132,11 +132,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:8`
 - MediaItem: `Core/Models/MusicModels.swift:31`, `Core/Models/MusicModels.swift:143`
 - Song: `Backend/Models/Models.swift:20`
-
-### downloadedPaths (2 types)
-
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:200`
-- SourceState: `Backend/Models/SourceState.swift:7`
 
 ### groups (7 types)
 
@@ -185,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pending (4 types)
 
-- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:285`
+- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:190`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:92`
 - PageSwipeState: `Views/Shared/SwipePager.swift:191`
 - Song: `Backend/Models/Models.swift:43`
@@ -239,7 +234,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:233`
+- LibraryState: `Backend/State/LibraryState.swift:249`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

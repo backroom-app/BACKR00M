@@ -38,7 +38,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                createPlaylist: { id, name in calls.created.append((id, name)) },
                                addToPlaylist: { items, id in calls.added.append((items.map(\.id), id)) },
                                moveBetweenPlaylists: { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) },
-                               playlistHistory: { change in calls.history.append(change); return true })
+                               playlistHistory: { change in calls.history.append(change); return true }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {})
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -135,7 +135,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { change in calls.history.append(change); return change.kind == .undo })
+                               playlistHistory: { change in calls.history.append(change); return change.kind == .undo }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {})
     let state = LibraryState(writer: writer)
     let list = UUID(), operation = UUID()
     Activity.notes = []
@@ -268,7 +268,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true })
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {})
     let state = LibraryState(writer: writer)
     func item(_ id: String, album: String) -> MediaItem {
         MediaItem(id: id, title: "Old \(id)", artistName: "Artist", albumTitle: album, albumArtistName: nil, duration: nil,
@@ -347,7 +347,7 @@ final class Woke: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true })
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {})
     let state = LibraryState(writer: writer)
     var woke = Woke()
     func watchAll() {
@@ -386,7 +386,7 @@ final class Reloads: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true }, reload: { reloads.count += 1 })
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {}, reload: { reloads.count += 1 })
     let state = LibraryState(writer: writer)
     func settle() async { for _ in 0..<5 { await Task.yield() } }
     let song = MediaItem(id: "r1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
@@ -415,8 +415,58 @@ final class Reloads: @unchecked Sendable {
     DatabaseStore.mergeTable = []
 }
 
+final class RowCalls: @unchecked Sendable {
+    var restored: [[String]] = []
+    var deleted: [[String]] = []
+    var rescans = 0
+    var reloads = 0
+}
+
+@MainActor func runDownloadRemoval() async {
+    let calls = RowCalls()
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true },
+                               restoreRows: { rows in calls.restored.append(rows.map(\.id)) },
+                               deleteRows: { ids in calls.deleted.append(ids.sorted()) },
+                               rescan: { calls.rescans += 1 },
+                               reload: { calls.reloads += 1 })
+    let state = LibraryState(writer: writer)
+    func settle() async { for _ in 0..<5 { await Task.yield() } }
+    let stream = MediaItem(id: "m.s1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
+                           artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "s1"), trackNumber: 1)
+    Activity.notes = []
+    state.apply(.downloadRemoved(restoring: [stream]))
+    expect(calls.restored == [["m.s1"]] && calls.rescans == 0,
+           "deleting a download writes the stream rows back at once and leaves the rescan to apply's own task: \(calls.restored) \(calls.rescans)")
+    await settle()
+    expect(calls.rescans == 1 && calls.reloads == 0, "deleting a download rescans the music folder once, so no screen has to: \(calls.rescans)")
+    state.apply(.downloadRemoved(restoring: []))
+    await settle()
+    expect(calls.restored == [["m.s1"], []] && calls.rescans == 2,
+           "a deleted download with no stream rows to bring back still rescans: \(calls.restored) \(calls.rescans)")
+    state.apply(.albumDeleted(songIDs: ["b", "a"]))
+    expect(calls.deleted == [["a", "b"]], "deleting an album removes its rows once, with the same ids: \(calls.deleted)")
+    await settle()
+    expect(calls.rescans == 3 && calls.reloads == 0, "deleting an album rescans the music folder once: \(calls.rescans)")
+    expect(Activity.notes.isEmpty, "deleting downloads or an album adds no note, as they add none today")
+
+    DatabaseStore.log = []
+    MediaLibrary.shared.scans = []
+    LibraryState.shared.apply(.downloadRemoved(restoring: [stream]))
+    LibraryState.shared.apply(.downloadRemoved(restoring: []))
+    LibraryState.shared.apply(.albumDeleted(songIDs: ["t2", "t1"]))
+    expect(DatabaseStore.log == ["add rows [\"m.s1\"]", "delete rows [\"t1\", \"t2\"]"],
+           "the disk writer adds the stream rows back (none when there are none) and deletes the album's rows: \(DatabaseStore.log)")
+    await settle()
+    expect(MediaLibrary.shared.scans == [true, true, true], "the disk writer forces a folder scan after each: \(MediaLibrary.shared.scans)")
+}
+
 runObservation()
 runState()
+await runDownloadRemoval()
 await runReload()
 await runHistory()
 await runDisk()

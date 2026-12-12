@@ -74,8 +74,8 @@ struct EraActionRow: View {
     }
 
     private func removeDownloads() {
-        let ids = downloadItems.map(\.id)
-        Task { await AlbumOfflineCopies.remove(ids) }
+        let items = downloadItems
+        Task { await AlbumDownloads.removeOwnCopies(items) }
     }
 }
 
