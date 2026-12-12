@@ -1410,13 +1410,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 12: `Design.Space.l` (line 1150)
 - size 32: `Design.Control.small` (line 1215)
 - size 44: `Design.Control.tap` (line 1215)
-- font 14: `Design.Search.chevronSize` (line 1420)
-- spacing 2: `Design.Space.xxs` (line 1431)
-- spacing 7: `Design.Search.featureTitleGap` (line 1432)
-- font 15: `Design.TextSize.subheadline` (line 1433)
-- font 12.6: `Design.Search.featureSubtitleSize` (line 1436)
-- spacing 12: `Design.Space.l` (line 1453)
-- padding 10: `Design.Space.ml` (line 1470)
+- font 14: `Design.Search.chevronSize` (line 1429)
+- spacing 2: `Design.Space.xxs` (line 1440)
+- spacing 7: `Design.Search.featureTitleGap` (line 1441)
+- font 15: `Design.TextSize.subheadline` (line 1442)
+- font 12.6: `Design.Search.featureSubtitleSize` (line 1449)
+- spacing 12: `Design.Space.l` (line 1467)
+- padding 10: `Design.Space.ml` (line 1484)
 
 ### Settings
 
@@ -1556,8 +1556,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
-- corner 2: `Design.Shared.explicitBadgeListCorner` (line 45)
-- corner 3: `Design.Shared.explicitBadgeNowPlayingCorner` (line 55)
+- corner 2: `Design.Shared.explicitBadgeListCorner` (line 53)
+- corner 3: `Design.Shared.explicitBadgeNowPlayingCorner` (line 63)
 
 **HandIcons** (`Shared/HandIcons.swift`)
 
