@@ -458,11 +458,14 @@ final class FileCalls: @unchecked Sendable {
     var replaced: [String] = []
     var covers: [String] = []
     var replaceFails = false
+    var isLoaded = false
+    var isScanning = false
 }
 
 @MainActor func runFiles() async {
     let calls = FileCalls()
     let files = LibraryFiles(
+        isLoaded: { calls.isLoaded }, isScanning: { calls.isScanning },
         loaded: { calls.loaded = true }, rescan: { calls.rescans += 1 }, sameRecordings: { [["a", "b"]] },
         duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
         archive: { songs in
@@ -489,6 +492,13 @@ final class FileCalls: @unchecked Sendable {
     let two = LocalAlbum(id: "album.two", title: "Two", artistName: "Artist", artworkURL: nil, tracks: [track("b", "Two")])
     state.apply(.albums([one, two]))
 
+    let woke = Reloads()
+    withObservationTracking { _ = state.isLoaded; _ = state.isScanning } onChange: { woke.count += 1 }
+    calls.isLoaded = true
+    calls.isScanning = true
+    state.apply(.albumIndexChanged, reported: false)
+    expect(woke.count == 1 && state.isLoaded && state.isScanning,
+           "isLoaded and isScanning read the disk's own flags and wake a reader when the library says its index or load changed: \(woke.count)")
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
