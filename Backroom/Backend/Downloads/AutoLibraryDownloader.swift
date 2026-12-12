@@ -24,7 +24,7 @@ final class AutoLibraryDownloader {
             .dropFirst()
             // @Published emits in willSet: hop a runloop so the setting already
             // reads its new value (and any off-main post lands on main).
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] on in
                 guard let self else { return }
                 if on { self.retryAll() } else { self.stop() }
