@@ -2,7 +2,7 @@
 
 Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (18), Views-Social (16), Backend-State (9), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Backend-Library (4), Views-NowPlaying (4), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
+Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
 Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Backend-Library (5), Views-Library (5), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Backend-Artwork (3), Views-Settings (3), Views-Stats (3), Backend-Albums (2), Backend-Search (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-State (1), Backend-Store (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
 
@@ -39,14 +39,14 @@ Uses: ArtistPlayButton, ArtworkGridTile, ArtworkView, BackroomLink, BackroomShar
 
 ### FlightRecorder (class)
 
-Declared: `Debug/LaunchHooks.swift:524`
+Declared: `Debug/LaunchHooks.swift:521`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, ITunesProvider, LNPopupSkipGate, LaunchHooks, LaunchProbe, LocalAlbum, MediaItem, MediaLibrary, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
+Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, ITunesProvider, LNPopupSkipGate, LaunchHooks, LaunchProbe, LibraryState, LocalAlbum, MediaItem, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
 
-- `static var on: Bool` (Debug/LaunchHooks.swift:525)
-- `static func record(_ tag: String, seconds: Double = 1.0)` (Debug/LaunchHooks.swift:531)
+- `static var on: Bool` (Debug/LaunchHooks.swift:522)
+- `static func record(_ tag: String, seconds: Double = 1.0)` (Debug/LaunchHooks.swift:528)
 
 ### FrameHitchMeter (class)
 
@@ -157,7 +157,7 @@ Declared: `Debug/LaunchHooks.swift:15`
 
 Used by 12 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 1, `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/BackdropEngine.swift` 3, `Views/NowPlaying/BackdropTuning.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 16, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition.swift` 3, `Views/Onboarding/OnboardingView.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1
 
-Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchProbe, LocalAlbum, MediaItem, MediaLibrary, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
+Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchProbe, LibraryState, LocalAlbum, MediaItem, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, SheetSpike, Work
 
 - `static let enabled: Bool` (Debug/LaunchHooks.swift:17)
 - `static func flag(_ key: String) -> Bool` (Debug/LaunchHooks.swift:24)
@@ -334,28 +334,28 @@ Uses: DebugSnapshot, FileDefaults, Locked, ScreenFacts, ScreenPictureBook, Scree
 
 ### SheetSpike (class)
 
-Declared: `Debug/LaunchHooks.swift:399`
+Declared: `Debug/LaunchHooks.swift:396`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchHooks, LaunchProbe, LocalAlbum, MediaItem, MediaLibrary, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, Work
+Uses: AlbumPresentation, AlbumQualityScanner, AppTab, AppleSearchSuggestions, DebugSnapshot, FlightRecorder, ITunesProvider, LNPopupSkipGate, LaunchHooks, LaunchProbe, LibraryState, LocalAlbum, MediaItem, NamedScreen, NativeNowPlayingPresenter, OnlineArtist, PlaybackCoordinator, SearchService, Work
 
-- `static var current: SheetSpike?` (Debug/LaunchHooks.swift:400)
-- `let useSourceFrame: Bool` (Debug/LaunchHooks.swift:401)
-- `var sourceFrame: CGRect` (Debug/LaunchHooks.swift:402)
-- `var link: CADisplayLink?` (Debug/LaunchHooks.swift:403)
-- `weak var sheetVC: UIViewController?` (Debug/LaunchHooks.swift:404)
-- `var t0: CFTimeInterval` (Debug/LaunchHooks.swift:405)
-- `init(useSourceFrame: Bool)` (Debug/LaunchHooks.swift:407)
-- `static func present(useSourceFrame: Bool)` (Debug/LaunchHooks.swift:409)
-- `static func barFrame(in window: UIWindow) -> CGRect?` (Debug/LaunchHooks.swift:447)
-- `func logSpring()` (Debug/LaunchHooks.swift:457)
-- `func animator(reversed: Bool) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:473)
-- `func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:481)
-- `func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:486)
-- `func tapped()` (Debug/LaunchHooks.swift:492)
-- `func startLog()` (Debug/LaunchHooks.swift:494)
-- `func tick()` (Debug/LaunchHooks.swift:502)
+- `static var current: SheetSpike?` (Debug/LaunchHooks.swift:397)
+- `let useSourceFrame: Bool` (Debug/LaunchHooks.swift:398)
+- `var sourceFrame: CGRect` (Debug/LaunchHooks.swift:399)
+- `var link: CADisplayLink?` (Debug/LaunchHooks.swift:400)
+- `weak var sheetVC: UIViewController?` (Debug/LaunchHooks.swift:401)
+- `var t0: CFTimeInterval` (Debug/LaunchHooks.swift:402)
+- `init(useSourceFrame: Bool)` (Debug/LaunchHooks.swift:404)
+- `static func present(useSourceFrame: Bool)` (Debug/LaunchHooks.swift:406)
+- `static func barFrame(in window: UIWindow) -> CGRect?` (Debug/LaunchHooks.swift:444)
+- `func logSpring()` (Debug/LaunchHooks.swift:454)
+- `func animator(reversed: Bool) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:470)
+- `func animationController(forPresented presented: UIViewController, presenting: UIViewController, source: UIViewController) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:478)
+- `func animationController(forDismissed dismissed: UIViewController) -> UIViewControllerAnimatedTransitioning?` (Debug/LaunchHooks.swift:483)
+- `func tapped()` (Debug/LaunchHooks.swift:489)
+- `func startLog()` (Debug/LaunchHooks.swift:491)
+- `func tick()` (Debug/LaunchHooks.swift:499)
 
 ### TouchLog (enum)
 
@@ -429,12 +429,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### animationController (2 types)
 
 - NativeNowPlayingPresenter: `Views/NowPlaying/NativeNowPlaying.swift:486`, `Views/NowPlaying/NativeNowPlaying.swift:494`
-- SheetSpike: `Debug/LaunchHooks.swift:481`, `Debug/LaunchHooks.swift:486`
+- SheetSpike: `Debug/LaunchHooks.swift:478`, `Debug/LaunchHooks.swift:483`
 
 ### animator (2 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:102`
-- SheetSpike: `Debug/LaunchHooks.swift:473`
+- SheetSpike: `Debug/LaunchHooks.swift:470`
 
 ### begin (9 types)
 
@@ -508,7 +508,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
-- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SheetSpike: `Debug/LaunchHooks.swift:397`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
@@ -613,7 +613,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
-- SheetSpike: `Debug/LaunchHooks.swift:403`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:216`
@@ -653,7 +653,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### on (2 types)
 
-- FlightRecorder: `Debug/LaunchHooks.swift:525`
+- FlightRecorder: `Debug/LaunchHooks.swift:522`
 - PlayerGlass: `Views/NowPlaying/PressStyles.swift:46`
 
 ### opening (2 types)
@@ -673,13 +673,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
 - ShareKit: `Views/Shared/ShareKit.swift:11`, `Views/Shared/ShareKit.swift:27`
-- SheetSpike: `Debug/LaunchHooks.swift:409`
+- SheetSpike: `Debug/LaunchHooks.swift:406`
 - TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:259`
 
 ### record (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
-- FlightRecorder: `Debug/LaunchHooks.swift:531`
+- FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
@@ -783,12 +783,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:17`
 - AlbumSortChoice: `Core/Library/AlbumOrder.swift:54`
-- SheetSpike: `Debug/LaunchHooks.swift:492`
+- SheetSpike: `Debug/LaunchHooks.swift:489`
 
 ### tick (2 types)
 
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
-- SheetSpike: `Debug/LaunchHooks.swift:502`
+- SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### top (5 types)
 
