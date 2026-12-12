@@ -247,3 +247,7 @@ Backroom/Core/Shared/ClipRelease.swift	views.forEach(unclip)	views.forEach { _ i
 Backroom/Core/Shared/ClipRelease.swift	let views = zip(chain, links).filter { now.contains($0.1.id) }.map { $0.0 }	let views = chain	ClipReleaseTests	review2-5: every view up the chain is unclipped, the list too
 Backroom/Core/Shared/ClipRelease.swift	held.filter { back.contains(id($0)) }.forEach(clip)	held.forEach(clip)	ClipReleaseTests	review2-5: putting back clips views that never clipped
 Backroom/Core/Shared/ClipRelease.swift	held.filter { back.contains(id($0)) }.forEach(clip)	_ = (held, back)	ClipReleaseTests	review2-5: a row that leaves never puts the clipping back (review P4: a reused cell kept square corners)
+Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.first(where: isMove)	BarWatchTests	review2-5: the row follows an older move of the bar, not the one that sets where it ends
+Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.last	BarWatchTests	review2-5: a fade is taken for the bar's move
+Backroom/Core/Shared/BottomStack.swift	followsBar(from: placed) ? motion : nil	followsBar(from: placed) ? .system : nil	BottomStackTests	review2-5: the row moves with an animation of its own instead of the bar's (MiniBarFrame not using BarMotion)
+Backroom/Core/Shared/BottomStack.swift	followsBar(from: placed) ? motion : nil	motion	BottomStackTests	review2-5: the first placement slides in from nowhere
