@@ -65,7 +65,9 @@ final class LibraryImporter: ObservableObject {
 
     private func work() async {
         while var list = pending.first {
-            if target.open(list.name, create: { state.apply(.playlistCreated(id: $0, name: $1)) }).created {
+            let opened = target.open()
+            if opened.created {
+                state.apply(.playlistCreated(id: opened.id, name: list.name))
                 summary.lists += 1
             }
             if let reason = await lookUpStoreIDs(list.songs) {
@@ -101,7 +103,8 @@ final class LibraryImporter: ObservableObject {
     }
 
     private func saveFound() {
-        target.save { state.apply(.playlistItemsAdded($0, playlistID: $1)) }
+        guard let saved = target.save() else { return }
+        state.apply(.playlistItemsAdded(saved.items, playlistID: saved.id))
     }
 
     private func stop(_ reason: String) {

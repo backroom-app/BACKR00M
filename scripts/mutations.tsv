@@ -349,9 +349,11 @@ Backroom/Core/Library/PlaylistBook.swift	next.removeAll { $0.id == id }	next.rem
 Backroom/Core/Library/PlaylistBook.swift	var after = before ?? UserPlaylist(	var after = Optional<UserPlaylist>.none ?? UserPlaylist(	PlaylistBookTests	a restored playlist forgets when it was made
 Backroom/Core/Library/PlaylistBook.swift	playlist.updatedAt = now	_ = now	PlaylistBookTests	an edit keeps the old update time
 Backroom/Core/Import/ImportPlaylist.swift	if let id { return (id, false) }	if let id { _ = id }	ImportPlaylistTests	Continue makes a second playlist for the same list
-Backroom/Core/Import/ImportPlaylist.swift	create(made, name)	create(make(), name)	ImportPlaylistTests	the importer creates with one id and adds to another
-Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return }	guard let id else { return }	ImportPlaylistTests	an empty find adds nothing
+Backroom/Core/Import/ImportPlaylist.swift	return (made, true)	return (UUID(), true)	ImportPlaylistTests	the importer creates with one id and adds to another
+Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return nil }	guard let id else { return nil }	ImportPlaylistTests	an empty find adds nothing
 Backroom/Core/Import/ImportPlaylist.swift	found.removeAll()	_ = found	ImportPlaylistTests	songs saved once are saved again
+Backroom/Core/Import/ImportPlaylist.swift	found = []	_ = found	ImportPlaylistTests	reset keeps the songs found before it
+Backroom/Core/Import/ImportPlaylist.swift	return (items, id)	return (Array(items.prefix(1)), id)	ImportPlaylistTests	save hands back only the first song found
 Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(in: .whitespacesAndNewlines)	let text = link	LibraryImportTests	review W14 L2: a pasted link with a newline loses its id
 Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
 Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
