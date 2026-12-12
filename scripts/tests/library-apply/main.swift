@@ -225,11 +225,11 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     DatabaseStore.log = []
     Activity.notes = []
     state.apply(.tags(["t1": DatabaseStore.TagOverride(title: "New"), "t2": Optional<DatabaseStore.TagOverride>.none, "gone": DatabaseStore.TagOverride(title: "X")]))
-    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil"],
+    expect(DatabaseStore.log == ["tags gone=X,key.t1=New,key.t2=nil"],
            "a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: \(DatabaseStore.log)")
     await LibraryWriter.settled()
-    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil", "persist"],
-           "a tag edit writes every known song under its override key, a cleared one as nil, then rebuilds the entries: \(DatabaseStore.log)")
+    expect(DatabaseStore.log == ["tags gone=X,key.t1=New,key.t2=nil", "persist"],
+           "a tag edit writes every song under its override key, a cleared one as nil and one the state does not hold under the key its id names, then rebuilds the entries: \(DatabaseStore.log)")
     expect(Activity.notes == ["Editing tags for"], "a reported tag edit adds its note")
     DatabaseStore.log = []
     Activity.notes = []
@@ -284,6 +284,11 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(state.song("s1")?.title == "New Title" && holder("s1")?.tracks.first { $0.id == "s1" }?.title == "New Title",
            "a tag edit shows the new title on the song and in the album that holds it")
 
+    DatabaseStore.fileTagsTable = ["s1": FileTags(item("s1", album: "First")), "s2": FileTags(item("s2", album: "First"))]
+    state.apply(.tags(["s1": Optional<DatabaseStore.TagOverride>.none]))
+    expect(state.song("s1")?.title == "Old s1" && holder("s1")?.tracks.first { $0.id == "s1" }?.title == "Old s1",
+           "Reset to File Tags shows the file's own title at once, on the song and in its album: \(state.song("s1")?.title ?? "none")")
+
     let streamed = item("m.s9", album: "Elsewhere")
     state.apply(.queue([streamed], position: 0))
     state.apply(.tags(["m.s9": DatabaseStore.TagOverride(title: "Kept Title")]))
@@ -298,6 +303,13 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(state.album(joined)?.artworkURL == cover && state.album(joined)?.tracks.allSatisfy { $0.artworkURL == cover } == true
            && state.song("s2")?.artworkURL == cover,
            "a new cover shows on the album, on each of its songs in the album, and on the song itself")
+
+    DatabaseStore.unmergeTable["r9"] = ["key.s1": Optional<DatabaseStore.TagOverride>.none, "key.s2": Optional<DatabaseStore.TagOverride>.none]
+    state.apply(.unmerge(recordID: "r9"))
+    expect(holder("s2")?.title == "First" && holder("s1")?.title == "First",
+           "Unmerge puts the songs back in their own album at once: \(holder("s2")?.title ?? "none")")
+    DatabaseStore.fileTagsTable = [:]
+    DatabaseStore.unmergeTable = [:]
 
     state.apply(.downloads(["s1": .init(progress: 0.25)]))
     state.apply(.downloads(["s1": .init(progress: 0.75), "s2": .init(progress: 0.5)]))
