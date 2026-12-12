@@ -1,0 +1,26 @@
+test: scripts/tests/lint-probes.test.sh
+time: 2026-12-12T06:42:54Z
+head: c0fa1c22c64af6e60436b2cdd217f9088ad9ca0c
+exit: 1
+failure:
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: typealias ZZ = Foundation.NSLock
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: let zz: Foundation.NSCache<NSString, NSString>? = nil
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: let zz: [Foundation.NSLock] = []
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: func zz(_ lock: Foundation.NSLock) {}
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: final class ZZ: Foundation.OperationQueue, @unchecked Sendable {}
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: extension Foundation.OperationQueue { func zz() {} }
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: let zz = Foundation .NSLock()
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: let zz = Foundation
+    .NSLock()
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: let zz = `Foundation`.NSLock()
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: typealias ZZ = CryptoKit.SymmetricKey
+FAIL: lint let this through in Backroom/Views/Library/ZZProbe.swift: func zz(_ key: CryptoKit.SymmetricKey) {}
+FAIL: lint let this through in Backroom/Views/Settings/Chroma/ZZProbe.swift: let zz = Foundation.NSCache<NSString, NSString>()
+FAIL: lint let this through in Backroom/Views/Settings/Chroma/ZZProbe.swift: typealias ZZ = CryptoKit.SymmetricKey
+FAIL: lint let this through in Backroom/Views/MCUI/ZZProbe.swift: let zz = Foundation.NSCache<NSString, NSString>()
+FAIL: lint let this through in Backroom/Views/MCUI/ZZProbe.swift: typealias ZZ = CryptoKit.SymmetricKey
+FAIL: lint let this through in Backroom/Backend/Store/ZZOther.swift: typealias ZZ = CryptoKit.SymmetricKey
+FAIL: lint let this through in Backroom/Backend/Support/Work.swift: let zz = Foundation.NSCache<NSString, NSString>()
+FAIL: lint let this through in Backroom/Backend/Support/Work.swift: func zz() { Foundation.NSLog("x") }
+FAIL: lint let this through in Backroom/Core/Shared/DebugLog.swift: let zz = Foundation.NSLock()
+FAIL: lint let this through in Backroom/Backend/Store/ZZOther.swift: func zz() { Foundation.NSLog("x") }
