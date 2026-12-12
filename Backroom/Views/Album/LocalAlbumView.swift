@@ -32,7 +32,8 @@ final class LocalAlbumPageModel: ObservableObject {
     @Published private(set) var snapshot: Snapshot
     @Published private(set) var deletable: [MediaItem]?
     private(set) var tracksRevision = 0
-    private var album: LocalAlbum
+    private(set) var album: LocalAlbum
+    private var seenVersion: Int
     private var onlyTracks: Set<String>?
     private var parts: Parts
     private var facts: AppleSearchSuggestions.AlbumFacts?
@@ -50,19 +51,34 @@ final class LocalAlbumPageModel: ObservableObject {
     init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
         let started = CFAbsoluteTimeGetCurrent()
         let library = MediaLibrary.shared
-        let parts = Self.parts(album: album, only: onlyTracks, library: library)
+        let state = LibraryState.shared
+        let (found, parts) = Self.parts(album: album, only: onlyTracks, library: library, state: state)
         let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
-        self.album = album
+        self.album = found
+        self.seenVersion = state.version(of: found.id)
         self.onlyTracks = onlyTracks
         self.parts = parts
         self.quality = quality
         self.snapshot = Self.compose(parts, facts: nil, quality: quality)
         Self.logBuild("init", since: started)
-        LibraryState.shared.watch(.albumIndexChanged) { [weak self] in
+        state.watch(.album(found.id)) { [weak self] in
+            guard let self else { return false }
+            self.albumChanged()
+            return true
+        }
+        state.watch(.albumIndexChanged) { [weak self] in
             guard let self else { return false }
             self.refresh()
             return true
         }
+    }
+
+    private func albumChanged() {
+        let state = LibraryState.shared
+        let id = state.resolve(album.id)
+        let version = state.version(of: id)
+        guard id != album.id || version != seenVersion else { return }
+        refresh()
     }
 
     func follow(_ pageActivity: AlbumPageActivity?) {
@@ -81,7 +97,7 @@ final class LocalAlbumPageModel: ObservableObject {
         guard heldWhileClosed else { return }
         heldWhileClosed = false
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
+        let next = rebuild()
         parts = next
         apply(Self.compose(next, facts: facts, quality: quality))
         Self.logBuild("caught up on reopen", since: started)
@@ -96,11 +112,20 @@ final class LocalAlbumPageModel: ObservableObject {
         return true
     }
 
+    private func rebuild() -> Parts {
+        let state = LibraryState.shared
+        let (found, next) = Self.parts(album: album, only: onlyTracks, library: .shared, state: state)
+        if found.id != album.id { facts = nil }
+        album = found
+        seenVersion = state.version(of: found.id)
+        return next
+    }
+
     func refresh(album newAlbum: LocalAlbum? = nil) {
         if let newAlbum { album = newAlbum }
         guard !holdWhileClosed() else { return }
         let started = CFAbsoluteTimeGetCurrent()
-        let next = Self.parts(album: album, only: onlyTracks, library: .shared)
+        let next = rebuild()
         guard next != parts else {
             #if DEBUG
             TouchLog.log("album build skipped unchanged \(Self.ms(since: started))")
@@ -174,21 +199,19 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary) -> Parts {
+    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary,
+                              state: LibraryState) -> (LocalAlbum, Parts) {
         let index = library.albumIndex
         let found = timed("lookup") {
-            AlbumLookup.page(album.id, renamed: [:], last: album) { id in
-                (library.albumIndexIsCurrent ? index.album(id: id) : nil)
-                    ?? library.albums.first(where: { $0.id == id })
-            }.album
+            AlbumLookup.page(album.id, renamed: state.renamed, last: album) { state.albums[$0] }.album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
-        let moreBy = timed("rails") { index.sameArtist(as: album).map(RelatedAlbums.mini) }
-        let otherVersions = index.sameTitle(as: album).map(RelatedAlbums.mini)
-        return Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
-                     moreBy: moreBy, otherVersions: otherVersions)
+        let moreBy = timed("rails") { index.sameArtist(as: found).map(RelatedAlbums.mini) }
+        let otherVersions = index.sameTitle(as: found).map(RelatedAlbums.mini)
+        return (found, Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
+                             moreBy: moreBy, otherVersions: otherVersions))
     }
 
     private static func compose(_ parts: Parts,
@@ -395,11 +418,11 @@ struct LocalAlbumView: View {
                 }
             ),
             libraryPin: LibraryPin(kind: .album, key: currentAlbum.id),
-            moreByTitle: "More by \(album.artistName)",
+            moreByTitle: "More by \(page.album.artistName)",
             moreByAlbums: snapshot.moreBy,
             otherVersions: snapshot.otherVersions,
             relatedDestination: { related in
-                AnyView(LocalAlbumView(album: library.albums.first(where: { $0.id == related.id }) ?? album))
+                AnyView(LocalAlbumView(album: LibraryState.shared.album(related.id) ?? album))
             }
         )
         #if DEBUG
@@ -460,8 +483,8 @@ struct LocalAlbumView: View {
         .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .onChange(of: onlyTracks) { _, tracks in page.show(only: tracks) }
-        .task(id: "\(album.id)#\(page.tracksRevision)") {
-            page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: album.id))
+        .task(id: "\(page.album.id)#\(page.tracksRevision)") {
+            page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: page.album.id))
         }
         .task(id: page.tracksRevision) {
             if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
@@ -556,7 +579,7 @@ struct LocalAlbumView: View {
     /// of restored, so the album leaves the Library instead of falling back
     /// to streaming the moment its files go.
     private func deleteFromLibrary(_ deletable: [MediaItem]) {
-        let currentAlbum = library.albums.first(where: { $0.id == album.id }) ?? album
+        let currentAlbum = page.album
         guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: deletable) else {
             deleteNothingFound = true
             return
