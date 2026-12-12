@@ -763,6 +763,8 @@ final class LibraryState {
 }
 
 struct LibraryFiles: Sendable {
+    let isLoaded: @MainActor @Sendable () -> Bool
+    let isScanning: @MainActor @Sendable () -> Bool
     let loaded: @MainActor @Sendable () async -> Void
     let rescan: @MainActor @Sendable () async -> Void
     let sameRecordings: @MainActor @Sendable () -> [[String]]
@@ -778,6 +780,16 @@ struct LibraryDuplicatePairs {
 }
 
 extension LibraryState {
+    var isLoaded: Bool {
+        _ = fields.albumIndexes
+        return writer.files.isLoaded()
+    }
+
+    var isScanning: Bool {
+        _ = fields.albumIndexes
+        return writer.files.isScanning()
+    }
+
     func rescan() async {
         await writer.files.rescan()
     }

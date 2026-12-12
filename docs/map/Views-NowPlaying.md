@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 715 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (23), Backend-State (7), Core-Models (7), Debug (7), Backend-Artwork (6), Backend-Work (6), Views-Onboarding (6), Backend-Library (5), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (23), Backend-State (7), Backend-Work (7), Core-Models (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Backend-Library (5), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -50,19 +50,19 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug 
 
 ### AMRFlightCover (class)
 
-Declared: `Views/NowPlaying/FlightVideo.swift:60`
+Declared: `Views/NowPlaying/FlightVideo.swift:65`
 
 Used by: no other file.
 
-Uses: Covers, FlightFramePump, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: Covers, FlightFramePump, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress, Work
 
-- `static func startFramePump(on layer: CALayer) -> FlightFramePump?` (Views/NowPlaying/FlightVideo.swift:62)
-- `static func stopFramePump(_ pump: FlightFramePump?)` (Views/NowPlaying/FlightVideo.swift:71)
-- `static func coverFrameImage() -> UIImage?` (Views/NowPlaying/FlightVideo.swift:75)
-- `static func isFullBleedNow() -> Bool` (Views/NowPlaying/FlightVideo.swift:92)
-- `static func flightBoxColor() -> UIColor?` (Views/NowPlaying/FlightVideo.swift:98)
-- `static func isPlayingNow() -> Bool` (Views/NowPlaying/FlightVideo.swift:113)
-- `static func playZoom() -> CGFloat` (Views/NowPlaying/FlightVideo.swift:117)
+- `static func startFramePump(on layer: CALayer) -> FlightFramePump?` (Views/NowPlaying/FlightVideo.swift:67)
+- `static func stopFramePump(_ pump: FlightFramePump?)` (Views/NowPlaying/FlightVideo.swift:76)
+- `static func coverFrameImage() -> UIImage?` (Views/NowPlaying/FlightVideo.swift:80)
+- `static func isFullBleedNow() -> Bool` (Views/NowPlaying/FlightVideo.swift:97)
+- `static func flightBoxColor() -> UIColor?` (Views/NowPlaying/FlightVideo.swift:103)
+- `static func isPlayingNow() -> Bool` (Views/NowPlaying/FlightVideo.swift:118)
+- `static func playZoom() -> CGFloat` (Views/NowPlaying/FlightVideo.swift:122)
 
 ### AccessoryCircle (enum)
 
@@ -443,14 +443,14 @@ Uses: AccessoryCircle, AddToPlaylist, Design, Design.Control, Design.TextSize, F
 
 ### FlightFramePump (class)
 
-Declared: `Views/NowPlaying/FlightVideo.swift:134`
+Declared: `Views/NowPlaying/FlightVideo.swift:139`
 
 Used by: no other file.
 
-Uses: AMRFlightCover, Covers, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress, Work
 
-- `init(layer: CALayer, source: FrameVideoSource)` (Views/NowPlaying/FlightVideo.swift:139)
-- `func stop()` (Views/NowPlaying/FlightVideo.swift:157)
+- `init(layer: CALayer, source: FrameVideoSource)` (Views/NowPlaying/FlightVideo.swift:144)
+- `func stop()` (Views/NowPlaying/FlightVideo.swift:162)
 
 ### FlightVideoPrewarm (class)
 
@@ -458,23 +458,23 @@ Declared: `Views/NowPlaying/FlightVideo.swift:8`
 
 Used by: no other file.
 
-Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress, Work
 
 - `static let shared` (Views/NowPlaying/FlightVideo.swift:9)
-- `func prepare(_ url: URL?)` (Views/NowPlaying/FlightVideo.swift:14)
-- `func player(for url: URL) -> AVPlayer` (Views/NowPlaying/FlightVideo.swift:32)
+- `func prepare(_ url: URL?)` (Views/NowPlaying/FlightVideo.swift:15)
+- `func player(for url: URL) -> AVPlayer` (Views/NowPlaying/FlightVideo.swift:37)
 
 ### FlightVideoView (class)
 
-Declared: `Views/NowPlaying/FlightVideo.swift:39`
+Declared: `Views/NowPlaying/FlightVideo.swift:44`
 
 Used by 1 files: `Views/NowPlaying/NativeMorphDriver.swift` 2
 
-Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoPrewarm, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoPrewarm, FrameVideoSource, MusicBackend, PopupTransitionProgress, Work
 
-- `override class var layerClass: AnyClass` (Views/NowPlaying/FlightVideo.swift:40)
-- `init(url: URL, startAt: CMTime? = nil)` (Views/NowPlaying/FlightVideo.swift:44)
-- `required init?(coder: NSCoder)` (Views/NowPlaying/FlightVideo.swift:54)
+- `override class var layerClass: AnyClass` (Views/NowPlaying/FlightVideo.swift:45)
+- `init(url: URL, startAt: CMTime? = nil)` (Views/NowPlaying/FlightVideo.swift:49)
+- `required init?(coder: NSCoder)` (Views/NowPlaying/FlightVideo.swift:59)
 
 ### GlassMorph (enum)
 
@@ -591,14 +591,14 @@ Uses: Design, MarqueeWidthKey, TrailingFade, TrailingSwipeMarker.View
 
 ### MarqueeWidthKey (struct)
 
-Declared: `Views/NowPlaying/MarqueeText.swift:103`
+Declared: `Views/NowPlaying/MarqueeText.swift:108`
 
 Used by 1 files: `Views/Library/LibraryListsView.swift` 1
 
 Uses: Design, MarqueeText, TrailingFade, TrailingSwipeMarker.View
 
-- `static let defaultValue: CGFloat` (Views/NowPlaying/MarqueeText.swift:104)
-- `static func reduce(value: inout CGFloat, nextValue: () -> CGFloat)` (Views/NowPlaying/MarqueeText.swift:105)
+- `static let defaultValue: CGFloat` (Views/NowPlaying/MarqueeText.swift:109)
+- `static func reduce(value: inout CGFloat, nextValue: () -> CGFloat)` (Views/NowPlaying/MarqueeText.swift:110)
 
 ### MenuSlidersView (class)
 
@@ -659,14 +659,14 @@ Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Desi
 
 ### MusicVideoScreen (enum)
 
-Declared: `Views/NowPlaying/NowPlayingView.swift:1607`
+Declared: `Views/NowPlaying/NowPlayingView.swift:1611`
 
 Used by: no other file.
 
 Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongShown, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
-- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1610)
-- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1621)
+- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1614)
+- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1625)
 
 ### NativeBackdrop (enum)
 
@@ -2053,7 +2053,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### defaultValue (2 types)
 
-- MarqueeWidthKey: `Views/NowPlaying/MarqueeText.swift:104`
+- MarqueeWidthKey: `Views/NowPlaying/MarqueeText.swift:109`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:30`
 
 ### delete (4 types)
@@ -2168,7 +2168,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2512,7 +2512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1610`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1614`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2583,7 +2583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:174`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:45`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:57`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:32`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:37`
 - MCUIArtworkTile: `Views/MCUIHost/BackroomController.swift:120`
 - MCUIMount: `Views/MCUIHost/MCUIMount.swift:403`
 - MiniPlayerSlot: `Views/NowPlaying/NativeNowPlaying.swift:506`
@@ -2598,7 +2598,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
-- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:14`
+- FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
@@ -2854,7 +2854,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
-- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
+- FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:164`
@@ -2942,11 +2942,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:776`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:778`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:265`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 
