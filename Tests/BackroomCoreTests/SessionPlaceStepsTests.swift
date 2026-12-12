@@ -178,4 +178,21 @@ struct SessionPlaceStepsTests {
         #expect(steps.answered(.refused).isEmpty, "the switch is already off: a no to the prompt it raised changes nothing (review c, L5)")
         #expect(steps.answered(.allowed).isEmpty, "the switch is off: a yes asks no location (review c, L5)")
     }
+
+    @Test func turningTheSwitchOffStopsTheLocationAsk() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed) == [.locate])
+        #expect(steps.turnedOff() == [.stop], "the fix already asked for is cancelled when the switch goes off (review c, L5)")
+    }
+
+    @Test func turningTheSwitchOffAndOnStartsTheTriesAgain() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate])
+        _ = steps.turnedOff()
+        #expect(steps.turnedOn(.allowed).isEmpty)
+        #expect(steps.find(end: false, for: second, at: now, access: .allowed) == [.locate])
+        #expect(steps.failed(.passing, on: true, open: true) == [.locate], "off and on again gives the next session its own two tries (review c, L4)")
+    }
 }
