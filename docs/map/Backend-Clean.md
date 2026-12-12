@@ -387,7 +387,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
 - SongShown: `Core/Library/SongShown.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
 ### message (21 types)
 
@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Support/Work.swift:55`
 
 ### record (6 types)
 

@@ -485,8 +485,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### next (6 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- LyricTurn: `Backend/Lyrics/LyricLookup.swift:19`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
+- NewestAnswer: `Core/Work/Newest.swift:15`
 - ScreenSettle: `Core/Support/NamedScreen.swift:152`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
@@ -549,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:24`
+- Work.Lane: `Backend/Support/Work.swift:26`
 
 ### refresh (7 types)
 
@@ -558,7 +558,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
 
 ### rows (19 types)
@@ -576,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`

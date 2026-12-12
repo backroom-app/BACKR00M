@@ -1,6 +1,8 @@
 import Dispatch
 import Foundation
 
+typealias Newest = NewestAnswer
+
 enum Work {
     static let io = Lane("backroom.io")
 
