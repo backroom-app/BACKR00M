@@ -591,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### snapshot (4 types)
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:214`, `Backend/Store/AppDataRegistry.swift:288`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:71`, `Backend/Search/AppleSearchRanking.swift:183`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
 
@@ -620,7 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
