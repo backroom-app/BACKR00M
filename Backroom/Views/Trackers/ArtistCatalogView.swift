@@ -370,7 +370,7 @@ struct ArtistCatalogView: View {
               let target = jumpToEra?.trimmingCharacters(in: .whitespacesAndNewlines),
               !target.isEmpty else { return }
         didJumpToEra = true
-        DispatchQueue.main.async {
+        Work.onMain {
             withAnimation { proxy.scrollTo(Self.eraAnchor(target), anchor: .top) }
         }
     }

@@ -350,7 +350,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -402,6 +402,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
+### failure (3 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
+- CleanRun: `Core/Clean/CleanRun.swift:106`
+
 ### finish (9 types)
 
 - ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:211`
@@ -431,7 +437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -469,13 +475,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
-### isExplicit (8 types)
+### isExplicit (9 types)
 
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:94`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
 - MediaItem: `Core/Models/MusicModels.swift:36`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
@@ -490,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:82`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -594,7 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 

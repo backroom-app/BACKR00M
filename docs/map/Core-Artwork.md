@@ -263,7 +263,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:345`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:380`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
@@ -343,7 +343,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isCurrent (2 types)
 
 - SongCover: `Core/Artwork/SongCover.swift:87`
-- Work.Lane: `Backend/Support/Work.swift:32`
+- Work.Lane: `Backend/Work/Work.swift:34`
 
 ### known (3 types)
 
@@ -351,9 +351,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:115`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
-### latest (2 types)
+### latest (3 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
+- NewestAnswer: `Core/Work/Newest.swift:12`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
 ### left (3 types)
@@ -432,6 +433,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack.ScrollRoom: `Core/Shared/BottomStack.swift:107`
 - FolderTrim: `Core/Artwork/FolderTrim.swift:21`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:73`
+
+### same (2 types)
+
+- PictureAddress: `Core/Artwork/PictureAddress.swift:4`
+- SearchLead: `Core/Search/SearchLead.swift:13`
 
 ### shows (4 types)
 

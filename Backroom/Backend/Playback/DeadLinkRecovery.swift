@@ -34,12 +34,12 @@ final class DeadLinkRecovery {
     private func onDeath(of item: AVPlayerItem, then act: @escaping @MainActor (Error) async -> Void) {
         let mine = round
         let failed = item.publisher(for: \.status, options: [.initial, .new])
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .filter { $0 == .failed }
             .map { [weak item] _ -> Error in item?.error ?? URLError(.badServerResponse) }
         let cutOff = NotificationCenter.default
             .publisher(for: AVPlayerItem.failedToPlayToEndTimeNotification, object: item)
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .map { note -> Error in
                 note.userInfo?[AVPlayerItemFailedToPlayToEndTimeErrorKey] as? Error ?? URLError(.badServerResponse)
             }

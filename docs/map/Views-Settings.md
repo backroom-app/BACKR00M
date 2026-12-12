@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Support (2), Core-Library (2), App (1), Backend-History (1), Core-Artwork (1), Views-Create (1), Views-Social (1).
+Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Core-Artwork (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
 
@@ -288,14 +288,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 
-### artwork (7 types)
+### artwork (8 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:164`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
 - NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
 - NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
 ### content (10 types)
@@ -343,7 +344,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:85`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`

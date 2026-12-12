@@ -122,7 +122,7 @@ final class CatalogRegroupModel: ObservableObject {
     private var pending: CatalogRegroup.Inputs?
     private var drainScheduled = false
     private var coalesced = 0
-    private var generation = 0
+    private var regroups = Newest()
 
     func setResponse(_ response: V3Response) {
         allRows = CatalogRegroup.rows(from: response)
@@ -142,8 +142,7 @@ final class CatalogRegroupModel: ObservableObject {
         pending = nil
         let burst = coalesced
         coalesced = 0
-        generation += 1
-        let token = generation
+        let token = regroups.next()
         let started = CFAbsoluteTimeGetCurrent()
         guard inputs.rows.count >= CatalogRegroup.offMainThreshold else {
             publish(CatalogRegroup.compute(inputs), rows: inputs.rows.count, started: started, burst: burst, token: token)
@@ -155,8 +154,8 @@ final class CatalogRegroupModel: ObservableObject {
         }
     }
 
-    private func publish(_ result: CatalogRegroup.Output, rows: Int, started: CFAbsoluteTime, burst: Int, token: Int) {
-        guard token == generation else { return }
+    private func publish(_ result: CatalogRegroup.Output, rows: Int, started: CFAbsoluteTime, burst: Int, token: Newest.Ticket) {
+        guard regroups.holds(token) else { return }
         output = result
         let ms = Int((CFAbsoluteTimeGetCurrent() - started) * 1000)
         TouchLog.log("catalog regroup \(rows) rows \(ms) ms (coalesced \(burst))")
