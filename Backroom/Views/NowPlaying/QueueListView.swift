@@ -94,11 +94,6 @@ struct QueueHeaderOverlay: View {
 
     private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
-    private static func artistTapWidth(_ text: String) -> CGFloat {
-        let font = UIFont.preferredFont(forTextStyle: .subheadline)
-        return (text as NSString).size(withAttributes: [.font: font]).width.rounded(.up)
-    }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // --- header: art | (song/artist) | (star, 3dot) ---
@@ -108,13 +103,7 @@ struct QueueHeaderOverlay: View {
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
                     TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
-                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65))
-                        .overlay(alignment: .leading) {
-                            if let menuNavRows {
-                                TapMenuButton(children: menuNavRows)
-                                    .frame(maxWidth: Self.artistTapWidth(artists))
-                            }
-                        }
+                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65), tapMenu: menuNavRows)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.large)
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
