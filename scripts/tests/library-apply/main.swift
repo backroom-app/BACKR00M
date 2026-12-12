@@ -11,6 +11,7 @@ final class Calls: @unchecked Sendable {
     var renamed: [(UUID, String)] = []
     var deleted: [UUID] = []
     var reordered: [(UUID, [String])] = []
+    var history: [PlaylistHistoryChange] = []
     var moved: [([String], UUID, UUID)] = []
     var added: [([String], UUID)] = []
     var created: [(UUID, String)] = []
@@ -27,6 +28,7 @@ final class Calls: @unchecked Sendable {
     writer.createPlaylist = { id, name in calls.created.append((id, name)) }
     writer.addToPlaylist = { items, id in calls.added.append((items.map(\.id), id)) }
     writer.moveBetweenPlaylists = { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) }
+    writer.playlistHistory = { change in calls.history.append(change); return true }
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -80,5 +82,24 @@ final class Calls: @unchecked Sendable {
     expect(Activity.notes.isEmpty, "moving songs adds no note, as Move to Playlist adds none today")
 }
 
-MainActor.assumeIsolated { run() }
+@MainActor func runHistory() async {
+    let calls = Calls()
+    var writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in })
+    writer.playlistHistory = { change in calls.history.append(change); return change.kind == .undo }
+    let state = LibraryState(writer: writer)
+    let list = UUID(), operation = UUID()
+    Activity.notes = []
+    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"]))], kind: .undo, undoes: operation))
+    expect(undone && calls.history.count == 1 && calls.history[0].targets.first?.0 == list
+           && calls.history[0].targets.first?.1?.items == ["a"] && calls.history[0].undoes == operation,
+           "an undo calls the writer once with the same playlists and operation and returns its answer")
+    let restored = await state.applyHistory(.init(targets: [(list, nil)], kind: .restore, restoredFrom: operation, label: "Monday"))
+    expect(!restored && calls.history.count == 2 && calls.history[1].restoredFrom == operation && calls.history[1].label == "Monday",
+           "a restore passes its version and label and returns what the writer answered")
+    expect(Activity.notes.isEmpty, "undo and restore add no note, as they add none today")
+}
+
+await run()
+await runHistory()
 exit(failures == 0 ? 0 : 1)
