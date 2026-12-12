@@ -16,6 +16,7 @@ enum AlbumDownloads {
     enum Place { case library, favorites }
     @discardableResult
     static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? { nil }
+    nonisolated static func addedToLibrary(ids: Set<String>) {}
 }
 
 final class SavedFile<Value>: @unchecked Sendable {

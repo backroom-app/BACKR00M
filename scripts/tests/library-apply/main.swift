@@ -95,12 +95,14 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(Activity.notes.isEmpty, "moving songs adds no note, as Move to Playlist adds none today")
 
     Activity.notes = []
+    AlbumDownloads.uncancelled = []
     state.apply(.addedToLibrary([added]))
+    expect(AlbumDownloads.uncancelled == [["m.t9"]], "adding to the library lets those songs download again, once: \(AlbumDownloads.uncancelled)")
     expect(calls.addedToLibrary == [["m.t9"]], "adding to the library hands exactly those songs to the writer's row restore once: \(calls.addedToLibrary)")
     expect(Activity.notes.isEmpty, "adding to the library adds no note, as Add to Library adds none today")
     calls.addedToLibrary = []
     state.apply(.addedToLibrary([]))
-    expect(calls.addedToLibrary.isEmpty, "adding no songs to the library calls nothing")
+    expect(calls.addedToLibrary.isEmpty && AlbumDownloads.uncancelled == [["m.t9"]], "adding no songs to the library calls nothing")
 
     Activity.notes = []
     let track = MediaItem(id: "m.t1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
@@ -483,13 +485,16 @@ final class RowCalls: @unchecked Sendable {
     let stream = MediaItem(id: "m.s1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
                            artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "s1"), trackNumber: 1)
     Activity.notes = []
+    AlbumDownloads.uncancelled = []
     state.apply(.downloadRemoved(restoring: [stream]))
+    expect(AlbumDownloads.uncancelled == [["m.s1"]], "stream rows brought back by a deleted download may download again: \(AlbumDownloads.uncancelled)")
     expect(calls.restored == [["m.s1"]] && calls.rescans == 0,
            "deleting a download writes the stream rows back at once and leaves the rescan to apply's own task: \(calls.restored) \(calls.rescans)")
     await settle()
     expect(calls.rescans == 1 && calls.reloads == 0, "deleting a download rescans the music folder once, so no screen has to: \(calls.rescans)")
     state.apply(.downloadRemoved(restoring: []))
     await settle()
+    expect(AlbumDownloads.uncancelled == [["m.s1"]], "a deleted download with no stream rows lets nothing download again")
     expect(calls.restored == [["m.s1"], []] && calls.rescans == 2,
            "a deleted download with no stream rows to bring back still rescans: \(calls.restored) \(calls.rescans)")
     state.apply(.albumDeleted(songIDs: ["b", "a"]))
