@@ -58,6 +58,7 @@ final class PlaylistStore {
     static let shared = PlaylistStore()
     func remove(itemID: String, from id: UUID) {}
     func rename(id: UUID, name: String) {}
+    func reorder(id: UUID, orderedItemIDs: [String]) {}
     func delete(id: UUID) {}
     func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
 }

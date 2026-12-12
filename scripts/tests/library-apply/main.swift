@@ -10,6 +10,7 @@ final class Calls: @unchecked Sendable {
     var removed: [(String, UUID)] = []
     var renamed: [(UUID, String)] = []
     var deleted: [UUID] = []
+    var reordered: [(UUID, [String])] = []
 }
 
 @MainActor func run() {
@@ -18,7 +19,8 @@ final class Calls: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
                                playlistArtwork: { _, _ in },
                                renamePlaylist: { id, name in calls.renamed.append((id, name)) },
-                               deletePlaylist: { id in calls.deleted.append(id) })
+                               deletePlaylist: { id in calls.deleted.append(id) },
+                               reorderPlaylist: { id, itemIDs in calls.reordered.append((id, itemIDs)) })
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -45,6 +47,11 @@ final class Calls: @unchecked Sendable {
     state.apply(.playlistDeleted(id: list))
     expect(calls.deleted == [list], "a delete calls the writer once with the same playlist")
     expect(Activity.notes.isEmpty, "a delete adds no note, as the playlist page's delete adds none today")
+
+    Activity.notes = []
+    state.apply(.playlistReordered(id: list, itemIDs: ["b", "a"]))
+    expect(calls.reordered.count == 1 && calls.reordered[0].0 == list && calls.reordered[0].1 == ["b", "a"], "a reorder calls the writer once with the same playlist and order")
+    expect(Activity.notes.isEmpty, "a reorder adds no note, as the playlist page's drag adds none today")
 }
 
 MainActor.assumeIsolated { run() }

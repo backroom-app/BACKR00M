@@ -8,6 +8,7 @@ enum LibraryChange: Sendable {
     case unmerge(recordID: String)
     case playlistItemRemoved(itemID: String, playlistID: UUID)
     case playlistRenamed(id: UUID, name: String)
+    case playlistReordered(id: UUID, itemIDs: [String])
     case playlistDeleted(id: UUID)
     case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
@@ -32,6 +33,7 @@ struct LibraryWriter: Sendable {
     var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
     var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
     var deletePlaylist: @MainActor @Sendable (UUID) -> Void = { _ in }
+    var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void = { _, _ in }
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
@@ -65,6 +67,9 @@ struct LibraryWriter: Sendable {
         },
         deletePlaylist: { id in
             PlaylistStore.shared.delete(id: id)
+        },
+        reorderPlaylist: { id, itemIDs in
+            PlaylistStore.shared.reorder(id: id, orderedItemIDs: itemIDs)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
 }
@@ -183,6 +188,8 @@ final class LibraryState {
             writer.playlistArtwork(file, match)
         case .playlistRenamed(let id, let name):
             writer.renamePlaylist(id, name)
+        case .playlistReordered(let id, let itemIDs):
+            writer.reorderPlaylist(id, itemIDs)
         case .playlistDeleted(let id):
             writer.deletePlaylist(id)
         case .cover(let id, let url):
@@ -258,7 +265,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistRenamed, .playlistDeleted:
+        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistRenamed, .playlistDeleted, .playlistReordered:
             break
         }
     }
