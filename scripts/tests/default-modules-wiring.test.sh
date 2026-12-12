@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-registry=Backroom/Backend/Modules/ModuleRegistry.swift
+app=Backroom
+registry=$app/Backend/Modules/ModuleRegistry.swift
 fail=0
 need() {
   grep -qF -- "$1" $registry || { print -r -- "FAIL: $2"; fail=1 }
