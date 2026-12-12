@@ -34,7 +34,7 @@ struct SongShareSheet: View {
         .frame(maxWidth: .infinity)
         .fixedSize(horizontal: false, vertical: true)
         .task(id: account.socialUserID) { await loadPeople() }
-        .task { cover = await CoverPicture.load(item.artworkURL, side: SongCodeCard.coverSide) }
+        .task { cover = await Covers.load(item.artworkURL, pixels: Covers.pixels(points: SongCodeCard.coverSide))?.uiImage }
         .tint(nil)
         .preferredColorScheme(.dark)
     }
@@ -234,19 +234,6 @@ struct SongCodeCard: View {
             .padding(PictureCardLook.songCode.nest.padding)
             .background(RoundedRectangle(cornerRadius: PictureCardLook.songCode.nest.container, style: .continuous).fill(.white))
         }
-    }
-}
-
-enum CoverPicture {
-    @MainActor
-    static func load(_ url: URL?, side: CGFloat) async -> UIImage? {
-        guard let url else { return nil }
-        let pixels = ArtworkCache.pixels(for: side)
-        if url.isFileURL { return await ArtworkView.resolvedFileImage(url, maxPixel: CGFloat(pixels)) }
-        if !ArtworkCache.shared.isCached(url, minPixels: pixels) {
-            await ArtworkCache.shared.remember(url, pixels: pixels)
-        }
-        return ArtworkCache.shared.image(for: url)
     }
 }
 

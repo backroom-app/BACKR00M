@@ -69,15 +69,16 @@ need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCan
 need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
 never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
 never "$(cat $app/Core/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"
-view=$app/Views/Shared/ArtworkView.swift
-resolved=$(body resolvedFileImage $view)
-need "$resolved" 'let bucket = ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up)))' "a file cover decodes once for each exact pixel size instead of a few shared sizes"
-need "$resolved" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: bucket)' "a file cover decodes again when a larger copy is already cached"
-need "$resolved" 'ImageStore.shared.running(.file(url.path), .plain, atLeast: bucket)' "a file cover decodes again while a larger decode of it is running"
+view=$app/Backend/Artwork/Covers.swift
+resolved=$(body fileImage $view)
+need "$resolved" 'let source = ImageSource.file(url.path)' "a file cover is kept under another key than its file"
+need "$resolved" 'let bucket = ArtworkLimits.decodeBucket(pixels)' "a file cover decodes once for each exact pixel size instead of a few shared sizes"
+need "$resolved" 'ImageStore.shared.reusable(source, .plain, atLeast: bucket)' "a file cover decodes again when a larger copy is already cached"
+need "$resolved" 'ImageStore.shared.running(source, .plain, atLeast: bucket)' "a file cover decodes again while a larger decode of it is running"
 skip=$(print -r -- "$resolved" | grep -nF 'guard !Task.isCancelled else { return nil }' | head -1 | cut -d: -f1)
 start=$(print -r -- "$resolved" | grep -nF 'ImageStore.shared.load(' | head -1 | cut -d: -f1)
 [[ -n $skip && -n $start && $skip -lt $start ]] || { print -r -- "FAIL a file cover still decodes after the view that asked for it is gone"; fail=1 }
-need "$(body cachedFileImage $view)" 'ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))' "a file cover cached at a larger size is not shown in a smaller view"
+need "$(body image $view)" 'ImageStore.shared.reusable(source, .plain, atLeast: ArtworkLimits.decodeBucket(pixels))' "a file cover cached at a larger size is not shown in a smaller view"
 need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks a cached copy to reuse outside the size rule in ArtworkLimits"
 need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
 need "$(body reusableSize $app/Core/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"

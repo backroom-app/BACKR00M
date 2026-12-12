@@ -159,81 +159,17 @@ struct ArtworkView: View {
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
 
-    private static var loggedArtFailures: Set<String> = []
-
-    nonisolated private static func fileKey(_ url: URL, bucket: Int) -> ImageKey {
-        ImageKey(source: .file(url.path), pixels: bucket, variant: .plain)
-    }
-
-    nonisolated private static func liveFile(_ url: URL) -> URL? {
-        let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-        return FileManager.default.fileExists(atPath: live.path) ? live : nil
-    }
-
-    private static func fileStillThere(_ url: URL) async -> Bool {
-        await Work.background(.userInitiated) { liveFile(url) != nil }
-    }
-
-    private static func forgetFile(_ url: URL) {
-        ImageStore.shared.remove(.file(url.path))
-    }
-
-    static func resolvedFileImage(_ url: URL, maxPixel: CGFloat = 1400) async -> UIImage? {
-        let bucket = ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up)))
-        guard await fileStillThere(url) else {
-            forgetFile(url)
-            if loggedArtFailures.insert(url.path).inserted {
-                ArtworkDiary.note("ArtworkView file gone: \(url.lastPathComponent)")
-            }
-            return nil
-        }
-        guard !Task.isCancelled else { return nil }
-        if let kept = ImageStore.shared.reusable(.file(url.path), .plain, atLeast: bucket)?.image { return kept }
-        if let running = ImageStore.shared.running(.file(url.path), .plain, atLeast: bucket),
-           let image = await running.value?.image {
-            return image
-        }
-        let found = await ImageStore.shared.load(fileKey(url, bucket: bucket)) {
-            guard let live = liveFile(url),
-                  let image = ImageStore.decodeFile(atPath: live.path, maxPixel: bucket) else { return nil }
-            return ImageResult(ImagePayload(image), from: .decode)
-        }
-        if let image = found?.image { return image }
-        if loggedArtFailures.insert(url.path).inserted {
-            let live = ArtworkStore.rebasedArtworkURL(url) ?? url
-            ArtworkDiary.note("ArtworkView file miss: \(live.lastPathComponent) stored=\(url.path)")
-        }
-        return nil
-    }
-
     private var image: UIImage? {
         guard let url, url.isFileURL else { return nil }
-        let maxPixel = CGFloat(ArtworkCache.pixels(for: size))
-        return Self.cachedFileImage(url, maxPixel: maxPixel)
-            ?? Self.largestCachedFileImage(url)
+        return Covers.image(url, pixels: Covers.pixels(points: size))?.uiImage
     }
 
     static let albumHeaderSide: CGFloat = Design.Shared.albumHeaderArtSide
 
-    static func warmFile(_ url: URL, size: CGFloat) {
-        guard url.isFileURL else { return }
-        let maxPixel = CGFloat(max(64, ArtworkCache.pixels(for: size)))
-        guard cachedFileImage(url, maxPixel: maxPixel) == nil else { return }
-        Task { _ = await resolvedFileImage(url, maxPixel: maxPixel) }
-    }
-
-    static func cachedFileImage(_ url: URL, maxPixel: CGFloat) -> UIImage? {
-        ImageStore.shared.reusable(.file(url.path), .plain, atLeast: ArtworkLimits.decodeBucket(Int(maxPixel.rounded(.up))))?.image
-    }
-
-    static func largestCachedFileImage(_ url: URL) -> UIImage? {
-        ImageStore.shared.largest(.file(url.path), .plain)?.payload.image
-    }
-
     private var shownImage: UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return loadedImage ?? image }
-        if let cached = ArtworkCache.shared.image(for: url) { return cached }
+        if let cached = Covers.image(url, pixels: Covers.pixels(points: size))?.uiImage { return cached }
         return remoteImage
     }
 
@@ -258,18 +194,17 @@ struct ArtworkView: View {
         // Keyed on the size bucket too: a tile that grows (grid 4 -> 2 columns,
         // rotation) re-decodes sharp instead of upscaling the small bitmap
         // (review PR #8).
-        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: size))") {
             guard let url, url.isFileURL else { return }
             remoteImage = nil
-            let maxPixel = max(64, ArtworkCache.pixels(for: size))
-            if let hit = Self.cachedFileImage(url, maxPixel: CGFloat(maxPixel)) {
+            let maxPixel = max(64, Covers.pixels(points: size))
+            if Covers.has(url, pixels: maxPixel), let hit = Covers.image(url, pixels: maxPixel)?.uiImage {
                 loadedImage = hit
-                guard !(await Self.fileStillThere(url)), !Task.isCancelled else { return }
-                Self.forgetFile(url)
+                guard await Covers.load(url, pixels: maxPixel) == nil, !Task.isCancelled else { return }
                 loadedImage = nil
                 return
             }
-            let decoded = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+            let decoded = await Covers.load(url, pixels: maxPixel)?.uiImage
             guard !Task.isCancelled else { return }
             if let decoded {
                 loadedImage = decoded
@@ -280,7 +215,7 @@ struct ArtworkView: View {
             for _ in 0..<30 {
                 try? await Task.sleep(nanoseconds: 200_000_000)
                 if Task.isCancelled { return }
-                let img = await Self.resolvedFileImage(url, maxPixel: CGFloat(maxPixel))
+                let img = await Covers.load(url, pixels: maxPixel)?.uiImage
                 if Task.isCancelled { return }
                 if let img {
                     loadedImage = img
@@ -296,21 +231,21 @@ struct ArtworkView: View {
         // down — a 48 pt row's 144 px bitmap must not pin the 254 pt
         // header to an upscale (the "blurry until you move" bug: the move
         // only upgraded it via a later prefetch overwrite).
-        .task(id: "\(url?.absoluteString ?? "")|\(ArtworkCache.pixels(for: size))") {
+        .task(id: "\(url?.absoluteString ?? "")|\(Covers.pixels(points: size))") {
             guard let url, !url.isFileURL else { return }
             loadedImage = nil
-            let need = ArtworkCache.pixels(for: size)
-            if ArtworkCache.shared.isCached(url, minPixels: need) {
-                if remoteImage != nil { remoteImage = ArtworkCache.shared.image(for: url) }
+            let need = Covers.pixels(points: size)
+            if Covers.has(url, pixels: need) {
+                if remoteImage != nil { remoteImage = Covers.image(url, pixels: need)?.uiImage }
                 return
             }
             for attempt in 0..<4 {
                 if attempt > 0 {
                     try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
                 }
-                await ArtworkCache.shared.remember(url, pixels: need, keepsOnDisk: keepsOnDisk)
+                let img = await Covers.load(url, pixels: need, keepsOnDisk: keepsOnDisk)?.uiImage
                 guard !Task.isCancelled else { return }
-                if let img = ArtworkCache.shared.image(for: url) {
+                if let img {
                     remoteImage = img
                     return
                 }
@@ -335,17 +270,12 @@ struct ArtworkView: View {
 enum ArtworkLoader {
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
-        if url.isFileURL { return await ArtworkView.resolvedFileImage(url) }
-        let key = ArtworkCache.key(url, pixels: 1400)
+        if url.isFileURL { return await Covers.load(url, pixels: 1400)?.uiImage }
         for attempt in 0..<3 {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: 400_000_000)
             }
-            let found = await ImageStore.shared.load(key) {
-                guard let fetched = await ImageStore.fetchRemote(url, maxPixel: 1400, keepOnDisk: true) else { return nil }
-                return ImageResult(ImagePayload(fetched.image), from: fetched.origin)
-            }
-            if let image = found?.image { return image }
+            if let image = await Covers.load(url, pixels: 1400, keepsOnDisk: true)?.uiImage { return image }
         }
         return nil
     }
@@ -358,16 +288,22 @@ enum ArtworkLoader {
     /// baked radius — device check, one number.
     static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage? {
         guard let src = await uiImage(from: url) else { return nil }
-        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90", dimmed: dimmed)
+        return await bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90", dimmed: dimmed)
     }
 
-    /// Sync bake of an already-decoded image (the fullscreen/grid cache's
+    /// Bake of an already-decoded image (the fullscreen/grid cache's
     /// copy) into the 90px bar treatment. Lets the bar reuse whatever the
     /// other pipelines decoded when its own load failed.
-    static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) -> UIImage {
-        let stored = ImageKey(source: .id(dimmed ? key + ".dim" : key), pixels: 90, variant: .bar)
-        if let cached = ImageStore.shared.image(stored) { return cached }
+    static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage? {
         let px: CGFloat = Design.Shared.artworkBarPixels
+        let alpha = dimmed ? Design.Shared.goneCoverOpacity : 1
+        let held = ImagePayload(src)
+        return await Covers.made(dimmed ? key + ".dim" : key, pixels: Int(px)) {
+            CoverPicture(drawn: held.image.map { bake($0, px: px, alpha: alpha) })
+        }?.uiImage
+    }
+
+    nonisolated private static func bake(_ src: UIImage, px: CGFloat, alpha: CGFloat) -> UIImage {
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
         var format = UIGraphicsImageRendererFormat()
@@ -387,21 +323,18 @@ enum ArtworkLoader {
             let m = max(px / s.width, px / s.height)
             let w = s.width * m, h = s.height * m
             src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h),
-                     blendMode: .normal, alpha: dimmed ? Design.Shared.goneCoverOpacity : 1)
+                     blendMode: .normal, alpha: alpha)
             path.lineWidth = line
             UIColor.white.withAlphaComponent(0.05).setStroke()
             path.stroke()
         }
-        ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
     }
 
     /// No-art tile for the popup bar: the same placeholder every other
     /// surface shows (controlBackground tile + 40%-white note), baked to
     /// the bar's 90px treatment — not the bare SF glyph.
-    static var barPlaceholder: UIImage {
-        let stored = ImageKey(source: .id(".barPlaceholder90"), pixels: 90, variant: .bar)
-        if let cached = ImageStore.shared.image(stored) { return cached }
+    static let barPlaceholder: UIImage = {
         let px: CGFloat = Design.Shared.artworkBarPixels
         let radius = 16.0 / 88.0 * px
         let line = 1.0 / 88.0 * px
@@ -427,7 +360,15 @@ enum ArtworkLoader {
             UIColor.white.withAlphaComponent(0.05).setStroke()
             path.stroke()
         }
-        ImageStore.shared.put(ImagePayload(baked), for: stored)
         return baked
+    }()
+}
+
+extension CoverPicture {
+    var uiImage: UIImage? { payload.image }
+
+    init?(drawn image: UIImage?) {
+        guard let image else { return nil }
+        self.init(ImagePayload(image))
     }
 }
