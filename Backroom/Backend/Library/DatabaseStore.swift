@@ -377,15 +377,14 @@ enum DatabaseStore {
             }
         }
         var out = item
-        out.artworkURL = ArtworkStore.rebasedArtworkURL(item.artworkURL)
+        out.artworkURL = Covers.keptFile(item.artworkURL) ?? item.artworkURL
         guard let ov else { return out }
         return applyingFields(ov, to: applyingCustomArtwork(ov, to: out))
     }
 
     static func applyingCustomArtwork(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         guard let artPath = ov.customArtworkPath, !artPath.isEmpty,
-              let url = ArtworkStore.rebasedArtworkURL(URL(fileURLWithPath: artPath, isDirectory: false)),
-              FileManager.default.fileExists(atPath: url.path) else { return item }
+              let url = Covers.keptFile(URL(fileURLWithPath: artPath, isDirectory: false)) else { return item }
         return item.withArtwork(url)
     }
 
@@ -554,10 +553,12 @@ enum DatabaseStore {
         await MediaLibrary.shared.republishCachedLibrary()
     }
 
+    private static let coverFetchesAtOnce = 4
+
     private static func saveCovers(_ byURL: [URL: [String]]) async -> (planted: Bool, lost: [URL]) {
         await withTaskGroup(of: (URL, URL)?.self) { group in
             var waiting = byURL.makeIterator()
-            for _ in 0..<ArtworkLimits.coverFetchesAtOnce {
+            for _ in 0..<coverFetchesAtOnce {
                 guard let (remote, rows) = waiting.next() else { break }
                 group.addTask { await savedCover(remote, sampleKey: rows[0]) }
             }
@@ -568,7 +569,7 @@ enum DatabaseStore {
             while let result = await group.next() {
                 results += 1
                 if let (remote, file) = result { finished[remote] = file }
-                if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {
+                if results.isMultiple(of: coverFetchesAtOnce) {
                     if plantCachedArtwork(finished, lost: &lost) { planted = true }
                     finished = [:]
                 }
@@ -583,11 +584,8 @@ enum DatabaseStore {
 
     private static func savedCover(_ remote: URL, sampleKey: String) async -> (URL, URL)? {
         let sample = loadEntries()[sampleKey]?.item
-        let key = sample.flatMap(ArtworkStore.albumKey(for:)) ?? "singles"
-        guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote),
-              !data.isEmpty,
-              let file = ArtworkStore.storeSlotArtwork(
-                data: data, key: key, disc: sample?.discNumber ?? 1) else {
+        let key = sample.flatMap(Covers.albumKey(for:)) ?? "singles"
+        guard let file = await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1) else {
             return nil
         }
         return (remote, file)
@@ -650,7 +648,7 @@ enum DatabaseStore {
     }
 
     static func regenerateDatabase() {
-        ArtworkStore.wipeExtractedFiles()
+        Covers.dropFileCovers()
         mutate { entries in
             entries = rowsKeptByRegenerate(entries)
         }

@@ -141,9 +141,7 @@ enum AlbumFactsStore {
 
     private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async -> Bool {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)), AddressCheck.isAppleArtwork(remote),
-              let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return false }
-        let slot = ArtworkStore.albumKey(title: title, artist: artist)
-        guard let file = await Work.background(.utility, { ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: 1) })
+              let file = await Covers.keep(from: remote, album: Covers.albumKey(title: title, artist: artist), disc: 1)
         else { return false }
         var updated = facts
         updated.artworkFile = file.lastPathComponent
