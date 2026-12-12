@@ -178,7 +178,7 @@ Used by 1 files: `Backend/Artwork/ArtworkStore.swift` 2
 
 Declared: `Core/Artwork/SongCover.swift:3`
 
-Used by 7 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 7 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress
 
@@ -218,7 +218,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 6 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 6 files: `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
@@ -376,7 +376,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listCover (2 types)
 
-- Covers: `Backend/Artwork/Covers.swift:21`
+- Covers: `Backend/Artwork/Covers.swift:27`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
 ### names (6 types)
@@ -418,7 +418,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pixels (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:12`
-- Covers: `Backend/Artwork/Covers.swift:25`
+- Covers: `Backend/Artwork/Covers.swift:31`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 

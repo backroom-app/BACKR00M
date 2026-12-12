@@ -261,7 +261,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:72`
-- Covers: `Backend/Artwork/Covers.swift:53`
+- Covers: `Backend/Artwork/Covers.swift:59`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 

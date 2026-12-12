@@ -1023,10 +1023,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchError: `Backend/Search/SearchProvider.swift:188`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
 
-### fetch (2 types)
+### fetch (3 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:125`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
+- Covers: `Backend/Artwork/Covers.swift:208`
 
 ### file (6 types)
 
@@ -1253,7 +1254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
-- Covers: `Backend/Artwork/Covers.swift:125`
+- Covers: `Backend/Artwork/Covers.swift:131`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### notes (3 types)
