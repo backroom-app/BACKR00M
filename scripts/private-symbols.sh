@@ -10,12 +10,25 @@ if [[ -n "$nonlit" ]]; then
   print -r -- "privateSymbol takes a written-out name so this check can verify it:"; print -r -- "$nonlit"; fail=1
 fi
 names=(${(f)"$(grep -rhoE 'privateSymbol\("[^"]+"' Backroom --include='*.swift' | sed -E 's/privateSymbol\("//; s/"$//' | sort -u)"})
+work=$(mktemp -d)
+trap 'rm -rf $work' EXIT
+table=$work/table.tsv
+: > $table
 if [[ -n $PRIVATE_SYMBOL_EXPORTS ]]; then
-  exports=$(<$PRIVATE_SYMBOL_EXPORTS)
+  awk 'NF { print "fixture\texported\t" $NF "\t" }' $PRIVATE_SYMBOL_EXPORTS >> $table
+  [[ -n $PRIVATE_SYMBOL_TABLE ]] && cat $PRIVATE_SYMBOL_TABLE >> $table
   source=$PRIVATE_SYMBOL_EXPORTS
 else
   command -v xcrun >/dev/null 2>&1 || { print -r -- "private-symbols: needs a Mac with Xcode (xcrun)"; exit 1 }
-  runtime=$(xcrun simctl list runtimes -j 2>/dev/null | python3 -c '
+  runtimes=$(xcrun simctl list runtimes -j 2>/dev/null)
+  print -r -- "private-symbols: iOS runtimes on this Mac:"
+  print -r -- "$runtimes" | python3 -I -c '
+import json, sys
+for r in json.load(sys.stdin).get("runtimes", []):
+    if r.get("platform") == "iOS":
+        print("  " + r.get("name", "?") + " (" + r.get("buildversion", "?") + ")" + ("" if r.get("isAvailable") else " unavailable"))
+'
+  runtime=$(print -r -- "$runtimes" | python3 -I -c '
 import json, sys
 rows = [r for r in json.load(sys.stdin).get("runtimes", []) if r.get("platform") == "iOS" and r.get("isAvailable")]
 rows.sort(key=lambda r: [int(p) for p in r.get("version", "0").split(".")])
@@ -29,8 +42,6 @@ if rows:
     exit 1
   fi
   source="${${runtime#*$'\t'}//$'\t'/ } at $root"
-  exports=
-  locals=
   for binary in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI \
       Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore; do
     file=$root/System/Library/$binary
@@ -41,23 +52,49 @@ if rows:
       fail=1; continue
     fi
     started=$SECONDS
-    table=$(nm -a $file 2>/dev/null)
-    read_names=$(print -r -- "$table" | awk 'NF >= 3 && $(NF-1) ~ /^[A-Z]$/ && $(NF-1) != "U" { print $NF }')
-    print -r -- "private-symbols: ${binary:t} gave ${#${(f)read_names}} exported names in $(( SECONDS - started )) s"
-    exports+=$'\n'$read_names
-    locals+=$'\n'$(print -r -- "$table" | awk -v bin=${binary:t} 'NF >= 3 && $(NF-1) ~ /^[a-z]$/ { print bin, $NF }')
+    nm -a $file 2>/dev/null | awk -v bin=${binary:t} 'NF >= 3 {
+      k = $(NF-1)
+      if (k == "U") next
+      print bin "\t" (k ~ /^[A-Z]$/ ? "exported" : "local") "\t" $NF "\t" }' >> $table
+    if [[ $binary == *UIKitCore* ]]; then
+      nm -u $file 2>/dev/null | awk -v bin=${binary:t} 'NF { print bin "\tundefined\t" $NF "\t?" }' >> $table
+    else
+      nm -m -u $file 2>/dev/null | awk -v bin=${binary:t} '/external/ {
+        lib = "?"
+        if (match($0, /\(from [^)]+\)/)) lib = substr($0, RSTART + 6, RLENGTH - 7)
+        for (i = 1; i <= NF; i++) if ($i == "external") name = $(i+1)
+        print bin "\tundefined\t" name "\t" lib }' >> $table
+    fi
+    print -r -- "private-symbols: ${binary:t} read in $(( SECONDS - started )) s"
   done
   (( fail )) && exit 1
 fi
 print -r -- "private-symbols: names checked against $source"
-wanted=$(mktemp)
-print -rl -- ${names/#/_} > $wanted
-found=(${(f)"$(print -r -- "$exports" | awk '{ print $NF }' | grep -xF -f $wanted | sort -u)"})
-rm -f $wanted
-for n in $names; do
-  (( ${found[(Ie)_$n]} )) && continue
-  print -r -- "No hidden symbol named \"$n\" in $source (C names drop one leading underscore): fix the name."; fail=1
-  local_hit=$(print -r -- "$locals" | awk -v want="_$n" '$NF == want { print $1 }' | sort -u)
-  [[ -n $local_hit ]] && print -r -- "  ${(j:, :)${(f)local_hit}} has it only as a local symbol, so the lookup at run time finds nothing"
-done
+print -rl -- $names > $work/names
+python3 -I - $table $work/names "$source" <<'PY' || fail=1
+import re, sys
+table, names_file, source = sys.argv[1:4]
+rows = [line.rstrip("\n").split("\t") for line in open(table) if line.count("\t") >= 3]
+exported = {r[2] for r in rows if r[1] == "exported"}
+bad = 0
+for name in [n for n in open(names_file).read().split("\n") if n]:
+    want = "_" + name
+    if want in exported:
+        continue
+    bad = 1
+    print(f'No hidden symbol named "{name}" in {source} (C names drop one leading underscore): fix the name.')
+    local = sorted({r[0] for r in rows if r[1] == "local" and r[2] == want})
+    if local:
+        print(f"  {', '.join(local)} has it only as a local symbol, so the lookup at run time finds nothing")
+    words = [w for w in re.findall(r"[A-Z][a-z0-9]+|[A-Z]+(?![a-z])", name) if w != "UI"]
+    pairs = [(a + b).lower() for a, b in zip(words, words[1:])] or [w.lower() for w in words]
+    near = sorted({(r[0], r[1], r[2], r[3]) for r in rows if r[2] != want and any(p in r[2].lower() for p in pairs)})
+    if not near:
+        print(f"  no near miss for {', '.join(pairs)} among the exported, local and imported names read")
+    for binary, kind, symbol, lib in near[:25]:
+        print(f"  near miss: {binary} {kind} {symbol}" + (f" from {lib}" if kind == "undefined" else ""))
+    if len(near) > 25:
+        print(f"  ... {len(near) - 25} more near misses")
+sys.exit(bad)
+PY
 exit $fail
