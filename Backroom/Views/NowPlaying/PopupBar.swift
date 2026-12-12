@@ -114,7 +114,6 @@ final class PopupBarMinimizationWatch: ObservableObject, @unchecked Sendable {
                 TouchLog.log("music bar \(isMin ? "shrinks" : "grows")")
                 self.minimized = isMin
             }
-            if MiniBarFrame.shared.minimized != isMin { MiniBarFrame.shared.minimized = isMin }
         }
     }
 }

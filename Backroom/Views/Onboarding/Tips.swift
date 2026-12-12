@@ -236,14 +236,6 @@ enum AppTips {
 final class MiniBarFrame: ObservableObject {
     static let shared = MiniBarFrame()
     @Published private(set) var frame: CGRect = .null
-    @Published var minimized = false {
-        // Read the new frame now, not on the next poll, so the Stats dots move with the bar.
-        didSet {
-            guard minimized != oldValue else { return }
-            update()
-            DispatchQueue.main.async { self.update() }
-        }
-    }
     weak var bar: UIView? { didSet { start() } }
     weak var tabBar: UIView? { didSet { start() } }
     @Published private(set) var tabFrame: CGRect = .null
@@ -251,27 +243,85 @@ final class MiniBarFrame: ObservableObject {
     private var memory = BottomStack.Memory(saved: FileDefaults.shared.data(forKey: "bottomStackRests")) {
         FileDefaults.shared.set($0, forKey: "bottomStackRests")
     }
-    private var timer: Timer?
+    private var watches: [NSKeyValueObservation] = []
+    private var watched: [ObjectIdentifier] = []
 
     private func start() {
-        guard timer == nil else { return }
-        // Polled: the bar moves when it docks into the tab bar on scroll.
-        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.update() }
-        }
-        timer.tolerance = 0.1
-        RunLoop.main.add(timer, forMode: .common)
-        self.timer = timer
-        update()
+        watch()
+        update(.system)
     }
 
-    private func update() {
+    private func watch() {
+        let layers = Self.watchedLayers(bar: bar, tabBar: tabBar)
+        let ids = layers.map(ObjectIdentifier.init)
+        guard ids != watched else { return }
+        watched = ids
+        watches = layers.flatMap { layer in
+            [layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
+             layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
+             layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
+             layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }]
+        }
+    }
+
+    nonisolated private func moved(_ found: BarMotion?) {
+        MainActor.assumeIsolated {
+            watch()
+            update(BarMotion.following(found, inheritedSeconds: UIView.inheritedAnimationDuration))
+        }
+    }
+
+    private func update(_ motion: BarMotion) {
         let target = shownBar
         guard target != frame || tabMoved else { return }
-        withAnimation(BottomStack.followsBar(from: lane) ? Animation.spring(duration: BottomStack.followSeconds, bounce: 0) : nil) {
+        withAnimation(BottomStack.followsBar(from: lane) ? Self.animation(motion) : nil) {
             frame = target
             refreshStack()
         }
+    }
+
+    private static func animation(_ motion: BarMotion) -> Animation {
+        switch motion {
+        case .system: .smooth
+        case let .spring(mass, stiffness, damping, velocity):
+            .interpolatingSpring(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: velocity)
+        case let .curve(x1, y1, x2, y2, seconds): .timingCurve(x1, y1, x2, y2, duration: seconds)
+        }
+    }
+
+    nonisolated private static func motion(of layer: CALayer) -> BarMotion? {
+        let moves = (layer.animationKeys() ?? []).filter { $0.hasPrefix("position") || $0.hasPrefix("bounds") }
+        guard let move = moves.last.flatMap(layer.animation(forKey:)) else { return nil }
+        if let spring = move as? CASpringAnimation {
+            return .spring(mass: Double(spring.mass), stiffness: Double(spring.stiffness),
+                           damping: Double(spring.damping), velocity: Double(spring.initialVelocity))
+        }
+        guard let timing = move.timingFunction else { return nil }
+        var first: [Float] = [0, 0]
+        var second: [Float] = [0, 0]
+        timing.getControlPoint(at: 1, values: &first)
+        timing.getControlPoint(at: 2, values: &second)
+        return .curve(x1: Double(first[0]), y1: Double(first[1]), x2: Double(second[0]), y2: Double(second[1]),
+                      seconds: move.duration)
+    }
+
+    private static func watchedLayers(bar: UIView?, tabBar: UIView?) -> [CALayer] {
+        var views: [UIView] = []
+        for view in [bar, tabBar].compactMap({ $0 }) {
+            var next: UIView? = view
+            while let current = next {
+                views.append(current)
+                next = current.superview
+            }
+        }
+        if let tabBar { views += parts(of: tabBar) }
+        var seen: Set<ObjectIdentifier> = []
+        return views.filter { seen.insert(ObjectIdentifier($0)).inserted }.map(\.layer)
+    }
+
+    private static func parts(of view: UIView, depth: Int = 0) -> [UIView] {
+        guard depth < 4 else { return [] }
+        return view.subviews.flatMap { [$0] + parts(of: $0, depth: depth + 1) }
     }
 
     private var shownBar: CGRect {
