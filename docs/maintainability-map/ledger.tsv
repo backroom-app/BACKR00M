@@ -47,7 +47,7 @@ guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavai
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/one-keychain.sh	compiler	K2	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline
+guard	scripts/one-keychain.sh	compiler	27e62271	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
@@ -136,7 +136,7 @@ lint	no_green_tint	old	47224973
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
 lint	one_glass_card	old	47224973	
-lint	one_player_volume	old	47224973	
+lint	one_player_volume	compiler	A1	rung 2: SystemVolume.isAvailable private; prepare() is the warm-up; lint rule deleted
 lint	one_shuffle_order	old	47224973	
 lint	one_range_header	old	47224973	
 lint	one_key_window	old	47224973	
@@ -330,7 +330,7 @@ test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973
 test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
 test	scripts/tests/create-own-session.test.sh	old	47224973	
 test	scripts/tests/module-secret-field.test.sh	old	47224973	
-test	scripts/tests/one-keychain.test.sh	deleted	K2	goes with its guard
+test	scripts/tests/one-keychain.test.sh	deleted	27e62271	goes with its guard
 test	scripts/tests/lantern-one-path.test.sh	old	47224973	
 test	scripts/tests/lantern-key.test.sh	old	47224973	
 test	scripts/tests/boot-time-reason.test.sh	old	47224973	
