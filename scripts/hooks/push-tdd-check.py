@@ -130,7 +130,27 @@ def remote_base(repo, remote, dst, commit):
         refuse("push-tdd-check: could not fetch from remote '%s' (%s), so the commits being pushed cannot be checked. Nothing was pushed." % (remote, e))
 
 
+def listed_green(repo):
+    ask = os.environ.get("AMR_TDD_ASK") or "sh scripts/ci-last-green.sh"
+    env = dict(os.environ)
+    try:
+        url = subprocess.run(["git", "-C", repo, "remote", "get-url", "origin"], capture_output=True, text=True).stdout.strip()
+        m = re.search(r"[/:]([^/]+/[^/]+?)(\.git)?$", url)
+        if m and not env.get("GITHUB_REPOSITORY"):
+            env["GITHUB_REPOSITORY"] = m.group(1)
+        if not env.get("GH_TOKEN"):
+            env["GH_TOKEN"] = subprocess.run(["gh", "auth", "token"], capture_output=True, text=True).stdout.strip()
+        out = subprocess.run(ask, shell=True, cwd=repo, env=env, capture_output=True, text=True, timeout=60).stdout
+    except Exception:
+        return []
+    for line in out.splitlines():
+        if line.startswith("AMR_TDD_GREEN="):
+            return line[len("AMR_TDD_GREEN="):].split()
+    return []
+
+
 def run_check(repo, commit, green):
+    green = " ".join([green] + listed_green(repo))
     env = dict(os.environ)
     env.update(AMR_TDD_GREEN=green, AMR_TDD_ASK="false", AMR_GATE_LISTS="scripts/gate/portable.txt", GITHUB_ACTIONS="true")
     env.pop("AMR_TDD_ROOT", None)

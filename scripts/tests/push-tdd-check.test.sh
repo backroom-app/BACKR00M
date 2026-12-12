@@ -38,6 +38,12 @@ run "cd /tmp && git -C $repo push -u origin main" /; code=$?
 run "zsh scripts/notes-check.sh; git push origin HEAD:main" $repo; code=$?
 [[ $code -eq 2 ]] || { print -r -- "FAIL: a push after ; in a chain was not checked (exit $code)"; fail=1 }
 
+badfull=$(git -C $repo rev-parse HEAD)
+AMR_TDD_ASK="echo AMR_TDD_GREEN=$badfull" run "git push origin main" $repo; code=$?
+[[ $code -eq 0 ]] || { print -r -- "FAIL: a commit GitHub lists as green (a landed branch's tip) is checked again from the remote head and refused (exit $code): $(head -3 $tmpdir/err)"; fail=1 }
+AMR_TDD_ASK="false" run "git push origin main" $repo; code=$?
+[[ $code -eq 2 ]] || { print -r -- "FAIL: when GitHub cannot be asked, the check from the remote head alone was skipped (exit $code)"; fail=1 }
+
 git -C $repo commit -q --amend -m $'drop a check\n\nTest-edit: scripts/tests/x.test.sh, the check was a duplicate'
 run "git push origin main" $repo; code=$?
 [[ $code -eq 0 ]] || { print -r -- "FAIL: a push whose commit names its test edit was refused (exit $code): $(head -3 $tmpdir/err)"; fail=1 }
