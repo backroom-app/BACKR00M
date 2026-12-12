@@ -359,7 +359,6 @@ Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.is
 Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
 Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify
 Backroom/Core/Library/SongKey.swift	if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }	if let slash = tail.firstIndex(of: "/") { return String(tail[slash...]) }	SongKeyTests	a file in the app folder is keyed with a leading slash, so favorites and tag edits miss it after a reinstall
-Backroom/Core/Library/SongKey.swift	if key.hasPrefix("/var/") { return "/private" + key }	if key.hasPrefix("/private/") { return String(key.dropFirst(8)) }	SongKeyTests	a /var and a /private spelling of one file outside the app folder are two songs
 Backroom/Core/Library/SongKey.swift	guard id.hasPrefix(prefix) else { return id }	guard id.hasPrefix("module.") else { return id }	SongKeyTests	streamed ids are rewritten as paths and library ids are left with their container folder
 Backroom/Core/Library/PlaylistBook.swift	if let at = next.firstIndex(where: { $0.id == id }) { next[at] = after } else { next.append(after) }	next.removeAll { $0.id == id }; next.append(after)	PlaylistBookTests	undo or restore moves the playlist to the end of the list
 Backroom/Core/Library/PlaylistBook.swift	after.updatedAt = now	after.updatedAt = after.createdAt	PlaylistBookTests	a restored playlist that already existed keeps its old change date
@@ -494,3 +493,9 @@ Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= S
 Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
 Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
+Backroom/Core/Library/SongKey.swift	path.hasPrefix("/var/") ? "/private" + path : path	path	ScanDiffTests	one file read under /var and /private/var becomes two rows
+Backroom/Core/Library/SongKey.swift	let liveID = stable(id) == stable("local." + path) ? localID(path: live) : id	let liveID = id == "local." + path ? "local." + live : id	ScanDiffTests	a reinstalled row keeps the old install's id
+Backroom/Core/Library/SongKey.swift	guard live != path || liveID != id else { return nil }	guard live != path else { return nil }	ScanDiffTests	a row moved earlier keeps the old id for good
+Backroom/Core/Library/ScanDiff.swift	let found = Set(files.map(key))	let found = Set(files)	ScanDiffTests	scan lists a present file as removed
+Backroom/Core/Library/ScanDiff.swift	guard let row = rows[key(file)] else { return true }	guard let row = rows[file] else { return true }	ScanDiffTests	scan reads a known file again as new
+Backroom/Core/Library/ScanDiff.swift	for path in removed where !fileExists(path) { out.removeValue(forKey: path) }	for path in removed { out.removeValue(forKey: path) }	ScanDiffTests	a file back on disk is dropped
