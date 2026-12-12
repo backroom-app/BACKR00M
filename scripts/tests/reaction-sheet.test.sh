@@ -24,4 +24,8 @@ if not picks or bad or 'case no' in line:
     sys.exit(1)
 PY
 grep -q 'Text("NO")' Backroom/Views/Social/SocialSample.swift && { print -r -- "The NO word reaction is gone: reactions are emojis"; fail=1 }
+[[ $sheet == *'SocialComposer('* ]] || { print -r -- "Tapping a reaction opens the reply itself: the reaction sheet has the message bar (owner, Dec 12)"; fail=1 }
+[[ $sheet == *'Button("Reply")'* || $sheet == *'SocialReplySheet('* ]] && { print -r -- "One reply screen: the reaction sheet does not open a second reply sheet behind a Reply button (owner, Dec 12)"; fail=1 }
+row=$(awk '/^struct SocialReactionRow/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialInbox.swift)
+[[ $row == *'SocialPlay.play('* ]] && { print -r -- "Tapping a notification opens the reply, it does not play the song (owner, Dec 12); the song plays from the reply"; fail=1 }
 exit $fail
