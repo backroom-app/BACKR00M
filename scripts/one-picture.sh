@@ -25,9 +25,11 @@ shared=$root/Views/Shared/ArtworkView.swift
 if [[ -f $shared ]]; then
   edge=$(awk '/^struct PictureEdge/ { on = 1 } on { print } on && /^}/ { exit }' $shared)
   if [[ $edge != *'.glassEffect('* || $edge == *strokeBorder* || $edge == *LinearGradient* ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect over the picture, no hand-drawn gradient line)")
-  elif [[ $edge != *'.mask { PictureRim('* ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	glass warps picture	PictureEdge's glass covers the whole picture and bends it: keep the glass to the rim (.mask { PictureRim(...) })")
+    current=$(print -r -- "$current"; print -r -- "$shared	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect on the picture, no hand-drawn gradient line)")
+  elif [[ $edge == *'.mask { PictureRim('* ]]; then
+    current=$(print -r -- "$current"; print -r -- "$shared	glass over picture	PictureEdge lays a glass ring over the picture: put the glass behind it (content.glassEffect), like the Social top-bar picture of Dec 5")
+  elif [[ $edge == *'Color.clear'* || $edge != *'content.glassEffect('* ]]; then
+    current=$(print -r -- "$current"; print -r -- "$shared	glass warps picture	PictureEdge's glass covers the whole picture and bends it: put the glass behind the picture (content.glassEffect)")
   fi
 fi
 if [[ "$mode" == write ]]; then
