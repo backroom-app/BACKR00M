@@ -16,8 +16,7 @@ enum SkipTapTarget: Hashable {
 struct SwipePreview {
     let title: String
     let artists: String
-    var isExplicit = false
-    var isClean = false
+    var shown: SongShown? = nil
 }
 
 /// Shared state between the SwiftUI player view and the UIKit drag recognizer.

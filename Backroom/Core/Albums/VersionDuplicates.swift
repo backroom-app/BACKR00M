@@ -22,12 +22,9 @@ enum VersionDuplicates {
             let sorted = group.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
             for entry in group {
                 let others = sorted
-                    .filter { $0.albumID != entry.albumID && !sameRelease($0.albumID, entry.albumID, release) }
-                    .filter { same(entry.trackID, $0.trackID) }
+                    .filter { $0.albumID != entry.albumID && sameRecording(entry, $0, release: release, same: same) }
                     .map { Copy(sourceID: $0.trackID, albumTitle: $0.albumTitle) }
-                let twin = group.contains {
-                    $0.albumID == entry.albumID && $0.trackID != entry.trackID && same(entry.trackID, $0.trackID)
-                }
+                let twin = group.contains { $0.albumID == entry.albumID && sameRecording(entry, $0, release: release, same: same) }
                 if !others.isEmpty || twin { copies[entry.trackID] = others }
             }
         }
@@ -46,9 +43,7 @@ enum VersionDuplicates {
             }
             var linked = Set<String>()
             for (i, a) in group.enumerated() {
-                for b in group[(i + 1)...] where a.trackID != b.trackID {
-                    let otherRelease = a.albumID != b.albumID && !sameRelease(a.albumID, b.albumID, release)
-                    guard a.albumID == b.albumID || otherRelease, same(a.trackID, b.trackID) else { continue }
+                for b in group[(i + 1)...] where sameRecording(a, b, release: release, same: same) {
                     root[top(b.trackID)] = top(a.trackID)
                     linked.formUnion([a.trackID, b.trackID])
                 }
@@ -66,6 +61,11 @@ enum VersionDuplicates {
         var byKey: [String: [Entry]] = [:]
         for entry in entries { byKey[entry.key, default: []].append(entry) }
         return byKey.values.filter { $0.count > 1 }
+    }
+
+    static func sameRecording(_ a: Entry, _ b: Entry, release: [String: Int], same: (String, String) -> Bool) -> Bool {
+        guard a.trackID != b.trackID, a.albumID == b.albumID || !sameRelease(a.albumID, b.albumID, release) else { return false }
+        return same(a.trackID, b.trackID)
     }
 
     private static func sameRelease(_ a: String, _ b: String, _ release: [String: Int]) -> Bool {

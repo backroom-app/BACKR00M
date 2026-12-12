@@ -203,7 +203,7 @@ final class LocalAlbumPageModel: ObservableObject {
                               state: LibraryState) -> (LocalAlbum, Parts) {
         let index = library.albumIndex
         let found = timed("lookup") {
-            AlbumLookup.page(album.id, renamed: state.renamed, last: album) { state.albums[$0] }.album
+            state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
