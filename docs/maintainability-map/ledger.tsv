@@ -167,7 +167,7 @@ test	scripts/tests/download-phase.test.sh	moved	3139e39f	swift-testing in Tests/
 test	scripts/tests/downloaded-videos.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/download-reuse.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/download-map-cache.test.sh	old	47224973	
-test	scripts/tests/track-downloader-file.test.sh	deleted	8b	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
+test	scripts/tests/track-downloader-file.test.sh	deleted	1cc0efd2	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
 test	scripts/tests/lead-credit.test.sh	old	47224973	
 test	scripts/tests/registry-prune.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/album-order.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
@@ -179,7 +179,7 @@ test	scripts/tests/lyric-late.test.sh	old	47224973
 test	scripts/tests/dead-link.test.sh	old	47224973	
 test	scripts/tests/saved-match.test.sh	old	47224973	
 test	scripts/tests/catalog-identity.test.sh	old	47224973	
-test	scripts/tests/history-core.test.sh	moved	8b	portable: real SHA-256 through swift-crypto on Linux, no stand-in
+test	scripts/tests/history-core.test.sh	moved	1cc0efd2	portable: real SHA-256 through swift-crypto on Linux, no stand-in
 test	scripts/tests/album-versions-index.test.sh	old	47224973	
 test	scripts/tests/social-friends.test.sh	old	47224973	
 test	scripts/tests/backroom-link.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
@@ -196,13 +196,13 @@ test	scripts/tests/apple-music-link.test.sh	split	a729c2ac	compiled half in Test
 test	scripts/tests/artist-logo-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/artwork-file-inside.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/stream-gated-host.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-test	scripts/tests/track-downloader-size.test.sh	deleted	8b	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
+test	scripts/tests/track-downloader-size.test.sh	deleted	1cc0efd2	now TrackDownloaderTests in TrackerKit's XCTest suite (portable) (swift-crypto, Stage 2)
 test	scripts/tests/ranged-download-size.test.sh	old	47224973	
 test	scripts/tests/module-reload-id.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/module-song-length.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/tracker-length.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/saved-json-numbers.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
-test	scripts/tests/app-data-registry.test.sh	changed	8b	counting double is now Hashing, not SHA256
+test	scripts/tests/app-data-registry.test.sh	changed	1cc0efd2	counting double is now Hashing, not SHA256
 test	scripts/tests/tag-text.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/title-feature.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/artist-credits.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
@@ -226,8 +226,8 @@ test	scripts/tests/floating-circle.test.sh	split	a729c2ac	compiled half in Tests
 test	scripts/tests/bottom-stack.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/swipe-no-chase.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/search-repeat.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
-test	scripts/tests/apple-store-lookup.test.sh	changed	8b	SHA-256 stand-in gone; real swift-crypto on Linux
-test	scripts/tests/store-restore.test.sh	changed	8b	SHA-256 stand-in gone; real swift-crypto on Linux
+test	scripts/tests/apple-store-lookup.test.sh	changed	1cc0efd2	SHA-256 stand-in gone; real swift-crypto on Linux
+test	scripts/tests/store-restore.test.sh	changed	1cc0efd2	SHA-256 stand-in gone; real swift-crypto on Linux
 test	scripts/tests/search-order.test.sh	old	47224973	
 test	scripts/tests/library-search.test.sh	old	47224973	
 test	scripts/tests/artist-page-parse.test.sh	old	47224973	
@@ -437,17 +437,17 @@ guard	scripts/swift-parse.sh	new	4ad7f671	parses every Backroom Swift file on Li
 test	scripts/tests/swift-parse.test.sh	new	4ad7f671	probe: an unparsable file fails swift-parse
 test	scripts/tests/gate-runner.test.sh	new	eb01f16b	a stopped step leaves no child running
 test	scripts/tests/no-raw-font-size.test.sh	new	c50467b5	lint probe for no_raw_font_size
-test	scripts/tests/trackerkit.test.sh	moved	8b	portable since swift-crypto on Linux; 15 tests (2 skipped live ones)
+test	scripts/tests/trackerkit.test.sh	moved	1cc0efd2	portable since swift-crypto on Linux; 15 tests (2 skipped live ones)
 test	scripts/tests/mutations-tool.test.sh	new	181bad93	the mutation runner on a fixture: killed, survivor, stale
 test	Tests/BackroomCoreTests/PagerPagesTests.swift	new	181bad93	kills the pager off-by-one plant
 test	Tests/BackroomCoreTests/RecordingPickTests.swift	new	181bad93	kills the length-slack and empty-album plants
 guard	scripts/mutations.sh	new	181bad93	plants every row of scripts/mutations.tsv; nightly workflow
 guard	scripts/test-run.sh	new	e6236c02	runs one test; refuses a Swift test that does not build or runs none
 test	scripts/tests/private-symbols.test.sh	new	8564e6b0	export-list fixture: real names green, made-up name red
-guard	scripts/mutations-rows.sh	new	0c	every mutations.tsv row has five fields, its file, its text once and its suite
-test	scripts/tests/mutations-rows.test.sh	new	0c	good rows green; missing file, text twice, missing suite red
-test	scripts/tests/ci-last-green.test.sh	new	0c	stand-in GitHub API: green head found; 500 and garbage fail
-test	scripts/tests/no-comments-lint.test.sh	new	0c	a block comment in a Core test is a lint error
-test	scripts/tests/hashing.test.sh	new	8b	Mac list: fixed SHA-256 and MD5 vectors through Hashing with CryptoKit
-test	Tests/BackroomCoreTests/HashingTests.swift	new	8b	Linux: the same vectors through swift-crypto
-test	Packages/TrackerKit/Tests/TrackerKitTests/TrackDownloaderTests.swift	new	8b	folded track-downloader-file and -size
+guard	scripts/mutations-rows.sh	new	a27bb614	every mutations.tsv row has five fields, its file, its text once and its suite
+test	scripts/tests/mutations-rows.test.sh	new	a27bb614	good rows green; missing file, text twice, missing suite red
+test	scripts/tests/ci-last-green.test.sh	new	a27bb614	stand-in GitHub API: green head found; 500 and garbage fail
+test	scripts/tests/no-comments-lint.test.sh	new	a27bb614	a block comment in a Core test is a lint error
+test	scripts/tests/hashing.test.sh	new	1cc0efd2	Mac list: fixed SHA-256 and MD5 vectors through Hashing with CryptoKit
+test	Tests/BackroomCoreTests/HashingTests.swift	new	1cc0efd2	Linux: the same vectors through swift-crypto
+test	Packages/TrackerKit/Tests/TrackerKitTests/TrackDownloaderTests.swift	new	1cc0efd2	folded track-downloader-file and -size
