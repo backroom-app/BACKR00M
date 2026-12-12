@@ -2,7 +2,22 @@ import Foundation
 
 enum CatalogMerge {
     static func matchKey(title: String, artist: String) -> String {
-        "\(normalizedTitle(title))|\(key(folded(leadingArtist(artist)), fallback: artist))"
+        "\(normalizedTitle(title))|\(artistKey(artist))"
+    }
+
+    static func artistKey(_ raw: String) -> String {
+        key(folded(leadingArtist(raw)), fallback: raw)
+    }
+
+    static func creditedArtists(_ raw: String) -> [String] {
+        var rest = Substring(raw)
+        var names: [String] = []
+        while let marker = firstCreditMarker(in: rest) {
+            names.append(String(rest[..<marker.lowerBound]))
+            rest = rest[marker.upperBound...]
+        }
+        names.append(String(rest))
+        return names.map { key(folded($0), fallback: $0) }.filter { !$0.isEmpty }
     }
 
     static func folded(_ raw: String) -> String {
@@ -10,11 +25,16 @@ enum CatalogMerge {
             .replacingOccurrences(of: "['\u{2019}]", with: "", options: .regularExpression)
     }
 
+    private static let creditMarkers = [" & ", ", ", " feat. ", " feat ", " ft. ", " ft ",
+                                        " featuring ", " with ", " x "]
+
     static func leadingArtist(_ raw: String) -> String {
-        let markers = [" & ", ", ", " feat. ", " feat ", " ft. ", " ft ",
-                       " featuring ", " with ", " x "]
-        let earliest = markers.compactMap { raw.range(of: $0, options: .caseInsensitive)?.lowerBound }.min()
-        return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
+        let text = Substring(raw)
+        return text[..<(firstCreditMarker(in: text)?.lowerBound ?? text.endIndex)].trimmingCharacters(in: .whitespaces)
+    }
+
+    private static func firstCreditMarker(in text: Substring) -> Range<Substring.Index>? {
+        creditMarkers.compactMap { text.range(of: $0, options: .caseInsensitive) }.min { $0.lowerBound < $1.lowerBound }
     }
 
     static func guestCreditBase(of credit: String, among credits: [String]) -> String? {
