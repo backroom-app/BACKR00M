@@ -590,7 +590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:142`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -634,7 +634,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### remember (5 types)
 
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:41`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:114`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
@@ -779,7 +779,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warm (4 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:860`
+- ArtistPageLink: `Backend/Search/SearchService.swift:879`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`

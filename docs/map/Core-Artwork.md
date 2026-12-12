@@ -20,7 +20,7 @@ Its types are used from: Backend-Artwork (21), Backend-Library (1), Backend-Play
 
 Declared: `Core/Artwork/ArtworkLimits.swift:3`; extended: `Core/Artwork/ArtworkLimits.swift:176`
 
-Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 32, `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 10, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Library/DatabaseStore.swift` 2, `Views/Album/AlbumEditPanel.swift` 1
+Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 33, `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 10, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Library/DatabaseStore.swift` 2, `Views/Album/AlbumEditPanel.swift` 1
 
 Uses: BoundedIntake
 
@@ -236,7 +236,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:380`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
@@ -317,7 +317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### known (3 types)
 
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:115`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:165`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
 ### latest (3 types)
@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pixels (4 types)
 
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:12`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:31`
 - ImageKey: `Backend/Artwork/ImageStore.swift:41`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
