@@ -235,7 +235,7 @@ Cases: data, refused, failed
 
 Declared: `Core/Shared/StoreLookup.swift:16`
 
-Used by 8 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Search/SearchProvider.swift` 1
+Used by 8 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Search/SearchProvider.swift` 2
 
 Uses: StoreLookup
 
@@ -2004,7 +2004,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
