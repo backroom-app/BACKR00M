@@ -72,6 +72,12 @@ struct ClipHold<View: AnyObject> {
         return now
     }
 
+    mutating func moved(inWindow: Bool, from start: View?) -> [View] {
+        putBack()
+        guard inWindow else { return [] }
+        return unclip(from: start)
+    }
+
     mutating func putBack() {
         let clips = clips
         release.putBack(held.compactMap(\.view), id: { ObjectIdentifier($0) }, clip: { $0[keyPath: clips] = true })
