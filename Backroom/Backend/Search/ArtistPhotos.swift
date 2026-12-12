@@ -89,10 +89,10 @@ enum ArtistPhotos {
 
     private static func isFlat(_ template: String) async -> Bool {
         guard let small = SearchHTTP.filled(template, width: checkSide, height: checkSide),
-              let data = await ArtworkDownload.data(for: URLRequest(url: small), limit: ArtworkLimits.stillBytes)
+              let data = await Covers.fetch(URLRequest(url: small))
         else { return false }
         let side = checkPixels
-        let colors = await Work.background(.utility) { ImageStore.colors(of: data, side: side) }
+        let colors = await Work.background(.utility) { Covers.rgba(data, side: side) }
         return colors.map(ArtistPhotoRules.isFlat(rgba:)) ?? false
     }
 
