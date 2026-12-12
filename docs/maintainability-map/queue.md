@@ -73,7 +73,7 @@ U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swif
 
 V LIST (found by me in the Gate log of 29803409, sent Dec 12 13:19 UTC):
 
-V1. The Gate workflow's step "Test-first check as it was at the last green commit" checks nothing and passes.
+closed: the commit "The old test-first check runs against the workspace" (id in a later commit) V1. The Gate workflow's step "Test-first check as it was at the last green commit" checks nothing and passes.
 - It writes `git show "$g:scripts/tdd-check.sh"` into "$RUNNER_TEMP/tdd-check-green.sh" and runs it there. The script starts with `root=${AMR_TDD_ROOT:-${0:A:h}/..}; cd $root; head=$(git rev-parse HEAD 2>/dev/null) || exit 0`. From the temp folder that root is the temp folder's parent, not the repo, so it exits 0 in silence. The Gate log of 29803409 shows the header line "test-first check from 01c5ee30472512c2b699fb12c06f5d3341353edf" and no "tdd: checked" line after it. Reproduced here: the 01c5ee30 script and the 29803409 script, each run from a temp folder with AMR_TDD_GREEN set, print nothing and exit 0.
 - It takes the first id of AMR_TDD_GREEN that is an ancestor of HEAD. The list is sorted by hash, so it took 01c5ee30 (03:42 UTC today), not the newest green commit.
 - Since S4 the script sources `${0:A:h}/tdd-hash.sh`, which the step does not extract. Run with AMR_TDD_ROOT set to the repo and no helper beside it, it prints "command not found: tdd_driver" for each test path, finds no tests and still exits 0.
@@ -115,7 +115,7 @@ Y5 (the log tells the story). tdd-check prints Closes-bug and Reopens-bug beside
 
 Y6 (the check's own tests). Three plants pass scripts/tests/tdd-check.test.sh today: the legacy head: line dropped (529 of 533 proofs lean on it), the folder listed at HEAD instead of at the commit, the compiler-error pattern dropped [flows-7]. Whatever survives Y2 and Y3 gets a named case and a plant each; the cases for deleted machinery go with it, named in the commit.
 
-Y7 (V1's step, one addition). The fixed "as it was at the last green commit" step also prints a line for a commit that touches scripts/tdd-*.sh or scripts/tests/tdd-*.test.sh (today only .github, gate.sh and scripts/gate are listed) [flows-9].
+closed: the same commit as V1 Y7 (V1's step, one addition). The fixed "as it was at the last green commit" step also prints a line for a commit that touches scripts/tdd-*.sh or scripts/tests/tdd-*.test.sh (today only .github, gate.sh and scripts/gate are listed) [flows-9].
 
 Nits, with whatever commit touches the file: a tree line with a trailing space gives a confusing refusal [evade-tree-whitespace] (gone with Y2); the new rules judged against old commits fail on 52c850bf, which no live range reaches [flows-11]: one sentence in the row.
 
