@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 62 · Covers 3 · Cache 0 · Threads 22 · Downloads 25 (total 112)
+Loose ends: Song state 0 · Library 46 · Covers 3 · Cache 0 · Threads 22 · Downloads 25 (total 96)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 62 (47 of them in screen files, 32 files).
+Loose ends: 46 (31 of them in screen files, 24 files).
 
 ### Front door
 
@@ -152,33 +152,29 @@ Used by 68 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Backend/SavedData/AppDataRegistry.swift` (1): FavoritesFile
 - `Backend/Support/StorageBreakdown.swift` (1): LibraryScanner
 - `Debug/LibraryWriteProbes.swift` (3): FavoritesFile, LibraryShelf, SavedRead
-- `Views/Album/AlbumActionMenu.swift` (2): LibraryPin, LibraryScanner
-- `Views/Album/AlbumDetailView.swift` (1): LibraryPin
-- `Views/Album/LocalAlbumView.swift` (3): LibraryPin, MediaLibrary, MediaLibrary.DuplicateCopy
+- `Views/Album/AlbumActionMenu.swift` (1): LibraryScanner
+- `Views/Album/LocalAlbumView.swift` (2): MediaLibrary, MediaLibrary.DuplicateCopy
 - `Views/Album/OnlineAlbumView.swift` (1): DatabaseStore
 - `Views/Library/LibraryAlbumOrdering.swift` (7): AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverColors
-- `Views/Library/LibraryHome.swift` (4): LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinList
-- `Views/Library/LibraryListsView.swift` (8): AlbumOrder, AlbumSort, AlbumSortChoice, CoverColors, LibraryArtistRow, LibraryLists, LibrarySongSort, VersionedMemo
-- `Views/Library/LibraryPins.swift` (2): LibraryPin, LibraryPinList
+- `Views/Library/LibraryListsView.swift` (7): AlbumOrder, AlbumSort, AlbumSortChoice, CoverColors, LibraryArtistRow, LibraryLists, LibrarySongSort
 - `Views/Library/LibraryView.swift` (2): MediaLibrary, MusicFolderWatch
-- `Views/Library/PinHistoryView.swift` (2): LibraryPin, LibraryPinList
-- `Views/Library/PlaylistsView.swift` (1): LibraryPin
 - `Views/NowPlaying/TrackDestination.swift` (1): MediaLibrary
 - `Views/QueueTab/QueueFileRows.swift` (1): DatabaseStore
-- `Views/Search/SearchGenres.swift` (1): VersionedMemo
 - `Views/Search/SearchView.swift` (2): LibrarySearch.Hit, LocalSearchIndex
 - `Views/Settings/ArchiveView.swift` (1): ArchiveTitle
 - `Views/Settings/ArtworkManagerView.swift` (1): MediaLibrary
 - `Views/Settings/DirectoryListingView.swift` (1): LibraryScanner
 - `Views/Settings/TrimManagerView.swift` (2): DatabaseStore, DatabaseStore.SilenceCacheEntry
-- `Views/Shared/UniversalButton.swift` (1): PageDotsPlacement
-- `Views/Stats/StatsPageDots.swift` (1): PageDotsPlacement
 - `Views/Trackers/ArtistCatalogView.swift` (1): DatabaseStore
 - `Views/Trackers/TrackerSongs.swift` (1): DatabaseStore
 
 Not counted (from `docs/API.md`): `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments`: the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 Not counted (from `docs/API.md`): `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey`: plain value rules every screen shares, not the library's state
 Not counted (from `docs/API.md`): `PlayHistoryStore`, `PlayHistoryEntry`: History's (parked)
+Not counted (from `docs/API.md`): `LibraryPin`, `LibraryPinKind`, `LibraryPinList`: Core value rules for the home pins (limit 8, pin, unpin, reorder, history); the pins themselves are a home-layout setting, not library data (reviewer, Dec 12)
+Not counted (from `docs/API.md`): `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader`: Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
+Not counted (from `docs/API.md`): `PageDotsPlacement`: where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
+Not counted (from `docs/API.md`): `VersionedMemo`: the shared memo rule CLAUDE.md names for "did the list change" memos
 
 ## Covers
 
