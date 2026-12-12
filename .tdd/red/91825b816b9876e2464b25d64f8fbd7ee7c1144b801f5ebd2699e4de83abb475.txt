@@ -1,0 +1,45 @@
+test: scripts/tests/mutations-tool.test.sh
+time: 2026-12-12T18:46:08Z
+tree: 79c6de1b6b4eadba8b32d07da0b6e7af847c732e
+exit: 1
+failure:
+STALE (gone code): 'x * 5' occurs 0 times in Backroom/Core/Rules.swift
+mutations: 2 killed, 0 survived, 0 did not build, 1 stale / killed   RulesTests: doubling
+killed   RulesTests: adults
+STALE (gone code): 'x * 5' occurs 0 times in Backroom/Core/Rules.swift
+mutations: 2 killed, 0 survived, 0 did not build, 1 stale / killed   RulesTests: doubling
+killed   RulesTests: adults
+STALE (gone code): 'x * 5' occurs 0 times in Backroom/Core/Rules.swift
+mutations: 2 killed, 0 survived, 0 did not build, 1 stale
+FAIL: shard 1/2 planted the wrong row: killed   RulesTests: doubling
+killed   RulesTests: adults
+STALE (gone code): 'x * 5' occurs 0 times in Backroom/Core/Rules.swift
+mutations: 2 killed, 0 survived, 0 did not build, 1 stale
+FAIL: shard value '2/2' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '2/2' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '3/2' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '3/2' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value 'a/2' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value 'a/2' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '1/0' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '1/0' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '1' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '1' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '-1/2' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '-1/2' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '0/' passed the run: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
+FAIL: shard value '0/' is not named as bad: killed   RulesTests: doubling
+mutations: 1 killed, 0 survived, 0 did not build, 0 stale
