@@ -1,0 +1,817 @@
+From c5df6e1ebf476a5adc1b343ff7927612b65f4b1d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 23:13:58 +0000
+Subject: [PATCH 1/3] Play history gets its own front door, PlayHistory; Stats
+ asks it
+
+PlayHistory (Backend/History) hands screens what they need from play
+history: playsVersion (Observation, moves when plays change or land),
+playStats(window) (totals and daily bars, tallied off the main thread
+after the saved history loads), sessions(key), artistNames(),
+artists(in:), albumPlays(), recentPlays and clearRecentPlays().
+The Stats values (StatsWindow, StatsSummary, ArtistStats, AlbumStats,
+SongStats, StatsDay, StatsRanked, PlayStats) move out of
+PlayHistoryStore and StatsGraph into Core/Stats/PlayStats.swift, same
+fields; StatsDaily moves from the Stats graph view to Backend/History.
+RadioView and StatsGraph now ask PlayHistory.
+
+No-test: moved code and call sites only, moved onto PlayHistory; the moved Stats values get PlayStatsTests and two mutation rows
+Test-edit: Tests/BackroomCoreTests/PlayStatsTests.swift is new, written for the moved Stats values (nothing to prove red: the code moved unchanged); scripts/tests/play-history.test.sh: Stats' wait for the saved history and the every-play listing are now checked in PlayHistory.playStats and PlayHistory.sessions, same expectations
+Mac-owed: an iPhone build compiles PlayHistory (Observation + the statsRevision sink) and Stats shows the same totals, graph and period switch
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6rNQDywWBjJzJvEVfs
+---
+ Backroom/Backend/History/PlayHistory.swift    |  76 +++++++++++
+ Backroom/Backend/History/StatsDaily.swift     |  62 +++++++++
+ .../Backend/Library/PlayHistoryStore.swift    |  90 -------------
+ Backroom/Core/Stats/PlayStats.swift           | 118 ++++++++++++++++++
+ Backroom/Views/Stats/RadioView.swift          |  59 ++++-----
+ Backroom/Views/Stats/StatsGraph.swift         |  83 +-----------
+ Tests/BackroomCoreTests/PlayStatsTests.swift  |  28 +++++
+ scripts/mutations.tsv                         |   2 +
+ scripts/tests/play-history.test.sh            |   6 +-
+ 9 files changed, 318 insertions(+), 206 deletions(-)
+ create mode 100644 Backroom/Backend/History/PlayHistory.swift
+ create mode 100644 Backroom/Backend/History/StatsDaily.swift
+ create mode 100644 Backroom/Core/Stats/PlayStats.swift
+ create mode 100644 Tests/BackroomCoreTests/PlayStatsTests.swift
+
+diff --git a/Backroom/Backend/History/PlayHistory.swift b/Backroom/Backend/History/PlayHistory.swift
+new file mode 100644
+index 00000000..7432b87c
+--- /dev/null
++++ b/Backroom/Backend/History/PlayHistory.swift
+@@ -0,0 +1,76 @@
++import Combine
++import Foundation
++import Observation
++
++@MainActor
++@Observable
++final class PlayHistory {
++    static let shared = PlayHistory(store: .shared, sessions: .shared)
++
++    private(set) var playsVersion = 0
++
++    @ObservationIgnored private let store: PlayHistoryStore
++    @ObservationIgnored private let history: HistoryStore
++    @ObservationIgnored private var watch: AnyCancellable?
++    @ObservationIgnored private var albumCounts: (version: Int, counts: [String: Int])?
++
++    init(store: PlayHistoryStore, sessions: HistoryStore) {
++        self.store = store
++        self.history = sessions
++        watch = store.$statsRevision.sink { [weak self] revision in
++            MainActor.assumeIsolated { self?.playsVersion = revision }
++        }
++    }
++
++    var isEmpty: Bool {
++        access(keyPath: \.playsVersion)
++        return store.plays.isEmpty
++    }
++
++    var recentPlays: [PlayHistoryEntry] {
++        access(keyPath: \.playsVersion)
++        return store.entries
++    }
++
++    func clearRecentPlays() {
++        store.clear()
++    }
++
++    func albumPlays() -> [String: Int] {
++        let version = playsVersion
++        if let albumCounts, albumCounts.version == version { return albumCounts.counts }
++        var counts: [String: Int] = [:]
++        for entry in store.statsEntries {
++            if let key = ArtworkStore.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
++        }
++        albumCounts = (version, counts)
++        return counts
++    }
++
++    func playStats(_ window: StatsWindow) async -> PlayStats {
++        await store.loaded()
++        let entries = store.statsEntries
++        return await Work.background(.userInitiated) {
++            PlayStats(summary: PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams),
++                      days: StatsDaily.days(entries: entries, window: window))
++        }
++    }
++
++    func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry> {
++        let plays = store.plays
++        let headers = history.sessions
++        return await Work.background(.userInitiated) { PlaySessions.listing(plays, headers: headers, key: key) }
++    }
++
++    func artistNames() async -> [String] {
++        await store.loaded()
++        let entries = store.statsEntries
++        return await Work.background(.utility) { SessionArtists.names(entries) }
++    }
++
++    func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)] {
++        await store.loaded()
++        let entries = store.statsEntries
++        return await Work.background(.utility) { SessionArtists.artists(in: session, entries: entries) }
++    }
++}
+diff --git a/Backroom/Backend/History/StatsDaily.swift b/Backroom/Backend/History/StatsDaily.swift
+new file mode 100644
+index 00000000..b565731a
+--- /dev/null
++++ b/Backroom/Backend/History/StatsDaily.swift
+@@ -0,0 +1,62 @@
++import Foundation
++
++enum StatsDaily {
++    static let maxBars = 90
++
++    private typealias Counts = [String: (name: String, plays: Int, artwork: URL?)]
++
++    private static func bump(_ counts: inout Counts, _ name: String, _ artwork: URL?) {
++        let key = name.lowercased()
++        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, counts[key]?.artwork ?? artwork)
++    }
++
++    private static func top(_ counts: Counts) -> [StatsRanked] {
++        let ranked = counts.values
++            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.artwork) }
++            .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }
++        return Array(ranked.prefix(3))
++    }
++
++    static func days(entries: [PlayHistoryEntry],
++                     window: StatsWindow,
++                     now: Date = Date()) -> [StatsDay] {
++        let cal = Calendar.current
++        let today = cal.startOfDay(for: now)
++        let first: Date
++        if let cutoff = window.cutoff(from: now) {
++            first = cal.startOfDay(for: cutoff)
++        } else if let oldest = entries.map(\.playedAt).min() {
++            first = cal.startOfDay(for: oldest)
++        } else {
++            return []
++        }
++        let span = max(1, (cal.dateComponents([.day], from: first, to: today).day ?? 0) + 1)
++        let step = (span + maxBars - 1) / maxBars
++        let count = (span + step - 1) / step
++
++        var seconds = [Double](repeating: 0, count: count)
++        var artists = [Counts](repeating: [:], count: count)
++        var albums = [Counts](repeating: [:], count: count)
++        var songs = [Counts](repeating: [:], count: count)
++
++        for entry in entries where entry.playedAt >= first {
++            let offset = cal.dateComponents([.day], from: first, to: entry.playedAt).day ?? 0
++            let index = offset / step
++            guard offset >= 0, index < count else { continue }
++            seconds[index] += entry.heardSeconds
++            let artist = entry.item.libraryArtist
++            if !artist.isEmpty { bump(&artists[index], artist, entry.item.artworkURL) }
++            if let album = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !album.isEmpty {
++                bump(&albums[index], album, entry.item.artworkURL)
++            }
++            bump(&songs[index], entry.item.title, entry.item.artworkURL)
++        }
++
++        return (0..<count).map { index in
++            let start = cal.date(byAdding: .day, value: index * step, to: first) ?? first
++            let last = cal.date(byAdding: .day, value: step - 1, to: start) ?? start
++            return StatsDay(id: index, start: start, end: min(last, today), seconds: seconds[index],
++                            artists: top(artists[index]), albums: top(albums[index]), songs: top(songs[index]))
++        }
++    }
++}
+diff --git a/Backroom/Backend/Library/PlayHistoryStore.swift b/Backroom/Backend/Library/PlayHistoryStore.swift
+index 8ebbd961..c4d8cffc 100644
+--- a/Backroom/Backend/Library/PlayHistoryStore.swift
++++ b/Backroom/Backend/Library/PlayHistoryStore.swift
+@@ -5,15 +5,6 @@ extension PlayHistoryEntry {
+     var heardSeconds: TimeInterval { max(5, secondsListened ?? SongLength.usable(item.duration) ?? 180) }
+ }
+ 
+-protocol PlayedStats: Identifiable where ID == String {
+-    var playCount: Int { get }
+-    var seconds: TimeInterval { get }
+-}
+-
+-extension PlayedStats {
+-    var minutes: Int { Int((seconds / 60).rounded()) }
+-}
+-
+ @MainActor
+ final class PlayHistoryStore: ObservableObject {
+     static let shared = PlayHistoryStore()
+@@ -139,70 +130,6 @@ final class PlayHistoryStore: ObservableObject {
+         if list.isLoaded { file.save(list.entries) }
+     }
+ 
+-    enum StatsWindow: String, CaseIterable, Identifiable {
+-        case days7 = "7 Days"
+-        case months1 = "1 Month"
+-        case months3 = "3 Months"
+-        case months6 = "6 Months"
+-        case months12 = "12 Months"
+-        case lifetime = "Overall"
+-
+-        var id: String { rawValue }
+-
+-        var shortLabel: String {
+-            switch self {
+-            case .days7: return "7D"
+-            case .months1: return "1M"
+-            case .months3: return "3M"
+-            case .months6: return "6M"
+-            case .months12: return "12M"
+-            case .lifetime: return "All"
+-            }
+-        }
+-
+-        func cutoff(from now: Date) -> Date? {
+-            switch self {
+-            case .days7: return now.addingTimeInterval(-7 * 86_400)
+-            case .months1: return now.addingTimeInterval(-30 * 86_400)
+-            case .months3: return now.addingTimeInterval(-90 * 86_400)
+-            case .months6: return now.addingTimeInterval(-180 * 86_400)
+-            case .months12: return now.addingTimeInterval(-365 * 86_400)
+-            case .lifetime: return nil
+-            }
+-        }
+-    }
+-
+-    enum StatsSortMetric: String, CaseIterable, Identifiable {
+-        case minutes = "Minutes"
+-        case streams = "Streams"
+-
+-        var id: String { rawValue }
+-    }
+-
+-    struct ArtistStats: PlayedStats, Sendable {
+-        var id: String { artistName.lowercased() }
+-        let artistName: String
+-        let artworkURL: URL?
+-        let playCount: Int
+-        let seconds: TimeInterval
+-    }
+-
+-    struct SongStats: PlayedStats, Sendable {
+-        var id: String { track.id }
+-        let track: MediaItem
+-        let playCount: Int
+-        let seconds: TimeInterval
+-    }
+-
+-    struct AlbumStats: PlayedStats, Sendable {
+-        let id: String
+-        let albumTitle: String
+-        let artistName: String
+-        let artworkURL: URL?
+-        let playCount: Int
+-        let seconds: TimeInterval
+-    }
+-
+     private struct Bucket {
+         let first: MediaItem
+         var pictured: MediaItem?
+@@ -219,23 +146,6 @@ final class PlayHistoryStore: ObservableObject {
+         }
+     }
+ 
+-    struct StatsSummary: Sendable {
+-        let totalMinutes: Int
+-        let totalSeconds: TimeInterval
+-        let totalStreams: Int
+-        let uniqueSongs: Int
+-        let uniqueArtists: Int
+-        let uniqueAlbums: Int
+-        let streakDays: Int
+-        let topArtists: [ArtistStats]
+-        let topSongs: [SongStats]
+-        let topAlbums: [AlbumStats]
+-
+-        static let empty = StatsSummary(totalMinutes: 0, totalSeconds: 0, totalStreams: 0,
+-                                        uniqueSongs: 0, uniqueArtists: 0, uniqueAlbums: 0,
+-                                        streakDays: 0, topArtists: [], topSongs: [], topAlbums: [])
+-    }
+-
+     nonisolated static func tally(entries: [PlayHistoryEntry],
+                                   window: StatsWindow,
+                                   sortBy metric: StatsSortMetric,
+diff --git a/Backroom/Core/Stats/PlayStats.swift b/Backroom/Core/Stats/PlayStats.swift
+new file mode 100644
+index 00000000..8223def3
+--- /dev/null
++++ b/Backroom/Core/Stats/PlayStats.swift
+@@ -0,0 +1,118 @@
++import Foundation
++
++protocol PlayedStats: Identifiable where ID == String {
++    var playCount: Int { get }
++    var seconds: TimeInterval { get }
++}
++
++extension PlayedStats {
++    var minutes: Int { Int((seconds / 60).rounded()) }
++}
++
++enum StatsWindow: String, CaseIterable, Identifiable, Sendable {
++    case days7 = "7 Days"
++    case months1 = "1 Month"
++    case months3 = "3 Months"
++    case months6 = "6 Months"
++    case months12 = "12 Months"
++    case lifetime = "Overall"
++
++    var id: String { rawValue }
++
++    var shortLabel: String {
++        switch self {
++        case .days7: return "7D"
++        case .months1: return "1M"
++        case .months3: return "3M"
++        case .months6: return "6M"
++        case .months12: return "12M"
++        case .lifetime: return "All"
++        }
++    }
++
++    func cutoff(from now: Date) -> Date? {
++        switch self {
++        case .days7: return now.addingTimeInterval(-7 * 86_400)
++        case .months1: return now.addingTimeInterval(-30 * 86_400)
++        case .months3: return now.addingTimeInterval(-90 * 86_400)
++        case .months6: return now.addingTimeInterval(-180 * 86_400)
++        case .months12: return now.addingTimeInterval(-365 * 86_400)
++        case .lifetime: return nil
++        }
++    }
++}
++
++enum StatsSortMetric: String, CaseIterable, Identifiable, Sendable {
++    case minutes = "Minutes"
++    case streams = "Streams"
++
++    var id: String { rawValue }
++}
++
++struct ArtistStats: PlayedStats, Sendable {
++    var id: String { artistName.lowercased() }
++    let artistName: String
++    let artworkURL: URL?
++    let playCount: Int
++    let seconds: TimeInterval
++}
++
++struct SongStats: PlayedStats, Sendable {
++    var id: String { track.id }
++    let track: MediaItem
++    let playCount: Int
++    let seconds: TimeInterval
++}
++
++struct AlbumStats: PlayedStats, Sendable {
++    let id: String
++    let albumTitle: String
++    let artistName: String
++    let artworkURL: URL?
++    let playCount: Int
++    let seconds: TimeInterval
++}
++
++struct StatsSummary: Sendable {
++    let totalMinutes: Int
++    let totalSeconds: TimeInterval
++    let totalStreams: Int
++    let uniqueSongs: Int
++    let uniqueArtists: Int
++    let uniqueAlbums: Int
++    let streakDays: Int
++    let topArtists: [ArtistStats]
++    let topSongs: [SongStats]
++    let topAlbums: [AlbumStats]
++
++    static let empty = StatsSummary(totalMinutes: 0, totalSeconds: 0, totalStreams: 0,
++                                    uniqueSongs: 0, uniqueArtists: 0, uniqueAlbums: 0,
++                                    streakDays: 0, topArtists: [], topSongs: [], topAlbums: [])
++}
++
++struct StatsRanked: Sendable, Equatable {
++    let name: String
++    let plays: Int
++    let artworkURL: URL?
++}
++
++struct StatsDay: Identifiable, Sendable, Equatable {
++    let id: Int
++    let start: Date
++    let end: Date
++    let seconds: Double
++    let artists: [StatsRanked]
++    let albums: [StatsRanked]
++    let songs: [StatsRanked]
++
++    var range: DateInterval {
++        DateInterval(start: start, end: Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end)
++    }
++}
++
++struct PlayStats: Sendable {
++    let summary: StatsSummary
++    let days: [StatsDay]
++
++    static let empty = PlayStats(summary: .empty, days: [])
++}
+diff --git a/Backroom/Views/Stats/RadioView.swift b/Backroom/Views/Stats/RadioView.swift
+index 16614aaf..42c104c7 100644
+--- a/Backroom/Views/Stats/RadioView.swift
++++ b/Backroom/Views/Stats/RadioView.swift
+@@ -56,7 +56,7 @@ private struct StatsToolbar: ToolbarContent {
+ struct RadioView: View {
+     @State private var showSettings = false
+     @State private var showHistory = false
+-    @ObservedObject private var history = PlayHistoryStore.shared
++    private let history = PlayHistory.shared
+     /// Swipeable pages: totals + recent first, then artists / albums / songs.
+     private enum Page: String, CaseIterable, Hashable {
+         case overview, artists, albums, songs
+@@ -71,11 +71,11 @@ struct RadioView: View {
+     }
+ 
+     @State private var page: Page = .overview
+-    @State private var summary = PlayHistoryStore.StatsSummary.empty
+-    @State private var talliedWindow: PlayHistoryStore.StatsWindow?
++    @State private var summary = StatsSummary.empty
++    @State private var talliedWindow: StatsWindow?
+     @State private var summaryVersion = 0
+     @State private var days: [StatsDay] = []
+-    @State private var window: PlayHistoryStore.StatsWindow = .months1
++    @State private var window: StatsWindow = .months1
+     @State private var artistsLayout: PageLayout = .grid
+     @State private var albumsLayout: PageLayout = .grid
+     @State private var songsLayout: PageLayout = .list
+@@ -135,7 +135,7 @@ struct RadioView: View {
+     }
+ 
+     @ViewBuilder
+-    private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
++    private func currentPage(_ summary: StatsSummary, _ page: Page) -> some View {
+         VStack(alignment: .leading, spacing: 0) {
+             switch page {
+             case .overview: overviewPage(summary)
+@@ -237,7 +237,7 @@ struct RadioView: View {
+             .navigationDestination(isPresented: $showSettings) {
+                 BackendSettingsView()
+             }
+-            .task(id: StatsKey(window: window, revision: history.statsRevision)) {
++            .task(id: StatsKey(window: window, revision: history.playsVersion)) {
+                 await refreshSummary()
+             }
+         }
+@@ -253,31 +253,26 @@ struct RadioView: View {
+         case .songs: songsLayout
+         }
+         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
+-                            summary: summaryVersion, history: history.statsRevision,
++                            summary: summaryVersion, history: history.playsVersion,
+                             library: LibraryState.shared.contentVersion,
+                             linked: shown == .overview && isStatsAccountLinked)
+     }
+ 
+     private struct StatsKey: Equatable {
+-        let window: PlayHistoryStore.StatsWindow
++        let window: StatsWindow
+         let revision: Int
+     }
+ 
+     private func refreshSummary() async {
+-        await history.loaded()
+         if talliedWindow == window {
+             try? await Task.sleep(nanoseconds: 600_000_000)
+             guard !Task.isCancelled else { return }
+         }
+-        let entries = history.statsEntries
+         let window = window
+-        let (result, daily) = await Work.background(.userInitiated) {
+-            (PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams),
+-             StatsDaily.days(entries: entries, window: window))
+-        }
++        let stats = await history.playStats(window)
+         guard !Task.isCancelled else { return }
+-        summary = result
+-        days = daily
++        summary = stats.summary
++        days = stats.days
+         talliedWindow = window
+         summaryVersion += 1
+     }
+@@ -288,7 +283,7 @@ struct RadioView: View {
+     private var periodMenu: some View {
+         Menu {
+             Picker("Period", selection: $window) {
+-                ForEach(PlayHistoryStore.StatsWindow.allCases) { option in
++                ForEach(StatsWindow.allCases) { option in
+                     Text(option.rawValue).tag(option)
+                 }
+             }
+@@ -402,10 +397,10 @@ struct RadioView: View {
+ 
+     /// Page 1: the four totals, then every recently played song
+     /// newest-first in the search-row format.
+-    private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
++    private func overviewPage(_ summary: StatsSummary) -> some View {
+             VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
+                 overviewHeader(summary)
+-                if history.plays.isEmpty {
++                if history.isEmpty {
+                     emptyHint("Songs you play will show up here.")
+                 } else {
+                     HistorySessionPlays { recentRow($0) }
+@@ -426,7 +421,7 @@ struct RadioView: View {
+ 
+     /// Page 1 totals in the ranked pages' compact header language — all
+     /// four in one row.
+-    private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
++    private func overviewHeader(_ summary: StatsSummary) -> some View {
+         StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
+                                 ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
+             .padding(.horizontal, Design.Page.side)
+@@ -437,7 +432,7 @@ struct RadioView: View {
+     /// Page 2: artists ordered by scrobbles — the library-style grid by
+     /// default, list on the switcher.
+     @ViewBuilder
+-    private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
++    private func artistsPage(_ summary: StatsSummary) -> some View {
+             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
+                 rankedHeader(layout: $artistsLayout)
+                 graphBlock(.artists)
+@@ -453,7 +448,7 @@ struct RadioView: View {
+             .padding(.bottom, Design.Page.barRoom)
+     }
+ 
+-    private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
++    private func artistsGrid(top: [ArtistStats]) -> some View {
+         let cell = TileGrid.side()
+         return TileGridView {
+             ForEach(Array(top.prefix(60))) { artist in
+@@ -466,7 +461,7 @@ struct RadioView: View {
+         }
+     }
+ 
+-    private func artistsList(top: [PlayHistoryStore.ArtistStats]) -> some View {
++    private func artistsList(top: [ArtistStats]) -> some View {
+         VStack(spacing: 0) {
+             ForEach(Array(top.prefix(60))) { artist in
+                 NavigationLink(value: artist.artistName) {
+@@ -495,7 +490,7 @@ struct RadioView: View {
+     }
+     /// Page 3: identical treatment for albums (grid by default).
+     @ViewBuilder
+-    private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
++    private func albumsPage(_ summary: StatsSummary) -> some View {
+             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
+                 rankedHeader(layout: $albumsLayout)
+                 graphBlock(.albums)
+@@ -511,7 +506,7 @@ struct RadioView: View {
+             .padding(.bottom, Design.Page.barRoom)
+     }
+ 
+-    private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
++    private func albumsGrid(top: [AlbumStats]) -> some View {
+         let cell = TileGrid.side()
+         return TileGridView {
+             ForEach(Array(top.prefix(60))) { stat in
+@@ -531,11 +526,11 @@ struct RadioView: View {
+         }
+     }
+ 
+-    private func albumGridTile(stat: PlayHistoryStore.AlbumStats, cell: CGFloat) -> some View {
++    private func albumGridTile(stat: AlbumStats, cell: CGFloat) -> some View {
+         ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) scrobbles", side: cell)
+     }
+ 
+-    private func albumsList(top: [PlayHistoryStore.AlbumStats]) -> some View {
++    private func albumsList(top: [AlbumStats]) -> some View {
+         VStack(spacing: 0) {
+             ForEach(Array(top.prefix(60))) { stat in
+                 Group {
+@@ -555,7 +550,7 @@ struct RadioView: View {
+         }
+     }
+ 
+-    private func albumListRow(stat: PlayHistoryStore.AlbumStats, linked: Bool) -> some View {
++    private func albumListRow(stat: AlbumStats, linked: Bool) -> some View {
+         HStack(spacing: Design.Space.l) {
+             ArtworkView(url: stat.artworkURL, size: 56)
+             VStack(alignment: .leading, spacing: Design.Space.xxs) {
+@@ -580,7 +575,7 @@ struct RadioView: View {
+ 
+     /// Page 4: identical treatment for songs — but the list first.
+     @ViewBuilder
+-    private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
++    private func songsPage(_ summary: StatsSummary) -> some View {
+             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
+                 rankedHeader(layout: $songsLayout)
+                 graphBlock(.songs)
+@@ -596,7 +591,7 @@ struct RadioView: View {
+             .padding(.bottom, Design.Page.barRoom)
+     }
+ 
+-    private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
++    private func songsList(top: [SongStats]) -> some View {
+         let queue = Array(top.prefix(50)).map(\.track)
+         return VStack(spacing: 0) {
+             ForEach(Array(top.prefix(50))) { row in
+@@ -638,7 +633,7 @@ struct RadioView: View {
+         }
+     }
+ 
+-    private func songsGrid(top: [PlayHistoryStore.SongStats]) -> some View {
++    private func songsGrid(top: [SongStats]) -> some View {
+         let cell = TileGrid.side()
+         let queue = Array(top.prefix(60)).map(\.track)
+         return TileGridView {
+@@ -697,7 +692,7 @@ struct RadioView: View {
+             .padding(.horizontal, Design.Page.side)
+     }
+ 
+-    private func exportStatsCard(_ summary: PlayHistoryStore.StatsSummary) {
++    private func exportStatsCard(_ summary: StatsSummary) {
+         let topArtistsText = summary.topArtists.prefix(5).enumerated()
+             .map { "\($0.offset + 1). \($0.element.artistName) (\($0.element.minutes)m / \($0.element.playCount)x)" }
+             .joined(separator: "\n")
+diff --git a/Backroom/Views/Stats/StatsGraph.swift b/Backroom/Views/Stats/StatsGraph.swift
+index 2093fcb9..25c9f234 100644
+--- a/Backroom/Views/Stats/StatsGraph.swift
++++ b/Backroom/Views/Stats/StatsGraph.swift
+@@ -1,86 +1,5 @@
+ import SwiftUI
+ 
+-nonisolated struct StatsRanked: Sendable, Equatable {
+-    let name: String
+-    let plays: Int
+-    let artworkURL: URL?
+-}
+-
+-nonisolated struct StatsDay: Identifiable, Sendable, Equatable {
+-    let id: Int
+-    let start: Date
+-    let end: Date
+-    let seconds: Double
+-    let artists: [StatsRanked]
+-    let albums: [StatsRanked]
+-    let songs: [StatsRanked]
+-
+-    var range: DateInterval {
+-        DateInterval(start: start, end: Calendar.current.date(byAdding: .day, value: 1, to: end) ?? end)
+-    }
+-}
+-
+-nonisolated enum StatsDaily {
+-    static let maxBars = 90
+-
+-    private typealias Counts = [String: (name: String, plays: Int, artwork: URL?)]
+-
+-    private static func bump(_ counts: inout Counts, _ name: String, _ artwork: URL?) {
+-        let key = name.lowercased()
+-        counts[key] = (counts[key]?.name ?? name, (counts[key]?.plays ?? 0) + 1, counts[key]?.artwork ?? artwork)
+-    }
+-
+-    private static func top(_ counts: Counts) -> [StatsRanked] {
+-        let ranked = counts.values
+-            .map { StatsRanked(name: $0.name, plays: $0.plays, artworkURL: $0.artwork) }
+-            .sorted { $0.plays != $1.plays ? $0.plays > $1.plays : $0.name < $1.name }
+-        return Array(ranked.prefix(3))
+-    }
+-
+-    static func days(entries: [PlayHistoryEntry],
+-                     window: PlayHistoryStore.StatsWindow,
+-                     now: Date = Date()) -> [StatsDay] {
+-        let cal = Calendar.current
+-        let today = cal.startOfDay(for: now)
+-        let first: Date
+-        if let cutoff = window.cutoff(from: now) {
+-            first = cal.startOfDay(for: cutoff)
+-        } else if let oldest = entries.map(\.playedAt).min() {
+-            first = cal.startOfDay(for: oldest)
+-        } else {
+-            return []
+-        }
+-        let span = max(1, (cal.dateComponents([.day], from: first, to: today).day ?? 0) + 1)
+-        let step = (span + maxBars - 1) / maxBars
+-        let count = (span + step - 1) / step
+-
+-        var seconds = [Double](repeating: 0, count: count)
+-        var artists = [Counts](repeating: [:], count: count)
+-        var albums = [Counts](repeating: [:], count: count)
+-        var songs = [Counts](repeating: [:], count: count)
+-
+-        for entry in entries where entry.playedAt >= first {
+-            let offset = cal.dateComponents([.day], from: first, to: entry.playedAt).day ?? 0
+-            let index = offset / step
+-            guard offset >= 0, index < count else { continue }
+-            seconds[index] += entry.heardSeconds
+-            let artist = entry.item.libraryArtist
+-            if !artist.isEmpty { bump(&artists[index], artist, entry.item.artworkURL) }
+-            if let album = entry.item.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines), !album.isEmpty {
+-                bump(&albums[index], album, entry.item.artworkURL)
+-            }
+-            bump(&songs[index], entry.item.title, entry.item.artworkURL)
+-        }
+-
+-        return (0..<count).map { index in
+-            let start = cal.date(byAdding: .day, value: index * step, to: first) ?? first
+-            let last = cal.date(byAdding: .day, value: step - 1, to: start) ?? start
+-            return StatsDay(id: index, start: start, end: min(last, today), seconds: seconds[index],
+-                            artists: top(artists[index]), albums: top(albums[index]), songs: top(songs[index]))
+-        }
+-    }
+-}
+-
+ enum StatsGraphKind {
+     case overview, artists, albums, songs
+ }
+@@ -88,7 +7,7 @@ enum StatsGraphKind {
+ struct StatsGraphView: View {
+     let days: [StatsDay]
+     let kind: StatsGraphKind
+-    let window: PlayHistoryStore.StatsWindow
++    let window: StatsWindow
+     var onHold: ((StatsDay) -> Void)?
+ 
+     @State private var held: Int?
+diff --git a/Tests/BackroomCoreTests/PlayStatsTests.swift b/Tests/BackroomCoreTests/PlayStatsTests.swift
+new file mode 100644
+index 00000000..43c7c082
+--- /dev/null
++++ b/Tests/BackroomCoreTests/PlayStatsTests.swift
+@@ -0,0 +1,28 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct PlayStatsTests {
++    @Test func windows() {
++        let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
++        let days = StatsWindow.allCases.map { $0.cutoff(from: now).map { now.timeIntervalSince($0) / 86_400 } }
++        #expect(days == [7, 30, 90, 180, 365, nil], "each period reaches back its own number of days, Overall has no start")
++        #expect(StatsWindow.allCases.map(\.shortLabel) == ["7D", "1M", "3M", "6M", "12M", "All"], "the period pill shows the short names")
++        #expect(StatsWindow.months1.id == "1 Month", "a period is known by its full name")
++    }
++
++    @Test func minutes() {
++        let song = SongStats(track: MediaItem(id: "a", title: "A", artistName: "B", source: .localFile(fileURL: URL(fileURLWithPath: "/tmp/a.mp3"))), playCount: 1, seconds: 150)
++        #expect(song.minutes == 3, "two and a half minutes show as 3, rounded, not cut")
++        #expect(ArtistStats(artistName: "X", artworkURL: nil, playCount: 2, seconds: 89).minutes == 1, "89 seconds show as 1 minute")
++        #expect(ArtistStats(artistName: "Ye", artworkURL: nil, playCount: 2, seconds: 1).id == "ye", "an artist is one entry whatever its case")
++    }
++
++    @Test func dayRange() {
++        let start = Date(timeIntervalSinceReferenceDate: 0)
++        let end = Calendar.current.date(byAdding: .day, value: 2, to: start)!
++        let day = StatsDay(id: 0, start: start, end: end, seconds: 0, artists: [], albums: [], songs: [])
++        #expect(day.range.end == Calendar.current.date(byAdding: .day, value: 3, to: start), "a bar's range takes in its last day whole")
++        #expect(PlayStats.empty.days.isEmpty && PlayStats.empty.summary.totalStreams == 0, "nothing played, nothing shown")
++    }
++}
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index 7d2193c9..36537ddb 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -547,3 +547,5 @@ Backroom/Core/Work/Newest.swift	turns[key] = turn	turns = [key: turn]	NewestByKe
+ Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return ticket.turn == turn	NewestByKeyTests	threads: only the newest ask of any key counts, ignoring the ticket's key
+ Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return turns[ticket.key] != nil	NewestByKeyTests	threads: a late answer to an older ask of the same key counts
+ Backroom/Core/Work/Newest.swift	turns[key].map { Ticket(owner: owner, key: key, turn: $0) }	Ticket(owner: owner, key: key, turn: turn)	NewestByKeyTests	threads: latest of a key reads the newest ask of any key
++Backroom/Core/Stats/PlayStats.swift	var minutes: Int { Int((seconds / 60).rounded()) }	var minutes: Int { Int(seconds / 60) }	PlayStatsTests	stats: minutes are cut instead of rounded
++Backroom/Core/Stats/PlayStats.swift	case .months12: return now.addingTimeInterval(-365 * 86_400)	case .months12: return nil	PlayStatsTests	stats: the 12 Months period counts every play ever
+diff --git a/scripts/tests/play-history.test.sh b/scripts/tests/play-history.test.sh
+index 100a72c2..ece84aab 100755
+--- a/scripts/tests/play-history.test.sh
++++ b/scripts/tests/play-history.test.sh
+@@ -22,7 +22,9 @@ guarded=$(grep -cE 'if list\.isLoaded \{ file\.save\(' $store)
+ (( landed >= 1 )) || { print -r -- "FAIL PlayHistoryStore does not save plays held during the load once it lands"; fail=1 }
+ grep -qF 'list.apply(' $store || { print -r -- "FAIL PlayHistoryStore does not send plays and removals through PlayHistoryList"; fail=1 }
+ grep -qF 'list.land(' $store || { print -r -- "FAIL PlayHistoryStore does not replay held plays onto the loaded history"; fail=1 }
+-grep -qF 'await history.loaded()' $app/Views/Stats/RadioView.swift || { print -r -- "FAIL Stats tallies before the saved history has loaded"; fail=1 }
++door=$app/Backend/History/PlayHistory.swift
++grep -qF 'await history.playStats(' $app/Views/Stats/RadioView.swift || { print -r -- "FAIL Stats does not take its totals from PlayHistory.playStats"; fail=1 }
++body 'func playStats\(' $door | grep -qF 'await store.loaded()' || { print -r -- "FAIL Stats tallies before the saved history has loaded"; fail=1 }
+ grep -qF 'PlayHistoryStore.shared.landing' $app/Views/Library/LibraryListsView.swift || { print -r -- "FAIL the Most Listened sort does not redo itself when the saved history lands"; fail=1 }
+ nowplaying=$(awk '/^struct NowPlayingScreen: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/NowPlaying/NativeNowPlaying.swift)
+ print -r -- "$nowplaying" | grep -qF 'history: PlayHistoryStore.shared.entries' || { print -r -- "FAIL Now Playing no longer takes its history from PlayHistoryStore"; fail=1 }
+@@ -37,7 +39,7 @@ print -r -- "$published" | grep -qE '^ +plays = ' || { print -r -- "FAIL History
+ tally=$(awk '/static func tally\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $store)
+ print -r -- "$tally" | grep -qF 'PlayHistoryList.counted(entries)' || { print -r -- "FAIL the totals can count plays under 10 seconds"; fail=1 }
+ radio=$app/Views/Stats/RadioView.swift
+-grep -qF 'history.plays' $radio || { print -r -- "FAIL the History page does not list every play"; fail=1 }
++body 'func sessions\(' $door | grep -qF 'store.plays' || { print -r -- "FAIL the History page does not list every play"; fail=1 }
+ grep -qE 'if !entry\.isCounted \{ NotCountedMark\(\) \}' $radio || { print -r -- "FAIL plays under 10 seconds are not marked as not counted in History"; fail=1 }
+ grep -qF 'accessibilityLabel(' $app/Views/Shared/StatsLook.swift || { print -r -- "FAIL the not-counted mark has no spoken label"; fail=1 }
+ mark=$(awk '/^struct NotCountedMark: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/Shared/StatsLook.swift)
+-- 
+2.43.0
+
