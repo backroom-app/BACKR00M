@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/ClipReleaseTests.swift
+time: 2026-12-12T06:16:39Z
+head: aad7820143dbf4ab233ee1d30fb397290dc060d4
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 06:16:28.090
+Test Suite 'Selected tests' passed at 2026-12-12 06:16:28.092
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ClipReleaseTests started.
+◇ Test clippingTurnedBackOnIsReleasedAgainAndPutBackOnce() started.
+◇ Test aRowThatLeavesPutsTheClippingBack() started.
+◇ Test onlyViewsThatClipUpToTheCell() started.
+✔ Test onlyViewsThatClipUpToTheCell() passed after 0.001 seconds.
+✘ Test clippingTurnedBackOnIsReleasedAgainAndPutBackOnce() recorded an issue at ClipReleaseTests.swift:33:9: Expectation failed: (release.restore() → []) == ["content", "cell"]
+± removed ["content", "cell"]
+↳ each view is put back once
+✘ Test aRowThatLeavesPutsTheClippingBack() recorded an issue at ClipReleaseTests.swift:24:9: Expectation failed: (release.restore() → []) == ["content", "cell"]
+± removed ["content", "cell"]
+↳ a cell reused for a boxed row gets its clipping back, or its rounded corners turn square (review P4)
+✘ Test clippingTurnedBackOnIsReleasedAgainAndPutBackOnce() failed after 0.001 seconds with 1 issue.
+✘ Test aRowThatLeavesPutsTheClippingBack() failed after 0.001 seconds with 1 issue.
+✘ Suite ClipReleaseTests failed after 0.005 seconds with 2 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.010 seconds with 2 issues.
