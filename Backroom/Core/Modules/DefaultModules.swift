@@ -16,18 +16,17 @@ enum DefaultModules {
         Module(id: "web-catalog", url: ModuleMoves.webCatalog),
     ]
 
-    static let urls: [String] = all.map(\.url)
-
-    static func toInstall(installed: [String], offered: [String]) -> [String] {
-        urls.filter { !installed.contains($0) && !offered.contains($0) }
-    }
-
     static func plan(installed: [String], offered: [String], busy: Bool) -> Plan {
-        let missing = toInstall(installed: installed, offered: offered)
-        return Plan(install: all.filter { missing.contains($0.url) }, offered: offered)
+        let named = offered.map { entry in all.first { $0.url == entry }?.id ?? entry }
+        let onPhone = all.map(\.id).filter(installed.contains)
+        let nowOffered = (named + onPhone).reduce(into: [String]()) { list, id in
+            list = offering(id, to: list)
+        }
+        let install = busy ? [] : all.filter { !nowOffered.contains($0.id) }
+        return Plan(install: install, offered: nowOffered)
     }
 
     static func offering(_ id: String, to offered: [String]) -> [String] {
-        offered + [id]
+        offered.contains(id) ? offered : offered + [id]
     }
 }

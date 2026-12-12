@@ -154,7 +154,10 @@ Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map {
 Backroom/Core/History/SessionArtists.swift	return left != right ? left < right : $0.name < $1.name	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
 Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0 else { return nil }	guard failed >= 0 else { return nil }	DownloadPlanTests	review: toast with nothing failed
-Backroom/Core/Modules/DefaultModules.swift	!installed.contains($0) && !offered.contains($0)	!installed.contains($0)	DefaultModulesTests	review: removed default comes back
+Backroom/Core/Modules/DefaultModules.swift	let install = busy ? [] : all.filter	let install = all.filter	DefaultModulesTests	review: two installs of the defaults at once
+Backroom/Core/Modules/DefaultModules.swift	let onPhone = all.map(\.id).filter(installed.contains)	let onPhone = [String]()	DefaultModulesTests	review: a default already on the phone is installed over and comes back after removal
+Backroom/Core/Modules/DefaultModules.swift	all.first { $0.url == entry }?.id ?? entry	entry	DefaultModulesTests	review: an address saved by an older build brings the default back
+Backroom/Core/Modules/DefaultModules.swift	offered.contains(id) ? offered : offered + [id]	offered + [id]	DefaultModulesTests	review: offered list grows a copy each launch
 Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
 Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
 Backroom/Core/Import/LibraryImportFile.swift	Self.allCases.first(where: { $0.appStoreID == appStoreID })	Self.allCases.first(where: { $0.appStoreID != appStoreID })	ImportServiceIconTests	review: app icon matched to the wrong service
