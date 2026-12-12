@@ -61,6 +61,35 @@ refused "a token kept for later by a method that was handed one" \
 refused "a token copied out of a borrow" \
   "'copy' cannot be applied to noncopyable types" \
   'func probe(_ write: borrowing LibraryWrite) { let kept = copy write; _ = kept }'
+cat > $tmpdir/main.swift <<'SWIFT'
+import Foundation
+func report(_ name: String, _ mirror: Mirror) {
+    var labels = mirror.children.map { $0.label ?? "?" }
+    var up = mirror.superclassMirror
+    while let next = up { labels += next.children.map { $0.label ?? "?" }; up = next.superclassMirror }
+    print(labels.isEmpty ? "ok: Mirror finds no child on \(name)" : "FAIL: Mirror reaches \(labels.joined(separator: ", ")) on \(name)")
+}
+let writer = LibraryWriter(
+    tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in }, unmerge: { _ in },
+    removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in }, renamePlaylist: { _, _ in }, deletePlaylist: { _ in },
+    reorderPlaylist: { _, _ in }, createPlaylist: { _, _ in }, addToPlaylist: { _, _ in },
+    moveBetweenPlaylists: { _, _, _ in }, playlistHistory: { _ in false })
+MainActor.assumeIsolated {
+    report("LibraryState.shared", Mirror(reflecting: LibraryState.shared))
+    report("a LibraryWriter", Mirror(reflecting: writer))
+    report("PlaylistStore.shared.shelf", Mirror(reflecting: PlaylistStore.shared.shelf))
+    report("FavoritesStore.shared.songIDShelf", Mirror(reflecting: FavoritesStore.shared.songIDShelf))
+    report("a SavedRead", Mirror(reflecting: SavedRead<[UserPlaylist]>("Playlists.json", format: .json)))
+}
+SWIFT
+if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/main.swift -o $tmpdir/mirrors >$tmpdir/build.log 2>&1; then
+  $tmpdir/mirrors > $tmpdir/mirrors.out 2>&1
+  cat $tmpdir/mirrors.out
+  grep -q '^FAIL' $tmpdir/mirrors.out && fail=1
+  (( $(grep -c '^ok: Mirror' $tmpdir/mirrors.out) == 5 )) || { print -r -- "FAIL: the Mirror probe did not report all five"; fail=1 }
+else
+  print -r -- "FAIL: the Mirror probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
+fi
 untokened() {
   local file=$1 kind=$2; shift 2
   perl -0777 -ne '

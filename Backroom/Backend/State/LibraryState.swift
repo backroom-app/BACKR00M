@@ -109,6 +109,14 @@ extension FavoritesStore {
     static let shared = FavoritesStore(LibraryWrite())
 }
 
+extension LibraryWriter: CustomReflectable {
+    var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+}
+
+extension LibraryState: CustomReflectable {
+    nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+}
+
 extension LibraryChange {
     var name: String { Mirror(reflecting: self).children.first?.label ?? "\(self)" }
 }
