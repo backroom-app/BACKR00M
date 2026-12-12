@@ -28,5 +28,11 @@ if print -r -- "$header" | grep -qE '\.offset\(y: [0-9]'; then
   print "FAIL the header's title and artist sit lower than the art: they are centered on it, no extra offset"
   failed=1
 fi
+if print -r -- "$header" | grep -A4 'TileLabel(text: artists' | grep -q 'TapMenuButton(children:'; then
+  print "ok   tapping the artist in the lyrics/queue header opens the artist menu"
+else
+  print "FAIL tapping the artist name with lyrics or the queue open opens nothing: lay the artist menu (TapMenuButton(children: menuNavRows)) over the header's artist, like the main screen's"
+  failed=1
+fi
 [[ $failed -eq 0 ]] && print "np-queue-header: ok"
 exit $failed
