@@ -1,1 +1,3 @@
-func mustNotCompileQueue() { _ = OperationQueue() }
+import Foundation
+
+func mustNotCompileQueue() { OperationQueue().addOperation {} }
