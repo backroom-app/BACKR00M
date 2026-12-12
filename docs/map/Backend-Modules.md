@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Modules`: 7 files, 15 types, 105 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Core-Support (3), Backend-Store (2), Backend-Support (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Core-Search (1).
+Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Support (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Core-Search (1).
 
 Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Library (2), Backend-Playback (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Shared (1), Views-Trackers (1).
 
@@ -24,7 +24,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:8`; extended: `Backend/Modules/Mod
 
 Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 7, `Views/Settings/ModulesView.swift` 2
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 - `static let shared` (Backend/Modules/ModuleEngine.swift:9)
 - `nonisolated static func rows(_ value: Any?) -> [[String: Any]]` (Backend/Modules/ModuleEngine.swift:41)
@@ -55,7 +55,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:317`
 
 Used by: no other file.
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 - `let info: ModuleInfo` (Backend/Modules/ModuleEngine.swift:318)
 
@@ -65,7 +65,7 @@ Declared: `Backend/Modules/ModuleEngine.swift:765`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 8
 
-Uses: FileDefaults, KeychainStore, Locked, ModuleEngine, ModuleEngine.Prepared, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText
+Uses: FileDefaults, KeychainStore, Locked, ModuleEngine, ModuleEngine.Prepared, ModuleFetchReply, ModuleHash, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
 Cases: notInstalled, loadFailed, callFailed, methodMissing, noStream
 

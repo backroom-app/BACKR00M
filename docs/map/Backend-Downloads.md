@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Downloads`: 2 files, 2 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Core-Downloads (4), Backend-Settings (2), Core-Models (2), Backend-State (1), Backend-Support (1).
+Uses types from: Backend-Library (4), Core-Downloads (4), Backend-Settings (2), Backend-Support (2), Core-Models (2), Backend-State (1).
 
 Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2), Backend-Library (1), Views-Library (1).
 
@@ -38,7 +38,7 @@ Declared: `Backend/Downloads/AutoLibraryDownloader.swift:6`
 
 Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/MusicBackend.swift` 1, `Views/Album/AlbumActionMenu.swift` 1
 
-Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore
+Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore, Work
 
 - `static let shared` (Backend/Downloads/AutoLibraryDownloader.swift:7)
 - `func start()` (Backend/Downloads/AutoLibraryDownloader.swift:20)

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (66), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Backend-Store (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Backend-Artwork (3), Backend-Support (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Core-Tracker (1).
+Uses types from: Views-Shared (66), Core-Shared (53), Backend-Library (31), Backend-Search (16), Backend-Playback (12), Debug (12), Core-Downloads (8), Views-Library (8), Backend-State (7), Core-Models (7), Backend-Downloads (6), Backend-Store (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Backend-Support (4), Core-Album (4), Backend-Artwork (3), Views-Artist (3), Views-Onboarding (3), Core-Artwork (2), Views-NowPlaying (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Core-Tracker (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -451,7 +451,7 @@ Declared: `Views/Album/AlbumLight.swift:5`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 8
 
-Uses: AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe
+Uses: AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe, Work
 
 - `static let space` (Views/Album/AlbumLight.swift:6)
 - `static let ruleLeading: CGFloat` (Views/Album/AlbumLight.swift:7)
@@ -469,7 +469,7 @@ Declared: `Views/Album/AlbumLight.swift:42`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumLightLayout, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe
+Uses: AlbumLightLayout, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe, Work
 
 - `var pageGlobalY: CGFloat` (Views/Album/AlbumLight.swift:43)
 - `func recordLight(header: CGRect)` (Views/Album/AlbumLight.swift:50)
@@ -715,7 +715,7 @@ Declared: `Views/Album/AlbumLight.swift:89`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 4
 
-Uses: AlbumLightLayout, AlbumLightMatch, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe
+Uses: AlbumLightLayout, AlbumLightMatch, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe, Work
 
 - `static let color` (Views/Album/AlbumLight.swift:90)
 - `func makeUIView(context: Context) -> RuleView` (Views/Album/AlbumLight.swift:92)
@@ -727,7 +727,7 @@ Declared: `Views/Album/AlbumLight.swift:95`
 
 Used by: no other file.
 
-Uses: AlbumLightLayout, AlbumLightMatch, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe
+Uses: AlbumLightLayout, AlbumLightMatch, Design, TouchLog, TouchlessRepresentable, TouchlessView, TransitionEndProbe, Work
 
 - `override var frame: CGRect` (Views/Album/AlbumLight.swift:98)
 - `override var center: CGPoint` (Views/Album/AlbumLight.swift:102)
@@ -1302,7 +1302,7 @@ Declared: `Views/Album/AlbumLight.swift:138`
 
 Used by 3 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1
 
-Uses: AlbumLightLayout, AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView
+Uses: AlbumLightLayout, AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, Work
 
 - `let onEnd: () -> Void` (Views/Album/AlbumLight.swift:139)
 - `func makeUIView(context: Context) -> ProbeView` (Views/Album/AlbumLight.swift:140)
@@ -1314,7 +1314,7 @@ Declared: `Views/Album/AlbumLight.swift:143`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumLightLayout, AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView
+Uses: AlbumLightLayout, AlbumLightMatch, AlbumRowRule, AlbumRowRule.RuleView, Design, TouchLog, TouchlessRepresentable, TouchlessView, Work
 
 - `let onEnd: () -> Void` (Views/Album/AlbumLight.swift:144)
 - `init(onEnd: () -> Void)` (Views/Album/AlbumLight.swift:146)
