@@ -3,7 +3,7 @@ import Foundation
 struct SongShown: Equatable, Sendable {
     enum Rating: Equatable, Sendable { case plain, explicit, cleaned }
 
-    enum Place: Equatable, Sendable { case onPhone, gone, historyOnly, saved, online }
+    enum Place: Equatable, Sendable { case onPhone, gone, historyOnly, online }
 
     enum Playback: Equatable, Sendable { case idle, loading, playing, paused }
 
@@ -45,7 +45,7 @@ struct SongShown: Equatable, Sendable {
     let playback: Playback
     let copy: Copy
 
-    static func make(_ item: MediaItem, download: TrackDownloadStatus, savedOnPhone: Bool, audioGone: Bool = false,
+    static func make(_ item: MediaItem, download: TrackDownloadStatus, audioGone: Bool = false,
                      in state: State) -> SongShown {
         let key = SongKey.stable(item.id)
         return SongShown(
@@ -61,7 +61,7 @@ struct SongShown: Equatable, Sendable {
             cover: item.artworkURL,
             rating: rating(item, state),
             isVideo: item.isMusicVideo,
-            place: place(item, key: key, savedOnPhone: savedOnPhone, audioGone: audioGone, state),
+            place: place(item, key: key, audioGone: audioGone, state),
             download: download,
             isFavorite: state.favorites.contains(key),
             playback: playback(item.id, key: key, state),
@@ -69,13 +69,28 @@ struct SongShown: Equatable, Sendable {
         )
     }
 
+    static func list(_ items: [MediaItem], download: (MediaItem) -> TrackDownloadStatus, audioGone: (MediaItem) -> Bool,
+                     inLibrary: (String) -> Bool, isFavorite: (String) -> Bool, playsClean: (String) -> Bool,
+                     copies: [String: [VersionDuplicates.Copy]], nowPlaying: NowPlaying?, loadingID: String?) -> [SongShown] {
+        let keys = items.map { SongKey.stable($0.id) }
+        let state = State(
+            library: Set(keys.filter(inLibrary)),
+            favorites: Set(keys.filter(isFavorite)),
+            playsClean: Set(items.map(\.id).filter(playsClean)),
+            copies: copies,
+            nowPlaying: nowPlaying,
+            loadingID: loadingID
+        )
+        return items.map { make($0, download: download($0), audioGone: audioGone($0), in: state) }
+    }
+
     private static func rating(_ item: MediaItem, _ state: State) -> Rating {
         guard item.isExplicit else { return .plain }
         return state.playsClean.contains(item.id) ? .cleaned : .explicit
     }
 
-    private static func place(_ item: MediaItem, key: String, savedOnPhone: Bool, audioGone: Bool, _ state: State) -> Place {
-        guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }
+    private static func place(_ item: MediaItem, key: String, audioGone: Bool, _ state: State) -> Place {
+        guard item.source.isLocalFile else { return .online }
         if audioGone { return .gone }
         return state.library.contains(key) ? .onPhone : .historyOnly
     }
