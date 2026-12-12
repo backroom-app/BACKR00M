@@ -18,6 +18,7 @@ enum LibraryChange: Sendable {
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
     case favoriteToggled(MediaItem)
+    case streamDownloaded(streamIDs: [String], as: MediaItem)
     case mirrored(LibraryMirror)
     case remember([MediaItem])
     case downloads([String: OfflineDownloadManager.JobProgress])
@@ -66,6 +67,7 @@ struct LibraryWriter: Sendable {
     let merge: @Sendable ([LocalAlbum], String, String?) -> Void
     let favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
     let remember: @MainActor @Sendable ([MediaItem]) -> Void
+    let moveFavorites: @MainActor @Sendable ([String], MediaItem) -> Void
     let unmerge: @Sendable (String) -> Void
     let removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
     let playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
@@ -100,13 +102,15 @@ struct LibraryWriter: Sendable {
          restoreRows: @escaping @Sendable ([MediaItem]) -> Void,
          deleteRows: @escaping @Sendable (Set<String>) -> Void,
          rescan: @escaping @MainActor @Sendable () async -> Void,
-         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil },
-         reload: @escaping @MainActor @Sendable () async -> Void = {}) {
+         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride?,
+         reload: @escaping @MainActor @Sendable () async -> Void,
+         moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void) {
         self.tags = tags
         self.downloadTags = downloadTags
         self.merge = merge
         self.favorite = favorite
         self.remember = remember
+        self.moveFavorites = moveFavorites
         self.unmerge = unmerge
         self.removePlaylistItem = removePlaylistItem
         self.playlistArtwork = playlistArtwork
@@ -179,6 +183,9 @@ struct LibraryWriter: Sendable {
         reload: {
             await LibraryWriter.settled()
             await MediaLibrary.shared.refreshAfterTagEdit()
+        },
+        moveFavorites: { ids, copy in
+            FavoritesStore.shared.moveDownloaded(LibraryWrite(), streamIDs: ids, to: copy)
         })
 }
 
@@ -381,6 +388,8 @@ final class LibraryState {
             setFavorite(item, on)
         case .favoriteToggled(let item):
             setFavorite(item, !isFavorite(item.id))
+        case .streamDownloaded(let ids, let copy):
+            moveFavorites(ids, to: copy)
         case .mirrored(let feed):
             show(feed.shown)
         case .remember(let items):
@@ -436,7 +445,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
             break
         }
     }
@@ -490,6 +499,16 @@ final class LibraryState {
             fields.favorites.remove(key)
         }
         writer.favorite(item, on)
+    }
+
+    private func moveFavorites(_ ids: [String], to copy: MediaItem) {
+        let now = FavoriteMove.Favorites(keys: favorites, order: favoriteOrder)
+        let next = FavoriteMove.downloaded(now, streamIDs: ids, as: copy.id)
+        guard next != now else { return }
+        keep([copy])
+        fields.favorites = next.keys
+        fields.favoriteOrder = next.order
+        writer.moveFavorites(ids, copy)
     }
 
     private func keep(_ items: [MediaItem]) {

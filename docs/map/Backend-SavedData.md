@@ -295,7 +295,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
-- LibraryWriter: `Backend/State/LibraryState.swift:83`
+- LibraryWriter: `Backend/State/LibraryState.swift:85`
 - SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
 ### reloadFromDisk (2 types)
@@ -360,7 +360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracked (2 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:74`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:249`
 
 ### update (2 types)
 
@@ -390,9 +390,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:44`, `Backend/State/LibraryState.swift:50`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:45`, `Backend/State/LibraryState.swift:51`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:446`
+- LibraryState: `Backend/State/LibraryState.swift:455`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
 

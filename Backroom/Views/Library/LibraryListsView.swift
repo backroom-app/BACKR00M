@@ -105,7 +105,7 @@ struct LibrarySongsView: View {
                 List {
                     ForEach(items) { song in
                         Button { play(song) } label: {
-                            LibrarySongRow(song: song)
+                            LibrarySongRow(song: song, shown: state.shown(song))
                         }
                         .buttonStyle(.plain)
                         .songMenu(song)
