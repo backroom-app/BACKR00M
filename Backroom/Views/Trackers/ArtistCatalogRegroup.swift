@@ -73,7 +73,7 @@ enum CatalogRegroup {
         var order: [String] = []
         var buckets: [String: [ArtistCatalogView.CatalogRow]] = [:]
         for row in rows {
-            let key = OfflineDownloadManager.versionBaseKey(row.track.name.title)
+            let key = TrackerTakes.versionBaseKey(row.track.name.title)
             if buckets[key] == nil { order.append(key) }
             buckets[key, default: []].append(row)
         }
@@ -81,8 +81,8 @@ enum CatalogRegroup {
             guard let members = buckets[key], !members.isEmpty else { return nil }
             if members.count == 1 { return ArtistCatalogView.VersionGroup(latest: members[0], older: []) }
             let sorted = members.sorted {
-                OfflineDownloadManager.versionNumber($0.track.name.title)
-                    > OfflineDownloadManager.versionNumber($1.track.name.title)
+                TrackerTakes.versionNumber($0.track.name.title)
+                    > TrackerTakes.versionNumber($1.track.name.title)
             }
             return ArtistCatalogView.VersionGroup(latest: sorted[0], older: Array(sorted.dropFirst()))
         }

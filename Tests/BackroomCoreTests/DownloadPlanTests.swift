@@ -51,6 +51,17 @@ struct DownloadPlanTests {
         #expect(DownloadPlan.notice(failed: 1, hasStreamingSource: true, automatic: false) == "1 song couldn't be found to download. Tap to open Modules.", "with a module, one missed song is named in the singular")
     }
 
+    @Test func outOfSpaceSaysSoAndOffersNoModules() {
+        #expect(DownloadFailure.of(domain: NSCocoaErrorDomain, code: 640) == .outOfSpace, "CocoaError(.fileWriteOutOfSpace) is the phone being full")
+        #expect(DownloadFailure.of(domain: NSPOSIXErrorDomain, code: 28) == .outOfSpace, "ENOSPC is the phone being full")
+        #expect(DownloadFailure.of(domain: NSURLErrorDomain, code: -1100) == .notFound, "any other error is a song not found")
+        #expect(DownloadPlan.notice(failed: 1, outOfSpace: 1, hasStreamingSource: true, automatic: false) == "1 song didn't download: your iPhone is out of space.", "a full phone is not a missing song")
+        #expect(DownloadPlan.notice(failed: 3, outOfSpace: 1, hasStreamingSource: true, automatic: false) == "3 songs didn't download: your iPhone is out of space.", "out of space wins the wording when some songs were also not found")
+        #expect(DownloadPlan.notice(failed: 2, outOfSpace: 2, hasStreamingSource: false, automatic: true) == nil, "a background batch stays quiet")
+        #expect(!DownloadPlan.offersModules(outOfSpace: 1), "a module cannot free space, so the toast offers no Modules button")
+        #expect(DownloadPlan.offersModules(outOfSpace: 0), "a song not found still offers Modules")
+    }
+
     @Test func aSongFileOnThePhoneIsAlwaysDownloaded() {
         let file = MediaItem(id: "file", title: "file", artistName: "A", albumTitle: "B", albumArtistName: nil, duration: 200,
                              artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/music/a.m4a")))
