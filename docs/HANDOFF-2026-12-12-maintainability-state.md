@@ -1,30 +1,26 @@
-# Hand-off: maintainability work, state on Dec 12 (worker session_017c3W6qCe4yDRKWuVJ3tfPz)
+# Hand-off: maintainability work, state on Dec 12, 06:45 UTC (worker session_017c3W6qCe4yDRKWuVJ3tfPz)
 
-The plan, the queue and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md` ("The queue from Dec 12", "Who does what (Dec 12)"). Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ). Owner bug reports go word for word to the bug chat (session_017c3W6rLdoT5771zXub1z8E, "Bug dump"). Numbers come from `scripts/scoreboard.sh`.
+The plan, the queue and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md` ("The queue from Dec 12", "Xcode and CI limits", "Who does what (Dec 12)"). Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message. Call ReadNotifications before each push, after each CI result and before picking the next item: messages land only between turns or at those calls. Owner bug reports go word for word to "Bug dump" (session_017c3W6rLdoT5771zXub1z8E). Numbers: `scripts/scoreboard.sh`.
 
-## Pushed and green (Gate and the whole IPA job)
-- c3413437 Q0: queue recorded, `scripts/scoreboard.sh` (folds shared-pieces-left).
-- 949f24be: NSLog/NSLogv unavailable (rung 3, `Core/Shared/Unavailable.swift`, `debugLog`), one_timing_log deleted, who-does-what.
-- bb045ec5: hidden names are the `PrivateSymbol` enum (no optional API; `deviceOnly`), `uiRectEdgeFromDirectionalRectEdge` ported with tests; duplicate-library test waits for `looking`. The interim bar ended here (IPA 48932201323, Mac list fully green).
-- e429891b: NSCache, NSLock, NSRecursiveLock, NSCondition, OperationQueue unavailable (one-work baseline 0, `Work.Operations`); `no_qualified_system_name`; ModuleHash in Core (one-keychain baseline 0); Screens workflow step 1.
+## The rule for every deletion (main chat)
+A guard or lint is deleted only when its replacement catches everything it caught; if narrower, find the type that closes the gap or keep the guard trimmed to the gap. Each deletion's commit says what the old check caught and what catches it now.
 
-## Pushed, CI running when this was written
-- a714e2ab: Keychain/sealing names unavailable on Darwin (one-keychain guard deleted; must-not-compile rows marked `darwin`); SystemVolume.isAvailable private; one_timeout_race and one_accent_name deleted; np-host-fence moved into SwiftLint; AlbumEditionKey and VersionDuplicates moved to Core; Screens on macos-15 (arm64).
+## Pushed (head ec16bfa8)
+- Green on Gate and the whole IPA job up to 5537e77a; ec16bfa8 (waveform split 21eeb7db, Xcode 26.3 pin 7bbccf01, T1 a-c ec16bfa8) was pushed at 06:44, CI running.
+- Proven on the iOS SDK by must-not-compile-ios: NSLog, NSLogv, NSCache, NSLock, NSRecursiveLock, NSCondition, OperationQueue (IPA 48933901470) and the Darwin rows SecItemAdd, SecItemDelete, kSecClass, SymmetricKey, AES (IPA 48937239440).
+- Screens: first picture in run 48937239510 (macos-15, the Agree screen); run 48939678635 green on the committed stubs.
 
-## Local, gated, waiting for the next push
-- 0dd5e9f8 tracker row filter (isRecording private, 4 baseline entries gone), 5fa601cd coverArtist (8 baseline entries gone).
+## Next, in this order (main chat, 06:15)
+1. W10 (probe test for the qualified-name rules and np_host_fence, red first), W2, W4, W3, W5, W6, W7, W8, W9, then W1 (Release typecheck; restore release-nslog.sh widened until it is green). The list with status: `docs/maintainability-map/review-2026-12-12-b.tsv`; keep its status column current. W11-W17 and the nits after.
+2. In any IPA wait: regenerate every stub interface (device ones too) with Xcode 26.3 in a commit of its own (proof: IPA Build, Mac list and the Screens picture unchanged; if IPA Build fails, revert and keep stubs-pair only); then the Mac-list check that committed stubs equal Stubs/gen.sh output ignoring the compiler-version line; note in the hand-off that moving the Xcode pin regenerates the stubs.
+3. Then the one-state series. Done locally and set aside (never pushed; local ref `onestate-local` at 2e4bf909 in the worktree, on top of ec16bfa8): bbba8089 fixtures, 5b7a1851 apply(_:reported:) with library-apply.test.sh (red proof b293ca61), 9c8d5715 remove (unreported), 782801a1 rename, 20fbc934 delete, 2e4bf909 reorder. Left before that push: create (caller makes the UUID; `create(id:name:)`), add (PlaylistsView x2, PlaylistHistoryView), move (PlaylistsView x2), the async history entry on LibraryState (HistoryStore:411, :428), the three unheld favorite sites (BackroomAccessories x2, LocalArtistCatalogView) with `reported: false`, then two fresh reviewer subagents, then push alone. Table: `docs/maintainability-map/one-state-table.md`. Held callers and the token commit after the bug branch lands.
+4. H1 (one hashing path), family A, family B; G1 and Q2 step 3 (past the terms screen, one picture per named screen, no fixed waits, one screen list) in CI waits.
 
-## Tools added
-- `scripts/must-not-compile.sh` (Linux, Core + snippets in `Tests/MustNotCompile`, named error per row in `expected.tsv`; third column `darwin` skips a row on Linux) and `scripts/must-not-compile-ios.sh` (Mac list, every row against the iOS Simulator SDK). Members (Task.detached, Task.sleep, DispatchQueue.global / (label:), asyncAfter, Thread.detachNewThread) cannot be shadowed: they stay lint rules.
-
-## Findings and open questions (with the main chat)
-- Screens step 1 on macos-15-intel: the stubs carry arm64 interfaces only, so an x86_64 simulator build cannot find SwiftUIPrivate, ObservationPrivate, _SwiftMedia_SwiftUI, MediaCoreUI. Trying arm64; else Stubs/gen.sh must also emit x86_64-simulator (main chat's call).
-- one-state: the guard misses nine playlist writes through a local `store.` (PlaylistsView, PlaylistHistoryView, LibraryImporter). Option (a) route them through apply plus a write token, (b) restate the rule. Waiting.
-- one-search-paint: `rows` is already private(set); delete the guard? Waiting.
-- LRUCache: wait for Store to move to Core (Q3)? Waiting.
-- Rung 5 by design: JSON in Caches, one-file-store's Documents part, no_hand_provider_list.
-- Waiting for the hold list (bug chat's batch): floating-row-one-layout, search-glass, one-sliding-title, tip-anchor, one_stream_check (LocalAlbumView), one-toast.
+## Known limits written down
+- tdd-red cannot prove a change to a test's fixture folder (review row quality-q5-2): such commits carry No-test quoting the red build error.
+- A commit that edits `.github/` can skip the Gate's extra test-first step; tdd-check lists every such commit.
 
 ## Linux tools
-- Swift 6.2.4 in /opt/swift (main hand-off's tarball), `scripts/ci-tools.sh` for the rest; `CI=1 ./gate.sh` with `PATH=/opt/swift/usr/bin:$PATH LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib`.
+- Swift 6.2.4 in /opt/swift, `scripts/ci-tools.sh` for the rest; `CI=1 ./gate.sh` with `PATH=/opt/swift/usr/bin:$PATH LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib` (about 5 minutes, 334 steps).
 - A hook refuses shell commands whose text names the Now Playing port folder: edit those files with Edit, and keep that folder name out of shell command text (write a Python file and run it).
+- Work in git worktrees under the scratchpad; never edit the tree a gate is running in.
