@@ -14,6 +14,10 @@ else
   print "FAIL MiniBarFrame measures LNPopup's whole bar view, which spans the screen: measure its capsule (musicBarCapsuleInWindow, which reads ln_amrCapsuleGlassFrameInWindow, through BottomStack.barGlass)"
   failed=1
 fi
+if ! grep -qF 'return BottomStack.barGlass(view: bar.convert(bar.bounds, to: nil), capsule: bar.musicBarCapsuleInWindow).integral' Backroom/Views/Onboarding/Tips.swift; then
+  print "FAIL MiniBarFrame places the row from the bar's capsule glass in the window (BottomStack.barGlass(view: ..., capsule: bar.musicBarCapsuleInWindow)) (review c, tests-3)"
+  failed=1
+fi
 if awk '/struct FloatingRowPlacement/ { inside = 1 } inside && /^}/ { inside = 0 } inside && /^[[:space:]]*(if|switch)[[:space:](]/ { found = 1 } END { exit !found }' Backroom/Views/Shared/UniversalButton.swift; then
   print "FAIL the floating row swaps its views when the music bar is measured or lost, which rebuilds the row mid-animation: keep one view and change only its padding"
   failed=1
