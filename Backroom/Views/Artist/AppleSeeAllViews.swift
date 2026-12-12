@@ -24,9 +24,11 @@ struct TopSongsSeeAllView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                let shown = Dictionary(LibraryState.shared.shown(songs).map { ($0.id, $0) },
+                                       uniquingKeysWith: { first, _ in first })
                 ForEach(songs, id: \.id) { song in
                     Button { play(song) } label: {
-                        row(song)
+                        row(song, shown: shown[song.id] ?? LibraryState.shared.shown(song))
                     }
                     .buttonStyle(.plain)
                     .songMenu(song)
@@ -45,7 +47,7 @@ struct TopSongsSeeAllView: View {
     /// The rail's row, at the full width a list gives it: 48 art on a 56 pitch,
     /// title with inline E, 12 pt album subtitle, duration at the trailing edge
     /// — the rail has no room for the duration, a list has.
-    private func row(_ song: MediaItem) -> some View {
+    private func row(_ song: MediaItem, shown: SongShown) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: song.artworkURL, size: 48)
                 .songLoading(song.id)
@@ -55,7 +57,7 @@ struct TopSongsSeeAllView: View {
                         .font(.system(size: Design.TextSize.subheadline))
                         .foregroundStyle(.white)
                         .lineLimit(1)
-                    if song.isExplicit { ExplicitBadge.list(song.id) }
+                    if shown.rating != .plain { ExplicitBadge.list(shown: shown) }
                 }
                 Text(song.displayAlbum)
                     .font(.system(size: Design.TextSize.caption))
