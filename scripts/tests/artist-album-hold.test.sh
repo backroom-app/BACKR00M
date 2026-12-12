@@ -29,4 +29,7 @@ missing=$(unheld $pages)
 [[ -n $missing ]] && { print -r -- "Albums on artist pages can't be held (owner, Dec 11: they get the shared album menu, .albumHoldMenu):"; print -r -- "$missing"; fail=1 }
 era=$(sed -n '/private func eraSectionView/,/^    }$/p' Backroom/Views/Library/LocalArtistCatalogView.swift)
 print -r -- "$era" | grep -q '\.albumHoldMenu(' || { print "albums in the artist See All can't be held"; fail=1 }
+plays=$(cat Backroom/Views/Artist/*.swift | grep -c 'MusicVideoPlayer\.play(')
+held=$(cat Backroom/Views/Artist/*.swift | grep -c '\.videoHoldMenu(')
+(( held >= plays )) || { print "Music videos on artist pages and their See All can't be held (owner, Dec 12): each video card takes .videoHoldMenu ($held of $plays)"; fail=1 }
 exit $fail
