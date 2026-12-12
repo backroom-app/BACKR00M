@@ -197,7 +197,7 @@ sed -E 's/^import (UIKit|SwiftUI)$/import Foundation/' $touchless > $tmpdir/Touc
 if swiftc -suppress-warnings -o $tmpdir/touchless $stand/StandIn.swift $tmpdir/TouchlessView.swift $stand/main.swift >$tmpdir/build.log 2>&1; then
   SWIFT_BACKTRACE=enable=no $tmpdir/touchless || fail=1
 else
-  print "TouchlessView and TouchlessRepresentable don't build with a probe built on them:"; tail -15 $tmpdir/build.log; fail=1
+  print "TouchlessView and TouchlessRepresentable don't build with a probe built on them. If the error names a UIKit or SwiftUI member TouchlessView now uses, the stand-in ($stand/StandIn.swift) may need that member:"; tail -15 $tmpdir/build.log; fail=1
 fi
 
 refused() {
@@ -205,7 +205,7 @@ refused() {
   if swiftc -typecheck $stand/StandIn.swift $tmpdir/TouchlessView.swift $tmpdir/Probe.swift >$tmpdir/probe.log 2>&1; then
     print -r -- "FAIL $1: it builds"; fail=1
   elif ! grep -E "error: " $tmpdir/probe.log | grep -qE "$3"; then
-    print -r -- "FAIL $1: refused for another reason:"; tail -5 $tmpdir/probe.log; fail=1
+    print -r -- "FAIL $1: refused for another reason (if it names a member TouchlessView now uses, the stand-in $stand/StandIn.swift may need it):"; tail -5 $tmpdir/probe.log; fail=1
   fi
 }
 refused "a view built on TouchlessView takes touches again through hitTest" \
