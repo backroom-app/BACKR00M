@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-544 values, 1442 uses.
+545 values, 1445 uses.
 
 ## Shared values
 
@@ -927,6 +927,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 125: `Design.NowPlaying.commentsOpenDrop` (line 128)
 - constant 18: `Design.NowPlaying.swipeTextGap` (line 295)
+- other 29.9: `Design.NowPlaying.transportSkipFont` (line 331)
 - font 29.9: `Design.NowPlaying.transportSkipFont` (line 332)
 - size 39.7: `Design.NowPlaying.transportSkipWidth` (line 333)
 - size 22.7: `Design.NowPlaying.transportSkipHeight` (line 333)
@@ -934,6 +935,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 31.7: `Design.NowPlaying.playGlyphWidth` (line 349)
 - size 35.7: `Design.NowPlaying.playGlyphHeight` (line 349)
 - padding 69.66: `Design.NowPlaying.transportPlayGap` (line 372)
+- other 29.9: `Design.NowPlaying.transportSkipFont` (line 374)
 - font 29.9: `Design.NowPlaying.transportSkipFont` (line 375)
 - size 39.7: `Design.NowPlaying.transportSkipWidth` (line 376)
 - size 22.7: `Design.NowPlaying.transportSkipHeight` (line 376)
@@ -1012,17 +1014,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AccessoryCircle** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- constant 32: `Design.Control.small` (line 61)
+- constant 32: `Design.Control.small` (line 53)
 
 **MenuSlidersView** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- font 13: `Design.TextSize.footnote` (line 359)
-- font 13: `Design.TextSize.footnote` (line 394)
+- font 13: `Design.TextSize.footnote` (line 351)
+- font 13: `Design.TextSize.footnote` (line 382)
 
 **PlayerDotMenuButton** (`NowPlaying/PlaybackMenuContent.swift`)
 
-- size 32: `Design.Control.small` (line 241)
-- size 32: `Design.Control.small` (line 241)
+- size 32: `Design.Control.small` (line 233)
+- size 32: `Design.Control.small` (line 233)
 
 **PopupBarButtons** (`NowPlaying/PopupBar.swift`)
 
@@ -1043,44 +1045,44 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **QueueHeaderOverlay** (`NowPlaying/QueueListView.swift`)
 
-- size 72: `Design.NowPlaying.queueHeaderArt` (line 102)
-- size 72: `Design.NowPlaying.queueHeaderArt` (line 102)
-- spacing 9: `Design.NowPlaying.queueHeaderTextGap` (line 104)
-- padding 12.67: `Design.NowPlaying.queueHeaderTextLead` (line 112)
-- spacing 16: `Design.Space.xl` (line 116)
-- padding 12: `Design.Space.l` (line 120)
-- font 17.5: `Design.NowPlaying.queueFavoriteIcon` (line 128)
-- size 32: `Design.Control.small` (line 133)
-- size 32: `Design.Control.small` (line 133)
-- padding 32: `Design.NowPlaying.queueHeaderSide` (line 158)
-- spacing 13: `Design.NowPlaying.queueModePillGap` (line 192)
-- padding 32: `Design.NowPlaying.queueHeaderSide` (line 217)
-- padding 15: `Design.NowPlaying.queuePillsTop` (line 222)
-- font 17: `Design.TextSize.body` (line 264)
-- padding 106: `Design.NowPlaying.queueEmptyTextTop` (line 267)
-- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 272)
-- padding 79: `Design.NowPlaying.queueHeaderTop` (line 287)
-- spacing 8: `Design.Space.m` (line 329)
-- font 17: `Design.TextSize.body` (line 333)
-- size 21: `Design.NowPlaying.queueSubheadHeight` (line 335)
-- padding 33: `Design.NowPlaying.queueSubheadSide` (line 339)
-- padding 33: `Design.NowPlaying.queueSubheadSide` (line 340)
-- size 21: `Design.NowPlaying.queueSubheadHeight` (line 341)
-- spacing 3: `Design.NowPlaying.iconGap` (line 348)
-- font 12: `Design.TextSize.caption` (line 351)
-- font 11: `Design.TextSize.caption2` (line 354)
-- size 16: `Design.NowPlaying.queueTextLineHeight` (line 357)
-- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 400)
-- font 13: `Design.TextSize.footnote` (line 407)
-- size 16: `Design.NowPlaying.queueTextLineHeight` (line 409)
-- padding 33: `Design.NowPlaying.queueSubheadSide` (line 410)
-- padding 5: `Design.NowPlaying.queueSourceTop` (line 411)
-- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 459)
-- font 17: `Design.TextSize.body` (line 468)
-- padding 106: `Design.NowPlaying.queueEmptyTextTop` (line 471)
-- padding 18.7: `Design.NowPlaying.upNextListTop` (line 486)
-- size 71.67: `Design.NowPlaying.queueModePillWidth` (line 522)
-- size 38: `Design.NowPlaying.queueModePillMaxHeight` (line 523)
+- size 72: `Design.NowPlaying.queueHeaderArt` (line 107)
+- size 72: `Design.NowPlaying.queueHeaderArt` (line 107)
+- spacing 9: `Design.NowPlaying.queueHeaderTextGap` (line 109)
+- padding 12.67: `Design.NowPlaying.queueHeaderTextLead` (line 123)
+- spacing 16: `Design.Space.xl` (line 127)
+- padding 12: `Design.Space.l` (line 131)
+- font 17.5: `Design.NowPlaying.queueFavoriteIcon` (line 139)
+- size 32: `Design.Control.small` (line 144)
+- size 32: `Design.Control.small` (line 144)
+- padding 32: `Design.NowPlaying.queueHeaderSide` (line 169)
+- spacing 13: `Design.NowPlaying.queueModePillGap` (line 203)
+- padding 32: `Design.NowPlaying.queueHeaderSide` (line 228)
+- padding 15: `Design.NowPlaying.queuePillsTop` (line 233)
+- font 17: `Design.TextSize.body` (line 275)
+- padding 106: `Design.NowPlaying.queueEmptyTextTop` (line 278)
+- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 283)
+- padding 79: `Design.NowPlaying.queueHeaderTop` (line 298)
+- spacing 8: `Design.Space.m` (line 340)
+- font 17: `Design.TextSize.body` (line 344)
+- size 21: `Design.NowPlaying.queueSubheadHeight` (line 346)
+- padding 33: `Design.NowPlaying.queueSubheadSide` (line 350)
+- padding 33: `Design.NowPlaying.queueSubheadSide` (line 351)
+- size 21: `Design.NowPlaying.queueSubheadHeight` (line 352)
+- spacing 3: `Design.NowPlaying.iconGap` (line 359)
+- font 12: `Design.TextSize.caption` (line 362)
+- font 11: `Design.TextSize.caption2` (line 365)
+- size 16: `Design.NowPlaying.queueTextLineHeight` (line 368)
+- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 411)
+- font 13: `Design.TextSize.footnote` (line 418)
+- size 16: `Design.NowPlaying.queueTextLineHeight` (line 420)
+- padding 33: `Design.NowPlaying.queueSubheadSide` (line 421)
+- padding 5: `Design.NowPlaying.queueSourceTop` (line 422)
+- padding 20.3: `Design.NowPlaying.queueSubheadTop` (line 470)
+- font 17: `Design.TextSize.body` (line 479)
+- padding 106: `Design.NowPlaying.queueEmptyTextTop` (line 482)
+- padding 18.7: `Design.NowPlaying.upNextListTop` (line 497)
+- size 71.67: `Design.NowPlaying.queueModePillWidth` (line 533)
+- size 38: `Design.NowPlaying.queueModePillMaxHeight` (line 534)
 
 **SongCommentBubble** (`NowPlaying/SongCommentsViews.swift`)
 
@@ -1501,7 +1503,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-34 values of its own (`Design.Shared`).
+35 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1566,6 +1568,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - corner 2: `Design.Shared.explicitBadgeListCorner` (line 41)
 - corner 3: `Design.Shared.explicitBadgeNowPlayingCorner` (line 51)
+
+**HandIcons** (`Shared/HandIcons.swift`)
+
+- other 28: `Design.Shared.calmIconFrom` (line 11)
 
 **InitialLetter** (`Shared/InitialLetter.swift`)
 

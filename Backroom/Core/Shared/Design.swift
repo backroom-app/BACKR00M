@@ -469,6 +469,7 @@ enum Design {
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90
         static let artworkViewPadding: CGFloat = 6
+        static let calmIconFrom: CGFloat = 28
         static let explicitBadgeListCorner: CGFloat = 2
         static let explicitBadgeNowPlayingCorner: CGFloat = 3
         static let glassFieldHeight: CGFloat = 44
