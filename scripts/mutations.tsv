@@ -229,3 +229,7 @@ Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if 
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, installed.isEmpty {	DefaultModulesTests	review A: an existing install with other modules gets no defaults
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, named.isEmpty, !installed.isEmpty {	DefaultModulesTests	review A: an existing install whose user removed every module gets no defaults
 Backroom/Core/Modules/DefaultModules.swift	offered: all.map(\.id))	offered: [])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either
+Backroom/Core/Library/UserPlaylist.swift	return items.filter { seen.insert($0.id).inserted }	return items	UserPlaylistTests	a playlist keeps a song twice
+Backroom/Core/Library/UserPlaylist.swift	guard kept != items else { return false }	guard kept != items else { return true }	UserPlaylistTests	an unchanged playlist reports a change
+Backroom/Core/Library/UserPlaylist.swift	return setItems(listed + items.filter { !moved.contains($0.id) })	return setItems(items.filter { !moved.contains($0.id) } + listed)	UserPlaylistTests	reorder puts the dragged songs last
+Backroom/Core/Library/UserPlaylist.swift	setItems(items.filter { $0.id != itemID })	setItems(items.filter { $0.id == itemID })	UserPlaylistTests	removing a song keeps only that song
