@@ -1,0 +1,29 @@
+test: Tests/BackroomCoreTests/ModuleRankTests.swift
+time: 2026-12-12T04:05:16Z
+head: 33335f84de78ae2de3dbc15a4aa4f77f5892eb8c
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 04:05:16.406
+Test Suite 'Selected tests' passed at 2026-12-12 04:05:16.407
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ModuleRankTests started.
+◇ Test savedOrderWins() started.
+◇ Test youTubeMusicStreamsFirstByDefault() started.
+✘ Test youTubeMusicStreamsFirstByDefault() recorded an issue at ModuleRankTests.swift:8:9: Expectation failed: (ModuleRank.ordered(installed, saved: [], streaming: true).first → "apple-previews") == "youtube-music-direct"
+↳ with nothing saved, YouTube Music is the first streaming source on the Modules screen and in the player
+✘ Test savedOrderWins() recorded an issue at ModuleRankTests.swift:20:9: Expectation failed: (ModuleRank.ordered(installed, saved: ["soundcloud"], streaming: true) → ["soundcloud", "apple-previews", "youtube-music-direct"]) == ["soundcloud", "youtube-music-direct", "apple-previews"]
+± inserted ["youtube-music-direct"], removed ["youtube-music-direct"]
+↳ saved modules come first, newer ones after them with YouTube Music leading
+✘ Test youTubeMusicStreamsFirstByDefault() recorded an issue at ModuleRankTests.swift:10:9: Expectation failed: (ModuleRank.ordered(["a", "my-ytm-mirror", "b"], saved: [], streaming: true) → ["a", "my-ytm-mirror", "b"]) == ["my-ytm-mirror", "a", "b"]
+± inserted ["my-ytm-mirror"], removed ["my-ytm-mirror"]
+↳ a YouTube-shaped module comes before the rest, which keep their install order
+✘ Test savedOrderWins() failed after 0.001 seconds with 1 issue.
+✘ Test youTubeMusicStreamsFirstByDefault() recorded an issue at ModuleRankTests.swift:12:9: Expectation failed: (ModuleRank.ordered(["ytm-instant", "youtube-music-direct"], saved: [], streaming: true) → ["ytm-instant", "youtube-music-direct"]) == ["youtube-music-direct", "ytm-instant"]
+± inserted ["youtube-music-direct"], removed ["youtube-music-direct"]
+↳ the preferred YouTube Music modules keep their own order
+✘ Test youTubeMusicStreamsFirstByDefault() failed after 0.001 seconds with 3 issues.
+✘ Suite ModuleRankTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 4 issues.
