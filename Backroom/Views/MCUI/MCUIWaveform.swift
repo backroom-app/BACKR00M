@@ -970,7 +970,8 @@ extension MCUI {
                         strong.isRunningBufferingPulse = true
                     }
                 }
-                try? await Task.sleep(for: .milliseconds(Int(Double(bars.count) * 0.1 * 1000 + 500 + 600)))
+                let pulseMilliseconds: Double = Double(bars.count) * 0.1 * 1000 + 500 + 600
+                try? await Task.sleep(for: .milliseconds(Int(pulseMilliseconds)))
             }
         }
 

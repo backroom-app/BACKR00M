@@ -1,3 +1,3 @@
-final class Key {}
-final class Box {}
-let mustNotCompileCache = NSCache<Key, Box>()
+import Foundation
+
+func mustNotCompileCache() { let cache = NSCache<NSString, NSString>(); cache.setObject("v", forKey: "k") }

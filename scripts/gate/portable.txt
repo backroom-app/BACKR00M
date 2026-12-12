@@ -337,3 +337,12 @@ scripts/tests/music-bar-buttons.test.sh
 scripts/tests/recap-podium-plain.test.sh
 scripts/tests/settings-removed.test.sh
 scripts/tests/error-notice.test.sh
+scripts/tests-listed.sh
+scripts/tests/tests-listed.test.sh
+scripts/stubs-pair.sh
+scripts/tests/stubs-pair.test.sh
+scripts/tests/lint-probes.test.sh
+scripts/no-lint-switch.sh
+scripts/tests/no-lint-switch.test.sh
+scripts/release-only-names.sh
+scripts/tests/release-only-names.test.sh

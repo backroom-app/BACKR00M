@@ -49,9 +49,9 @@ nb=$(git -C $t rev-parse --short HEAD)
 out=$(check); expect fail "test without red proof" $? "$out" "scripts/tests/b.test.sh"
 [[ $out == *$nb* ]] || { print -r -- "FAIL: message does not name commit $nb: $out"; fail=1 }
 [[ $(cat $t/.tdd/checked 2>/dev/null) != $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker advanced past a failure"; fail=1 }
-g commit -q --amend -m "b without proof" -m "Test-edit: reworded only"
+g commit -q --amend -m "b without proof" -m "Test-edit: b.test.sh reworded only"
 nb=$(git -C $t rev-parse --short HEAD)
-out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "tdd: $nb Test-edit: reworded only"
+out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "tdd: $nb Test-edit: b.test.sh reworded only"
 chmod -x $t/scripts/tests/b.test.sh; g add -A && g commit -qm "b mode only"
 out=$(check); expect pass "mode-only change needs no red proof" $? "$out"
 
@@ -153,7 +153,7 @@ let package = Package(name: "Fixture", targets: [
 struct AnswerTests {
   @Test func answerIsFortyTwo() { #expect(answer() == 42) }
 }' > $t/Tests/BackroomCoreTests/AnswerTests.swift
-  g add Package.swift Backroom && g commit -qm "answer with its bug"
+  g add Package.swift Backroom && g commit -qm "answer with its bug" -m "No-test: the bug the next commit fixes"
   out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect pass "red record for a failing Core test" $? "$out"
   cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'Tests/BackroomCoreTests/AnswerTests.swift' || { print "FAIL: red record misses the Core test path"; fail=1 }
   cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'answer() → 41' || { print "FAIL: red record misses the Core test's failure"; fail=1 }
@@ -194,6 +194,100 @@ struct UnbuiltTests {
 else
   $here/skip-step.sh "tdd-check test: no swift, Core test cases skipped" || fail=1
 fi
+
+g reset -q --hard $base
+green=$base
+print -r -- '#!/bin/zsh
+exit 0' > $t/scripts/tests/a.test.sh
+g add -A && g commit -qm "a gutted"
+out=$(check); expect fail "a tests-only commit that removes lines of a test needs a Test-edit naming it" $? "$out" "scripts/tests/a.test.sh"
+g commit -q --amend -m "a gutted" -m "Test-edit: reworded"
+out=$(check); expect fail "a Test-edit that names another file does not cover a weakened test" $? "$out" "scripts/tests/a.test.sh"
+g commit -q --amend -m "a gutted" -m "Test-edit: a.test.sh checked nothing the gate needs"
+out=$(check); expect pass "a Test-edit naming the weakened test lets it through" $? "$out" "a.test.sh checked nothing"
+
+g reset -q --hard $base
+newtest m fixed-a
+g add -A && g commit -qm "m adds a test only"
+out=$(check); expect pass "a tests-only commit that only adds needs no proof" $? "$out" "changes tests and no code"
+[[ $out == *"are the proof"* ]] && { print -r -- "FAIL: the check claims mutation rows are a proof where there are none: $out"; fail=1 }
+
+g reset -q --hard $base
+g rm -q scripts/tests/b.test.sh
+grep -vx 'scripts/tests/b.test.sh' $t/scripts/gate/portable.txt > $t/list.tmp && mv $t/list.tmp $t/scripts/gate/portable.txt
+g add -A && g commit -qm "b deleted"
+out=$(check); expect fail "deleting a test needs a Test-edit naming it" $? "$out" "b.test.sh"
+g commit -q --amend -m "b deleted" -m "Test-edit: b.test.sh replaced by a type"
+out=$(check); expect pass "a deleted test named by a Test-edit passes" $? "$out"
+
+g reset -q --hard $base
+g mv scripts/tests/a.test.sh scripts/tests/a2.test.sh
+sed -i.bak 's#^scripts/tests/a.test.sh$#scripts/tests/a2.test.sh#' $t/scripts/gate/portable.txt && rm -f $t/scripts/gate/portable.txt.bak
+g add -A && g commit -qm "a renamed"
+out=$(check); expect fail "renaming a test needs a Test-edit naming it" $? "$out" "a.test.sh"
+
+g reset -q --hard $base
+grep -vx 'scripts/tests/a.test.sh' $t/scripts/gate/portable.txt > $t/list.tmp && mv $t/list.tmp $t/scripts/gate/portable.txt
+g add -A && g commit -qm "a dropped from the list"
+out=$(check); expect fail "removing a step-list line needs a Test-edit naming the step" $? "$out" "a.test.sh"
+
+g reset -q --hard $base
+print -r -- "file	original	replacement	suite	why
+Backroom/Core/X.swift	a	b	XTests	one
+Backroom/Core/X.swift	c	d	XTests	two" > $t/scripts/mutations.tsv
+g add -A && g commit -qm "rows added"
+mid=$(git -C $t rev-parse HEAD)
+print -r -- "file	original	replacement	suite	why
+Backroom/Core/X.swift	a	b	XTests	one" > $t/scripts/mutations.tsv
+g add -A && g commit -qm "a row deleted"
+green=$mid
+out=$(check); expect fail "deleting a mutation row needs a Test-edit naming mutations.tsv" $? "$out" "mutations.tsv"
+g commit -q --amend -m "a row deleted" -m "Test-edit: mutations.tsv row two was equivalent"
+out=$(check); expect pass "a deleted row named by a Test-edit passes" $? "$out"
+green=$base
+
+g reset -q --hard $base
+print -r -- "scripts/tdd-check.sh" >> $t/scripts/gate/portable.txt
+g add -A && g commit -qm "tdd-check listed"
+mid=$(git -C $t rev-parse HEAD)
+grep -vx 'scripts/tdd-check.sh' $t/scripts/gate/portable.txt > $t/list.tmp && mv $t/list.tmp $t/scripts/gate/portable.txt
+g add -A && g commit -qm "tdd-check dropped" -m "Test-edit: tdd-check.sh not needed"
+green=$mid
+out=$(check); expect fail "no trailer lets a commit drop the test-first check from the step lists" $? "$out" "tdd-check.sh"
+green=$base
+
+g reset -q --hard $base
+mkdir -p $t/Packages/Kit/Tests/KitTests
+print -r -- 'final class KitTests {}' > $t/Packages/Kit/Tests/KitTests/KitTests.swift
+print fixed-a fixed-b changed > $t/src/code.txt
+g add -A && g commit -qm "kit test with a code change and no proof"
+out=$(check); expect fail "a package test changed with code needs a red proof or a Test-edit" $? "$out" "KitTests.swift"
+green=
+
+g reset -q --hard $base
+green=$base
+mkdir -p $t/Backroom
+print -r -- 'let x = 1' > $t/Backroom/X.swift
+g add -A && g commit -qm "app code with no test and no trailer"
+out=$(check); expect fail "a commit that changes app code needs a test or a No-test line" $? "$out" "No-test"
+g commit -q --amend -m "app code with no test and no trailer" -m "No-test: a rename only"
+out=$(check); expect pass "app code with a No-test line passes" $? "$out" "a rename only"
+
+g reset -q --hard $base
+newtest n fixed-n
+print fixed-a fixed-b fixed-n > $t/src/code.txt
+g add -A && g commit -qm "n with code and no proof" -m "Test-edit: something else entirely"
+out=$(check); expect fail "a Test-edit that does not name the changed test does not excuse it" $? "$out" "n.test.sh"
+g commit -q --amend -m "n with code and no proof" -m "Test-edit: n.test.sh cannot fail first"
+out=$(check); expect pass "a Test-edit naming the changed test excuses it" $? "$out"
+
+g reset -q --hard $base
+mkdir -p $t/.github/workflows
+print -r -- 'name: x' > $t/.github/workflows/x.yml
+g add -A && g commit -qm "workflow edited"
+nw=$(git -C $t rev-parse --short HEAD)
+out=$(check); expect pass "a workflow edit passes" $? "$out" "$nw touches .github/workflows/x.yml"
+green=
 
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail

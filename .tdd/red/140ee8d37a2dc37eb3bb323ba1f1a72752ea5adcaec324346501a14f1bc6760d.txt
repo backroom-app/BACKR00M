@@ -1,0 +1,6 @@
+test: scripts/tests/must-not-compile.test.sh
+time: 2026-12-12T06:47:28Z
+head: f30909e706530b4258d6750cc30b1d70b9fe7137
+exit: 1
+failure:
+FAIL: a shadow with no row was accepted

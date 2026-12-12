@@ -1,0 +1,9 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T06:09:33Z
+head: 7bbccf01baabea7d66506ffa533ca0d3c8cafc9d
+exit: 1
+failure:
+FAIL: a commit that changes app code needs a test or a No-test line: expected fail, got exit 0: 
+FAIL: a Test-edit that does not name the changed test does not excuse it: expected fail, got exit 0: tdd: 44a66e7 Test-edit: something else entirely
+tdd: 44a66e7 changed scripts/tests/n.test.sh without a red proof (under its Test-edit)
+FAIL: a workflow edit passes: output lacks '71642cf touches .github/workflows/x.yml': 

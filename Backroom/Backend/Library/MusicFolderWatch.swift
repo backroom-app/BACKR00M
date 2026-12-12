@@ -1,12 +1,11 @@
 import Foundation
 
 @MainActor
-final class MusicFolderWatch: NSObject, NSFilePresenter {
+final class MusicFolderWatch: MainQueueFilePresenter, NSFilePresenter {
     static let shared = MusicFolderWatch()
     private var watch = MusicFolderWatchSwitch()
 
     nonisolated var presentedItemURL: URL? { DatabaseStore.folder }
-    nonisolated var presentedItemOperationQueue: Work.Operations { Work.mainOperations }
 
     func resume() {
         guard start(), watch.rescans(scannedOnce: MediaLibrary.shared.hasScannedOnce) else { return }
