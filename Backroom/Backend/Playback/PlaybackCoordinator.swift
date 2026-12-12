@@ -148,18 +148,18 @@ final class PlaybackCoordinator: ObservableObject {
         if UIApplication.shared.applicationState == .active { startVolumeWatch() }
         NetworkPath.start()
         ModSettings.shared.$preloadWindow.dropFirst()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] _ in self?.schedulePreload() }
             .store(in: &settingsBag)
         ModSettings.shared.$preloadWifiOnly.dropFirst()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] _ in self?.pumpCache() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
             .sink { [weak self] _ in self?.networkChanged() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] note in self?.handleInterruption(note) }
             .store(in: &settingsBag)
     }
@@ -664,7 +664,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !url.isFileURL else { return }
         bufferWatch = item.publisher(for: \.isPlaybackLikelyToKeepUp)
             .combineLatest(item.publisher(for: \.status))
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .first { keepsUp, status in keepsUp || status == .failed }
             .sink { [weak self, weak item] _ in
                 guard let self, let item, self.bufferingItem === item else { return }
@@ -826,7 +826,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard loadingTrackID != nil else { return }
         loadingWatch = player.publisher(for: \.timeControlStatus)
             .combineLatest(item.publisher(for: \.status))
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .first { control, status in
                 (control == .playing && status == .readyToPlay) || (status == .failed && url.isFileURL)
             }
