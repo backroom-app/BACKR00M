@@ -418,14 +418,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:292`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -455,7 +455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
@@ -552,7 +552,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cards (5 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:35`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:96`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:98`
 - ApplePageShelf: `Core/Search/ArtistPage.swift:14`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:78`
 - SwipePager: `Views/Shared/SwipePager.swift:24`
@@ -667,7 +667,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:26`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
 
-### isExplicit (9 types)
+### isExplicit (8 types)
 
 - ApplePageCard: `Core/Search/ArtistPage.swift:8`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
@@ -676,7 +676,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
 - Song: `Backend/Models/Models.swift:46`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
 
 ### isFresh (3 types)
@@ -863,7 +862,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:132`
 - StorePolicy: `Backend/Store/Cache.swift:16`
 
-### shown (22 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -875,16 +874,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
