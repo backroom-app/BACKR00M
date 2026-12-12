@@ -107,6 +107,21 @@ final class ModuleRegistry: ObservableObject {
         ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
+        installDefaults(installedURLs: records.map(\.url))
+    }
+
+    private static let offeredKey = "AMRDefaultModulesOffered.v1"
+
+    private func installDefaults(installedURLs: [String]) {
+        let offered = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
+        let missing = DefaultModules.toInstall(installed: installedURLs, offered: offered)
+        guard !missing.isEmpty else { return }
+        Task {
+            for address in missing where (try? await addModule(urlString: address)) != nil {
+                let now = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
+                FileDefaults.shared.set(now + [address], forKey: Self.offeredKey)
+            }
+        }
     }
 
     func installModule(from given: URL) async throws -> ModuleInfo {
