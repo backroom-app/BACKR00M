@@ -85,4 +85,33 @@ struct CleanRunTests {
         book.clear("shown")
         #expect(book.run(for: "shown") == nil, "closing the sheet clears a finished run")
     }
+
+    @Test func bookWhileBusy() {
+        var book = CleanBook()
+        let ahead = book.begin("ahead", quiet: true)
+        #expect(ahead, "clean ahead starts a quiet run")
+        let tapped = book.begin("tapped", quiet: false)
+        #expect(tapped, "tapping another song starts its clean even while one cleans ahead")
+        book.apply(.start(.split), to: "tapped")
+        book.clear("tapped")
+        #expect(book.run(for: "tapped")?.state(of: .split) == .working, "closing the sheet while a clean runs keeps the run")
+        book.succeeded("tapped")
+        book.apply(.start(.listen), to: "tapped")
+        #expect(book.run(for: "tapped")?.state(of: .listen) == .waiting, "a step reported after the run ended changes nothing")
+    }
+
+    @Test func stepEdges() {
+        var run = CleanRun()
+        run.start(.download)
+        #expect(run.started == false, "starting a step that is not in this run does nothing")
+        run.start(.split); run.finish(.split)
+        run.follow(CleanStep.full)
+        #expect(run.steps == CleanStep.full, "following a path keeps a done step once, not twice")
+        #expect(run.state(of: .split) == .done, "a done step stays done after following a new path")
+        #expect(CleanText.checked(0) == "0 words checked", "no checked words")
+        #expect(CleanText.checked(1) == "1 word checked", "one checked word is singular")
+        #expect(CleanText.checked(2) == "2 words checked", "two checked words")
+        #expect(CleanText.found(2) == "Found 2 explicit words", "two found words")
+        #expect(CleanText.unclear(1) == "Couldn't hear 1 part clearly", "one unclear part is singular")
+    }
 }

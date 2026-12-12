@@ -17,6 +17,11 @@ struct TagTextTests {
         #expect(TagText.capped(long).count == cap, "a long tag is cut to the cap")
         #expect(TagText.cappedLine(long).count == cap, "a long name is cut to the cap")
         #expect(TagText.capped(String(repeating: "y", count: cap)).count == cap, "a tag exactly at the cap is kept whole")
+        let atCap = String(repeating: "y", count: 499) + "z"
+        #expect(TagText.capped(atCap) == atCap, "a 500-character tag is kept whole")
+        #expect(TagText.cappedLine(atCap) == atCap, "a 500-character name is kept whole")
+        #expect(TagText.capped(atCap + "!") == atCap, "a 501-character tag loses only its last character")
+        #expect(TagText.cappedLine(atCap + "!") == atCap, "a 501-character name loses only its last character")
 
         #expect(TagText.cappedLine("Artist\nhidden text") == "Artist", "a name stops at its first line break")
         #expect(TagText.cappedLine("Artist\r\nhidden") == "Artist", "a name stops at a Windows line break")

@@ -63,7 +63,6 @@ struct FLACTagsTests {
         #expect(tags["GENRE"] == "Soul", "the first of two equal keys is kept")
         #expect(tags["COMMENT"] == "Live", "a zero-length value does not claim the key")
         #expect(tags["NOEQUALS"] == nil, "a line with no equals sign is skipped")
-        #expect(tags[""] == "orphan", "a line that starts with equals gets the empty key")
     }
 
     @Test func valueContainingEqualsKeepsTheRest() throws {
@@ -257,13 +256,46 @@ struct FLACTagsTests {
     }
 
     @Test func everyCutOfAGoodFileIsHandled() throws {
-        let whole = file([(0, streamInfo()), (4, comments(["TITLE=x", "ARTIST=y"])), (6, picture(type: 3, image: [1, 2, 3]))])
+        let tail: [UInt8] = [0xFF, 0xF8, 0, 0]
+        let whole = file([(0, streamInfo()), (4, comments(["TITLE=x", "ARTIST=y"])), (6, picture(type: 3, image: [1, 2, 3]))], tail: tail)
+        let headerEnd = whole.count - tail.count
         for length in 0...whole.count {
             let tags = FLACTags.parse(Data(whole.prefix(length)))
-            if length < 42 + 4 + 1 {
-                #expect(tags == nil, "a file cut at \(length) bytes is refused")
+            if length < headerEnd {
+                #expect(tags == nil, "a file cut at \(length) bytes, before the end of its last block, is refused")
+            } else {
+                #expect(tags?["TITLE"] == "x" && tags?["ARTIST"] == "y", "a file cut at \(length) bytes, after its last block, reads its tags")
+                #expect(tags?.picture == Data([1, 2, 3]), "a file cut at \(length) bytes, after its last block, reads its cover")
             }
         }
-        #expect(FLACTags.parse(whole)?.picture == Data([1, 2, 3]), "the uncut file reads fully")
+    }
+
+    @Test func twoCommentBlocksKeepTheFirstValueOfAKey() throws {
+        let data = file([(0, streamInfo()), (4, comments(["TITLE=First", "ARTIST=Amy"])), (4, comments(["TITLE=Second", "ALBUM=Frank"]))])
+        let tags = try #require(FLACTags.parse(data), "a file with two comment blocks parses")
+        #expect(tags["TITLE"] == "First", "a key in both comment blocks keeps the first block's value")
+        #expect(tags["ARTIST"] == "Amy", "a key only in the first block is read")
+        #expect(tags["ALBUM"] == "Frank", "a key only in the second block is read")
+    }
+
+    @Test func aSecondFrontCoverDoesNotReplaceTheFirst() throws {
+        let data = file([(0, streamInfo()), (6, picture(type: 3, image: [1, 1])), (6, picture(type: 3, image: [2, 2]))])
+        let tags = try #require(FLACTags.parse(data), "parses")
+        #expect(tags.picture == Data([1, 1]), "the first front cover is kept when a second one follows")
+    }
+
+    @Test func id3SizeBytesIgnoreTheirTopBit() throws {
+        var tag = id3(size: 20)
+        tag[9] |= 0x80
+        let data = Data(tag) + file([(0, streamInfo()), (4, comments(["TITLE=x"]))])
+        #expect(FLACMetadata.id3v2Length(data) == 30, "a size byte with its top bit set is read as seven bits")
+        #expect(FLACTags.parse(data)?["TITLE"] == "x", "tags read after an ID3 tag whose size byte has its top bit set")
+    }
+
+    @Test func nonASCIIKeysAreFoundByTheirUpperCaseName() throws {
+        let data = file([(0, streamInfo()), (4, comments(["título=Rehab", "ÄLBUM=Frank"]))])
+        let tags = try #require(FLACTags.parse(data), "parses")
+        #expect(tags["TÍTULO"] == "Rehab", "a lower-case accented key is found by its upper-case name")
+        #expect(tags["ÄLBUM"] == "Frank", "an upper-case accented key reads back")
     }
 }

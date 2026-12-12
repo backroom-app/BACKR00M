@@ -26,5 +26,7 @@ struct ArtistLogoFileTests {
         #expect(!AddressCheck.isStoreID("Any Artist"), "a title is kept as a store id")
         #expect(!AddressCheck.isStoreID("\u{0661}\u{0662}"), "non-ASCII digits are kept as a store id")
         #expect(!AddressCheck.isStoreID(String(repeating: "1", count: 200)), "a very long store id is kept")
+        #expect(AddressCheck.isStoreID("a" + String(repeating: "1", count: 63)), "a store id of exactly 64 characters is refused")
+        #expect(!AddressCheck.isStoreID("a" + String(repeating: "1", count: 64)), "a store id of 65 characters is kept")
     }
 }

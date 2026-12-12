@@ -61,4 +61,23 @@ struct CleanWordsTests {
         let muddy = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.3)]
         #expect(CleanPlanner.confirmed(fades, heard: muddy), "a fade where nothing is heard clearly is kept")
     }
+
+    @Test func planEdges() {
+        #expect(CleanPlanner.fade(HeardWord(text: "shit", start: 0, end: 0.12)) == CleanFade(start: 0, end: 0.12), "a word exactly the shortest length keeps its own length")
+        #expect(CleanPlanner.fade(HeardWord(text: "shit", start: 0, end: 0.05)) == CleanFade(start: 0, end: 0.12), "a word shorter than the shortest length is faded for the shortest length")
+        #expect(CleanPlanner.fade(HeardWord(text: "shit", start: 0, end: 0.5)) == CleanFade(start: 0, end: 0.5), "a long word is faded for its own length")
+
+        func mumble(_ count: Int, confidence: Double) -> [HeardWord] {
+            (0..<count).map { HeardWord(text: "uh", start: 20 + Double($0) * 0.3, end: 20.2 + Double($0) * 0.3, confidence: confidence) }
+        }
+        #expect(CleanPlanner.plan(heard: mumble(3, confidence: 0.2)).unclear == [20.0], "three mumbled words in a row are unclear")
+        #expect(CleanPlanner.plan(heard: mumble(2, confidence: 0.2)).unclear == [], "two mumbled words in a row are not unclear")
+        #expect(CleanPlanner.plan(heard: mumble(3, confidence: 0.35)).unclear == [], "words heard at the unclear line itself are not mumbled")
+
+        let fades = [CleanFade(start: 1.2, end: 1.5)]
+        let unrated = [HeardWord(text: "sunshine", start: 1.2, end: 1.5)]
+        #expect(CleanPlanner.confirmed(fades, heard: unrated) == false, "a clean word heard with no confidence counts as clearly heard, so the fade is junk")
+        let borderline = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.6)]
+        #expect(CleanPlanner.confirmed(fades, heard: borderline) == false, "a clean word heard at exactly the clear line counts as clearly heard")
+    }
 }

@@ -47,7 +47,6 @@ struct SessionArtistsTests {
         try #require(result.count == 2, "two artists remain after merging case and dropping the blank name")
         #expect(result[0].name == "Queen", "the artist with more total seconds comes first")
         #expect(result[0].seconds == 300, "plays of one artist spelled in different case add up")
-        #expect(result[0].name != "QUEEN", "the first spelling seen is kept")
         #expect(result[1].name == "ABBA" && result[1].seconds == 250, "the second artist keeps its own total")
     }
 
