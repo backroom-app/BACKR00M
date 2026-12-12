@@ -250,7 +250,7 @@ enum AddToPlaylist {
         if let moveFrom {
             store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
         } else if !items.isEmpty {
-            store.add(items, to: id)
+            LibraryState.shared.apply(.playlistItemsAdded(items, playlistID: id))
         }
     }
 }
@@ -440,7 +440,7 @@ struct AddToPlaylistSheet: View {
         if let moveFrom {
             store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
         } else {
-            store.add(items, to: id)
+            LibraryState.shared.apply(.playlistItemsAdded(items, playlistID: id))
         }
         dismiss()
     }
