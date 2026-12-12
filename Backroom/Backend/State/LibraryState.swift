@@ -27,7 +27,7 @@ enum LibraryChange: Sendable {
     case albumIndexChanged
 }
 
-struct LibraryWrite: Sendable {
+struct LibraryWrite: ~Copyable, Sendable {
     private let sealed: Bool
 
     fileprivate init() { sealed = true }
@@ -52,7 +52,7 @@ struct LibraryWriter: Sendable {
 
     static func settled() async { await Work.io.flush() }
 
-    static let disk = LibraryWriter(
+    fileprivate static let disk = LibraryWriter(
         tags: { edits in
             var keyed: [String: DatabaseStore.TagOverride?] = [:]
             for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
@@ -99,6 +99,14 @@ struct LibraryWriter: Sendable {
                                                     restoredFrom: change.restoredFrom, label: change.label)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
+}
+
+extension PlaylistStore {
+    static let shared = PlaylistStore(LibraryWrite())
+}
+
+extension FavoritesStore {
+    static let shared = FavoritesStore(LibraryWrite())
 }
 
 extension LibraryChange {

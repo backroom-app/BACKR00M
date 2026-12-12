@@ -15,3 +15,4 @@ scripts/tests/hashing.test.sh
 scripts/must-not-compile-ios.sh
 scripts/stubs-fresh.sh
 scripts/generated-project.sh
+scripts/library-write-probes.sh

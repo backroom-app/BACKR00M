@@ -138,7 +138,7 @@ final class Calls: @unchecked Sendable {
 }
 
 @MainActor func runDisk() async {
-    let state = LibraryState(writer: .disk)
+    let state = LibraryState.shared
     let store = PlaylistStore.shared
     let list = UUID(), other = UUID(), made = UUID(), operation = UUID()
     let song = MediaItem(id: "m.d1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
