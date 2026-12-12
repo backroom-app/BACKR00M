@@ -1,0 +1,69 @@
+From a7db5e02ab7a9bfd696266d2f0f7796f8a05c716 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:52:20 +0000
+Subject: [PATCH 12/20] setFavorite's keep and order are checked: the state
+ owns them (U9)
+
+setFavorite keeps the starred song readable and orders favorites newest first, and nothing checked
+either (in the app the store feed rewrites both right after, so the review asked for one owner).
+Decision: the state owns them, so they are checked. runState() now stars a streamed song (it stays
+readable from the state), stars a library song (favoriteSongs lists it first), and unstars it again
+(it leaves favoriteSongs and favoriteOrder).
+Proven with the review's four plants in LibraryState.swift, each turning library-apply red: keep
+dropped ("keeps the song readable"), the order insert dropped and the order appended last ("newest
+star first"), an unfavorite keeping its order entry ("leaves the favorites and their order").
+library-apply 55 ok.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/decisions.tsv | 1 +
+ docs/maintainability-map/queue.md      | 2 +-
+ scripts/tests/library-apply/main.swift | 9 +++++++++
+ 3 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/docs/maintainability-map/decisions.tsv b/docs/maintainability-map/decisions.tsv
+index 50db939f..9763fd0a 100644
+--- a/docs/maintainability-map/decisions.tsv
++++ b/docs/maintainability-map/decisions.tsv
+@@ -66,3 +66,4 @@ date	unit	decision	why	evidence
+ 2026-12-12	setup	Run without the pstack plugin (third worker)	The plugin install was refused by this session's permission check; the discipline is kept by hand: a row here per choice, every unit proven by running it	claude plugin marketplace add refused at setup
+ 2026-12-12	R2c	The key path probe takes its list of reads from swift-symbolgraph-extract on a module built from the real files	The main chat asked for a list that comes from the type, not a hand-kept list; the symbol graph is the compiler's own view of the type (instance and static properties, internal and up) and lists a new field without any edit; the root types are still named in the test	planted private(set) var lastEdit in PlaylistStore was listed and refused
+ 2026-12-12	R7..R9	One push for R7, R3, R4, R2a, R2c, R9 instead of R7 alone first	The R7 commit failed tests-leave-app-tree-alone and its Test-edit missed library-apply.test.sh; the unpushed commits were rebuilt so R7 carries the fix (R4 and R2a proofs re-recorded on their real parents), and pushing them together saves a 35-minute IPA cycle	full gate on the rebuilt head
++2026-12-12	U9	The state owns setFavorite's keep and newest-first order, and they are checked, instead of deleting that work and leaving it to the store feed	The state answers favoriteSongs between a tap and the feed; deleting the work would make the list wrong for that moment, and the four plants show the checks hold it	library-apply runState, four plants red
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index 875be7e5..1ceec2e1 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -67,7 +67,7 @@ U7 (fix; harness-5). No record changed in the four commits. Stale now: review-20
+ 
+ U8 (nit; harness-6). 543eb934's Test-edit says the red could only be a build error. Not so: with the case added first and an empty body, three named checks fail. Next time a case is added, do it that way and record the named failures.
+ 
+-U9 (nit; star-3). setFavorite's keep and order work is checked by nothing (five plants pass: keep dropped, order insert dropped, order appended last, an unfavorite keeping its order entry). The store feed rewrites both in the same call in the app. Decide one owner: either check them (favoriteSongs.first after a tap; a streamed song readable from state after a tap) or delete that work from setFavorite and say the feed owns it.
++closed: the commit "setFavorite's keep and order are checked" (id in a later commit) U9 (nit; star-3). setFavorite's keep and order work is checked by nothing (five plants pass: keep dropped, order insert dropped, order appended last, an unfavorite keeping its order entry). The store feed rewrites both in the same call in the app. Decide one owner: either check them (favoriteSongs.first after a tap; a streamed song readable from state after a tap) or delete that work from setFavorite and say the feed owns it.
+ 
+ closed: the commit "library-commit's fuzz also taps the star" (id in a later commit) U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swift:99-105). Add it.
+ 
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index 2c1c2459..b490f52f 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -306,6 +306,15 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+     expect(state.playlistIDs == [road.uuidString] && state.playlistNames[night.uuidString] == nil
+            && state.playlistSongs(night.uuidString).isEmpty && state.playlistNames[road.uuidString] == "Road",
+            "a deleted playlist leaves the shown list, its name and its songs")
++
++    let starred = item("m.star", album: "Out")
++    state.apply(.favoriteToggled(starred))
++    expect(state.song("m.star")?.id == "m.star", "a star tap on a streamed song keeps the song readable from the state")
++    state.apply(.favoriteToggled(item("s1", album: "First")))
++    expect(state.favoriteSongs.map(\.id) == ["s1", "m.star"], "favorites list the newest star first: \(state.favoriteSongs.map(\.id))")
++    state.apply(.favoriteToggled(item("s1", album: "First")))
++    expect(state.favoriteSongs.map(\.id) == ["m.star"] && !state.favoriteOrder.contains("s1"),
++           "an unfavorited song leaves the favorites and their order: \(state.favoriteOrder)")
+ }
+ 
+ run()
+-- 
+2.43.0
+

@@ -1,3 +1,5 @@
+Newer: docs/HANDOFF-2026-12-12-writer-3.md (what the third writer left, and two patch series in docs/maintainability-map/pending/).
+
 # Hand-off: maintainability work, state on Dec 12, afternoon (worker session_017c3W6rjjroSLGRW76vf86D)
 
 The plan and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md`. Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message. Call ReadNotifications before each push, after each CI result and before picking the next item. Owner bug reports go word for word to "Bug dump" (session_017c3W6rLdoT5771zXub1z8E). Numbers: `scripts/scoreboard.sh`.

@@ -1,0 +1,56 @@
+From 06cbdc3898d8f534830ff4736c88773f396bc4ac Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:16:16 +0000
+Subject: [PATCH 16/20] A restored playlist that already existed is marked
+ changed now: PlaylistBookTests checks it, with a row (X5)
+
+PlaylistBook.restore sets updatedAt = now on a playlist that already exists, and nothing checked it
+(no screen reads updatedAt today, so it is a record, not a look). restoreKeepsAPlaylistInItsPlace
+now also expects the restored middle playlist's updatedAt to be now and its createdAt kept. New row:
+`after.updatedAt = after.createdAt`; scripts/mutations.sh on it: killed by PlaylistBookTests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ Tests/BackroomCoreTests/PlaylistBookTests.swift | 1 +
+ docs/maintainability-map/queue.md               | 2 +-
+ scripts/mutations.tsv                           | 1 +
+ 3 files changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Tests/BackroomCoreTests/PlaylistBookTests.swift b/Tests/BackroomCoreTests/PlaylistBookTests.swift
+index 9bf7ddc4..977a65c1 100644
+--- a/Tests/BackroomCoreTests/PlaylistBookTests.swift
++++ b/Tests/BackroomCoreTests/PlaylistBookTests.swift
+@@ -143,6 +143,7 @@ struct PlaylistBookTests {
+         _ = book.restore([(middle.id, PlaylistState(name: "Middle 2", items: ["a", "b"]))], known: book.knownItems, at: now)
+         #expect(book.playlists.map(\.id) == [road.id, middle.id, night.id], "undo or restore of a playlist between two others leaves it where it was in the list")
+         #expect(book.playlists[1].name == "Middle 2")
++        #expect(book.playlists[1].updatedAt == now && book.playlists[1].createdAt == then, "a restored playlist that already existed is marked changed now and keeps when it was made")
+     }
+ 
+     @Test func restoreWithAnUnknownSongChangesNothing() {
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index a55be75b..05b94d2c 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -87,7 +87,7 @@ X1 (fix). LibraryImporter calls state.apply from inside ImportPlaylist's mutatin
+ closed: the commit "A restored playlist keeps its place in the list" (id in a later commit) X2 (fix). No test notices when undo or restore moves a playlist to the end of the list (plant: `next.removeAll { $0.id == id }; next.append(after)` in PlaylistBook.restore; 23 tests pass). The test's list has the restored playlist first and the only other one removed. Restore a playlist that sits between two others and assert the order of ids; add the row.
+ X3 (fix). Nothing pins how UserPlaylist is saved. Plant: CodingKeys with `items = "songs"`: every suite passes and every saved playlist becomes unreadable. Add a case that decodes a fixed JSON literal in today's Playlists.json shape and checks the result, and one that encodes and compares; say in the test what happens to a saved file with a repeated song (decoding skips unique(); the store's load removes repeats). Row for it.
+ X4 (fix). Records: the three commits changed no record. Add ledger.tsv rows (UserPlaylistTests moved from BackroomTests, XCTest, 5 cases to 8; PlaylistBookTests new; ImportPlaylistTests new); set review-2026-12-12-c.tsv rows tests-core-move (partly done: name the three moved and the ones left) and tests-standins-drift-silent (the UserPlaylist stand-in is gone). Fold into S7 / U7.
+-X5 (nit). PlaylistBook.restore's `updatedAt = now` on a playlist that already exists is checked by nothing (plant survives; no screen reads updatedAt). One expectation and a row.
++closed: the commit "A restored playlist that already existed is marked changed now" (id in a later commit) X5 (nit). PlaylistBook.restore's `updatedAt = now` on a playlist that already exists is checked by nothing (plant survives; no screen reads updatedAt). One expectation and a row.
+ X6 (nit). 21c45653's message names one clock change (create reads once). There are more: rename, add, remove, reorder, move and applyHistory now read the clock at the call, before their guards, where the old code read it only after a change. Nobody can see it. Write that sentence into the ledger row for the commit; no code change.
+ X7 (nit). scripts/project-files-in-git.sh compares file names only: the deleted BackroomTests/UserPlaylistTests.swift is hidden by the new file of the same name in Tests/BackroomCoreTests. If the build-label commit stops tracking Backroom.xcodeproj, say in that commit what this script checks afterwards (or delete it under the deletion rule); if the project file stays tracked, compare paths.
+ X8 (nit). PlaylistStore.playlist(_:) and PlaylistBook.playlist(_:) are the same lookup twice; applyHistory's merge of fetched history items into the known songs is Foundation-only and still in the store. One owner each.
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index bad84bf5..b89da8e8 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -259,3 +259,4 @@ Backroom/Core/Library/SongKey.swift	if let slash = tail.firstIndex(of: "/") { re
+ Backroom/Core/Library/SongKey.swift	if key.hasPrefix("/var/") { return "/private" + key }	if key.hasPrefix("/private/") { return String(key.dropFirst(8)) }	SongKeyTests	a /var and a /private spelling of one file outside the app folder are two songs
+ Backroom/Core/Library/SongKey.swift	guard id.hasPrefix(prefix) else { return id }	guard id.hasPrefix("module.") else { return id }	SongKeyTests	streamed ids are rewritten as paths and library ids are left with their container folder
+ Backroom/Core/Library/PlaylistBook.swift	if let at = next.firstIndex(where: { $0.id == id }) { next[at] = after } else { next.append(after) }	next.removeAll { $0.id == id }; next.append(after)	PlaylistBookTests	undo or restore moves the playlist to the end of the list
++Backroom/Core/Library/PlaylistBook.swift	after.updatedAt = now	after.updatedAt = after.createdAt	PlaylistBookTests	a restored playlist that already existed keeps its old change date
+-- 
+2.43.0
+

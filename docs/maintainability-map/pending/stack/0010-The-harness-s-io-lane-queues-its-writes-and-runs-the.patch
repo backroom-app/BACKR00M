@@ -1,0 +1,94 @@
+From 89de7a9739aef7f1593cc83231f47570a62faa98 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 15:49:45 +0000
+Subject: [PATCH 10/20] The harness's io lane queues its writes and runs them
+ only on flush; the disk checks await settled() (U4)
+
+The Work stand-in ran Work.io.write bodies at once on the caller, where the real lane queues them,
+and the merge, unmerge and tag checks read the log right after apply. A disk writer that ran
+mergeAlbums on the caller passed. The stand-in lane now keeps the bodies and runs them on flush
+(LibraryWriter.settled() awaits Work.io.flush()); the checks expect the tag file write right after
+apply, the entry rebuild, merge and unmerge only after `await LibraryWriter.settled()`.
+Proven with three plants in LibraryState.swift's disk writer, each turning library-apply red: merge
+on the caller ("merges and unmerges run on the io lane, not on the caller"), unmerge on the caller
+(same), the entry rebuild on the caller ("leaves the entry rebuild to the io lane"). library-apply
+45 ok, library-commit unchanged (it never reads the lane).
+
+Test-edit: scripts/tests/library-apply/stubs.swift, the Work.Lane stand-in no longer runs a body on the caller (it queues until flush, as the real lane does)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ docs/maintainability-map/queue.md       |  2 +-
+ scripts/tests/library-apply/main.swift  |  6 ++++++
+ scripts/tests/library-apply/stubs.swift | 11 ++++++++---
+ 3 files changed, 15 insertions(+), 4 deletions(-)
+
+diff --git a/docs/maintainability-map/queue.md b/docs/maintainability-map/queue.md
+index cb92e045..008bb31c 100644
+--- a/docs/maintainability-map/queue.md
++++ b/docs/maintainability-map/queue.md
+@@ -57,7 +57,7 @@ partly: the commit "library-apply taps the star on two spellings of one file" (i
+ 
+ U3 (fix; harness-1). Nothing checks what the STATE shows after the applies 13f37763 widened. Six plants in LibraryState.swift pass both tests: a tag edit that leaves the title unchanged in state; a tag edit to a kept (non-library) song dropped; a cover not applied to the album's tracks; downloads that never update after the first list; queue position forced to 0; a deleted playlist's name kept. library-commit cannot see them: its awk copies the whole class into LibraryStateBefore except commit(), so a plant lands in both copies. Required: after .tags, .merge, .cover, .downloads, .queue and .playlists, assert the state (song title, the album that holds the song, kept songs, track artwork, downloads, queuePosition, playlistNames), each with its plant recorded.
+ 
+-U4 (fix; harness-2). The Work stand-in runs Work.io.write bodies at once on the caller (stubs.swift:27-33); the real lane queues them. The merge, unmerge and tag-persist checks read the log right after apply and never await LibraryWriter.settled(). A plant that runs mergeAlbums on the caller passes. Required: the stand-in lane queues, logs, and runs only on flush; the checks await settled() and expect those lines only after it.
++closed: the commit "The harness's io lane queues its writes" (id in a later commit) U4 (fix; harness-2). The Work stand-in runs Work.io.write bodies at once on the caller (stubs.swift:27-33); the real lane queues them. The merge, unmerge and tag-persist checks read the log right after apply and never await LibraryWriter.settled(). A plant that runs mergeAlbums on the caller passes. Required: the stand-in lane queues, logs, and runs only on flush; the checks await settled() and expect those lines only after it.
+ 
+ partly: the commit "Every library harness build treats warnings as errors" (id in a later commit) did the -warnings-as-errors part; the stand-ins' replacement and the Mac drift check are open. U5 (fix; harness-3). Stand-ins drift and nothing on Linux notices. The harness builds without -warnings-as-errors: a stand-in applyHistory that lost `async` still built and passed. Found by comparing each stand-in with the real declaration: mergeFields does not trim (a whitespace title writes in the stand-in, the real one refuses; an empty artist stays "" where the real one makes it nil); the PlaylistStore stand-in logs rename, reorder, remove, delete and move for playlists never created, where the real store returns early, trims names and refuses empty ones (the order check leans on that logging); UserPlaylist has a memberwise init the real type lacks. Required: -warnings-as-errors on the harness build; every stand-in whose rules can live in Core is replaced by the real Core type (your PlaylistBook from S5 and T2's storage type should remove most of the PlaylistStore stand-in: say which stand-ins remain after the T round and why); for the ones that remain, the Mac list compiles one file that calls each stand-in's API exactly as the harness does, against the real app sources, so signature drift fails there.
+ 
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index d5ad6b1a..3296208a 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -224,12 +224,16 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+     DatabaseStore.log = []
+     Activity.notes = []
+     state.apply(.tags(["t1": DatabaseStore.TagOverride(title: "New"), "t2": Optional<DatabaseStore.TagOverride>.none, "gone": DatabaseStore.TagOverride(title: "X")]))
++    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil"],
++           "a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: \(DatabaseStore.log)")
++    await LibraryWriter.settled()
+     expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil", "persist"],
+            "a tag edit writes every known song under its override key, a cleared one as nil, then rebuilds the entries: \(DatabaseStore.log)")
+     expect(Activity.notes == ["Editing tags for"], "a reported tag edit adds its note")
+     DatabaseStore.log = []
+     Activity.notes = []
+     state.apply(.tags(["t2": DatabaseStore.TagOverride(title: "Quiet")]), reported: false)
++    await LibraryWriter.settled()
+     expect(DatabaseStore.log == ["tags key.t2=Quiet", "persist"] && Activity.notes.isEmpty,
+            "an unreported tag edit still writes and adds no note: \(DatabaseStore.log)")
+ 
+@@ -237,6 +241,8 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
+     state.apply(.merge(albumIDs: ["album.x", "album.none"], title: "Joined", artist: "Duo"))
+     state.apply(.merge(albumIDs: ["album.x"], title: "", artist: nil))
+     state.apply(.unmerge(recordID: "r1"))
++    expect(DatabaseStore.log.isEmpty, "merges and unmerges run on the io lane, not on the caller: \(DatabaseStore.log)")
++    await LibraryWriter.settled()
+     expect(DatabaseStore.log == ["merge [\"album.album\"] Joined Duo", "unmerge r1"],
+            "a merge writes the known albums (an old id follows the regroup the tag edit made) with the title and artist, an empty title writes nothing, an unmerge passes its record: \(DatabaseStore.log)")
+ 
+diff --git a/scripts/tests/library-apply/stubs.swift b/scripts/tests/library-apply/stubs.swift
+index 5dd42aa0..09a2515f 100644
+--- a/scripts/tests/library-apply/stubs.swift
++++ b/scripts/tests/library-apply/stubs.swift
+@@ -15,9 +15,14 @@ enum Activity {
+ }
+ 
+ enum Work {
+-    final class Lane: Sendable {
+-        func write(_ body: @escaping @Sendable () -> Void) { body() }
+-        func flush() async {}
++    final class Lane: @unchecked Sendable {
++        private var pending: [@Sendable () -> Void] = []
++        func write(_ body: @escaping @Sendable () -> Void) { pending.append(body) }
++        func flush() async {
++            let queued = pending
++            pending = []
++            queued.forEach { $0() }
++        }
+     }
+     static let io = Lane()
+ }
+-- 
+2.43.0
+

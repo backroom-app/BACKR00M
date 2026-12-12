@@ -1,0 +1,90 @@
+From e31c0dd5db83807ad5b44ced59413f0a0458ae55 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 16:04:33 +0000
+Subject: [PATCH 6/7] Screens job: picture every named screen twice with
+ take.py (C5)
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+- The build passes AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens
+  on the xcodebuild line, so Settings' footer reads "Build screens ·
+  screens" on every commit (the real commit goes into index.txt).
+- The simulator step also prints `simctl list devices available`.
+- "Launch and take one picture" becomes "Named screens" (timeout 25
+  minutes: 5 boot + 5 screens x 2 passes x 1.5): python3 -I
+  scripts/screens/take.py run "$udid" "$app" screens. take.py boots
+  the simulator itself (bootstatus -b).
+- The artifact keeps screens/pass1, the pass-2 copies that differ, the
+  console logs, index.txt, any .ips and build.log, 14 days.
+
+Proven: the YAML parses (python yaml.safe_load); nothing in the gate
+reads this workflow. The real proof is the first Mac run (section 14
+and 15 of the brief): four named PNGs, pass 2 equal to pass 1, and the
+probe lines that settle the forks.
+
+No-test: a workflow that runs only on GitHub's Mac runners; its tools are tested by screens-take.test.sh and stamp-build.test.sh
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6sKFEyx7gdgLpJfRiZ
+---
+ .github/workflows/screens.yml | 23 ++++++++++-------------
+ 1 file changed, 10 insertions(+), 13 deletions(-)
+
+diff --git a/.github/workflows/screens.yml b/.github/workflows/screens.yml
+index f82f330d..71047834 100644
+--- a/.github/workflows/screens.yml
++++ b/.github/workflows/screens.yml
+@@ -60,6 +60,7 @@ jobs:
+           print(rows[-1][2] if rows else "")
+           ')
+           test -n "$udid" || { echo "no available iPhone simulator"; exit 1; }
++          xcrun simctl list devices available
+           xcrun simctl list devices | grep "$udid"
+           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+       - name: Build for the simulator
+@@ -67,32 +68,28 @@ jobs:
+           xcodegen generate --quiet
+           if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
+               -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+-              CODE_SIGNING_ALLOWED=NO build > build.log 2>&1; then
++              CODE_SIGNING_ALLOWED=NO AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens build > build.log 2>&1; then
+             grep -E "(error|fatal error|warning: ignoring file|ld: )" build.log | sed 's|^/Users/runner/work/BACKR00M/BACKR00M/||' | sort -u | head -300
+             tail -60 build.log
+             exit 1
+           fi
+           ls build/dd/Build/Products/
+-      - name: Launch and take one picture
++      - name: Named screens
++        timeout-minutes: 25
+         run: |
+           udid=${{ steps.sim.outputs.udid }}
+           app=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/Backroom.app)
+-          bundle=$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$app/Info.plist")
+-          xcrun simctl boot "$udid"
+-          xcrun simctl bootstatus "$udid" -b
+-          xcrun simctl install "$udid" "$app"
+-          xcrun simctl launch "$udid" "$bundle" > launch.log 2>&1 || { echo "the app did not launch"; cat launch.log; exit 1; }
+-          mkdir -p screens
+-          xcrun simctl io "$udid" screenshot screens/launch.png
+-          test -s screens/launch.png
+-          xcrun simctl spawn "$udid" launchctl list | grep "UIKitApplication:$bundle" || { echo "the app quit after launch"; cat launch.log; exit 1; }
++          python3 -I scripts/screens/take.py run "$udid" "$app" screens
+       - if: always()
+         uses: actions/upload-artifact@v4
+         with:
+           name: screens-${{ matrix.runner }}
+           path: |
+-            screens/
++            screens/pass1/
++            screens/pass2/
++            screens/console-*.log
++            screens/index.txt
++            screens/*.ips
+             build.log
+-            launch.log
+           if-no-files-found: ignore
+           retention-days: 14
+-- 
+2.43.0
+
