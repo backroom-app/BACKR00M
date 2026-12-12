@@ -49,10 +49,9 @@ All Debug builds only (`#if DEBUG` or `LaunchHooks.enabled`).
 | `AMR_SEARCHTEST="query\|query"` | Searches each query, logs time to results and the final top 3, times a fresh album-facts fetch, then plays the top song muted for 9 s. Logs `[AMR-SEARCHTEST]`. | LaunchHooks.swift |
 | `AMR_ONBOARDING=1` (Debug) | Shows the first-launch onboarding on every launch, even after it was completed. | OnboardingView.swift (`shouldShow`) |
 | `AMR_TOUR=1` (Debug) | Starts the guided tour 2 s after launch (when onboarding isn't showing). | Tour.swift (`TourController.forcedAtLaunch`) |
-| `AMR_TAB=home\|radio\|library\|search` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
-| `AMR_HOME_PAGE=library\|social\|settings` | Opens the Library tab on that page (Social exists only in Debug). | LaunchHooks.swift (`homePage`) |
+| `AMR_TAB=home\|radio\|library\|create` | Opens that tab at launch (hands-off screenshots). Same as `-snapshotTab`. | LaunchHooks.swift (`tab`) |
+| `AMR_HOME_PAGE=library\|social` | Opens the Library tab on that page (Social exists only in Debug). `-AMR-screen` wins over it. | LaunchHooks.swift (`homePage`) |
 | `AMR_STALLS=1` | Also prints `[AMR][stall] main blocked Nms at +Nms` for any gap over 120 ms (`AMR_STALLS=25`: over 25 ms). The watchdog itself always runs in Debug and saves every freeze over a second to `Documents/amr-freezes.log` (see below). | BackroomApp.swift (`LaunchProbe`) |
-| `AMR_SHOW=libedit` | Opens the Library row editor sheet. | Views/LibraryView.swift |
 | `AMR_SHOW=recents` | Seeds three recent searches if there are none and focuses the search field after 1 s. | Views/SearchView.swift |
 | `AMR_PERF="<artist name>"` | Times the artist page data 3 times in a row (first = network, rest = remembered) and the file-info lookup for the first 5 albums (lookup, scan, lookup again). Logs `[AMR-PERF]`. Run it on two launches: the second launch shows the saved copy. | LaunchHooks.swift |
 | `AMR_AUTOALBUM="<album substring>"` | Opens that album page full screen, waits 2.5 s, writes `Documents/snapshots/auto-latest.png` (snapshot is Debug only). Same as `-AMR-autoalbum`. | LaunchHooks.swift |
@@ -82,6 +81,7 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
 | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
 | `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
+| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
 | `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
 | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
 | `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |

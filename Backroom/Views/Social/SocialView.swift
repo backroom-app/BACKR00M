@@ -38,6 +38,7 @@ struct SocialView: View {
                 SocialInbox()
             } else {
                 SocialFeed()
+                    .screenMark(.social)
             }
         }
         .background(Color.black)

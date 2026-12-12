@@ -16,6 +16,7 @@ struct BackroomApp: App {
         FreezeLog.listenForHangReports()
         ScreenPictures.start()
         PrivateSymbol.logPresence()
+        ScreenLaunch.start()
         #endif
         LibraryMirrors.start()
         // Animated covers ask the catalog only through an added web module (Web Catalog's ampGet).

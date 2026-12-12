@@ -278,3 +278,5 @@ Backroom/Core/Support/NamedScreen.swift	if !targetSeen { return "never shown" }	
 Backroom/Core/Support/NamedScreen.swift	if tick.conditionMet { conditionSeen = true }	if tick.fingerprint != 0 { conditionSeen = true }	NamedScreenTests	a screen whose condition was never met fails with the wrong reason
 Backroom/Core/Support/NamedScreen.swift	if let animating = tick.animating {	if let animating = tick.changed {	NamedScreenTests	a never-still fail does not name the animation
 Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	} else if let changed = tick.animating {	NamedScreenTests	a never-still fail does not name the changed part
+Backroom/Core/Support/NamedScreen.swift	case .settings: true	case .settings: false	NamedScreenTests	the settings screen never pushes Settings
+Backroom/Core/Support/NamedScreen.swift	case .social: .social	case .social: .library	NamedScreenTests	the social screen starts on the Library page

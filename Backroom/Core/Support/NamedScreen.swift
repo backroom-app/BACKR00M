@@ -3,11 +3,15 @@ import Foundation
 enum NamedScreen: String, CaseIterable, Sendable {
     case terms
     case libraryEmpty = "library-empty"
+    case social
+    case settings
 
     var homePage: HomePage? {
         switch self {
         case .terms: nil
         case .libraryEmpty: .library
+        case .social: .social
+        case .settings: .library
         }
     }
 
@@ -15,6 +19,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
         switch self {
         case .terms: false
         case .libraryEmpty: false
+        case .social: false
+        case .settings: true
         }
     }
 
@@ -22,6 +28,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
         switch self {
         case .terms: .direct(.terms)
         case .libraryEmpty: .direct(.libraryHome)
+        case .social: .direct(.social)
+        case .settings: .direct(.settings)
         }
     }
 
@@ -29,6 +37,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
         switch self {
         case .terms: .none
         case .libraryEmpty: .libraryEmpty
+        case .social: .none
+        case .settings: .none
         }
     }
 
@@ -36,6 +46,8 @@ enum NamedScreen: String, CaseIterable, Sendable {
         switch self {
         case .terms: true
         case .libraryEmpty: false
+        case .social: false
+        case .settings: false
         }
     }
 
@@ -54,7 +66,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
 }
 
 enum ScreenMark: String, CaseIterable, Sendable {
-    case terms, libraryHome
+    case terms, libraryHome, social, settings
 
     static func isShown(frame: CGRect, in bounds: CGRect) -> Bool {
         frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))

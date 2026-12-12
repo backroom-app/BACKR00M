@@ -55,6 +55,7 @@ struct BackendSettingsView: View {
             }
         }
         .listBoxGap()
+        .screenMark(.settings)
         .navigationTitle("Settings")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
