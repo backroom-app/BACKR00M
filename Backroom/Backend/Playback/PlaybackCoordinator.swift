@@ -11,7 +11,7 @@ import UIKit
 final class PlaybackCoordinator: ObservableObject {
     enum RepeatMode: Equatable { case off, all, one }
 
-    struct PlaybackError: LocalizedError, Equatable {
+    struct PlaybackError: LocalizedError, Equatable, PlainSaid {
         let reason: String
         var errorDescription: String? { reason }
     }
@@ -177,10 +177,10 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reportPlayFailure(_ error: Error, for track: MediaItem) {
-        if error.isCancellation { return }
         let online = NetworkPath.isOnline
+        guard let notice = PlainReason.playFailure(error, provider: sourceName(for: track), online: online) else { return }
         if online == false || PlainReason.isOffline(error) { waitingForNetwork = true }
-        Toast.show(PlainReason.playFailure(error, provider: sourceName(for: track), online: online))
+        Toast.show(notice)
     }
 
     private func sourceName(for track: MediaItem) -> String? {
