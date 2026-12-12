@@ -147,7 +147,7 @@ final class LibraryState {
         queue.indices.contains(queuePosition) ? song(queue[queuePosition]) : nil
     }
 
-    func apply(_ change: LibraryChange) {
+    func apply(_ change: LibraryChange, reported: Bool = true) {
         #if DEBUG
         let started = CFAbsoluteTimeGetCurrent()
         defer {
@@ -157,7 +157,7 @@ final class LibraryState {
             }
         }
         #endif
-        report(change)
+        if reported { report(change) }
         switch change {
         case .albums(let next):
             replaceAll(with: next)
