@@ -16,7 +16,7 @@ struct AttachLyricsSheet: View {
     @State private var searchResults: [Lyrics] = []
     @State private var isSearching = false
     @State private var showFileImporter = false
-    @State private var errorMessage: String?
+    @State private var errorMessage: Notice?
 
     init(track: MediaItem, onAttached: @escaping (Lyrics) -> Void) {
         self.track = track
@@ -160,7 +160,7 @@ struct AttachLyricsSheet: View {
                 )
                 searchResults = hits
                 if hits.isEmpty {
-                    errorMessage = "No lyrics found for “\(searchTitle)”."
+                    errorMessage = "No lyrics found for “\(name: searchTitle)”."
                 }
             } catch {
                 searchResults = []

@@ -114,21 +114,19 @@ final class ModuleRegistry: ObservableObject {
     }
 
     #if DEBUG
-    private static let offeredKey = "AMRDefaultModulesOffered.v1"
     private var installingDefaults = false
 
     private func installDefaults(installed: [String], hasModuleList: Bool) {
         let plan = DefaultModules.plan(installed: installed, hasModuleList: hasModuleList,
-                                       offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? [],
-                                       busy: installingDefaults)
-        FileDefaults.shared.set(plan.offered, forKey: Self.offeredKey)
+                                       stored: FileDefaults.shared.stringArray(forKey:), busy: installingDefaults)
+        FileDefaults.shared.set(plan.offered, forKey: DefaultModules.offeredKey)
         guard !plan.install.isEmpty else { return }
         installingDefaults = true
         Task {
             defer { installingDefaults = false }
             for module in plan.install where (try? await addModule(urlString: module.url)) != nil {
-                let now = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
-                FileDefaults.shared.set(DefaultModules.offering(module.id, to: now), forKey: Self.offeredKey)
+                FileDefaults.shared.set(DefaultModules.offering(module.id, stored: FileDefaults.shared.stringArray(forKey:)),
+                                        forKey: DefaultModules.offeredKey)
             }
         }
     }

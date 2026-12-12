@@ -1,0 +1,24 @@
+test: scripts/tests/bug-words.test.sh
+time: 2026-12-12T15:45:06Z
+tree: 8e227a8ee838ca8171423c75db6b7d4a76bc093e
+exit: 1
+failure:
+FAIL the bug hook does not log these speed reports (review c, L1: every sentence the hook counted on Dec 12 counts, and when unsure it counts):
+  Settings hangs when I open it
+  the app hung on launch
+  the queue is unresponsive after a skip
+  Now Playing drops frames when it opens
+  I see frame drops in the album wheel
+  the Stats graph runs at 30fps
+  the import took forever
+  the artist page takes so long to open
+  covers take a while to show up
+  the album swipe is jerky
+  the mini bar is jittery
+  the page gets stuck halfway
+  playback stalls after a skip
+  the search could be snappier
+  the album art loads in late
+  the app legs when I open search
+  covers are sloe to show
+  sloooow covers in Search
