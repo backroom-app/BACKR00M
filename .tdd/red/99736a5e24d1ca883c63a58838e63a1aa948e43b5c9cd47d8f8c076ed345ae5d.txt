@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/FavoriteMoveTests.swift
+time: 2026-12-12T19:56:36Z
+tree: 5853e6973efc99e5c83476113244a2070057a6cd
+exit: 1
+failure:
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite FavoriteMoveTests started.
+◇ Test placeKept() started.
+◇ Test copy() started.
+◇ Test doubledFavoriteBecomesOne() started.
+◇ Test notAFavorite() started.
+◇ Test downloadedFavoriteFollowsTheFile() started.
+✘ Test notAFavorite() recorded an issue at FavoriteMoveTests.swift:59:9: Expectation failed: (moved.keys == ["local./a/b.mp3"] → false) && (moved.order.isEmpty → <not evaluated>)
+↳ a favorite with no place in the order moves without gaining one: Favorites(keys: Set(["module.yt:1"]), order: [])
+✘ Test placeKept() recorded an issue at FavoriteMoveTests.swift:37:9: Expectation failed: (after.order → ["catalog.9", "module.yt:1", "local./x/Documents/A/a.mp3"]) == (["catalog.9", local, "local./x/Documents/A/a.mp3"] → ["catalog.9", "local./private/var/mobile/Documents/B/b.mp3", "local./x/Documents/A/a.mp3"])
+± inserted ["module.yt:1"], removed ["local./private/var/mobile/Documents/B/b.mp3"]
+↳ the favorite keeps its place in the order: ["catalog.9", "module.yt:1", "local./x/Documents/A/a.mp3"]
+✘ Test doubledFavoriteBecomesOne() recorded an issue at FavoriteMoveTests.swift:46:9: Expectation failed: (after.keys → ["catalog.7", "catalog.9", "local./private/var/mobile/Documents/B/b.mp3"]) == (["catalog.9", SongKey.stable(local)] → ["local./private/var/mobile/Documents/B/b.mp3", "catalog.9"])
+↳ a song starred as stream and as file is one favorite: ["catalog.7", "catalog.9", "local./private/var/mobile/Documents/B/b.mp3"]
+✘ Test downloadedFavoriteFollowsTheFile() recorded an issue at FavoriteMoveTests.swift:25:9: Expectation failed: isFavorite((favorites → Favorites(keys: Set(["module.yt:1"]), order: ["module.yt:1"])), (local → "local./private/var/mobile/Containers/Data/Application/A/Documents/Queen/Opera/01 Song.m4a"))
+↳ the downloaded row of a starred streamed song shows a filled star
+✘ Test placeKept() recorded an issue at FavoriteMoveTests.swift:38:9: Expectation failed: (after.keys → ["module.yt:1", "local.Documents/A/a.mp3", "catalog.9"]) == (["catalog.9", SongKey.stable(local), "local.Documents/A/a.mp3"] → ["local.Documents/A/a.mp3", "local./private/var/mobile/Documents/B/b.mp3", "catalog.9"])
+↳ only the downloaded song's key changes: ["module.yt:1", "local.Documents/A/a.mp3", "catalog.9"]
+✘ Test doubledFavoriteBecomesOne() recorded an issue at FavoriteMoveTests.swift:47:9: Expectation failed: (after.order → ["local./private/var/mobile/Documents/B/b.mp3", "catalog.9", "catalog.7"]) == ([local, "catalog.9"] → ["local./private/var/mobile/Documents/B/b.mp3", "catalog.9"])
+± inserted ["catalog.7"]
+↳ it keeps the first of its places: ["local./private/var/mobile/Documents/B/b.mp3", "catalog.9", "catalog.7"]
+✔ Test copy() passed after 0.003 seconds.
+✘ Test downloadedFavoriteFollowsTheFile() recorded an issue at FavoriteMoveTests.swift:26:9: Expectation failed: !(isFavorite((favorites → Favorites(keys: Set(["module.yt:1"]), order: ["module.yt:1"])), "module.yt:1") → true)
+↳ the stream id is no longer a favorite of its own
+✘ Test notAFavorite() failed after 0.003 seconds with 1 issue.
+✘ Test doubledFavoriteBecomesOne() recorded an issue at FavoriteMoveTests.swift:49:9: Expectation failed: (FavoriteMove.downloaded(trackOnly, streamIDs: ["catalog.7", "track.7"], as: local).order → ["track.7"]) == ([local] → ["local./private/var/mobile/Documents/B/b.mp3"])
+± inserted ["track.7"], removed ["local./private/var/mobile/Documents/B/b.mp3"]
+↳ a favorite under the catalog track id moves too
+✘ Test placeKept() failed after 0.003 seconds with 2 issues.
+✘ Test downloadedFavoriteFollowsTheFile() recorded an issue at FavoriteMoveTests.swift:28:9: Expectation failed: (starredAgain.keys → ["local.Documents/Queen/Opera/01 Song.m4a", "module.yt:1"]).isEmpty → false
+↳ a tap on the downloaded row's star unstars it, never adds a second favorite: ["local.Documents/Queen/Opera/01 Song.m4a", "module.yt:1"]
+✘ Test doubledFavoriteBecomesOne() failed after 0.004 seconds with 3 issues.
+✘ Test downloadedFavoriteFollowsTheFile() recorded an issue at FavoriteMoveTests.swift:29:9: Expectation failed: (favorites.keys.count == 1 → true) && (favorites.order == [local] → false)
+↳ one favorite, listed once: ["module.yt:1"]
+✘ Test downloadedFavoriteFollowsTheFile() failed after 0.004 seconds with 4 issues.
+✘ Suite FavoriteMoveTests failed after 0.004 seconds with 10 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.004 seconds with 10 issues.
