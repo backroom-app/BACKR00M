@@ -371,7 +371,7 @@ struct TrimManagerView: View {
                     states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
                 }
             }
-            await MediaLibrary.shared.refresh(forceScan: true)
+            await LibraryState.shared.rescan()
             DatabaseStore.saveSilenceCache(diskCache)
             trimmingAll = false
         }
@@ -384,7 +384,7 @@ struct TrimManagerView: View {
         Task {
             do {
                 try await SilenceTrimmer.trimInPlace(song, result: result)
-                await MediaLibrary.shared.refresh(forceScan: true)
+                await LibraryState.shared.rescan()
                 diskCache.removeValue(forKey: url.path)
                 states[song.id] = .trimmed
             } catch {
