@@ -332,6 +332,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] More sections, fuller like the reference.
 
 ## App Store (paid Apple account: do last)
+- [ ] (?) Default modules in Release: Debug builds install YouTube Music and the Web Catalog (trackers) on first launch; Release installs none and its module catalog is empty. Owner to decide before release whether Release installs them (the tracker source needs its license check first, see 39).
 - [ ] Move the Clean songs vocal-split model (53 MB, `Resources/VocalSplit.mlpackage`) out of the app into Apple-hosted Background Assets, downloaded the first time Make Clean is used (owner, Dec 11). Only works for App Store / TestFlight installs, so do it at ship; the app drops to about 25 MB.
 - [ ] Sign in with Apple, submit, privacy link.
 - [x] The privacy manifest declares the system boot time (`NSPrivacyAccessedAPICategorySystemBootTime`, reason 35F9.1: time between events in the app; the boot time never leaves the phone), which Lantern reads (`systemUptime`, `clock_gettime_nsec_np`, `sysctl` kern.boottime). Apple's list names only `systemUptime` and `mach_absolute_time()`; kern.boottime is the boot time itself, so the same entry covers it. The boot id (`kern.bootsessionuuid`, read since the fourth Lantern review) is in none of the five categories (file timestamp, system boot time, disk space, active keyboards, user defaults; checked Dec 7), so it has no entry. `scripts/tests/boot-time-reason.test.sh` keeps it declared (Dec 7).

@@ -107,22 +107,31 @@ final class ModuleRegistry: ObservableObject {
         ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
-        installDefaults(installedURLs: records.map(\.url))
+        #if DEBUG
+        installDefaults(installed: records.map(\.moduleID))
+        #endif
     }
 
+    #if DEBUG
     private static let offeredKey = "AMRDefaultModulesOffered.v1"
+    private var installingDefaults = false
 
-    private func installDefaults(installedURLs: [String]) {
-        let offered = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
-        let missing = DefaultModules.toInstall(installed: installedURLs, offered: offered)
-        guard !missing.isEmpty else { return }
+    private func installDefaults(installed: [String]) {
+        let plan = DefaultModules.plan(installed: installed,
+                                       offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? [],
+                                       busy: installingDefaults)
+        FileDefaults.shared.set(plan.offered, forKey: Self.offeredKey)
+        guard !plan.install.isEmpty else { return }
+        installingDefaults = true
         Task {
-            for address in missing where (try? await addModule(urlString: address)) != nil {
+            defer { installingDefaults = false }
+            for module in plan.install where (try? await addModule(urlString: module.url)) != nil {
                 let now = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
-                FileDefaults.shared.set(now + [address], forKey: Self.offeredKey)
+                FileDefaults.shared.set(DefaultModules.offering(module.id, to: now), forKey: Self.offeredKey)
             }
         }
     }
+    #endif
 
     func installModule(from given: URL) async throws -> ModuleInfo {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
