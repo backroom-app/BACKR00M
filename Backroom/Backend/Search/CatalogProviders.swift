@@ -37,6 +37,12 @@ struct ITunesProvider: SearchProvider {
         SearchHTTP.artworkSized(entry.string("artworkUrl100"), to: 1400)
     }
 
+    static func appIcon(_ entry: [String: Any], side: Int) -> (id: String, url: URL)? {
+        guard let id = entry.int("trackId"),
+              let url = SearchHTTP.artworkSized(entry.string("artworkUrl512") ?? entry.string("artworkUrl100"), to: side) else { return nil }
+        return (String(id), url)
+    }
+
     private static func year(_ entry: [String: Any]) -> Int? {
         entry.string("releaseDate").flatMap { Int($0.prefix(4)) }
     }
