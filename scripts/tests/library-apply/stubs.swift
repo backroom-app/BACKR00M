@@ -15,6 +15,9 @@ enum Activity {
 }
 
 enum Work {
+    static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        Task { @MainActor in body() }
+    }
     final class Lane: @unchecked Sendable {
         private var pending: [@Sendable () -> Void] = []
         func write(_ body: @escaping @Sendable () -> Void) { pending.append(body) }
