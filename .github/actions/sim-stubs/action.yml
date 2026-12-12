@@ -1,0 +1,17 @@
+name: Simulator stubs for this Mac
+description: On an Intel Mac, gives the private-module stubs in Stubs/ the x86_64 simulator copy the arm64-only stubs lack (interfaces copied with their target changed, link stubs with the x86_64 simulator added); this job's checkout only, nothing is committed
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        if [ "$(uname -m)" != x86_64 ]; then echo "arm64 Mac: the stubs already have its simulator"; exit 0; fi
+        for f in Stubs/*.framework/Modules/*.swiftmodule/arm64-apple-ios-simulator*.swiftinterface; do
+          out=$(dirname "$f")/x86_64$(basename "$f" | cut -c6-)
+          perl -pe 's/-target arm64-apple-ios/-target x86_64-apple-ios/' "$f" > "$out"
+          echo "made $out"
+        done
+        for f in Stubs/*.framework/*.tbd; do
+          perl -pi -e 's/arm64-ios-simulator \]/arm64-ios-simulator, x86_64-ios-simulator ]/' "$f"
+          grep -q x86_64-ios-simulator "$f" || { echo "$f did not take the x86_64 simulator target"; exit 1; }
+        done

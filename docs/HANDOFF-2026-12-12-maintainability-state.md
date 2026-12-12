@@ -1,5 +1,12 @@
 Newer: docs/HANDOFF-2026-12-12-writer-3.md (what the third writer left, and two patch series in docs/maintainability-map/pending/).
 
+## Mac day (the owner's Apple silicon Mac)
+1. Install Xcode from the App Store, open it once and accept its terms; it then downloads the iPhone simulator.
+2. Install Homebrew (brew.sh), then in Terminal: `brew install xcodegen swiftlint`.
+3. Get the code: `git clone https://github.com/backroom-app/BACKR00M.git && cd BACKR00M && git checkout claude/back-room-history-versioning-2phpu7`.
+4. Run `zsh scripts/mac-day.sh` and wait (about an hour): it checks the tools, builds for the phone, runs both gate step lists, builds for the simulator, pictures every named screen and runs the app tests, each step PASS or FAIL.
+5. Send the folder it names at the end (mac-day/<date and time>: summary.txt, the logs and screens/pass1 with the pictures) to the main chat.
+
 # Hand-off: maintainability work, state on Dec 12, afternoon (worker session_017c3W6rjjroSLGRW76vf86D)
 
 The plan and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md`. Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message. Call ReadNotifications before each push, after each CI result and before picking the next item. Owner bug reports go word for word to "Bug dump" (session_017c3W6rLdoT5771zXub1z8E). Numbers: `scripts/scoreboard.sh`.
