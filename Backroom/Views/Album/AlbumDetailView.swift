@@ -1858,7 +1858,7 @@ struct AlbumDetailView: View {
                                 .font(.system(size: Design.TextSize.callout))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            if song.isExplicit { ExplicitBadge.song(shown: shown) }
+                            if let shown, shown.rating != .plain { ExplicitBadge.song(shown: shown) }
                         }
                         Spacer(minLength: 8)
                     }
