@@ -162,6 +162,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Kanye's artist banner still shows Apple's art as is (a black banner is not replaced by the Commons photo; only artist pictures are) (31).
 - [ ] Not wired to the loading ring yet: Trackers catalog rows and the Stats songs grid (35).
 
+## Owner bugs (Dec 12, branch claude/quirky-brahmagupta-qxvkcv)
+- [ ] (?) Reset to File Tags in the album Edit panel looks pink (owner, Dec 12), though it is already `DestructiveButton` / `.solidRed`: cause not found, owner asked for a screenshot.
+- [ ] (?) Low Power Mode drops frames (owner, Dec 12): not fixed; owner asked to try Settings › Debug › Keep Screen Pictures off and name the screen and gesture.
+- [ ] (?) Songs cut off at 1 minute (owner, Dec 12): may be the wrong streaming module on top (fixed by `ModuleRank`); if it still happens, the phone's amr-touch.log is needed.
+
 ## Screen pictures (Dec 11, same branch)
 - [ ] (?) Debug builds keep a picture of each screen (Application Support/amr-screens, out of backups and the Files app; JPEG at 2x, index.txt with time, top screen, title, whether anything (sheet or alert) is presented on top, Now Playing and the last touch; newest 400 and at most 150 MB): drawn on the next main-thread turn after every touch ends (all fingers up) and after any screen appears (viewDidAppear), without waiting for a screen update; the 96x208 gray copy, the unchanged check and the JPEG are made on Work.io. Settings › Debug: Keep Screen Pictures (on by default) and Share Screen Pictures (one zip). Written on Linux (rules tested, UIKit only parse-checked), not compiled. Owner to check on phone: no stutter after taps or while scrolling; the folder fills; the zip shares. Unproven: the folder is kept out of backups (isExcludedFromBackup is a no-op on Linux), UIImage handed to the background (Sendable in the iOS SDK), the zip from NSFileCoordinator's .forUploading, and the swizzled sendEvent / viewDidAppear.
 - [ ] Measure on the phone how long one screen picture holds the main thread (DebugSnapshot.image at 2x with afterScreenUpdates false, then ScreenFacts.current()), for example with a signpost around ScreenPictures.take() in Instruments; not measured yet.
