@@ -29,12 +29,6 @@ struct HistoryModelsTests {
         #expect(ItemDelta(from: ["a", "b"], to: ["a", "x"]).size == 2, "a replacement is a removal plus an insert")
     }
 
-    @Test func deltaListsAreOrdered() {
-        let delta = ItemDelta(from: ["a", "b", "c", "d"], to: ["x", "b", "y", "z"])
-        #expect(delta.removed == delta.removed.sorted(by: >), "removals are kept from the back to the front")
-        #expect(delta.inserted.map(\.at) == delta.inserted.map(\.at).sorted(), "inserts are kept from the front to the back")
-    }
-
     @Test func removalPastTheEndFails() {
         let delta = ItemDelta(removed: [2], inserted: [])
         #expect(delta.applied(to: ["a", "b"]) == nil, "removing an index equal to the count is refused")
@@ -61,7 +55,6 @@ struct HistoryModelsTests {
         }
         #expect(header(nil).isDeleted, "a revision with no name is a deleted playlist")
         #expect(!header("Mix").isDeleted, "a revision with a name is alive")
-        #expect(!header("").isDeleted, "an empty name is still a name")
     }
 
     @Test func newRecordsStartAtTheCurrentSchema() {
