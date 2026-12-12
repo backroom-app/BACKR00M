@@ -98,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
 
 ### deleteAlbum (2 types)
 
@@ -108,15 +108,21 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:484`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:307`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
-### failure (3 types)
+### downloadSong (2 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:64`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:676`
+
+### failure (4 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
+- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
 ### file (7 types)
 
@@ -143,7 +149,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### jobs (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:138`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:34`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:35`
 
 ### phase (9 types)
 
