@@ -280,3 +280,4 @@ Backroom/Core/Support/NamedScreen.swift	if let animating = tick.animating {	if l
 Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	} else if let changed = tick.animating {	NamedScreenTests	a never-still fail does not name the changed part
 Backroom/Core/Support/NamedScreen.swift	case .settings: true	case .settings: false	NamedScreenTests	the settings screen never pushes Settings
 Backroom/Core/Support/NamedScreen.swift	case .social: .social	case .social: .library	NamedScreenTests	the social screen starts on the Library page
+Backroom/Core/Support/NamedScreen.swift	case .inbox: .via(start: .social, action: .openInbox, mark: .inbox)	case .inbox: .direct(.inbox)	NamedScreenTests	the inbox screen waits for an inbox nothing opens

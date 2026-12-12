@@ -40,6 +40,19 @@ struct NamedScreenTests {
         #expect(NamedScreen.settings.homePage == .library && NamedScreen.settings.route.target == .settings)
     }
 
+    @Test func inboxOpensFromSocial() {
+        guard case .via(let start, let action, let mark) = NamedScreen.inbox.route else {
+            Issue.record("inbox is reached in two steps")
+            return
+        }
+        #expect(start == .social && action == .openInbox && mark == .inbox)
+        #expect(NamedScreen.inbox.homePage == .social)
+        var rule = ScreenSettle(.inbox)
+        let social = Tick(marks: [.social], fingerprint: 3)
+        let inbox = Tick(marks: [.inbox], fingerprint: 4)
+        #expect(answers(&rule, [social, inbox, inbox, inbox]) == [.act(.openInbox), .wait, .wait, .ready], "Social shows, the inbox opens, then two still ticks")
+    }
+
     @Test func everyHomePageIsShown() {
         for screen in NamedScreen.allCases {
             guard let page = screen.homePage else { continue }

@@ -36,6 +36,7 @@ struct SocialView: View {
         }) { index in
             if index == 0 {
                 SocialInbox()
+                    .screenMark(.inbox)
             } else {
                 SocialFeed()
                     .screenMark(.social)
