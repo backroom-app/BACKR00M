@@ -292,7 +292,7 @@ final class FrameVideoSource: ObservableObject {
             last = image ?? last
             if let frame = image {
                 let key = url
-                Task { @MainActor in Self.storeFrame(frame, for: key) }
+                Work.onMain { Self.storeFrame(frame, for: key) }
             }
         }
         return last
