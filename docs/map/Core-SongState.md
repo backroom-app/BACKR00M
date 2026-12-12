@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cover (6 types)
 
-- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:181`
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:172`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`

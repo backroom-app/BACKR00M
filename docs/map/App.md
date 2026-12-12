@@ -30,7 +30,7 @@ Declared: `App/ContentView.swift:6`
 
 Used by 2 files: `Debug/LaunchHooks.swift` 1, `Views/Onboarding/Tour.swift` 3
 
-Uses: AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, ArtworkCache, ArtworkLoader, CenteredIconTipStyle, ContentView, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, LocalSearchIndex, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, OfflineDownloadManager, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
+Uses: AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, ArtworkLoader, CenteredIconTipStyle, ContentView, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, LocalSearchIndex, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, OfflineDownloadManager, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
 
 Cases: home, radio, library, create, queue
 
@@ -63,10 +63,10 @@ Declared: `App/ContentView.swift:34`
 
 Used by 2 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 4
 
-Uses: AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, ArtworkCache, ArtworkLoader, CenteredIconTipStyle, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, LocalSearchIndex, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, OfflineDownloadManager, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
+Uses: AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, ArtworkLoader, CenteredIconTipStyle, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, LocalSearchIndex, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, OfflineDownloadManager, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
 
-- `var body: some View` (App/ContentView.swift:323)
-- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:541)
+- `var body: some View` (App/ContentView.swift:322)
+- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:540)
 
 ### HangStack (enum)
 
@@ -138,7 +138,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:541`
+- ContentView: `App/ContentView.swift:540`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
