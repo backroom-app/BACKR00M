@@ -21,7 +21,7 @@ lintbase=$(grep -o '"ruleIdentifier"' .swiftlint-baseline.json 2>/dev/null | wc 
 
 greptests=0
 for t in $(lines | grep '^scripts/tests/.*\.test\.sh$'); do
-  [[ -f $t ]] && grep -qE '\b(grep|rg)\b' $t && grep -q 'Backroom/' $t && (( greptests++ ))
+  [[ -f $t ]] && grep -qE '\b(grep|rg|awk|sed|perl)\b' $t && grep -qE 'Backroom|\$app\b|\$root\b' $t && (( greptests++ ))
 done
 
 rows=$(grep -cE '^\| ' CLAUDE.md 2>/dev/null)
@@ -36,7 +36,7 @@ done
 print "guard scripts in the step lists: $guards"
 print "baseline files: $baselines, entries: $entries"
 print "custom SwiftLint rules: ${rules:-0}, lint-baseline entries: ${lintbase:-0}"
-print "tests that grep app source: $greptests"
+print "tests that read app source as text: $greptests"
 print "CLAUDE.md rule rows: $rows"
 print "shared cache, saves, threads and state places left: $shared"
 
