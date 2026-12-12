@@ -587,7 +587,7 @@ Declared: `Core/Library/ScanDiff.swift:4`
 Used by: not traced (another type has the same name).
 
 - `let fileBacked: Bool` (Core/Library/ScanDiff.swift:5)
-- `let version: Int` (Core/Library/ScanDiff.swift:6)
+- `let version: Int?` (Core/Library/ScanDiff.swift:6)
 - `let modified: TimeInterval` (Core/Library/ScanDiff.swift:7)
 
 ### ScanProgressList (struct)
