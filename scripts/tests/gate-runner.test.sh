@@ -44,5 +44,13 @@ out=$(run scripts/gate/portable.txt); code=$?
 [[ $code -ne 0 && $out == *"no steps"* ]] || { print -r -- "FAIL: an empty step list passed: $out"; fail=1 }
 [[ -e $t/sh.log || -e $t/sh.code ]] && { print "FAIL: an empty step list left files in the tree"; fail=1 }
 
+print -r -- 'echo "ok: kept line"' > $t/kept.sh
+print -r -- 'sh kept.sh' > $t/scripts/gate/portable.txt
+print -r -- 'echo mac' > $t/scripts/gate/mac.txt
+out=$(cd $t && AMR_GATE_LOGS=$t/logs sh gate.sh scripts/gate/portable.txt 2>&1); code=$?
+kept=$(cat $t/logs/*.log(N) 2>/dev/null)
+[[ $code -eq 0 && $out != *"kept line"* ]] || { print -r -- "FAIL: a passing step's output shows in the run: $out"; fail=1 }
+[[ $kept == *"step: sh kept.sh"* && $kept == *"ok: kept line"* && $kept == *"exit 0 after "*" s"* ]] || { print -r -- "FAIL: with AMR_GATE_LOGS a passing step's output, exit code and seconds are not kept: $kept"; fail=1 }
+
 [[ $fail -eq 0 ]] && print "gate-runner: ok"
 exit $fail
