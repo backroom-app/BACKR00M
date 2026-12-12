@@ -1,8 +1,8 @@
 # Views-Shared
 
-Folder `Backroom/Views/Shared`: 28 files, 113 types, 449 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Shared`: 28 files, 113 types, 451 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (60), Core-Artwork (4), Backend-Artwork (3), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Backend-Store (1), Backend-Work (1), Core-Create (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (60), Core-Artwork (4), Backend-Artwork (3), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Backend-Store (1), Backend-Work (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Album (64), Views-Social (60), Views-Library (52), Views-NowPlaying (42), Views-Settings (30), Views-Stats (25), Views-History (24), Debug (18), Views-Artist (17), Views-QueueTab (17), Views-Search (14), Views-Lyrics (9), Views-MCUIHost (9), Views-Trackers (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Core-Shared (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -182,9 +182,9 @@ Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom,
 
 Declared: `Views/Shared/ExplicitBadge.swift:3`; extended: `Views/Shared/ExplicitBadge.swift:33`
 
-Used by 9 files: `Debug/CornersView.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/OnlineArtistView.swift` 3, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Search/SearchView.swift` 1
+Used by 9 files: `Debug/CornersView.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/OnlineArtistView.swift` 3, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Search/SearchView.swift` 2
 
-Uses: CleanBadge, Design, Design.Shared, Palette, TrailingSwipeMarker.View
+Uses: CleanBadge, Design, Design.Shared, Palette, SongShown, TrailingSwipeMarker.View
 
 - `var width: CGFloat` (Views/Shared/ExplicitBadge.swift:6)
 - `var height: CGFloat` (Views/Shared/ExplicitBadge.swift:7)
@@ -195,9 +195,11 @@ Uses: CleanBadge, Design, Design.Shared, Palette, TrailingSwipeMarker.View
 - `var letter` (Views/Shared/ExplicitBadge.swift:14)
 - `var body: some View` (Views/Shared/ExplicitBadge.swift:16)
 - `static func song(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:35)
-- `static func list(_ id: String? = nil) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:40)
-- `static func nowPlaying(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:46)
-- `static func nowPlaying(letter: String) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:50)
+- `static func song(shown: SongShown?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:39)
+- `static func list(_ id: String? = nil) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:44)
+- `static func list(shown: SongShown) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:48)
+- `static func nowPlaying(_ id: String?) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:58)
+- `static func nowPlaying(letter: String) -> ExplicitBadge` (Views/Shared/ExplicitBadge.swift:62)
 
 ### FilePicker (enum)
 
@@ -2046,22 +2048,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassField: `Views/Shared/ToolbarChrome.swift:194`
 - TileGrid: `Views/Shared/StatsLook.swift:128`
 
-### item (19 types)
+### item (20 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
+- Song: `Backend/Models/Models.swift:64`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -2077,7 +2080,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:691`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -2101,7 +2104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -2148,7 +2151,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`, `Views/Shared/ExplicitBadge.swift:48`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
@@ -2227,14 +2230,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### nowPlaying (10 types)
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:46`, `Views/Shared/ExplicitBadge.swift:50`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
 - GridTile: `Views/Shared/StatsLook.swift:158`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
-- LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
-- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
+- LibraryArtistTile: `Views/Library/LibraryHome.swift:472`
+- LibraryPlaylistTile: `Views/Library/LibraryHome.swift:439`
+- LibraryState: `Backend/State/LibraryState.swift:322`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2269,7 +2272,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHome: `Views/Library/LibraryHome.swift:90`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:349`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
-- PinnedTile: `Views/Library/LibraryHome.swift:329`
+- PinnedTile: `Views/Library/LibraryHome.swift:330`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
 
 ### onPick (2 types)
@@ -2510,7 +2513,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -2523,7 +2526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:116`
+- LibraryWriter: `Backend/State/LibraryState.swift:120`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shape (3 types)
@@ -2545,7 +2548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:154`
 - Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
-### shown (19 types)
+### shown (22 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -2557,13 +2560,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:70`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
+- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -2612,10 +2618,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:481`
+- LibraryState: `Backend/State/LibraryState.swift:280`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -2672,7 +2678,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
