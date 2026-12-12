@@ -95,6 +95,10 @@ enum BottomStack {
         placed != nil
     }
 
+    static func follow(_ motion: BarMotion, placed: Lane?) -> BarMotion? {
+        followsBar(from: placed) ? motion : nil
+    }
+
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
         guard floats(glass, in: screen) else { return nil }
         return Rest(minX: glass.minX, maxX: glass.maxX, gap: unmeasuredGap, screenWidth: screen.width)
