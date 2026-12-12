@@ -6,6 +6,7 @@ enum ArtistPhotos {
     private static let checkSide = 64
     private static let checkPixels = 16
     private static let answerBytes = 512_000
+    private static let answerSeconds: TimeInterval = 20
 
     private static let saved = Store<String, ArtistPhotoFind>(StorePolicy(
         name: "ArtistPhotos",
@@ -89,10 +90,10 @@ enum ArtistPhotos {
 
     private static func isFlat(_ template: String) async -> Bool {
         guard let small = SearchHTTP.filled(template, width: checkSide, height: checkSide),
-              let data = await ArtworkDownload.data(for: URLRequest(url: small), limit: ArtworkLimits.stillBytes)
+              let data = await Covers.fetch(URLRequest(url: small))
         else { return false }
         let side = checkPixels
-        let colors = await Work.background(.utility) { ImageStore.colors(of: data, side: side) }
+        let colors = await Work.background(.utility) { Covers.rgba(data, side: side) }
         return colors.map(ArtistPhotoRules.isFlat(rgba:)) ?? false
     }
 
@@ -131,8 +132,8 @@ enum ArtistPhotos {
         components?.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         guard let url = components?.plusSafeURL else { return nil }
         var request = URLRequest(url: url)
-        request.timeoutInterval = ArtworkLimits.coverTimeout
+        request.timeoutInterval = answerSeconds
         request.setValue("Backroom/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
-        return await ArtworkDownload.data(for: request, limit: answerBytes)
+        return await BoundedFetch.data(for: request, limit: answerBytes)
     }
 }
