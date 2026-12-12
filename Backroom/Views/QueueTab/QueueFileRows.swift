@@ -155,7 +155,7 @@ struct QueueFileRows: View {
         DatabaseStore.regenerateDatabase()
         reloadCleared = true
         Task {
-            await library.refresh(forceScan: true)
+            await LibraryState.shared.rescan()
             reloadCleared = false
             let count = library.albums.count
             let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
