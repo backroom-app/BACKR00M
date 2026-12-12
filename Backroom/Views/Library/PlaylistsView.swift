@@ -245,11 +245,12 @@ enum AddToPlaylist {
 
     private static func make(_ name: String, with items: [MediaItem], moveFrom: UUID?) {
         let store = PlaylistStore.shared
-        let playlist = store.create(name: name)
+        let id = UUID()
+        LibraryState.shared.apply(.playlistCreated(id: id, name: name))
         if let moveFrom {
-            store.move(itemIDs: items.map(\.id), from: moveFrom, to: playlist.id)
+            store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
         } else if !items.isEmpty {
-            store.add(items, to: playlist.id)
+            store.add(items, to: id)
         }
     }
 }

@@ -11,16 +11,18 @@ final class Calls: @unchecked Sendable {
     var renamed: [(UUID, String)] = []
     var deleted: [UUID] = []
     var reordered: [(UUID, [String])] = []
+    var created: [(UUID, String)] = []
 }
 
 @MainActor func run() {
     let calls = Calls()
-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+    var writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
                                playlistArtwork: { _, _ in },
                                renamePlaylist: { id, name in calls.renamed.append((id, name)) },
                                deletePlaylist: { id in calls.deleted.append(id) },
                                reorderPlaylist: { id, itemIDs in calls.reordered.append((id, itemIDs)) })
+    writer.createPlaylist = { id, name in calls.created.append((id, name)) }
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -52,6 +54,13 @@ final class Calls: @unchecked Sendable {
     state.apply(.playlistReordered(id: list, itemIDs: ["b", "a"]))
     expect(calls.reordered.count == 1 && calls.reordered[0].0 == list && calls.reordered[0].1 == ["b", "a"], "a reorder calls the writer once with the same playlist and order")
     expect(Activity.notes.isEmpty, "a reorder adds no note, as the playlist page's drag adds none today")
+
+    Activity.notes = []
+    let made = UUID()
+    state.apply(.playlistCreated(id: made, name: "Night"))
+    expect(calls.created.count == 1 && calls.created[0].0 == made && calls.created[0].1 == "Night",
+           "a new playlist calls the writer once with the id the caller made and the name")
+    expect(Activity.notes.isEmpty, "a new playlist adds no note, as New Playlist adds none today")
 }
 
 MainActor.assumeIsolated { run() }
