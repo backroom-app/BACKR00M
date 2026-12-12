@@ -429,7 +429,7 @@ final class LibraryState {
             case .album(let id): _ = version(of: id)
             }
         } onChange: {
-            Task { @MainActor in
+            Work.onMain {
                 let keepWatching = action()
                 #if DEBUG
                 TouchLog.log("state watch \(keepWatching ? "fired" : "stopped") \(signal)")
