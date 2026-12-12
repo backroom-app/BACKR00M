@@ -26,3 +26,14 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AMR_TDD_START: ${{ vars.AMR_TDD_START }}
       - run: ./gate.sh
+      - name: Test-first check as it was at the last green commit
+        run: |
+          for g in $AMR_TDD_GREEN; do
+            git merge-base --is-ancestor "$g" HEAD || continue
+            git show "$g:scripts/tdd-check.sh" > "$RUNNER_TEMP/tdd-check-green.sh" 2>/dev/null || continue
+            echo "test-first check from $g"
+            rm -f .tdd/checked
+            AMR_GATE_LISTS=scripts/gate/portable.txt zsh "$RUNNER_TEMP/tdd-check-green.sh"
+            exit $?
+          done
+          echo "no green commit under HEAD has a test-first check yet"
