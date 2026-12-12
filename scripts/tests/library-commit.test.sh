@@ -26,7 +26,8 @@ awk -v ref=scripts/tests/library-commit/before-commit.txt '
   skip { next }
   { print }
 ' $state > $tmpdir/before.swift
-{ print -r -- 'import Foundation'; print -r -- 'import Observation'; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
+{ print -r -- 'import Foundation'; print -r -- 'import Observation'; print -r -- '@MainActor'; print -r -- '@Observable'
+  awk '/^fileprivate final class LibraryFields/ { on = 1 } on { print } on && /^}$/ { exit }' $state; cat $tmpdir/before.swift; } > $tmpdir/before-state.swift
 out=$tmpdir/library-commit-test
 if ! swiftc -swift-version 6 $harness_flags -o "$out" $harness_sources $tmpdir/before-state.swift scripts/tests/library-commit/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the library commit test does not build:"; grep -m8 'error:' $tmpdir/build.log; exit 1
