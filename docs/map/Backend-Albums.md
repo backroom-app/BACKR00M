@@ -59,10 +59,10 @@ Uses: Activity, AlbumQuality, AudioFileFormat, DatabaseStore, FreezeLog.Saved, H
 
 - `static func cached(_ tracks: [MediaItem]) -> AlbumQuality?` (Backend/Albums/AlbumQuality.swift:39)
 - `nonisolated static func preload(_ albums: [[MediaItem]]) async` (Backend/Albums/AlbumQuality.swift:43)
-- `static func scan(_ tracks: [MediaItem], albumID: String) async -> AlbumQuality?` (Backend/Albums/AlbumQuality.swift:56)
-- `nonisolated static func majorityLabel(_ counts: [String: Int]) -> String?` (Backend/Albums/AlbumQuality.swift:97)
-- `nonisolated static func key(_ tracks: [MediaItem]) -> String` (Backend/Albums/AlbumQuality.swift:104)
-- `nonisolated static func losslessLabel(sampleRate: Double) -> String` (Backend/Albums/AlbumQuality.swift:144)
+- `static func scan(_ tracks: [MediaItem], albumID: String) async -> AlbumQuality?` (Backend/Albums/AlbumQuality.swift:54)
+- `nonisolated static func majorityLabel(_ counts: [String: Int]) -> String?` (Backend/Albums/AlbumQuality.swift:94)
+- `nonisolated static func key(_ tracks: [MediaItem]) -> String` (Backend/Albums/AlbumQuality.swift:101)
+- `nonisolated static func losslessLabel(sampleRate: Double) -> String` (Backend/Albums/AlbumQuality.swift:141)
 
 ### AlbumVersions (enum)
 
@@ -146,13 +146,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:93`
+- Store: `Backend/Store/Cache.swift:95`
 
 ### check (2 types)
 
@@ -223,7 +223,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Artwork/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:14`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -248,7 +248,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:242`
+- ImageStore: `Backend/Artwork/ImageStore.swift:243`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -281,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
-- SearchService: `Backend/Search/SearchService.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
@@ -296,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:71`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:245`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:56`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:54`
 
 ### seconds (10 types)
 
@@ -321,5 +321,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:265`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`

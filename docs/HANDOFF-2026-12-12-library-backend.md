@@ -4,6 +4,7 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 
 ## Door added (LibraryState.swift, one extension at the end; disk side Backend/Library/LibraryDisk.swift)
 - `rescan()`: the one rescan (waits for the first load; a call during a scan shares one extra pass). `.downloadRemoved` / `.albumDeleted` use it too (their own writer closure is gone); the library writer's `.rebuildDatabase` should call it.
+- `isLoaded`, `isScanning`: read-only, observed, the loader's own flags (the ones songsOnceLoaded waits on and rescan runs under); the first full load sends `.albumIndexChanged` unreported so readers wake. For QueueFileRows, LibraryPins.settled, ScreenLaunch, LibraryView, AlbumMergerView (screens writer, told).
 - `songsOnceLoaded()`, `sameRecordings()` ([] before the first scan and mid-scan, as before), `duplicatePairs()` (waits until the album index matches).
 - `archive(_:) -> LibraryArchive` (Core: moved songs + EmptiedFolder offers; `ArchivePick` in Core skips streams, gone files, files in Archive, doubles); moved songs leave the shown albums at once, then one rescan.
 - `replaceAudio(of:with:)`: original kept in Archive, put back if the swap fails, then one rescan.
@@ -12,7 +13,7 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 - Copy marks and same-recording groups share `VersionDuplicates.sameRecording` (Core).
 
 ## Moved
-- SilenceTrimmer (replaceAudio), DuplicateLibrary (duplicatePairs, song(id), archive), SongCopies (sameRecordings), LyricsService x2 and PlaybackCoordinator (songsOnceLoaded), AlbumFactsStore (catalogCover, override(for:)). Library loose ends 182 -> 175 (161 after merging the other writers).
+- SilenceTrimmer (replaceAudio), DuplicateLibrary (duplicatePairs, song(id), archive), SongCopies (sameRecordings), LyricsService x2 and PlaybackCoordinator (songsOnceLoaded), AlbumFactsStore (catalogCover, override(for:)). Library loose ends 182 -> 175 (83 after merging the other writers' moves).
 
 ## Left, and why
 - Views that archive or rescan (LocalAlbumView, AlbumActionMenu, ArchiveView, TrimManagerView, QueueFileRows, BackendSettingsView): library writer's files; told to move them onto archive()/rescan().
@@ -20,6 +21,10 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 - AutoLibraryDownloader (MediaLibrary.ready / refresh): Downloads folder, threads writer's.
 - ArtworkStore's loadTagOverrides: Covers folder, cache writer's.
 - Play history, path and id helpers, Core value helpers, MusicBackend launch wiring: not this job (kickoff).
+
+## Next
+- Drop `typealias EmptiedFolder` in LibraryScanner once Downloads/OwnCopies.swift spells `EmptiedFolder`.
+- Reviewer: no public refresh(); import is one door call that ends refreshed (screens writer's importFiles); the first load stays LibraryState's job.
 
 ## Proof
 - Linux: library-apply (runFiles), library-commit, library-write, one-state, ArchivePickTests + VersionDuplicatesTests, mutation rows for both files (9 of 9 killed), duplicate-library built on Linux with the Combine stand-in (all ok).

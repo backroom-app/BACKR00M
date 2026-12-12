@@ -89,7 +89,7 @@ picked=$(body pickedCover $images)
 need "$picked" 'canDecode(data)' "a picked cover over the pixel ceiling is saved"
 need "$picked" 'ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count)' "a picked cover is saved whole whatever its size"
 need "$picked" 'thumbnail(source, maxPixel: ArtworkLimits.pickedCoverSide)?.jpegData(compressionQuality: 0.9)' "a big picked cover is not scaled down before it is saved"
-pasted=$(body pastedCover $edits)
+pasted=$(body pastedCover $images)
 need "$pasted" 'ArtworkLimits.canDecode(' "a pasted picture over the pixel ceiling is encoded whole before any check"
 need "$pasted" 'board.data(forPasteboardType: $0)' "a pasted picture is decoded and encoded whole (about 200 MB at the pixel ceiling) before it is scaled down, even when the pasteboard holds its file data"
 need "$pasted" 'UTType($0)?.conforms(to: .image) == true' "a pasted picture's file data is looked for under one image type only"
