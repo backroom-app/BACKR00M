@@ -328,3 +328,5 @@ scripts/tests/mutations-rows.test.sh
 scripts/tests/no-comments-lint.test.sh
 scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
+scripts/tests-listed.sh
+scripts/tests/tests-listed.test.sh

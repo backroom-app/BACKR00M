@@ -1,0 +1,15 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T05:40:55Z
+head: afd06a9836f2da8e954deafc42814ee02212a598
+exit: 1
+failure:
+FAIL: a tests-only commit that removes lines of a test needs a Test-edit naming it: expected fail, got exit 0: tdd: f0ad3eb changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)
+FAIL: a Test-edit that names another file does not cover a weakened test: expected fail, got exit 0: tdd: e426aa1 Test-edit: reworded
+tdd: e426aa1 changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)
+FAIL: the check claims mutation rows are a proof where there are none: tdd: df8d2d9 changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)
+FAIL: deleting a test needs a Test-edit naming it: expected fail, got exit 0: 
+FAIL: renaming a test needs a Test-edit naming it: expected fail, got exit 0: tdd: 4e5f9a5 changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)
+FAIL: removing a step-list line needs a Test-edit naming the step: expected fail, got exit 0: 
+FAIL: deleting a mutation row needs a Test-edit naming mutations.tsv: expected fail, got exit 0: 
+FAIL: no trailer lets a commit drop the test-first check from the step lists: expected fail, got exit 0: tdd: 9510cc4 Test-edit: tdd-check.sh not needed
+FAIL: a package test changed with code needs a red proof or a Test-edit: expected fail, got exit 0: 
