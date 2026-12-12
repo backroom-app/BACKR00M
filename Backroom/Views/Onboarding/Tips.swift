@@ -223,6 +223,9 @@ enum AppTips {
         if ProcessInfo.processInfo.environment["AMR_RESET_TIPS"] != nil {
             try? Tips.resetDatastore()
         }
+        if LaunchHooks.screen != nil {
+            Tips.hideAllTipsForTesting()
+        }
         #endif
         try? Tips.configure([.displayFrequency(.immediate)])
         MiniBarTip.tourRunning = false

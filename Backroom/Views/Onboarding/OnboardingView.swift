@@ -376,6 +376,11 @@ enum TermsAcceptance {
 
 struct FirstLaunchView: View {
     static var shouldShow: Bool {
+        if let screen = LaunchHooks.screen { return screen == .terms }
+        return needsShowing
+    }
+
+    private static var needsShowing: Bool {
         TermsAcceptance.needsAcceptance(acceptedVersion: UserDefaults.standard.integer(forKey: TermsAcceptance.key)) || OnboardingView.shouldShow
     }
 
@@ -416,6 +421,7 @@ private struct TermsGate: View {
             }
             .padding(.bottom, Design.Space.m)
         }
+        .screenMark(.terms)
         .preferredColorScheme(.dark)
     }
 }
