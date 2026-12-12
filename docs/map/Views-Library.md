@@ -551,7 +551,7 @@ Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, Artist
 
 - `let artistName: String` (Views/Library/LocalArtistCatalogView.swift:254)
 - `init(artistName: String, start: ArtistPage = .all, apple: ArtistAppleReleases = ArtistAppleReleases())` (Views/Library/LocalArtistCatalogView.swift:273)
-- `var body: some View` (Views/Library/LocalArtistCatalogView.swift:420)
+- `var body: some View` (Views/Library/LocalArtistCatalogView.swift:424)
 
 ### MediaGrid (enum)
 
@@ -827,7 +827,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:24`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:380`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
 - StatsDay: `Views/Stats/StatsGraph.swift:15`
 
@@ -1179,7 +1179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -1199,7 +1199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:105`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
@@ -1271,7 +1271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPins: `Views/Library/LibraryPins.swift:59`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:58`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:78`
-- SearchService: `Backend/Search/SearchService.swift:503`
+- SearchService: `Backend/Search/SearchService.swift:522`
 
 ### scroller (2 types)
 

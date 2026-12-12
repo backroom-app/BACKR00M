@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
 Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
@@ -98,7 +98,7 @@ Declared: `Backend/Clean/CleanJobs.swift:7`
 
 Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1
 
-Uses: AlbumDownloads, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanPipeline, CleanRun, CleanStep, Haptics, MediaItem, ModSettings, MusicBackend, VocalSplitter
+Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanPipeline, CleanRun, CleanStep, Haptics, MediaItem, ModSettings, MusicBackend, VocalSplitter
 
 - `static let shared` (Backend/Clean/CleanJobs.swift:8)
 - `private(set) var book` (Backend/Clean/CleanJobs.swift:10)
@@ -412,7 +412,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:142`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`

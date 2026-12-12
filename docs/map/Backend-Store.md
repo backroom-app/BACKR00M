@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Store`: 3 files, 10 types, 34 members (not private). Wr
 
 Uses types from: Backend-Support (3), Core-Shared (2), Backend-SavedData (1), Backend-Work (1), Debug (1).
 
-Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-Library (2), Backend-Support (2), Views-Artist (2), Backend-Create (1).
+Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-History (3), Backend-AudioFiles (2), Backend-Import (2), Backend-Library (2), Backend-Modules (2), Backend-Support (2), Views-Artist (2), Backend-Create (1).
 
 ## Files
 
@@ -31,7 +31,7 @@ Used by 1 files: `Backend/Store/Cache.swift` 3
 
 Declared: `Backend/Store/Cache.swift:57`; extended: `Backend/Create/SocialSongFinder.swift:3`
 
-Used by 16 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 1, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SavedMatches.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
+Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 1, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SavedMatches.swift` 2, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
 Uses: Activity, CacheBook, CacheRow, Hashing, ITunesProvider, ImportedSong, LRUCache, LibraryState, MediaItem, SocialSongFind, SocialSongFinder, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
@@ -74,7 +74,7 @@ Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreK
 
 Declared: `Backend/Store/Cache.swift:3`
 
-Used by 2 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Store/StoreDisk.swift` 1
+Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Store/StoreDisk.swift` 1
 
 Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
@@ -115,7 +115,7 @@ Cases: disk, memory
 
 Declared: `Backend/Store/Cache.swift:11`
 
-Used by 16 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 2, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchService.swift` 4, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
+Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Create/SocialSongFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 2, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
 Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StoreRestore, Work
 
@@ -156,13 +156,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - Store: `Backend/Store/Cache.swift:119`
 
-### cached (9 types)
+### cached (10 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:839`
+- ArtistPageLink: `Backend/Search/SearchService.swift:858`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -299,7 +300,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:39`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:139`
 
