@@ -147,7 +147,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:825`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:822`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
 
 ### make (6 types)
