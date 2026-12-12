@@ -469,13 +469,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
 
-### forget (5 types)
+### forget (6 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
 
 ### image (19 types)
 

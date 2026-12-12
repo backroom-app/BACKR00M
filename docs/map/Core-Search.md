@@ -833,7 +833,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Work/Work.swift:26`
+- Work.Lane: `Backend/Work/Work.swift:27`
 
 ### resolve (4 types)
 
