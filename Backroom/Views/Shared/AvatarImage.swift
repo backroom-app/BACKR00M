@@ -46,10 +46,8 @@ struct InitialPicture<Fill: ShapeStyle>: View {
                 Text(letter).foregroundStyle(.white)
             }
         }
-        .font(.largeTitle.weight(.semibold))
-        .dynamicTypeSize(.large)
+        .font(.system(size: InitialLetter.size(for: side), weight: .semibold))
         .fixedSize()
-        .scaleEffect(InitialLetter.size(for: side) / Design.TextSize.largeTitle)
     }
 }
 

@@ -679,10 +679,8 @@ struct SocialRank: View {
 
     var body: some View {
         Text("\(rank)")
-            .font(.subheadline)
-            .dynamicTypeSize(.large)
+            .font(.system(size: Design.Album.dividerNumberFontSize))
             .foregroundStyle(.white)
-            .scaleEffect(Design.Album.dividerNumberFontSize / Design.TextSize.subheadline)
     }
 }
 

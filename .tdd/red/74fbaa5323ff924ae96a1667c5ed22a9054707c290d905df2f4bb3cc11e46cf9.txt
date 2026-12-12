@@ -1,0 +1,10 @@
+test: scripts/tests/no-scaled-up-text.test.sh
+time: 2026-12-12T04:34:53Z
+head: 93f1c369586a0d2d977e0a0b2d2f739ebb6f6c16
+exit: 1
+failure:
+FAIL text and emoji are drawn at their real size, never drawn small and scaled up (it turns blurry and pixelated); give them the font size instead:
+Backroom/Views/Social/SocialInbox.swift:47:                                        .scaleEffect(2)
+Backroom/Views/Social/SocialProfile.swift:685:            .scaleEffect(Design.Album.dividerNumberFontSize / Design.TextSize.subheadline)
+Backroom/Views/Social/SocialView.swift:376:                                    .scaleEffect(1.4)
+Backroom/Views/Shared/AvatarImage.swift:52:        .scaleEffect(InitialLetter.size(for: side) / Design.TextSize.largeTitle)
