@@ -1,0 +1,26 @@
+diff --git a/Backroom/Views/Album/AlbumDetailView.swift b/Backroom/Views/Album/AlbumDetailView.swift
+index 28e23650..9a01e5ad 100644
+--- a/Backroom/Views/Album/AlbumDetailView.swift
++++ b/Backroom/Views/Album/AlbumDetailView.swift
+@@ -1775,7 +1775,7 @@ struct AlbumDetailView: View {
+     private func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {
+         guard !song.pending else { return 0 }
+         var w: CGFloat = 28
+-        if song.isOffline || tracksDownload(song) { w += 26 }
++        if shown?.download == .offline || tracksDownload(song) { w += 26 }
+         if shown?.isFavorite == true {
+             w += Design.Album.downloadedDisc + Design.Space.s
+         }
+diff --git a/Backroom/Views/Album/AlbumRowDownloads.swift b/Backroom/Views/Album/AlbumRowDownloads.swift
+index c2a819a6..d0680349 100644
+--- a/Backroom/Views/Album/AlbumRowDownloads.swift
++++ b/Backroom/Views/Album/AlbumRowDownloads.swift
+@@ -258,7 +258,7 @@ struct RowDownloadAccessory: View {
+                         .seeThrough(Palette.trackNumber)
+                 }
+                 RowFavoriteMark(shown: shown)
+-                if song.isOffline {
++                if shown?.download == .offline {
+                     DownloadedTrackDisc()
+                 } else if tracked {
+                     RowDownloadLive(song: song)

@@ -17,7 +17,7 @@ Main chat: session_017c3W6qyRrRaqpP6wzEsRrJ (two-line reports per batch; no chec
 
 ## Next
 1. Merge origin (06ca3f87 has `.createTrack` → `.skipped`), regenerate `python3 scripts/code-map.py --write` and `python3 scripts/design-map.py --write`, gate, push.
-2. Apply the held download-mark patches (owner chose one mark everywhere, Dec 12): /tmp/claude-0/s/305958468327/scratchpad/rows4-row-marks.patch (album rows) and rows2-download-mark.patch (playlist/favorites rows); they may need rebasing. Name in each commit where the mark changes: local songs in Playlists and Favorites now show as on the phone; video previews downloaded before Dec 12 lose the mark.
+2. Apply the held download-mark patches (owner chose one mark everywhere, Dec 12): docs/maintainability-map/pending/download-mark/rows4-row-marks.patch (album rows) and rows2-download-mark.patch (playlist/favorites rows); they may need rebasing. Name in each commit where the mark changes: local songs in Playlists and Favorites now show as on the phone; video previews downloaded before Dec 12 lose the mark.
 3. Still on old paths: album rows' playing bars and loading ring (song-loading.test.sh pins `.songLoading(`), LocalArtistCatalogView, the mini bar's loading, pinned tiles' playing state. View files working out song state: 27 by the grep in this file's history (docs/maintainability-map notes).
 4. Measure on the phone: LibraryState.shown checks the file and copies on each call (album sections, music bar).
 5. Library next: MediaLibrary.albums still has ~20 readers besides LibraryState (map in docs/map/Backend-Library.md); Queue tab counts are private @State copies refreshed only at scan end; QueueFileRows' deleteMissing/regenerate are in one-state.baseline.
