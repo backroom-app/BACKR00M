@@ -21,7 +21,7 @@ final class LibraryListsMemo {
 
     func recentAlbums(_ state: LibraryState) -> [LocalAlbum] {
         foldedRecent.value(version: state.contentVersion) {
-            AlbumVersions.folded(MediaLibrary.shared.recentAlbums)
+            AlbumVersions.folded(state.recentAlbums)
         }
     }
 

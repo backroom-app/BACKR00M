@@ -1061,7 +1061,7 @@ struct SearchView: View {
             addToLibrary: {
                 Task {
                     guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
-                    DatabaseStore.addToLibrary(tracks)
+                    LibraryState.shared.apply(.addedToLibrary(tracks))
                 }
             },
             downloadOffline: {
@@ -1108,7 +1108,7 @@ struct SearchView: View {
                         if let album = albumForSong(song) { openOnline(album, zoomID: album.id) }
                     },
                     onAddToPlaylist: {},
-                    addToLibrary: { DatabaseStore.addToLibrary([song]) },
+                    addToLibrary: { LibraryState.shared.apply(.addedToLibrary([song])) },
                     downloadOffline: { Task { await AlbumDownloads.downloadSong(song) } },
                     shareItems: { ShareKit.items(for: song) },
                     shareSong: song
