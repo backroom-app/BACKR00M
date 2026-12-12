@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-545 values, 1444 uses.
+544 values, 1442 uses.
 
 ## Shared values
 
@@ -835,7 +835,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-140 values of its own (`Design.NowPlaying`).
+139 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -921,9 +921,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **WaveformShape** (`NowPlaying/NowPlayingProgressBars.swift`)
 
-- other 2: `Design.NowPlaying.waveBarGap` (line 393)
-- other 2: `Design.NowPlaying.waveBarGap` (line 393)
-- other 0.5: `Design.NowPlaying.waveBarPressedGap` (line 393)
+- other 2: `Design.NowPlaying.waveBarGap` (line 388)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 
