@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Work (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (26), Views-Shared (24), Core-Shared (16), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -52,7 +52,7 @@ Declared: `Views/History/HistorySessionPlays.swift:3`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
 
 - `static let shared` (Views/History/HistorySessionPlays.swift:4)
 - `var range: DateInterval?` (Views/History/HistorySessionPlays.swift:5)
@@ -73,7 +73,7 @@ Declared: `Views/History/HistorySessionPlays.swift:8`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
 
 - `let row: (PlayHistoryEntry) -> Row` (Views/History/HistorySessionPlays.swift:9)
 - `var body: some View` (Views/History/HistorySessionPlays.swift:36)
@@ -231,7 +231,7 @@ Declared: `Views/History/SessionDetailView.swift:3`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
 
-Uses: Design, Design.List, Design.Space, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, ListActionSection, ListeningSession, MediaItem, ModSettings, MusicBackend, Notice, PlayCount, PlayHistoryStore, SearchService.Section, SessionArtists, SessionCalendar, SessionHeader, SessionOrigin, SessionRecorder, SongLength, StatNumberRow, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: Design, Design.List, Design.Space, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, ListActionSection, ListeningSession, MediaItem, ModSettings, MusicBackend, Notice, PlayCount, PlayHistory, SearchService.Section, SessionCalendar, SessionHeader, SessionOrigin, SessionRecorder, SongLength, StatNumberRow, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `let sessionID: UUID` (Views/History/SessionDetailView.swift:4)
 - `var body: some View` (Views/History/SessionDetailView.swift:26)
@@ -355,6 +355,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
+### artistNames (2 types)
+
+- PlayHistory: `Backend/History/PlayHistory.swift:65`
+- SessionFilters: `Views/History/SessionsHeader.swift:6`
 
 ### available (2 types)
 
@@ -625,7 +630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### range (2 types)
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
-- StatsDay: `Views/Stats/StatsGraph.swift:18`
+- StatsDay: `Core/Stats/PlayStats.swift:108`
 
 ### removed (7 types)
 
@@ -655,7 +660,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
