@@ -48,7 +48,7 @@ never "$(cat $images)" 'UIImage(data:' "ImageStore decodes a cover at full size 
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
 scanned=$(body fileTrack $app/Backend/Library/LibraryScanner.swift)
-need "$scanned" 'if let artworkData = ImageStore.savableCover(artworkData) {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
+need "$scanned" 'parsedItem.artworkURL = Covers.keep(artworkData, for: parsedItem, filePath: url.path)' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
 never "$scanned" 'if let artworkData {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
 savable=$(body savableCover $images)
 need "$savable" 'data.count <= ArtworkLimits.stillBytes' "a cover is saved with no byte limit"
