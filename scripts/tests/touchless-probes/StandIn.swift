@@ -1,0 +1,29 @@
+import Foundation
+
+open class UIEvent {}
+
+open class UIView {
+    private var interaction = true
+
+    public init(frame: CGRect) {}
+
+    public required init?(coder: NSCoder) {}
+
+    open var isUserInteractionEnabled: Bool {
+        get { interaction }
+        set { interaction = newValue }
+    }
+
+    open func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        isUserInteractionEnabled ? self : nil
+    }
+}
+
+public struct UIViewRepresentableContext<Representable> {}
+
+public protocol UIViewRepresentable {
+    associatedtype UIViewType: UIView
+    typealias Context = UIViewRepresentableContext<Self>
+    func makeUIView(context: Context) -> UIViewType
+    func updateUIView(_ uiView: UIViewType, context: Context)
+}
