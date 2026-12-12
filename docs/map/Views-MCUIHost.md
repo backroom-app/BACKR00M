@@ -590,7 +590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### snapshot (4 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:214`, `Backend/Store/AppDataRegistry.swift:288`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:214`, `Backend/SavedData/AppDataRegistry.swift:288`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`

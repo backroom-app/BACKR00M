@@ -24,7 +24,7 @@ library_harness() {
       awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
       print -r -- '}'
     else
-      sed -n '/^struct SavedFileFormat/,/^struct SavedFileUnreadable/p' $app/Backend/Store/SavedFile.swift
+      sed -n '/^struct SavedFileFormat/,/^struct SavedFileUnreadable/p' $app/Backend/SavedData/SavedFile.swift
     fi
     print -r -- 'enum DatabaseStore {'
     awk '/static func canonicalOverrideKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/DatabaseStore.swift
