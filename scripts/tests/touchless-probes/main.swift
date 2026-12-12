@@ -31,23 +31,30 @@ let made = Probe().makeUIView(context: UIViewRepresentableContext())
 check(made.hitTest(point, with: nil) == nil, "a TouchlessRepresentable's view is never hit")
 let spelled = SpelledProbe().makeUIView(context: UIViewRepresentableContext())
 check(spelled.hitTest(point, with: nil) == nil, "a TouchlessRepresentable that spells out its context is never hit")
-final class Finder: TouchlessController {
-    func swap() { view = UIView(frame: .zero) }
-}
+final class Finder: TouchlessController {}
 
 struct ControllerProbe: TouchlessControllerRepresentable {
     func makeUIViewController(context: Context) -> Finder { Finder() }
     func updateUIViewController(_ uiViewController: Finder, context: Context) {}
 }
 
-let finder = Finder()
+struct BareProbe: TouchlessControllerRepresentable {
+    func makeUIViewController(context: Context) -> TouchlessController { TouchlessController() }
+    func updateUIViewController(_ uiViewController: TouchlessController, context: Context) {}
+}
+
+func swap(_ controller: UIViewController) { controller.view = UIView(frame: .zero) }
+
+let finder: UIViewController = Finder()
 check(finder.view is TouchlessView, "a TouchlessController's view is a TouchlessView")
 check(finder.view.hitTest(point, with: nil) == nil, "a TouchlessController's view is never hit")
-finder.swap()
-check(finder.view is TouchlessView, "a TouchlessController keeps its TouchlessView when another view is set")
-let late = Finder()
-late.swap()
-check(late.view is TouchlessView, "a TouchlessController set before it loads still ends with a TouchlessView")
-let held = ControllerProbe().makeUIViewController(context: UIViewControllerRepresentableContext())
+swap(finder)
+check(finder.view is TouchlessView, "a TouchlessController keeps its TouchlessView when another view is set through UIViewController")
+let late: UIViewController = Finder()
+swap(late)
+check(late.view is TouchlessView, "a TouchlessController set through UIViewController before it loads still ends with a TouchlessView")
+let held: UIViewController = ControllerProbe().makeUIViewController(context: UIViewControllerRepresentableContext())
 check(held.view.hitTest(point, with: nil) == nil, "a TouchlessControllerRepresentable's view is never hit")
+let bare: UIViewController = BareProbe().makeUIViewController(context: UIViewControllerRepresentableContext())
+check(bare.view is TouchlessView && bare.view.hitTest(point, with: nil) == nil, "a TouchlessControllerRepresentable that hands over TouchlessController itself shows a TouchlessView that is never hit")
 exit(failed ? 1 : 0)
