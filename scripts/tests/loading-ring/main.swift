@@ -8,6 +8,11 @@ func check(_ ok: Bool, _ what: String) {
     }
 }
 
+func distance(_ one: LoadingRing.Point, _ two: LoadingRing.Point) -> Double {
+    let dx = one.x - two.x, dy = one.y - two.y
+    return (dx * dx + dy * dy).squareRoot()
+}
+
 func wrapped(_ angle: Double) -> Double {
     let turn = 2 * Double.pi
     let a = angle.truncatingRemainder(dividingBy: turn)
@@ -38,7 +43,7 @@ for t in times {
 
 for (a, b) in zip(times, times.dropFirst()) {
     let one = LoadingRing.outline(at: a), two = LoadingRing.outline(at: b)
-    let jump = zip(one, two).map { (($0.x - $1.x) * ($0.x - $1.x) + ($0.y - $1.y) * ($0.y - $1.y)).squareRoot() }.max() ?? 0
+    let jump = zip(one, two).map { distance($0, $1) }.max() ?? 0
     check(jump < 0.08, "the ring moves smoothly from frame to frame at \(a) (a point jumped \(jump))")
 }
 

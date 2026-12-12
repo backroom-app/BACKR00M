@@ -9,8 +9,8 @@ if ! swiftc -swift-version 6 -o "$out" $app/Core/Models/MusicModels.swift $app/B
 else
   SWIFT_BACKTRACE=enable=no "$out" || fail=1
 fi
-rings=$(grep -rln 'DotRingLoader(' $app --include='*.swift' | sed "s|^$app/||" | grep -v -e '^Views/Shared/DotRing.swift$' -e '^Views/Album/AlbumSongRow.swift$')
-[[ -n $rings ]] && { print -r -- "FAIL the loading ring is drawn outside the shared songLoading piece (Views/Shared/DotRing.swift):"; print -r -- "$rings"; fail=1 }
+rings=$(grep -rln 'LoadingRingView(' $app --include='*.swift' | sed "s|^$app/||" | grep -v -e '^Views/Shared/LoadingRingView.swift$' -e '^Views/Album/AlbumSongRow.swift$')
+[[ -n $rings ]] && { print -r -- "FAIL the loading ring is drawn outside the shared songLoading piece (Views/Shared/LoadingRingView.swift):"; print -r -- "$rings"; fail=1 }
 writers=$(grep -rn 'SongLoading.shared.set(' $app --include='*.swift' | grep -v '/Backend/Playback/PlaybackCoordinator.swift:')
 [[ -n $writers ]] && { print -r -- "FAIL only PlaybackCoordinator says which song is loading:"; print -r -- "$writers"; fail=1 }
 grep -qF 'SongLoading.shared.set(savedOnPhone(track) ? nil : LoadingSong(' $app/Backend/Playback/PlaybackCoordinator.swift || { print -r -- "FAIL a tapped song that is not on the phone does not mark itself as loading"; fail=1 }

@@ -1,0 +1,43 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+app=Backroom
+fail=0
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
+core=$app/Core/Shared/LoadingRing.swift
+view=$app/Views/Shared/LoadingRingView.swift
+if [[ ! -f $core ]]; then
+  print -r -- "FAIL: the loader is not the glass ring: its spin, lean and turn should come from $core (owner, Dec 12: it spins flat like a pinwheel while it turns in 3D, in glass)"; fail=1
+elif swiftc -o "$tmpdir/loading-ring-test" $core scripts/tests/loading-ring/main.swift 2>&1; then
+  "$tmpdir/loading-ring-test" || fail=1
+else
+  print -r -- "FAIL: the glass ring's motion ($core) does not build on its own"; fail=1
+fi
+if [[ ! -f $view ]]; then
+  print -r -- "FAIL: no shared glass ring view ($view)"; fail=1
+else
+  ring=$(awk '/^struct LoadingRingView/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
+  print -r -- "$ring" | grep -qF 'LoadingRing.pose(at:' || { print -r -- "FAIL: LoadingRingView does not move by LoadingRing.pose"; fail=1 }
+  print -r -- "$ring" | grep -qE 'rotation3DEffect\(.*perspective: 0\)' || { print -r -- "FAIL: the ring's lean is not flat-projected (rotation3DEffect with perspective: 0): a near side drawn bigger pulls the ring off center"; fail=1 }
+  (( $(print -r -- "$ring" | grep -c 'rotationEffect(') >= 2 )) || { print -r -- "FAIL: the ring does not both spin flat and turn its lean (two rotationEffect)"; fail=1 }
+  print -r -- "$ring" | grep -qF 'LoadingRing.glass' || grep -qF 'LoadingRing.glass' $view || { print -r -- "FAIL: the ring's glass light does not come from LoadingRing.glass"; fail=1 }
+fi
+old=$(grep -rln 'DotRingLoader\|DotRing\.' $app --include='*.swift')
+[[ -n $old ]] && { print -r -- "FAIL: the old dot ring is still drawn:"; print -r -- "$old"; fail=1 }
+bar=$(awk '/^private struct PopupBarButtons/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $app/Views/NowPlaying/PopupBar.swift)
+print -r -- "$bar" | grep -qE 'LoadingRingView|loading' && { print -r -- "FAIL: the music bar's buttons change while a song loads: play/pause and forward stay plain buttons, the ring goes on the art"; fail=1 }
+grep -q 'MiniBarLoading.install(on: bar)' $app/App/ContentView.swift || { print -r -- "FAIL: the music bar's art does not get the loading ring (MiniBarLoading.install in the bar customizer)"; fail=1 }
+mini=$(awk '/^enum MiniBarLoading/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $app/Views/NowPlaying/PopupBar.swift)
+print -r -- "$mini" | grep -qF 'bar.imageView' || { print -r -- "FAIL: the music bar's loading ring does not sit on the bar's art (bar.imageView)"; fail=1 }
+print -r -- "$mini" | grep -qF '.songLoadingOfTappedSong()' || { print -r -- "FAIL: the music bar's loading ring does not come from the shared songLoading piece"; fail=1 }
+if grep -n 'ProgressView' $app/Views/NowPlaying/PopupBar.swift; then print -r -- "FAIL: no other spinner in the music bar: LoadingRingView only"; fail=1; fi
+if [[ -f $view ]]; then
+  mark=$(awk '/^private struct SongLoadingMark/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
+  [[ -n $mark ]] || { print -r -- "FAIL: the songLoading piece (SongLoadingMark) is not next to the ring in $view"; fail=1 }
+  print -r -- "$mark" | grep -qE 'Circle\(\)\.fill|\.background\(' && { print -r -- "FAIL: the loading ring has a shaded circle behind it: the ring shows on its own"; fail=1 }
+  print -r -- "$mark" | grep -qF 'Design.Shared.loadingRingShare' || { print -r -- "FAIL: the ring's size on a picture is not one share of the picture (Design.Shared.loadingRingShare)"; fail=1 }
+fi
+pc=$app/Backend/Playback/PlaybackCoordinator.swift
+grep -q 'var loadingTrackID: String? { SongLoading.shared.song?.id }' $pc || { print -r -- "FAIL: PlaybackCoordinator.loadingTrackID is not read from the shared SongLoading state"; fail=1 }
+grep -q 'publisher(for: \\.timeControlStatus)' $pc || { print -r -- "FAIL: loading ends when the new song is really playing (timeControlStatus becomes .playing)"; fail=1 }
+[[ $fail -eq 0 ]] && print "loading-ring: ok"
+exit $fail
