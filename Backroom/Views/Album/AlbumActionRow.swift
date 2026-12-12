@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct AlbumActionRow<Third: View>: View {
     let hasThird: Bool
@@ -95,6 +96,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
         Section {
             content()
                 .frame(maxWidth: .infinity)
+                .background(RowUnclip())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -439,5 +441,40 @@ struct TiltedCapsule: Shape {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+struct RowUnclip: UIViewRepresentable {
+    func makeUIView(context: Context) -> UnclipView {
+        let view = UnclipView()
+        view.isUserInteractionEnabled = false
+        return view
+    }
+
+    func updateUIView(_ uiView: UnclipView, context: Context) {}
+
+    final class UnclipView: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            unclip()
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            unclip()
+        }
+
+        private func unclip() {
+            var chain: [UIView] = []
+            var next = superview
+            while let view = next {
+                chain.append(view)
+                if view is UICollectionViewCell || view is UITableViewCell {
+                    chain.forEach { $0.clipsToBounds = false }
+                    return
+                }
+                next = view.superview
+            }
+        }
     }
 }
