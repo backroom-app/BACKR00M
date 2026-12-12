@@ -22,6 +22,18 @@ current=$( (( ${#files} )) && awk '
   line ~ /\.picture\(/ { raw = 0 }
 ' $files | sort -u)
 shared=$root/Views/Shared/ArtworkView.swift
+approved='struct PictureEdge: ViewModifier {
+let side: CGFloat
+var fit: PictureFit = .alone
+@ViewBuilder
+func body(content: Content) -> some View {
+if fit == .cell {
+content
+} else {
+content.glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
+}
+}
+}'
 if [[ -f $shared ]]; then
   edge=$(awk '/^struct PictureEdge/ { on = 1 } on { print } on && /^}/ { exit }' $shared)
   if [[ $edge != *'.glassEffect('* || $edge == *strokeBorder* || $edge == *LinearGradient* ]]; then
@@ -30,6 +42,8 @@ if [[ -f $shared ]]; then
     current=$(print -r -- "$current"; print -r -- "$shared	glass over picture	PictureEdge lays a glass ring over the picture: put the glass behind it (content.glassEffect), like the Social top-bar picture of Dec 5")
   elif [[ $edge == *'Color.clear'* || $edge != *'content.glassEffect('* ]]; then
     current=$(print -r -- "$current"; print -r -- "$shared	glass warps picture	PictureEdge's glass covers the whole picture and bends it: put the glass behind the picture (content.glassEffect)")
+  elif [[ $(print -r -- "$edge" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d') != "$approved" ]]; then
+    current=$(print -r -- "$current"; print -r -- "$shared	picture edge is not the approved one	PictureEdge is exactly the glass behind the picture (content.glassEffect with the picture's corner), with nothing laid over it and no drawn line")
   fi
 fi
 if [[ "$mode" == write ]]; then
