@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 189 · Covers 47 · Cache 0 · Threads 23 · Downloads 10 (total 269)
+Loose ends: Song state 0 · Library 185 · Covers 44 · Cache 0 · Threads 23 · Downloads 10 (total 262)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 189 (123 of them in screen files, 86 files).
+Loose ends: 185 (119 of them in screen files, 83 files).
 
 ### Front door
 
@@ -148,12 +148,10 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Views/Album/AlbumActionMenu.swift` (6): DatabaseStore, LibraryPin, LibraryScanner, LibraryScanner.EmptiedFolder, MediaLibrary, OfflineDownloadManager
 - `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager
 - `Views/Album/AlbumDetailView.swift` (3): ArtistCredits, LibraryPin, OfflineDownloadManager
-- `Views/Album/AlbumEditPanel.swift` (1): DatabaseStore
-- `Views/Album/AlbumMergerView.swift` (2): DatabaseStore, MediaLibrary
+- `Views/Album/AlbumMergerView.swift` (1): MediaLibrary
 - `Views/Album/AlbumRowDownloads.swift` (1): OfflineDownloadManager
 - `Views/Album/LocalAlbumView.swift` (6): AlbumLookup, LibraryPin, LibraryScanner, MediaLibrary, MediaLibrary.DuplicateCopy, OfflineDownloadManager
 - `Views/Album/OnlineAlbumView.swift` (4): ArtistCredits, DatabaseStore, MediaLibrary, OfflineDownloadManager
-- `Views/Album/TagEditorPopoverView.swift` (1): DatabaseStore
 - `Views/Artist/LocalArtistSections.swift` (1): ArtistCredits
 - `Views/History/HistorySessionPlays.swift` (2): PlayHistoryEntry, PlayHistoryStore
 - `Views/History/SessionDetailView.swift` (2): PlayCount, PlayHistoryStore
@@ -171,7 +169,6 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Views/NowPlaying/PlaybackMenuContent.swift` (1): DatabaseStore
 - `Views/NowPlaying/QueueListView.swift` (1): PlayHistoryEntry
 - `Views/NowPlaying/TrackDestination.swift` (1): MediaLibrary
-- `Views/NowPlaying/TrackInfoPopoverView.swift` (1): DatabaseStore
 - `Views/QueueTab/QueueFileRows.swift` (4): DatabaseStore, LibraryScanner, LibraryScanner.ArchivedAudioFile, MediaLibrary
 - `Views/QueueTab/QueueTabView.swift` (2): OfflineDownloadManager, OfflineDownloadManager.PendingBatch
 - `Views/Search/SearchGenres.swift` (1): VersionedMemo
@@ -196,7 +193,7 @@ Used by 51 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 
 Front door `Backroom/Backend/Artwork/Covers.swift`; folders `Backroom/Backend/Artwork`, `Backroom/Core/Artwork`: which picture a song shows and the picture itself (cache writer).
 
-Loose ends: 47 (19 of them in screen files, 26 files).
+Loose ends: 44 (17 of them in screen files, 23 files).
 
 ### Front door
 
@@ -236,7 +233,6 @@ Used by 25 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Lyr
 - `Backend/Library/PlayHistoryStore.swift` (1): ArtworkStore
 - `Backend/Lyrics/LyricLockScreenService.swift` (2): ArtworkDiary, LyricVideoStore
 - `Backend/Playback/MusicBackend.swift` (3): LockScreenSlot, LyricVideoStore, NowPlayingArtworkStore
-- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (1): SongCover
 - `Backend/Playback/PlaybackCoordinator.swift` (3): ArtworkDiary, LyricVideoStore, NowPlayingArtworkStore
 - `Backend/Playback/RangedDownload.swift` (1): ArtworkDownload
 - `Backend/Search/AlbumFactsStore.swift` (1): ArtworkStore
@@ -246,12 +242,10 @@ Used by 25 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Lyr
 - `Views/Album/AlbumEditPanel.swift` (3): ArtworkLimits, ArtworkStore, ImageStore
 - `Views/Artist/OnlineArtistView.swift` (4): ImageKey, ImageResult, ImageSource, ImageStore
 - `Views/Library/LibraryAlbumOrdering.swift` (1): ArtworkStore
-- `Views/MCUIHost/BackroomController.swift` (1): SongCover
 - `Views/NowPlaying/AppleBackdropView.swift` (3): ArtworkStore, ImageKey, ImageStore
 - `Views/QueueTab/QueueFileRows.swift` (2): ArtworkStore, ArtworkStore.AlbumArtworkOptions
 - `Views/Settings/ArchiveView.swift` (1): ArtworkStore
 - `Views/Settings/ArtworkManagerView.swift` (3): ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions
-- `Views/Shared/ArtworkView.swift` (1): SongCover
 
 Not seen by the map (written by hand in `docs/API.md`):
 
