@@ -4,6 +4,7 @@ import Observation
 enum LibraryChange: Sendable {
     case albums([LocalAlbum])
     case tags([String: DatabaseStore.TagOverride?])
+    case downloadTagged(file: URL, tags: DatabaseStore.TagOverride)
     case merge(albumIDs: [String], title: String, artist: String?)
     case unmerge(recordID: String)
     case playlistItemRemoved(itemID: String, playlistID: UUID)
@@ -35,6 +36,7 @@ struct LibraryWrite: ~Copyable, Sendable {
 
 struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
+    var downloadTags: @Sendable (URL, DatabaseStore.TagOverride) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
     var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
     var remember: @MainActor @Sendable ([MediaItem]) -> Void
@@ -58,6 +60,9 @@ struct LibraryWriter: Sendable {
             for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
             DatabaseStore.writeTagOverridesFile(keyed)
             Work.io.write { DatabaseStore.applyOverridesToEntriesAndPersist() }
+        },
+        downloadTags: { file, override in
+            DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(file.path): override])
         },
         merge: { albums, title, artist in
             Work.io.write { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
@@ -225,6 +230,8 @@ final class LibraryState {
             replaceAll(with: next)
         case .tags(let edits):
             applyTags(edits)
+        case .downloadTagged(let file, let override):
+            writer.downloadTags(file, override)
         case .merge(let ids, let title, let artist):
             applyMerge(ids, title: title, artist: artist)
         case .unmerge(let recordID):
@@ -311,7 +318,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .downloadTagged, .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }

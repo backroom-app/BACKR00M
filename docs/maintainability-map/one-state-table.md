@@ -29,7 +29,7 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 
 | Mutator | Callers today | Change to send | Note |
 |---|---|---|---|
-| `writeTagOverridesFile(_:)` | LibraryState (writer.tags); DatabaseStore.setTagOverrides (inside the store); OfflineDownloadManager.swift:613 (held: the one allowed write) | `.tags` for LibraryState; OfflineDownloadManager last (condition 6) | unchanged |
+| `writeTagOverridesFile(_:)` | LibraryState (writer.tags); DatabaseStore.setTagOverrides (inside the store); OfflineDownloadManager's download now sends `.downloadTagged` (writer.downloadTags) | `.tags` for LibraryState; OfflineDownloadManager last (condition 6) | unchanged |
 | `applyOverridesToEntriesAndPersist()` | LibraryState (writer.tags); setTagOverrides (inside) | stays inside the writer | unchanged |
 | `setTagOverrides(_:)` | DatabaseStore.mergeAlbums:313, unmergeAlbums:369 (inside the store) | stays inside the store (called by the merge writes, which go through apply) | unchanged |
 | `mergeAlbums(...)` | LibraryState (writer.merge) | `.merge` (exists) | unchanged |
@@ -50,8 +50,8 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 ## Where it stands (Dec 12, after S1 to S6 of review c)
 Every caller has moved. Nothing outside LibraryState.swift calls a PlaylistStore or FavoritesStore write: the importer's create and add (through `ImportPlaylist`, Core), all ten direct favorite toggles (nine star taps now send `.favoriteToggled`; Favorite All sends `.favorite` per song with its one target), History's Undo and Restore (`applyHistory`). `create(name:)` is deleted; `create(id:name:)` returns nothing. The nine PlaylistStore writes and FavoritesStore's toggle and remember take a `LibraryWrite` that only LibraryState.swift can make (S1), so the compiler stops a new direct call in any spelling. Their list logic is `PlaylistBook` (Core, with a suite).
 
-Left outside `apply`, pinned by text and count in `scripts/one-state.baseline` (7 entries; a second copy of a pinned line fails the guard since Z1):
-1. OfflineDownloadManager's `writeTagOverridesFile` for a song it just downloaded (inside the download pipeline before the repair step): moves as its own step.
+Left outside `apply`, pinned by text and count in `scripts/one-state.baseline` (6 entries; a second copy of a pinned line fails the guard since Z1):
+1. Moved: OfflineDownloadManager's tag write for a song it just downloaded is `apply(.downloadTagged(file:tags:))`.
 2. DatabaseStore entry writes: `deleteFromDatabase` (QueueFileRows, AlbumActionMenu twice), `regenerateDatabase` (QueueFileRows), `mutate` (ArtworkStore's artwork pass, OfflineDownloadManager's download repair). They come back to the state through the next reload's `.albums`. DatabaseStore's writers take a token once these move.
 3. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` (not matched by the guard; moves with the cover writes, main chat's decision).
 5. Matched by nothing (Z2): DatabaseStore's wrappers around `mutate`: `migrateTrackNumberPrefixes` (MediaLibrary.swift:220, at launch), `commitScanResults` (LibraryScanner.swift:225), `plantCachedArtwork` (private, inside DatabaseStore's artwork pass). The guard also stops only the plain `DatabaseStore.name(` spelling: an alias, a typealias, a line break around the dot or an extension in another file passes it.

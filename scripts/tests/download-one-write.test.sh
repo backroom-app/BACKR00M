@@ -14,7 +14,7 @@ one=$(awk '/func download\(_ item: MediaItem, to destination/ { on = 1 } on { pr
 never "$one" 'DatabaseStore.setTagOverrides(' "one downloaded song re-applies every saved tag edit to every library row on the main thread"
 never "$one" 'DatabaseStore.deleteFromDatabase(' "one downloaded song rewrites the library database once to drop its stream row and again to add its file row"
 never "$one" 'repairDatabaseRow(' "one downloaded song plants its file row in a database write of its own"
-need "$one" 'DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])' "a downloaded song's tags are not saved for its file"
+need "$one" 'LibraryState.shared.apply(.downloadTagged(file: savedURL, tags: override))' "a downloaded song's tags are not saved for its file"
 need "$one" 'Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [], reapplyingTagEdits: true)' "one downloaded song does not drop its stream row and add its file row in one database write, with its tag edits put on a row a rescan already made for its file"
 flush=$(awk '/static func flushBatchWrites\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $manager)
 need "$flush" 'overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil' "a download's tag edits are not put on a row a rescan already made for its file"
