@@ -113,7 +113,7 @@ Stage 3 needs the owner's Mac:
 2. Done: rows that only changed a tuning number or a string were dropped (16); a kept constant row names the CLAUDE.md rule it holds.
 3. Done: generated mutants are unit 9c above.
 4. Done: tdd-red refuses a test script that does not parse or is missing (exit 2), instead of taking the shell's error as red.
-5. Done: `scripts/ci-last-green.sh` fails with its reason when GitHub cannot be asked or answers garbage, and the Gate workflow no longer falls back to checking nothing.
+5. Done: `scripts/ci-last-green.sh` fails with its reason when GitHub cannot be asked or answers garbage, and the Gate workflow no longer falls back (corrected in 0d: the old fallback checked every commit no other remote branch has, not nothing).
 6. Done: `scripts/mutations-rows.sh` (gate) checks every row of `scripts/mutations.tsv` without building: five fields, the file exists, the text occurs once, the suite file exists.
 7. Done: block comments (`/* */`) are caught by `no_comments_in_cleaned_files` like line comments.
 8. Done: a plant that does not build or crashes counts as "did not build", not as killed, and fails the run.
@@ -131,7 +131,7 @@ Nits done: TagText's 15 MB check is timed, SessionPlaces and ScrubSnap expectati
 ### Unit 0: review findings
 1. Done: `scripts/swift-parse.sh` parses every Swift file under Backroom with `swiftc -parse` on Linux (3 s); the old mcui-parse did nothing on Linux.
 2. Done: tdd-check fails on a changed test that is in no step list; `module-storage-sealed.test.sh` (never listed since it was added) is in the portable list.
-3. Done: CI passes the head of the branch's last green Gate run (`scripts/ci-last-green.sh`); with none, every commit no other remote branch has is checked. A cancelled run's commits are checked by the next run.
+3. Done: CI passes the heads of the green Gate runs on any branch (`scripts/ci-last-green.sh`); since 0d, with none in the clone it starts from the repository variable `AMR_TDD_START` or fails and names it. A cancelled run's commits are checked by the next run.
 4. Flagged in unit 8 below (needs a Mac): private-symbols and MediaCoreUI's .tbd.
 5. Done: the IPA job packages and uploads the IPA before the Mac list runs, and keeps build.log and gate.log when it fails.
 6. Done: a run says how many steps of the other list it did not run; `.gate-passed` (no reader in the repo) is written only when both lists ran.

@@ -8,13 +8,6 @@ green=()
 for g in ${=AMR_TDD_GREEN:-}; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
 if (( ${#green} )); then
   range=($head --not $green)
-elif [[ -n $AMR_TDD_SINCE ]]; then
-  if git merge-base --is-ancestor $AMR_TDD_SINCE $head 2>/dev/null; then
-    range=($AMR_TDD_SINCE..$head)
-  else
-    others=(${(f)"$(git for-each-ref --format='%(refname)' refs/remotes | grep -v '/HEAD$' | grep -vxF "refs/remotes/origin/${AMR_TDD_BRANCH:-}")"})
-    range=($head --not $others)
-  fi
 else
   marker=$(cat .tdd/checked 2>/dev/null)
   if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then

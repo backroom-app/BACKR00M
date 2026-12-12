@@ -4,9 +4,9 @@ t=$(mktemp -d); trap 'rm -rf $t' EXIT
 fail=0
 g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
 lists=scripts/gate/portable.txt
-since=
 green=
-check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_SINCE=$since AMR_TDD_GREEN=$green AMR_TDD_BRANCH=${AMR_TDD_BRANCH:-} zsh $here/tdd-check.sh 2>&1 }
+green=
+check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_GREEN=$green zsh $here/tdd-check.sh 2>&1 }
 red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
 expect() {
   local want=$1 name=$2 code=$3 out=$4 must=$5
@@ -86,20 +86,12 @@ g add -A && g commit -qm "f without proof"
 rm -f $t/.tdd/checked
 out=$(check); expect pass "a clone with no marker only records where it starts" $? "$out"
 rm -f $t/.tdd/checked
-since=$base
-out=$(check); expect fail "CI checks the pushed commits with no marker" $? "$out" "scripts/tests/f.test.sh"
+green=$base
+out=$(check); expect fail "CI checks the commits after the last green head, with no marker" $? "$out" "scripts/tests/f.test.sh"
 print later > $t/src/later.txt
 g add -A && g commit -qm "later change on top of f"
-since=0000000000000000000000000000000000000000
-out=$(check); expect fail "a new branch's first push checks every commit, not only its newest" $? "$out" "scripts/tests/f.test.sh"
-g update-ref refs/remotes/origin/elsewhere HEAD~1
-g update-ref refs/remotes/origin/mine HEAD
-since=1111111111111111111111111111111111111111
-out=$(AMR_TDD_BRANCH=mine check); expect pass "commits another remote branch already has are not checked again" $? "$out"
-g update-ref -d refs/remotes/origin/elsewhere
-out=$(AMR_TDD_BRANCH=mine check); expect fail "a push whose base is unknown checks every commit no other branch has" $? "$out" "scripts/tests/f.test.sh"
-g update-ref -d refs/remotes/origin/mine
-since=
+out=$(check); expect fail "every commit after the green head is checked, not only the newest" $? "$out" "scripts/tests/f.test.sh"
+green=
 
 g reset -q --hard $base
 print -r -- '#!/bin/zsh
@@ -107,9 +99,9 @@ grep -q fixed-g ${0:A:h}/../../src/code.txt' > $t/scripts/tests/g.test.sh
 out=$(red scripts/tests/g.test.sh); expect pass "red record for g" $? "$out"
 print -r -- fixed-a fixed-b fixed-g > $t/src/code.txt
 g add -A && g commit -qm "g fixed but its test is in no list"
-since=$base
+green=$base
 out=$(check); expect fail "a test in no step list never runs" $? "$out" "in no gate step list"
-since=
+green=
 mkdir -p $t/scripts/tests
 print -r -- '#!/bin/zsh
 scripts/guard-not-written-yet.sh || exit 1' > $t/scripts/tests/missing.test.sh
@@ -125,9 +117,9 @@ rm -f $t/scripts/tests/unparsed.test.sh
 g reset -q --hard $base
 newtest k fixed-a
 g add -A && g commit -qm "k pins what code.txt already does"
-since=$base
+green=$base
 out=$(check); expect pass "a commit that only adds a test for existing behavior needs no red proof" $? "$out" "changes tests and no code"
-since=
+green=
 
 g reset -q --hard $base
 newtest h fixed-h
@@ -137,14 +129,13 @@ g update-ref refs/remotes/origin/failed HEAD
 print later > $t/src/later.txt
 g add -A && g commit -qm "new branch from the failed one" -m "Not-a-bug: some owner words, a measure"
 green=$base
-since=0000000000000000000000000000000000000000
 rm -f $t/.tdd/checked
-out=$(AMR_TDD_BRANCH=mine check); expect fail "a commit that sits on a branch whose gate never passed is checked" $? "$out" "scripts/tests/h.test.sh"
+out=$(check); expect fail "a commit that sits on a branch whose gate never passed is checked" $? "$out" "scripts/tests/h.test.sh"
 [[ $out == *"Not-a-bug: some owner words"* ]] || { print -r -- "FAIL: a Not-a-bug trailer is not shown in the check's log: $out"; fail=1 }
 green="$(git -C $t rev-parse HEAD~1) 1111111111111111111111111111111111111111"
-out=$(AMR_TDD_BRANCH=mine check); expect pass "commits under a green gate head are not checked again, and an unknown green head is ignored" $? "$out"
+out=$(check); expect pass "commits under a green gate head are not checked again, and an unknown green head is ignored" $? "$out"
 green=
-since=
+green=
 g update-ref -d refs/remotes/origin/failed
 
 g reset -q --hard $base
@@ -169,7 +160,7 @@ struct AnswerTests {
   print -r -- 'func answer() -> Int { 42 }' > $t/Backroom/Core/Answer.swift
   g add -A && g commit -qm "answer fixed with a Core test"
   out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect fail "red refuses a passing Core test" $? "$out" "not red"
-  since=$base
+  green=$base
   out=$(check); expect pass "Core test with matching red proof" $? "$out"
   print -r -- 'import Testing
 @testable import BackroomCore
@@ -199,7 +190,7 @@ struct UnbuiltTests {
   out=$(red Tests/BackroomCoreTests/UnbuiltTests.swift); expect fail "red refuses a Core test that does not compile" $? "$out" "must compile"
   [[ -n $(grep -l 'UnbuiltTests' $t/.tdd/red/*.txt(N) </dev/null) ]] && { print "FAIL: a test that does not compile got a red record"; fail=1 }
   rm $t/Tests/BackroomCoreTests/UnbuiltTests.swift
-  since=
+  green=
 else
   $here/skip-step.sh "tdd-check test: no swift, Core test cases skipped" || fail=1
 fi
