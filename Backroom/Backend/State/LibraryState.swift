@@ -34,6 +34,12 @@ struct PlaylistHistoryChange: Sendable {
     var label: String? = nil
 }
 
+struct LibraryWrite: Sendable {
+    private let sealed: Bool
+
+    fileprivate init() { sealed = true }
+}
+
 struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
@@ -65,38 +71,38 @@ struct LibraryWriter: Sendable {
         },
         favorite: { item, on in
             let store = FavoritesStore.shared
-            if store.isFavorite(songID: item.id) != on { store.toggle(item) }
+            if store.isFavorite(songID: item.id) != on { store.toggle(LibraryWrite(), item) }
         },
-        remember: { items in FavoritesStore.shared.remember(items) },
+        remember: { items in FavoritesStore.shared.remember(LibraryWrite(), items) },
         unmerge: { recordID in
             Work.io.write { DatabaseStore.unmergeAlbums(recordID: recordID) }
         },
         removePlaylistItem: { itemID, playlistID in
-            PlaylistStore.shared.remove(itemID: itemID, from: playlistID)
+            PlaylistStore.shared.remove(LibraryWrite(), itemID: itemID, from: playlistID)
         },
         playlistArtwork: { file, match in
-            PlaylistStore.shared.replaceArtwork(file: file, where: match)
+            PlaylistStore.shared.replaceArtwork(LibraryWrite(), file: file, where: match)
         },
         renamePlaylist: { id, name in
-            PlaylistStore.shared.rename(id: id, name: name)
+            PlaylistStore.shared.rename(LibraryWrite(), id: id, name: name)
         },
         deletePlaylist: { id in
-            PlaylistStore.shared.delete(id: id)
+            PlaylistStore.shared.delete(LibraryWrite(), id: id)
         },
         reorderPlaylist: { id, itemIDs in
-            PlaylistStore.shared.reorder(id: id, orderedItemIDs: itemIDs)
+            PlaylistStore.shared.reorder(LibraryWrite(), id: id, orderedItemIDs: itemIDs)
         },
         createPlaylist: { id, name in
-            PlaylistStore.shared.create(id: id, name: name)
+            PlaylistStore.shared.create(LibraryWrite(), id: id, name: name)
         },
         addToPlaylist: { items, id in
-            PlaylistStore.shared.add(items, to: id)
+            PlaylistStore.shared.add(LibraryWrite(), items, to: id)
         },
         moveBetweenPlaylists: { itemIDs, source, target in
-            PlaylistStore.shared.move(itemIDs: itemIDs, from: source, to: target)
+            PlaylistStore.shared.move(LibraryWrite(), itemIDs: itemIDs, from: source, to: target)
         },
         playlistHistory: { change in
-            await PlaylistStore.shared.applyHistory(change.targets, kind: change.kind, undoes: change.undoes,
+            await PlaylistStore.shared.applyHistory(LibraryWrite(), change.targets, kind: change.kind, undoes: change.undoes,
                                                     restoredFrom: change.restoredFrom, label: change.label)
         },
         override: { DatabaseStore.tagOverride(for: $0) })

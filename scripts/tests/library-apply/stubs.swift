@@ -66,20 +66,20 @@ final class PlaylistStore {
     static let shared = PlaylistStore()
     var log: [String] = []
     var historyAnswer = true
-    func remove(itemID: String, from id: UUID) { log.append("remove \(itemID) from \(id)") }
-    func rename(id: UUID, name: String) { log.append("rename \(id) \(name)") }
-    func reorder(id: UUID, orderedItemIDs: [String]) { log.append("reorder \(id) \(orderedItemIDs)") }
-    func delete(id: UUID) { log.append("delete \(id)") }
-    func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
+    func remove(_: LibraryWrite, itemID: String, from id: UUID) { log.append("remove \(itemID) from \(id)") }
+    func rename(_: LibraryWrite, id: UUID, name: String) { log.append("rename \(id) \(name)") }
+    func reorder(_: LibraryWrite, id: UUID, orderedItemIDs: [String]) { log.append("reorder \(id) \(orderedItemIDs)") }
+    func delete(_: LibraryWrite, id: UUID) { log.append("delete \(id)") }
+    func applyHistory(_: LibraryWrite, _ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
                       undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool {
         let shown = targets.map { "\($0.0)=\($0.1?.items ?? [])" }
         log.append("history \(kind) \(shown) undoes \(undoes?.uuidString ?? "-") from \(restoredFrom?.uuidString ?? "-") label \(label ?? "-")")
         return historyAnswer
     }
-    func move(itemIDs: [String], from source: UUID, to target: UUID) { log.append("move \(itemIDs) from \(source) to \(target)") }
-    func add(_ items: [MediaItem], to id: UUID) { log.append("add \(items.map(\.id)) to \(id)") }
-    @discardableResult func create(id: UUID, name: String) -> UUID { log.append("create \(id) \(name)"); return id }
-    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) { log.append("artwork \(file.lastPathComponent)") }
+    func move(_: LibraryWrite, itemIDs: [String], from source: UUID, to target: UUID) { log.append("move \(itemIDs) from \(source) to \(target)") }
+    func add(_: LibraryWrite, _ items: [MediaItem], to id: UUID) { log.append("add \(items.map(\.id)) to \(id)") }
+    func create(_: LibraryWrite, id: UUID, name: String) { log.append("create \(id) \(name)") }
+    func replaceArtwork(_: LibraryWrite, file: URL, where match: (MediaItem) -> Bool) { log.append("artwork \(file.lastPathComponent)") }
 }
 
 enum MediaLibrary {
