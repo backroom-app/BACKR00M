@@ -471,6 +471,7 @@ final class FileCalls: @unchecked Sendable {
     var replaceFails = false
     var isLoaded = false
     var isScanning = false
+    var searched: [String] = []
 }
 
 @MainActor func runFiles() async {
@@ -489,7 +490,11 @@ final class FileCalls: @unchecked Sendable {
         },
         catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) },
         archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
-        emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
+        emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 },
+        search: { text in
+            calls.searched.append(text)
+            return [.album(LocalAlbum(id: "found", title: text, artistName: "Artist", artworkURL: nil, tracks: []))]
+        })
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
@@ -512,6 +517,9 @@ final class FileCalls: @unchecked Sendable {
     state.apply(.albumIndexChanged, reported: false)
     expect(woke.count == 1 && state.isLoaded && state.isScanning,
            "isLoaded and isScanning read the disk's own flags and wake a reader when the library says its index or load changed: \(woke.count)")
+    let hits = state.search("Tw")
+    expect(calls.searched == ["Tw"] && hits.map(\.id) == ["album found"],
+           "library search is the disk's own search, handed the text as typed: \(calls.searched) \(hits.map(\.id))")
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
@@ -684,7 +692,8 @@ final class ArchiveCalls: @unchecked Sendable {
             calls.imported.append(file.lastPathComponent)
             if file.lastPathComponent == "bad.mp3" { throw CocoaError(.fileReadCorruptFile) }
             return file.pathExtension == "zip" ? 3 : 1
-        })
+        },
+        search: { _ in [] })
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },

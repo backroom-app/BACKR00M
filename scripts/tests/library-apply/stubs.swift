@@ -106,7 +106,7 @@ extension LibraryFiles {
                                      archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
                                      replaceAudio: { _, _ in }, catalogCover: { _, _ in },
                                      archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
-                                     emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
+                                     emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 }, search: { _ in [] })
 }
 
 extension LibraryFiles {
@@ -114,6 +114,6 @@ extension LibraryFiles {
         LibraryFiles(isLoaded: isLoaded, isScanning: isScanning, loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
                      archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover,
                      archived: archived, archivedInfo: archivedInfo, restoreArchived: restoreArchived, deleteArchived: deleteArchived,
-                     emptyArchive: emptyArchive, removeEmptiedFolder: removeEmptiedFolder, importItem: importItem)
+                     emptyArchive: emptyArchive, removeEmptiedFolder: removeEmptiedFolder, importItem: importItem, search: search)
     }
 }
