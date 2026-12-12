@@ -286,6 +286,10 @@ final class LibraryState {
         albumOfSong[songID].flatMap { albums[$0] }
     }
 
+    func holds(key: String) -> Bool {
+        libraryIDByKey[key] != nil
+    }
+
     func isFavorite(_ songID: String) -> Bool {
         favorites.contains(FavoritesStore.stableKey(songID))
     }
