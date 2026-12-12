@@ -1294,8 +1294,10 @@ struct AlbumDetailView: View {
             // The header's bottom pad delivers the traced gap header box
             // bottom(586.33) -> first song box top(622.67) = 36.33; row
             // cells stay one uniform height (see sectionHeader).
+            let shown = shownByID(section.songs)
             ForEach(Array(section.songs.enumerated()), id: \.element.id) { index, song in
                 row(for: song,
+                    shown: song.sourceID.flatMap { shown[$0] },
                     // Reference separators are inset to the TITLE column,
                     // not full-bleed: measured 51.00-369.67 on device
                     // (ours ran 0.00-389.67). Only the final row of the
@@ -1373,7 +1375,12 @@ struct AlbumDetailView: View {
     /// Menu — itself a Menu (tap = per-copy archive choices) — and neither
     /// moves the dots from their traced 363.33pt edge; non-duplicate rows
     /// are untouched because the badge emits nothing.
-    private func row(for song: Song, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
+    private func shownByID(_ rows: [Song]) -> [String: SongShown] {
+        let shown = LibraryState.shared.shown(rows.compactMap(\.item))
+        return Dictionary(shown.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+    }
+
+    private func row(for song: Song, shown: SongShown?, dividerStyle: SongRow.DividerStyle, isActive: Bool = false,
                      showSwipeTip: Bool = false, recordsFirstRow: Bool = false) -> some View {
         #if DEBUG
         let started = CFAbsoluteTimeGetCurrent()
@@ -1385,9 +1392,9 @@ struct AlbumDetailView: View {
                     onSelectSong?(backendIndex)
                 }
             } label: {
-                SongRow(song: song, dividerStyle: dividerStyle,
+                SongRow(song: song, shown: shown, dividerStyle: dividerStyle,
                         isActive: isActive, isPlaying: activeIsPlaying,
-                        trailingReserve: trailingReserve(for: song),
+                        trailingReserve: trailingReserve(for: song, shown: shown),
                         showSwipeTip: showSwipeTip)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: {
                     if recordsFirstRow { lightMatch.recordList(firstRow: $0) }
@@ -1413,7 +1420,7 @@ struct AlbumDetailView: View {
                 // The reference app's offline disc: filled circle, arrow knocked out of
                 // it, 12.5pt, left of the dots on the title's line.
                 SongVideoSwitchButton(song: song)
-                RowDownloadAccessory(song: song, tracked: tracksDownload(song))
+                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
                 // The badge is a TAPPABLE Menu (per-copy archive choices);
                 // it still emits nothing on non-duplicate rows, so their
                 // layout is untouched.
@@ -1659,6 +1666,7 @@ struct AlbumDetailView: View {
             let items = lightItems(budget: AlbumLightLayout.rowBudget(height: proxy.size.height + proxy.safeAreaInsets.bottom))
             let rowCount = items.filter { $0.song != nil }.count
             let firstSongID = items.first { $0.song != nil }?.id
+            let shown = shownByID(items.compactMap(\.song))
             VStack(spacing: 0) {
                 header(light: true)
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(AlbumLightLayout.space)) } action: {
@@ -1669,7 +1677,8 @@ struct AlbumDetailView: View {
                         if let title = item.sectionTitle {
                             sectionHeader(title)
                         } else if let song = item.song {
-                            lightRow(for: song, dividerStyle: item.dividerStyle, first: item.id == firstSongID)
+                            lightRow(for: song, shown: song.sourceID.flatMap { shown[$0] },
+                                     dividerStyle: item.dividerStyle, first: item.id == firstSongID)
                         }
                     }
                 }
@@ -1681,17 +1690,17 @@ struct AlbumDetailView: View {
         }
     }
 
-    private func lightRow(for song: Song, dividerStyle: SongRow.DividerStyle, first: Bool) -> some View {
+    private func lightRow(for song: Song, shown: SongShown?, dividerStyle: SongRow.DividerStyle, first: Bool) -> some View {
         ZStack(alignment: Alignment(horizontal: .trailing, vertical: .center)) {
-            SongRow(song: song, dividerStyle: dividerStyle,
+            SongRow(song: song, shown: shown, dividerStyle: dividerStyle,
                     isActive: song.sourceID != nil && song.sourceID == activeSourceID,
                     isPlaying: activeIsPlaying,
-                    trailingReserve: trailingReserve(for: song),
+                    trailingReserve: trailingReserve(for: song, shown: shown),
                     light: true)
             HStack(spacing: 0) {
                 SongVideoSwitchButton(song: song)
                     .allowsHitTesting(false)
-                RowDownloadAccessory(song: song, tracked: tracksDownload(song))
+                RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
                 duplicateBadge(for: song, live: false)
                 dotsMenu(for: song, live: false)
             }
@@ -1756,11 +1765,11 @@ struct AlbumDetailView: View {
         song.sourceID.map(rowAccessories.ids.contains) == true
     }
 
-    private func trailingReserve(for song: Song) -> CGFloat {
+    private func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
         if song.isOffline || tracksDownload(song) { w += 26 }
-        if let id = song.sourceID, LibraryState.shared.isFavorite(id) {
+        if shown?.isFavorite == true {
             w += Design.Album.downloadedDisc + Design.Space.s
         }
         if song.isDuplicate { w += 38 }
@@ -1815,15 +1824,16 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private var popularBlock: some View {
         if let songs = popularSongs, !songs.isEmpty {
+            let shown = shownByID(songs)
             VStack(spacing: 0) {
                 ForEach(songs, id: \.id) { song in
-                    popularRow(for: song)
+                    popularRow(for: song, shown: song.sourceID.flatMap { shown[$0] })
                 }
             }
         }
     }
 
-    private func popularRow(for song: Song) -> some View {
+    private func popularRow(for song: Song, shown: SongShown?) -> some View {
         VStack(spacing: 0) {
             ZStack(alignment: .trailing) {
                 Button {
@@ -1841,7 +1851,7 @@ struct AlbumDetailView: View {
                                 .font(.system(size: Design.TextSize.callout))
                                 .foregroundStyle(.white)
                                 .lineLimit(1)
-                            if song.isExplicit { ExplicitBadge.song(song.sourceID) }
+                            if song.isExplicit { ExplicitBadge.song(shown: shown) }
                         }
                         Spacer(minLength: 8)
                     }
@@ -1857,7 +1867,7 @@ struct AlbumDetailView: View {
                     }
                 }
                 HStack(spacing: 0) {
-                    RowDownloadAccessory(song: song, tracked: tracksDownload(song))
+                    RowDownloadAccessory(song: song, shown: shown, tracked: tracksDownload(song))
                     dotsMenu(for: song)
                 }
             }

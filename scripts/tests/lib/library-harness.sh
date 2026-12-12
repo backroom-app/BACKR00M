@@ -19,6 +19,8 @@ library_harness() {
       print -r -- '    }'
       print -r -- '    var remembered: [String] = []'
       print -r -- '    func remember(_: borrowing LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
+      print -r -- '    var moved: [(streamIDs: [String], copy: String)] = []'
+      print -r -- '    func moveDownloaded(_: borrowing LibraryWrite, streamIDs: [String], to copy: MediaItem) { moved.append((streamIDs, copy.id)) }'
       awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
       print -r -- '}'
     else
@@ -31,7 +33,7 @@ library_harness() {
   } > $dir/real.swift
   harness_state=$app/Backend/State/LibraryState.swift
   [[ $mode == stand-in ]] && harness_state=$dir/LibraryState.swift
-  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" "$app/Core/Library/SongKey.swift" "$app/Core/Library/AlbumLookup.swift" "$app/Core/Library/FileTags.swift" "$app/Core/Support/TagText.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" "$app/Core/Library/SongKey.swift" "$app/Core/Library/FavoriteMove.swift" "$app/Core/Library/AlbumLookup.swift" "$app/Core/Library/FileTags.swift" "$app/Core/Support/TagText.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
     $harness_state)
   harness_flags=(-warnings-as-errors)
   if [[ $mode == stand-in ]]; then

@@ -214,6 +214,12 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
+    private static func favoritesFollow(_ item: MediaItem, to file: URL) {
+        var ids = [item.id]
+        if case .catalogTrack(_, let trackID, _) = item.source, trackID != item.id { ids.append(trackID) }
+        LibraryState.shared.apply(.streamDownloaded(streamIDs: ids, as: FavoriteMove.copy(of: item, at: file)), reported: false)
+    }
+
     private static func retire(_ item: MediaItem, writes: DownloadBatchWrites) {
         stashRetiredStreamRow(item)
         writes.retiredIDs.insert(item.id)
@@ -498,6 +504,7 @@ final class OfflineDownloadManager: ObservableObject {
         if let done = destination == .favorites ? anyCopy : Self.libraryURL(forRemoteID: item.id) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: done))
             if item.source.isStream, let writes { Self.retire(item, writes: writes) }
+            if destination == .library, item.source.isStream { Self.favoritesFollow(item, to: done) }
             return done
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
@@ -650,6 +657,7 @@ final class OfflineDownloadManager: ObservableObject {
                 try? FileManager.default.removeItem(at: replacedFavoriteCopy)
             }
             if destination == .library, item.source.isStream {
+                Self.favoritesFollow(item, to: savedURL)
                 if let writes {
                     Self.retire(item, writes: writes)
                 } else {
