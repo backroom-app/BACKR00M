@@ -199,7 +199,7 @@ final class MediaLibrary: ObservableObject {
         let callers = callers(Thread.callStackSymbols, skip: 1, take: 4)
         TouchLog.log("library reload asked by \(callers.joined(separator: " < "))")
         #endif
-        Task { @MainActor in shared.scheduleRepublish() }
+        Work.onMain { shared.scheduleRepublish() }
     }
 
     private func loadInBackground() async {
