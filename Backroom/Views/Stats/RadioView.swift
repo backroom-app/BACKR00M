@@ -57,7 +57,6 @@ struct RadioView: View {
     @State private var showSettings = false
     @State private var showHistory = false
     @ObservedObject private var history = PlayHistoryStore.shared
-    @ObservedObject private var library = MediaLibrary.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
         case overview, artists, albums, songs
@@ -367,7 +366,8 @@ struct RadioView: View {
 
     private func localAlbum(titled title: String?, artist: String) -> LocalAlbum? {
         guard let title, !title.isEmpty else { return nil }
-        let named = library.albums.filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
+        let state = LibraryState.shared
+        let named = state.albumIDs.compactMap(state.album).filter { $0.title.caseInsensitiveCompare(title) == .orderedSame }
         guard named.count > 1 else { return named.first }
         let same: (String) -> Bool = { $0.caseInsensitiveCompare(artist) == .orderedSame }
         return named.first { same($0.artistName) } ?? named.first { $0.tracks.contains { same($0.libraryArtist) } }

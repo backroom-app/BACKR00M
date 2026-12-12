@@ -360,7 +360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracked (2 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:74`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:249`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:245`
 
 ### update (2 types)
 
@@ -394,7 +394,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:455`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 
 ### write (3 types)
 

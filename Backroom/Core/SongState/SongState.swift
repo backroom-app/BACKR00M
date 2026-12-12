@@ -5,7 +5,7 @@ struct SongShown: Equatable, Sendable {
 
     enum Place: Equatable, Sendable { case onPhone, gone, historyOnly, online }
 
-    enum Playback: Equatable, Sendable { case idle, loading, playing, paused }
+    enum Playback: Equatable, Sendable { case idle, loading(showsPlaying: Bool), playing, paused }
 
     enum Copy: Equatable, Sendable {
         case single
@@ -96,8 +96,9 @@ struct SongShown: Equatable, Sendable {
     }
 
     private static func playback(_ id: String, key: String, _ state: State) -> Playback {
-        if let loading = state.loadingID, loading == id { return .loading }
-        guard let now = state.nowPlaying, now.id == id || SongKey.stable(now.id) == key else { return .idle }
+        let now = state.nowPlaying.flatMap { $0.id == id || SongKey.stable($0.id) == key ? $0 : nil }
+        if let loading = state.loadingID, loading == id { return .loading(showsPlaying: now?.showsPlaying ?? false) }
+        guard let now else { return .idle }
         return now.showsPlaying ? .playing : .paused
     }
 

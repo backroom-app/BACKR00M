@@ -484,8 +484,8 @@ Backroom/Core/SongState/SongState.swift	if audioGone { return .gone }	if false {
 Backroom/Core/SongState/SongState.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
 Backroom/Core/SongState/SongState.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
 Backroom/Core/SongState/SongState.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
-Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
-Backroom/Core/SongState/SongState.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id {	if let loading = state.loadingID, loading == "" {	SongShownTests	songshown: a loading song shows playing instead of the ring
+Backroom/Core/SongState/SongState.swift	$0.id == id || SongKey.stable($0.id) == key	$0.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
 Backroom/Core/SongState/SongState.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
 Backroom/Core/SongState/SongState.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
 Backroom/Core/SongState/SongState.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
@@ -515,7 +515,7 @@ Backroom/Core/Library/ScanDiff.swift	for path in removed where !fileExists(path)
 Backroom/Core/SongState/SongState.swift	guard item.source.isLocalFile else { return .online }	guard item.source.isLocalFile || true else { return .online }	SongShownTests	songshown: a streamed song shows as a file only in history
 Backroom/Core/SongState/SongState.swift	favorites: Set(keys.filter(isFavorite)),	favorites: Set(items.map(\.id).filter(isFavorite)),	SongShownTests	songshown: a list reads favorites by raw id
 Backroom/Core/SongState/SongState.swift	audioGone: audioGone($0), in: state)	audioGone: false, in: state)	SongShownTests	songshown: a list drops the file-gone answer
-Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, SongKey.stable(loading) == key { return .loading }	SongShownTests	songshown: the ring marks the tapped row's twins too
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id {	if let loading = state.loadingID, SongKey.stable(loading) == key {	SongShownTests	songshown: the ring marks the tapped row's twins too
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	shown.dimmed = false	SongCoverTests	cover rule: Now Playing, the music bar and the lock screen show a gone song's cover undimmed (owner pick, Dec 12)
 Backroom/Core/Library/FavoriteMove.swift	if !placed { order.append(localID) }	order.append(localID)	FavoriteMoveTests	a doubled favorite is listed twice
 Backroom/Core/Library/FavoriteMove.swift	var keys = favorites.keys.subtracting(moving)	var keys = favorites.keys	FavoriteMoveTests	the stream id stays a favorite beside the file
@@ -538,6 +538,7 @@ Backroom/Core/Library/ArchivePick.swift	guard !path.hasPrefix(archived), exists(
 Backroom/Core/Library/ArchivePick.swift	return seen.insert(path).inserted	return true	ArchivePickTests	archive: one file listed twice is moved twice
 Backroom/Core/Library/ArchivePick.swift	let archived = SongKey.canonicalPath(archive.standardizedFileURL.path) + "/"	let archived = SongKey.canonicalPath(archive.standardizedFileURL.path)	ArchivePickTests	archive: a folder whose name starts like Archive counts as Archive
 Backroom/Core/Library/ArchivePick.swift	let path = SongKey.canonicalPath(file.standardizedFileURL.path)	let path = file.path	ArchivePickTests	archive: two spellings of one file are moved as two
+Backroom/Core/SongState/SongState.swift	.loading(showsPlaying: now?.showsPlaying ?? false)	.loading(showsPlaying: true)	SongShownTests	songshown: a song paused while it loads shows as playing
 Backroom/Core/Downloads/DownloadPlan.swift	var seen = running	var seen = Set<String>()	DownloadStartTests	found bug: a second download of a song already downloading starts a second transfer and saves a duplicate song
 Backroom/Core/Work/Newest.swift	turns[key] = nil	turns[key] = nil; turn = 0	NewestByKeyTests	threads: forget resets the one counter, so a key asked again matches its old tickets
 Backroom/Core/Work/Newest.swift	turns[key] = nil	_ = key	NewestByKeyTests	threads: a forgotten key's old answers still count

@@ -31,10 +31,9 @@ final class LibraryPins: ObservableObject {
     }
 
     private func exists(_ pin: LibraryPin) -> Bool {
-        let library = MediaLibrary.shared
         let state = LibraryState.shared
         switch pin.kind {
-        case .album: return library.albums.contains { $0.id == pin.key }
+        case .album: return state.albums[pin.key] != nil
         case .playlist: return state.playlistNames[pin.key] != nil
         case .artist: return LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
         }
