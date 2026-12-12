@@ -11,6 +11,11 @@ enum DownloadPlan {
         items.filter { !isPreviewOnly($0) }
     }
 
+    static func starting(_ ids: [String], running: Set<String>) -> [String] {
+        var seen = running
+        return ids.filter { seen.insert($0).inserted }
+    }
+
     static func refusal(_ item: MediaItem) -> Notice? {
         isPreviewOnly(item) ? previewText : nil
     }
