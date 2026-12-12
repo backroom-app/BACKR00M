@@ -87,7 +87,7 @@ final class FavoritesStore: ObservableObject {
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
 
-    func toggle(_ item: MediaItem) {
+    func toggle(_: LibraryWrite, _ item: MediaItem) {
         let key = Self.stableKey(item.id)
         var ids = songIDs
         var items = storedItems.filter { Self.stableKey($0.id) != key }
@@ -102,7 +102,7 @@ final class FavoritesStore: ObservableObject {
         Self.itemsFile.save(items)
     }
 
-    func remember(_ items: [MediaItem]) {
+    func remember(_: LibraryWrite, _ items: [MediaItem]) {
         for item in items { shownItems[Self.stableKey(item.id)] = item }
     }
 
