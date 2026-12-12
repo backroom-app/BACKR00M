@@ -111,7 +111,7 @@ lint	one_cover_artist	old	47224973
 lint	no_task_sleep	old	47224973	
 lint	settings_in_settings_file	old	47224973	
 lint	no_inline_regex_compile	old	47224973	
-lint	one_tracker_row_filter	old	47224973	
+lint	one_tracker_row_filter	narrowed	A5	baseline 4 -> 0 (the two regroup filters call keeps); isRecording private (rung 2); isLowQuality stays a lint (Core tests call it)
 lint	one_feature_credit_pattern	old	47224973	
 lint	no_raw_color	old	47224973	
 lint	no_number_offset	old	47224973	

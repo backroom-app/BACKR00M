@@ -96,7 +96,7 @@ custom_rules:
   one_tracker_row_filter:
     name: "Tracker row filter paired by hand"
     excluded: "(Backend|Core)/Tracker/|^Tests/|/Tests/"
-    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    regex: "TrackerRules\\.isLowQuality\\("
     message: "Filter tracker rows with TrackerRules.keeps(_:)."
     severity: error
   one_feature_credit_pattern:
