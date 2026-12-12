@@ -1,10 +1,10 @@
 # Core-Library
 
-Folder `Backroom/Core/Library`: 26 files, 56 types, 238 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Library`: 27 files, 57 types, 239 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (9), Core-Shared (6), Core-History (1).
+Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (32), Views-Library (25), Backend-State (12), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1), Views-Search (1).
+Its types are used from: Backend-Library (33), Views-Library (25), Backend-State (13), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
 
 ## Files
 
@@ -20,6 +20,7 @@ Its types are used from: Backend-Library (32), Views-Library (25), Backend-State
 - `Core/Library/FirstScan.swift`: FirstScan
 - `Core/Library/HomePage.swift`: HomePage, HomePage.TabTapAgain, HomePage.TopButton
 - `Core/Library/LibraryArchive.swift`: ArchivedSong, EmptiedFolder, LibraryArchive, LibraryImport
+- `Core/Library/LibraryHit.swift`: LibraryHit
 - `Core/Library/LibraryImportWords.swift`: LibraryImport (extension)
 - `Core/Library/LibraryLists.swift`: LibraryArtistRow, LibraryLists, LibrarySongSort
 - `Core/Library/LibraryPinList.swift`: LibraryHomeShelves, LibraryHomeShelves.Entry, LibraryHomeShelves.PlaylistsHeader, LibraryHomeShelves.Shelf, LibraryPin, LibraryPinKind, LibraryPinList
@@ -363,6 +364,18 @@ Uses: LibraryLists, LibrarySongSort, MediaItem
 - `let name: String` (Core/Library/LibraryLists.swift:21)
 - `let count: Int` (Core/Library/LibraryLists.swift:22)
 - `var id: String` (Core/Library/LibraryLists.swift:23)
+
+### LibraryHit (enum)
+
+Declared: `Core/Library/LibraryHit.swift:3`
+
+Used by 3 files: `Backend/Library/LocalSearchIndex.swift` 1, `Backend/State/LibraryState.swift` 2, `Views/Search/SearchView.swift` 1
+
+Uses: MediaItem
+
+Cases: album, song
+
+- `var id: String` (Core/Library/LibraryHit.swift:7)
 
 ### LibraryHomeShelves (struct)
 
@@ -1081,7 +1094,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryState.swift:779`
-- LibraryState: `Backend/State/LibraryState.swift:803`
+- LibraryState: `Backend/State/LibraryState.swift:804`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isOn (5 types)
