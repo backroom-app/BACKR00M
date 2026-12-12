@@ -57,7 +57,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:781`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:778`
 
 ### failure (3 types)
 

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 5 files, 12 types, 87 members (not private). Wri
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (21), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-Album (1), Views-MCUIHost (1), Views-Shared (1).
+Its types are used from: Backend-Artwork (21), Backend-Playback (1), Backend-State (1), Views-Album (1), Views-MCUIHost (1), Views-Shared (1).
 
 ## Files
 
@@ -20,7 +20,7 @@ Its types are used from: Backend-Artwork (21), Backend-Library (1), Backend-Play
 
 Declared: `Core/Artwork/ArtworkLimits.swift:3`; extended: `Core/Artwork/ArtworkLimits.swift:176`
 
-Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 33, `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 10, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Library/DatabaseStore.swift` 2, `Views/Album/AlbumEditPanel.swift` 1
+Used by 8 files: `Backend/Artwork/AnimatedArtworkService.swift` 33, `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/ImageStore.swift` 10, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Views/Album/AlbumEditPanel.swift` 1
 
 Uses: BoundedIntake
 

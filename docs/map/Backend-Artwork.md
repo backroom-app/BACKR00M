@@ -87,7 +87,7 @@ Uses: ArtworkLimits, BoundedFetch
 
 Declared: `Backend/Artwork/ArtworkStore.swift:3`
 
-Used by 8 files: `Backend/Artwork/Covers.swift` 20, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Library/DatabaseStore.swift` 6, `Backend/Library/LibraryScanner.swift` 6, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2
+Used by 4 files: `Backend/Artwork/Covers.swift` 20, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Library/LibraryScanner.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2
 
 Uses: AddressCheck, AlbumFactsStore, ArtistCredits, ArtworkDownload, ArtworkLimits, DatabaseStore, DatabaseStore.StoredEntry, ImageStore, LibraryScanner, MediaItem, MediaLibrary, PlaylistStore, RegistryPrune, SavedFile, SavedFiles, SongCover, TouchLog, TrackerRules
 
@@ -257,7 +257,7 @@ Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, Artwork
 
 Declared: `Backend/Artwork/Covers.swift:21`; extended: `Backend/Artwork/Covers.swift:129`, `Backend/Artwork/Covers.swift:157`, `Backend/Artwork/Covers.swift:257`
 
-Used by 37 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 4, `Backend/Create/OwnAvatar.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/AlbumZoomPush.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArchiveView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Shared/AnimatedCover.swift` 4, `Views/Shared/ArtworkView.swift` 20, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SongShareSheet.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 42 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 4, `Backend/Create/OwnAvatar.swift` 1, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Library/PlayHistoryStore.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/AlbumZoomPush.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArchiveView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Shared/AnimatedCover.swift` 4, `Views/Shared/ArtworkView.swift` 20, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SongShareSheet.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, BakeSelfTest, CacheRow, CoverPicture, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, PictureAddress, SongCover, SongCover.Shown, Work
 
@@ -368,7 +368,7 @@ Cases: file, remote, id
 
 Declared: `Backend/Artwork/ImageStore.swift:88`; extended: `Backend/Artwork/ImageStore.swift:291`
 
-Used by 10 files: `Backend/Artwork/ArtworkCache.swift` 8, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 18, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 6, `Backend/Library/CoverColors.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Views/Album/AlbumEditPanel.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 2
+Used by 9 files: `Backend/Artwork/ArtworkCache.swift` 8, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 18, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 6, `Backend/Library/CoverColors.swift` 1, `Views/Album/AlbumEditPanel.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 2
 
 Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageVariant, Locked, TouchLog, Work
 
@@ -618,7 +618,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:781`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:778`
 
 ### candidates (3 types)
 
@@ -764,7 +764,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:687`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
