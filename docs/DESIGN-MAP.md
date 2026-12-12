@@ -640,23 +640,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
-- padding 7: `Design.Library.albumCellLabelTop` (line 400)
+- padding 7: `Design.Library.albumCellLabelTop` (line 341)
 
 **LibraryAlbumLabels** (`Library/LibraryListsView.swift`)
 
-- padding 2: `Design.Space.xxs` (line 421)
+- padding 2: `Design.Space.xxs` (line 362)
 
 **LibraryAlbumsView** (`Library/LibraryListsView.swift`)
 
-- padding 20: `Design.Page.side` (line 325)
-- padding 12: `Design.Space.l` (line 326)
-- padding 20: `Design.Page.side` (line 353)
-- padding 12: `Design.Space.l` (line 354)
+- padding 20: `Design.Page.side` (line 266)
+- padding 12: `Design.Space.l` (line 267)
+- padding 20: `Design.Page.side` (line 294)
+- padding 12: `Design.Space.l` (line 295)
 
 **LibraryArtistsView** (`Library/LibraryListsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 231)
-- font 13: `Design.TextSize.footnote` (line 236)
+- spacing 12: `Design.Space.l` (line 172)
+- font 13: `Design.TextSize.footnote` (line 177)
 
 **MediaGrid** (`Library/LibraryListsView.swift`)
 
