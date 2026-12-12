@@ -144,7 +144,7 @@ final class PlaybackCoordinator: ObservableObject {
         }
         NotificationCenter.default.addObserver(
             forName: UIApplication.willResignActiveNotification, object: nil, queue: .main
-        ) { [weak self] _ in Task { @MainActor [weak self] in self?.stopVolumeWatch() } }
+        ) { [weak self] _ in Work.onMain { [weak self] in self?.stopVolumeWatch() } }
         if UIApplication.shared.applicationState == .active { startVolumeWatch() }
         NetworkPath.start()
         ModSettings.shared.$preloadWindow.dropFirst()
@@ -1032,7 +1032,8 @@ final class PlaybackCoordinator: ObservableObject {
     private func startVolumeWatch() {
         guard volumeWatch == nil else { return }
         volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
-            Task { @MainActor [weak self] in self?.syncVolumeFromSystem(reported: change.newValue) }
+            let reported = change.newValue
+            Work.onMain { [weak self] in self?.syncVolumeFromSystem(reported: reported) }
         }
     }
     private func stopVolumeWatch() {
@@ -1301,7 +1302,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func startTicker() {
         tickTimer?.invalidate()
         tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
-            Task { @MainActor in self?.tick() }
+            Work.onMain { self?.tick() }
         }
         tickTimer?.tolerance = 0.05
     }
