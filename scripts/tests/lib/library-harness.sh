@@ -1,21 +1,25 @@
 library_harness() {
-  local dir=$1 app=$PWD/Backroom
+  local dir=$1 mode=${2:-stand-in} app=$PWD/Backroom lib=$PWD/scripts/tests/lib
   {
     print -r -- 'import Foundation'
-    print -r -- '@MainActor'
-    print -r -- 'final class FavoritesStore {'
-    print -r -- '    init(_: borrowing LibraryWrite) {}'
-    print -r -- '    var favorite: Set<String> = []'
-    print -r -- '    var toggled: [String] = []'
-    print -r -- '    func isFavorite(songID: String) -> Bool { favorite.contains(songID) }'
-    print -r -- '    func toggle(_: borrowing LibraryWrite, _ item: MediaItem) {'
-    print -r -- '        toggled.append(item.id)'
-    print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
-    print -r -- '    }'
-    print -r -- '    var remembered: [String] = []'
-    print -r -- '    func remember(_: borrowing LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
-    awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
-    print -r -- '}'
+    if [[ $mode == stand-in ]]; then
+      print -r -- '@MainActor'
+      print -r -- 'final class FavoritesStore {'
+      print -r -- '    init(_: borrowing LibraryWrite) {}'
+      print -r -- '    var favorite: Set<String> = []'
+      print -r -- '    var toggled: [String] = []'
+      print -r -- '    func isFavorite(songID: String) -> Bool { favorite.contains(songID) }'
+      print -r -- '    func toggle(_: borrowing LibraryWrite, _ item: MediaItem) {'
+      print -r -- '        toggled.append(item.id)'
+      print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
+      print -r -- '    }'
+      print -r -- '    var remembered: [String] = []'
+      print -r -- '    func remember(_: borrowing LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
+      awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
+      print -r -- '}'
+    else
+      sed -n '/^struct SavedFileFormat/,/^struct SavedFileUnreadable/p' $app/Backend/Store/SavedFile.swift
+    fi
     print -r -- 'enum DatabaseStore {'
     awk '/static func canonicalOverrideKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/DatabaseStore.swift
     print -r -- '}'
@@ -23,4 +27,17 @@ library_harness() {
   } > $dir/real.swift
   harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
     "$app/Backend/State/LibraryState.swift")
+  harness_flags=()
+  if [[ $mode == stand-in ]]; then
+    harness_sources+=($PWD/scripts/tests/library-apply/store-stand-ins.swift)
+  else
+    harness_sources+=("$app/Core/Library/PlaylistBook.swift" "$app/Core/Library/FavoritesFile.swift" "$app/Core/Store/StableJSON.swift"
+      "$app/Backend/State/LibraryShelf.swift" "$app/Backend/Library/PlaylistStore.swift" "$app/Backend/Library/FavoritesStore.swift"
+      $lib/real-stores-stubs.swift)
+    mkdir -p $dir/combine
+    swiftc -swift-version 6 -parse-as-library -emit-module -module-name Combine -emit-module-path $dir/combine/Combine.swiftmodule \
+      $lib/combine-stand-in.swift >$dir/combine/build.log 2>&1 || { print -r -- "FAIL: the Combine stand-in does not build"; cat $dir/combine/build.log; return 1 }
+    harness_flags=(-I $dir/combine)
+    harness_probes=$app/Debug/LibraryWriteProbes.swift
+  fi
 }
