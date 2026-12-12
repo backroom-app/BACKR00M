@@ -61,10 +61,10 @@ typeset -A matches=(
   np_host_fence 'nphost'
 )
 typeset -A allowedIn=(
-  no_qualified_system_name 'store work debuglog unavailable credentials'
+  no_qualified_system_name 'store work debuglog unavailable'
   no_qualified_log 'debuglog unavailable'
-  no_qualified_cache 'store unavailable credentials'
-  no_qualified_lock_or_queue 'store work unavailable credentials'
+  no_qualified_cache 'store unavailable'
+  no_qualified_lock_or_queue 'store work unavailable'
   no_qualified_keychain 'keychain unavailable'
   no_qualified_crypto_name 'keychain credentials hashing unavailable'
   np_host_fence 'nphost'
