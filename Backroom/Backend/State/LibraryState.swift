@@ -59,22 +59,56 @@ struct LibraryWrite: ~Copyable, Sendable {
 }
 
 struct LibraryWriter: Sendable {
-    var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
-    var downloadTags: @Sendable (URL, DatabaseStore.TagOverride) -> Void
-    var merge: @Sendable ([LocalAlbum], String, String?) -> Void
-    var favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
-    var remember: @MainActor @Sendable ([MediaItem]) -> Void
-    var unmerge: @Sendable (String) -> Void
-    var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
-    var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
-    var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void
-    var deletePlaylist: @MainActor @Sendable (UUID) -> Void
-    var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void
-    var createPlaylist: @MainActor @Sendable (UUID, String) -> Void
-    var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void
-    var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void
-    var playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
-    var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
+    let tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
+    let downloadTags: @Sendable (URL, DatabaseStore.TagOverride) -> Void
+    let merge: @Sendable ([LocalAlbum], String, String?) -> Void
+    let favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
+    let remember: @MainActor @Sendable ([MediaItem]) -> Void
+    let unmerge: @Sendable (String) -> Void
+    let removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
+    let playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    let renamePlaylist: @MainActor @Sendable (UUID, String) -> Void
+    let deletePlaylist: @MainActor @Sendable (UUID) -> Void
+    let reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void
+    let createPlaylist: @MainActor @Sendable (UUID, String) -> Void
+    let addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void
+    let moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void
+    let playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
+    let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
+
+    init(tags: @escaping @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void,
+         downloadTags: @escaping @Sendable (URL, DatabaseStore.TagOverride) -> Void,
+         merge: @escaping @Sendable ([LocalAlbum], String, String?) -> Void,
+         favorite: @escaping @MainActor @Sendable (MediaItem, Bool) -> Void,
+         remember: @escaping @MainActor @Sendable ([MediaItem]) -> Void,
+         unmerge: @escaping @Sendable (String) -> Void,
+         removePlaylistItem: @escaping @MainActor @Sendable (String, UUID) -> Void,
+         playlistArtwork: @escaping @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void,
+         renamePlaylist: @escaping @MainActor @Sendable (UUID, String) -> Void,
+         deletePlaylist: @escaping @MainActor @Sendable (UUID) -> Void,
+         reorderPlaylist: @escaping @MainActor @Sendable (UUID, [String]) -> Void,
+         createPlaylist: @escaping @MainActor @Sendable (UUID, String) -> Void,
+         addToPlaylist: @escaping @MainActor @Sendable ([MediaItem], UUID) -> Void,
+         moveBetweenPlaylists: @escaping @MainActor @Sendable ([String], UUID, UUID) -> Void,
+         playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
+         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }) {
+        self.tags = tags
+        self.downloadTags = downloadTags
+        self.merge = merge
+        self.favorite = favorite
+        self.remember = remember
+        self.unmerge = unmerge
+        self.removePlaylistItem = removePlaylistItem
+        self.playlistArtwork = playlistArtwork
+        self.renamePlaylist = renamePlaylist
+        self.deletePlaylist = deletePlaylist
+        self.reorderPlaylist = reorderPlaylist
+        self.createPlaylist = createPlaylist
+        self.addToPlaylist = addToPlaylist
+        self.moveBetweenPlaylists = moveBetweenPlaylists
+        self.playlistHistory = playlistHistory
+        self.override = override
+    }
 
     static func settled() async { await Work.io.flush() }
 
