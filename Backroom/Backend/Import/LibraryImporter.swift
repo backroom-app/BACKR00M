@@ -23,8 +23,7 @@ final class LibraryImporter: ObservableObject {
 
     private let state = LibraryState.shared
     private var pending: [ImportedList] = []
-    private var playlistID: UUID?
-    private var found: [MediaItem] = []
+    private var target = ImportPlaylist()
     private var summary = Summary()
     private var total = 0
     private var done = 0
@@ -46,8 +45,7 @@ final class LibraryImporter: ObservableObject {
             return
         }
         pending = lists
-        playlistID = nil
-        found = []
+        target.reset()
         summary = Summary()
         byStoreID = [:]
         total = lists.reduce(0) { $0 + $1.songs.count }
@@ -67,10 +65,7 @@ final class LibraryImporter: ObservableObject {
 
     private func work() async {
         while var list = pending.first {
-            if playlistID == nil {
-                let id = UUID()
-                state.apply(.playlistCreated(id: id, name: list.name))
-                playlistID = id
+            if target.open(list.name, create: { state.apply(.playlistCreated(id: $0, name: $1)) }).created {
                 summary.lists += 1
             }
             if let reason = await lookUpStoreIDs(list.songs) {
@@ -85,7 +80,7 @@ final class LibraryImporter: ObservableObject {
                     return
                 case .success(let item):
                     if let item {
-                        found.append(item)
+                        target.keep(item)
                         summary.found += 1
                     } else {
                         summary.missed.append(song)
@@ -98,7 +93,7 @@ final class LibraryImporter: ObservableObject {
             }
             saveFound()
             pending.removeFirst()
-            playlistID = nil
+            target.close()
         }
         summary.total = total
         phase = .finished(summary)
@@ -106,9 +101,7 @@ final class LibraryImporter: ObservableObject {
     }
 
     private func saveFound() {
-        guard let playlistID, !found.isEmpty else { return }
-        state.apply(.playlistItemsAdded(found, playlistID: playlistID))
-        found = []
+        target.save { state.apply(.playlistItemsAdded($0, playlistID: $1)) }
     }
 
     private func stop(_ reason: String) {
