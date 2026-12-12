@@ -1,0 +1,23 @@
+# Hand-off: song state + library screens, writer 7 (Dec 12 night)
+
+Main chat: session_017c3W6qyRrRaqpP6wzEsRrJ (two-line reports). Reviewer: session_017c3W6sGdEjFEVopgTnGmhW (new; the old one, session_017c3W6teX8qQxMY4Vf6mKn3, answers only what it was sent). Covers + cache + code map: session_017c3W6pcFcJLKH8qEQBbq2k. Threads + downloads: session_017c3W6rdzq8eyWyxCVKbWZP. Fourth writer (library backend): only through the main chat. Tools and branch rules: docs/HANDOFF-2026-12-12-writer-4.md. Helper brief template: copy the rules from this file's "Helpers" line.
+
+## Done (pushed 2d710738, gate 365/0)
+- Applied the pending PlayHistory (3) and archive/import (4) patches; PlayHistory uses Covers.albumKey; API.md has its Parked line.
+- Screens on isLoaded / isScanning / albumIDs: QueueFileRows, AlbumMergerView, LibraryPins.settled, ScreenLaunch, LibraryView (no first-scan task, no MediaLibrary album feed).
+- Doors (reviewer OK): albumsOnceLoaded (LaunchHooks); libraryArtist(of:) in LibraryStateFiles.swift (TrackDestination); search(_:) -> [LibraryHit<LocalAlbum>] (Core/Library/LibraryHit.swift; the disk starts the index once loaded; SearchView reruns on contentVersion); albumVersions, relatedAlbums, listenForSameRecordings (returns nothing), libraryAlbum(holding:) (LocalAlbumView, OnlineAlbumView). Beside their owners: MusicFolderWatch.contents(of:isRoot:), SilenceTrimmer.silenceResult/recordSilence/forgetSilence/silenceResults (TrimManagerView).
+- API.md "Not counted": LibraryPin*, LibraryHomeShelves, PageDotsPlacement, VersionedMemo, each with a reason (reviewer allowed, by name only).
+- Counts: Library loose ends 74 -> 40. Song-state view files: no real ones left beyond LocalAlbumView's copies (the rest are album/catalog flags, Downloads door calls, the loading ring).
+
+## In flight (check the branch; helper worktrees die with the container)
+- Helper F: LibraryAlbumOrdering + LibraryListsView sort lists onto a door (albums/artists/songs sorted, memoized per contentVersion); drag geometry likely false match.
+- Helper G: AlbumActionMenu (LibraryScanner), QueueFileRows (DatabaseStore.regenerateDatabase -> one rebuild door), ArchiveView (ArchiveTitle), LibraryView/DirectoryListingView (MusicFolderWatch, likely false matches).
+
+## Next
+1. When the fourth writer's note says the single same-recording grouping (VersionDuplicates.recordings per contentVersion, copies derived) is in: SongShown.copy reads it, LocalAlbumView's duplicate menus read shown.copy (drops MediaLibrary + DuplicateCopy). Build no second feeder.
+2. Reviewer open item: rows still being added need one input in the SongShown feeder.
+3. Left, not mine: BackroomApp LibraryMirrors (needs fourth writer: store builds into the door); ArtworkManagerView's disc-cover refresh (covers writer); Trackers' linkCacheEntry (cache writer, told); LibraryWriteProbes (must-not-compile probes, stay counted).
+4. Open gap the album helper found: DuplicateLibrary / AlbumVersions sound checks write same-recording verdicts without moving contentVersion (fourth writer's area; tell the main chat).
+
+## Helpers
+Brief: /tmp scratchpad is gone with the container; the rules were: own worktree reset to the branch tip first, no comments, no look changes, door functions where the Linux harness builds them, No-test / Test-edit trailers, regenerate the code map last, report commits + count + door signatures + false matches + mac-owed lines. Merge with cherry-pick; on docs/map conflicts take ours and run `python3 scripts/code-map.py --write` (and `scripts/design-map.py --write`); appended-line conflicts keep both sides (check mac-owed.md and mutations.tsv for leftover markers before committing).
