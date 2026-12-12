@@ -207,15 +207,11 @@ enum ToastPlacement {
 }
 
 private struct ToastTopBarMark: UIViewRepresentable {
-    func makeUIView(context: Context) -> MarkView {
-        let view = MarkView()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> MarkView { MarkView() }
 
     func updateUIView(_ view: MarkView, context: Context) {}
 
-    final class MarkView: UIView {
+    final class MarkView: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window != nil { ToastPlacement.mark(self) }
@@ -228,7 +224,6 @@ struct ToastTopBarHiding: UIViewRepresentable {
 
     func makeUIView(context: Context) -> MarkView {
         let view = MarkView()
-        view.isUserInteractionEnabled = false
         view.barHidden = hidden
         return view
     }
@@ -239,7 +234,7 @@ struct ToastTopBarHiding: UIViewRepresentable {
         MarkView.follow()
     }
 
-    final class MarkView: UIView {
+    final class MarkView: TouchlessView {
         var barHidden = false
 
         override func didMoveToWindow() {
