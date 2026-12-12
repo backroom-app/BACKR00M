@@ -1,0 +1,36 @@
+import Foundation
+
+nonisolated(unsafe) var failures = 0
+func expect(_ ok: Bool, _ what: String) {
+    print(ok ? "ok: \(what)" : "FAIL: \(what)")
+    if !ok { failures += 1 }
+}
+
+final class Calls: @unchecked Sendable {
+    var removed: [(String, UUID)] = []
+}
+
+@MainActor func run() {
+    let calls = Calls()
+    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
+                               playlistArtwork: { _, _ in })
+    let state = LibraryState(writer: writer)
+    let list = UUID()
+
+    Activity.notes = []
+    state.apply(.playlistItemRemoved(itemID: "a", playlistID: list))
+    expect(calls.removed.count == 1 && calls.removed[0].0 == "a" && calls.removed[0].1 == list,
+           "a reported removal calls the writer once with the same song and playlist")
+    expect(Activity.notes == ["Removing a song from"], "a reported removal adds the note it adds today")
+
+    Activity.notes = []
+    calls.removed = []
+    state.apply(.playlistItemRemoved(itemID: "b", playlistID: list), reported: false)
+    expect(calls.removed.count == 1 && calls.removed[0].0 == "b" && calls.removed[0].1 == list,
+           "an unreported removal calls the writer once with the same song and playlist")
+    expect(Activity.notes.isEmpty, "an unreported removal adds no note")
+}
+
+MainActor.assumeIsolated { run() }
+exit(failures == 0 ? 0 : 1)
