@@ -2,6 +2,8 @@ import Foundation
 
 extension LibraryFiles {
     static let disk = LibraryFiles(
+        isLoaded: { MediaLibrary.shared.isFullyLoaded },
+        isScanning: { MediaLibrary.shared.isScanning },
         loaded: { await MediaLibrary.shared.ready() },
         rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         sameRecordings: { MediaLibrary.shared.duplicateRecordings() },
