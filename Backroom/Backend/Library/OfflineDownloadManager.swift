@@ -266,192 +266,14 @@ final class OfflineDownloadManager: ObservableObject {
 
     nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
         let songs = albums.flatMap(\.tracks).filter { $0.source.isLocalFile }
-        let found = LibraryTwin.sameSong(twinSong(item), in: songs.map(twinSong), title: sanitizedDownloadTitle,
-                                         version: versionNumber, editionKey: AlbumEditionKey.key)
+        let found = LibraryTwin.sameSong(twinSong(item), in: songs.map(twinSong), title: DownloadNames.sanitizedDownloadTitle,
+                                         version: TrackerTakes.versionNumber, editionKey: AlbumEditionKey.key)
         return found.first.flatMap { songs[$0].localFileURL }
     }
 
     nonisolated static func twinSong(_ item: MediaItem) -> LibraryTwin.Song {
         LibraryTwin.Song(title: item.title, artists: [item.artistName, item.albumArtistName].compactMap { $0 },
                          album: item.albumTitle, fileName: item.localFileURL?.lastPathComponent)
-    }
-
-    private static nonisolated(unsafe) let bracketVersionMarker = try? NSRegularExpression(pattern: "(?i)\\s*[\\(\\[]\\s*v\\s*\\d+\\s*[\\)\\]]", options: [])
-    private static nonisolated(unsafe) let bareVersionMarker = try? NSRegularExpression(pattern: "(?i)(?:^|[\\s_-])+v\\d+(?:$|[\\s_-])+", options: [])
-    private static nonisolated(unsafe) let whitespaceRun = try? NSRegularExpression(pattern: "\\s{2,}", options: [])
-    private nonisolated static let minDistinctiveTokenLength = 5
-    private static nonisolated(unsafe) let parentheticalRun = try? NSRegularExpression(pattern: "\\([^)]*\\)", options: [])
-    private static nonisolated(unsafe) let singleTokenBracket = try? NSRegularExpression(pattern: "\\[[^\\s\\]]+\\]", options: [])
-    private static nonisolated(unsafe) let versionNumberRegex = try? NSRegularExpression(pattern: "(?i)\\bv\\s*(\\d+)(?:\\s*[-–]\\s*[vV]?\\s*(\\d+))?", options: [])
-
-    nonisolated static func sanitizedDownloadTitle(_ raw: String) -> String {
-        var s = raw
-        s = bracketVersionMarker?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: "") ?? s
-        s = bareVersionMarker?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ") ?? s
-        let filtered = s.unicodeScalars.filter { sc in
-            if (0x1F300...0x1FAFF).contains(sc.value) { return false }
-            if (0x2600...0x27BF).contains(sc.value) { return false }
-            if (0x2B00...0x2BFF).contains(sc.value) { return false }
-            if (0xFE00...0xFE0F).contains(sc.value) { return false }
-            if sc.value == 0x200D || sc.value == 0x20E3 { return false }
-            // ASCII is never an emoji on its own: 0-9, # and * are Emoji=Yes only
-            // as keycap bases (their FE0F/20E3 tails are dropped above), and
-            // stripping them erased every number from downloaded titles.
-            if sc.isASCII { return true }
-            return !sc.properties.isEmoji
-        }
-        s = String(String.UnicodeScalarView(filtered))
-        s = whitespaceRun?.stringByReplacingMatches(in: s, options: [], range: NSRange(s.startIndex..., in: s), withTemplate: " ") ?? s
-        s = s.trimmingCharacters(in: .whitespacesAndNewlines)
-            .trimmingCharacters(in: CharacterSet(charactersIn: "-_—–·|"))
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        return s.isEmpty ? raw.trimmingCharacters(in: .whitespacesAndNewlines) : s
-    }
-
-    nonisolated static func versionBaseKey(_ title: String) -> String {
-        sanitizedDownloadTitle(title).lowercased()
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-    }
-
-    nonisolated static func versionNumber(_ title: String) -> Int {
-        let rx = versionNumberRegex
-        if let m = rx?.firstMatch(in: title, options: [], range: NSRange(title.startIndex..., in: title)),
-           m.numberOfRanges > 1,
-           let r = Range(m.range(at: 1), in: title) {
-            var best = Int(title[r]) ?? 0
-            if m.numberOfRanges > 2, let r2 = Range(m.range(at: 2), in: title) {
-                best = max(best, Int(title[r2]) ?? 0)
-            }
-            return best
-        }
-        return 0
-    }
-
-    static func filterLatestVersions(_ items: [MediaItem]) -> [MediaItem] {
-        guard ModSettings.shared.downloadLatestVersion else { return items }
-        return latestTrackerVersions(items)
-    }
-
-    static func latestTrackerVersions(_ items: [MediaItem]) -> [MediaItem] {
-        let takes = items.filter(\.isTrackerStream)
-        guard !takes.isEmpty else { return items }
-        let winners = Set(winningTakes(takes).map { $0.id })
-        return items.filter { !$0.isTrackerStream || winners.contains($0.id) }
-    }
-
-    static func winningTakes(_ items: [MediaItem]) -> [MediaItem] {
-        let kept = items.filter { !isTrashTake($0.title) }
-        guard !kept.isEmpty else { return [] }
-        var order: [String] = []
-        var members: [String: [Int]] = [:]
-        for (idx, it) in kept.enumerated() {
-            let key = versionBaseKey(it.title)
-            if members[key] == nil { order.append(key) }
-            members[key, default: []].append(idx)
-        }
-        var groupKeys: [[String]] = []
-        var groupTokens: [Set<String>] = []
-        var groupPrefix: [String] = []
-        for key in order {
-            let idxs = members[key] ?? []
-            var toks = Set<String>()
-            for i in idxs { toks.formUnion(titleTokens(kept[i].title)) }
-            var prefix = ""
-            for i in idxs {
-                let p = titleArtistPrefix(kept[i].title)
-                if !p.isEmpty { prefix = p; break }
-            }
-            var placed = false
-            if !toks.isEmpty {
-                for g in groupKeys.indices {
-                    guard prefix.isEmpty || groupPrefix[g].isEmpty || groupPrefix[g] == prefix else { continue }
-                    if toks == groupTokens[g] || toks.isSubset(of: groupTokens[g]) || groupTokens[g].isSubset(of: toks) {
-                        let small = toks.count <= groupTokens[g].count ? toks : groupTokens[g]
-                        if small.count > 1 || (small.count == 1 && (small.first?.count ?? 0) >= minDistinctiveTokenLength) {
-                            groupKeys[g].append(key)
-                            groupTokens[g].formUnion(toks)
-                            if groupPrefix[g].isEmpty { groupPrefix[g] = prefix }
-                            placed = true
-                            break
-                        }
-                    }
-                }
-            }
-            if !placed {
-                groupKeys.append([key])
-                groupTokens.append(toks)
-                groupPrefix.append(prefix)
-            }
-        }
-        var out: [(idx: Int, item: MediaItem)] = []
-        for keys in groupKeys {
-            var takes: [(item: MediaItem, ver: Int, marked: Bool, idx: Int)] = []
-            for key in keys {
-                for i in members[key] ?? [] {
-                    let it = kept[i]
-                    takes.append((it, versionNumber(it.title), hasPreferredMarker(it.title), i))
-                }
-            }
-            takes.sort {
-                if $0.marked != $1.marked { return $0.marked }
-                if $0.ver != $1.ver { return $0.ver > $1.ver }
-                return $0.idx < $1.idx
-            }
-            if let win = takes.first(where: { !isSnippetTake($0.item) }) ?? takes.first {
-                out.append((win.idx, win.item))
-            }
-        }
-        return out.sorted { $0.idx < $1.idx }.map { $0.item }
-    }
-
-    nonisolated static func isSnippetTake(_ item: MediaItem) -> Bool {
-        guard let d = item.duration else { return false }
-        return d < 60
-    }
-
-    nonisolated static func hasPreferredMarker(_ title: String) -> Bool {
-        title.unicodeScalars.contains {
-            $0.value == 0x2B50 || $0.value == 0x2605 || $0.value == 0x1F3C6
-                || $0.value == 0x2728 || $0.value == 0x1F3C5 || $0.value == 0x1F947
-        }
-    }
-
-    nonisolated static func isTrashTake(_ title: String) -> Bool {
-        title.unicodeScalars.contains {
-            $0.value == 0x1F5D1 || $0.value == 0x1F916
-        }
-    }
-
-    nonisolated private static let matcherStopWords: Set<String> = [
-        "the", "a", "an", "of", "in", "on", "and",
-        "feat", "ft", "x", "og", "v", "vs"
-    ]
-
-    nonisolated static func titleTokens(_ title: String) -> Set<String> {
-        var key = versionBaseKey(title)
-        if let rx = parentheticalRun {
-            key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
-        }
-        if let rx = singleTokenBracket {
-            key = rx.stringByReplacingMatches(in: key, options: [], range: NSRange(key.startIndex..., in: key), withTemplate: " ")
-        }
-        var out = Set<String>()
-        for rawWord in key.split(separator: " ") {
-            let letters = rawWord.unicodeScalars.filter { CharacterSet.alphanumerics.contains($0) }
-            var word = String(String.UnicodeScalarView(letters))
-            guard !word.isEmpty, !matcherStopWords.contains(word) else { continue }
-            if word.count > 3, word.hasSuffix("s"), !word.hasSuffix("ss") {
-                word.removeLast()
-            }
-            out.insert(word)
-        }
-        return out
-    }
-
-    nonisolated static func titleArtistPrefix(_ title: String) -> String {
-        let key = versionBaseKey(title)
-        guard let range = key.range(of: " - ") else { return "" }
-        return String(key[..<range.lowerBound]).trimmingCharacters(in: .whitespaces)
     }
 
     func state(for id: String) -> JobProgress? {
@@ -532,8 +354,8 @@ final class OfflineDownloadManager: ObservableObject {
             } else {
                 let found = try await MusicBackend.shared.player.resolveStreamURL(for: item)
                 let home = (destination == .favorites ? DatabaseStore.favoritesFolder : DatabaseStore.folder)
-                    .appendingPathComponent(Self.artistFolderName(item.displayAlbumArtist), isDirectory: true)
-                    .appendingPathComponent(Self.sanitizePathComponent(MediaItem.coalesce(item.albumTitle) ?? "Singles"),
+                    .appendingPathComponent(DownloadNames.artistFolderName(item.displayAlbumArtist, appFolders: DatabaseStore.appFolderNames), isDirectory: true)
+                    .appendingPathComponent(DownloadNames.sanitizePathComponent(MediaItem.coalesce(item.albumTitle) ?? "Singles"),
                                             isDirectory: true)
                 let same = found.isFileURL ? await SameRecording.known(item.id, DatabaseStore.localID(found)) : nil
                 streamURL = DownloadReuse.allowed(source: found, into: home, soundSame: same)
@@ -546,12 +368,12 @@ final class OfflineDownloadManager: ObservableObject {
             let gated = preloaded == nil && StreamAssetLoader.localURL(for: streamURL) != nil
             let ext = preloaded?.pathExtension
                 ?? (gated ? "m4a" : TrackDownloader.fileExtension(for: streamURL))
-            let cleanTitle = Self.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
-            let artistFolder = Self.artistFolderName(item.displayAlbumArtist)
-            let albumFolder = Self.sanitizePathComponent(
+            let cleanTitle = DownloadNames.sanitizedDownloadTitle(item.title.isEmpty ? "Track" : item.title)
+            let artistFolder = DownloadNames.artistFolderName(item.displayAlbumArtist, appFolders: DatabaseStore.appFolderNames)
+            let albumFolder = DownloadNames.sanitizePathComponent(
                 MediaItem.coalesce(item.albumTitle) ?? "Singles"
             )
-            let fileStem = Self.sanitizePathComponent(cleanTitle)
+            let fileStem = DownloadNames.sanitizePathComponent(cleanTitle)
             let prefix: String
             if let n = item.trackNumber, n > 0 {
                 prefix = String(format: "%02d - ", n)
@@ -848,7 +670,7 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
-        let asked = DownloadPlan.songs(keepLatestOnly ? Self.filterLatestVersions(items) : items)
+        let asked = DownloadPlan.songs(TrackerTakes.filterLatestVersions(items, latestOnly: keepLatestOnly && ModSettings.shared.downloadLatestVersion))
         let starts = Set(DownloadPlan.starting(asked.map(\.id), running: Set(running.keys)))
         var taken = Set<String>()
         let filtered = asked.filter { starts.contains($0.id) && taken.insert($0.id).inserted }
@@ -1013,23 +835,4 @@ final class OfflineDownloadManager: ObservableObject {
             jobs[id] = current
         }
     }
-
-    nonisolated static func artistFolderName(_ raw: String) -> String {
-        let name = sanitizePathComponent(raw)
-        let taken = DatabaseStore.appFolderNames.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
-        return taken ? name + "_" : name
-    }
-
-    nonisolated static func sanitizePathComponent(_ raw: String) -> String {
-        let invalid = CharacterSet(charactersIn: "/\\:*?\"<>|")
-        let cleaned = raw.components(separatedBy: invalid).joined(separator: "_")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if cleaned.isEmpty || cleaned == "." || cleaned == ".." { return "Untitled" }
-        let dots = cleaned.prefix { $0 == "." }.count
-        var name = String(repeating: "_", count: dots) + String(cleaned.dropFirst(dots).prefix(max(0, 90 - dots)))
-        while name.utf8.count > maxNameBytes { name.removeLast() }
-        return name
-    }
-
-    private nonisolated static let maxNameBytes = 200
 }

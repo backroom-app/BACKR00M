@@ -616,7 +616,7 @@ enum LibraryScanner {
     }
 
     static func importFolderName(_ raw: String) -> String {
-        let name = OfflineDownloadManager.artistFolderName(raw)
+        let name = DownloadNames.artistFolderName(raw, appFolders: DatabaseStore.appFolderNames)
         let isDataFile = ["json", "txt"].contains((name as NSString).pathExtension.lowercased())
             || AppDataRegistry.tracked.contains { $0.caseInsensitiveCompare(name) == .orderedSame }
         return isDataFile ? name + "_" : name
