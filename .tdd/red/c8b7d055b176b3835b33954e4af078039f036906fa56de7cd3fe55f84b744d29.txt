@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/DownloadPhaseTests.swift
+time: 2026-12-12T18:59:58Z
+tree: 2341cb912963d6dcb7d6d8aaa75fb1d880026ded
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 18:59:57.715
+Test Suite 'Selected tests' passed at 2026-12-12 18:59:57.716
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadPhaseTests started.
+◇ Test fractionsAndTaps() started.
+◇ Test statusById() started.
+◇ Test statusByEveryID() started.
+◇ Test shownAndStarted() started.
+◇ Test albumPhase() started.
+◇ Test trackStatus() started.
+✔ Test statusById() passed after 0.001 seconds.
+✔ Test fractionsAndTaps() passed after 0.001 seconds.
+✔ Test albumPhase() passed after 0.001 seconds.
+✔ Test shownAndStarted() passed after 0.001 seconds.
+✘ Test statusByEveryID() recorded an issue at DownloadPhaseTests.swift:69:9: Expectation failed: (TrackDownloadStatus.of(item: song, job: nobody, saved: { $0 == "track.1" }) → .notDownloaded) == .offline
+↳ a catalog song saved under its track id shows as not downloaded where the same song has another id, though it plays from the phone
+✘ Test trackStatus() recorded an issue at DownloadPhaseTests.swift:13:9: Expectation failed: (TrackDownloadStatus.make(isOffline: false, job: doneJob) → .offline) == .notDownloaded
+↳ a song whose downloaded file was deleted outside the app still shows as downloaded while its finished job is remembered
+✘ Test trackStatus() failed after 0.001 seconds with 1 issue.
+✘ Test statusByEveryID() failed after 0.001 seconds with 1 issue.
+✘ Suite DownloadPhaseTests failed after 0.001 seconds with 2 issues.
+✘ Test run with 6 tests in 1 suite failed after 0.001 seconds with 2 issues.
