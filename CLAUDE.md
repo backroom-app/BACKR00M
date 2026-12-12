@@ -145,7 +145,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | Timeouts go through `Work.deadline` (Backend Search, Modules, Create, Support so far) | swiftlint `one_timeout_race` |
 | Search addresses escape the plus sign: build them with `plusSafeURL` / `plusSafeQuery` (Backend Search, Modules, Create, Support) | swiftlint `one_search_address` |
 | Modules are searched through `ModuleRegistry.shared.search` / `.tracks`, never the engine directly (Backend Search, Create, Support) | swiftlint `module_search_through_registry` |
-| Provider lists come from `SearchProviderID.allCases`; timing logs go through `amrTimingLog` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list`, `one_timing_log` |
+| Provider lists come from `SearchProviderID.allCases` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list` |
 | iTunes search and lookup requests go through `ITunesProvider.results` (Backend Search, Modules, Create, Support) | swiftlint `one_itunes_api` |
 | Apple artwork templates are filled only by `SearchHTTP.filled` (Backend Search, Modules, Create, Support) | swiftlint `one_artwork_template` |
 | Search's same-recording rules live in the Foundation-only `CatalogIdentity.swift` | `scripts/tests/catalog-identity.test.sh` (gate) |

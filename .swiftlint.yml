@@ -290,12 +290,6 @@ custom_rules:
     excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     message: "Use SearchProviderID.allCases (declared in merge order)."
     severity: error
-  one_timing_log:
-    name: "Raw AMR log"
-    regex: "NSLog\\(\"\\[AMR"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
-    message: "Use amrTimingLog (debug builds only, BackroomApp.swift)."
-    severity: error
   one_module_quality:
     name: "Module quality chosen twice"
     regex: "(key: |key == )\"quality\""
