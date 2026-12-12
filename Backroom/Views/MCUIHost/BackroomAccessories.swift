@@ -113,7 +113,7 @@ struct BackroomFavoriteButton: View {
     var body: some View {
         Button {
             if let track = player.currentTrack {
-                LibraryState.shared.apply(.favorite(track, !favorites.isFavorite(songID: track.id)), reported: false)
+                LibraryState.shared.apply(.favoriteToggled(track))
             }
         } label: {
             Label(FavoriteSymbol.actionTitle(favorited), icon: FavoriteSymbol.state(favorited))
@@ -136,7 +136,7 @@ struct BackroomContextMenuButton: View {
             enabled: track != nil,
             onToggleFavorite: {
                 if let track {
-                    LibraryState.shared.apply(.favorite(track, !favorites.isFavorite(songID: track.id)), reported: false)
+                    LibraryState.shared.apply(.favoriteToggled(track))
                 }
             },
             onAddToPlaylist: {

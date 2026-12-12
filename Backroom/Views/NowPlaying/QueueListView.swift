@@ -121,7 +121,7 @@ struct QueueHeaderOverlay: View {
                     }
                     Button {
                         if let track = currentTrack {
-                            LibraryState.shared.apply(.favorite(track, !favorites.isFavorite(songID: track.id)), reported: false)
+                            LibraryState.shared.apply(.favoriteToggled(track))
                         }
                     } label: {
                         Image(icon: FavoriteSymbol.state(isFav))
@@ -144,7 +144,7 @@ struct QueueHeaderOverlay: View {
                         favorited: isFav,
                         onToggleFavorite: {
                             if let track = currentTrack {
-                                LibraryState.shared.apply(.favorite(track, !favorites.isFavorite(songID: track.id)), reported: false)
+                                LibraryState.shared.apply(.favoriteToggled(track))
                             }
                         },
                         onAddToPlaylist: { track in
