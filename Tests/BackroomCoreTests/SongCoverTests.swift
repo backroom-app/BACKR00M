@@ -41,6 +41,17 @@ struct SongCoverTests {
                 "waiting is readable from the answer")
     }
 
+    @Test func goneAudioDims() {
+        let own = folder.appendingPathComponent("own.jpg")
+        let gone = SongCover.pick(.init(own: own, artworkFolder: folder, audioGone: true), exists: { _ in true })
+        #expect(gone.url == own, "a song whose audio file is gone keeps its cover, so it is still recognized")
+        #expect(gone.dimmed, "a song whose audio file is gone shows its cover dimmed (owner, Dec 12)")
+        #expect(!SongCover.pick(.init(own: own, artworkFolder: folder), exists: { _ in true }).dimmed,
+                "a song that can play is never dimmed")
+        #expect(SongCover.pick(.init(own: nil, artworkFolder: folder, audioGone: true), exists: { _ in true }) == .none,
+                "a gone song with no cover shows the same empty cover as any other")
+    }
+
     @Test func movedContainer() {
         let live = folder.appendingPathComponent("A1.jpg")
         let liveOnly: (URL) -> Bool = { $0 == live }
