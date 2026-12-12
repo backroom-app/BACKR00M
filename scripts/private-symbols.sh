@@ -10,6 +10,10 @@ cases=(${(f)"$(sed -nE 's/^ *case ([A-Za-z0-9_]+) = "([^"]+)"$/\1\t\2/p' $list)"
 if (( ${#cases} == 0 )); then
   print -r -- "private-symbols: no names found in $list (each is 'case name = \"symbol\"')"; exit 1
 fi
+declared=$(awk '/^ *case / { line = $0; sub(/^ *case /, "", line); n += split(line, parts, ",") } END { print n + 0 }' $list)
+if (( declared != ${#cases} )); then
+  print -r -- "private-symbols: $list declares $declared cases but only ${#cases} read as 'case name = \"symbol\"' (one per line); write every case that way so each name is checked"; exit 1
+fi
 device=(${(s:,:)${${"$(sed -nE 's/^ *static let deviceOnly: Set<PrivateSymbol> = \[(.*)\]$/\1/p' $list)"// /}//./}})
 names=() deviceNames=()
 for row in $cases; do
