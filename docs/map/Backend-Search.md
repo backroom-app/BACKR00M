@@ -1243,10 +1243,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:85`
 - SearchProviderID: `Backend/Search/SearchProvider.swift:21`
 
-### motion (3 types)
+### motion (4 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
+- Covers: `Backend/Artwork/Covers.swift:125`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### notes (3 types)
@@ -1404,7 +1405,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:143`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`

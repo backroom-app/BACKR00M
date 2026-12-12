@@ -375,7 +375,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listCover (2 types)
 
-- Covers: `Backend/Artwork/Covers.swift:20`
+- Covers: `Backend/Artwork/Covers.swift:21`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
 ### names (6 types)
@@ -417,7 +417,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pixels (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:12`
-- Covers: `Backend/Artwork/Covers.swift:24`
+- Covers: `Backend/Artwork/Covers.swift:25`
 - ImageKey: `Backend/Store/ImageStore.swift:41`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 

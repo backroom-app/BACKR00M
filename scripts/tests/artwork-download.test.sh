@@ -135,7 +135,7 @@ need "$prepare" 'let name = "\(albumID)_\(type)"' "the lock-screen motion cover 
 sweep=$(body sweepMotionFiles $motion)
 need "$sweep" 'hasPrefix(uncheckedPrefix)' "the launch sweep does not look for motion covers saved by older builds"
 need "$sweep" 'await checkedMotion(' "the launch sweep does not check motion covers saved by older builds"
-need "$(cat $app/App/BackroomApp.swift)" 'Work.later(.utility) { await AnimatedArtworkService.sweepMotionFiles() }' "old motion covers are not checked at app start"
+need "$(cat $app/App/BackroomApp.swift)" 'Work.later(.utility) { await Covers.sweepMotionFiles() }' "old motion covers are not checked at app start"
 bake=$(cat $app/Backend/Artwork/BakeSelfTest.swift)
 need "$bake" 'AnimatedArtworkService.motionFile("test")' "the bake test builds its motion file name outside motionFile"
 need "$variants" 'ArtworkLimits.motionVariantSide' "the motion cover's variant limit is not the one ArtworkLimits checks videos against"

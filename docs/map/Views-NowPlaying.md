@@ -54,7 +54,7 @@ Declared: `Views/NowPlaying/FlightVideo.swift:60`
 
 Used by: no other file.
 
-Uses: AnimatedArtworkService, FlightFramePump, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: Covers, FlightFramePump, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
 
 - `static func startFramePump(on layer: CALayer) -> FlightFramePump?` (Views/NowPlaying/FlightVideo.swift:62)
 - `static func stopFramePump(_ pump: FlightFramePump?)` (Views/NowPlaying/FlightVideo.swift:71)
@@ -443,7 +443,7 @@ Declared: `Views/NowPlaying/FlightVideo.swift:134`
 
 Used by: no other file.
 
-Uses: AMRFlightCover, AnimatedArtworkService, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightVideoPrewarm, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
 
 - `init(layer: CALayer, source: FrameVideoSource)` (Views/NowPlaying/FlightVideo.swift:139)
 - `func stop()` (Views/NowPlaying/FlightVideo.swift:157)
@@ -454,7 +454,7 @@ Declared: `Views/NowPlaying/FlightVideo.swift:8`
 
 Used by: no other file.
 
-Uses: AMRFlightCover, AnimatedArtworkService, FlightFramePump, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoView, FrameVideoSource, MusicBackend, PopupTransitionProgress
 
 - `static let shared` (Views/NowPlaying/FlightVideo.swift:9)
 - `func prepare(_ url: URL?)` (Views/NowPlaying/FlightVideo.swift:14)
@@ -466,7 +466,7 @@ Declared: `Views/NowPlaying/FlightVideo.swift:39`
 
 Used by 1 files: `Views/NowPlaying/NativeMorphDriver.swift` 2
 
-Uses: AMRFlightCover, AnimatedArtworkService, FlightFramePump, FlightVideoPrewarm, FrameVideoSource, MusicBackend, PopupTransitionProgress
+Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoPrewarm, FrameVideoSource, MusicBackend, PopupTransitionProgress
 
 - `override class var layerClass: AnyClass` (Views/NowPlaying/FlightVideo.swift:40)
 - `init(url: URL, startAt: CMTime? = nil)` (Views/NowPlaying/FlightVideo.swift:44)
@@ -659,7 +659,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:1602`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1605)
 - `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1616)
@@ -734,7 +734,7 @@ Declared: `Views/NowPlaying/NativeMorphDriver.swift:34`
 
 Used by 2 files: `Views/NowPlaying/PopupTransition.swift` 9, `Views/NowPlaying/SharedGlassController.swift` 1
 
-Uses: AnimatedArtworkService, ArtMorphController, Design, Design.Shared, FlightVideoView, GlassMorph, LaunchHooks, MusicBackend, PopupTransitionProgress, SharedGlassController
+Uses: ArtMorphController, Covers, Design, Design.Shared, FlightVideoView, GlassMorph, LaunchHooks, MusicBackend, PopupTransitionProgress, SharedGlassController
 
 - `static var artActiveThisFlight: Bool` (Views/NowPlaying/NativeMorphDriver.swift:93)
 - `static var glassActiveThisFlight: Bool` (Views/NowPlaying/NativeMorphDriver.swift:94)
@@ -870,7 +870,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:12`
 
 Used by 1 files: `Views/NowPlaying/NativeNowPlaying.swift` 1
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AnimatedArtworkService, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `let song: Song` (Views/NowPlaying/NowPlayingView.swift:13)
 - `let artists: String` (Views/NowPlaying/NowPlayingView.swift:14)
@@ -2396,7 +2396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:43`
+- Covers: `Backend/Artwork/Covers.swift:44`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Store/ImageStore.swift:242`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
@@ -2772,7 +2772,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:15`
+- Covers: `Backend/Artwork/Covers.swift:16`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
