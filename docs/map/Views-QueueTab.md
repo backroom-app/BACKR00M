@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (7), Views-Settings (4), Backend-Support (3), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Downloads (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (6), Views-Settings (4), Backend-Support (3), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Downloads (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -96,9 +96,9 @@ Declared: `Views/QueueTab/QueueFileRows.swift:8`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 1
 
-Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, Covers, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
+Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, Covers, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
 
-- `var body: some View` (Views/QueueTab/QueueFileRows.swift:18)
+- `var body: some View` (Views/QueueTab/QueueFileRows.swift:17)
 
 ### QueueTabView (struct)
 

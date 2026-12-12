@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Library`: 11 files, 59 types, 194 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Backend-Library (14), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (52), Core-Shared (43), Core-Library (25), Views-Album (21), Views-Artist (14), Backend-Library (13), Backend-Playback (12), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (9), Views-Album (8), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -119,7 +119,7 @@ Declared: `Views/Library/LibraryPins.swift:157`
 
 Used by 4 files: `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `let name: String` (Views/Library/LibraryPins.swift:172)
 - `var from: From` (Views/Library/LibraryPins.swift:173)
@@ -132,7 +132,7 @@ Declared: `Views/Library/LibraryPins.swift:158`
 
 Used by: no other file.
 
-Uses: ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 Cases: library, search, tracker
 
@@ -468,7 +468,7 @@ Declared: `Views/Library/LibraryPins.swift:5`
 
 Used by 3 files: `Views/Library/LibraryHome.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Library/PlaylistsView.swift` 1
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LibraryPins.swift:6)
 - `private(set) var pins: [LibraryPin]` (Views/Library/LibraryPins.swift:11)
@@ -615,7 +615,7 @@ Declared: `Views/Library/LibraryPins.swift:84`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LibraryPins.swift:85)
 - `var editing` (Views/Library/LibraryPins.swift:86)
@@ -637,7 +637,7 @@ Declared: `Views/Library/LibraryPins.swift:90`
 
 Used by 1 files: `Views/Album/AlbumActionMenu.swift` 1
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinMenuItem, PinMenuItem.Spot, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `let pin: LibraryPin` (Views/Library/LibraryPins.swift:91)
 - `var body: some View` (Views/Library/LibraryPins.swift:94)
@@ -648,7 +648,7 @@ Declared: `Views/Library/LibraryPins.swift:108`
 
 Used by 2 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailView.swift` 2
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `let pin: LibraryPin` (Views/Library/LibraryPins.swift:111)
 - `let spot: Spot` (Views/Library/LibraryPins.swift:112)
@@ -660,7 +660,7 @@ Declared: `Views/Library/LibraryPins.swift:109`
 
 Used by: no other file.
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 Cases: pin, unpin
 
@@ -696,7 +696,7 @@ Declared: `Views/Library/LibraryPins.swift:136`
 
 Used by 2 files: `Views/Library/LibraryHome.swift` 2, `Views/Library/PlaylistsView.swift` 1
 
-Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, MediaLibrary, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
+Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, Design.Artist, FileDefaults, LibraryListsMemo, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Library/LibraryPins.swift:137)
 - `var managesPins` (Views/Library/LibraryPins.swift:138)
