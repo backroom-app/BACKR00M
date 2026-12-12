@@ -75,7 +75,7 @@ for run in 0..<400 {
     var log: [String] = []
     for _ in 0..<40 {
         let change: LibraryChange
-        switch Int.random(in: 0..<20) {
+        switch Int.random(in: 0..<21) {
         case 0..<5:
             last = randomList()
             change = .albums(last)
@@ -101,6 +101,9 @@ for run in 0..<400 {
         case 15..<18:
             change = .favorite(song(songIDs.randomElement()!, album: titles.randomElement()!), Bool.random())
             log.append("favorite")
+        case 18:
+            change = .favoriteToggled(song(songIDs.randomElement()!, album: titles.randomElement()!))
+            log.append("star tap")
         default:
             let picked = songIDs.shuffled().prefix(Int.random(in: 0...8))
             let ordered = picked.prefix(Int.random(in: 0...picked.count))
