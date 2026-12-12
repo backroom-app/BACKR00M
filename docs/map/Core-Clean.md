@@ -405,7 +405,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failure (3 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
 
 ### finish (9 types)

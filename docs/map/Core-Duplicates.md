@@ -84,8 +84,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:74`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:32`
 
-### automatic (2 types)
+### automatic (3 types)
 
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:684`
 
