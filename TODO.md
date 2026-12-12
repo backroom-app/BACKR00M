@@ -143,7 +143,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) 81 owner reports fixed by six helpers (Home, Sheets, Now Playing, Social, History, Pages), each with a check in gate.sh or a No-test reason. Written on Linux; the IPA job compiles them. Owner to tick each item on the check page.
 - [ ] Partly done: 60 (school page drop after the slide, cause not proven), 62 (only the spacing; song list styles left for the design pass), 71 (favorite four use Library's tile corner).
 - [x] The Social friend icons have hand-drawn copies; person.badge.plus, person.badge.clock and calendar.badge.clock were traced again whole (Dec 12, the renders now leave room on the right).
-- [ ] (?) Name Sessions by Place adds 0.8 MB (bundled GeoNames town list, CC BY 4.0); privacy policy may mention on-phone location.
+- [ ] (?) Name Sessions by Place adds 0.8 MB (bundled GeoNames town list, CC BY 4.0). The privacy policy now says the app uses location while open to name sessions, worked out on the phone, never leaving it (docs/legal/PRIVACY.md, website/privacy.html, Dec 12): owner to read that paragraph. The App Store privacy answers need no location entry while it never leaves the phone.
 - [ ] Module scripts run on the main thread (`@MainActor ModuleEngine`): a slow module freezes the app. The Debug freeze log (Settings › Debug) shows it if so.
 - [ ] Now Playing tips in NowPlayingView and UpNextList should move to `.anchoredTip` (in `scripts/tip-anchor-one-path.baseline`).
 
