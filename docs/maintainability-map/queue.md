@@ -69,7 +69,7 @@ U8 (nit; harness-6). 543eb934's Test-edit says the red could only be a build err
 
 U9 (nit; star-3). setFavorite's keep and order work is checked by nothing (five plants pass: keep dropped, order insert dropped, order appended last, an unfavorite keeping its order entry). The store feed rewrites both in the same call in the app. Decide one owner: either check them (favoriteSongs.first after a tap; a streamed song readable from state after a tap) or delete that work from setFavorite and say the feed owns it.
 
-U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swift:99-105). Add it.
+closed: the commit "library-commit's fuzz also taps the star" (id in a later commit) U10 (nit; star-5). library-commit's fuzz never picks .favoriteToggled (main.swift:99-105). Add it.
 
 V LIST (found by me in the Gate log of 29803409, sent Dec 12 13:19 UTC):
 
