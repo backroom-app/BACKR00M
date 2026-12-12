@@ -369,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isCurrent (2 types)
 
 - SongCover: `Core/Artwork/SongCover.swift:87`
-- Work.Lane: `Backend/Work/Work.swift:34`
+- Work.Lane: `Backend/Work/Work.swift:35`
 
 ### known (3 types)
 
@@ -377,10 +377,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:115`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
-### latest (3 types)
+### latest (4 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
 - NewestAnswer: `Core/Work/Newest.swift:12`
+- NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
 ### left (3 types)
@@ -536,4 +537,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### wait (2 types)
 
 - CoverMisses: `Core/Artwork/SongCover.swift:144`
-- Work.Latch: `Backend/Work/Work.swift:20`
+- Work.Latch: `Backend/Work/Work.swift:21`

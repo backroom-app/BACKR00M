@@ -620,13 +620,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### forget (5 types)
+### forget (6 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
 
 ### free (2 types)
 
@@ -788,7 +789,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Work/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:56`
 
 ### recent (3 types)
 
