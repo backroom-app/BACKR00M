@@ -404,11 +404,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
-### failure (3 types)
+### failure (4 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
+- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
 ### finish (9 types)
 
@@ -612,7 +613,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:280`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
