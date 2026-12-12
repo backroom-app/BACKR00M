@@ -126,10 +126,7 @@ struct LibraryWriter: Sendable {
         merge: { albums, title, artist in
             Work.io.write { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
         },
-        favorite: { item, on in
-            let store = FavoritesStore.shared
-            if store.isFavorite(songID: item.id) != on { store.toggle(LibraryWrite(), item) }
-        },
+        favorite: { item, on in FavoritesStore.shared.set(LibraryWrite(), item, favorite: on) },
         remember: { items in FavoritesStore.shared.remember(LibraryWrite(), items) },
         unmerge: { recordID in
             Work.io.write { DatabaseStore.unmergeAlbums(recordID: recordID) }

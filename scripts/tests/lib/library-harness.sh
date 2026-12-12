@@ -14,6 +14,9 @@ library_harness() {
       print -r -- '        let key = Self.stableKey(item.id)'
       print -r -- '        if favorite.contains(key) { favorite.remove(key) } else { favorite.insert(key) }'
       print -r -- '    }'
+      print -r -- '    func set(_ write: borrowing LibraryWrite, _ item: MediaItem, favorite on: Bool) {'
+      print -r -- '        if favorite.contains(Self.stableKey(item.id)) != on { toggle(write, item) }'
+      print -r -- '    }'
       print -r -- '    var remembered: [String] = []'
       print -r -- '    func remember(_: borrowing LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
       awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift

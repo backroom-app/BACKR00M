@@ -268,11 +268,10 @@ struct RowDownloadAccessory: View {
 }
 
 private struct RowFavoriteMark: View {
-    @ObservedObject private var favorites = FavoritesStore.shared
     let song: Song
 
     var body: some View {
-        if let id = song.sourceID, favorites.isFavorite(songID: id) {
+        if let id = song.sourceID, LibraryState.shared.isFavorite(id) {
             Image(icon: FavoriteSymbol.state(true))
                 .resizable()
                 .scaledToFit()
