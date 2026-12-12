@@ -14,10 +14,6 @@ enum Activity {
     }
 }
 
-enum AlbumOrder {
-    static func titleBefore(_ l: String, _ r: String) -> Bool { l.localizedStandardCompare(r) == .orderedAscending }
-}
-
 enum Work {
     final class Lane: Sendable {
         func write(_ body: @escaping @Sendable () -> Void) { body() }

@@ -25,7 +25,7 @@ library_harness() {
     print -r -- '}'
     sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
   } > $dir/real.swift
-  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
     "$app/Backend/State/LibraryState.swift")
   harness_flags=()
   if [[ $mode == stand-in ]]; then
