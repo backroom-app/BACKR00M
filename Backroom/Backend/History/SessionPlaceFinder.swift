@@ -26,7 +26,6 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     func find(end: Bool, for id: UUID) {
-        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active else { return }
         perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus),
                            on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
     }
