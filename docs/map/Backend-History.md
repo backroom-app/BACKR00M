@@ -495,8 +495,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
 
-### loaded (3 types)
+### loaded (4 types)
 
+- FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
 - LibraryFiles: `Backend/State/LibraryState.swift:768`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
