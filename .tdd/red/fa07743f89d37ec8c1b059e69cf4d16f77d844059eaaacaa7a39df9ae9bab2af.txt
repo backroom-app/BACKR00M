@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-12T07:25:59Z
+head: 9bda4f7654631d8c8d772244744d2fc780578378
+exit: 1
+failure:
+◇ Test freshInstallGetsBoth() started.
+◇ Test removedAfterOfferedNeverComesBack() started.
+◇ Test existingInstallWithNoModulesGetsNone() started.
+◇ Test existingInstallKeepsWhatItHas() started.
+◇ Test offeringRecordsOnce() started.
+◇ Test oneInstallAtATime() started.
+◇ Test existingInstallWithOtherModulesGetsNone() started.
+◇ Test installedByIDFromAnyAddressIsOfferedAndUntouched() started.
+◇ Test freshInstallSecondLaunch() started.
+✔ Test freshInstallGetsBoth() passed after 0.001 seconds.
+✔ Test addressesSavedByOlderBuildsCount() passed after 0.001 seconds.
+✔ Test removedAfterOfferedNeverComesBack() passed after 0.001 seconds.
+✔ Test oneInstallAtATime() passed after 0.001 seconds.
+✔ Test offeringRecordsOnce() passed after 0.001 seconds.
+✔ Test installedByIDFromAnyAddressIsOfferedAndUntouched() passed after 0.001 seconds.
+✔ Test freshInstallSecondLaunch() passed after 0.001 seconds.
+✘ Test existingInstallWithOtherModulesGetsNone() recorded an issue at DefaultModulesTests.swift:30:9: Expectation failed: (ids(first) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ a phone that had a module list before this build may have removed the defaults: nothing is installed
+✘ Test existingInstallKeepsWhatItHas() recorded an issue at DefaultModulesTests.swift:47:9: Expectation failed: (ids(plan) → ["web-catalog"]).isEmpty → false
+↳ a YouTube Music added before this build is kept, and the trackers module is not added
+✘ Test existingInstallWithNoModulesGetsNone() recorded an issue at DefaultModulesTests.swift:39:9: Expectation failed: (ids(first) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ a phone whose user removed every module keeps an empty module list, so nothing comes back
+✘ Test existingInstallWithOtherModulesGetsNone() recorded an issue at DefaultModulesTests.swift:31:9: Expectation failed: (first.offered → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["youtube-music-direct", "web-catalog"]
+↳ both defaults are recorded as offered at once
+✘ Test existingInstallWithNoModulesGetsNone() recorded an issue at DefaultModulesTests.swift:40:9: Expectation failed: (first.offered → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["youtube-music-direct", "web-catalog"]
+✘ Test existingInstallKeepsWhatItHas() recorded an issue at DefaultModulesTests.swift:48:9: Expectation failed: (plan.offered → ["youtube-music-direct"]) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["web-catalog"]
+✘ Test existingInstallWithNoModulesGetsNone() recorded an issue at DefaultModulesTests.swift:42:9: Expectation failed: (ids(second) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ and the next launch installs nothing either
+✘ Test existingInstallWithOtherModulesGetsNone() recorded an issue at DefaultModulesTests.swift:33:9: Expectation failed: (ids(second) → ["youtube-music-direct", "web-catalog"]).isEmpty → false
+↳ and the next launch installs nothing either
+✘ Test existingInstallKeepsWhatItHas() failed after 0.001 seconds with 2 issues.
+✘ Test existingInstallWithNoModulesGetsNone() failed after 0.002 seconds with 3 issues.
+✘ Test existingInstallWithOtherModulesGetsNone() recorded an issue at DefaultModulesTests.swift:34:9: Expectation failed: (second.offered → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["youtube-music-direct", "web-catalog"]
+✘ Test existingInstallWithOtherModulesGetsNone() failed after 0.002 seconds with 4 issues.
+✘ Suite DefaultModulesTests failed after 0.002 seconds with 9 issues.
+✘ Test run with 10 tests in 1 suite failed after 0.002 seconds with 9 issues.
