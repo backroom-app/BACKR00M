@@ -1,0 +1,838 @@
+import json
+import os
+import re
+import sys
+from collections import Counter, defaultdict
+
+SOURCE = "Backroom"
+OUT = "docs/map"
+API_DOC = "docs/API.md"
+SPLIT_ROOTS = ("Backend", "Core", "Views")
+EXCLUDED = (
+    ("Views/MCUI", "the literal port of Apple's Now Playing code"),
+    ("Views/Settings/Chroma", "the literal port of Chroma's settings code"),
+)
+COMMON = {
+    "init", "body", "id", "description", "hash", "encode", "decode", "makeUIView", "updateUIView",
+    "makeCoordinator", "shared", "makeUIViewController", "updateUIViewController", "hashValue",
+    "debugDescription", "deinit", "subscript",
+}
+MAX_TYPES = 25
+FUNCS = defaultdict(set)
+REWRITE = "python3 scripts/code-map.py --write"
+KEYWORDS = {
+    "func", "var", "let", "init", "subscript", "static", "class", "struct", "enum", "actor", "protocol",
+    "extension", "case", "where", "some", "any", "typealias", "associatedtype",
+}
+MODS = r"(?:(?:public|private|fileprivate|internal|open|package|final|indirect|nonisolated|static|class|override|mutating|nonmutating|lazy|weak|unowned|dynamic|required|convenience|optional|unsafe|distributed|isolated|consuming|borrowing)(?:\((?:set|unsafe)\))?[ \t]+)*"
+ATTRS = r"(?:@[\w.]+(?:\([^()\n]*(?:\([^()\n]*\)[^()\n]*)*\))?[ \t]+)*"
+HEADER = re.compile(r"[ \t]*" + ATTRS + MODS + r"(struct|class|enum|actor|protocol|extension)[ \t]+([A-Za-z_][\w.]*)")
+MEMBER = re.compile(r"[ \t]*" + ATTRS + "(" + MODS + r")(func|var|let|init|subscript)\b")
+CASE = re.compile(r"[ \t]*(?:indirect[ \t]+)?case[ \t]+")
+WORD = re.compile(r"[A-Za-z_]\w*")
+PRIVATE = re.compile(r"\b(?:private|fileprivate)\b(?!\()")
+
+
+def scan(raw):
+    n = len(raw)
+    nocomment = list(raw)
+    blanked = list(raw)
+    stack = [("code", 0)]
+    i = 0
+    while i < n:
+        mode = stack[-1]
+        c = raw[i]
+        if mode[0] == "code":
+            if raw.startswith("//", i):
+                j = raw.find("\n", i)
+                j = n if j < 0 else j
+                for k in range(i, j):
+                    nocomment[k] = " "
+                    blanked[k] = " "
+                i = j
+                continue
+            if raw.startswith("/*", i):
+                depth, j = 0, i
+                while j < n:
+                    if raw.startswith("/*", j):
+                        depth += 1
+                        j += 2
+                    elif raw.startswith("*/", j):
+                        depth -= 1
+                        j += 2
+                        if depth == 0:
+                            break
+                    else:
+                        j += 1
+                for k in range(i, min(j, n)):
+                    if raw[k] != "\n":
+                        nocomment[k] = " "
+                        blanked[k] = " "
+                i = j
+                continue
+            m = re.match(r'(#*)("""|")', raw[i:i + 8]) if c in '#"' else None
+            if m:
+                stack.append(("raw" if m.group(1) else "str", m.group(2), m.group(1)))
+                i += len(m.group(0))
+                continue
+            if c == "(":
+                stack[-1] = ("code", mode[1] + 1)
+            elif c == ")" and len(stack) > 1:
+                if mode[1] == 0:
+                    stack.pop()
+                    i += 1
+                    continue
+                stack[-1] = ("code", mode[1] - 1)
+            i += 1
+            continue
+        _, quote, hashes = mode
+        if raw.startswith(quote + hashes, i):
+            stack.pop()
+            i += len(quote) + len(hashes)
+            continue
+        if raw.startswith("\\" + hashes + "(", i):
+            for k in range(i, i + len(hashes) + 2):
+                blanked[k] = " "
+            stack.append(("code", 0))
+            i += len(hashes) + 2
+            continue
+        if raw.startswith("\\" + hashes, i) and i + len(hashes) + 1 < n:
+            for k in range(i, i + len(hashes) + 2):
+                if raw[k] != "\n":
+                    blanked[k] = " "
+            i += len(hashes) + 2
+            continue
+        if c == "\n" and quote == '"':
+            stack.pop()
+            i += 1
+            continue
+        if c != "\n":
+            blanked[i] = " "
+        i += 1
+    return "".join(nocomment), "".join(blanked)
+
+
+def category_of(rel):
+    parts = rel.split("/")
+    if parts[0] in SPLIT_ROOTS:
+        return parts[0] if len(parts) == 2 else f"{parts[0]}-{parts[1]}"
+    return parts[0] if len(parts) > 1 else "App"
+
+
+def excluded(rel):
+    return any(rel == e or rel.startswith(e + "/") for e, _ in EXCLUDED)
+
+
+def list_files(base):
+    out = []
+    for dirpath, dirs, files in os.walk(base):
+        dirs.sort()
+        for name in sorted(files):
+            if name.endswith(".swift"):
+                rel = os.path.relpath(os.path.join(dirpath, name), base).replace(os.sep, "/")
+                if not excluded(rel):
+                    out.append(rel)
+    return sorted(out)
+
+
+def signature_end(text, start, is_func):
+    depth = 0
+    i, n = start, len(text)
+    while i < n:
+        c = text[i]
+        if c in "([":
+            depth += 1
+        elif c in ")]":
+            depth -= 1
+        elif depth <= 0:
+            if c in "{;\n" or (c == "}" and depth <= 0):
+                return i
+            if not is_func and c == "=" and not text.startswith("==", i):
+                return i
+        i += 1
+    return n
+
+
+def clean_signature(text):
+    text = re.sub(r"@[\w.]+(?:\([^()]*(?:\([^()]*\)[^()]*)*\))?\s*", "", text)
+    return re.sub(r"\s+", " ", text).strip()
+
+
+def member_name(kind, sig):
+    if kind in ("init", "subscript"):
+        return kind
+    m = re.search(r"\bfunc\s+([^\s(<]+)", sig) if kind == "func" else re.search(r"\b(?:var|let)\s+\(?\s*`?([A-Za-z_]\w*)", sig)
+    return m.group(1) if m else ""
+
+
+def parse_file(rel, raw):
+    nocomment, text = scan(raw)
+    line_starts = [0]
+    for m in re.finditer("\n", raw):
+        line_starts.append(m.end())
+
+    def line_of(pos):
+        lo, hi = 0, len(line_starts) - 1
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if line_starts[mid] <= pos:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo + 1
+
+    decls = []
+    members = []
+    cases = []
+    stack = []
+    pending = None
+    for m in re.finditer(r"[{};\n]|\A", text):
+        pos = m.end()
+        tok = m.group(0)
+        if tok == "{":
+            stack.append(pending or ("block",))
+            pending = None
+        elif tok == "}":
+            if stack:
+                stack.pop()
+        top = stack[-1] if stack else ("file",)
+        h = HEADER.match(text, pos)
+        if h and h.group(2) not in KEYWORDS and top[0] in ("file", "type"):
+            kind, name = h.group(1), h.group(2)
+            prefix = text[pos:h.start(1)]
+            private = bool(PRIVATE.search(prefix))
+            if top[0] == "file":
+                qual = name
+            else:
+                qual = f"{top[1]}.{name}" if top[1] else None
+            if kind != "extension" and top[0] == "type" and top[1] is None:
+                qual = None
+            if private and kind != "extension":
+                qual = None
+            if qual:
+                decls.append({"type": qual, "kind": kind, "file": rel, "line": line_of(h.start(1)), "privateExtension": private and kind == "extension"})
+            pending = ("type", qual, kind, private and kind == "extension")
+            continue
+        if top[0] != "type" or not top[1] or top[3]:
+            continue
+        mm = MEMBER.match(text, pos)
+        if mm:
+            if PRIVATE.search(mm.group(1)):
+                continue
+            kind = mm.group(2)
+            start = mm.start(1)
+            end = signature_end(text, mm.end(2), kind in ("func", "init", "subscript"))
+            sig = clean_signature(nocomment[start:end])
+            members.append({"type": top[1], "kind": kind, "name": member_name(kind, sig), "sig": sig,
+                            "file": rel, "line": line_of(mm.start(2)), "override": "override" in mm.group(1).split()})
+            continue
+        if top[2] == "enum":
+            cm = CASE.match(text, pos)
+            if cm:
+                end = signature_end(text, cm.end(), True)
+                depth, part, names = 0, "", []
+                for ch in text[cm.end():end] + ",":
+                    if ch in "([":
+                        depth += 1
+                    elif ch in ")]":
+                        depth -= 1
+                    if ch == "," and depth == 0:
+                        w = WORD.match(part.strip())
+                        if w:
+                            names.append(w.group(0))
+                        part = ""
+                    else:
+                        part += ch
+                cases.extend((top[1], c) for c in names)
+    words = Counter(WORD.findall(text))
+    return decls, members, cases, words
+
+
+def collect(root):
+    base = os.path.join(root, SOURCE)
+    files = list_files(base)
+    types = {}
+    file_words = {}
+    file_types = defaultdict(set)
+    for rel in files:
+        raw = open(os.path.join(base, rel), encoding="utf-8").read()
+        decls, members, cases, words = parse_file(rel, raw)
+        file_words[rel] = words
+        for d in decls:
+            t = types.setdefault(d["type"], {"name": d["type"], "kind": None, "decls": [], "members": [], "cases": []})
+            t["decls"].append({"kind": d["kind"], "file": rel, "line": d["line"]})
+            if d["kind"] != "extension" and t["kind"] is None:
+                t["kind"] = d["kind"]
+            file_types[rel].add(d["type"])
+        for mb in members:
+            types[mb["type"]]["members"].append(mb)
+        for owner, c in cases:
+            if c not in types[owner]["cases"]:
+                types[owner]["cases"].append(c)
+    for name, t in types.items():
+        home = [d for d in t["decls"] if d["kind"] != "extension"]
+        t["app"] = bool(home)
+        t["category"] = category_of(home[0]["file"]) if home else None
+        t["files"] = sorted({d["file"] for d in t["decls"]})
+        t["simple"] = name.split(".")[-1]
+    by_simple = defaultdict(list)
+    for name, t in types.items():
+        if t["app"]:
+            by_simple[t["simple"]].append(name)
+    for name, t in types.items():
+        t["traced"] = t["app"] and len(by_simple[t["simple"]]) == 1
+    traced = {t["simple"]: name for name, t in types.items() if t["traced"]}
+    for name, t in types.items():
+        own = set(t["files"])
+        t["usedBy"] = {}
+        if t["traced"]:
+            for rel, words in file_words.items():
+                if rel not in own and words.get(t["simple"]):
+                    t["usedBy"][rel] = words[t["simple"]]
+        names = set()
+        for rel in own:
+            for w in file_words[rel]:
+                if w in traced and traced[w] != name and not traced[w].startswith(name + ".") and not name.startswith(traced[w] + "."):
+                    names.add(traced[w])
+        t["uses"] = sorted(names) if t["app"] else []
+    return files, types, file_words
+
+
+API_LINE = re.compile(r"^- (.+?): `([^`]+)` (?:—|--|-) (.+)$")
+
+
+def read_apis(root):
+    path = os.path.join(root, API_DOC)
+    if not os.path.exists(path):
+        return []
+    apis = []
+    for line in open(path, encoding="utf-8"):
+        m = API_LINE.match(line.rstrip("\n"))
+        if m:
+            rel = m.group(2).strip()
+            rel = rel[len(SOURCE) + 1:] if rel.startswith(SOURCE + "/") else rel
+            apis.append({"name": m.group(1).strip(), "path": m.group(2).strip(), "file": rel, "says": m.group(3).strip()})
+    return apis
+
+
+def api_view(apis, files, types, file_words):
+    present = set(files)
+    for api in apis:
+        api["built"] = api["file"] in present
+        api["types"] = sorted(n for n, t in types.items() if any(d["file"] == api["file"] and d["kind"] != "extension" for d in t["decls"]))
+        users = set()
+        for n in api["types"]:
+            users |= set(types[n]["usedBy"])
+        members = []
+        for n, t in sorted(types.items()):
+            for mb in t["members"]:
+                if mb["file"] == api["file"]:
+                    callers = sorted(f for f in users if f != api["file"] and mb["name"] and file_words[f].get(mb["name"]))
+                    members.append({"type": n, "sig": mb["sig"], "line": mb["line"], "callers": callers})
+        members.sort(key=lambda m: m["line"])
+        api["members"] = members
+        api["users"] = sorted(users - {api["file"]})
+    api_files = {a["file"] for a in apis}
+    loose = defaultdict(list)
+    for n, t in sorted(types.items()):
+        if not t["traced"] or not (t["category"] or "").startswith("Backend"):
+            continue
+        home = {d["file"] for d in t["decls"] if d["kind"] != "extension"}
+        if home & api_files:
+            continue
+        for f in t["usedBy"]:
+            if f.startswith("Views/"):
+                loose[f].append(n)
+    loose = {f: sorted(ns) for f, ns in sorted(loose.items())}
+    return apis, loose
+
+
+def loose_count(loose):
+    return sum(len(v) for v in loose.values())
+
+
+def apis_markdown(apis, loose):
+    out = [f"# APIs and loose ends", "",
+           f"The APIs listed in `{API_DOC}`, each with its functions and properties and the files that call them, then the loose "
+           f"ends. Written from the code by `{REWRITE}`.", "",
+           f"Loose ends: {loose_count(loose)} (a screen file under `{SOURCE}/Views` naming a type from `{SOURCE}/Backend` that no "
+           f"API file declares; {len(loose)} screen files have one or more).", "",
+           "## APIs", ""]
+    if not apis:
+        out += [f"No API is listed in `{API_DOC}` yet.", ""]
+    for api in apis:
+        out += [f"### {api['name']}", "", f"`{api['path']}`: {api['says']}", ""]
+        if not api["built"]:
+            out += ["Not built: the file is not there yet.", ""]
+            continue
+        out += ["Types: " + (", ".join(api["types"]) or "none"), "",
+                f"Used by {len(api['users'])} files: " + (", ".join(f"`{f}`" for f in api["users"]) or "none"), ""]
+        for mb in api["members"]:
+            who = ", ".join(f"`{f}`" for f in mb["callers"]) or "no caller found"
+            out.append(f"- {mb['type']}: `{mb['sig']}` (line {mb['line']}); called from {who}")
+        out.append("")
+    out += ["## Loose ends", "",
+            "Each screen file, and the backend types it names that are not declared in an API file.", ""]
+    for f, ns in loose.items():
+        out.append(f"- `{f}` ({len(ns)}): " + ", ".join(ns))
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def duplicates(types):
+    places = defaultdict(lambda: defaultdict(list))
+    for name, t in types.items():
+        for mb in t["members"]:
+            n = mb["name"]
+            if not n or mb["override"] or n in COMMON or not re.match(r"^[A-Za-z_]\w*$", n):
+                continue
+            places[n][name].append(f"{mb['file']}:{mb['line']}")
+            if mb["kind"] == "func":
+                FUNCS[n].add(name)
+    out = {}
+    for n, by_type in places.items():
+        if 2 <= len(by_type) <= MAX_TYPES:
+            out[n] = {tn: sorted(set(ps), key=sort_place) for tn, ps in sorted(by_type.items())}
+    return out
+
+
+def sort_place(p):
+    f, _, line = p.rpartition(":")
+    return (f, int(line))
+
+
+def categories_of(files):
+    cats = defaultdict(list)
+    for rel in files:
+        cats[category_of(rel)].append(rel)
+    return {c: sorted(fs) for c, fs in sorted(cats.items())}
+
+
+def folder_of(cat):
+    if cat == "App":
+        return f"{SOURCE}/App"
+    return f"{SOURCE}/" + cat.replace("-", "/", 1)
+
+
+def edges_between(types):
+    w = defaultdict(int)
+    for name, t in types.items():
+        if not t["traced"]:
+            continue
+        for rel in t["usedBy"]:
+            a = category_of(rel)
+            if a != t["category"]:
+                w[(a, t["category"])] += 1
+    return dict(sorted(w.items()))
+
+
+def top_types(cat, types, k=6):
+    mine = [t for t in types.values() if t["category"] == cat and "." not in t["name"]]
+    mine.sort(key=lambda t: (-len(t["usedBy"]), t["name"]))
+    return [t["name"] for t in mine[:k]]
+
+
+def file_line(d):
+    return f"`{d['file']}:{d['line']}`"
+
+
+def category_markdown(cat, files, types, dups, edges, cats):
+    mine = sorted((t for t in types.values() if t["category"] == cat), key=lambda t: t["name"])
+    nmem = sum(len(t["members"]) for t in mine)
+    uses = sorted(((b, w) for (a, b), w in edges.items() if a == cat), key=lambda x: (-x[1], x[0]))
+    used = sorted(((a, w) for (a, b), w in edges.items() if b == cat), key=lambda x: (-x[1], x[0]))
+    out = [f"# {cat}", "",
+           f"Folder `{folder_of(cat)}`: {len(files)} files, {len(mine)} types, {nmem} members (not private). "
+           f"Written from the code by `{REWRITE}`; the check fails when it is out of date. Paths are under `{SOURCE}/`.", ""]
+    if uses:
+        out += ["Uses types from: " + ", ".join(f"{b} ({w})" for b, w in uses) + ".", ""]
+    if used:
+        out += ["Its types are used from: " + ", ".join(f"{a} ({w})" for a, w in used) + ".", ""]
+    out += ["## Files", ""]
+    by_file = defaultdict(list)
+    for t in types.values():
+        for d in t["decls"]:
+            by_file[d["file"]].append(t["name"] + (" (extension)" if d["kind"] == "extension" else ""))
+    for rel in files:
+        names = sorted(set(by_file.get(rel, [])))
+        out.append(f"- `{rel}`: " + (", ".join(names) if names else "no types"))
+    out += ["", "## Types", ""]
+    for t in mine:
+        out += type_block(t)
+    foreign = []
+    for t in sorted(types.values(), key=lambda t: t["name"]):
+        if t["category"] == cat:
+            continue
+        here = [d for d in t["decls"] if category_of(d["file"]) == cat]
+        if here:
+            foreign.append((t, here))
+    if foreign:
+        out += ["## Extensions here of types from elsewhere", ""]
+        for t, here in foreign:
+            where = f"from {t['category']}" if t["category"] else "a system type"
+            out += [f"### {t['name']} ({where})", "", "Extended in: " + ", ".join(file_line(d) for d in here), ""]
+            files_here = {d["file"] for d in here}
+            for mb in sorted(t["members"], key=lambda m: (m["file"], m["line"])):
+                if mb["file"] in files_here:
+                    out.append(f"- `{mb['sig']}` ({mb['file']}:{mb['line']})")
+            out.append("")
+    names_here = sorted(n for n, by_type in dups.items()
+                        if any(category_of(sort_place(p)[0]) == cat for ps in by_type.values() for p in ps))
+    if names_here:
+        out += ["## Same name in several places", "",
+                "Names declared here that other types declare too. Check whether one of them already does what you need.", ""]
+        for n in names_here:
+            out += dup_block(n, dups[n])
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def type_block(t):
+    home = [d for d in t["decls"] if d["kind"] != "extension"]
+    ext = [d for d in t["decls"] if d["kind"] == "extension"]
+    out = [f"### {t['name']} ({t['kind']})", "", "Declared: " + ", ".join(file_line(d) for d in home)]
+    if ext:
+        out[-1] += "; extended: " + ", ".join(file_line(d) for d in ext)
+    out.append("")
+    if not t["traced"]:
+        out += ["Used by: not traced (another type has the same name).", ""]
+    elif t["usedBy"]:
+        out += [f"Used by {len(t['usedBy'])} files: " + ", ".join(f"`{f}` {c}" for f, c in sorted(t["usedBy"].items())), ""]
+    else:
+        out += ["Used by: no other file.", ""]
+    if t["uses"]:
+        out += ["Uses: " + ", ".join(t["uses"]), ""]
+    if t["cases"]:
+        out += ["Cases: " + ", ".join(t["cases"]), ""]
+    for mb in sorted(t["members"], key=lambda m: (m["file"], m["line"])):
+        out.append(f"- `{mb['sig']}` ({mb['file']}:{mb['line']})")
+    if t["members"]:
+        out.append("")
+    return out
+
+
+def dup_block(n, by_type):
+    out = [f"### {n} ({len(by_type)} types)", ""]
+    for tn, ps in by_type.items():
+        out.append(f"- {tn}: " + ", ".join(f"`{p}`" for p in ps))
+    out.append("")
+    return out
+
+
+def ranked_dups(dups, funcs=None):
+    items = []
+    for n, by_type in dups.items():
+        fn = FUNCS.get(n, set())
+        if funcs is None:
+            items.append((n, by_type))
+        elif funcs and len(fn) >= 2:
+            items.append((n, {tn: ps for tn, ps in by_type.items() if tn in fn}))
+        elif not funcs and len(fn) < 2:
+            items.append((n, by_type))
+    return sorted(items, key=lambda kv: (-len(kv[1]), kv[0]))
+
+
+def index_markdown(cats, types, dups, edges, apis=(), loose=None):
+    loose = loose or {}
+    built = sum(1 for a in apis if a["built"])
+    out = [f"Loose ends: {loose_count(loose)}", "", "# Code map", "",
+           f"Loose ends are screen files naming a backend type that no API declares ({len(loose)} screen files). "
+           f"APIs listed in `{API_DOC}`: {len(apis)}, {built} built. Both are on [APIs.md](APIs.md).", "",
+           f"Every type and every non-private function and property in `{SOURCE}/`, by folder, with who uses what. "
+           f"Written from the code by `{REWRITE}`; `python3 scripts/code-map.py --check` fails when it is out of date. "
+           "Read the folder's page before writing something new: what you need may already exist under another name. "
+           "`network.html` draws the folders and the lines between them; `map.json` holds the same data.", "",
+           "## What is mapped", "",
+           f"- Every `.swift` file under `{SOURCE}/`. Each folder directly under `Backend`, `Core` and `Views` is its own page "
+           "(`Backend-Artwork` is `Backroom/Backend/Artwork`); `App`, `Debug` and `Vitrine` are one page each; files sitting "
+           "directly in `Backend`, `Core` or `Views` go on that root's page.",
+           ]
+    for e, why in EXCLUDED:
+        out.append(f"- Left out: `{SOURCE}/{e}` ({why}).")
+    out += [f"- Left out: files that are not Swift (the Objective-C files in `{SOURCE}/Vitrine`, assets, resources).",
+            "- Members: `func`, `var`, `let`, `init` and `subscript` declared directly in a type or an extension, not `private` "
+            "or `fileprivate` (`private(set)` counts); private types, private extensions and types inside functions are left out. "
+            "Enum cases are listed on one line. Signatures are the declaration as written, attributes dropped, cut at `{` "
+            "(and at `=` for properties). Read by patterns, not a compiler: a declaration packed after another on one line "
+            "can be missed.",
+            "- Used by: the files, other than the type's own, that name the type as a whole word, with the count. A type "
+            "whose name is shared by another type (nested types like `Coordinator`) is not traced. Uses: the traced types "
+            "its own files name.",
+            "- Same name in several places: a function or property name declared by two or more different types. Not listed: "
+            "`override`s, operators, the names " + ", ".join(f"`{c}`" for c in sorted(COMMON)) +
+            f", and any name declared by more than {MAX_TYPES} types.",
+            f"- APIs: the lines of `{API_DOC}` written as ``- <Name>: `<path/to/File.swift>` — <one plain line>``; a listed file "
+            "that is not there is shown as not built. An API's functions and properties are the members declared in its file; "
+            "a member's callers are the files that name one of the file's types and the member's name. Loose ends: a file under "
+            f"`{SOURCE}/Views` naming a traced type declared under `{SOURCE}/Backend` outside every API file; each file and type "
+            "pair counts once.", "",
+            "## Folders", "", "| Page | Folder | Files | Types | Members | Main types |", "|---|---|---|---|---|---|"]
+    for cat, files in cats.items():
+        mine = [t for t in types.values() if t["category"] == cat]
+        out.append(f"| [{cat}]({cat}.md) | `{folder_of(cat)}` | {len(files)} | {len(mine)} | "
+                   f"{sum(len(t['members']) for t in mine)} | {', '.join(top_types(cat, types)) or '-'} |")
+    total_members = sum(len(t["members"]) for t in types.values())
+    out += ["", f"{sum(len(f) for f in cats.values())} files, {sum(1 for t in types.values() if t['app'])} types, "
+            f"{total_members} members, {len(dups)} names declared in several places.", "",
+            "## Same name in several places, most first", "",
+            "The number is how many types declare the name. Each folder's page lists every place in full.", ""]
+    for title, funcs in (("Functions: two or more types declare a function of that name (only those types are listed)", True),
+                         ("Properties and the rest", False)):
+        out += [f"### {title}", ""]
+        for n, by_type in ranked_dups(dups, funcs):
+            out.append(f"- `{n}` ({len(by_type)}): " + ", ".join(
+                f"{tn} (`{ps[0]}`{' +' + str(len(ps) - 1) if len(ps) > 1 else ''})" for tn, ps in by_type.items()))
+        out.append("")
+    return "\n".join(out).rstrip("\n") + "\n"
+
+
+def as_json(cats, types, dups, edges, apis=(), loose=None):
+    tj = {}
+    for name, t in sorted(types.items()):
+        tj[name] = {
+            "kind": t["kind"] or "extension", "category": t["category"], "declared": t["decls"],
+            "members": [{k: mb[k] for k in ("kind", "name", "sig", "file", "line")} for mb in sorted(t["members"], key=lambda m: (m["file"], m["line"]))],
+            "cases": t["cases"], "traced": t["traced"], "usedBy": dict(sorted(t["usedBy"].items())), "uses": t["uses"],
+        }
+    def one(v):
+        return json.dumps(v, sort_keys=True, separators=(",", ":"))
+
+    def block(key, items, last=False):
+        rows = [f" {one(k)}:{one(v)}" for k, v in items]
+        return [f'"{key}":{{'] + [r + ("," if i < len(rows) - 1 else "") for i, r in enumerate(rows)] + ["}" + ("" if last else ",")]
+
+    lines = ["{", f'"source":{one(SOURCE)},']
+    lines += block("categories", [(c, {"folder": folder_of(c), "files": fs}) for c, fs in cats.items()])
+    lines += block("duplicates", [(n, {"functionTypes": len(FUNCS.get(n, ())), "places": dups[n]}) for n in sorted(dups)])
+    lines += [f'"edges":{one([{"from": a, "to": b, "weight": w} for (a, b), w in edges.items()])},']
+    lines += block("apis", [(a["name"], {k: a[k] for k in ("path", "says", "built", "types", "users", "members")}) for a in apis])
+    lines += [f'"looseEndCount":{loose_count(loose or {})},']
+    lines += block("looseEnds", list((loose or {}).items()))
+    lines += block("types", sorted(tj.items()), last=True)
+    return "\n".join(lines + ["}"]) + "\n"
+
+
+def html_data(cats, types, dups, edges, apis=(), loose=None):
+    loose = loose or {}
+    out = {"cats": [], "edges": [[a, b, w] for (a, b), w in edges.items()], "loose": [[f, ns] for f, ns in loose.items()],
+           "looseCount": loose_count(loose),
+           "apis": [[a["name"], a["path"], a["says"], a["built"], len(a["members"]), len(a["users"])] for a in apis]}
+    for cat, files in cats.items():
+        mine = sorted((t for t in types.values() if t["category"] == cat), key=lambda t: (-len(t["usedBy"]), t["name"]))
+        names = sorted(n for n, by_type in dups.items()
+                       if any(category_of(sort_place(p)[0]) == cat for ps in by_type.values() for p in ps))
+        out["cats"].append({
+            "name": cat, "folder": folder_of(cat), "files": len(files),
+            "members": sum(len(t["members"]) for t in mine),
+            "types": [[t["name"], t["kind"], len(t["members"]), len(t["usedBy"]) if t["traced"] else -1] for t in mine],
+            "dups": [[n, [[tn, ps[0]] for tn, ps in dups[n].items()]] for n in names],
+        })
+    return json.dumps(out, separators=(",", ":"), sort_keys=True)
+
+
+PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code map</title>
+<style>
+:root{--bg:#f6f6f3;--card:#ffffff;--ink:#1d1d1f;--soft:#6b6b70;--line:#b9b9c0;--hot:#2f6fdf;--warn:#c2410c;--band:#ececE7}
+@media (prefers-color-scheme: dark){:root{--bg:#121214;--card:#1f1f23;--ink:#f2f2f4;--soft:#a1a1aa;--line:#55555d;--hot:#7aa7ff;--warn:#fb923c;--band:#19191c}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif}
+header{padding:16px 16px 4px}
+h1{font-size:24px;margin:0 0 6px}
+p{margin:0 0 10px;color:var(--soft)}
+#map{position:relative;padding:0 16px 16px}
+svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
+#loose{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:16px;border:0;border-radius:18px;background:var(--warn);color:#fff;font:inherit;text-align:left;cursor:pointer}
+#loose b{display:block;font-size:44px;line-height:1.1}
+#loose span{font-size:15px}
+section{position:relative;border:2px solid var(--band);border-radius:18px;padding:12px;margin:0 0 14px}
+section h2{font-size:15px;margin:0 0 10px;color:var(--soft);font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+button.box{position:relative;z-index:1;min-height:64px;border:2px solid transparent;border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;padding:8px;text-align:left;cursor:pointer;word-break:break-word}
+button.box small{display:block;font-weight:400;color:var(--soft);font-size:12px}
+button.box.on{border-color:var(--hot)}
+button.box.near{border-color:var(--line)}
+button.box.dim{opacity:.35}
+.badge{position:absolute;top:-8px;right:-6px;min-width:26px;height:26px;border-radius:13px;background:var(--warn);color:#fff;font-size:13px;line-height:26px;text-align:center;padding:0 6px}
+#panel{position:fixed;left:0;right:0;bottom:0;max-height:62vh;overflow:auto;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:16px;box-shadow:0 -8px 30px rgba(0,0,0,.2);display:none}
+#panel.open{display:block}
+#panel h3{margin:0 0 4px;font-size:20px}
+#panel h4{margin:16px 0 6px;font-size:15px}
+#panel ul{margin:0;padding-left:18px}
+#panel li{margin:4px 0;word-break:break-word}
+#close{float:right;min-width:48px;min-height:44px;border:0;border-radius:12px;background:var(--band);color:var(--ink);font:inherit}
+.link{background:none;border:0;color:var(--hot);font:inherit;padding:6px 0;min-height:36px;text-decoration:underline;cursor:pointer}
+code{font-size:13px}
+#space{height:0}
+</style>
+</head>
+<body>
+<header>
+<h1>Code map</h1>
+</header>
+<button id="loose"><b></b><span></span></button>
+<header>
+<p>Each box is one folder of the app. Lines join folders whose code uses each other; thicker means more. The orange number is how many names in that folder are also used by other parts of the app for something with the same name: places where the same thing may have been written twice.</p>
+<p>Tap a box to see what is in it.</p>
+</header>
+<div id="map"><svg id="lines"></svg></div>
+<div id="space"></div>
+<div id="panel"></div>
+<script>
+const DATA = __DATA__;
+const GROUPS = [["Views","Screens"],["Backend","Work behind the screens"],["Core","Shared rules (no screen code)"],["Other","App start, Debug tools and Vitrine"]];
+const map = document.getElementById("map"), svg = document.getElementById("lines"), panel = document.getElementById("panel");
+const boxes = {};
+let picked = null;
+const groupOf = c => { const r = c.name.split("-")[0]; return ["Views","Backend","Core"].includes(r) ? r : "Other"; };
+const lb = document.getElementById("loose");
+lb.querySelector("b").textContent = "Loose ends: " + DATA.looseCount;
+lb.querySelector("span").textContent = `Screen files that reach into the backend without going through an API (${DATA.loose.length} files). The goal is zero. Tap to see them and the APIs.`;
+lb.onclick = showLoose;
+for (const [g, title] of GROUPS) {
+  const cs = DATA.cats.filter(c => groupOf(c) === g);
+  if (!cs.length) continue;
+  const s = document.createElement("section");
+  const h = document.createElement("h2"); h.textContent = title; s.appendChild(h);
+  const grid = document.createElement("div"); grid.className = "grid"; s.appendChild(grid);
+  for (const c of cs) {
+    const b = document.createElement("button"); b.className = "box";
+    const label = c.name.includes("-") ? c.name.split("-").slice(1).join("-") : c.name;
+    b.innerHTML = "";
+    b.appendChild(document.createTextNode(label));
+    const sm = document.createElement("small"); sm.textContent = c.files + " files, " + c.types.length + " types"; b.appendChild(sm);
+    if (c.dups.length) { const d = document.createElement("span"); d.className = "badge"; d.textContent = c.dups.length; b.appendChild(d); }
+    b.onclick = () => pick(picked === c.name ? null : c.name);
+    grid.appendChild(b); boxes[c.name] = b;
+  }
+  map.appendChild(s);
+}
+const maxW = Math.max(1, ...DATA.edges.map(e => e[2]));
+function centre(n) { const r = boxes[n].getBoundingClientRect(), m = map.getBoundingClientRect(); return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2]; }
+function draw() {
+  const m = map.getBoundingClientRect();
+  svg.setAttribute("width", m.width); svg.setAttribute("height", m.height);
+  svg.innerHTML = "";
+  const shown = picked ? DATA.edges.filter(e => e[0] === picked || e[1] === picked) : DATA.edges.slice().sort((a, b) => b[2] - a[2]).slice(0, 40);
+  const style = getComputedStyle(document.documentElement);
+  for (const [a, b, w] of shown) {
+    if (!boxes[a] || !boxes[b]) continue;
+    const [x1, y1] = centre(a), [x2, y2] = centre(b);
+    const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    const bend = (x1 + x2) / 2 + (y2 - y1) * 0.25;
+    p.setAttribute("d", `M${x1},${y1} Q${bend},${(y1 + y2) / 2} ${x2},${y2}`);
+    p.setAttribute("fill", "none");
+    p.setAttribute("stroke", picked ? style.getPropertyValue("--hot") : style.getPropertyValue("--line"));
+    p.setAttribute("stroke-width", (1 + 7 * Math.sqrt(w / maxW)).toFixed(2));
+    p.setAttribute("stroke-opacity", picked ? "0.75" : "0.35");
+    p.setAttribute("stroke-linecap", "round");
+    svg.appendChild(p);
+  }
+}
+function li(parent, text) { const l = document.createElement("li"); l.textContent = text; parent.appendChild(l); return l; }
+function pick(name) {
+  picked = name;
+  const near = new Set();
+  if (name) for (const [a, b] of DATA.edges) { if (a === name) near.add(b); if (b === name) near.add(a); }
+  for (const [n, b] of Object.entries(boxes)) {
+    b.classList.toggle("on", n === name); b.classList.toggle("near", near.has(n)); b.classList.toggle("dim", !!name && n !== name && !near.has(n));
+  }
+  draw();
+  if (!name) { panel.classList.remove("open"); document.getElementById("space").style.height = "0"; return; }
+  const c = DATA.cats.find(x => x.name === name);
+  panel.innerHTML = "";
+  const close = document.createElement("button"); close.id = "close"; close.textContent = "Close"; close.onclick = () => pick(null); panel.appendChild(close);
+  const h = document.createElement("h3"); h.textContent = c.name; panel.appendChild(h);
+  const p = document.createElement("p"); p.textContent = `Folder ${c.folder}: ${c.files} files, ${c.types.length} types, ${c.members} functions and properties.`; panel.appendChild(p);
+  const uses = DATA.edges.filter(e => e[0] === name).sort((a, b) => b[2] - a[2]);
+  const used = DATA.edges.filter(e => e[1] === name).sort((a, b) => b[2] - a[2]);
+  for (const [title, list, idx] of [["It uses code from", uses, 1], ["Its code is used by", used, 0]]) {
+    if (!list.length) continue;
+    const t = document.createElement("h4"); t.textContent = title; panel.appendChild(t);
+    const ul = document.createElement("ul"); panel.appendChild(ul);
+    for (const e of list) { const l = document.createElement("li"); const a = document.createElement("button"); a.className = "link"; a.textContent = `${e[idx]} (${e[2]})`; a.onclick = () => pick(e[idx]); l.appendChild(a); ul.appendChild(l); }
+  }
+  if (c.dups.length) {
+    const t = document.createElement("h4"); t.textContent = `Same name in several places (${c.dups.length})`; panel.appendChild(t);
+    const ul = document.createElement("ul"); panel.appendChild(ul);
+    for (const [n, places] of c.dups) li(ul, `${n}: ` + places.map(([tn, p]) => `${tn} (${p})`).join(", "));
+  }
+  const t = document.createElement("h4"); t.textContent = "Types, most used first"; panel.appendChild(t);
+  const ul = document.createElement("ul"); panel.appendChild(ul);
+  for (const [n, kind, mem, by] of c.types) li(ul, `${n} (${kind}): ${mem} members, ` + (by < 0 ? "use not traced" : `used by ${by} files`));
+  panel.classList.add("open"); panel.scrollTop = 0;
+  document.getElementById("space").style.height = panel.offsetHeight + "px";
+}
+function showLoose() {
+  pick(null);
+  panel.innerHTML = "";
+  const close = document.createElement("button"); close.id = "close"; close.textContent = "Close"; close.onclick = () => pick(null); panel.appendChild(close);
+  const h = document.createElement("h3"); h.textContent = "Loose ends: " + DATA.looseCount; panel.appendChild(h);
+  const p = document.createElement("p"); p.textContent = "A loose end is a screen file naming a backend type that is not part of an API. Each one drops off when that type moves into an API file or the screen stops using it."; panel.appendChild(p);
+  const t1 = document.createElement("h4"); t1.textContent = `APIs (${DATA.apis.length})`; panel.appendChild(t1);
+  const u1 = document.createElement("ul"); panel.appendChild(u1);
+  if (!DATA.apis.length) li(u1, "None listed yet.");
+  for (const [n, path, says, built, mem, users] of DATA.apis) li(u1, `${n}: ${says}. ` + (built ? `${mem} functions and properties, used by ${users} files.` : "Not built yet."));
+  const t2 = document.createElement("h4"); t2.textContent = "Screen files with loose ends"; panel.appendChild(t2);
+  const u2 = document.createElement("ul"); panel.appendChild(u2);
+  for (const [f, ns] of DATA.loose) li(u2, `${f} (${ns.length}): ${ns.join(", ")}`);
+  panel.classList.add("open"); panel.scrollTop = 0;
+  document.getElementById("space").style.height = panel.offsetHeight + "px";
+}
+window.addEventListener("resize", draw);
+draw();
+</script>
+</body>
+</html>
+"""
+
+
+def outputs(root):
+    FUNCS.clear()
+    files, types, file_words = collect(root)
+    cats = categories_of(files)
+    dups = duplicates(types)
+    edges = edges_between(types)
+    apis, loose = api_view(read_apis(root), files, types, file_words)
+    out = {"INDEX.md": index_markdown(cats, types, dups, edges, apis, loose),
+           "APIs.md": apis_markdown(apis, loose),
+           "map.json": as_json(cats, types, dups, edges, apis, loose),
+           "network.html": PAGE.replace("__DATA__", html_data(cats, types, dups, edges, apis, loose))}
+    for cat, fs in cats.items():
+        out[f"{cat}.md"] = category_markdown(cat, fs, types, dups, edges, cats)
+    return out
+
+
+def main():
+    args = sys.argv[1:]
+    root = os.environ.get("CODE_MAP_ROOT", ".")
+    for a in args:
+        if not a.startswith("--"):
+            root = a
+    out = outputs(root)
+    folder = os.path.join(root, OUT)
+    existing = set(os.listdir(folder)) if os.path.isdir(folder) else set()
+    if "--write" in args:
+        os.makedirs(folder, exist_ok=True)
+        for name in sorted(existing - set(out)):
+            if name.endswith(".md"):
+                os.remove(os.path.join(folder, name))
+        for name, text in out.items():
+            path = os.path.join(folder, name)
+            if not os.path.exists(path) or open(path, encoding="utf-8").read() != text:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(text)
+        return 0
+    stale = sorted(n for n, text in out.items()
+                   if n not in existing or open(os.path.join(folder, n), encoding="utf-8").read() != text)
+    stale += sorted(n for n in existing - set(out) if n.endswith(".md"))
+    if stale:
+        print(f"{OUT} is out of date with the code ({', '.join(stale[:5])}{' ...' if len(stale) > 5 else ''}). Run: {REWRITE}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
