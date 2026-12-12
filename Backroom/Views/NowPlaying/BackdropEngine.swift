@@ -118,7 +118,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// Artwork palette: 6 dominant colours (schema palette0-5). Slots 0-3 feed the
     /// background gradient corners; 0-5 will feed the blob layers in stage 2.
     private var palette: [SIMD4<Float>] = []
-    private var paletteByKey: [String: [SIMD4<Float>]] = [:]
+    private let paletteByKey = Shelf<String, [SIMD4<Float>]>("BackdropPalettes", limit: 24, eviction: .everything)
     /// ROUND 42N: bottom-half luma MINUS top-half luma of the RAW cover (display
     /// units, ~ +-1). The real backdrops follow their own cover's vertical
     /// gradient — measured on two references: the amber cover is darker toward
@@ -127,7 +127,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// constant "darken the top", which mirrors any cover that is dark at the
     /// bottom (that is exactly what the amber comparison showed).
     private var artworkVerticalDelta: Float = 0
-    private var verticalDeltaByKey: [String: Float] = [:]
+    private let verticalDeltaByKey = Shelf<String, Float>("BackdropVerticalDeltas", limit: 24, eviction: .everything)
     private var requestedKey = ""
 
     /// Top-half vs bottom-half luma of a cover. Row 0 of the bitmap is the TOP
@@ -167,7 +167,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// Per-artwork luminance, so a cached-texture hit can restore the pass-2
     /// target without re-analysing the image. Bounded alongside the texture
     /// store (which holds 12 keys).
-    private var luminanceByKey: [String: Float] = [:]
+    private let luminanceByKey = Shelf<String, Float>("BackdropLuminances", limit: 24, eviction: .everything)
     /// Derived scrim opacities for the current artwork.
     private var lighteningScrim: Float = 0
     private var darkeningScrim: Float = 0
@@ -175,7 +175,7 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
     /// gradient map so the flattening stays in the track's own hue.
     private var artworkMean: SIMD4<Float> = SIMD4(0.3, 0.3, 0.3, 0)
     /// Cached per artwork key, like luminance, so a texture-store hit restores it.
-    private var meanByKey: [String: SIMD4<Float>] = [:]
+    private let meanByKey = Shelf<String, SIMD4<Float>>("BackdropMeans", limit: 24, eviction: .everything)
 
     nonisolated(unsafe) private static var didLogFirstDraw = false
     nonisolated(unsafe) private static var didLogFirstGeometryDraw = false
@@ -359,8 +359,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             // Restore the target for a cached artwork, or pass 2 would stay off
             // on every return to a track whose textures are still in the store.
             let restored: Bool = lock.withLock { _ in
-                guard let p = paletteByKey[key], let v = verticalDeltaByKey[key],
-                      let lum = luminanceByKey[key], let m = meanByKey[key] else { return false }
+                guard let p = paletteByKey.value(key), let v = verticalDeltaByKey.value(key),
+                      let lum = luminanceByKey.value(key), let m = meanByKey.value(key) else { return false }
                 palette = p
                 artworkVerticalDelta = v
                 artworkLuminance = lum
@@ -394,10 +394,8 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
                 palette = pal
                 artworkVerticalDelta = vd
             }
-            paletteByKey[key] = pal
-            verticalDeltaByKey[key] = vd
-            if paletteByKey.count > 24 { paletteByKey.removeAll() }
-            if verticalDeltaByKey.count > 24 { verticalDeltaByKey.removeAll() }
+            paletteByKey.put(pal, for: key)
+            verticalDeltaByKey.put(vd, for: key)
         }
     }
 
@@ -644,15 +642,11 @@ final class BackdropRenderer: NSObject, MTKViewDelegate, @unchecked Sendable {
             // treatment target straight from the cached value, so caching a rejected
             // artwork (lum 0) would later restore it as a maximal treatment.
             if analysisOK {
-                luminanceByKey[key] = lum
-                meanByKey[key] = mean
+                luminanceByKey.put(lum, for: key)
+                meanByKey.put(mean, for: key)
             } else {
-                luminanceByKey.removeValue(forKey: key)
-                meanByKey.removeValue(forKey: key)
-            }
-            if luminanceByKey.count > 24 {
-                luminanceByKey.removeAll()
-                meanByKey.removeAll()
+                luminanceByKey.remove(key)
+                meanByKey.remove(key)
             }
         }
         print("[BD-TREAT] artwork luminance=\(String(format: "%.3f", lum)) "
