@@ -64,14 +64,16 @@ enum AlbumFactsStore {
         return !fileExists(ArtworkStore.artworkFolder.appendingPathComponent(name))
     }
 
-    private static var coverTried: Set<String> = []
+    private static var coverMisses = CoverMisses()
 
     private static func fetchCoverIfMissing(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
         let wanted = key(title: title, artist: artist)
-        guard !coverTried.contains(wanted),
+        guard coverMisses.mayTry(wanted, now: Date()),
               coverMissing(facts, fileExists: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
-        coverTried.insert(wanted)
-        Task { await downloadCover(facts, title: title, artist: artist) }
+        coverMisses.missed(wanted, now: Date())
+        Task {
+            if await downloadCover(facts, title: title, artist: artist) { coverMisses.found(wanted) }
+        }
     }
 
     private static func isCatalog(_ item: MediaItem) -> Bool {
@@ -129,20 +131,21 @@ enum AlbumFactsStore {
         return fetched
     }
 
-    private static var factsTried: Set<String> = []
+    private static var factsMisses = CoverMisses()
 
     static func fillCover(of album: LocalAlbum) async {
-        guard album.artworkURL == nil, catalogTrackID(of: album) != nil,
-              factsTried.insert(key(title: album.title, artist: album.artistName)).inserted else { return }
-        _ = await fetch(for: album)
+        let wanted = key(title: album.title, artist: album.artistName)
+        guard album.artworkURL == nil, catalogTrackID(of: album) != nil, factsMisses.mayTry(wanted, now: Date()) else { return }
+        factsMisses.missed(wanted, now: Date())
+        if await fetch(for: album) != nil { factsMisses.found(wanted) }
     }
 
-    private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async {
+    private static func downloadCover(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) async -> Bool {
         guard let remote = facts.artworkURL.flatMap(URL.init(string:)), AddressCheck.isAppleArtwork(remote),
-              let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return }
+              let data = await ArtworkStore.fetchRemoteArtwork(from: remote) else { return false }
         let slot = ArtworkStore.albumKey(title: title, artist: artist)
         guard let file = await Work.background(.utility, { ArtworkStore.storeSlotArtwork(data: data, key: slot, disc: 1) })
-        else { return }
+        else { return false }
         var updated = facts
         updated.artworkFile = file.lastPathComponent
         write(updated, title: title, artist: artist)
@@ -151,5 +154,6 @@ enum AlbumFactsStore {
         let belongs: @MainActor @Sendable (MediaItem) -> Bool = { item in key(for: item, overrides: overrides) == wanted }
         DatabaseStore.replaceArtwork(file: file, where: belongs)
         LibraryState.shared.apply(.playlistArtwork(file: file, where: belongs))
+        return true
     }
 }
