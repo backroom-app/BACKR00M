@@ -397,10 +397,12 @@ final class LibraryState {
             writer.remember(items)
         case .addedToLibrary(let items):
             guard !items.isEmpty else { return }
+            AlbumDownloads.addedToLibrary(ids: Set(items.map(\.id)))
             writer.restoreRows(items)
         case .downloads(let all):
             if downloads != all { fields.downloads = all }
         case .downloadRemoved(let rows):
+            if !rows.isEmpty { AlbumDownloads.addedToLibrary(ids: Set(rows.map(\.id))) }
             writer.restoreRows(rows)
             rescanAfterRows()
         case .albumDeleted(let ids):
