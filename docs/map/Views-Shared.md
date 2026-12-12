@@ -2206,7 +2206,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:373`, `App/BackroomApp.swift:380`
+- LaunchProbe: `App/BackroomApp.swift:378`, `App/BackroomApp.swift:385`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### motion (4 types)
@@ -2483,9 +2483,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
-### run (11 types)
+### run (12 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:302`
+- AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
@@ -2494,6 +2494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`
+- Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
 
@@ -2708,7 +2709,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:546`
+- ContentView: `App/ContentView.swift:543`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
