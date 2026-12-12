@@ -158,3 +158,5 @@ Backroom/Core/Modules/DefaultModules.swift	!installed.contains($0) && !offered.c
 Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
 Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
 Backroom/Core/Import/LibraryImportFile.swift	Self.allCases.first(where: { $0.appStoreID == appStoreID })	Self.allCases.first(where: { $0.appStoreID != appStoreID })	ImportServiceIconTests	review: app icon matched to the wrong service
+Backroom/Core/Shared/ToastText.swift	!cancelled.contains(plain(text))	cancelled.contains(plain(text))	ToastTextTests	review: cancelled toast shows
+Backroom/Core/Shared/ToastText.swift	.whitespacesAndNewlines.union(CharacterSet(charactersIn: "."))	.whitespacesAndNewlines	ToastTextTests	review: cancelled. with a full stop shows
