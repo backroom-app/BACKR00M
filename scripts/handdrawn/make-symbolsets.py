@@ -7,6 +7,8 @@ import sys
 
 STYLES = {
     "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0),
+    "HandDrawnBig": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0, calm=0.25,
+                         only={"play.fill", "pause.fill", "backward.fill", "forward.fill"}),
 }
 LEFT = 1400.0
 HALF_STROKE = 4.5
@@ -139,7 +141,8 @@ def hand(pts, rows, style, bends, grain):
 
 def svg(contours, rows, width, style, name):
     rng = random.Random(f"{style['seed']}:{name}")
-    fields = [(min(amp, CURVE * (wave / math.tau) ** 2), wave, (waves(rng, wave), waves(rng, wave))) for amp, wave in style["layers"]]
+    calm = style.get("calm", 1.0)
+    fields = [(min(amp, CURVE * (wave / math.tau) ** 2) * calm, wave, (waves(rng, wave), waves(rng, wave))) for amp, wave in style["layers"]]
     bends = [(amp, f) for amp, wave, f in fields if wave >= 2 * HALF_STROKE]
     grain = [(amp, f) for amp, wave, f in fields if wave < 2 * HALF_STROKE]
     d = []
@@ -188,6 +191,8 @@ def main():
         root.mkdir(parents=True, exist_ok=True)
         write_json(root / "Contents.json", {"info": {"author": "xcode", "version": 1}, "properties": {"provides-namespace": True}})
         for name, (contours, rows, width) in shapes.items():
+            if "only" in style and name not in style["only"]:
+                continue
             box = root / f"{name}.symbolset"
             box.mkdir(exist_ok=True)
             (box / f"{name}.svg").write_text(svg(contours, rows, width, style, name))

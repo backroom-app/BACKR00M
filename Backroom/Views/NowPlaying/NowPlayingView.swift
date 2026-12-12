@@ -328,7 +328,7 @@ struct NowPlayingView: View {
     private func transportRow(compact: Bool = false) -> some View {
             HStack(spacing: 0) {
                 Button(action: { firePulse(\.pulsePrev); onPrevious() }) {
-                    Image(icon: "backward.fill")
+                    Image(icon: "backward.fill", drawnAt: Design.NowPlaying.transportSkipFont)
                         .font(.system(size: Design.NowPlaying.transportSkipFont))
                         .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
@@ -341,7 +341,7 @@ struct NowPlayingView: View {
                 .offset(y: -0.5)
                 .padding(.trailing, Design.NowPlaying.transportPrevGap) // gives the reference app's 73 ink gap, play and pause alike
                 Button(action: { firePulse(\.pulsePlay); onTogglePlay() }) {
-                    Image(icon: isPlaying ? "pause.fill" : "play.fill")
+                    Image(icon: isPlaying ? "pause.fill" : "play.fill", drawnAt: isPlaying ? 49.0 : 43.3)
                         // FIX(np-pause): official pause ink 39.67pt -> 49.0. Frame stays
                         // 35.7 (no clip, layout-neutral). Play is smaller: the reference
                         // app's ink is 31.67 x 35.67, and 49 drew it 36 x 40.33.
@@ -371,7 +371,7 @@ struct NowPlayingView: View {
                 .buttonStyle(PlayCirclePressStyle())
                 .padding(.trailing, Design.NowPlaying.transportPlayGap) // gives the reference app's 69.33 ink gap
                 Button(action: { firePulse(\.pulseNext); onNext() }) {
-                    Image(icon: "forward.fill")
+                    Image(icon: "forward.fill", drawnAt: Design.NowPlaying.transportSkipFont)
                         .font(.system(size: Design.NowPlaying.transportSkipFont))
                         .frame(width: Design.NowPlaying.transportSkipWidth, height: Design.NowPlaying.transportSkipHeight)
                         // Same tap pulse as play/pause (shrink on tap, spring
