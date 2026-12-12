@@ -363,7 +363,7 @@ enum LaunchProbe {
         HangStack.install()
         Work.watchMainThread(limit: limit, interval: limit < 0.05 ? 0.005 : 0.05, hangAfter: FreezeLog.limit, onHang: { FreezeLog.frozen() }) { lagMs in
             if let console, Double(lagMs) > console * 1000 {
-                NSLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
+                debugLog("[AMR][stall] main blocked %dms at +%dms", lagMs, sinceStart())
             }
             FreezeLog.thawed(after: lagMs)
         }
@@ -374,7 +374,7 @@ enum LaunchProbe {
         _ = watchdog
         guard !seen.contains(milestone) else { return }
         seen.insert(milestone)
-        NSLog("[AMR][launch] %@ at +%dms", milestone, sinceStart())
+        debugLog("[AMR][launch] %@ at +%dms", milestone, sinceStart())
     }
     #else
     @inline(__always) static func mark(_ milestone: String) {}
@@ -386,7 +386,7 @@ enum LaunchProbe {
 @inline(__always) func amrTimingLog(_ line: @autoclosure () -> String) {
     #if DEBUG
     let text = line()
-    NSLog("[AMR][timing] %@", text)
+    debugLog("[AMR][timing] %@", text)
     TouchLog.log("timing \(text)")
     #endif
 }
