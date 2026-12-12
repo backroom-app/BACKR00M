@@ -449,3 +449,5 @@ Backroom/Core/Search/ArtistCredit.swift	if isEmpty || other.isEmpty { return isE
 Backroom/Core/Search/ArtistCredit.swift	whole = names.map { Self.canonical(Self.key($0)) }.joined(separator: "|")	whole = Self.key(trimmed)	ArtistCreditTableTests	Defeater matches De feat. Er by its letters
 Backroom/Core/Import/LibraryImportFile.swift	credits.first { wanted.matches($0.1) }?.0	nil	ArtistCreditTableTests	Drake's song misses Future & Drake
 Backroom/Core/Search/CatalogIdentity.swift	return lead.isEmpty ? raw.trimmingCharacters(in: .whitespaces) : lead	return raw	ArtistCreditTests	the lead artist is the whole credit
+Backroom/Core/Search/CatalogIdentity.swift	if credit.matches(ArtistCredit(candidate.artist)) { return true }	if !credit.isEmpty { return true }	RecordingPickTests	Drake's song plays Drake Bell's stream
+Backroom/Core/Search/CatalogIdentity.swift	score += (credited ? queryArtist.count : queryArtist.intersection(candidateArtist.union(candidateTitle)).count) * 2	score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2	RecordingPickTests	Kanye West's song misses the stream credited to Ye
