@@ -14,8 +14,8 @@ extension LibraryState {
         return SongShown.list(
             items,
             download: { AlbumDownloads.statuses([$0])[0] },
-            audioGone: audioGone(of:),
-            inLibrary: holds(key:),
+            audioGone: { audioGone(of: $0) },
+            inLibrary: { holds(key: $0) },
             isFavorite: { favorites.contains($0) },
             playsClean: { clean.isClean($0) },
             copies: copies,
