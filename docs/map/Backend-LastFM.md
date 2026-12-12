@@ -220,11 +220,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### status (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
-- AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:283`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### username (2 types)
