@@ -614,7 +614,7 @@ final class OfflineDownloadManager: ObservableObject {
                 }
                 return item.artworkURL
             }()
-            DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
+            LibraryState.shared.apply(.downloadTagged(file: savedURL, tags: override))
             let repair = DownloadBatchWrites.PendingRepair(savedURL: savedURL,
                                                            cleanTitle: cleanTitle,
                                                            item: item,

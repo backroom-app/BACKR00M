@@ -27,7 +27,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 
 @MainActor func run() {
     let calls = Calls()
-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in },
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in },
                                favorite: { item, on in calls.favorited.append((item.id, on)) }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
                                playlistArtwork: { _, _ in },
@@ -130,7 +130,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 
 @MainActor func runHistory() async {
     let calls = Calls()
-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
@@ -238,6 +238,13 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
            "an unreported tag edit still writes and adds no note: \(DatabaseStore.log)")
 
     DatabaseStore.log = []
+    Activity.notes = []
+    let downloaded = URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/A/Documents/Q/02.mp3")
+    state.apply(.downloadTagged(file: downloaded, tags: DatabaseStore.TagOverride(title: "Fetched")))
+    expect(DatabaseStore.log == ["tags Documents/Q/02.mp3=Fetched"] && Activity.notes.isEmpty && state.song(downloaded.path) == nil,
+           "a downloaded file's tags are written at once under its canonical path, with no note and nothing new shown: \(DatabaseStore.log)")
+
+    DatabaseStore.log = []
     state.apply(.merge(albumIDs: ["album.x", "album.none"], title: "Joined", artist: "Duo"))
     state.apply(.merge(albumIDs: ["album.x"], title: "", artist: nil))
     state.apply(.unmerge(recordID: "r1"))
@@ -256,7 +263,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 }
 
 @MainActor func runState() {
-    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
