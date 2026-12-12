@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/LibraryImportTests.swift
+time: 2026-12-12T17:56:49Z
+tree: 979d808b12676d62de91d1c11871f700f9476708
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 17:56:48.515
+Test Suite 'Selected tests' passed at 2026-12-12 17:56:48.516
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite LibraryImportTests started.
+◇ Test importFiles() started.
+◇ Test spotifyLinksAreReadOnlyFromWebSpotifyHosts() started.
+✘ Test spotifyLinksAreReadOnlyFromWebSpotifyHosts() recorded an issue at LibraryImportTests.swift:56:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("http://open.spotify.com/playlist/abc") → nil) == "abc"
+↳ an http link is read like an https one
+✘ Test spotifyLinksAreReadOnlyFromWebSpotifyHosts() recorded an issue at LibraryImportTests.swift:57:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("HTTP://open.spotify.com/playlist/abc") → nil) == "abc"
+↳ an http scheme in capitals is read
+✘ Test spotifyLinksAreReadOnlyFromWebSpotifyHosts() failed after 0.001 seconds with 2 issues.
+✔ Test importFiles() passed after 0.003 seconds.
+✘ Suite LibraryImportTests failed after 0.004 seconds with 2 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.004 seconds with 2 issues.
