@@ -919,7 +919,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:757`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
@@ -1066,7 +1066,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:552`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
 - PlaySessions: `Core/History/PlaySessions.swift:60`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
@@ -1602,8 +1602,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:778`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:265`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 
