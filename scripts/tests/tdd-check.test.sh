@@ -293,7 +293,8 @@ print -r -- 'let x = 1' > $t/Backroom/X.swift
 g add -A && g commit -qm "app code with no test and no trailer"
 out=$(check); expect fail "a commit that changes app code needs a test or a No-test line" $? "$out" "No-test"
 g commit -q --amend -m "app code with no test and no trailer" -m "No-test: a rename only"
-out=$(check); expect pass "app code with a No-test line passes" $? "$out" "a rename only"
+out=$(check); expect pass "app code with a No-test line passes" $? "$out" "No-test: a rename only"
+[[ $out == *"fixed a bug"* ]] && { print -r -- "FAIL: a No-test line is reported as a bug fixed without a test, though the commit may fix no bug: $out"; fail=1 }
 
 g reset -q --hard $base
 newtest n fixed-n

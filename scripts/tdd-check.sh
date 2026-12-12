@@ -51,7 +51,7 @@ for c in $(git rev-list --reverse --no-merges $range); do
   short=$(git rev-parse --short $c)
   body=$(git log -1 --format=%B $c)
   why=$(print -r -- "$body" | sed -n 's/^No-test:[[:space:]]*//p' | head -1)
-  [[ -n $why ]] && print -r -- "tdd: $short fixed a bug without a test: $why"
+  [[ -n $why ]] && print -r -- "tdd: $short No-test: $why"
   for trailer in Test-edit Not-a-bug; do
     print -r -- "$body" | sed -n "s/^$trailer:[[:space:]]*//p" | while IFS= read -r said; do
       print -r -- "tdd: $short $trailer: $said"
