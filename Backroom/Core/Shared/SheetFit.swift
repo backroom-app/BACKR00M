@@ -25,7 +25,12 @@ enum SheetFit {
         }
 
         static func combined(_ a: Footer, _ b: Footer) -> Footer {
-            .measured(a.height + b.height)
+            switch (a, b) {
+            case (.pending, _), (_, .pending): .pending
+            case (.none, _): b
+            case (_, .none): a
+            case (.measured(let one), .measured(let other)): .measured(max(one, other))
+            }
         }
     }
 
@@ -34,9 +39,10 @@ enum SheetFit {
         return content.height + insetTop
     }
 
-    static func heights(after old: Heights, need: CGFloat?, list: Bool = false, screen: Screen) -> Heights {
+    static func heights(after old: Heights, need: CGFloat?, list: Bool, screen: Screen) -> Heights {
         guard let need, need > 0, screen.full > 0 else { return old }
         if need > screen.full + 1 { return .grows }
+        if list, need > screen.medium + 1 { return .grows }
         if case .fits(let shown) = old, abs(shown - need) < 1 { return old }
         return .fits(min(need.rounded(.up), screen.full))
     }
@@ -58,12 +64,9 @@ enum SheetFit {
         }
 
         private mutating func refit(_ screen: Screen) {
-            if let list, screen.full > 0, list + footer.height > screen.full / 2 + 1 {
-                heights = .grows
-                return
-            }
+            guard footer != .pending else { return }
             let need = list.map { $0 + footer.height } ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
-            heights = SheetFit.heights(after: heights, need: need, screen: screen)
+            heights = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)
         }
     }
 }

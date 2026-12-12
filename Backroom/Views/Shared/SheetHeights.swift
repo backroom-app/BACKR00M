@@ -43,7 +43,7 @@ private struct FittedSheetHeights: ViewModifier {
 
     private var heights: SheetFit.Heights {
         guard let measured else { return fitter.heights }
-        return SheetFit.heights(after: fitter.heights, need: measured, screen: Self.screen)
+        return SheetFit.heights(after: fitter.heights, need: measured, list: false, screen: Self.screen)
     }
 
     private var detents: Set<PresentationDetent> {
@@ -76,15 +76,17 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             content
-            footer
-                .padding([.horizontal, .bottom], Design.Space.ml)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                    footerHeight = $0
-                    onFooterHeight($0)
-                }
+            VStack(spacing: 0) {
+                footer
+                    .padding([.horizontal, .bottom], Design.Space.ml)
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                footerHeight = $0
+                onFooterHeight($0)
+            }
         }
         .ignoresSafeArea(.container, edges: .bottom)
-        .preference(key: SheetFooterHeight.self, value: footerHeight.map { SheetFit.Footer.measured($0) } ?? .measured(0))
+        .preference(key: SheetFooterHeight.self, value: footerHeight.map { SheetFit.Footer.measured($0) } ?? .pending)
     }
 }
 
