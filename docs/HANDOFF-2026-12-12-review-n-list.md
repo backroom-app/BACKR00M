@@ -1,5 +1,7 @@
 # Hand-off: the reviewer's N list (Dec 12, branch claude/quirky-brahmagupta-qxvkcv)
 
+**This chat has stopped (owner's pick, Dec 12, through the reviewer).** The bug list and the open N items moved to the new bug writer, session_017c3W6qMjG3xpSj1WVqdSyT, on the main line `claude/back-room-history-versioning-2phpu7`, where this branch's work up to 1fa4d497 is merged (a1bedc19). This branch takes no new work and does not merge the main line any more. 1fa4d497 passed IPA 49006539131 and Release build 49006539051, so nothing from it owes a Mac proof. What follows is the record of where things stood.
+
 For the next chat on this branch. The owner cannot read code: answer in short plain words, ask with multiple choice, recommended pick first.
 
 ## Who is who
@@ -18,7 +20,7 @@ For the next chat on this branch. The owner cannot read code: answer in short pl
 
 - Nothing waits for a Mac build any more: Linux blocks (the full local gate, then Gate and Mutations on GitHub); Mac results (IPA, Release build) are read when they come and a red one is fixed forward. Push when the local gate is green; don't wait for the reviewer or for Macs.
 - The shared main line is `claude/back-room-history-versioning-2phpu7` (the writer, session_017c3W6pSJZdpeCjtefNoxQj, merges into it). 1fa4d497 landed there (bar read 18:17 UTC). Its workflows let a running run finish (`cancel-in-progress: false`); this branch gets them by merging the main line's head.
-- Landed but still owes a Mac proof: everything in 7d86cc4c..1fa4d497 (M6 to M13, N1 to N4, N5b, the landing fix), until IPA 49006539131 (Build, Package, Mac list, with the new location-error-domain.test.sh) and Release build 49006539051 on 1fa4d497 are green. Keep this list: add each landed head whose IPA or Release build has not passed, and take it off when it has.
+- Landed but still owes a Mac proof: nothing from this branch (1fa4d497 passed IPA 49006539131, with the new location-error-domain.test.sh in its Mac list, and Release build 49006539051).
 
 ## Done
 
