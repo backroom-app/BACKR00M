@@ -71,7 +71,7 @@ guard	scripts/tests-leave-app-tree-alone.sh	old	47224973
 guard	scripts/one-work.sh	old	47224973	
 guard	scripts/one-state.sh	old	47224973	
 guard	scripts/one-local-id.sh	old	47224973	
-guard	scripts/shared-pieces-left.sh	old	47224973	kept; see decisions.tsv
+guard	scripts/shared-pieces-left.sh	deleted	Q0	folded into scripts/scoreboard.sh
 guard	scripts/no-build-wait-loops.sh	old	47224973	
 guard	scripts/tests-own-temp.sh	old	47224973	
 guard	scripts/np-no-touch-trackers.sh	old	47224973	
@@ -370,7 +370,7 @@ test	scripts/tests/workflow-hooks.test.sh	old	47224973
 test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973	
 test	scripts/tests/one-work.test.sh	old	47224973	
 test	scripts/tests/one-local-id.test.sh	old	47224973	
-test	scripts/tests/shared-pieces-left.test.sh	old	47224973	
+test	scripts/tests/shared-pieces-left.test.sh	deleted	Q0	renamed to scoreboard.test.sh
 test	scripts/tests/one-state.test.sh	old	47224973	
 test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
 test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
@@ -462,3 +462,5 @@ test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	8884d95b	added i
 test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
 test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
 test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+guard	scripts/scoreboard.sh	new	Q0	prints the restructuring numbers; checks TODO.md's shared-pieces line
+test	scripts/tests/scoreboard.test.sh	new	Q0	
