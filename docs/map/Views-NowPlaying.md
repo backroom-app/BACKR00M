@@ -1756,7 +1756,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:303`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -1825,7 +1825,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -1867,7 +1867,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:336`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:328`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
@@ -1925,7 +1925,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:170`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:93`
 
@@ -2325,7 +2325,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Artwork/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:14`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -2361,7 +2361,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:242`
+- ImageStore: `Backend/Artwork/ImageStore.swift:243`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -2646,7 +2646,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (4 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Artwork/ImageStore.swift:222`
+- ImageStore: `Backend/Artwork/ImageStore.swift:223`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:159`
 
@@ -2731,7 +2731,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
@@ -2739,7 +2739,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -2851,7 +2851,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`

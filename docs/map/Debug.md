@@ -596,7 +596,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
@@ -645,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### object (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:63`
-- ImagePayload: `Backend/Artwork/ImageStore.swift:46`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:47`
 - LaunchHooks: `Debug/LaunchHooks.swift:45`
 
 ### on (2 types)
@@ -685,7 +685,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -703,7 +703,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
@@ -711,7 +711,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -746,7 +746,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:251`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
