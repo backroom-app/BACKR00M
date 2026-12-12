@@ -11,10 +11,8 @@ enum CatalogMerge {
     }
 
     static func leadingArtist(_ raw: String) -> String {
-        let markers = [" & ", ", ", " feat. ", " feat ", " ft. ", " ft ",
-                       " featuring ", " with ", " x "]
-        let earliest = markers.compactMap { raw.range(of: $0, options: .caseInsensitive)?.lowerBound }.min()
-        return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
+        let lead = ArtistCredit(raw).lead
+        return lead.isEmpty ? raw.trimmingCharacters(in: .whitespaces) : lead
     }
 
     static func guestCreditBase(of credit: String, among credits: [String]) -> String? {
