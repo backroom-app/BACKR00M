@@ -350,3 +350,6 @@ KICKOFF OF THE FOURTH WRITER (main chat, Dec 12 evening; supersedes the 16:31 OR
 
 FIFTH WRITER (session_017c3W6pai5idm3uDsWkoQBG, Dec 12 evening; kickoff in the main chat's message, which wins over this file):
 - R23 done: eight `core` rows in Tests/MustNotCompile pin Notice's shape on the Linux Core build; must-not-compile-ios.sh skips `core` rows. Gap: a String overload of Toast.show or .toast (view code, iOS only).
+- R5: no lock; the count (79 lines, by folder) is in the ledger's T11 gap row.
+- no_writable_key_path_cast takes an optional `Swift.` before the type (probe in lint-probes).
+- Z8: five build-label cases (docs/legal, staged, deleted, ignored, renamed), each proven by a plant.
