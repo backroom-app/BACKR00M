@@ -26,22 +26,22 @@ Cases: idle, estimating, downloading, downloaded
 
 ### AlbumDownloadSummary (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:52`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:53`
 
 Used by 3 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumRowDownloads.swift` 8
 
 Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
-- `static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (Core/Downloads/AlbumDownloadSummary.swift:53)
-- `static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:65)
-- `static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:72)
-- `static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (Core/Downloads/AlbumDownloadSummary.swift:79)
-- `static func failure(_ statuses: [TrackDownloadStatus]) -> String?` (Core/Downloads/AlbumDownloadSummary.swift:83)
-- `static func fraction(_ statuses: [TrackDownloadStatus]) -> Double` (Core/Downloads/AlbumDownloadSummary.swift:88)
+- `static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (Core/Downloads/AlbumDownloadSummary.swift:54)
+- `static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:66)
+- `static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:73)
+- `static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (Core/Downloads/AlbumDownloadSummary.swift:80)
+- `static func failure(_ statuses: [TrackDownloadStatus]) -> String?` (Core/Downloads/AlbumDownloadSummary.swift:84)
+- `static func fraction(_ statuses: [TrackDownloadStatus]) -> Double` (Core/Downloads/AlbumDownloadSummary.swift:89)
 
 ### AlbumDownloadTap (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:46`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
 
 Used by: no other file.
 
@@ -85,14 +85,14 @@ Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
 
 ### DownloadedVideos (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:104`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:105`
 
 Used by 2 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, MediaItem, TrackDownloadStatus
 
-- `static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String>` (Core/Downloads/AlbumDownloadSummary.swift:105)
-- `static func countsAsDuplicate(isVideo: Bool) -> Bool` (Core/Downloads/AlbumDownloadSummary.swift:109)
+- `static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String>` (Core/Downloads/AlbumDownloadSummary.swift:106)
+- `static func countsAsDuplicate(isVideo: Bool) -> Bool` (Core/Downloads/AlbumDownloadSummary.swift:110)
 
 ### TrackDownloadStatus (enum)
 
@@ -129,14 +129,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### failure (3 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:83`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
 
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:88`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
@@ -179,7 +179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:65`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
@@ -203,7 +203,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (18 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -250,11 +250,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:79`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 
 ### tap (2 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:53`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:54`
 - Design.Control: `Core/Shared/Design.swift:19`
