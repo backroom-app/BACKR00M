@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Create`: 4 files, 26 types, 157 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Playback (3), Core-Shared (3), Backend-Store (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Search (1), Backend-State (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
+Uses types from: Backend-Library (3), Backend-Playback (3), Core-Shared (3), Backend-State (2), Backend-Store (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Search (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
 
 Its types are used from: Views-Social (18), Views-Create (5), Views-Settings (5), Backend-Support (4), Backend-Clean (2), Backend-Playback (2), App (1), Views-Shared (1).
 
@@ -405,11 +405,11 @@ Declared: `Backend/Create/SocialSongFinder.swift:6`
 
 Used by 1 files: `Views/Social/SocialSample.swift` 4
 
-Uses: ITunesProvider, ImportedSong, LocalSearchIndex, MediaItem, SocialSongFind, Store, StorePolicy
+Uses: ITunesProvider, ImportedSong, LibraryState, MediaItem, SocialSongFind, Store, StorePolicy
 
-- `static func ready(_ song: ImportedSong) -> MediaItem?` (Backend/Create/SocialSongFinder.swift:14)
-- `static func item(for song: ImportedSong) async -> MediaItem?` (Backend/Create/SocialSongFinder.swift:18)
-- `static func warm(_ songs: [ImportedSong]) async` (Backend/Create/SocialSongFinder.swift:22)
+- `static func ready(_ song: ImportedSong) -> MediaItem?` (Backend/Create/SocialSongFinder.swift:19)
+- `static func item(for song: ImportedSong) async -> MediaItem?` (Backend/Create/SocialSongFinder.swift:23)
+- `static func warm(_ songs: [ImportedSong]) async` (Backend/Create/SocialSongFinder.swift:27)
 
 ## Extensions here of types from elsewhere
 
@@ -547,7 +547,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -620,7 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### refresh (7 types)
@@ -783,7 +783,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:860`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:22`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### wordCount (3 types)
 
