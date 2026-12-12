@@ -41,7 +41,7 @@ final class PlayHistory {
         if let albumCounts, albumCounts.version == version { return albumCounts.counts }
         var counts: [String: Int] = [:]
         for entry in store.statsEntries {
-            if let key = ArtworkStore.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
+            if let key = Covers.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
         }
         albumCounts = (version, counts)
         return counts
