@@ -42,14 +42,6 @@ struct SpeedPitchMenuContent: View {
 /// `UICustomViewMenuElement` (the class the system uses in Messages/Mail —
 /// SwiftUI can only render −/+ steppers in menus, custom views draw blank).
 /// NOTE: private API — fine for a personal build, never ship to the store.
-///
-/// "Disable colorful context menus" (default ON) also governs these
-/// UIKit menus: plain = white tint so rows render monochrome like
-/// the reference app; off = inherit the tab tint (red/blue) again.
-func amrPlainMenusOn() -> Bool {
-    if FileDefaults.shared.object(forKey: "AMRModPlainContextMenus") == nil { return true }
-    return FileDefaults.shared.bool(forKey: "AMRModPlainContextMenus")
-}
 
 /// The full-player 3-dot menu as a real `UIButton` whose `UIMenu` hosts the
 /// draggable sliders (first row) plus mirrors of the old SwiftUI rows.
@@ -78,7 +70,7 @@ struct DotMenuButton: UIViewRepresentable {
         let button = UIButton(type: .system)
         button.frame = CGRect(x: 0, y: 0, width: 32, height: 32)
         button.layer.cornerRadius = AccessoryCircle.diameter / 2
-        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
+        button.tintColor = .white
         let config = plain
             ? UIImage.SymbolConfiguration(pointSize: 16, weight: .bold)
             : UIImage.SymbolConfiguration(pointSize: 17.9, weight: .regular)
@@ -104,7 +96,7 @@ struct DotMenuButton: UIViewRepresentable {
         c.onAddToPlaylist = onAddToPlaylist
         c.onTrackInfo = onTrackInfo
         button.isEnabled = enabled
-        button.tintColor = amrPlainMenusOn() || plain ? .white : nil
+        button.tintColor = .white
     }
     func makeCoordinator() -> Coordinator {
         Coordinator(
@@ -180,14 +172,14 @@ struct TapMenuButton: UIViewRepresentable {
         label.layer.compositingFilter = "plusL"
         button.addSubview(label)
         button.showsMenuAsPrimaryAction = true
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         button.menu = UIMenu(children: [
             UIDeferredMenuElement.uncached { completion in completion(context.coordinator.children()) },
         ])
         return button
     }
     func updateUIView(_ button: UIButton, context: Context) {
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         context.coordinator.children = children
         guard let label = button.viewWithTag(1) as? UILabel else { return }
         label.text = text
@@ -359,12 +351,8 @@ final class MenuSlidersView: UIView {
             label.font = .monospacedDigitSystemFont(ofSize: Design.TextSize.footnote, weight: .semibold)
             label.textColor = .secondaryLabel
         }
-        // The sliders' blue track was the visible "red/blue" in this menu:
-        // plain (default ON) paints them monochrome white like the reference app.
-        if amrPlainMenusOn() {
-            speedSlider.minimumTrackTintColor = .white
-            sleepSlider.minimumTrackTintColor = .white
-        }
+        speedSlider.minimumTrackTintColor = .white
+        sleepSlider.minimumTrackTintColor = .white
         refreshLabels()
 
         let stack = UIStackView(arrangedSubviews: [

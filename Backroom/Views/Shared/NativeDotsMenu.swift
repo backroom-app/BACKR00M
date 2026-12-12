@@ -22,7 +22,7 @@ struct NativeDotsMenu: UIViewRepresentable {
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .custom)
         button.setImage(UIImage.icon(systemName: "ellipsis"), for: .normal)
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         button.showsMenuAsPrimaryAction = true
         let coordinator = context.coordinator
         button.menu = UIMenu(children: [
