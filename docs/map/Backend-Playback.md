@@ -493,7 +493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -641,7 +641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### download (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:482`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
@@ -765,7 +765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:182`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
-- SongRow: `Views/Album/AlbumSongRow.swift:16`
+- SongRow: `Views/Album/AlbumSongRow.swift:17`
 
 ### level (2 types)
 
@@ -885,7 +885,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:245`
+- LibraryState: `Backend/State/LibraryState.swift:252`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -897,7 +897,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### queuePosition (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:246`
+- LibraryState: `Backend/State/LibraryState.swift:253`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:6`
 
@@ -990,7 +990,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -1017,10 +1017,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:280`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`

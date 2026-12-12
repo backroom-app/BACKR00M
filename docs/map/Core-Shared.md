@@ -1381,7 +1381,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:407`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -1592,7 +1592,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### list (6 types)
 
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:40`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:44`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:101`
 - RecentSearches: `Backend/Search/RecentSearches.swift:9`
 - SheetFit.Fitter: `Core/Shared/SheetFit.swift:74`
@@ -1768,7 +1768,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### shown (18 types)
+### shown (20 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1781,11 +1781,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
+- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -1832,7 +1834,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
