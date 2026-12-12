@@ -396,7 +396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rebased (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:80`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:81`
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 

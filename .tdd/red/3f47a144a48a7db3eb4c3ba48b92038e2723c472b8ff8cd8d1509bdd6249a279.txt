@@ -1,0 +1,40 @@
+test: Tests/BackroomCoreTests/DownloadPlanTests.swift
+time: 2026-12-12T22:51:49Z
+tree: f80dbd558357be5403963b67604300708f3b3f44
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 22:51:34.922
+Test Suite 'Selected tests' passed at 2026-12-12 22:51:34.925
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadPlanTests started.
+◇ Test onlyDownloadsTheUserStartedSayWhatWasMissed() started.
+◇ Test aSongFileOnThePhoneIsAlwaysDownloaded() started.
+◇ Test aVideoNeverHoldsBackTheAlbumCheck() started.
+◇ Test noticeSaysWhy() started.
+◇ Test aVideoAloneIsRefused() started.
+◇ Test outOfSpaceSaysSoAndOffersNoModules() started.
+◇ Test trackerVideosStay() started.
+✔ Test onlyDownloadsTheUserStartedSayWhatWasMissed() passed after 0.001 seconds.
+✔ Test aSongFileOnThePhoneIsAlwaysDownloaded() passed after 0.001 seconds.
+✔ Test noticeSaysWhy() passed after 0.001 seconds.
+✔ Test aVideoNeverHoldsBackTheAlbumCheck() passed after 0.001 seconds.
+✔ Test aVideoAloneIsRefused() passed after 0.001 seconds.
+✔ Test trackerVideosStay() passed after 0.001 seconds.
+◇ Test previewOnlyVideosAreLeftOut() started.
+✘ Test outOfSpaceSaysSoAndOffersNoModules() recorded an issue at DownloadPlanTests.swift:55:9: Expectation failed: (DownloadFailure.of(domain: NSCocoaErrorDomain, code: 640) → .notFound) == .outOfSpace
+↳ CocoaError(.fileWriteOutOfSpace) is the phone being full
+✔ Test previewOnlyVideosAreLeftOut() passed after 0.001 seconds.
+✘ Test outOfSpaceSaysSoAndOffersNoModules() recorded an issue at DownloadPlanTests.swift:56:9: Expectation failed: (DownloadFailure.of(domain: NSPOSIXErrorDomain, code: 28) → .notFound) == .outOfSpace
+↳ ENOSPC is the phone being full
+✘ Test outOfSpaceSaysSoAndOffersNoModules() recorded an issue at DownloadPlanTests.swift:58:9: Expectation failed: (DownloadPlan.notice(failed: 1, outOfSpace: 1, hasStreamingSource: true, automatic: false) → 1 song couldn't be found to download. Tap to open Modules.) == ("1 song didn't download: your iPhone is out of space." → 1 song didn't download: your iPhone is out of space.)
+↳ a full phone is not a missing song
+✘ Test outOfSpaceSaysSoAndOffersNoModules() recorded an issue at DownloadPlanTests.swift:59:9: Expectation failed: (DownloadPlan.notice(failed: 3, outOfSpace: 1, hasStreamingSource: true, automatic: false) → 3 songs couldn't be found to download. Tap to open Modules.) == ("3 songs didn't download: your iPhone is out of space." → 3 songs didn't download: your iPhone is out of space.)
+↳ out of space wins the wording when some songs were also not found
+✘ Test outOfSpaceSaysSoAndOffersNoModules() recorded an issue at DownloadPlanTests.swift:61:9: Expectation failed: !(DownloadPlan.offersModules(outOfSpace: 1) → true)
+↳ a module cannot free space, so the toast offers no Modules button
+✘ Test outOfSpaceSaysSoAndOffersNoModules() failed after 0.002 seconds with 5 issues.
+✘ Suite DownloadPlanTests failed after 0.002 seconds with 5 issues.
+✘ Test run with 8 tests in 1 suite failed after 0.003 seconds with 5 issues.

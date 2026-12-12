@@ -41,7 +41,7 @@ extension TrackerRules {
     }
 
     static func cleanTrackTitle(_ title: String) -> String {
-        OfflineDownloadManager.sanitizedDownloadTitle(splitArtistPrefix(TagText.capped(title)).title)
+        DownloadNames.sanitizedDownloadTitle(splitArtistPrefix(TagText.capped(title)).title)
     }
 
     static func trackYear(_ track: V3Track) -> Int? {
