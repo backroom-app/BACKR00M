@@ -494,3 +494,5 @@ Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= S
 Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
 Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
+Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.owner == owner	NewestTests	threads: a late answer to an older ask counts
+Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.turn == turn	NewestTests	threads: another counter's ticket counts
