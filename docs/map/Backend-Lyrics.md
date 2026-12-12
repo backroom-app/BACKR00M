@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 56 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Support (2), Backend-Modules (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
+Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Backend-Support (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Modules (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
 
@@ -50,7 +50,7 @@ Declared: `Backend/Lyrics/LyricLockScreenService.swift:5`
 
 Used by 2 files: `Backend/Playback/MusicBackend.swift` 9, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator
+Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator, Work
 
 - `static let shared` (Backend/Lyrics/LyricLockScreenService.swift:6)
 - `func follow(_ player: PlaybackCoordinator)` (Backend/Lyrics/LyricLockScreenService.swift:20)

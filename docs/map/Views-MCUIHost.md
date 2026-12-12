@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/MCUIHost`: 5 files, 24 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
+Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Backend-Support (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
 
 Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
@@ -202,7 +202,7 @@ Declared: `Views/MCUIHost/MCUIFeed.swift:6`
 
 Used by 2 files: `Views/MCUIHost/BackroomController.swift` 2, `Views/MCUIHost/MCUIMount.swift` 1
 
-Uses: AppleBackdropView, LyricsService.Availability, MCUIFrame, MCUIFrame.Time, MediaItem, PlaybackCoordinator, TouchLog
+Uses: AppleBackdropView, LyricsService.Availability, MCUIFrame, MCUIFrame.Time, MediaItem, PlaybackCoordinator, TouchLog, Work
 
 - `let viewModel: MCUI.NPVM.NowPlayingViewModel` (Views/MCUIHost/MCUIFeed.swift:7)
 - `init(player: PlaybackCoordinator)` (Views/MCUIHost/MCUIFeed.swift:22)

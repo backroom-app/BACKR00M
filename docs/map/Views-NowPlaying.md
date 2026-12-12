@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Backend-Support (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Backend-Support (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Album (2), Views-Lyrics (2), Backend-Playback (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -80,6 +80,8 @@ Declared: `Views/NowPlaying/AirPlayRoutePicker.swift:7`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
+Uses: Work
+
 - `var pressed: Bool` (Views/NowPlaying/AirPlayRoutePicker.swift:9)
 - `func makeCoordinator() -> Coordinator` (Views/NowPlaying/AirPlayRoutePicker.swift:18)
 - `func makeUIView(context: Context) -> AVRoutePickerView` (Views/NowPlaying/AirPlayRoutePicker.swift:20)
@@ -90,6 +92,8 @@ Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 Declared: `Views/NowPlaying/AirPlayRoutePicker.swift:11`
 
 Used by: not traced (another type has the same name).
+
+Uses: Work
 
 - `var pressed: Binding<Bool>` (Views/NowPlaying/AirPlayRoutePicker.swift:12)
 - `init(pressed: Binding<Bool>)` (Views/NowPlaying/AirPlayRoutePicker.swift:13)
@@ -1036,7 +1040,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:179`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackClock, ProgressBarView, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var clock: PlaybackClock` (Views/NowPlaying/NowPlayingProgressBars.swift:180)
 - `let duration: TimeInterval` (Views/NowPlaying/NowPlayingProgressBars.swift:181)
@@ -1182,7 +1186,7 @@ Declared: `Views/NowPlaying/NowPlayingProgressBars.swift:11`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars
+Uses: AudioEnvelope, Design, Design.Control, Design.TextSize, Palette, PlaybackBarRow, PlaybackClock, ScrubSnap, SongCommentBubble, SongCommentBubbleLane, SongCommentTail, SongComments, SongLength, SongLoudness, TrailingSwipeMarker.View, WaveformBars, Work
 
 - `var progress: CGFloat` (Views/NowPlaying/NowPlayingProgressBars.swift:12)
 - `var expanded: Bool` (Views/NowPlaying/NowPlayingProgressBars.swift:14)

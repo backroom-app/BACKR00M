@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Search`: 4 files, 9 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (14), Core-Shared (11), Backend-Search (10), Backend-Library (6), Debug (4), Views-Album (4), Core-Search (3), Views-Library (3), Backend-Modules (2), Backend-Support (2), Core-Models (2), Views-Artist (2), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Library (1), Core-Lyrics (1), Core-Support (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (14), Core-Shared (11), Backend-Search (10), Backend-Library (6), Debug (4), Views-Album (4), Backend-Support (3), Core-Search (3), Views-Library (3), Backend-Modules (2), Core-Models (2), Views-Artist (2), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Library (1), Core-Lyrics (1), Core-Support (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (3).
 
@@ -21,7 +21,7 @@ Declared: `Views/Search/PullDownToOpen.swift:115`
 
 Used by 2 files: `Views/Library/LibraryView.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: LibraryImporter.Phase, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: LibraryImporter.Phase, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Search/PullDownToOpen.swift:116)
 - `var visibleHeight: CGFloat` (Views/Search/PullDownToOpen.swift:118)
