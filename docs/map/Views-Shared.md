@@ -2085,7 +2085,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:668`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -2231,7 +2231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:331`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2264,7 +2264,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:60`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:113`
 - LibraryHome: `Views/Library/LibraryHome.swift:90`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:349`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:254`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
 - PinnedTile: `Views/Library/LibraryHome.swift:329`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
@@ -2357,7 +2357,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pending (4 types)
 
-- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:285`
+- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:190`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:92`
 - PageSwipeState: `Views/Shared/SwipePager.swift:191`
 - Song: `Backend/Models/Models.swift:43`
@@ -2520,7 +2520,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:116`
+- LibraryWriter: `Backend/State/LibraryState.swift:127`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shape (3 types)
@@ -2611,7 +2611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:480`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:289`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`

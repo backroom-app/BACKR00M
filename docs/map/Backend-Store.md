@@ -690,7 +690,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:668`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -822,7 +822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
-- LibraryWriter: `Backend/State/LibraryState.swift:78`
+- LibraryWriter: `Backend/State/LibraryState.swift:83`
 - SavedFile: `Backend/Store/SavedFile.swift:114`
 
 ### reloadFromDisk (2 types)
@@ -832,12 +832,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### remove (13 types)
 
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Store/ImageStore.swift:226`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
@@ -1050,7 +1050,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:281`
+- LibraryState: `Backend/State/LibraryState.swift:297`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -1066,9 +1066,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:44`, `Backend/State/LibraryState.swift:50`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:424`
+- LibraryState: `Backend/State/LibraryState.swift:446`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
 

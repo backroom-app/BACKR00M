@@ -441,11 +441,10 @@ struct LocalAlbumView: View {
         .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Delete from Library", role: .destructive) {
-                guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
+                guard AlbumDownloads.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
                     deleteNothingFound = true
                     return
                 }
-                Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
@@ -580,11 +579,10 @@ struct LocalAlbumView: View {
     /// to streaming the moment its files go.
     private func deleteFromLibrary(_ deletable: [MediaItem]) {
         let currentAlbum = page.album
-        guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: deletable) else {
+        guard AlbumDownloads.deleteAlbum(currentAlbum, files: deletable) else {
             deleteNothingFound = true
             return
         }
-        Task { await library.refresh(forceScan: true) }
         dismiss()
     }
 

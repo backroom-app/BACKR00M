@@ -97,6 +97,22 @@ enum AlbumDownloads {
         }
     }
 
+    static func hasOwnCopies(_ items: [MediaItem]) -> Bool {
+        OwnCopies.exist(forIDs: items.map(\.id))
+    }
+
+    static func removeOwnCopies(_ items: [MediaItem]) async {
+        await OwnCopies.remove(ids: items.map(\.id))
+    }
+
+    static func removeOwnCopies(ids: [String]) async {
+        await OwnCopies.remove(ids: ids)
+    }
+
+    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
+        OwnCopies.deleteAlbum(album, files: files)
+    }
+
     nonisolated static func downloadedVideoIDs() -> Set<String> {
         OfflineDownloadManager.downloadedMusicVideoIDs()
     }
