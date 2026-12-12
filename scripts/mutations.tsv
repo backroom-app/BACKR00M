@@ -155,3 +155,5 @@ Backroom/Core/History/SessionArtists.swift	return left != right ? left < right :
 Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0 else { return nil }	guard failed >= 0 else { return nil }	DownloadPlanTests	review: toast with nothing failed
 Backroom/Core/Modules/DefaultModules.swift	!installed.contains($0) && !offered.contains($0)	!installed.contains($0)	DefaultModulesTests	review: removed default comes back
+Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
+Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
