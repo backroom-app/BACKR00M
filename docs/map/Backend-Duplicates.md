@@ -181,7 +181,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:669`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
