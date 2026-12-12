@@ -113,8 +113,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:78`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1723`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:62`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
@@ -128,8 +128,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### discNumber (4 types)
 
-- DatabaseStore.OwnTags: `Backend/Library/DatabaseStore.swift:59`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:27`
+- FileTags: `Core/Library/FileTags.swift:8`
 - MediaItem: `Core/Models/MusicModels.swift:31`, `Core/Models/MusicModels.swift:143`
 - Song: `Backend/Models/Models.swift:20`
 
@@ -175,10 +175,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlainReason: `Core/Playback/PlainReason.swift:24`
 - Song: `Backend/Models/Models.swift:61`
 
-### number (2 types)
+### number (3 types)
 
 - CatalogRow: `Core/Search/CatalogRow.swift:9`
 - Song: `Backend/Models/Models.swift:8`
+- SongShown: `Core/Library/SongShown.swift:37`
 
 ### pending (4 types)
 
@@ -236,7 +237,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -249,7 +250,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceID (4 types)
 
-- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:67`
+- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:66`
 - MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`

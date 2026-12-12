@@ -51,40 +51,7 @@ enum DatabaseStore {
         var createdAt: Date
     }
 
-    struct OwnTags: Codable, Equatable, Sendable {
-        var title: String
-        var artistName: String
-        var albumTitle: String?
-        var albumArtistName: String?
-        var discNumber: Int?
-        var trackNumber: Int?
-        var genre: String?
-        var year: Int?
-
-        init(_ item: MediaItem) {
-            title = item.title
-            artistName = item.artistName
-            albumTitle = item.albumTitle
-            albumArtistName = item.albumArtistName
-            discNumber = item.discNumber
-            trackNumber = item.trackNumber
-            genre = item.genre
-            year = item.year
-        }
-
-        func applied(to item: MediaItem) -> MediaItem {
-            var out = item
-            out.title = title
-            out.artistName = artistName
-            out.albumTitle = albumTitle
-            out.albumArtistName = albumArtistName
-            out.discNumber = discNumber
-            out.trackNumber = trackNumber
-            out.genre = genre
-            out.year = year
-            return out
-        }
-    }
+    typealias OwnTags = FileTags
 
     struct StoredEntry: Codable, Equatable {
         let modified: TimeInterval
@@ -361,6 +328,15 @@ enum DatabaseStore {
         saveMergeRecords(records)
         let updates = unmergeUpdates(record, overrides: loadTagOverrides())
         if !updates.isEmpty { setTagOverrides(updates) }
+    }
+
+    static func unmergeEdits(recordID: String) -> [String: TagOverride?] {
+        guard let record = loadMergeRecords().first(where: { $0.id == recordID }) else { return [:] }
+        return unmergeUpdates(record, overrides: loadTagOverrides())
+    }
+
+    static func fileTags(of item: MediaItem) -> FileTags? {
+        loadEntries()[decodedKey(of: item)]?.ownTags
     }
 
     static func unmergeUpdates(_ record: MergeRecord, overrides map: [String: TagOverride]) -> [String: TagOverride?] {

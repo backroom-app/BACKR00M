@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (27), Views-Shared (24), Core-Shared (16), Backend-History (12), Backend-Create (5), Core-Models (5), Backend-Search (4), Backend-Support (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (28), Views-Shared (24), Core-Shared (16), Backend-History (12), Core-Models (5), Backend-Search (4), Backend-Support (4), Backend-Library (3), Backend-Playback (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -24,7 +24,7 @@ Declared: `Views/History/LibraryChangesView.swift:398`
 
 Used by: no other file.
 
-Uses: Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, SocialFriends.State, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `static let badgeOverhang: CGFloat` (Views/History/LibraryChangesView.swift:399)
 - `let items: [MediaItem]` (Views/History/LibraryChangesView.swift:400)
@@ -39,7 +39,7 @@ Declared: `Views/History/SessionsHeader.swift:54`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, Design, Design.Space, Palette, PickList, PickListPopover, PlaySessions, SessionFilters, SocialFriends.State, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, Design, Design.Space, Palette, PickList, PickListPopover, PlaySessions, SessionFilters, TrailingSwipeMarker.View
 
 - `let text: String` (Views/History/SessionsHeader.swift:55)
 - `var icon: String?` (Views/History/SessionsHeader.swift:56)
@@ -52,7 +52,7 @@ Declared: `Views/History/HistorySessionPlays.swift:3`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, SocialFriends.State, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/History/HistorySessionPlays.swift:4)
 - `var range: DateInterval?` (Views/History/HistorySessionPlays.swift:5)
@@ -73,7 +73,7 @@ Declared: `Views/History/HistorySessionPlays.swift:8`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, SocialFriends.State, TrailingSwipeMarker.View, Work
+Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistoryEntry, PlayHistoryStore, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View, Work
 
 - `let row: (PlayHistoryEntry) -> Row` (Views/History/HistorySessionPlays.swift:9)
 - `var body: some View` (Views/History/HistorySessionPlays.swift:36)
@@ -84,7 +84,7 @@ Declared: `Views/History/HistorySongSection.swift:22`
 
 Used by 1 files: `Views/History/PlaylistHistoryView.swift` 2
 
-Uses: HistorySongLine, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongLine, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
 
 - `let title: String` (Views/History/HistorySongSection.swift:23)
 - `let short: String` (Views/History/HistorySongSection.swift:24)
@@ -98,7 +98,7 @@ Declared: `Views/History/HistorySongSection.swift:3`
 
 Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 5, `Views/History/SessionDetailView.swift` 4
 
-Uses: HistorySongAction, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
 
 - `let id: String` (Views/History/HistorySongSection.swift:4)
 - `var detail: String?` (Views/History/HistorySongSection.swift:5)
@@ -109,7 +109,7 @@ Declared: `Views/History/HistorySongSection.swift:8`
 
 Used by 1 files: `Views/History/PlaylistHistoryView.swift` 1
 
-Uses: HistorySongAction, HistorySongLine, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
 
 - `let icon: String` (Views/History/HistorySongSection.swift:9)
 - `let tone: Color` (Views/History/HistorySongSection.swift:10)
@@ -137,7 +137,7 @@ Declared: `Views/History/HistorySongSection.swift:30`
 
 Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1
 
-Uses: HistorySongAction, HistorySongLine, HistorySongMark, HistorySongRow, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongRow, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
 
 - `let title: String` (Views/History/HistorySongSection.swift:31)
 - `let lines: [HistorySongLine]` (Views/History/HistorySongSection.swift:32)
@@ -156,7 +156,7 @@ Declared: `Views/History/LibraryChangesView.swift:225`
 
 Used by: no other file.
 
-Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, SocialFriends.State, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `let operationID: UUID` (Views/History/LibraryChangesView.swift:226)
 - `var body: some View` (Views/History/LibraryChangesView.swift:253)
@@ -167,7 +167,7 @@ Declared: `Views/History/LibraryChangesView.swift:229`
 
 Used by: no other file.
 
-Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, SocialFriends.State, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryChangesView.ChangeDay, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `let id: UUID` (Views/History/LibraryChangesView.swift:230)
 - `let playlistID: UUID` (Views/History/LibraryChangesView.swift:231)
@@ -184,7 +184,7 @@ Declared: `Views/History/LibraryChangesView.swift:3`
 
 Used by 2 files: `Views/History/PlaylistHistoryView.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, SocialFriends.State, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/History/LibraryChangesView.swift:44)
 - `static func tone(_ summary: OperationSummary) -> Color?` (Views/History/LibraryChangesView.swift:201)
@@ -196,7 +196,7 @@ Declared: `Views/History/LibraryChangesView.swift:26`
 
 Used by: no other file.
 
-Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, SocialFriends.State, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, LibraryChangeDetailView, LibraryChangeDetailView.Side, LibraryLedger, LibraryLedger.Rebuilt, LibraryOperation, ListActionSection, MediaItem, MosaicArtworkView, OperationSummary, OperationText, Palette, PlaylistDiff, PlaylistHistoryView, PlaylistState, PlaylistStore, RevisionHeader, SearchService.Section, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `let day: Date` (Views/History/LibraryChangesView.swift:27)
 - `var changes: [LibraryOperation]` (Views/History/LibraryChangesView.swift:28)
@@ -208,22 +208,22 @@ Declared: `Views/History/PlaylistHistoryView.swift:3`
 
 Used by 2 files: `Views/History/LibraryChangesView.swift` 2, `Views/Library/PlaylistsView.swift` 1
 
-Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, SocialFriends.State, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
 
 - `let playlistID: UUID` (Views/History/PlaylistHistoryView.swift:4)
 - `var body: some View` (Views/History/PlaylistHistoryView.swift:20)
 
 ### RevisionDetailView (struct)
 
-Declared: `Views/History/PlaylistHistoryView.swift:178`
+Declared: `Views/History/PlaylistHistoryView.swift:173`
 
 Used by: no other file.
 
-Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryView, PlaylistState, RevisionHeader, SearchService.Section, SocialFriends.State, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistHistoryView, PlaylistState, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, VersionRow, Work
 
-- `let revisionID: UUID` (Views/History/PlaylistHistoryView.swift:179)
-- `let label: String?` (Views/History/PlaylistHistoryView.swift:180)
-- `var body: some View` (Views/History/PlaylistHistoryView.swift:216)
+- `let revisionID: UUID` (Views/History/PlaylistHistoryView.swift:174)
+- `let label: String?` (Views/History/PlaylistHistoryView.swift:175)
+- `var body: some View` (Views/History/PlaylistHistoryView.swift:211)
 
 ### SessionDetailView (struct)
 
@@ -231,7 +231,7 @@ Declared: `Views/History/SessionDetailView.swift:3`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
 
-Uses: Design, Design.List, Design.Space, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, ListActionSection, ListeningSession, MediaItem, ModSettings, MusicBackend, Notice, PlayCount, PlayHistoryStore, SearchService.Section, SessionArtists, SessionCalendar, SessionHeader, SessionOrigin, SessionRecorder, SocialFriends.State, SongLength, StatNumberRow, TopBarMenu, TrailingSwipeMarker.View, Work
+Uses: Design, Design.List, Design.Space, HistorySongLine, HistorySongSection, HistoryStore, HistoryText, ListActionSection, ListeningSession, MediaItem, ModSettings, MusicBackend, Notice, PlayCount, PlayHistoryStore, SearchService.Section, SessionArtists, SessionCalendar, SessionHeader, SessionOrigin, SessionRecorder, SongLength, StatNumberRow, TopBarMenu, TrailingSwipeMarker.View, Work
 
 - `let sessionID: UUID` (Views/History/SessionDetailView.swift:4)
 - `var body: some View` (Views/History/SessionDetailView.swift:26)
@@ -242,7 +242,7 @@ Declared: `Views/History/SessionsHeader.swift:3`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
 
-Uses: ArtistPhotoView, Design, Design.Space, FilterPill, Palette, PickList, PickListPopover, PlaySessions, SocialFriends.State, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, Design, Design.Space, FilterPill, Palette, PickList, PickListPopover, PlaySessions, TrailingSwipeMarker.View
 
 - `var artist: String?` (Views/History/SessionsHeader.swift:4)
 - `var order: PlaySessions.Order` (Views/History/SessionsHeader.swift:5)
@@ -273,20 +273,20 @@ Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem,
 
 ### VersionRow (struct)
 
-Declared: `Views/History/PlaylistHistoryView.swift:141`
+Declared: `Views/History/PlaylistHistoryView.swift:136`
 
 Used by: no other file.
 
-Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, HistoryText, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryView, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, SocialFriends.State, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, Work
+Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongSection, HistoryStore, LibraryChangesView, LibraryState, ListActionSection, MediaItem, NamedSnapshot, OperationText, Palette, PictureCardLook, PlaylistDiff, PlaylistHistoryModel, PlaylistHistoryView, PlaylistState, RevisionDetailView, RevisionHeader, SearchService.Section, StartPlayback, TopBarMenu, TrailingSwipeMarker.View, VersionComparison, Work
 
-- `static let side: CGFloat` (Views/History/PlaylistHistoryView.swift:142)
-- `let icon: String` (Views/History/PlaylistHistoryView.swift:143)
-- `let title: String` (Views/History/PlaylistHistoryView.swift:144)
-- `let line: String` (Views/History/PlaylistHistoryView.swift:145)
-- `var delta: Int?` (Views/History/PlaylistHistoryView.swift:146)
-- `var current` (Views/History/PlaylistHistoryView.swift:147)
-- `var dimmed` (Views/History/PlaylistHistoryView.swift:148)
-- `var body: some View` (Views/History/PlaylistHistoryView.swift:155)
+- `static let side: CGFloat` (Views/History/PlaylistHistoryView.swift:137)
+- `let icon: String` (Views/History/PlaylistHistoryView.swift:138)
+- `let title: String` (Views/History/PlaylistHistoryView.swift:139)
+- `let line: String` (Views/History/PlaylistHistoryView.swift:140)
+- `var delta: Int?` (Views/History/PlaylistHistoryView.swift:141)
+- `var current` (Views/History/PlaylistHistoryView.swift:142)
+- `var dimmed` (Views/History/PlaylistHistoryView.swift:143)
+- `var body: some View` (Views/History/PlaylistHistoryView.swift:150)
 
 ## Extensions here of types from elsewhere
 
@@ -305,7 +305,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:323`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -331,9 +331,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
-### artist (20 types)
+### artist (21 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
@@ -351,6 +351,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -374,7 +375,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -405,7 +406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLoad: `Backend/Store/Store.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:147`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### day (4 types)
 
@@ -414,10 +415,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionCalendar: `Core/History/ListeningSession.swift:248`
 - SocialMessage: `Views/Social/SocialChatPage.swift:9`
 
-### delta (2 types)
+### delta (3 types)
 
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:7`
 - RevisionItems: `Core/History/HistoryModels.swift:57`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:146`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:141`
 
 ### detail (11 types)
 
@@ -437,7 +439,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkView: `Views/Shared/ArtworkView.swift:157`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:12`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:148`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:143`
 
 ### exists (2 types)
 
@@ -470,7 +472,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
 - UIImage: `Views/Shared/HandIcons.swift:92`, `Views/Shared/HandIcons.swift:97`
-- VersionRow: `Views/History/PlaylistHistoryView.swift:143`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
 ### isAvailable (3 types)
 
@@ -482,8 +484,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
@@ -518,9 +520,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 
-### label (23 types)
+### label (24 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:646`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -529,13 +531,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:180`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
 - SocialIconButton: `Views/Social/SocialProfile.swift:39`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
@@ -543,6 +546,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+
+### line (2 types)
+
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
+- VersionRow: `Views/History/PlaylistHistoryView.swift:140`
 
 ### lines (7 types)
 
@@ -587,7 +595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### order (6 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:74`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:61`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:97`
@@ -640,7 +648,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`

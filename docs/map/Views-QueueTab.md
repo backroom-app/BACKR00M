@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (8), Backend-Support (5), Views-Settings (4), Backend-Create (3), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (8), Backend-Support (5), Views-Settings (4), Backend-Artwork (2), Backend-Duplicates (2), Backend-State (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Clean (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -20,7 +20,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:252`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `let id: String` (Views/QueueTab/DuplicatesView.swift:254)
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:256)
@@ -31,7 +31,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:25`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `let id: String` (Views/QueueTab/DuplicatesView.swift:27)
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:29)
@@ -42,7 +42,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:144`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOverview, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:145)
 
@@ -52,7 +52,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:55`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateReviewView, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `let inSheet: Bool` (Views/QueueTab/DuplicatesView.swift:56)
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:62)
@@ -63,7 +63,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:175`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateText, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:180)
 
@@ -73,7 +73,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:3`
 
 Used by: no other file.
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicatesView, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `static func size(_ bytes: Int64) -> String` (Views/QueueTab/DuplicatesView.swift:4)
 - `static func detail(_ id: String, in library: DuplicateLibrary) -> String` (Views/QueueTab/DuplicatesView.swift:9)
@@ -86,7 +86,7 @@ Declared: `Views/QueueTab/DuplicatesView.swift:47`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SocialFriends.State, SongLength, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard, DuplicateCopyRow, DuplicateFinder, DuplicateFinder.Review, DuplicateLibrary, DuplicateOfferSheet, DuplicateOverview, DuplicateReviewView, DuplicateText, Haptics, ListFadeMask, PictureCardLook, PictureColumnCard, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/QueueTab/DuplicatesView.swift:48)
 
@@ -96,7 +96,7 @@ Declared: `Views/QueueTab/QueueFileRows.swift:9`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 1
 
-Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, ArtworkStore, ArtworkStore.AlbumArtworkOptions, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, RowChevron, SocialFriends.State, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
+Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, ArtworkStore, ArtworkStore.AlbumArtworkOptions, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/QueueTab/QueueFileRows.swift:19)
 
@@ -106,7 +106,7 @@ Declared: `Views/QueueTab/QueueTabView.swift:3`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ActivityFeed, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadRing, LibraryState, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, QueueFileRows, SocialFriends.State, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
+Uses: ActivityFeed, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadRing, LibraryState, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, QueueFileRows, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/QueueTab/QueueTabView.swift:12)
 
@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:430`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -175,7 +175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:230`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

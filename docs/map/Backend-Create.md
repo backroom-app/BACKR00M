@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Create`: 4 files, 26 types, 157 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (5), Backend-Support (4), Backend-Playback (3), Core-Shared (3), Backend-Store (2), Core-Models (2), Backend-Search (1), Backend-State (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
+Uses types from: Backend-Library (4), Backend-Support (4), Backend-Playback (3), Core-Shared (3), Backend-Store (2), Core-Models (2), Backend-Search (1), Backend-State (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
 
-Its types are used from: Views-Social (25), Views-Settings (13), Views-Album (12), Views-NowPlaying (10), Views-Shared (9), Views-Library (8), Views-Create (7), Backend-Support (5), Views-History (5), Backend-Store (4), Views-Artist (4), App (3), Backend-Playback (3), Debug (3), Views-Lyrics (3), Views-Onboarding (3), Views-QueueTab (3), Views-Stats (3), Backend-Clean (2), Views-Trackers (2), Backend-Artwork (1), Backend-Settings (1), Views-MCUIHost (1), Views-Search (1).
+Its types are used from: Views-Social (18), Views-Create (5), Views-Settings (5), Backend-Support (4), Backend-Clean (2), Backend-Playback (2), App (1), Views-Shared (1).
 
 ## Files
 
@@ -21,7 +21,7 @@ Declared: `Backend/Create/CreateService.swift:676`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let usedBytes: Int64` (Backend/Create/CreateService.swift:677)
 - `let limitBytes: Int64` (Backend/Create/CreateService.swift:678)
@@ -33,7 +33,7 @@ Declared: `Backend/Create/CreateService.swift:680`
 
 Used by: not traced (another type has the same name).
 
-Uses: CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: CleanFade, CleanMapRow, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: usedBytes, limitBytes
 
@@ -55,7 +55,7 @@ Declared: `Backend/Create/CreateService.swift:826`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: AccountStorage, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let id: String` (Backend/Create/CreateService.swift:827)
 - `let lengthMs: Int` (Backend/Create/CreateService.swift:828)
@@ -71,7 +71,7 @@ Declared: `Backend/Create/CreateService.swift:835`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CreateService, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: id, print, fades, confirmations, lengthMs, wordCount, listVersion
 
@@ -81,7 +81,7 @@ Declared: `Backend/Create/CreateService.swift:6`; extended: `Backend/Create/Crea
 
 Used by 16 files: `App/BackroomApp.swift` 1, `Backend/Clean/CleanPipeline.swift` 3, `Backend/Create/OwnAvatar.swift` 3, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Support/Lantern+Device.swift` 5, `Backend/Support/Lantern+Store.swift` 7, `Views/Create/CreateView.swift` 21, `Views/Create/ReportSheet.swift` 2, `Views/Settings/BackendSettingsView.swift` 1, `Views/Shared/AvatarImage.swift` 1, `Views/Social/SocialProfile.swift` 10, `Views/Social/SocialProfileCode.swift` 2, `Views/Social/SocialSettings.swift` 3, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
-Uses: AccountStorage, CleanFade, CleanMapRow, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `static let shared` (Backend/Create/CreateService.swift:7)
 - `static func friendlyMessage(for error: Error, action: AuthAction) -> Notice?` (Backend/Create/CreateService.swift:74)
@@ -150,7 +150,7 @@ Declared: `Backend/Create/CreateService.swift:37`
 
 Used by 2 files: `Backend/Support/Lantern+Device.swift` 1, `Backend/Support/Lantern+Store.swift` 4
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let message: String` (Backend/Create/CreateService.swift:38)
 - `var status: Int?` (Backend/Create/CreateService.swift:39)
@@ -168,7 +168,7 @@ Declared: `Backend/Create/CreateService.swift:72`
 
 Used by 1 files: `Views/Create/CreateView.swift` 2
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 Cases: signIn, signUp, reset
 
@@ -178,7 +178,7 @@ Declared: `Backend/Create/CreateService.swift:19`
 
 Used by 1 files: `Views/Create/CreateView.swift` 5
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let id: String` (Backend/Create/CreateService.swift:20)
 - `var title: String` (Backend/Create/CreateService.swift:21)
@@ -191,7 +191,7 @@ Declared: `Backend/Create/CreateService.swift:23`
 
 Used by: no other file.
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let count: Int` (Backend/Create/CreateService.swift:23)
 
@@ -201,7 +201,7 @@ Declared: `Backend/Create/CreateService.swift:12`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `var accessToken: String` (Backend/Create/CreateService.swift:13)
 - `var refreshToken: String` (Backend/Create/CreateService.swift:14)
@@ -214,7 +214,7 @@ Declared: `Backend/Create/CreateService.swift:27`
 
 Used by: not traced (another type has the same name).
 
-Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, FavoritesStore, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
+Uses: AccountStorage, CleanFade, CleanMapRow, CreateService.APIError, CreateService.AuthAction, CreateService.Drop, CreateService.Drop.Count, Hashing, KeychainStore, Lantern, LibraryState, MediaItem, MusicBackend, Notice, OfflineDownloadManager, PlayHistoryStore, PlaybackSessionStore, PlaylistStore, PreloadStore, SafeLog, SocialFriends, SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SongLength, Work
 
 - `let id: String` (Backend/Create/CreateService.swift:28)
 - `let drop_id: String` (Backend/Create/CreateService.swift:29)
@@ -276,7 +276,7 @@ Declared: `Backend/Create/SocialFriends.swift:41`
 
 Used by 2 files: `Backend/Create/CreateService.swift` 1, `Views/Social/SocialProfile.swift` 2
 
-Uses: SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 - `let requester: String` (Backend/Create/SocialFriends.swift:42)
 - `let addressee: String` (Backend/Create/SocialFriends.swift:43)
@@ -288,7 +288,7 @@ Declared: `Backend/Create/SocialFriends.swift:82`
 
 Used by 1 files: `Backend/Create/CreateService.swift` 2
 
-Uses: SocialFriends.Friendship, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 - `let userID: String` (Backend/Create/SocialFriends.swift:83)
 - `let title: String` (Backend/Create/SocialFriends.swift:84)
@@ -301,7 +301,7 @@ Declared: `Backend/Create/SocialFriends.swift:88`
 
 Used by: not traced (another type has the same name).
 
-Uses: SocialFriends.Friendship, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 Cases: title, artist, userID, startedAt
 
@@ -311,7 +311,7 @@ Declared: `Backend/Create/SocialFriends.swift:33`
 
 Used by: no other file.
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.People, SocialFriends.Person
 
 - `let value: Value?` (Backend/Create/SocialFriends.swift:34)
 - `init(from decoder: Decoder) throws` (Backend/Create/SocialFriends.swift:36)
@@ -322,7 +322,7 @@ Declared: `Backend/Create/SocialFriends.swift:25`
 
 Used by 1 files: `Backend/Create/CreateService.swift` 2
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.Person
 
 - `let list: [Person]` (Backend/Create/SocialFriends.swift:26)
 - `init(from decoder: Decoder) throws` (Backend/Create/SocialFriends.swift:28)
@@ -333,7 +333,7 @@ Declared: `Backend/Create/SocialFriends.swift:9`; extended: `Backend/Create/Soci
 
 Used by 6 files: `Backend/Create/CreateService.swift` 4, `Views/Settings/BackendSettingsView.swift` 1, `Views/Social/SocialProfile.swift` 9, `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialSample.swift` 2, `Views/Social/SocialView.swift` 1
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People
 
 - `let id: String` (Backend/Create/SocialFriends.swift:10)
 - `let handle: String?` (Backend/Create/SocialFriends.swift:11)
@@ -349,7 +349,7 @@ Declared: `Backend/Create/SocialFriends.swift:16`
 
 Used by: not traced (another type has the same name).
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People
 
 Cases: id, handle, favorites, avatarPath, displayName
 
@@ -359,7 +359,7 @@ Declared: `Backend/Create/SocialFriends.swift:51`
 
 Used by: not traced (another type has the same name).
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 - `var friendRequests: Bool` (Backend/Create/SocialFriends.swift:52)
 - `var messagesFromNobody: Bool` (Backend/Create/SocialFriends.swift:53)
@@ -374,7 +374,7 @@ Declared: `Backend/Create/SocialFriends.swift:56`
 
 Used by: not traced (another type has the same name).
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 Cases: friendRequests, whoCanMessage, schoolRankings
 
@@ -384,7 +384,7 @@ Declared: `Backend/Create/SocialFriends.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person, SocialFriends.State
+Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
 - `let title: String` (Backend/Create/SocialFriends.swift:5)
 - `let artist: String` (Backend/Create/SocialFriends.swift:6)
@@ -393,7 +393,7 @@ Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, Socia
 
 Declared: `Backend/Create/SocialFriends.swift:47`
 
-Used by 93 files: `App/BackroomApp.swift` 3, `App/ContentView.swift` 8, `Backend/Artwork/ArtworkDownload.swift` 3, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Settings/FileDefaults.swift` 2, `Backend/Store/AppDataRegistry.swift` 4, `Backend/Store/ImageStore.swift` 2, `Backend/Store/SavedFile.swift` 4, `Backend/Store/SavedFolder.swift` 2, `Backend/Support/WorkActivity.swift` 2, `Debug/CornersView.swift` 3, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 3, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumActionRow.swift` 7, `Views/Album/AlbumBackdrop.swift` 2, `Views/Album/AlbumDetailPieces.swift` 3, `Views/Album/AlbumDetailView.swift` 25, `Views/Album/AlbumEditPanel.swift` 3, `Views/Album/AlbumMergerView.swift` 6, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 21, `Views/Album/OnlineAlbumView.swift` 11, `Views/Album/TagEditorPopoverView.swift` 12, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/ArtistPhotoView.swift` 1, `Views/Artist/ArtistShelves.swift` 4, `Views/Artist/OnlineArtistView.swift` 33, `Views/Create/CreateView.swift` 27, `Views/Create/ReportSheet.swift` 4, `Views/History/HistorySessionPlays.swift` 8, `Views/History/LibraryChangesView.swift` 12, `Views/History/PlaylistHistoryView.swift` 19, `Views/History/SessionDetailView.swift` 10, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 4, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 8, `Views/Library/LibraryView.swift` 8, `Views/Library/LocalArtistCatalogView.swift` 12, `Views/Library/OnlinePlaylistView.swift` 4, `Views/Library/PinHistoryView.swift` 1, `Views/Library/PlaylistsView.swift` 5, `Views/Lyrics/AttachLyricsSheet.swift` 9, `Views/Lyrics/LyricsPane.swift` 16, `Views/Lyrics/LyricsPopovers.swift` 5, `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 2, `Views/NowPlaying/MarqueeText.swift` 4, `Views/NowPlaying/NativeBackdrop.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 8, `Views/NowPlaying/NowPlayingView.swift` 29, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/QueueListView.swift` 4, `Views/NowPlaying/SongCommentsViews.swift` 6, `Views/NowPlaying/TrackInfoPopoverView.swift` 11, `Views/NowPlaying/UpNextList.swift` 10, `Views/Onboarding/OnboardingView.swift` 5, `Views/Onboarding/Tips.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/QueueTab/DuplicatesView.swift` 5, `Views/QueueTab/QueueFileRows.swift` 5, `Views/QueueTab/QueueTabView.swift` 3, `Views/Search/SearchView.swift` 41, `Views/Settings/ArchiveView.swift` 6, `Views/Settings/ArtworkManagerView.swift` 6, `Views/Settings/BackendSettingsView.swift` 12, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/ImportLibraryView.swift` 1, `Views/Settings/LegalView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Settings/TrimManagerView.swift` 9, `Views/Shared/AnimatedCover.swift` 6, `Views/Shared/ArtworkView.swift` 2, `Views/Shared/AvatarImage.swift` 1, `Views/Shared/SheetHeights.swift` 3, `Views/Shared/StatsLook.swift` 2, `Views/Shared/SwipeDeckCard.swift` 4, `Views/Shared/SwipePager.swift` 7, `Views/Shared/UniversalButton.swift` 3, `Views/Social/SocialChatPage.swift` 5, `Views/Social/SocialInbox.swift` 3, `Views/Social/SocialProfile.swift` 22, `Views/Social/SocialProfileCode.swift` 7, `Views/Social/SocialRecapReveal.swift` 2, `Views/Social/SocialView.swift` 5, `Views/Social/SongShareSheet.swift` 7, `Views/Stats/RadioView.swift` 15, `Views/Stats/StatsGraph.swift` 3, `Views/Stats/StatsPageDots.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 16, `Views/Trackers/HomeExploreView.swift` 6
+Used by: not traced (another type has the same name).
 
 Uses: SocialFriends.Friendship, SocialFriends.Listen, SocialFriends.Lossy, SocialFriends.People, SocialFriends.Person
 
@@ -422,9 +422,9 @@ Extended in: `Backend/Create/SocialSongFinder.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### artist (20 types)
+### artist (21 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:71`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:236`
@@ -442,6 +442,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/Library/SongShown.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -464,7 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
 - HomeUnread: `Views/Library/LibraryView.swift:195`
 - LRUCache: `Backend/Store/LRUCache.swift:15`
-- LibraryListsMemo.ArtistRow: `Views/Library/LibraryListsView.swift:14`
+- LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
@@ -512,20 +513,21 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:242`
+- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:209`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
-### favorites (4 types)
+### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:236`
+- LibraryState: `Backend/State/LibraryState.swift:239`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
+- SongShown.State: `Core/Library/SongShown.swift:23`
 
 ### fields (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:85`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:72`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
@@ -533,8 +535,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:91`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:118`
+- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
@@ -568,7 +570,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:833`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:233`
+- LibraryState: `Backend/State/LibraryState.swift:236`
 
 ### message (21 types)
 
@@ -618,13 +620,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
-### refresh (8 types)
+### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
-- AlbumEdits: `Views/Album/AlbumEditPanel.swift:58`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:99`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
@@ -633,7 +634,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:41`
 - CreateService: `Backend/Create/CreateService.swift:266`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:112`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:114`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:66`
 
@@ -734,7 +735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:645`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:669`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:522`

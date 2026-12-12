@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/MCUIHost`: 5 files, 24 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Create (1), Backend-Library (1), Backend-Lyrics (1), Backend-State (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
+Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
 
 Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
@@ -18,36 +18,36 @@ Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
 ### BackroomAnchor (class)
 
-Declared: `Views/MCUIHost/BackroomAccessories.swift:157`
+Declared: `Views/MCUIHost/BackroomAccessories.swift:155`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
-- `weak var view: UIView?` (Views/MCUIHost/BackroomAccessories.swift:158)
+- `weak var view: UIView?` (Views/MCUIHost/BackroomAccessories.swift:156)
 
 ### BackroomAnchorView (struct)
 
-Declared: `Views/MCUIHost/BackroomAccessories.swift:161`
+Declared: `Views/MCUIHost/BackroomAccessories.swift:159`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
-- `let anchor: BackroomAnchor` (Views/MCUIHost/BackroomAccessories.swift:162)
-- `func makeUIView(context: Context) -> TouchlessView` (Views/MCUIHost/BackroomAccessories.swift:164)
-- `func updateUIView(_ view: TouchlessView, context: Context)` (Views/MCUIHost/BackroomAccessories.swift:170)
+- `let anchor: BackroomAnchor` (Views/MCUIHost/BackroomAccessories.swift:160)
+- `func makeUIView(context: Context) -> TouchlessView` (Views/MCUIHost/BackroomAccessories.swift:162)
+- `func updateUIView(_ view: TouchlessView, context: Context)` (Views/MCUIHost/BackroomAccessories.swift:168)
 
 ### BackroomContextMenuButton (struct)
 
-Declared: `Views/MCUIHost/BackroomAccessories.swift:127`
+Declared: `Views/MCUIHost/BackroomAccessories.swift:126`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
-- `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:128)
-- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:132)
+- `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:127)
+- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:130)
 
 ### BackroomController (class)
 
@@ -79,23 +79,23 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:104`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:105)
-- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:113)
+- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:112)
 
 ### BackroomHostedView (struct)
 
-Declared: `Views/MCUIHost/BackroomAccessories.swift:175`
+Declared: `Views/MCUIHost/BackroomAccessories.swift:173`
 
 Used by 1 files: `Views/MCUIHost/BackroomController.swift` 3
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
-- `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:176)
-- `let hostedContent: MCUI.NPVM.HostedContent` (Views/MCUIHost/BackroomAccessories.swift:177)
-- `let content: MCUI.NPVM.NowPlayingHostedContentID` (Views/MCUIHost/BackroomAccessories.swift:178)
-- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:180)
+- `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:174)
+- `let hostedContent: MCUI.NPVM.HostedContent` (Views/MCUIHost/BackroomAccessories.swift:175)
+- `let content: MCUI.NPVM.NowPlayingHostedContentID` (Views/MCUIHost/BackroomAccessories.swift:176)
+- `var body: some View` (Views/MCUIHost/BackroomAccessories.swift:178)
 
 ### BackroomItem (enum)
 
@@ -103,7 +103,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:24`
 
 Used by 1 files: `Views/MCUIHost/BackroomController.swift` 8
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `static let favorite` (Views/MCUIHost/BackroomAccessories.swift:25)
 - `static let contextMenu` (Views/MCUIHost/BackroomAccessories.swift:26)
@@ -118,7 +118,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:44`
 
 Used by 1 files: `Views/MCUIHost/BackroomController.swift` 3
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `let player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:45)
 - `let hostedContent: MCUI.NPVM.HostedContent` (Views/MCUIHost/BackroomAccessories.swift:46)
@@ -132,7 +132,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:56`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `let player: PlaybackCoordinator` (Views/MCUIHost/BackroomAccessories.swift:57)
 - `let hostedContent: MCUI.NPVM.HostedContent` (Views/MCUIHost/BackroomAccessories.swift:58)
@@ -145,7 +145,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:88`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `let hostedContent: MCUI.NPVM.HostedContent` (Views/MCUIHost/BackroomAccessories.swift:89)
 - `let button: String` (Views/MCUIHost/BackroomAccessories.swift:90)
@@ -157,7 +157,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:35`
 
 Used by: no other file.
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrackNavMenuRows, TrailingSwipeMarker.View, UpNextList
 
 - `static let lyrics` (Views/MCUIHost/BackroomAccessories.swift:36)
 - `static let queue` (Views/MCUIHost/BackroomAccessories.swift:39)
@@ -338,7 +338,7 @@ Declared: `Views/MCUIHost/BackroomAccessories.swift:4`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1
 
-Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, FavoritesStore, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, SocialFriends.State, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrailingSwipeMarker.View, UpNextList
+Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, BackroomContextMenuButton, BackroomFavoriteButton, BackroomHostedView, BackroomItem, BackroomLookup, BackroomLookupView, BackroomSelectLog, BackroomToggles, DotMenuButton, FavoriteSymbol, LibraryJump, LibraryState, LyricsPane, MCUIArtworkTile, MediaItem, PlaybackCoordinator, TouchLog, TouchlessRepresentable, TouchlessView, TrackDestination, TrackInfoPresenter, TrailingSwipeMarker.View, UpNextList
 
 - `static func rows(for track: MediaItem?, albumSymbol: String) -> [UIMenuElement]` (Views/MCUIHost/BackroomAccessories.swift:5)
 
@@ -355,7 +355,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:312`
+- LibraryState: `Backend/State/LibraryState.swift:319`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -369,13 +369,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:356`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:341`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
 ### content (10 types)
 
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:178`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
 - HistoryHash: `Backend/History/HistoryHash.swift:9`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:84`
 - PictureCard: `Views/Shared/ArtworkView.swift:72`
@@ -388,7 +388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:329`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -435,7 +435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### hostedContent (5 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:30`
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:177`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:175`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:46`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:58`
 - BackroomSelectLog: `Views/MCUIHost/BackroomAccessories.swift:89`
@@ -501,10 +501,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### player (16 types)
 
-- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:128`
+- BackroomContextMenuButton: `Views/MCUIHost/BackroomAccessories.swift:127`
 - BackroomController: `Views/MCUIHost/BackroomController.swift:9`
 - BackroomFavoriteButton: `Views/MCUIHost/BackroomAccessories.swift:105`
-- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:174`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:45`
 - BackroomLookupView: `Views/MCUIHost/BackroomAccessories.swift:57`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:32`
@@ -541,7 +541,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:242`
+- LibraryState: `Backend/State/LibraryState.swift:245`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -551,13 +551,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
 - Work.Lane: `Backend/Support/Work.swift:24`
 
-### refresh (8 types)
+### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
-- AlbumEdits: `Views/Album/AlbumEditPanel.swift:58`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:99`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
@@ -604,7 +603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:365`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
@@ -700,7 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### view (3 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
-- BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:158`
+- BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
 
 ### viewModel (2 types)

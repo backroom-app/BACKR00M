@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Create`: 2 files, 3 types, 4 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (8), Backend-Create (7), Core-Shared (7), Views-Album (3), Backend-Playback (2), Core-Create (2), Backend-Search (1), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
+Uses types from: Views-Shared (8), Core-Shared (7), Backend-Create (5), Views-Album (3), Backend-Playback (2), Core-Create (2), Backend-Search (1), Backend-Settings (1), Core-Models (1), Views-Onboarding (1).
 
 Its types are used from: App (1), Views-Settings (1).
 
@@ -19,7 +19,7 @@ Declared: `Views/Create/CreateView.swift:20`
 
 Used by: no other file.
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
 - `static let enabled` (Views/Create/CreateView.swift:21)
 
@@ -29,7 +29,7 @@ Declared: `Views/Create/CreateView.swift:9`
 
 Used by 2 files: `App/ContentView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SocialFriends.State, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
+Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, DropUpload, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Create/CreateView.swift:12)
 
@@ -39,7 +39,7 @@ Declared: `Views/Create/ReportSheet.swift:4`
 
 Used by 1 files: `Views/Create/CreateView.swift` 1
 
-Uses: CreateService, Notice, SearchService.Section, SocialFriends.State, TrailingSwipeMarker.View
+Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 - `let track: CreateService.Track` (Views/Create/ReportSheet.swift:5)
 - `var body: some View` (Views/Create/ReportSheet.swift:14)

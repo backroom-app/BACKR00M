@@ -348,4 +348,9 @@ KICKOFF OF THE FOURTH WRITER (main chat, Dec 12 evening; supersedes the 16:31 OR
 - Text checks are not hardened: a grep or perl check found to miss spellings is replaced by a type or a real test, or gets one honest line in its row and a queue line. View code only a phone can test: pin the whole function.
 - The bug chat's branch is not merged until the main chat sends the exact commit; U1 stays held.
 
+FIFTH WRITER (session_017c3W6pai5idm3uDsWkoQBG, Dec 12 evening; kickoff in the main chat's message, which wins over this file):
+- R23 done: eight `core` rows in Tests/MustNotCompile pin Notice's shape on the Linux Core build; must-not-compile-ios.sh skips `core` rows. Gap: a String overload of Toast.show or .toast (view code, iOS only).
+- R5: no lock; the count (79 lines, by folder) is in the ledger's T11 gap row.
+- no_writable_key_path_cast takes an optional `Swift.` before the type (probe in lint-probes).
+- Z8: five build-label cases (docs/legal, staged, deleted, ignored, renamed), each proven by a plant.
 Parked (Mac writer, Dec 12 evening, owner: stop the BackroomTests-to-Core moves): PageSwipeDrag to Core is built in helper commit da211eeb (PageSlide made generic over a PageSlideCurve so SwiftUI's Spring stays in the view; 3 cases and 2 mutation rows) but only compiled against a stand-in Spring, so it waits for a Mac build; the other 77 BackroomTests files are sorted in docs/maintainability-map/backroomtests-sort.tsv (classes A 49, MIXED 20, B 11, DONE 4) and wait.

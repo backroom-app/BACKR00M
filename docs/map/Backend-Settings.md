@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Settings`: 2 files, 4 types, 47 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (3), Backend-Create (1), Core-Models (1).
+Uses types from: Backend-Store (3), Core-Models (1).
 
 Its types are used from: Views-Settings (5), Views-Social (5), Backend-Library (4), Backend-Playback (4), Views-Album (4), Views-Library (4), Backend-Artwork (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-History (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Debug (1), Views-Create (1), Views-NowPlaying (1), Views-Search (1).
 
@@ -19,7 +19,7 @@ Declared: `Backend/Settings/FileDefaults.swift:4`
 
 Used by 26 files: `App/BackroomApp.swift` 2, `Backend/Albums/AlbumVersions.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 12, `Backend/Downloads/AutoLibraryDownloader.swift` 2, `Backend/Duplicates/DuplicateLibrary.swift` 4, `Backend/Library/FavoritesStore.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 7, `Backend/Library/PlayHistoryStore.swift` 3, `Backend/Lyrics/LyricsService.swift` 8, `Backend/Modules/ModuleEngine.swift` 4, `Backend/Modules/ModuleRegistry.swift` 4, `Backend/Modules/ModuleRoles.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/SpotifySettings.swift` 2, `Backend/Settings/ModSettings.swift` 2, `Debug/ScreenPictures.swift` 2, `Views/Album/SongVideoSwitch.swift` 2, `Views/Artist/ArtistShelves.swift` 2, `Views/Library/LibraryListsView.swift` 2, `Views/Library/LibraryPins.swift` 2, `Views/Onboarding/OnboardingView.swift` 2, `Views/Onboarding/Tips.swift` 2, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSettings.swift` 4
 
-Uses: FileStorage, SavedFile, SavedFileFormat, SavedFileUnreadable, SocialFriends.State
+Uses: FileStorage, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 - `static let shared` (Backend/Settings/FileDefaults.swift:5)
 - `static let didChangeNotification` (Backend/Settings/FileDefaults.swift:6)
@@ -43,7 +43,7 @@ Declared: `Backend/Settings/FileDefaults.swift:82`
 
 Used by 4 files: `Views/Library/LibraryListsView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialSettings.swift` 5
 
-Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable, SocialFriends.State
+Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 - `init(wrappedValue: String, _ key: String)` (Backend/Settings/FileDefaults.swift:86)
 - `var wrappedValue: String` (Backend/Settings/FileDefaults.swift:91)
@@ -185,14 +185,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:79`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:16`
 
-### reload (2 types)
+### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
+- LibraryWriter: `Backend/State/LibraryState.swift:78`
 - SavedFile: `Backend/Store/SavedFile.swift:114`
 
-### set (10 types)
+### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
