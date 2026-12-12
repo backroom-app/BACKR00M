@@ -34,6 +34,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
+Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
 Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers

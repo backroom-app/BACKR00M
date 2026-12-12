@@ -300,14 +300,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### seconds (10 types)
 
+- AlbumStats: `Core/Stats/PlayStats.swift:73`
+- ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
-- PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:203`
-- PlayHistoryStore.ArtistStats: `Backend/Library/PlayHistoryStore.swift:187`
-- PlayHistoryStore.SongStats: `Backend/Library/PlayHistoryStore.swift:194`
-- PlayedStats: `Backend/Library/PlayHistoryStore.swift:10`
+- PlayedStats: `Core/Stats/PlayStats.swift:5`
+- SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
 - SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:11`
-- StatsDay: `Views/Stats/StatsGraph.swift:13`
+- StatsDay: `Core/Stats/PlayStats.swift:103`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
@@ -316,9 +316,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:778`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:798`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:265`
+- LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
