@@ -21,25 +21,34 @@ var failures = 0
     func finish(_ words: String) { waiting?.resume(returning: words); waiting = nil }
 }
 
+@MainActor final class Pane {
+    var turns = Newest()
+    func ask(_ work: () async -> String) async -> String? {
+        let ticket = turns.latest
+        let answer = await work()
+        return turns.holds(ticket) ? answer : nil
+    }
+}
+
 @MainActor func run() async {
-    let turns = LyricTurn()
+    let pane = Pane()
     let site = Slow()
 
-    turns.next()
-    let same = Task { @MainActor in await turns.ask { await site.answer() } }
+    pane.turns.next()
+    let same = Task { @MainActor in await pane.ask { await site.answer() } }
     while !site.isWaiting { await Task.yield() }
     site.finish("this song")
     let kept = await same.value
     check(kept == "this song", "an answer for the song still showing is used")
 
-    let late = Task { @MainActor in await turns.ask { await site.answer() } }
+    let late = Task { @MainActor in await pane.ask { await site.answer() } }
     while !site.isWaiting { await Task.yield() }
-    turns.next()
+    pane.turns.next()
     site.finish("previous song")
     let dropped = await late.value
     check(dropped == nil, "an answer that arrives after the song changed is thrown away")
 
-    let after = Task { @MainActor in await turns.ask { await site.answer() } }
+    let after = Task { @MainActor in await pane.ask { await site.answer() } }
     while !site.isWaiting { await Task.yield() }
     site.finish("new song")
     let next = await after.value

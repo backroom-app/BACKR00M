@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Lyrics`: 3 files, 6 types, 20 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (11), Views-Shared (9), Backend-Lyrics (6), Views-Onboarding (5), Core-Models (3), Debug (2), Views-NowPlaying (2), Backend-Playback (1), Backend-Search (1), Core-Search (1), Views-Album (1).
+Uses types from: Core-Shared (11), Views-Shared (9), Backend-Lyrics (5), Views-Onboarding (5), Core-Models (3), Debug (2), Views-NowPlaying (2), Backend-Playback (1), Backend-Search (1), Core-Search (1), Views-Album (1).
 
 Its types are used from: Views-MCUIHost (1), Views-NowPlaying (1).
 
@@ -56,7 +56,7 @@ Declared: `Views/Lyrics/LyricsPane.swift:26`
 
 Used by 2 files: `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: AttachLyricsSheet, Design, Design.Space, Design.TextSize, GeniusButton, LastTouch, ListFadeMask, LyricLine, LyricMeaningTip, LyricOffsetPopoverView, LyricOutcome, LyricTurn, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsService, LyricsService.GeniusMeanings, LyricsStarTip, MeaningContent, MeaningPages, MeaningSheet, MediaItem, PlaybackClock, TopBarButton, TouchLog, TrailingSwipeMarker.View
+Uses: AttachLyricsSheet, Design, Design.Space, Design.TextSize, GeniusButton, LastTouch, ListFadeMask, LyricLine, LyricMeaningTip, LyricOffsetPopoverView, LyricOutcome, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsService, LyricsService.GeniusMeanings, LyricsStarTip, MeaningContent, MeaningPages, MeaningSheet, MediaItem, PlaybackClock, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
 - `let track: MediaItem?` (Views/Lyrics/LyricsPane.swift:27)
 - `let clock: PlaybackClock` (Views/Lyrics/LyricsPane.swift:34)
@@ -141,7 +141,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:347`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`

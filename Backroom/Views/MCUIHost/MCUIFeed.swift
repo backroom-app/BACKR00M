@@ -36,12 +36,12 @@ import UIKit
             player.$currentTrackMissing.map { _ in }.eraseToAnyPublisher()
         ]
         Publishers.MergeMany(triggers)
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] in self?.refresh() }
             .store(in: &subscriptions)
 
         player.clock.$time
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] time in self?.clockTicked(time) }
             .store(in: &subscriptions)
 

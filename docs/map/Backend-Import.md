@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 2 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (6), Backend-Search (2), Backend-Library (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (6), Backend-Search (2), Backend-Library (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
 Its types are used from: Views-Settings (2), Views-Search (1).
 
@@ -109,8 +109,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:62`
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:36`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1207`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1202`
 
 ### start (24 types)
 

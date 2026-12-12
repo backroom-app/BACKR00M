@@ -21,7 +21,7 @@ final class LyricLockScreenService {
         switchCancellable = ModSettings.shared.$lockScreenLyrics
             .dropFirst()
             .removeDuplicates()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self, weak player] on in
                 guard let self, let player else { return }
                 if on, let track = player.currentTrack {

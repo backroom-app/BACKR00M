@@ -715,12 +715,12 @@ struct AlbumDownloadIcon: View {
     /// orange so a dead resolver/expired link reads as failed, not idle.
     /// Tap shows the reason with a retry.
     private var hasDownloadError: Bool {
-        tracks.contains { downloader.state(for: $0.id)?.error != nil }
+        AlbumDownloads.failure(tracks) != nil
     }
 
     /// The first failure reason, so the alert names the cause.
     private var firstDownloadError: String? {
-        tracks.compactMap { downloader.state(for: $0.id)?.error }.first
+        AlbumDownloads.failure(tracks)
     }
 }
 

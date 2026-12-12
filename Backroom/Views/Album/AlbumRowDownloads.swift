@@ -43,7 +43,7 @@ struct AlbumDownloadHost: View {
     private static func trace(phase: AlbumDownloadPhase?, shown: AlbumDownloadPhase, statuses: [TrackDownloadStatus], songs: [Song]) -> String {
         let offline = statuses.filter { $0 == .offline }.count
         let running = statuses.filter(\.isDownloading).count
-        let missing = statuses.filter { $0 == .notDownloaded }.count
+        let missing = statuses.filter { $0 == .notDownloaded || $0.isFailed }.count
         let jobs = OfflineDownloadManager.shared.jobs
         let matched = songs.compactMap(\.sourceID).filter { jobs[$0] != nil }.count
         return "album download started=\(phase.map { "\($0)" } ?? "nil") shown=\(shown) offline=\(offline) running=\(running) missing=\(missing) songs=\(songs.count) jobs=\(jobs.count) matched=\(matched) first=\(songs.first?.sourceID ?? "nil")"
@@ -292,7 +292,7 @@ private struct RowDownloadLive: View {
             switch AlbumRowDownload.status(song) {
             case .offline: DownloadedTrackDisc()
             case .downloading(let progress): RowDownloadRing(progress: progress)
-            default: EmptyView()
+            case .notDownloaded, .failed, .skipped: EmptyView()
             }
         }
     }

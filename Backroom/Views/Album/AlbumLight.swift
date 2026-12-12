@@ -152,7 +152,7 @@ struct TransitionEndProbe: TouchlessRepresentable {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard window != nil, !fired else { return }
-            DispatchQueue.main.async { [weak self] in
+            Work.onMain { [weak self] in
                 guard let self, !self.fired, self.window != nil else { return }
                 var responder: UIResponder? = self
                 while let r = responder, !(r is UIViewController) { responder = r.next }

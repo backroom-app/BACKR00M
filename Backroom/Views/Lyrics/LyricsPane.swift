@@ -41,7 +41,7 @@ struct LyricsPane: View {
     @State private var unreachable = false
     /// True while a refresh is resolving all providers.
     @State private var refreshing = false
-    @State private var turns = LyricTurn()
+    @State private var turns = Newest()
     @State private var atTop = true
     @State private var atBottom = false
     /// True while the finger is on the lyrics (or for a beat after it
@@ -136,8 +136,10 @@ struct LyricsPane: View {
             guard let track else { return }
             refreshing = true
             Task {
-                let answer = await turns.ask { await LyricsService.candidates(for: track) }
-                guard let looked = answer else { return }
+                let ticket = turns.latest
+                let answer = await LyricsService.candidates(for: track)
+                guard turns.holds(ticket) else { return }
+                let looked = answer
                 let fresh = looked.sheets
                 unreachable = looked.unreachable
                 if let current = lyrics,
@@ -170,8 +172,9 @@ struct LyricsPane: View {
             if LyricsService.lyricOverride(for: track) != nil {
                 LyricsService.setLyricOverride(nil, for: track)
                 Task {
-                    let found = await turns.ask { await LyricsService.outcome(for: track) }
-                    if let found { show(found) }
+                    let ticket = turns.latest
+                    let found = await LyricsService.outcome(for: track)
+                    if turns.holds(ticket) { show(found) }
                 }
             } else {
                 LyricsService.setLyricOverride(shown, for: track)

@@ -448,7 +448,7 @@ Backroom/Core/Artwork/ArtworkLimits.swift	guard othersServeMotion || servedMotio
 Backroom/Core/Artwork/ArtworkLimits.swift	guard servedMotion == true else {	guard servedMotion != false else {	MotionCoverTests	uninstalling a module that failed to load removes covers saved before owners were recorded
 Backroom/Core/Artwork/ArtworkLimits.swift	guard let album, knownAlbumID == albumID else { return false }	guard let album else { return false }	MotionCoverTests	a song whose lookup found another album takes the shown moving cover
 Backroom/Core/Artwork/ArtworkLimits.swift	return songs.contains { $0.hasPrefix("\(album)|") }	return true	MotionCoverTests	a square moving cover is shown in the tall slot when the album id is known
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	if job.error != nil || job.isCompleted { return .notDownloaded }	if job.error != nil { return .notDownloaded }	DownloadPhaseTests	a song whose downloaded file was deleted shows as downloaded while its finished job is remembered
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if job.isCompleted { return .notDownloaded }	if job.isCompleted { _ = job }	DownloadPhaseTests	a song whose downloaded file was deleted shows as downloaded while its finished job is remembered
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	make(isOffline: !item.source.isStream || item.remoteIDs.contains(where: saved), job: job(item.id),	make(isOffline: !item.source.isStream || saved(item.id), job: job(item.id),	DownloadPhaseTests	a catalog song saved under its track id shows as not downloaded
 Backroom/Core/Lyrics/LRCParser.swift	(?:[.:](\d{1,3}))?\]	(?:[.:](\d))?\]	LRCParserTests	move: an LRC time tag reads only a one-digit fraction, so hundredths and thousandths lines drop
 Backroom/Core/Lyrics/LRCParser.swift	fraction / pow(10, Double(match.3?.count ?? 0))	fraction / 100	LRCParserTests	move: every LRC fraction is read as hundredths, so tenths and thousandths land at the wrong time
@@ -502,6 +502,10 @@ Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= S
 Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
 Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
+Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.owner == owner	NewestTests	threads: a late answer to an older ask counts
+Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.turn == turn	NewestTests	threads: another counter's ticket counts
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if let error = job.error { return .failed(error) }	if let error = job.error { _ = error }	DownloadPhaseTests	downloads: a failed download shows as downloading
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .failed(let reason) = status { return reason }	if case .failed = status { return nil }	DownloadPhaseTests	downloads: an album with a failed song shows no failure mark
 Backroom/Core/Library/SongKey.swift	path.hasPrefix("/var/") ? "/private" + path : path	path	ScanDiffTests	one file read under /var and /private/var becomes two rows
 Backroom/Core/Library/SongKey.swift	let liveID = stable(id) == stable("local." + path) ? localID(path: live) : id	let liveID = id == "local." + path ? "local." + live : id	ScanDiffTests	a reinstalled row keeps the old install's id
 Backroom/Core/Library/SongKey.swift	guard live != path || liveID != id else { return nil }	guard live != path else { return nil }	ScanDiffTests	a row moved earlier keeps the old id for good
@@ -518,3 +522,10 @@ Backroom/Core/Library/FavoriteMove.swift	var keys = favorites.keys.subtracting(m
 Backroom/Core/Library/FavoriteMove.swift	keys.insert(local)	keys.insert(localID)	FavoriteMoveTests	the file's favorite key is not the stable key
 Backroom/Core/Library/FavoriteMove.swift	guard key == local || moving.contains(key) else {	guard moving.contains(key) else {	FavoriteMoveTests	a song starred as stream and file keeps two places
 Backroom/Core/Library/FavoriteMove.swift	copy.source = .localFile(fileURL: file)	copy.source = item.source	FavoriteMoveTests	the downloaded copy still points at the stream
+Backroom/Core/Search/SearchLead.swift	if let artist, !out.contains(where: { kind($0) == "artist" }) {	if let artist, out.isEmpty {	SearchLeadTests	search: the exact artist leads only when the list has no artist row (Kanye West)
+Backroom/Core/Search/SearchLead.swift	let place = out.firstIndex { kind($0) == "album" } ?? out.prefix { kind($0) == "artist" }.count	let place = out.count	SearchLeadTests	search: the exact album sits first among the albums (Eternal Atake)
+Backroom/Core/Search/SearchLead.swift	guard album == wanted || album.hasPrefix(wanted + " ") else { continue }	guard album.hasPrefix(wanted) else { continue }	SearchLeadTests	search: album lookup only for albums named the query or the query plus more words
+Backroom/Core/Search/SearchLead.swift	for artist in order where best.map({ counts[artist, default: 0] > counts[$0, default: 0] }) ?? true {	for artist in order where best == nil {	SearchLeadTests	search: album lookup asks the artist with the most matching songs
+Backroom/Core/Search/SearchLead.swift	isExplicit: item["showExplicitBadge"] as? Bool ?? false,	isExplicit: false,	SearchLeadTests	search: shelf albums keep the store E badge
+Backroom/Core/Search/SearchLead.swift	return !wanted.isEmpty && plain(name) == wanted	return !wanted.isEmpty && name == query	SearchLeadTests	search: exact match ignores case and spacing
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .createTrack = item.source { return .skipped }	if case .createTrack = item.source { _ = 0 }	DownloadPhaseTests	downloads: an upload row shows as on the phone
