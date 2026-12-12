@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/HashingTests.swift
+time: 2026-12-12T01:57:56Z
+head: b809a47525f702bb8945b7642a235d0972e38b1a
+exit: 1
+failure:
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite HashingTests started.
+◇ Test vectorsAreRead() started.
+◇ Test sha256NamesMatchTheFixedVectors() started.
+◇ Test rawDigestIsThirtyTwoBytes() started.
+◇ Test md5MatchesTheFixedVectors() started.
+✔ Test vectorsAreRead() passed after 0.001 seconds.
+✔ Test rawDigestIsThirtyTwoBytes() passed after 0.001 seconds.
+✘ Test md5MatchesTheFixedVectors() recorded an issue at HashingTests.swift:29:13: Expectation failed: (Hashing.md5Hex(vector.input) → "D41D8CD98F00B204E9800998ECF8427E") == (vector.hex → "d41d8cd98f00b204e9800998ecf8427e")
+↳ MD5 of  keeps its value
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:22:13: Expectation failed: (Hashing.sha256Hex(vector.input) → "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855") == (vector.hex → "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+↳ SHA-256 of  keeps its name
+✘ Test md5MatchesTheFixedVectors() recorded an issue at HashingTests.swift:29:13: Expectation failed: (Hashing.md5Hex(vector.input) → "900150983CD24FB0D6963F7D28E17F72") == (vector.hex → "900150983cd24fb0d6963f7d28e17f72")
+↳ MD5 of abc keeps its value
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:23:13: Expectation failed: (Hashing.sha256Hex(Data(vector.input.utf8)) → "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855") == (vector.hex → "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+↳ SHA-256 of the bytes of  keeps its name
+✘ Test md5MatchesTheFixedVectors() recorded an issue at HashingTests.swift:29:13: Expectation failed: (Hashing.md5Hex(vector.input) → "44C97A51238D351391BCA3D2B0492BCD") == (vector.hex → "44c97a51238d351391bca3d2b0492bcd")
+↳ MD5 of api_keyxmethodtrack.scrobblesecret keeps its value
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:22:13: Expectation failed: (Hashing.sha256Hex(vector.input) → "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD") == (vector.hex → "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+↳ SHA-256 of abc keeps its name
+✘ Test md5MatchesTheFixedVectors() failed after 0.001 seconds with 3 issues.
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:23:13: Expectation failed: (Hashing.sha256Hex(Data(vector.input.utf8)) → "BA7816BF8F01CFEA414140DE5DAE2223B00361A396177A9CB410FF61F20015AD") == (vector.hex → "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+↳ SHA-256 of the bytes of abc keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:22:13: Expectation failed: (Hashing.sha256Hex(vector.input) → "22339F450D77433D4074E835426E4ADF0DB59CAA71127DA3BC2C46D230D2483F") == (vector.hex → "22339f450d77433d4074e835426e4adf0db59caa71127da3bc2c46d230d2483f")
+↳ SHA-256 of Album Facts keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:23:13: Expectation failed: (Hashing.sha256Hex(Data(vector.input.utf8)) → "22339F450D77433D4074E835426E4ADF0DB59CAA71127DA3BC2C46D230D2483F") == (vector.hex → "22339f450d77433d4074e835426e4adf0db59caa71127da3bc2c46d230d2483f")
+↳ SHA-256 of the bytes of Album Facts keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:22:13: Expectation failed: (Hashing.sha256Hex(vector.input) → "D9C8502D2231A5A26776F47092814D7CB31104BFEA11FBE7BE65617CF4147520") == (vector.hex → "d9c8502d2231a5a26776f47092814d7cb31104bfea11fbe7be65617cf4147520")
+↳ SHA-256 of local:Music/Bully/01 - KING.m4a keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:23:13: Expectation failed: (Hashing.sha256Hex(Data(vector.input.utf8)) → "D9C8502D2231A5A26776F47092814D7CB31104BFEA11FBE7BE65617CF4147520") == (vector.hex → "d9c8502d2231a5a26776f47092814d7cb31104bfea11fbe7be65617cf4147520")
+↳ SHA-256 of the bytes of local:Music/Bully/01 - KING.m4a keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:22:13: Expectation failed: (Hashing.sha256Hex(vector.input) → "B5720B62095EC989E823EF9EB8BDC3CC505666DD99E37FC411ABFAE24C88AE5C") == (vector.hex → "b5720b62095ec989e823ef9eb8bdc3cc505666dd99e37fc411abfae24c88ae5c")
+↳ SHA-256 of https://is1-ssl.mzstatic.com/image/thumb/a/b/600x600bb.jpg keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() recorded an issue at HashingTests.swift:23:13: Expectation failed: (Hashing.sha256Hex(Data(vector.input.utf8)) → "B5720B62095EC989E823EF9EB8BDC3CC505666DD99E37FC411ABFAE24C88AE5C") == (vector.hex → "b5720b62095ec989e823ef9eb8bdc3cc505666dd99e37fc411abfae24c88ae5c")
+↳ SHA-256 of the bytes of https://is1-ssl.mzstatic.com/image/thumb/a/b/600x600bb.jpg keeps its name
+✘ Test sha256NamesMatchTheFixedVectors() failed after 0.001 seconds with 10 issues.
+✘ Suite HashingTests failed after 0.002 seconds with 13 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 13 issues.

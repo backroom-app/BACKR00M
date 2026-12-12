@@ -4,12 +4,12 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 out=$tmpdir/store-restore-test
 fail=0
-sed -E 's/^import CryptoKit$/#if canImport(CryptoKit)\nimport CryptoKit\n#endif/' $app/Backend/Store/Store.swift > $tmpdir/Store.swift
+source scripts/tests/lib/swift-crypto-build.sh
 locked=()
 print -r -- 'import os' > $tmpdir/probe.swift
 swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1 && locked=($app/Backend/Store/Locked.swift)
-if swiftc -swift-version 6 -o "$out" \
-  $tmpdir/Store.swift $app/Backend/Support/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
+if swift_crypto_build "$out" 6 \
+  $app/Backend/Store/Store.swift $app/Core/Shared/Hashing.swift $app/Core/Shared/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
   $app/Backend/Support/Work.swift $app/Backend/Support/WorkActivity.swift \
   scripts/tests/store-restore/shims.swift scripts/tests/store-restore/main.swift >$tmpdir/build.log 2>&1; then
   "$out" "$tmpdir/cache" || fail=1

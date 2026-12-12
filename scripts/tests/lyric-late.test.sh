@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 out=$tmpdir/lyric-late-test
 swiftc -swift-version 6 -o "$out" \
   Backroom/Core/Models/MusicModels.swift Backroom/Core/Lyrics/LyricMatch.swift Backroom/Backend/Lyrics/LyricLookup.swift \
-  Backroom/Backend/Store/Store.swift Backroom/Backend/Support/Hex.swift Backroom/Backend/Store/StoreDisk.swift Backroom/Backend/Store/Locked.swift Backroom/Backend/Store/LRUCache.swift \
+  Backroom/Backend/Store/Store.swift Backroom/Core/Shared/Hex.swift Backroom/Core/Shared/Hashing.swift Backroom/Backend/Store/StoreDisk.swift Backroom/Backend/Store/Locked.swift Backroom/Backend/Store/LRUCache.swift \
   Backroom/Backend/Support/Work.swift Backroom/Backend/Support/WorkActivity.swift Backroom/Backend/Support/Cancellation.swift \
   scripts/tests/lyric-late/main.swift 2>&1 || exit 1
 fail=0

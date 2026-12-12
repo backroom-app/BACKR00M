@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 enum PreloadStore {
@@ -11,7 +10,7 @@ enum PreloadStore {
     }
 
     static func stableStem(_ id: String) -> String {
-        SHA256.hash(data: Data(id.utf8)).hex
+        Hashing.sha256Hex(id)
     }
 
     static func destination(for id: String, ext: String) -> URL {
