@@ -3,7 +3,7 @@ import SwiftUI
 struct SessionDetailView: View {
     let sessionID: UUID
     private let history = HistoryStore.shared
-    @ObservedObject private var plays = PlayHistoryStore.shared
+    private let plays = PlayHistory.shared
     @ObservedObject private var mod = ModSettings.shared
     @Environment(\.dismiss) private var dismiss
     @State private var session: ListeningSession?
@@ -91,9 +91,7 @@ struct SessionDetailView: View {
             Set(values.filter(HistoryStore.isAvailable).map(\.id))
         }
         let window = header ?? SessionHeader(loaded, chunk: "")
-        await plays.loaded()
-        let entries = plays.statsEntries
-        let heardArtists = await Work.background(.utility) { SessionArtists.artists(in: window, entries: entries) }
+        let heardArtists = await plays.artists(in: window)
         items = found
         available = availableIDs
         artists = heardArtists
