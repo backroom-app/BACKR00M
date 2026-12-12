@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-547 values, 1440 uses.
+547 values, 1446 uses.
 
 ## Shared values
 
@@ -10,7 +10,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Page.side` | 20 | 81 | Album, Artist, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Page.side` | 20 | 83 | Album, Artist, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Page.messageSide` | 32 | 5 | Library, Onboarding |
 | `Design.Page.sectionTop` | 26 | 9 | Artist, Library |
 | `Design.Page.barRoom` | 60 | 7 | Library, QueueTab, Stats, Trackers |
@@ -43,7 +43,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 67 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
-| `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.s` | 6 | 60 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 41 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 101 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -198,43 +198,47 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 14.33: `Design.Album.actionRowSpacing` (line 1169)
 - padding 18.33: `Design.Album.actionsTop` (line 1189)
 - padding 20: `Design.Page.side` (line 1190)
-- spacing 8.67: `Design.Album.genreLineMetricsSpacing` (line 1328)
-- spacing 8: `Design.Space.m` (line 1346)
-- font 16: `Design.TextSize.callout` (line 1348)
-- size 12.33: `Design.Album.discHeaderHeight` (line 1349)
-- padding 20: `Design.Page.side` (line 1352)
-- padding 19.87333: `Design.Album.discHeaderTop` (line 1357)
-- padding 20.14: `Design.Album.discHeaderBottom` (line 1365)
-- padding 22.3: `Design.Album.descriptionTop` (line 1592)
-- padding 20: `Design.Page.side` (line 1593)
-- size 1: `Design.Line.hairline` (line 1613)
-- padding 20: `Design.Page.side` (line 1614)
-- size 1: `Design.Line.hairline` (line 1704)
-- spacing 10: `Design.Space.ml` (line 1725)
-- font 20: `Design.TextSize.title3` (line 1727)
-- padding 20: `Design.Page.side` (line 1729)
-- spacing 12: `Design.Space.l` (line 1731)
-- spacing 4: `Design.Space.xs` (line 1736)
-- other 120: `Design.Album.relatedRailArtSide` (line 1737)
-- other 120: `Design.Album.relatedRailArtSide` (line 1738)
-- size 120: `Design.Album.relatedRailArtSide` (line 1740)
-- size 120: `Design.Album.relatedRailArtSide` (line 1742)
-- padding 20: `Design.Page.side` (line 1748)
-- padding 8: `Design.Space.m` (line 1750)
-- padding 18: `Design.Album.relatedRailTop` (line 1752)
-- font 16: `Design.TextSize.callout` (line 1797)
-- size 44: `Design.Control.tap` (line 1799)
-- size 44: `Design.Control.tap` (line 1799)
-- padding 12: `Design.Space.l` (line 1806)
-- font 16: `Design.TextSize.callout` (line 1836)
-- size 44: `Design.Control.tap` (line 1838)
-- size 44: `Design.Control.tap` (line 1838)
-- spacing 6: `Design.Space.s` (line 1839)
-- font 16: `Design.TextSize.callout` (line 1841)
-- padding 8: `Design.Space.m` (line 1848)
-- padding 17: `Design.Album.relatedRowTop` (line 1849)
-- padding 16: `Design.Space.xl` (line 1850)
-- size 1: `Design.Line.hairline` (line 1866)
+- spacing 8.67: `Design.Album.genreLineMetricsSpacing` (line 1331)
+- spacing 8: `Design.Space.m` (line 1354)
+- font 16: `Design.TextSize.callout` (line 1356)
+- size 12.33: `Design.Album.discHeaderHeight` (line 1357)
+- padding 20: `Design.Page.side` (line 1360)
+- padding 19.87333: `Design.Album.discHeaderTop` (line 1365)
+- padding 20.14: `Design.Album.discHeaderBottom` (line 1373)
+- padding 22.3: `Design.Album.descriptionTop` (line 1605)
+- padding 20: `Design.Page.side` (line 1606)
+- size 1: `Design.Line.hairline` (line 1626)
+- padding 20: `Design.Page.side` (line 1627)
+- size 1: `Design.Line.hairline` (line 1717)
+- padding 20: `Design.Page.side` (line 1718)
+- padding 20: `Design.Page.side` (line 1719)
+- spacing 10: `Design.Space.ml` (line 1738)
+- font 20: `Design.TextSize.title3` (line 1740)
+- padding 20: `Design.Page.side` (line 1742)
+- spacing 12: `Design.Space.l` (line 1744)
+- spacing 4: `Design.Space.xs` (line 1749)
+- other 120: `Design.Album.relatedRailArtSide` (line 1750)
+- other 120: `Design.Album.relatedRailArtSide` (line 1751)
+- size 120: `Design.Album.relatedRailArtSide` (line 1753)
+- size 120: `Design.Album.relatedRailArtSide` (line 1755)
+- padding 20: `Design.Page.side` (line 1761)
+- padding 8: `Design.Space.m` (line 1763)
+- padding 18: `Design.Album.relatedRailTop` (line 1765)
+- other 12.5: `Design.Album.downloadedDisc` (line 1780)
+- other 6: `Design.Space.s` (line 1780)
+- font 16: `Design.TextSize.callout` (line 1813)
+- size 44: `Design.Control.tap` (line 1815)
+- size 44: `Design.Control.tap` (line 1815)
+- padding 12: `Design.Space.l` (line 1822)
+- font 16: `Design.TextSize.callout` (line 1852)
+- size 44: `Design.Control.tap` (line 1854)
+- size 44: `Design.Control.tap` (line 1854)
+- spacing 6: `Design.Space.s` (line 1855)
+- font 16: `Design.TextSize.callout` (line 1857)
+- padding 8: `Design.Space.m` (line 1864)
+- padding 17: `Design.Album.relatedRowTop` (line 1865)
+- padding 16: `Design.Space.xl` (line 1866)
+- size 1: `Design.Line.hairline` (line 1882)
 
 **GenreLineMetrics** (`Album/AlbumDetailView.swift`)
 
@@ -292,57 +296,62 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 6: `Design.Space.s` (line 252)
 - font 13: `Design.TextSize.footnote` (line 255)
 
+**RowFavoriteMark** (`Album/AlbumRowDownloads.swift`)
+
+- size 12.5: `Design.Album.downloadedDisc` (line 281)
+- size 12.5: `Design.Album.downloadedDisc` (line 281)
+
 **EqualizerBars** (`Album/AlbumSongRow.swift`)
 
-- spacing 1: `Design.Album.equalizerBarGap` (line 276)
-- corner 1: `Design.Album.equalizerBarCorner` (line 278)
-- size 2: `Design.Album.equalizerBarWidth` (line 280)
-- size 14: `Design.Album.equalizerWidth` (line 283)
-- size 16: `Design.Album.equalizerHeight` (line 283)
-- other 5: `Design.Album.equalizerRestHeight` (line 294)
-- other 10.5: `Design.Album.equalizerStillHeight` (line 295)
+- spacing 1: `Design.Album.equalizerBarGap` (line 278)
+- corner 1: `Design.Album.equalizerBarCorner` (line 280)
+- size 2: `Design.Album.equalizerBarWidth` (line 282)
+- size 14: `Design.Album.equalizerWidth` (line 285)
+- size 16: `Design.Album.equalizerHeight` (line 285)
 - other 5: `Design.Album.equalizerRestHeight` (line 296)
-- other 16: `Design.Album.equalizerHeight` (line 297)
+- other 10.5: `Design.Album.equalizerStillHeight` (line 297)
+- other 5: `Design.Album.equalizerRestHeight` (line 298)
+- other 16: `Design.Album.equalizerHeight` (line 299)
 
 **SongFooter** (`Album/AlbumSongRow.swift`)
 
-- font 15.67: `Design.Album.songFooterFontSize` (line 307)
-- size 11.33: `Design.Album.songFooterHeight` (line 309)
-- padding 19.67: `Design.Album.songFooterTopPad` (line 312)
-- padding 8: `Design.Space.m` (line 313)
-- padding 21: `Design.Album.songFooterLeadingInset` (line 314)
+- font 15.67: `Design.Album.songFooterFontSize` (line 309)
+- size 11.33: `Design.Album.songFooterHeight` (line 311)
+- padding 19.67: `Design.Album.songFooterTopPad` (line 314)
+- padding 8: `Design.Space.m` (line 315)
+- padding 21: `Design.Album.songFooterLeadingInset` (line 316)
 
 **SongRow** (`Album/AlbumSongRow.swift`)
 
-- spacing 13: `Design.Album.dividerNumberGap` (line 59)
-- font 15.33: `Design.Album.dividerNumberFontSize` (line 94)
-- padding 1.55: `Design.Album.dividerActiveNumberTop` (line 101)
-- padding 0.1: `Design.Album.dividerNumberTop` (line 101)
-- size 14: `Design.Album.dividerNumberWidth` (line 102)
-- spacing 1.67: `Design.Album.dividerSubtitleGap` (line 108)
-- spacing 5.66: `Design.Album.dividerBadgeGap` (line 111)
-- font 16: `Design.Album.trackTitleFontSize` (line 143)
-- font 13: `Design.TextSize.footnote` (line 184)
-- padding 16.36: `Design.Album.dividerTopPadNoSubtitle` (line 227)
-- padding 14.2: `Design.Album.dividerTopPadSubtitle` (line 227)
-- padding 4.11: `Design.Album.dividerBottomPadNoSubtitle` (line 228)
-- padding 1.94: `Design.Album.dividerBottomPadSubtitle` (line 228)
-- padding 24: `Design.Album.dividerLeadingInset` (line 229)
-- padding 20: `Design.Page.side` (line 230)
-- padding 1: `Design.Line.hairline` (line 253)
+- spacing 13: `Design.Album.dividerNumberGap` (line 61)
+- font 15.33: `Design.Album.dividerNumberFontSize` (line 96)
+- padding 1.55: `Design.Album.dividerActiveNumberTop` (line 103)
+- padding 0.1: `Design.Album.dividerNumberTop` (line 103)
+- size 14: `Design.Album.dividerNumberWidth` (line 104)
+- spacing 1.67: `Design.Album.dividerSubtitleGap` (line 110)
+- spacing 5.66: `Design.Album.dividerBadgeGap` (line 113)
+- font 16: `Design.Album.trackTitleFontSize` (line 145)
+- font 13: `Design.TextSize.footnote` (line 186)
+- padding 16.36: `Design.Album.dividerTopPadNoSubtitle` (line 229)
+- padding 14.2: `Design.Album.dividerTopPadSubtitle` (line 229)
+- padding 4.11: `Design.Album.dividerBottomPadNoSubtitle` (line 230)
+- padding 1.94: `Design.Album.dividerBottomPadSubtitle` (line 230)
+- padding 24: `Design.Album.dividerLeadingInset` (line 231)
+- padding 20: `Design.Page.side` (line 232)
+- padding 1: `Design.Line.hairline` (line 255)
 
 **TrackTitleLabel** (`Album/AlbumSongRow.swift`)
 
-- font 16: `Design.Album.trackTitleFontSize` (line 323)
+- font 16: `Design.Album.trackTitleFontSize` (line 325)
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
-- constant 32: `Design.Control.small` (line 657)
-- size 32: `Design.Control.small` (line 673)
-- size 32: `Design.Control.small` (line 673)
-- font 18: `Design.Album.downloadGlyphSize` (line 682)
-- size 32: `Design.Control.small` (line 684)
-- size 32: `Design.Control.small` (line 684)
+- constant 32: `Design.Control.small` (line 661)
+- size 32: `Design.Control.small` (line 677)
+- size 32: `Design.Control.small` (line 677)
+- font 18: `Design.Album.downloadGlyphSize` (line 686)
+- size 32: `Design.Control.small` (line 688)
+- size 32: `Design.Control.small` (line 688)
 
 **SongVideoSwitchButton** (`Album/SongVideoSwitch.swift`)
 
@@ -1444,11 +1453,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ImportServiceView** (`Settings/ImportLibraryView.swift`)
 
-- spacing 8: `Design.Space.m` (line 44)
+- spacing 8: `Design.Space.m` (line 57)
 
 **ImportStatusSections** (`Settings/ImportLibraryView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 152)
+- spacing 2: `Design.Space.xxs` (line 165)
 
 **LegalDocView** (`Settings/LegalView.swift`)
 
@@ -1517,17 +1526,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 375)
-- constant 90: `Design.Shared.artworkBarPixels` (line 409)
+- constant 90: `Design.Shared.artworkBarPixels` (line 381)
+- constant 90: `Design.Shared.artworkBarPixels` (line 415)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 222)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 331)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 228)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 337)
 
 **PictureEdge** (`Shared/ArtworkView.swift`)
 
-- other 2: `Design.Shared.pictureGlassRim` (line 127)
+- other 2: `Design.Shared.pictureGlassRim` (line 132)
 
 **View** (`Shared/ArtworkView.swift`)
 
