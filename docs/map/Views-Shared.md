@@ -2415,7 +2415,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
 - ShareKit: `Views/Shared/ShareKit.swift:11`, `Views/Shared/ShareKit.swift:27`
-- SheetSpike: `Debug/LaunchHooks.swift:409`
+- SheetSpike: `Debug/LaunchHooks.swift:406`
 - TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:259`
 
 ### progress (11 types)
@@ -2751,7 +2751,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tick (2 types)
 
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
-- SheetSpike: `Debug/LaunchHooks.swift:502`
+- SheetSpike: `Debug/LaunchHooks.swift:499`
 
 ### tip (2 types)
 
