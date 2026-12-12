@@ -73,7 +73,10 @@ final class AlbumZoomGrid {
         AlbumOpenClock.downAt = CFAbsoluteTimeGetCurrent()
         #endif
         AlbumBackdropBlur.prepare(album.artworkURL)
-        if let url = album.artworkURL { ArtworkView.warmFile(url, size: ArtworkView.albumHeaderSide) }
+        if let url = album.artworkURL {
+            let pixels = max(64, Covers.pixels(points: ArtworkView.albumHeaderSide))
+            Task { await Covers.prefetch([url], pixels: pixels) }
+        }
     }
 
     fileprivate func touchHeldStill(_ album: LocalAlbum) {

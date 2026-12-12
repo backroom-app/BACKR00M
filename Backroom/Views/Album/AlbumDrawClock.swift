@@ -82,11 +82,11 @@ enum AlbumDrawClock {
 
     static func watchCover(_ url: URL?, side: CGFloat, generation page: Int) {
         guard page == generation, let url, url.isFileURL, logged.insert("cover watch").inserted else { return }
-        let pixels = CGFloat(ArtworkCache.pixels(for: side))
-        if ArtworkView.cachedFileImage(url, maxPixel: pixels) != nil {
+        let pixels = Covers.pixels(points: side)
+        if Covers.has(url, pixels: pixels) {
             mark("cover cached at open")
         } else {
-            FrameHitchMeter.shared.watch("cover ready") { ArtworkView.cachedFileImage(url, maxPixel: pixels) != nil }
+            FrameHitchMeter.shared.watch("cover ready") { Covers.has(url, pixels: pixels) }
         }
     }
 }
