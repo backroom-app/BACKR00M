@@ -605,13 +605,10 @@ struct LocalAlbumView: View {
             .flatMap(\.tracks)
             .first { $0.id == sourceID }
             ?? tracks?.first { $0.id == sourceID }
-        guard let track,
-              case .localFile(let fileURL) = track.source,
-              let archived = try? LibraryScanner.archiveFile(at: fileURL) else { return false }
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolder)
-        // Forced: a plain refresh republishes the stale snapshot and returns
-        // without scanning, leaving the row's album visible (and streamable).
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
+        guard let track, case .localFile = track.source else { return false }
+        let archived = LibraryState.shared.archive([track])
+        guard !archived.moved.isEmpty else { return false }
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
         return true
     }
 
