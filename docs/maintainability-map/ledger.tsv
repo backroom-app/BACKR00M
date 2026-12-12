@@ -7,7 +7,7 @@ guard	scripts/mcui-no-raw-memory.sh	old	47224973
 guard	scripts/mcui-unread-stops.sh	old	47224973	
 guard	scripts/private-symbols.sh	old	8564e6b0	names read from the newest iOS Simulator runtime binaries
 guard	scripts/mcui-single-types.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
-guard	scripts/np-host-fence.sh	old	47224973	
+guard	scripts/np-host-fence.sh	lint	A4	rung 5: the switch names are strings, which no type can stop; now SwiftLint np_host_fence with no baseline
 guard	scripts/no-quality-in-dialogs.sh	old	47224973	
 guard	scripts/favorites-one-path.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
 guard	scripts/download-menu-symbol.sh	old	47224973	
@@ -131,7 +131,7 @@ lint	one_song_row	old	47224973
 lint	no_custom_row_chevron	old	47224973	
 lint	one_setting_row	old	47224973	
 lint	no_leak_wording	old	47224973	
-lint	one_accent_name	deleted	A3	themeRed and storedAccent are declared nowhere, so a use cannot compile
+lint	one_accent_name	deleted	31bc28f3	themeRed and storedAccent are declared nowhere, so a use cannot compile
 lint	no_green_tint	old	47224973	
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
@@ -468,3 +468,4 @@ guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCo
 test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
 lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
+lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
