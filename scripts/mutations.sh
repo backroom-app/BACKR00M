@@ -15,7 +15,7 @@ write() {
   stamp=$((stamp + 2))
   python3 -c 'import os, sys; p, src, t = sys.argv[1:4]; open(p, "w").write(open(src).read()); os.utime(p, (int(t), int(t)))' $1 $2 $stamp
 }
-killed=0 survived=0 stale=0
+killed=0 survived=0 unbuilt=0 stale=0
 while IFS=$'\t' read -r file original replacement suite why; do
   [[ $file == file || -z $file ]] && continue
   target=$copy/$file
@@ -33,10 +33,10 @@ while IFS=$'\t' read -r file original replacement suite why; do
   if [[ $code -ne 0 && $out == *"recorded an issue"* ]]; then
     killed=$((killed + 1)); print -r -- "killed   $suite: $why"
   elif [[ $code -ne 0 ]]; then
-    killed=$((killed + 1)); print -r -- "killed   $suite: $why (by a build error or crash, not a named check)"
+    unbuilt=$((unbuilt + 1)); print -r -- "UNBUILT  $suite: $why: the plant does not build or the run crashed, so it proves nothing about the tests: $file '$original' -> '$replacement'"
   else
     survived=$((survived + 1)); print -r -- "SURVIVED $suite (${ran:-0} tests ran): $why: $file '$original' -> '$replacement'"
   fi
 done < $list
-print -r -- "mutations: $killed killed, $survived survived, $stale stale"
-(( survived == 0 && stale == 0 ))
+print -r -- "mutations: $killed killed, $survived survived, $unbuilt did not build, $stale stale"
+(( survived == 0 && unbuilt == 0 && stale == 0 ))

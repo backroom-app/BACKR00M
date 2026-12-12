@@ -29,8 +29,3 @@ final class Locked<Value>: @unchecked Sendable {
 }
 #endif
 
-#if !canImport(CryptoKit)
-enum SHA256 {
-    static func hash(data: Data) -> [UInt8] { Array(data) }
-}
-#endif

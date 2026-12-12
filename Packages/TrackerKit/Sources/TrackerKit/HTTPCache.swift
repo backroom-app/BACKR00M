@@ -1,4 +1,11 @@
+#if canImport(CryptoKit)
 import CryptoKit
+#else
+import Crypto
+#endif
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 import Foundation
 
 /// A tiny ETag/If-Modified-Since aware HTTP cache with memory + disk persistence.

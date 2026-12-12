@@ -1,4 +1,3 @@
-import CryptoKit
 import Foundation
 
 protocol AppDataFile: AnyObject, Sendable {
@@ -97,7 +96,7 @@ final class AppDataRegistry: Sendable {
     var hasManifest: Bool { FileManager.default.fileExists(atPath: manifestURL.path) }
 
     private static func digest(_ data: Data) -> String {
-        SHA256.hash(data: data).hex
+        Hashing.sha256Hex(data)
     }
 
     private static func isReadable(_ data: Data) -> Bool {

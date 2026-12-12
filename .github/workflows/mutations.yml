@@ -7,6 +7,7 @@ on:
       - 'Package.swift'
       - 'scripts/mutations.sh'
       - 'scripts/mutations.tsv'
+      - 'scripts/mutations-rows.sh'
       - '.github/workflows/mutations.yml'
   workflow_dispatch:
   schedule:
@@ -27,4 +28,5 @@ jobs:
           persist-credentials: false
       - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/ci-tools.sh
+      - run: sh scripts/mutations-rows.sh
       - run: zsh scripts/mutations.sh

@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/LibraryImportTests.swift
+time: 2026-12-12T02:41:27Z
+head: 6e178058e0a9c6bd985610afca2e9bf25bb491dd
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 02:41:25.555
+Test Suite 'Selected tests' passed at 2026-12-12 02:41:25.556
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite LibraryImportTests started.
+◇ Test importFiles() started.
+✘ Test importFiles() recorded an issue at LibraryImportTests.swift:40:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("https://notspotify.com/playlist/abc") → "abc") == nil
+↳ a host that only ends in the letters spotify.com is not Spotify
+✘ Test importFiles() recorded an issue at LibraryImportTests.swift:42:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("https://OPEN.Spotify.COM/playlist/abc123") → nil) == "abc123"
+↳ the host is compared ignoring case
+✘ Test importFiles() failed after 0.004 seconds with 2 issues.
+✘ Suite LibraryImportTests failed after 0.004 seconds with 2 issues.
+✘ Test run with 1 test in 1 suite failed after 0.004 seconds with 2 issues.
