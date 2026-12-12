@@ -305,3 +305,4 @@ Backroom/Core/Shared/BarMotion.swift	if let spring = found.spring {	if let sprin
 Backroom/Core/Shared/BarMotion.swift	y2: curve.y2, seconds: found.seconds)	y2: curve.y2, seconds: 0)	BarWatchTests	tests-3: the bar's curve is followed with no length, so the row snaps
 Backroom/Core/Shared/BarMotion.swift	.curve(x1: curve.x1, y1: curve.y1,	.curve(x1: curve.x1, y1: curve.x1,	BarWatchTests	tests-3: the bar's curve is copied with a wrong control point
 Backroom/Core/Shared/BarMotion.swift	case position, bounds, transform, opacity, hidden	case position, bounds, opacity, hidden	BarWatchTests	guards-3: a bar that scales or slides by transform is not watched
+Backroom/Core/Shared/LoadingRing.swift	transform(at: date.timeIntervalSinceReferenceDate, side: side)	transform(at: 0, side: side)	LoadingRingTests	tests-4: every frame draws the ring at one moment, so it never moves
