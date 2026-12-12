@@ -1,35 +1,89 @@
 #!/bin/zsh
 here=${0:A:h}/..
 command -v swiftlint >/dev/null 2>&1 || exec $here/skip-step.sh "lint-probes: no swiftlint, skipped"
-t=$(mktemp -d); trap 'rm -rf $t' EXIT
-cp $here/../.swiftlint.yml $t/
+tmpdir=$(mktemp -d); trap 'rm -rf $tmpdir' EXIT
+cp $here/../.swiftlint.yml $tmpdir/
 fail=0
 n=0
-plant() {
-  local place=$1 body=$2
+rules=(no_qualified_system_name no_qualified_log no_qualified_cache no_qualified_lock_or_queue no_qualified_keychain no_qualified_crypto_name np_host_fence)
+fired() {
+  local out=$1 rule found=()
+  for rule in $rules; do [[ $out == *"($rule)"* ]] && found+=$rule; done
+  print -r -- "${(j: :)found}"
+}
+check() {
+  local place=$1 body=$2 want=$3
   n=$((n + 1))
-  mkdir -p $t/${place:h}
-  print -r -- "$body" > $t/$place
-  out=$(cd $t && swiftlint lint --quiet --strict --no-cache $place 2>&1)
+  mkdir -p $tmpdir/${place:h}
+  print -r -- "$body" > $tmpdir/$place
+  local out code
+  out=$(cd $tmpdir && swiftlint lint --quiet --no-cache $place 2>&1)
   code=$?
-  rm -f $t/$place
+  rm -f $tmpdir/$place
+  if [[ $code -ne 0 && $code -ne 2 || $out == *'Fatal error'* ]]; then
+    print -r -- "FAIL: swiftlint did not run on $place (exit $code): ${out[1,200]}"; fail=1; return
+  fi
+  local got=$(fired "$out")
+  [[ $got == $want ]] && return
+  print -r -- "FAIL: in $place, '$body' should be stopped by [${want}] and was stopped by [${got}]"; fail=1
 }
-stopped() {
-  plant $1 $2
-  [[ $code -ne 0 ]] && return
-  print -r -- "FAIL: lint let this through in $1: $2"; fail=1
-}
-allowed() {
-  plant $1 $2
-  [[ $code -eq 0 ]] && return
-  print -r -- "FAIL: lint stopped an allowed use in $1: $2"; print -r -- "$out" | head -3; fail=1
-}
-app=Backroom
-ordinary=$app/Views/Library/ZZProbe.swift
+
+typeset -A places=(
+  ordinary Backroom/Views/Library/ZZProbe.swift
+  chroma Backroom/Views/Settings/Chroma/ZZProbe.swift
+  mcui Backroom/Views/MCUI/ZZProbe.swift
+  store Backroom/Backend/Store/ZZOther.swift
+  work Backroom/Backend/Support/Work.swift
+  debuglog Backroom/Core/Shared/DebugLog.swift
+  unavailable Backroom/Core/Shared/Unavailable.swift
+  keychain Backroom/Backend/Support/KeychainStore.swift
+  credentials Backroom/Backend/Store/CredentialsFile.swift
+  hashing Backroom/Core/Shared/Hashing.swift
+  nphost Backroom/Views/NowPlaying/NowPlayingHost.swift
+)
+typeset -A forms=(
+  thread 'let zz = Foundation.Thread.current'
+  log 'func zz() { Foundation.NSLog("x") }'
+  cache 'let zz = Foundation.NSCache<NSString, NSString>()'
+  lock 'let zz = Foundation.NSLock()'
+  dispatch 'let zz = Dispatch.DispatchQueue(label: "z")'
+  security 'let zz = Security.SecItemDelete'
+  crypto 'typealias ZZ = CryptoKit.SymmetricKey'
+  nphost 'let zz = ProcessInfo.processInfo.environment["AMR_NP_HOST"]'
+)
+typeset -A matches=(
+  no_qualified_system_name 'thread log cache lock dispatch'
+  no_qualified_log 'log'
+  no_qualified_cache 'cache'
+  no_qualified_lock_or_queue 'lock dispatch'
+  no_qualified_keychain 'security'
+  no_qualified_crypto_name 'crypto'
+  np_host_fence 'nphost'
+)
+typeset -A allowedIn=(
+  no_qualified_system_name 'store work debuglog unavailable credentials'
+  no_qualified_log 'debuglog unavailable'
+  no_qualified_cache 'store unavailable credentials'
+  no_qualified_lock_or_queue 'store work unavailable credentials'
+  no_qualified_keychain 'keychain unavailable'
+  no_qualified_crypto_name 'keychain credentials hashing unavailable'
+  np_host_fence 'nphost'
+)
+for place in ${(k)places}; do
+  for form in ${(k)forms}; do
+    want=()
+    for rule in $rules; do
+      (( ${${=matches[$rule]}[(Ie)$form]} )) || continue
+      (( ${${=allowedIn[$rule]}[(Ie)$place]} )) && continue
+      want+=$rule
+    done
+    check $places[$place] $forms[$form] "${(j: :)want}"
+  done
+done
+
+ordinary=$places[ordinary]
 for form in \
-  'let zz = Foundation.NSLock()' \
   'typealias ZZ = Foundation.NSLock' \
-  'let zz: Foundation.NSCache<NSString, NSString>? = nil' \
   'let zz: [Foundation.NSLock] = []' \
   'func zz(_ lock: Foundation.NSLock) {}' \
   'final class ZZ: Foundation.OperationQueue, @unchecked Sendable {}' \
@@ -37,30 +91,13 @@ for form in \
   'let zz = Foundation .NSLock()' \
   $'let zz = Foundation\n    .NSLock()' \
   'let zz = `Foundation`.NSLock()' \
-  'let zz = Dispatch.DispatchQueue(label: "z")' \
-  'let zz = os.OSAllocatedUnfairLock()' \
-  'typealias ZZ = CryptoKit.SymmetricKey' \
-  'func zz(_ key: CryptoKit.SymmetricKey) {}' \
-  'let zz = Security.SecItemDelete' \
-  'let zz = ProcessInfo.processInfo.environment["AMR_NP_HOST"]'; do
-  stopped $ordinary "$form"
+  'let zz = os.OSAllocatedUnfairLock()'; do
+  check $ordinary "$form" 'no_qualified_system_name no_qualified_lock_or_queue'
 done
-for place in Backroom/Views/Settings/Chroma/ZZProbe.swift Backroom/Views/MCUI/ZZProbe.swift; do
-  stopped $place 'let zz = Foundation.NSCache<NSString, NSString>()'
-  stopped $place 'typealias ZZ = CryptoKit.SymmetricKey'
-done
-stopped Backroom/Backend/Store/ZZOther.swift 'typealias ZZ = CryptoKit.SymmetricKey'
-stopped Backroom/Backend/Support/Work.swift 'let zz = Foundation.NSCache<NSString, NSString>()'
-stopped Backroom/Backend/Support/Work.swift 'func zz() { Foundation.NSLog("x") }'
-stopped Backroom/Core/Shared/DebugLog.swift 'let zz = Foundation.NSLock()'
-stopped Backroom/Backend/Store/ZZOther.swift 'func zz() { Foundation.NSLog("x") }'
-allowed Backroom/Core/Shared/DebugLog.swift 'func zz(_ list: CVaListPointer) { Foundation.NSLogv("x", list) }'
-allowed Backroom/Backend/Support/Work.swift 'typealias ZZ = Foundation.OperationQueue'
-allowed Backroom/Backend/Store/ZZOther.swift 'let zz = Foundation.NSCache<NSString, NSString>()'
-allowed Backroom/Backend/Store/ZZOther.swift 'let zz = Foundation.NSLock()'
-allowed Backroom/Backend/Store/CredentialsFile.swift 'typealias ZZ = CryptoKit.SymmetricKey'
-allowed Backroom/Backend/Support/KeychainStore.swift 'let zz = Security.SecItemDelete'
-allowed Backroom/Core/Shared/Hashing.swift 'typealias ZZ = CryptoKit.SymmetricKey'
-allowed Backroom/Views/NowPlaying/NowPlayingHost.swift 'let zz = "AMR_NP_HOST"'
+check $ordinary 'let zz: Foundation.NSCache<NSString, NSString>? = nil' 'no_qualified_system_name no_qualified_cache'
+check $ordinary 'func zz(_ key: CryptoKit.SymmetricKey) {}' 'no_qualified_crypto_name'
+check $places[debuglog] 'func zz(_ list: CVaListPointer) { Foundation.NSLogv("x", list) }' ''
+check $places[nphost] 'let zz = "AMR_NP_HOST"' ''
+check $ordinary 'let zz = "Foundation.NSLock"' ''
 [[ $fail -eq 0 ]] && print "lint-probes: $n probes ok"
 exit $fail
