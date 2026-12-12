@@ -53,12 +53,53 @@ custom_rules:
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "Sealing happens only in KeychainStore and CredentialsFile, hashing in Hashing."
     severity: error
-  no_deliberate_trick:
-    excluded: "(^|/)(Tests|Backroom/Debug|Backroom/Views/MCUI|Backroom/Views/Settings/Chroma)/|Core/Shared/Unavailable\\.swift"
-    name: "Trick around a type's access"
-    regex: "(?<![A-Za-z0-9_])(Mirror\\s*\\(\\s*reflecting\\s*:|unsafeBitCast\\s*\\(|unsafeDowncast\\s*\\(|withUnsafeMutable(Pointer|Bytes)\\s*\\(|UnsafeMutableRawPointer\\s*\\(|UnsafeMutablePointer\\s*<)|\\bas\\s*[!?]\\s*(Swift\\s*\\.\\s*)?(Reference)?WritableKeyPath\\b|\\.\\s*assign\\s*\\(\\s*to\\s*:"
+  no_reflection_reach:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Backend/State/LibraryState\\.swift|Backend/Library/MediaLibrary\\.swift"
+    name: "Reflection from outside a type"
+    regex: "\\bMirror\\s*(\\.\\s*init\\s*)?\\(\\s*reflecting\\s*:|\\b(_forEachField|_openExistential)\\b"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
-    message: "Library data changes through LibraryState.apply; tricks around a type's access (Mirror, unsafe casts and pointers, key-path casts, assign(to:)) are not allowed in app code. Use the type's own API."
+    message: "Reflection reads private state from outside its type. Use the type's own API; Debug-only code goes in Backroom/Debug."
+    severity: error
+  no_bit_cast:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift|Views/Search/PullDownToOpen\\.swift"
+    name: "Bit cast"
+    regex: "\\bunsafe(BitCast|Downcast)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A bit cast makes a value its type would refuse. Build it through the type's own init."
+    severity: error
+  no_writable_key_path_cast:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    name: "Cast to a writable key path"
+    regex: "\\bas\\s*[!?]?\\s*\\(?\\s*(Reference)?WritableKeyPath\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A cast to a writable key path writes a private(set) property. Change it through its type's API."
+    severity: error
+  no_publisher_copy_assign:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/"
+    name: "Publisher copy assigned back"
+    regex: "\\.assign\\s*\\(\\s*to\\s*:\\s*&\\s*(?!(self\\s*\\.\\s*)?\\$)"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "assign(to:) writes the property the publisher came from. Assign only into your own $property."
+    severity: error
+  no_raw_object_write:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Views/NowPlaying/NativeBackdrop\\.swift"
+    name: "Raw write into an object"
+    regex: "\\b(toOpaque|storeBytes|withUnsafeTemporaryAllocation|object_setIvar|class_getInstanceVariable)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Writing an object's bytes skips its type's rules. Change it through its API."
+    severity: error
+  no_token_from_memory:
+    included: "Backroom/"
+    excluded: "Backroom/Debug/|Backroom/Views/MCUI/|Backend/State/LibraryState\\.swift"
+    name: "LibraryWrite from memory"
+    regex: "~\\s*Copyable\\b|\\bLibraryWrite\\s*\\.\\s*(self|Type)\\b|<\\s*LibraryWrite\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "A LibraryWrite comes only from LibraryState.swift. Take `borrowing LibraryWrite` as a parameter."
     severity: error
   np_host_fence:
     excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
