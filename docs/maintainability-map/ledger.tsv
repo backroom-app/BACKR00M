@@ -47,7 +47,7 @@ guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavai
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/one-keychain.sh	compiler	27e62271	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline
+guard	scripts/one-keychain.sh	compiler	27e62271	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline; the old regex also matched every kSecClass... constant, only kSecClass is shadowed, but no Keychain call is possible without the four stopped SecItem functions, so nothing is lost in effect
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
