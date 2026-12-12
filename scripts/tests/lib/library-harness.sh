@@ -12,7 +12,8 @@ library_harness() {
     print -r -- '        toggled.append(item.id)'
     print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
     print -r -- '    }'
-    print -r -- '    func remember(_: LibraryWrite, _ items: [MediaItem]) {}'
+    print -r -- '    var remembered: [String] = []'
+    print -r -- '    func remember(_: LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
     awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
     print -r -- '}'
     print -r -- 'enum DatabaseStore {'
@@ -20,6 +21,6 @@ library_harness() {
     print -r -- '}'
     sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
   } > $dir/real.swift
-  harness_sources=("$app/Core/Models/MusicModels.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+  harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
     "$app/Backend/State/LibraryState.swift")
 }
