@@ -347,3 +347,6 @@ KICKOFF OF THE FOURTH WRITER (main chat, Dec 12 evening; supersedes the 16:31 OR
 - Deliberate tricks (Mirror, key-path casts, unsafe casts, copying a publisher to assign into it) are out of scope for locks: one lint rule against those spellings in app code outside Debug and one line in docs/STATE.md, no more probes or rounds for them.
 - Text checks are not hardened: a grep or perl check found to miss spellings is replaced by a type or a real test, or gets one honest line in its row and a queue line. View code only a phone can test: pin the whole function.
 - The bug chat's branch is not merged until the main chat sends the exact commit; U1 stays held.
+
+FIFTH WRITER (session_017c3W6pai5idm3uDsWkoQBG, Dec 12 evening; kickoff in the main chat's message, which wins over this file):
+- R23 done: eight `core` rows in Tests/MustNotCompile pin Notice's shape on the Linux Core build; must-not-compile-ios.sh skips `core` rows. Gap: a String overload of Toast.show or .toast (view code, iOS only).
