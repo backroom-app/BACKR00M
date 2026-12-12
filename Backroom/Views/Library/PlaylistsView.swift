@@ -159,7 +159,7 @@ struct PlaylistDetailView: View {
                         },
                         onDeleteSong: { song in
                             if let sourceID = song.sourceID {
-                                store.remove(itemID: sourceID, from: playlistID)
+                                state.apply(.playlistItemRemoved(itemID: sourceID, playlistID: playlistID), reported: false)
                             }
                         },
                         onReorderSongs: { ids in
