@@ -1,5 +1,4 @@
 import AVFoundation
-import CryptoKit
 import Foundation
 import os
 
@@ -230,7 +229,7 @@ final class CreateService: ObservableObject {
     }
 
     private func markLinkUsed(_ refreshToken: String) -> Bool {
-        let mark = SHA256.hash(data: Data(refreshToken.utf8)).map { String(format: "%02x", $0) }.joined()
+        let mark = Hashing.sha256Hex(refreshToken)
         var used = (KeychainStore.rawRead(account: key.usedLinks) ?? "").split(separator: "\n").map(String.init)
         guard !used.contains(mark) else { return false }
         used = Array((used + [mark]).suffix(Self.usedLinksKept))
