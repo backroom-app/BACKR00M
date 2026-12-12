@@ -23,6 +23,7 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 - Play history, path and id helpers, Core value helpers, MusicBackend launch wiring: not this job (kickoff).
 
 ## Next
+- FIRST (main chat's ruling on reviewer point 4e, not started): same recording is one answer. `VersionDuplicates.recordings` (transitive groups) is the only grouping, computed once per `LibraryState.contentVersion` and kept in LibraryState; `VersionDuplicates.copies` is derived from those groups (others = group members on another album that is not the same release; twin = a member on the same album); delete the pairwise feeder (`MediaLibrary.duplicateCopies` / `LibraryAlbumIndex.copies`). Linux test: A~C, B~C, A!~B gives one group and the same copies from both readers; add a mutation row. Screens writer (session_017c3W6sPzywV95nXNbH79xD) reads it through SongShown.copy; send it a note when pushed. Visible difference to report: "Also in" can list one more copy when recordings link through a third.
 - First file scan starts itself after the full load (`FirstScan`, Core, in MediaLibrary.loadInBackground); the screens writer (session_017c3W6sPzywV95nXNbH79xD) removes LibraryView's `.task` refresh (told).
 - Drop `typealias EmptiedFolder` in LibraryScanner once Downloads/OwnCopies.swift spells `EmptiedFolder`.
 - Reviewer: no public refresh(); import is one door call that ends refreshed (screens writer's importFiles); the first load stays LibraryState's job.
