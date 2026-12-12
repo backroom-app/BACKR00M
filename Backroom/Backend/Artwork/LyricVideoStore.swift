@@ -304,7 +304,7 @@ final class LyricVideoStore {
     private var lastArtwork: (id: String, artwork: MPMediaItemAnimatedArtwork, clipBox: LiveClip)?
 
     private var stillCache: (trackID: String, cut: TimeInterval, artwork: MPMediaItemArtwork)?
-    private var stillsInFlight: Set<String> = []
+    private var stillCuts = NewestByKey<String>()
 
     func stillArtwork(for track: MediaItem,
                       at time: TimeInterval,
@@ -320,7 +320,8 @@ final class LyricVideoStore {
         }
         let seg = LyricClipRenderer.segment(at: index, lines: lines, duration: track.duration ?? 0)
         guard time >= seg.start - 2 else { return nil }
-        guard stillsInFlight.insert(track.id).inserted else { return nil }
+        guard stillCuts.latest(track.id) == nil else { return nil }
+        stillCuts.next(track.id)
         ArtworkDiary.note("still cut requested \(track.id) at \(String(format: "%.1f", cut))")
         let clip = clipFile(track: track, at: time, lyrics: lyrics)
         let tid = track.id
@@ -340,7 +341,7 @@ final class LyricVideoStore {
                 if image != nil { ArtworkDiary.note("still live \(tid) at \(String(format: "%.1f", cut))") }
             }
             await MainActor.run {
-                LyricVideoStore.shared.stillsInFlight.remove(tid)
+                LyricVideoStore.shared.stillCuts.forget(tid)
                 guard let image else {
                     ArtworkDiary.note("still cut FAILED \(tid)")
                     return
