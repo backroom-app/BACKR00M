@@ -60,6 +60,8 @@ final class PlaylistStore {
     func rename(id: UUID, name: String) {}
     func reorder(id: UUID, orderedItemIDs: [String]) {}
     func delete(id: UUID) {}
+    func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
+                      undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool { true }
     func move(itemIDs: [String], from source: UUID, to target: UUID) {}
     func add(_ items: [MediaItem], to id: UUID) {}
     @discardableResult func create(id: UUID, name: String) -> UUID { id }
@@ -75,4 +77,13 @@ enum MediaLibrary {
                               artworkURL: songs.compactMap(\.artworkURL).first, tracks: songs)
         }
     }
+}
+
+struct PlaylistState: Equatable, Sendable {
+    var name: String
+    var items: [String]
+}
+
+struct LibraryOperation {
+    enum Kind: Sendable { case undo, restore }
 }

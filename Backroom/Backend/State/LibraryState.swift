@@ -26,6 +26,14 @@ enum LibraryChange: Sendable {
     case albumIndexChanged
 }
 
+struct PlaylistHistoryChange: Sendable {
+    var targets: [(UUID, PlaylistState?)]
+    var kind: LibraryOperation.Kind
+    var undoes: UUID? = nil
+    var restoredFrom: UUID? = nil
+    var label: String? = nil
+}
+
 struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
@@ -40,6 +48,7 @@ struct LibraryWriter: Sendable {
     var createPlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
     var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void = { _, _ in }
     var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void = { _, _, _ in }
+    var playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool = { _ in false }
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
@@ -85,6 +94,10 @@ struct LibraryWriter: Sendable {
         },
         moveBetweenPlaylists: { itemIDs, source, target in
             PlaylistStore.shared.move(itemIDs: itemIDs, from: source, to: target)
+        },
+        playlistHistory: { change in
+            await PlaylistStore.shared.applyHistory(change.targets, kind: change.kind, undoes: change.undoes,
+                                                    restoredFrom: change.restoredFrom, label: change.label)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
 }
@@ -175,6 +188,10 @@ final class LibraryState {
 
     var nowPlaying: MediaItem? {
         queue.indices.contains(queuePosition) ? song(queue[queuePosition]) : nil
+    }
+
+    func applyHistory(_ change: PlaylistHistoryChange) async -> Bool {
+        await writer.playlistHistory(change)
     }
 
     func apply(_ change: LibraryChange, reported: Bool = true) {
