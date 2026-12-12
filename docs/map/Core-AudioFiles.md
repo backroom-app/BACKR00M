@@ -96,7 +96,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### parse (5 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:188`, `Backend/Search/AppleSearchRanking.swift:192`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`

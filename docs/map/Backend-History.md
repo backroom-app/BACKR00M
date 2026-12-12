@@ -385,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### find (3 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:820`
+- ArtistPageLink: `Backend/Search/SearchService.swift:855`
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
@@ -429,7 +429,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isEmpty (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:14`
-- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:56`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:57`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:26`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
 
@@ -467,7 +467,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
@@ -765,7 +765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
