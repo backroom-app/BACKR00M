@@ -133,7 +133,7 @@ struct DotMenuButton: UIViewRepresentable {
                 let inLibrary = track.source.isLocalFile
                 strip.append(UIAction(title: "Add", image: UIImage.icon(systemName: "plus.circle.fill"),
                                       attributes: inLibrary ? .disabled : []) { _ in
-                    DatabaseStore.addToLibrary([track]) })
+                    LibraryState.shared.apply(.addedToLibrary([track])) })
             }
             strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
                                   image: UIImage.icon(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
