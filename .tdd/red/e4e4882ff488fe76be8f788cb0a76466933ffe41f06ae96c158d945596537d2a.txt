@@ -1,0 +1,29 @@
+test: Tests/BackroomCoreTests/AlbumLookupTests.swift
+time: 2026-12-12T19:03:30Z
+tree: 89fbb593346932ccb8ab3d59cb8cdb205ef2c22c
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 19:03:12.731
+Test Suite 'Selected tests' passed at 2026-12-12 19:03:12.732
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite AlbumLookupTests started.
+◇ Test renamesPointGoneAlbumsAtTheirSongsNewAlbum() started.
+✔ Test renamesPointGoneAlbumsAtTheirSongsNewAlbum() passed after 0.001 seconds.
+◇ Test resolveFollowsRenames() started.
+✔ Test resolveFollowsRenames() passed after 0.001 seconds.
+◇ Test pageKeepsItsAlbumOrTheLastOneShown() started.
+◇ Test pageFollowsRenameAndMerge() started.
+✔ Test pageKeepsItsAlbumOrTheLastOneShown() passed after 0.001 seconds.
+✘ Test pageFollowsRenameAndMerge() recorded an issue at AlbumLookupTests.swift:42:9: Expectation failed: (open.id == "r" → false) && (open.album.id == "r" → <not evaluated>)
+↳ an open album page follows its album to the new id after a rename
+✘ Test pageFollowsRenameAndMerge() recorded an issue at AlbumLookupTests.swift:46:9: Expectation failed: (AlbumLookup.page("a", renamed: afterMerge, last: before["a"]!) { merged[$0] }.album.songs → ["s1", "s2"]) == ["s1", "s2", "s3"]
+± removed ["s3"]
+↳ an album page opened before a rename and a merge shows the merged songs
+✘ Test pageFollowsRenameAndMerge() recorded an issue at AlbumLookupTests.swift:47:9: Expectation failed: (AlbumLookup.page("b", renamed: afterMerge, last: before["b"]!) { merged[$0] }.id → "b") == "m"
+↳ the other album of a merge follows to the merged album too
+✘ Test pageFollowsRenameAndMerge() failed after 0.001 seconds with 3 issues.
+✘ Suite AlbumLookupTests failed after 0.002 seconds with 3 issues.
+✘ Test run with 4 tests in 1 suite failed after 0.002 seconds with 3 issues.
