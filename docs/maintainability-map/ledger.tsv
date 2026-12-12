@@ -131,7 +131,7 @@ lint	one_song_row	old	47224973
 lint	no_custom_row_chevron	old	47224973	
 lint	one_setting_row	old	47224973	
 lint	no_leak_wording	old	47224973	
-lint	one_accent_name	deleted	31bc28f3	themeRed and storedAccent are declared nowhere, so a use cannot compile
+lint	one_accent_name	final	A7	restored: deleting it lost a redeclared themeRed or storedAccent; rung 5 by design (a name, not a type)
 lint	no_green_tint	old	47224973	
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
