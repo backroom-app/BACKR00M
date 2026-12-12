@@ -30,7 +30,7 @@ enum TrackDestination: Identifiable, Hashable {
     }
 
     @MainActor static func album(for track: MediaItem) async -> TrackDestination? {
-        if let local = MediaLibrary.shared.album(containing: track) {
+        if let local = LibraryState.shared.holdingAlbum(of: track) {
             return .localAlbum(local)
         }
         guard let song = await appleSong(track), let id = song["collectionId"] else { return nil }

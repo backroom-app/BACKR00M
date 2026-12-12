@@ -37,4 +37,11 @@ func b() {}' > $t/Backroom/Core/Shared/Unavailable.swift
 print "Gone.swift\t'gone' is unavailable\tdarwin" >> $t/Tests/MustNotCompile/expected.tsv
 out=$(AMR_GUARD_ROOT=$t sh $here/must-not-compile.sh 2>&1) && { echo "FAIL: a darwin row whose file is missing was accepted"; exit 1 }
 [[ $out == *Gone.swift* ]] || { echo "FAIL: the missing darwin file is not named: $out"; exit 1 }
+sed -i.bak '/^Gone.swift/d' $t/Tests/MustNotCompile/expected.tsv && rm -f $t/Tests/MustNotCompile/expected.tsv.bak
+print 'func useCore() { b() }' > $t/Tests/MustNotCompile/Core.swift
+print "Core.swift\t'a()' is unavailable: use b\tcore" >> $t/Tests/MustNotCompile/expected.tsv
+out=$(AMR_GUARD_ROOT=$t sh $here/must-not-compile.sh 2>&1) && { echo "FAIL: a core row whose snippet compiles on Linux was accepted"; exit 1 }
+[[ $out == *Core.swift* ]] || { echo "FAIL: the compiling core snippet is not named: $out"; exit 1 }
+print 'func useCore() { a() }' > $t/Tests/MustNotCompile/Core.swift
+run || { echo "FAIL: a core row failing with its named error was refused:"; cat $t/out; exit 1; }
 echo "must-not-compile: ok"

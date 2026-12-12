@@ -67,3 +67,25 @@ enum MediaLibrary {
         }
     }
 }
+
+extension DatabaseStore {
+    struct MergeRecord: Equatable, Sendable, Identifiable {
+        var id: String
+    }
+    nonisolated(unsafe) static var fileTagsTable: [String: FileTags] = [:]
+    nonisolated(unsafe) static var mergeTable: [MergeRecord] = []
+    nonisolated(unsafe) static var unmergeTable: [String: [String: TagOverride?]] = [:]
+    static func fileTags(of item: MediaItem) -> FileTags? { fileTagsTable[item.id] }
+    static func loadMergeRecords() -> [MergeRecord] { mergeTable }
+    static func unmergeEdits(recordID: String) -> [String: TagOverride?] { unmergeTable[recordID] ?? [:] }
+}
+
+@MainActor
+final class LibraryReloads {
+    var count = 0
+    func refreshAfterTagEdit() async { count += 1 }
+}
+
+extension MediaLibrary {
+    @MainActor static let shared = LibraryReloads()
+}

@@ -17,3 +17,11 @@ ReleaseOnlyNSLog.swift	'NSLog' is unavailable	release
 HMAC.swift	'HMAC' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
 ChaChaPoly.swift	'ChaChaPoly' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
 DispatchSemaphore.swift	'DispatchSemaphore' is unavailable: waiting goes through Work
+NoticeFromString.swift	cannot convert return expression of type 'String' to return type 'Notice'	core
+NoticeArgumentString.swift	cannot convert value of type 'String' to expected argument type 'Notice'	core
+NoticeErrorInterpolation.swift	no exact matches in call to instance method 'appendInterpolation'	core
+NoticeLocalizedDescription.swift	missing argument label 'name:' in call	core
+NoticeStringLiteralInit.swift	cannot convert value of type 'String' to expected argument type 'StaticString'	core
+NoticeInitString.swift	no exact matches in call to initializer	core
+NoticeInitTextLabel.swift	no exact matches in call to initializer	core
+NoticeInitSaid.swift	no exact matches in call to initializer	core
