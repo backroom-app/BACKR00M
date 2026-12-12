@@ -212,6 +212,7 @@ scripts/mcui-no-placeholder-fields.sh
 scripts/tests/mcui-no-placeholder-fields.test.sh
 scripts/tests/tdd-check.test.sh
 scripts/tests/tdd-open-bugs.test.sh
+scripts/tests/bug-words.test.sh
 scripts/db-flush-outside-lock.sh
 scripts/tests/db-flush-outside-lock.test.sh
 scripts/tdd-check.sh
