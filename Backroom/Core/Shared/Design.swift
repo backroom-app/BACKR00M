@@ -477,9 +477,11 @@ enum Design {
         static let glassSwitcherOptionHeight: CGFloat = 36
         static let initialLetterShare: CGFloat = 0.42
         static let listFirstBoxTop: CGFloat = 3
-        static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
+        static let loadingRingBand: CGFloat = 0.18
         static let loadingRingLargest: CGFloat = 56
+        static let loadingRingRim: CGFloat = 1
+        static let loadingRingShare: CGFloat = 0.6
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
         static let pictureCornerCap: CGFloat = 0.2237

@@ -236,7 +236,7 @@ scripts/tests/np-title-actions-tap.test.sh
 scripts/tests/np-placement.test.sh
 scripts/tests/np-queue-header.test.sh
 scripts/tests/comment-row-top.test.sh
-scripts/tests/dot-ring.test.sh
+scripts/tests/loading-ring.test.sh
 scripts/tests/real-playing-bars.test.sh
 scripts/tests/one-scrubber.test.sh
 scripts/tests/music-video-player.test.sh
