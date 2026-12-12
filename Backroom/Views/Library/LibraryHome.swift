@@ -92,7 +92,6 @@ struct LibraryHome: View {
 
     @ObservedObject private var pins = LibraryPins.shared
     private let state = LibraryState.shared
-    private let library = MediaLibrary.shared
     private let player = MusicBackend.shared.player
     @State private var dropTargeted = false
 
@@ -101,7 +100,7 @@ struct LibraryHome: View {
         return pins.pins.compactMap { pin in
             switch pin.kind {
             case .album:
-                return library.albums.first { $0.id == pin.key }.map { LibraryPinnedEntry(pin: pin, item: .album($0)) }
+                return state.albums[pin.key].map { LibraryPinnedEntry(pin: pin, item: .album($0)) }
             case .playlist:
                 return state.playlistNames[pin.key] == nil ? nil : LibraryPinnedEntry(pin: pin, item: .playlist(pin.key))
             case .artist:
@@ -343,8 +342,12 @@ struct PinnedTile: View {
     }
 
     private var nowPlaying: Bool? {
-        guard let id = player.currentTrack?.id, songs.contains(where: { $0.id == id }) else { return nil }
-        return player.isPlaying
+        guard let current = state.nowPlaying, songs.contains(where: { $0.id == current.id }) else { return nil }
+        switch state.shown(current).playback {
+        case .idle: return nil
+        case .paused: return false
+        case .playing, .loading: return true
+        }
     }
 
     private func tapped() {
