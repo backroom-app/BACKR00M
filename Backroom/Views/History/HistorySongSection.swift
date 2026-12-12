@@ -57,7 +57,7 @@ struct HistorySongSection: View {
                     if !lines.isEmpty { Text(OperationText.songs(lines.count)) }
                 }
             } footer: {
-                if lines.count > preview {
+                if HistoryPreview.hasMore(lines.count, preview: preview) {
                     ShowAllButton(count: lines.count, expanded: $expanded)
                         .frame(maxWidth: .infinity)
                 }
@@ -66,7 +66,7 @@ struct HistorySongSection: View {
     }
 
     private var shown: [HistorySongLine] {
-        expanded ? lines : Array(lines.prefix(preview))
+        HistoryPreview.shown(lines, preview: preview, expanded: expanded)
     }
 
     @ViewBuilder private func row(_ line: HistorySongLine) -> some View {
