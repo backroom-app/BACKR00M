@@ -1968,28 +1968,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatRow** (`Social/SocialView.swift`)
 
-- spacing 12: `Design.Space.l` (line 278)
-- spacing 2: `Design.Space.xxs` (line 281)
-- padding 8: `Design.Space.m` (line 299)
+- spacing 12: `Design.Space.l` (line 279)
+- spacing 2: `Design.Space.xxs` (line 282)
+- padding 8: `Design.Space.m` (line 300)
 
 **SocialFeed** (`Social/SocialView.swift`)
 
-- padding 8: `Design.Space.m` (line 201)
+- padding 8: `Design.Space.m` (line 202)
 
 **SocialNotesRow** (`Social/SocialView.swift`)
 
-- constant 84: `Design.Social.noteSide` (line 231)
-- constant 32: `Design.Social.noteAvatar` (line 232)
-- constant 10: `Design.Social.noteHang` (line 233)
-- padding 2: `Design.Space.xxs` (line 244)
-- corner 2: `Design.Space.xxs` (line 245)
-- padding 4: `Design.Space.xs` (line 247)
-- padding 8: `Design.Space.m` (line 269)
+- constant 84: `Design.Social.noteSide` (line 232)
+- constant 32: `Design.Social.noteAvatar` (line 233)
+- constant 10: `Design.Social.noteHang` (line 234)
+- padding 2: `Design.Space.xxs` (line 245)
+- corner 2: `Design.Space.xxs` (line 246)
+- padding 4: `Design.Space.xs` (line 248)
+- padding 8: `Design.Space.m` (line 270)
 
 **View** (`Social/SocialView.swift`)
 
-- spacing 8: `Design.Space.m` (line 311)
-- padding 24: `Design.Space.xxxl` (line 316)
+- spacing 8: `Design.Space.m` (line 312)
+- padding 24: `Design.Space.xxxl` (line 317)
 
 **BackroomShareTile** (`Social/SongShareSheet.swift`)
 
