@@ -3,7 +3,7 @@ on:
   push:
   workflow_dispatch:
 concurrency:
-  group: gate-${{ github.ref }}
+  group: gate-${{ github.sha }}
   cancel-in-progress: false
 permissions:
   contents: read
