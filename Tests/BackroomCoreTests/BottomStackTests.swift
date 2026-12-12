@@ -215,4 +215,12 @@ struct BottomStackTests {
         #expect(BottomStack.followsBar(from: restLane), "once placed, every change of the music bar (shrinking, growing, hiding, coming back) moves the row and dots in one system-eased motion, never a snap")
         #expect(BottomStack.followsBar(from: shrunkLane), "growing back from the small bar moves them too")
     }
+
+    @Test func theRowFollowsTheBarsOwnMotionOnceItIsPlaced() {
+        let lane = BottomStack.Lane(minX: 16, maxX: 374, maxY: 700)
+        let spring = BarMotion.spring(mass: 1, stiffness: 300, damping: 30, velocity: 0)
+        #expect(BottomStack.follow(spring, placed: lane) == spring, "once placed, the row moves with the bar's own spring, never an animation of its own (review2-5)")
+        #expect(BottomStack.follow(.system, placed: lane) == .system)
+        #expect(BottomStack.follow(spring, placed: nil) == nil, "the first placement lands without animation instead of sliding in from nowhere")
+    }
 }
