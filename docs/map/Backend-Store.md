@@ -811,7 +811,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Work/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:56`
 
 ### recent (3 types)
 
@@ -1041,7 +1041,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Work/Work.swift:113`
+- Work: `Backend/Work/Work.swift:114`
 
 ### version (15 types)
 
@@ -1076,7 +1076,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:229`, `Backend/Store/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
-- Work.Lane: `Backend/Work/Work.swift:38`
+- Work.Lane: `Backend/Work/Work.swift:39`
 
 ### year (10 types)
 
