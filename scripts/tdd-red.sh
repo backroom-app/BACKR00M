@@ -3,10 +3,12 @@ root=${AMR_TDD_ROOT:-${0:A:h}/..}
 cd $root || exit 1
 test=$1
 [[ -f $test ]] || { print -r -- "usage: scripts/tdd-red.sh scripts/tests/<name>.test.sh | Tests/BackroomCoreTests/<Name>.swift"; exit 2 }
-others=$(git status --porcelain --untracked-files=all 2>/dev/null | cut -c4- | sed 's/.* -> //' | grep -vxF -- "$test" | grep -vE '^(\.tdd/|scripts/gate/)' | head -5)
+source ${0:A:h}/tdd-hash.sh
+folder=$(tdd_folder $test)
+others=$(git status --porcelain --untracked-files=all 2>/dev/null | cut -c4- | sed 's/.* -> //' | grep -vxF -- "$test" | grep -vE '^(\.tdd/|scripts/gate/)' | { if [[ -n $folder ]]; then grep -vF -- "$folder/"; else cat; fi } | head -5)
 if [[ -n $others ]]; then
   print -r -- "$others"
-  print -r -- "not a red proof: files other than $test differ from HEAD. A proof runs the test against committed code: commit or set aside everything but the test, then run it again."; exit 2
+  print -r -- "not a red proof: files other than $test${folder:+ and $folder/} differ from HEAD. A proof runs the test against committed code: commit or set aside everything but the test, then run it again."; exit 2
 fi
 if [[ $test == scripts/tests/* ]]; then
   shell=$(head -1 $test | sed -nE 's|^#!.*/(env )?([a-z]+).*|\2|p')
@@ -26,7 +28,7 @@ if [[ $code -eq 0 ]]; then
   print -r -- "$out" | tail -5
   print -r -- "not red: $test passes, so it doesn't catch the bug. Make it fail for the bug first."; exit 1
 fi
-h=$(shasum -a 256 < $test | cut -d' ' -f1)
+h=$(tdd_hash $test)
 mkdir -p .tdd/red
 {
   print -r -- "test: $test"
