@@ -197,7 +197,7 @@ Backroom/Core/Create/DropUpload.swift	if let reason = Notice.error(error) {	if l
 Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item), 	skipped: false, 	DownloadPlanTests	review P2: an album with a music video never shows its check
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item))	skipped: false)	DownloadPlanTests	review P2: an album with a music video never shows its check
 Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case .spring?: return .system	BarMotionTests	review P3: the row follows the bar's own spring, not a time picked by eye
 Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
 Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
@@ -251,7 +251,7 @@ Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.first(where: 
 Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.last	BarWatchTests	review2-5: a fade is taken for the bar's move
 Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	placed == nil ? nil : .system	BottomStackTests	review2-5: the row moves with an animation of its own instead of the bar's (MiniBarFrame not using BarMotion)
 Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	motion	BottomStackTests	review2-5: the first placement slides in from nowhere
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	of(id: item.id, isLocal: !item.source.isStream,	of(id: item.id, isLocal: false,	DownloadPlanTests	review2-6: a Library album of song files never shows its check
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	make(isOffline: !item.source.isStream ||	make(isOffline: false ||	DownloadPlanTests	review2-6: a Library album of song files never shows its check
 Backroom/Core/NowPlaying/WaveformBars.swift	let step = bars.count > 1 ?	let step = bars.count > 2 ?	WaveformBarsTests	rule: the waveform is only its track's shape (one scrubber, ProgressBarView): two bars reach both ends of the track (review2-6)
 Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(shown - need) < 3 { return old }	SheetFitTests	rule: every sheet opens at its content's height (SheetFit.heights): content a few points taller moves the sheet (review2-6)
 Backroom/Core/Modules/ModuleRank.swift	let id = moduleID.lowercased()	let id = moduleID	ModuleRankTests	review2-6: a module named with capitals is not taken for YouTube Music, so it does not lead the streaming order
