@@ -45,7 +45,7 @@ enum ArtistPhotos {
         let (stream, continuation) = AsyncStream.makeStream(of: URL.self, bufferingPolicy: .bufferingNewest(1))
         waiting[wanted, default: [:]][id] = continuation
         continuation.onTermination = { _ in
-            Task { @MainActor in forget(id, wanted) }
+            Work.onMain { forget(id, wanted) }
         }
         return stream
     }

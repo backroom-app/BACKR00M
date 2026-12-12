@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Models`: 2 files, 4 types, 42 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (2), Core-Shared (2), Backend-Albums (1), Core-Models (1).
+Uses types from: Core-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Library (1), Core-Models (1).
 
 Its types are used from: Views-Album (1).
 
@@ -87,7 +87,7 @@ Declared: `Backend/Models/SourceState.swift:3`
 
 Used by: no other file.
 
-Uses: DatabaseStore, LocalAlbum, MediaItem, OfflineDownloadManager
+Uses: AlbumDownloads, DatabaseStore, LocalAlbum, MediaItem
 
 Cases: localOnly, streamed
 
@@ -114,7 +114,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (13 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1731`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -133,11 +133,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:8`
 - MediaItem: `Core/Models/MusicModels.swift:31`, `Core/Models/MusicModels.swift:143`
 - Song: `Backend/Models/Models.swift:20`
-
-### downloadedPaths (2 types)
-
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:200`
-- SourceState: `Backend/Models/SourceState.swift:7`
 
 ### groups (7 types)
 
@@ -188,7 +183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:675`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:689`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -209,7 +204,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pending (4 types)
 
-- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:285`
+- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:190`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:92`
 - PageSwipeState: `Views/Shared/SwipePager.swift:191`
 - Song: `Backend/Models/Models.swift:43`
@@ -263,7 +258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:240`
+- LibraryState: `Backend/State/LibraryState.swift:256`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

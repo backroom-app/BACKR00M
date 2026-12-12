@@ -137,7 +137,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### notice (2 types)
 
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:18`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:23`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 
 ### played (2 types)
@@ -147,7 +147,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### report (3 types)
 
-- CreateService: `Backend/Create/CreateService.swift:496`
+- CreateService: `Backend/Create/CreateService.swift:482`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
@@ -166,4 +166,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### take (2 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:22`
-- Work.Latch: `Backend/Work/Work.swift:16`
+- Work.Latch: `Backend/Work/Work.swift:17`

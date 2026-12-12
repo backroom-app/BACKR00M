@@ -176,7 +176,7 @@ enum CleanPipeline {
             .receive(on: RunLoop.main)
             .sink { value in MainActor.assumeIsolated { send(.progress(.download, value)) } }
         defer { watch.cancel() }
-        guard let url = await manager.download(track) else { throw CleanFailure.noFile }
+        guard let url = await AlbumDownloads.file(for: track) else { throw CleanFailure.noFile }
         send(.finish(.download, words: nil))
         return url
     }
@@ -185,7 +185,7 @@ enum CleanPipeline {
         do {
             return try await off {
                 try await VocalSplitter.vocals(of: audio) { value in
-                    Task { @MainActor in send(.progress(.split, value)) }
+                    Work.onMain { send(.progress(.split, value)) }
                 }
             }
         } catch CleanAudioError.noModel {

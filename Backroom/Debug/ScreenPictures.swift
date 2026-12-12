@@ -42,7 +42,7 @@ enum ScreenPictures {
 
     private static func takeSoon() {
         guard booking.book(isOn: isOn) else { return }
-        Task { @MainActor in
+        Work.onMain {
             booking.taken()
             take()
         }
