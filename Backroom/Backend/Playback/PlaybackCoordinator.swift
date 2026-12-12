@@ -550,10 +550,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func isCacheable(_ track: MediaItem) -> Bool {
         guard !track.source.isLocalFile, !track.isMusicVideo, !isTrackMissing(track),
               !AlbumDownloads.isSaved(track) else { return false }
-        if let job = OfflineDownloadManager.shared.state(for: track.id), !job.isCompleted, job.error == nil {
-            return false
-        }
-        return true
+        return !AlbumDownloads.status(id: track.id, isLocal: false).isDownloading
     }
 
     func warmPreloads() {
