@@ -1353,9 +1353,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **QueueFileRows** (`QueueTab/QueueFileRows.swift`)
 
-- spacing 8: `Design.Space.m` (line 84)
-- size 40: `Design.QueueTab.queueFileTrashSide` (line 133)
-- size 40: `Design.QueueTab.queueFileTrashSide` (line 133)
+- spacing 8: `Design.Space.m` (line 80)
+- size 40: `Design.QueueTab.queueFileTrashSide` (line 130)
+- size 40: `Design.QueueTab.queueFileTrashSide` (line 130)
 
 **QueueTabView** (`QueueTab/QueueTabView.swift`)
 
