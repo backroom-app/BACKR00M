@@ -1,0 +1,6 @@
+test: scripts/tests/sheet-fit.test.sh
+time: 2026-12-12T03:56:22Z
+head: d388ae06b6340996e9b2e0b963302f6ab8b094c3
+exit: 1
+failure:
+FAIL a list taller than half the screen that still fits opens half and can grow to full screen

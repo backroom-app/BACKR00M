@@ -36,6 +36,10 @@ enum SheetFit {
         }
 
         private mutating func refit(_ full: CGFloat) {
+            if let list, full > 0, list > full / 2 + 1 {
+                heights = .grows
+                return
+            }
             let need = list ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
             heights = SheetFit.heights(after: heights, need: need, full: full)
         }
