@@ -372,3 +372,5 @@ Backroom/Core/Playback/PlainReason.swift	case .badServerResponse, .resourceUnava
 Backroom/Core/Playback/PlainReason.swift	        case .timedOut:	        case .timedOut, .userAuthenticationRequired:	PlainReasonTests	review M6 (p9): a source that needs signing in again reads as taking too long
 Backroom/Core/Playback/PlainReason.swift	case .cannotFindHost, .cannotConnectToHost, .dnsLookupFailed:	case .cannotFindHost:	PlainReasonTests	review M6: a source that refuses the connection or whose name is not found reads as a failed connection
 Backroom/Core/Playback/PlainReason.swift	.internationalRoamingOff].contains(code)	].contains(code)	PlainReasonTests	review M6: roaming switched off is not read as offline
+Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.dropFirst()[...cell].filter(\.clips).map(\.id)	ClipReleaseTests	review M7 (c1): the view the row sits in is skipped, so it still cuts off the swell
+Backroom/Core/Shared/ClipRelease.swift	        weak var view: View?	        var view: View?	ClipReleaseTests	review M7 (c3): the hold keeps a row's list cells alive after the list let them go
