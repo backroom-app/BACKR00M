@@ -16,7 +16,7 @@ Jobs Covers (front door Backend/Artwork/Covers.swift, folders Backend/Artwork + 
 - Code map helper: per-job loose ends (top of docs/map/INDEX.md and network.html); after it lands, push and tell the main chat the commit.
 - Cache places outside the cache job: start 64 files (17 build their own Store; the rest keep their own cache/tried/failed dictionaries or sets).
 
-## Review (reviewer, 19:51; my round-2 answer 19:58, waiting for its OK on 1, 2, 6)
+## Review (reviewer, 19:51; my round-2 answer 19:58, OK given 19:52: move callers. Notes: AppleBackdropView keeps Metal textures, so CoverPicture gets a second init for a made object (do not widen `made`); Store's origin gets its own call or field, never a flag on `value`)
 Covers door: shown(for song), shown(album:) (majority + disc choice), image/load(for Shown | url:, pixels) -> CoverPicture (opener `uiImage` only in Views/Shared/Picture.swift), prefetch([URL]), made/madeNow(key, pixels, make:) for screen-made pictures (backdrops, baked bar), motion(for song)/forgetMotion(moduleID:) (AnimatedArtworkService becomes insides), listCover, forget(file); no setter (cover writes stay LibraryState.apply). Artist photos stay with Search (parked). Cache door: Store value + cached only (answer, peek go); CacheMisses(firstWait:longestWait:), a cancelled load never a miss; motion keeps 1 week / 15 min.
 
 ## Next
