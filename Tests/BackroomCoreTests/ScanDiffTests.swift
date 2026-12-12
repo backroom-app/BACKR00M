@@ -40,4 +40,41 @@ struct ScanDiffTests {
                                     fileExists: { $0 == a || $0 == b })
         #expect(out == [a: "a", b: "new b"], "a file back on disk stays, a new read replaces its row, a row deleted meanwhile is not brought back")
     }
+
+    func scan(found files: [String], rows: [String: String], exists: Set<String>) -> [String: String] {
+        let facts = rows.mapValues { _ in row() }
+        let p = plan(files, facts)
+        var upserted: [String: String] = [:]
+        for file in p.toParse { upserted[SongKey.rowKey(path: file)] = "read " + file }
+        return ScanDiff.applying(removed: p.removed, upserted: upserted, to: rows,
+                                 fileExists: { exists.contains(SongKey.filePath($0)) })
+    }
+
+    @Test func twoSpellingsOfOneFileAreOneRow() {
+        let short = "/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3"
+        let full = "/private" + short
+        #expect(SongKey.rowKey(path: short) == SongKey.rowKey(path: full), "/var and /private/var name one row")
+        let p = plan([short], [SongKey.rowKey(path: full): row()])
+        #expect(p == ScanDiff.Plan(toParse: [], removed: []), "a file found under /var is the row saved under /private/var: nothing removed, nothing read again")
+        let out = scan(found: [short], rows: [SongKey.rowKey(path: full): "saved"], exists: [full])
+        #expect(out == [SongKey.rowKey(path: full): "saved"], "the library keeps one row for the file, not two")
+    }
+
+    @Test func reinstallKeepsOneRow() {
+        let docs = "/var/mobile/Containers/Data/Application/NEW/Documents"
+        let old = "/var/mobile/Containers/Data/Application/OLD/Documents/Music/a.mp3"
+        let found = docs + "/Music/a.mp3"
+        let moved = SongKey.rebased(path: old, id: SongKey.localID(path: old), documents: docs)
+        #expect(moved?.id == SongKey.localID(path: found), "a row from the old install takes the id a scan of the new folder gives")
+        guard let moved else { return }
+        let out = scan(found: [found], rows: [SongKey.rowKey(path: moved.path): "saved"], exists: [SongKey.filePath(found)])
+        #expect(out.count == 1 && out.values.first == "saved", "after a reinstall the song is one row, kept as saved")
+    }
+
+    @Test func savedRowFromAnEarlierRebaseGetsTheLiveID() {
+        let docs = "/var/mobile/Containers/Data/Application/NEW/Documents"
+        let live = "/private" + docs + "/Music/a.mp3"
+        let oldID = "local./private/var/mobile/Containers/Data/Application/OLD/Documents/Music/a.mp3"
+        #expect(SongKey.rebased(path: live, id: oldID, documents: docs) == SongKey.Place(path: live, id: SongKey.localID(path: live)), "a row already moved to the new folder but still carrying the old install's id gets the live id")
+    }
 }
