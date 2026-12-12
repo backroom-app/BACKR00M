@@ -332,3 +332,4 @@ scripts/tests/no-comments-lint.test.sh
 scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
 scripts/tests/probe-passes-taps.test.sh
+scripts/tests/album-edit-no-merge.test.sh
