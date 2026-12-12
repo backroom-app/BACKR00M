@@ -30,6 +30,9 @@ enum LibraryChange: Sendable {
     case refreshed
     case downloadBatchFinished
     case albumIndexChanged
+    case archiveRestored([URL])
+    case archiveDeleted([URL])
+    case archiveEmptied
 }
 
 struct LibraryMirror: Sendable {
@@ -437,6 +440,15 @@ final class LibraryState {
             fields.downloadBatches += 1
         case .albumIndexChanged:
             fields.albumIndexes += 1
+        case .archiveRestored(let files):
+            guard !files.isEmpty else { return }
+            writer.files.restoreArchived(files)
+            rescanLater()
+        case .archiveDeleted(let files):
+            guard !files.isEmpty else { return }
+            writer.files.deleteArchived(files)
+        case .archiveEmptied:
+            writer.files.emptyArchive()
         }
     }
 
@@ -469,7 +481,8 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
+        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded,
+             .archiveRestored, .archiveDeleted, .archiveEmptied:
             break
         }
     }
@@ -772,6 +785,13 @@ struct LibraryFiles: Sendable {
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
     let catalogCover: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    let archived: @Sendable () async -> [ArchivedSong]
+    let archivedInfo: @Sendable (URL) async -> MediaItem?
+    let restoreArchived: @MainActor @Sendable ([URL]) -> Void
+    let deleteArchived: @MainActor @Sendable ([URL]) -> Void
+    let emptyArchive: @MainActor @Sendable () -> Void
+    let removeEmptiedFolder: @MainActor @Sendable (EmptiedFolder) -> Void
+    let importItem: @Sendable (URL) async throws -> Int
 }
 
 struct LibraryDuplicatePairs {
@@ -814,6 +834,33 @@ extension LibraryState {
         drop(Set(archived.moved.map(\.id)))
         rescanLater()
         return archived
+    }
+
+    func removeEmptiedFolder(_ folder: EmptiedFolder) {
+        writer.files.removeEmptiedFolder(folder)
+    }
+
+    func archivedFiles() async -> [ArchivedSong] {
+        await writer.files.archived()
+    }
+
+    func archivedInfo(_ url: URL) async -> MediaItem? {
+        await writer.files.archivedInfo(url)
+    }
+
+    @discardableResult
+    func importFiles(_ urls: [URL]) async -> LibraryImport {
+        var run = LibraryImport(total: urls.count)
+        guard !urls.isEmpty else { return run }
+        for url in urls {
+            do {
+                run.imported += try await writer.files.importItem(url)
+            } catch {
+                run.failed += 1
+            }
+        }
+        await writer.files.rescan()
+        return run
     }
 
     func replaceAudio(of song: MediaItem, with file: URL) throws {
