@@ -15,6 +15,7 @@ block() {
 
 pinned() {
   local tips=$1 name=$2 start=$3 expected=$4
+  [[ $(awk -v start="$start" 'index($0, start) == 1 { n++ } END { print n + 0 }' $tips) == 1 ]] || { print -r -- "FAIL MiniBarFrame.$name is declared more than once or not at all, so the pinned copy may not be the one that runs (review N1)"; return 1 }
   [[ "$(block $tips $start)" == "$expected" ]] || { print -r -- "FAIL MiniBarFrame.$name changed: it reads the bar's own motion, line by line as pinned here, and hands the raw facts to BarWatch (review M1). Move any new decision into BarWatch in Core, where BarWatchTests checks it"; return 1 }
 }
 
@@ -35,8 +36,45 @@ tips_checks() {
   done
   grep -qF 'withAnimation(BottomStack.follow(motion, placed: lane).map { Self.animation($0) }) {' $tips || { print "FAIL the row moves with the bar's own motion, turned into an animation by MiniBarFrame.animation (review c, tests-4)"; fail=1 }
   grep -qF '.interpolatingSpring(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: velocity)' $tips && grep -qF 'case let .curve(x1, y1, x2, y2, seconds): .timingCurve(x1, y1, x2, y2, duration: seconds)' $tips || { print "FAIL MiniBarFrame.animation copies the bar's spring and curve with every value"; fail=1 }
-  [[ $(grep -cE '^ +frame = ' $tips) == 1 && $(grep -c 'refreshStack()$' $tips) == 1 ]] || { print "FAIL the row's place (frame, and the lane through refreshStack()) is set only inside update's withAnimation, so it never snaps (review M1)"; fail=1 }
+  python3 $here/swipe-no-chase/writes.py $tips || fail=1
   [[ $(grep -c 'update(' $tips) == 3 ]] || { print "FAIL MiniBarFrame places the row in exactly two places: update(.system) once when it starts watching, and update(BarMotion.following(...)) when the bar moves (review M1)"; fail=1 }
+  pinned $tips 'start()' '    private func start() {' '    private func start() {
+        watch()
+        update(.system)
+    }' || fail=1
+  pinned $tips 'watch()' '    private func watch() {' '    private func watch() {
+        let layers = BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, tabBar: tabBar,
+                                    parent: { $0.superview }, children: { $0.subviews }).map(\.layer)
+        let ids = layers.map(ObjectIdentifier.init)
+        guard ids != watched else { return }
+        watched = ids
+        watches = layers.flatMap { layer in BarWatch.Fact.allCases.map { observe(layer, $0) } }
+    }' || fail=1
+  pinned $tips 'observe(_:_:)' '    private func observe(' '    private func observe(_ layer: CALayer, _ fact: BarWatch.Fact) -> NSKeyValueObservation {
+        switch fact {
+        case .position: return layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .bounds: return layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .transform: return layer.observe(\.transform) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .opacity: return layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        case .hidden: return layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }
+        }
+    }' || fail=1
+  pinned $tips 'update(_:)' '    private func update(' '    private func update(_ motion: BarMotion) {
+        let target = shownBar
+        guard target != frame || tabMoved else { return }
+        withAnimation(BottomStack.follow(motion, placed: lane).map { Self.animation($0) }) {
+            frame = target
+            refreshStack()
+        }
+    }' || fail=1
+  pinned $tips 'animation(_:)' '    private static func animation(' '    private static func animation(_ motion: BarMotion) -> Animation {
+        switch motion {
+        case .system: .smooth
+        case let .spring(mass, stiffness, damping, velocity):
+            .interpolatingSpring(mass: mass, stiffness: stiffness, damping: damping, initialVelocity: velocity)
+        case let .curve(x1, y1, x2, y2, seconds): .timingCurve(x1, y1, x2, y2, duration: seconds)
+        }
+    }' || fail=1
   pinned $tips 'moved' '    nonisolated private func moved(' '    nonisolated private func moved(_ found: BarMotion?) {
         MainActor.assumeIsolated {
             watch()
@@ -63,6 +101,7 @@ tips_checks() {
   return $fail
 }
 
+here=${0:A:h}
 app=Backroom
 tips=$app/Views/Onboarding/Tips.swift
 tips_checks $tips || bad=1
@@ -80,7 +119,7 @@ plant v6-nothing-found 'update(BarMotion.following(found, inheritedSeconds: UIVi
 plant v6-extra 'watch()
         update(.system)' 'watch()
         update(.system)
-        update(.system)' "a second placement with the system curve"
+        update(.system)' "a text-shape plant: a second update(.system) right after the first returns at the guard and changes nothing a person sees; it is held because the row is placed in exactly two places"
 plant v6-watch-update '        watched = ids
 ' '        watched = ids
         update(.system)
@@ -105,6 +144,82 @@ plant v7 'return BarWatch.move(key: key, spring: spring,' 'return BarWatch.move(
 plant v7-cast '(animation as? CASpringAnimation).map {' '(nil as CASpringAnimation?).map {' "a spring is never read as a spring"
 plant no-curve 'points: animation.timingFunction.map(points) ?? []' 'points: []' "the bar's curve is never read"
 plant newest-first 'compactMap { key in layer.animation(forKey: key).map { move(key, $0) } }' 'compactMap { key in layer.animation(forKey: key).map { move(key, $0) } }.reversed()' "the oldest animation on the layer is handed over as the newest"
+
+plant w-self-frame '        watched = ids
+' '        watched = ids
+        self.frame = shownBar
+' "the row's place is set through self outside the bar's motion, so it snaps"
+plant w-self-lane '        watched = ids
+' '        watched = ids
+        self.lane = nil
+' "the row's lane is cleared outside the bar's motion, so it snaps"
+plant w-refresh-space '        watched = ids
+' '        watched = ids
+        refreshStack() 
+' "the lane is set outside the bar's motion, spelled with a trailing space"
+plant w-refresh-if '        watched = ids
+' '        watched = ids
+        if bar != nil { refreshStack() }
+' "the lane is set outside the bar's motion, inside an if"
+plant w-moved '        watched = ids
+' '        watched = ids
+        moved(nil)
+' "the row is placed again with no motion read whenever the watched views change"
+plant x-extension '#endif
+}
+
+struct MiniBarTipAnchor: View {' '#endif
+}
+
+extension MiniBarFrame {
+    func snap() { frame = .null }
+}
+
+struct MiniBarTipAnchor: View {' "an extension in the same file writes the row's place with no animation"
+plant u-snap 'Self.animation($0) }) {
+            frame = target
+            refreshStack()
+        }' 'Self.animation($0) }) {
+        }
+        frame = target
+        refreshStack()' "the animation is given nothing to animate and the place is set after it: the snap itself"
+plant u-refresh-after '            frame = target
+            refreshStack()
+        }' '            frame = target
+        }
+        refreshStack()' "the lane is set after the animation, so the dots and the row jump"
+plant u-transaction '            frame = target
+            refreshStack()
+' '            withTransaction(Transaction(animation: nil)) {
+                frame = target
+                refreshStack()
+            }
+' "the place is set inside a transaction that turns the animation off"
+plant u-system '        let target = shownBar
+        guard' '        let motion = BarMotion.system
+        let target = shownBar
+        guard' "the bar's motion is replaced by the system curve before it is used"
+plant u-tab 'guard target != frame || tabMoved else' 'guard target != frame else' "a tab bar move with the music bar still no longer moves the row"
+plant o-position '        switch fact {
+' '        if fact == .position { return layer.observe(\.position) { [weak self] _, _ in self?.moved(nil) } }
+        switch fact {
+' "the most common move (position) reports no motion again (the old bug)"
+plant a-system 'switch motion {
+        case .system: .smooth' 'switch BarMotion.system {
+        case .system: .smooth' "every motion is turned into the system curve"
+plant a-swapped 'case let .spring(mass, stiffness, damping, velocity):' 'case let .spring(stiffness, mass, damping, velocity):' "the spring's mass and stiffness are swapped when they become an animation"
+plant a-linear 'case .system: .smooth' 'case .system: .linear' "the system move becomes a straight line"
+plant a-velocity '        case let .spring(mass, stiffness, damping, velocity):
+' '        case .spring(_, _, _, let velocity) where velocity <= 100: .smooth
+        case let .spring(mass, stiffness, damping, velocity):
+' "the spring is followed only when it starts fast"
+plant a-curve-extra '        case let .curve(x1, y1, x2, y2, seconds): .timingCurve(' '        case let .curve(x1, y1, x2, y2, _) where x1 >= 0: .timingCurve(x1, y1, x2, y2, duration: 0.25)
+        case let .curve(x1, y1, x2, y2, seconds): .timingCurve(' "the curve's length is replaced by a fixed 0.25 s"
+plant x-second-update '    private func update(_ motion: BarMotion) {' '    private func update(_ motion: BarMotion, _ unused: Void = ()) {
+        frame = shownBar
+    }
+
+    private func update(_ motion: BarMotion) {' "a second update with the same start, so the pinned one is not the one that runs"
 
 [[ $bad == 0 ]] && print "ok   the dots, the button and the music bar never feed each other back; the bar's own motion is read as pinned, and $(grep -c '^plant [a-z]' ${0:A}) planted bugs are caught"
 exit $bad
