@@ -38,4 +38,34 @@ struct PlainReasonTests {
         #expect(PlainReason.playFailure(Other(), provider: nil, online: true) == "Something went wrong while loading the song.",
                 "another error's own words never reach the listener")
     }
+
+    @Test func anUnknownNetworkStateIsNotTakenForOffline() {
+        #expect(PlainReason.playFailure(URLError(.timedOut), provider: "YouTube Music", online: nil)
+                == "YouTube Music isn't working right now. It took too long to answer.",
+                "before the network state is known, a failure that is not an offline error says why it failed, never You're offline (review M6, p1)")
+        #expect(PlainReason.playFailure(Said(errorDescription: "Audio file was deleted."), provider: nil, online: nil) == "Audio file was deleted.")
+    }
+
+    @Test func eachOfflineErrorSaysOffline() {
+        for code in [URLError.Code.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff] {
+            #expect(PlainReason.playFailure(URLError(code), provider: "YouTube Music", online: true) == "You're offline.",
+                    "\(code.rawValue) means the phone is offline, even while the network looked up (review M6)")
+        }
+    }
+
+    @Test func eachErrorCodeGetsItsOwnWords() {
+        let groups: [(codes: [URLError.Code], words: Notice)] = [
+            ([.timedOut], "It took too long to answer."),
+            ([.cannotFindHost, .cannotConnectToHost, .dnsLookupFailed], "It can't be reached."),
+            ([.badServerResponse, .resourceUnavailable, .fileDoesNotExist], "It sent back an error."),
+            ([.userAuthenticationRequired], "It needs you to sign in again."),
+            ([.badURL, .unsupportedURL, .cannotDecodeRawData], "The connection failed."),
+        ]
+        for group in groups {
+            for code in group.codes {
+                #expect(PlainReason.playFailure(URLError(code), provider: nil, online: true) == group.words,
+                        "error \(code.rawValue) reads as its own group's words (review M6, p6 and p9)")
+            }
+        }
+    }
 }
