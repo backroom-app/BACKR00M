@@ -389,7 +389,7 @@ struct LocalAlbumView: View {
             onDownloadAlbum: {
                 let items = library.versions(of: currentAlbum).flatMap(\.tracks)
                 let title = currentAlbum.title
-                Task { await OfflineDownloadManager.shared.downloadBatch(items, label: title) }
+                Task { await AlbumDownloads.download(items, label: title) }
             },
             onCancelAlbumDownload: {
                 AlbumDownloads.cancel(library.versions(of: currentAlbum).flatMap(\.tracks))
@@ -441,11 +441,10 @@ struct LocalAlbumView: View {
         .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Delete from Library", role: .destructive) {
-                guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
+                guard AlbumDownloads.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
                     deleteNothingFound = true
                     return
                 }
-                Task { await library.refresh(forceScan: true) }
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
@@ -467,7 +466,7 @@ struct LocalAlbumView: View {
                         // Shared directly, not observed: progress ticks must
                         // not re-render this whole album view (each tick
                         // rebuilds open row Menus and dismisses them).
-                        await OfflineDownloadManager.shared.downloadBatch(tracks, label: currentAlbum.title)
+                        await AlbumDownloads.download(tracks, label: currentAlbum.title)
                     }
                 }
             }
@@ -580,11 +579,10 @@ struct LocalAlbumView: View {
     /// to streaming the moment its files go.
     private func deleteFromLibrary(_ deletable: [MediaItem]) {
         let currentAlbum = page.album
-        guard AlbumOfflineCopies.deleteAlbum(currentAlbum, files: deletable) else {
+        guard AlbumDownloads.deleteAlbum(currentAlbum, files: deletable) else {
             deleteNothingFound = true
             return
         }
-        Task { await library.refresh(forceScan: true) }
         dismiss()
     }
 
@@ -699,7 +697,7 @@ struct AlbumDownloadIcon: View {
                 .alert("Download failed", isPresented: $showDownloadError) {
                     Button("Retry") {
                         Task {
-                            await downloader.downloadBatch(tracks, label: label)
+                            await AlbumDownloads.download(tracks, label: label)
                         }
                     }
                     Button("Cancel", role: .cancel) {}

@@ -1,12 +1,12 @@
 # Core-Work
 
-Folder `Backroom/Core/Work`: 1 files, 2 types, 3 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Work`: 1 files, 4 types, 7 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Playback (1), Backend-Work (1), Views-Trackers (1).
+Its types are used from: Backend-Work (2).
 
 ## Files
 
-- `Core/Work/Newest.swift`: NewestAnswer, NewestAnswer.Ticket
+- `Core/Work/Newest.swift`: NewestAnswer, NewestAnswer.Ticket, NewestAnswerByKey, NewestAnswerByKey.Ticket
 
 ## Types
 
@@ -16,6 +16,8 @@ Declared: `Core/Work/Newest.swift:3`
 
 Used by 1 files: `Backend/Work/Work.swift` 1
 
+Uses: NewestAnswerByKey
+
 - `var latest: Ticket` (Core/Work/Newest.swift:12)
 - `mutating func next() -> Ticket` (Core/Work/Newest.swift:15)
 - `func holds(_ ticket: Ticket?) -> Bool` (Core/Work/Newest.swift:20)
@@ -24,28 +26,63 @@ Used by 1 files: `Backend/Work/Work.swift` 1
 
 Declared: `Core/Work/Newest.swift:4`
 
-Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Trackers/ArtistCatalogRegroup.swift` 1
+Used by: not traced (another type has the same name).
+
+Uses: NewestAnswerByKey
+
+### NewestAnswerByKey (struct)
+
+Declared: `Core/Work/Newest.swift:26`
+
+Used by 1 files: `Backend/Work/Work.swift` 1
+
+Uses: NewestAnswer
+
+- `func latest(_ key: Key) -> Ticket?` (Core/Work/Newest.swift:37)
+- `mutating func next(_ key: Key) -> Ticket` (Core/Work/Newest.swift:42)
+- `func holds(_ ticket: Ticket?) -> Bool` (Core/Work/Newest.swift:48)
+- `mutating func forget(_ key: Key)` (Core/Work/Newest.swift:53)
+
+### NewestAnswerByKey.Ticket (struct)
+
+Declared: `Core/Work/Newest.swift:27`
+
+Used by: not traced (another type has the same name).
+
+Uses: NewestAnswer
 
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### holds (2 types)
+### forget (6 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:296`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
+
+### holds (3 types)
+
+- LibraryState: `Backend/State/LibraryState.swift:312`
 - NewestAnswer: `Core/Work/Newest.swift:20`
+- NewestAnswerByKey: `Core/Work/Newest.swift:48`
 
-### latest (3 types)
+### latest (4 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
 - NewestAnswer: `Core/Work/Newest.swift:12`
+- NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
-### next (6 types)
+### next (7 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
+- NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:152`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`

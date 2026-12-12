@@ -657,7 +657,7 @@ enum DatabaseStore {
 
 extension MediaItem {
     var listsAsMusicVideo: Bool {
-        isMusicVideo || OfflineDownloadManager.downloadedMusicVideoIDs().contains(id)
+        isMusicVideo || AlbumDownloads.downloadedVideoIDs().contains(id)
     }
 }
 

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct QueueTabView: View {
     @ObservedObject private var downloader = OfflineDownloadManager.shared
-    @State private var pending: [OfflineDownloadManager.PendingBatch] = []
+    @State private var pending: [DownloadBatchSnapshot] = []
     @State private var storage: StorageBreakdown?
     @State private var measuredVersion: Int?
 
@@ -34,7 +34,7 @@ struct QueueTabView: View {
         .onDisappear { ActivityFeed.shared.unwatch() }
         .task(id: state.downloadBatches) {
             pending = await Work.background {
-                OfflineDownloadManager.pendingBatches()
+                AlbumDownloads.waitingBatches()
             }
         }
         .task(id: state.contentVersion) {
@@ -112,15 +112,15 @@ struct QueueTabView: View {
     @ViewBuilder
     private var downloadsSection: some View {
         let rows = downloadRows
-        if downloader.activeBatchStatus != nil || !pending.isEmpty || !rows.isEmpty {
+        if AlbumDownloads.batchLine != nil || !pending.isEmpty || !rows.isEmpty {
             section("Downloads") {
-                if let status = downloader.activeBatchStatus {
+                if let status = AlbumDownloads.batchLine {
                     StatsRow(title: status)
                 }
                 ForEach(pending, id: \.id) { batch in
                     StatsRow(title: batch.label,
-                             detail: batch.automatic == true ? "Auto download, waiting" : "Waiting") {
-                        Text("\(batch.items.count) songs")
+                             detail: batch.automatic ? "Auto download, waiting" : "Waiting") {
+                        Text("\(batch.songCount) songs")
                     }
                 }
                 ForEach(rows, id: \.id) { row in
