@@ -971,7 +971,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### find (3 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:855`
+- ArtistPageLink: `Backend/Search/SearchService.swift:874`
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
@@ -1064,34 +1064,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - SessionTracker: `Core/History/ListeningSession.swift:117`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
-
-### key (25 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:34`
-- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
-- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
-- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
-- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
-- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
-- HistoryHash: `Backend/History/HistoryHash.swift:4`
-- Lantern: `Backend/Support/Lantern.swift:81`
-- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
-- LibraryPin: `Core/Library/LibraryPinList.swift:17`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/SongState/SongState.swift:31`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
-- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
 
 ### kind (13 types)
 
@@ -1231,7 +1203,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:128`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:140`
 
 ### parent (4 types)
 
@@ -1245,7 +1217,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:105`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
@@ -1338,7 +1310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:40`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:104`, `Backend/History/SessionRecorder.swift:112`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:116`, `Backend/History/SessionRecorder.swift:124`
 
 ### restoredFrom (2 types)
 
@@ -1450,7 +1422,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
