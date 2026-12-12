@@ -97,7 +97,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:685`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:21`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
 ### forward (2 types)
@@ -160,6 +160,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:308`
-- StatsDay: `Views/Stats/StatsGraph.swift:11`
+- StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`

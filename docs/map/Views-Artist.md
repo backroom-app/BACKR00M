@@ -309,14 +309,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:262`
+- LibraryState: `Backend/State/LibraryState.swift:265`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
 - SearchService: `Backend/Search/SearchService.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
-- StatsDay: `Views/Stats/StatsGraph.swift:15`
+- StatsDay: `Core/Stats/PlayStats.swift:105`
 
 ### artist (22 types)
 
@@ -345,7 +345,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artistName (13 types)
 
+- AlbumStats: `Core/Stats/PlayStats.swift:70`
 - ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- ArtistStats: `Core/Stats/PlayStats.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
 - FileTags: `Core/Library/FileTags.swift:5`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
@@ -354,8 +356,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
-- PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
-- PlayHistoryStore.ArtistStats: `Backend/Library/PlayHistoryStore.swift:184`
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
@@ -498,7 +498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -529,7 +529,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:263`
+- LibraryState: `Backend/State/LibraryState.swift:266`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -537,7 +537,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
-- StatsDay: `Views/Stats/StatsGraph.swift:16`
+- StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 
 ### store (3 types)
@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:313`
+- LibraryState: `Backend/State/LibraryState.swift:316`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

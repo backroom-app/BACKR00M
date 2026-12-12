@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (31), Views-Shared (30), Backend-Search (11), Backend-Library (9), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-Artwork (3), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-Work (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
+Uses types from: Core-Shared (31), Views-Shared (30), Backend-Search (11), Backend-Library (6), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-Artwork (3), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
 
@@ -27,7 +27,7 @@ Declared: `Views/Settings/ArchiveView.swift:4`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: ArchiveTitle, BoxRowPlace, Covers, Design.List, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
+Uses: ArchiveTitle, ArchivedSong, BoxRowPlace, Covers, Design.List, LibraryState, LocalAlbum, MediaItem, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/ArchiveView.swift:13)
 
@@ -47,7 +47,7 @@ Declared: `Views/Settings/BackendSettingsView.swift:415`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryScanner, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
 
 - `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:416)
 - `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:419)
@@ -58,7 +58,7 @@ Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settin
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryScanner, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
+Uses: AccountStorage, AudioImportPicker, AvatarImage, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/BackendSettingsView.swift:29)
 
