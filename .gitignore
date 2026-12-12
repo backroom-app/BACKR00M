@@ -51,6 +51,7 @@ __pycache__/
 
 # TDD gate: per-machine marker and owner bug list (red proofs in .tdd/red are committed)
 .tdd/checked
+.tdd/range
 .tdd/open-bugs.json
 
 # generated outputs and per-machine leftovers, never committed

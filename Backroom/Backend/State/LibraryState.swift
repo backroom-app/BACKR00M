@@ -7,6 +7,12 @@ enum LibraryChange: Sendable {
     case merge(albumIDs: [String], title: String, artist: String?)
     case unmerge(recordID: String)
     case playlistItemRemoved(itemID: String, playlistID: UUID)
+    case playlistRenamed(id: UUID, name: String)
+    case playlistReordered(id: UUID, itemIDs: [String])
+    case playlistDeleted(id: UUID)
+    case playlistCreated(id: UUID, name: String)
+    case playlistItemsAdded([MediaItem], playlistID: UUID)
+    case playlistItemsMoved(itemIDs: [String], from: UUID, to: UUID)
     case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
@@ -20,6 +26,14 @@ enum LibraryChange: Sendable {
     case albumIndexChanged
 }
 
+struct PlaylistHistoryChange: Sendable {
+    var targets: [(UUID, PlaylistState?)]
+    var kind: LibraryOperation.Kind
+    var undoes: UUID? = nil
+    var restoredFrom: UUID? = nil
+    var label: String? = nil
+}
+
 struct LibraryWriter: Sendable {
     var tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
     var merge: @Sendable ([LocalAlbum], String, String?) -> Void
@@ -28,6 +42,13 @@ struct LibraryWriter: Sendable {
     var unmerge: @Sendable (String) -> Void
     var removePlaylistItem: @MainActor @Sendable (String, UUID) -> Void
     var playlistArtwork: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    var renamePlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
+    var deletePlaylist: @MainActor @Sendable (UUID) -> Void = { _ in }
+    var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void = { _, _ in }
+    var createPlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
+    var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void = { _, _ in }
+    var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void = { _, _, _ in }
+    var playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool = { _ in false }
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
@@ -55,6 +76,28 @@ struct LibraryWriter: Sendable {
         },
         playlistArtwork: { file, match in
             PlaylistStore.shared.replaceArtwork(file: file, where: match)
+        },
+        renamePlaylist: { id, name in
+            PlaylistStore.shared.rename(id: id, name: name)
+        },
+        deletePlaylist: { id in
+            PlaylistStore.shared.delete(id: id)
+        },
+        reorderPlaylist: { id, itemIDs in
+            PlaylistStore.shared.reorder(id: id, orderedItemIDs: itemIDs)
+        },
+        createPlaylist: { id, name in
+            PlaylistStore.shared.create(id: id, name: name)
+        },
+        addToPlaylist: { items, id in
+            PlaylistStore.shared.add(items, to: id)
+        },
+        moveBetweenPlaylists: { itemIDs, source, target in
+            PlaylistStore.shared.move(itemIDs: itemIDs, from: source, to: target)
+        },
+        playlistHistory: { change in
+            await PlaylistStore.shared.applyHistory(change.targets, kind: change.kind, undoes: change.undoes,
+                                                    restoredFrom: change.restoredFrom, label: change.label)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
 }
@@ -147,7 +190,11 @@ final class LibraryState {
         queue.indices.contains(queuePosition) ? song(queue[queuePosition]) : nil
     }
 
-    func apply(_ change: LibraryChange) {
+    func applyHistory(_ change: PlaylistHistoryChange) async -> Bool {
+        await writer.playlistHistory(change)
+    }
+
+    func apply(_ change: LibraryChange, reported: Bool = true) {
         #if DEBUG
         let started = CFAbsoluteTimeGetCurrent()
         defer {
@@ -157,7 +204,7 @@ final class LibraryState {
             }
         }
         #endif
-        report(change)
+        if reported { report(change) }
         switch change {
         case .albums(let next):
             replaceAll(with: next)
@@ -171,6 +218,18 @@ final class LibraryState {
             writer.removePlaylistItem(itemID, playlistID)
         case .playlistArtwork(let file, let match):
             writer.playlistArtwork(file, match)
+        case .playlistRenamed(let id, let name):
+            writer.renamePlaylist(id, name)
+        case .playlistReordered(let id, let itemIDs):
+            writer.reorderPlaylist(id, itemIDs)
+        case .playlistCreated(let id, let name):
+            writer.createPlaylist(id, name)
+        case .playlistItemsAdded(let items, let id):
+            writer.addToPlaylist(items, id)
+        case .playlistItemsMoved(let itemIDs, let source, let target):
+            writer.moveBetweenPlaylists(itemIDs, source, target)
+        case .playlistDeleted(let id):
+            writer.deletePlaylist(id)
         case .cover(let id, let url):
             applyCover(resolve(id), url)
         case .favorite(let item, let on):
@@ -244,7 +303,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .downloads, .refreshed:
+        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }
