@@ -242,9 +242,11 @@ enum ImportMatch {
             return exact
         }
         let title = CatalogMerge.normalizedTitle(song.title)
-        let asked = CatalogMerge.artistKey(song.artist)
+        let artist = CatalogMerge.folded(CatalogMerge.leadingArtist(song.artist))
         return candidates.firstIndex { candidate in
-            CatalogMerge.normalizedTitle(candidate.title) == title && CatalogMerge.creditedArtists(candidate.artist).contains(asked)
+            guard CatalogMerge.normalizedTitle(candidate.title) == title else { return false }
+            let other = CatalogMerge.folded(candidate.artist)
+            return other.contains(artist) || artist.contains(CatalogMerge.folded(CatalogMerge.leadingArtist(candidate.artist)))
         }
     }
 }
