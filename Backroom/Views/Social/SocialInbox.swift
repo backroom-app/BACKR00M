@@ -32,31 +32,34 @@ struct SocialInbox: View {
 
 struct SocialReactionSheet: View {
     let reaction: SocialReaction
-    @State private var replying = false
+    @State private var draft = ""
+    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Design.Space.xxl) {
-                    Button { SocialPlay.play(reaction.song) } label: {
-                        SocialCover(song: reaction.song, side: Design.Social.reactionSheetCover)
-                            .overlay {
-                                SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded))
-                                    .scaleEffect(2)
-                            }
+            SheetBottomStack {
+                ScrollView {
+                    VStack(spacing: Design.Space.xxl) {
+                        Button { SocialPlay.play(reaction.song) } label: {
+                            SocialCover(song: reaction.song, side: Design.Social.reactionSheetCover)
+                                .overlay {
+                                    SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded))
+                                        .scaleEffect(2)
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        VStack(spacing: Design.Space.xxs) {
+                            Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
+                            Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                        }
                     }
-                    .buttonStyle(.plain)
-                    VStack(spacing: Design.Space.xxs) {
-                        Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
-                        Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
-                    }
-                    Button("Reply") { replying = true }
-                        .buttonStyle(.glassPill)
+                    .padding(.horizontal, TileGrid.inset)
+                    .padding(.vertical, Design.Space.l)
                 }
-                .padding(.horizontal, TileGrid.inset)
-                .padding(.vertical, Design.Space.l)
+                .scrollBounceBehavior(.basedOnSize)
+            } footer: {
+                SocialComposer(placeholder: "Reply to \(reaction.person.firstName)…", draft: $draft, send: send)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
@@ -69,8 +72,13 @@ struct SocialReactionSheet: View {
         .tint(nil)
         .fittedSheetHeights()
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
         .pushesSocialPagesFromSheet()
+    }
+
+    private func send() {
+        guard !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        Haptics.success()
+        dismiss()
     }
 }
 
@@ -125,7 +133,6 @@ struct SocialReactionRow: View {
             Spacer(minLength: 8)
             SocialCover(song: reaction.song, side: Self.cover)
                 .overlay { SocialStampView(stamp: reaction.stamp, font: .title) }
-                .highPriorityGesture(TapGesture().onEnded { SocialPlay.play(reaction.song) })
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.vertical, Design.Space.m)
