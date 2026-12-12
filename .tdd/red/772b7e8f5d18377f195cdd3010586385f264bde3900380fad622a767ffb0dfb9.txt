@@ -1,0 +1,11 @@
+test: scripts/tests/social-play-instant.test.sh
+time: 2026-12-12T10:32:45Z
+head: 71a84c56ff058c442aed6c42ff157a1866ead6b0
+exit: 1
+failure:
+FAIL a friend's song is found by one Backend type, SocialSongFinder (/home/user/BACKR00M/Backroom/Backend/Create/SocialSongFinder.swift), not inside a view file
+FAIL SocialPlay keeps or searches songs itself: the order lives in SocialSongFinder, decided by SocialSongFind (Core)
+FAIL a friend's song that is already found starts at once (SocialSongFinder.ready, then StartPlayback.song), with no lookup first
+FAIL SocialPlay.warm is async and awaits SocialSongFinder.warm, so leaving the profile stops the lookups
+FAIL SocialPlay.warm starts a task of its own, which leaving the profile does not stop
+FAIL a profile looks its favorites up as it opens and stops when it closes (.task awaiting SocialPlay.warm)
