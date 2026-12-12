@@ -19,8 +19,12 @@ struct ImportLibraryView: View {
             Section {
                 ForEach(ImportService.allCases) { service in
                     NavigationLink { ImportServiceView(service: service) } label: {
-                        Label(service.rawValue, icon: "music.note.list")
-                            .foregroundStyle(.white)
+                        Label {
+                            Text(service.rawValue)
+                        } icon: {
+                            ImportServiceIcon(service: service)
+                        }
+                        .foregroundStyle(.white)
                     }
                 }
             } footer: {
@@ -33,6 +37,22 @@ struct ImportLibraryView: View {
         .navigationTitle("Import Library")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
+    }
+}
+
+private struct ImportServiceIcon: View {
+    let service: ImportService
+    @ObservedObject private var icons = ImportAppIcons.shared
+
+    var body: some View {
+        Group {
+            if let url = icons.icons[service] {
+                ArtworkView(url: url, size: Design.Settings.settingsIconTile, fit: .person)
+            } else {
+                Image(icon: "music.note.list")
+            }
+        }
+        .task { await icons.load() }
     }
 }
 
