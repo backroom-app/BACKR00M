@@ -1,0 +1,6 @@
+test: scripts/tests/text-button.test.sh
+time: 2026-12-12T10:13:38Z
+head: cd6a8abaaa330742218abec490048fe2e3b6d0d6
+exit: 1
+failure:
+a plain text button inside a function that is only named contextMenu was taken for a menu (review2-9)
