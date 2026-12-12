@@ -451,3 +451,16 @@ Backroom/Core/Import/LibraryImportFile.swift	credits.first { wanted.matches($0.1
 Backroom/Core/Search/CatalogIdentity.swift	return lead.isEmpty ? raw.trimmingCharacters(in: .whitespaces) : lead	return raw	ArtistCreditTests	the lead artist is the whole credit
 Backroom/Core/Search/CatalogIdentity.swift	if credit.matches(ArtistCredit(candidate.artist)) { return true }	if !credit.isEmpty { return true }	RecordingPickTests	Drake's song plays Drake Bell's stream
 Backroom/Core/Search/CatalogIdentity.swift	score += (credited ? queryArtist.count : queryArtist.intersection(candidateArtist.union(candidateTitle)).count) * 2	score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2	RecordingPickTests	Kanye West's song misses the stream credited to Ye
+Backroom/Core/Artwork/SongCover.swift	if let chosen = present(facts.chosen,	if let chosen = present(nil,	SongCoverTests	cover rule: the user's chosen cover is ignored
+Backroom/Core/Artwork/SongCover.swift	if let apple = present(facts.savedApple,	if let apple = present(nil,	SongCoverTests	cover rule: the saved Apple cover is ignored
+Backroom/Core/Artwork/SongCover.swift	return .file(own, waiting: !exists(own))	return .file(own, waiting: false)	SongCoverTests	cover rule: a cover not written yet is never looked for again
+Backroom/Core/Artwork/SongCover.swift	if inFolder(url, folder) || exists(url) { return url }	if exists(url) { return url }	SongCoverTests	cover rule: every artwork-folder cover costs a disk check
+Backroom/Core/Artwork/SongCover.swift	return exists(live) ? live : url	return url	SongCoverTests	cover rule: a cover from an older app folder is lost
+Backroom/Core/Artwork/SongCover.swift	guard let current = library(held.id), current.artworkURL != held.artworkURL else { return held }	guard let current = library(held.id), current.artworkURL == held.artworkURL else { return held }	SongCoverTests	cover rule: the player keeps an old cover after the library changed it
+Backroom/Core/Artwork/SongCover.swift	songs.lazy.compactMap(\.artworkURL).first	songs.first?.artworkURL	SongCoverTests	cover rule: a list whose first song has no cover shows none
+Backroom/Core/Artwork/SongCover.swift	let identity = cover.isFileURL ? cover.lastPathComponent : PictureAddress.same(cover).absoluteString	let identity = cover.absoluteString	SongCoverTests	cover rule: one cover at two sizes saves two stills
+Backroom/Core/Artwork/SongCover.swift	return answer.isFileURL ? answer == picture : PictureAddress.same(answer) == picture	return true	SongCoverTests	cover rule: a late answer for another cover is shown
+Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= Self.wait(after: miss.count)	return false	SongCoverTests	cover rule: a missed cover is never tried again until relaunch
+Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
+Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
+Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
