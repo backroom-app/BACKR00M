@@ -158,7 +158,7 @@ Declared: `Core/Library/ArtistCredits.swift:3`; extended: `Backend/Library/Media
 
 Used by 8 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
 
-Uses: Activity, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtworkStore, CatalogMerge, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
+Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, ArtworkStore, CatalogMerge, DatabaseStore, DatabaseStore.TagOverride, DownloadedVideos, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, OfflineDownloadManager, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
 - `static func learn(from tracks: [MediaItem])` (Backend/Library/MediaLibrary.swift:45)
 - `static func relearn(from tracks: [MediaItem])` (Backend/Library/MediaLibrary.swift:50)
@@ -199,7 +199,7 @@ Declared: `Core/Library/FavoritesFile.swift:3`; extended: `Backend/Library/Favor
 
 Used by 2 files: `Backend/Store/AppDataRegistry.swift` 1, `Debug/LibraryWriteProbes.swift` 1
 
-Uses: DatabaseStore, FavoritesStore, FileDefaults, LibraryMirrors, LibraryShelf, LibraryState, LibraryWrite, MediaItem, OfflineDownloadManager, SavedFileFormat, SavedFileUnreadable, SavedMoveLog, SavedRead, SongKey
+Uses: AlbumDownloads, DatabaseStore, FavoritesStore, FileDefaults, LibraryMirrors, LibraryShelf, LibraryState, LibraryWrite, MediaItem, SavedFileFormat, SavedFileUnreadable, SavedMoveLog, SavedRead, SongKey
 
 - `static let name` (Core/Library/FavoritesFile.swift:4)
 - `static func entry(forKey key: String) -> String` (Core/Library/FavoritesFile.swift:9)
