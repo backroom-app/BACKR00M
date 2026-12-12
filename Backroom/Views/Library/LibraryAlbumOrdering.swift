@@ -14,7 +14,7 @@ extension AlbumOrder {
             AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName,
                           year: choice.sort == .year ? album.tracks.compactMap(\.year).max() : nil,
                           collaborators: choice.sort == .artist ? ArtistCredits.names(album.artistName) : [],
-                          plays: plays.isEmpty ? 0 : Set(album.tracks.compactMap(ArtworkStore.albumKey(for:)))
+                          plays: plays.isEmpty ? 0 : Set(album.tracks.compactMap(Covers.albumKey(for:)))
                               .reduce(0) { $0 + (plays[$1] ?? 0) },
                           shade: choice.sort == .color ? colors.shade(for: album.artworkURL) : nil)
         }

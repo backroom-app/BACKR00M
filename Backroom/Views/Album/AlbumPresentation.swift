@@ -22,7 +22,6 @@ enum AlbumPresentation {
             // The row's own cover (nil for catalog rows). Only used for
             // per-disc section thumbnails — rows never draw it.
             artworkURL: track.artworkURL,
-            isExplicit: track.isExplicit,
             // The reference app's feature rule: the subtitle names the track's artists
             // only when they differ from the album's (a bare album-artist
             // track shows no subtitle at all). Nil albumArtists (playlists)
@@ -30,11 +29,6 @@ enum AlbumPresentation {
             artists: row.artists,
             isMusicVideo: track.listsAsMusicVideo,
             previewOnly: DownloadPlan.isPreviewOnly(track),
-            // Already on disk = already downloaded. Local files are offline
-            // by definition; catalog tracks are offline only once their
-            // download recorded a remote->local path.
-            isOffline: track.source.isLocalFile
-                || AlbumDownloads.isSaved(track),
             item: track
         )
     }
@@ -167,7 +161,6 @@ enum AlbumPresentation {
                 discNumber: nil, // playlists are always a flat single list
                 unnumbered: false, // position-numbered 1…n, never "Unsorted"
                 artworkURL: track.artworkURL,
-                isExplicit: track.isExplicit,
                 // Playlists always name the artist (no album artist to
                 // compare against).
                 artists: artistLine.isEmpty ? nil : artistLine,

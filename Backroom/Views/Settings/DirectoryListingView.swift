@@ -91,12 +91,12 @@ struct DirectoryListingView: View {
     }
 
     private func track(for fileURL: URL) -> MediaItem {
-        let entries = DatabaseStore.loadEntries()
-        if let cached = entries[SongKey.rowKey(path: fileURL.path)]?.item {
-            return cached
+        let id = DatabaseStore.localID(fileURL)
+        if let song = LibraryState.shared.song(id) {
+            return song
         }
         return MediaItem(
-            id: DatabaseStore.localID(fileURL),
+            id: id,
             title: fileURL.deletingPathExtension().lastPathComponent,
             artistName: directoryURL.lastPathComponent,
             albumTitle: directoryURL.lastPathComponent,

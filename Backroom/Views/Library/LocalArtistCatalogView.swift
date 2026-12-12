@@ -262,7 +262,7 @@ struct LocalArtistCatalogView: View {
     @State private var showNewGroup = false
     @State private var editingSections = false
     @State private var swipe = PageSwipeState()
-    @State private var appleTracks: [String: [MediaItem]] = [:]
+    @State private var tracksArrived = 0
     @State private var pendingDelete: LocalAlbum?
     private let apple: ArtistAppleReleases
 
@@ -323,7 +323,7 @@ struct LocalArtistCatalogView: View {
         return apple.releases(in: group).compactMap { release -> EraSection? in
             let album = release.album
             guard needle.isEmpty || album.title.range(of: needle, options: [.caseInsensitive, .diacriticInsensitive]) != nil else { return nil }
-            let tracks = appleTracks[album.id] ?? []
+            let tracks = shownTracks(of: album, after: tracksArrived)
             let count = tracks.isEmpty ? album.trackCount : tracks.count
             let sub = [album.year.map(String.init), count.map { "\($0) \($0 == 1 ? "song" : "songs")" }]
                 .compactMap { $0 }.joined(separator: " · ")
@@ -332,10 +332,14 @@ struct LocalArtistCatalogView: View {
         }
     }
 
+    private func shownTracks(of album: OnlineAlbum, after arrivals: Int) -> [MediaItem] {
+        SearchService.shared.shownTracks(for: album) ?? []
+    }
+
     private func loadTracks(of section: EraSection) async {
-        guard let album = section.online, appleTracks[album.id] == nil else { return }
-        guard let tracks = try? await SearchService.shared.tracks(for: album) else { return }
-        appleTracks[album.id] = AlbumPresentation.canonicalOrder(tracks)
+        guard let album = section.online else { return }
+        guard await SearchService.shared.loadShownTracks(for: album, order: AlbumPresentation.canonicalOrder) else { return }
+        tracksArrived += 1
     }
 
     private func title(of page: ArtistPage) -> String {
@@ -547,7 +551,7 @@ struct LocalArtistCatalogView: View {
             .buttonStyle(.plain)
 
             Menu {
-                let isFav = LibraryState.shared.isFavorite(track.id)
+                let isFav = LibraryState.shared.shown(track).isFavorite
                 Button {
                     LibraryState.shared.apply(.favoriteToggled(track))
                 } label: {
