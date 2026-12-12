@@ -545,7 +545,7 @@ struct ArtistCatalogView: View {
             return makeItem(r, url: url)
         }
         let filtered = TrackerTakes.filterLatestVersions(items, latestOnly: ModSettings.shared.downloadLatestVersion)
-        DatabaseStore.addToLibrary(filtered)
+        LibraryState.shared.apply(.addedToLibrary(filtered))
     }
 
     /// Album-view SongRow metrics, read straight from AlbumDetailView.swift:

@@ -28,6 +28,7 @@ enum Work {
         }
     }
     static let io = Lane()
+    static func background<T: Sendable>(_ body: @escaping @Sendable () async -> T) async -> T { await body() }
 }
 
 extension DatabaseStore {
@@ -48,6 +49,7 @@ extension DatabaseStore {
     static func unmergeAlbums(recordID: String) { log.append("unmerge \(recordID)") }
     static func addToLibrary(_ items: [MediaItem]) { log.append("add rows \(items.map(\.id))") }
     static func deleteFromDatabase(itemIDs: Set<String>) { log.append("delete rows \(itemIDs.sorted())") }
+    static func missingTracks() -> [MediaItem] { [] }
     static func tagOverride(for item: MediaItem) -> TagOverride? { nil }
     static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         var out = item
