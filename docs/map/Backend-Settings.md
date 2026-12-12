@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Settings`: 2 files, 4 types, 47 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (3), Core-Models (1).
+Uses types from: Backend-SavedData (3), Core-Models (1).
 
 Its types are used from: Views-Settings (5), Views-Social (5), Backend-Library (4), Backend-Playback (4), Views-Album (4), Views-Library (4), Backend-Artwork (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-History (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Debug (1), Views-Create (1), Views-NowPlaying (1), Views-Search (1).
 
@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
 - LibraryWriter: `Backend/State/LibraryState.swift:78`
-- SavedFile: `Backend/Store/SavedFile.swift:114`
+- SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
 ### set (11 types)
 

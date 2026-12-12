@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Support`: 10 files, 25 types, 153 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (7), Backend-Create (4), Backend-Library (3), Backend-Work (3), Core-Search (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Library (3), Backend-Store (3), Backend-Work (3), Core-Search (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Store (8), App (3), Backend-Library (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: Backend-Store (6), App (3), Backend-Library (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-SavedData (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -25,7 +25,7 @@ Its types are used from: Backend-Store (8), App (3), Backend-Library (3), Debug 
 
 Declared: `Backend/Support/WorkActivity.swift:64`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2, `Backend/Store/ImageStore.swift` 2, `Backend/Store/SavedFile.swift` 2, `Backend/Store/SavedFolder.swift` 2
+Used by 9 files: `Backend/Albums/AlbumQuality.swift` 3, `Backend/Library/LibraryScanner.swift` 2, `Backend/Library/MediaLibrary.swift` 2, `Backend/Lyrics/LyricsService.swift` 1, `Backend/SavedData/SavedFile.swift` 2, `Backend/SavedData/SavedFolder.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/Store/Cache.swift` 2, `Backend/Store/ImageStore.swift` 2
 
 Uses: ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow, ImageStore, Locked
 
@@ -612,7 +612,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -735,7 +735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
@@ -787,7 +787,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/Store/SavedFolder.swift:45`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:55`
 
@@ -871,8 +871,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/Store/SavedFile.swift:94`
-- SavedFolder: `Backend/Store/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:94`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
 ### saved (10 types)
 
@@ -1025,7 +1025,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### watch (8 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:203`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
