@@ -91,6 +91,8 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
+    static let followSeconds: Double = 0.3
+
     static func followsBar(from placed: Lane?) -> Bool {
         placed != nil
     }
