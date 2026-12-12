@@ -97,7 +97,7 @@ if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -
   python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
 import json, sys
 roots = {"LibraryShelf": "LibraryShelf<[UserPlaylist]>", "SavedRead": "SavedRead<[UserPlaylist]>",
-         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore"}
+         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore", "LibraryState": "LibraryState"}
 print("import Foundation")
 print("func probe<Root, Value>(_ name: String, _ path: KeyPath<Root, Value>) {")
 print('    print(path is ReferenceWritableKeyPath<Root, Value> || path is WritableKeyPath<Root, Value> ? "FAIL: a writable key path to \\(name) forms from another file" : "ok: \\(name) reads through a key path that cannot write")')
