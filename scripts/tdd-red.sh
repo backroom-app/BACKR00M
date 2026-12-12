@@ -24,6 +24,12 @@ if [[ $code -eq 126 || $code -eq 127 || -n $missing ]]; then
   print -r -- "$out" | tail -5
   print -r -- "not red: $test stopped with exit $code (a command it runs is missing or cannot run). A guard's test must fail on a planted violation, not on a missing script."; exit 2
 fi
+named=$(print -r -- "$out" | grep -E '^FAIL' | grep -v 'does not build')
+built=$(print -r -- "$out" | grep -E 'does not build|\.swift:[0-9]+:[0-9]+: error:' | head -3)
+if [[ $code -ne 0 && -n $built && -z $named ]]; then
+  print -r -- "$built"
+  print -r -- "not red: $test does not build, so no check of it ran. A red proof must fail by a named check against the unfixed code: make the test build there (for a case that does not exist yet, check for it by name), then run it again."; exit 2
+fi
 if [[ $code -eq 0 ]]; then
   print -r -- "$out" | tail -5
   print -r -- "not red: $test passes, so it doesn't catch the bug. Make it fail for the bug first."; exit 1
