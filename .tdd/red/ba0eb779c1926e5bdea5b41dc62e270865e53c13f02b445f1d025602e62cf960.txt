@@ -1,0 +1,45 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T17:40:20Z
+tree: b8758a6c4aff65091b61598ce6adc14746c1b25e
+exit: 1
+failure:
+ok: playlistsShownWithoutStore is refused: type 'LibraryChange' has no member 'playlists'
+ok: favoritesShownWithoutStore is refused: type 'LibraryChange' has no member 'favorites'
+ok: mirrorMadeOutside is refused: 'LibraryMirror' initializer is inaccessible due to 'fileprivate' protection level
+ok: wipeWithoutToken is refused: missing argument for parameter #2 in call
+ok: clearWithoutToken is refused: missing argument for parameter #2 in call
+ok: a token made by an initializer added in another file fails with: return from initializer without initializing all stored properties
+ok: a token made by an initializer that sets the seal fails with: 'sealed' is inaccessible due to 'private' protection level
+ok: a token kept in a global fails with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+ok: a token kept for later by a method that was handed one fails with: implicit conversion to 'LibraryWrite?' is consuming
+ok: a token copied out of a borrow fails with: 'copy' cannot be applied to noncopyable types
+ok: a view that sets the shown playlists without the store fails with: type 'LibraryChange' has no member 'playlists'
+ok: a view that sets the shown favorites without the store fails with: type 'LibraryChange' has no member 'favorites'
+ok: a mirror value made outside LibraryState.swift fails with: 'LibraryMirror' initializer is inaccessible due to 'fileprivate' protection level
+ok: a mirror value made by an initializer added in another file fails with: 'shown' is inaccessible due to 'fileprivate' protection level
+ok: Mirror finds no child on LibraryState.shared
+ok: Mirror finds no child on a LibraryWriter
+ok: Mirror finds no child on PlaylistStore.shared.shelf
+ok: Mirror finds no child on FavoritesStore.shared.songIDShelf
+ok: Mirror finds no child on a SavedRead
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.tags can be set from other files (internal setter): var tags: ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.downloadTags can be set from other files (internal setter): var downloadTags: (URL, DatabaseStore.TagOverride) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.merge can be set from other files (internal setter): var merge: ([LocalAlbum], String, String?) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.favorite can be set from other files (internal setter): var favorite: @MainActor (MediaItem, Bool) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.remember can be set from other files (internal setter): var remember: @MainActor ([MediaItem]) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.unmerge can be set from other files (internal setter): var unmerge: (String) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.removePlaylistItem can be set from other files (internal setter): var removePlaylistItem: @MainActor (String, UUID) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.playlistArtwork can be set from other files (internal setter): var playlistArtwork: @MainActor (URL, @MainActor (MediaItem) -> Bool) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.renamePlaylist can be set from other files (internal setter): var renamePlaylist: @MainActor (UUID, String) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.deletePlaylist can be set from other files (internal setter): var deletePlaylist: @MainActor (UUID) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.reorderPlaylist can be set from other files (internal setter): var reorderPlaylist: @MainActor (UUID, [String]) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.createPlaylist can be set from other files (internal setter): var createPlaylist: @MainActor (UUID, String) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.addToPlaylist can be set from other files (internal setter): var addToPlaylist: @MainActor ([MediaItem], UUID) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.moveBetweenPlaylists can be set from other files (internal setter): var moveBetweenPlaylists: @MainActor ([String], UUID, UUID) -> Void; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.playlistHistory can be set from other files (internal setter): var playlistHistory: @MainActor (PlaylistHistoryChange) async -> Bool; make it a let or give it a private setter
+FAIL: Backroom/Backend/State/LibraryState.swift: LibraryWriter.override can be set from other files (internal setter): var override: (MediaItem) -> DatabaseStore.TagOverride?; make it a let or give it a private setter
+ok: 81 members of the library types checked; none hands out a Published value
+ok: the favorites feed and the playlist kicks see the same values in the same order as with Combine's combineLatest and dropFirst
+ok: each shelf set sends its store's objectWillChange once, before the new value shows, and a shelf watcher gets the new value while the shelf still shows the old one, as with Combine's @Published
+ok: every PlaylistStore method but the reads (playlist restoredPlaylists) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
+ok: every FavoritesStore method but the reads (loadStoredItems stableKey restoredItems isFavorite item) takes a LibraryWrite (held by this text check until a store method with no token can write nothing: the shelf's key path, a second SavedFile on the file name)
