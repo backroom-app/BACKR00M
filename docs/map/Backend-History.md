@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 8 files, 17 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Support (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Work (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-History (12), Backend-Library (1), Backend-Playback (1), Views-Settings (1), Views-Stats (1).
 

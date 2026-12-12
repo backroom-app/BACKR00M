@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 56 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Backend-Support (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Modules (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
+Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Work (2), Backend-Modules (1), Backend-Support (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
 
@@ -275,7 +275,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### revision (3 types)
 

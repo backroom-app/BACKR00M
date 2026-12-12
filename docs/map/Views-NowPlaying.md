@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Backend-Support (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Backend-Work (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Album (2), Views-Lyrics (2), Backend-Playback (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -1907,7 +1907,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Support/Work.swift:71`, `Backend/Support/Work.swift:80`
+- Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
 
 ### bars (2 types)
 
@@ -2707,7 +2707,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### run (11 types)
 

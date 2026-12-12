@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/State`: 5 files, 9 types, 82 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (13), Core-Library (4), Backend-Playback (3), Backend-Support (3), Core-Models (3), Backend-Store (2), Backend-Clean (1), Backend-Downloads (1), Core-Albums (1), Core-Artwork (1), Core-History (1), Core-SongState (1), Debug (1), Views-Trackers (1).
+Uses types from: Backend-Library (13), Core-Library (4), Backend-Playback (3), Core-Models (3), Backend-Store (2), Backend-Support (2), Backend-Clean (1), Backend-Downloads (1), Backend-Work (1), Core-Albums (1), Core-Artwork (1), Core-History (1), Core-SongState (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Backend-Library (12), Views-Library (10), Debug (7), Views-Album (7), Views-NowPlaying (5), Backend-Playback (3), Views-Artist (3), App (2), Views-QueueTab (2), Views-Settings (2), Backend-Create (1), Backend-Downloads (1), Backend-History (1), Backend-Import (1), Backend-Search (1), Views-History (1), Views-MCUIHost (1), Views-Search (1), Views-Stats (1).
 
@@ -359,7 +359,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:26`
+- Work.Lane: `Backend/Work/Work.swift:26`
 
 ### queuePosition (3 types)
 
@@ -525,7 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:113`
+- Work: `Backend/Work/Work.swift:113`
 
 ### version (15 types)
 

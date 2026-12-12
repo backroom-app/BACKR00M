@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 234 · Covers 72 · Cache 135 · Threads 39 · Downloads 16 (total 496)
+Loose ends: Song state 0 · Library 234 · Covers 72 · Cache 135 · Threads 2 · Downloads 16 (total 459)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file. Each file and type pair counts once.
 
@@ -337,8 +337,8 @@ Not built: the file is not there yet.
 - `Backend/State/LibraryShelf.swift` (2): SavedFile, SavedFileFormat
 - `Backend/Support/KeychainStore.swift` (5): AppDataRegistry, CredentialsFile, Locked, SavedFile, SavedFiles
 - `Backend/Support/StorageBreakdown.swift` (2): Store, StorePolicy
-- `Backend/Support/Work.swift` (1): Locked
 - `Backend/Support/WorkActivity.swift` (2): ImageStore, Locked
+- `Backend/Work/Work.swift` (1): Locked
 - `Debug/FreezeLog.swift` (1): Locked
 - `Debug/LibraryWriteProbes.swift` (1): SavedFileFormat
 - `Debug/ScreenPictures.swift` (1): Locked
@@ -354,9 +354,9 @@ Not built: the file is not there yet.
 
 ## Threads
 
-Front door `Backroom/Backend/Support/Work.swift`; folders `Backroom/Backend/Support`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
+Front door `Backroom/Backend/Work/Work.swift`; folders `Backroom/Backend/Work`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
 
-Loose ends: 39 (6 of them in screen files, 29 files).
+Loose ends: 2 (1 of them in screen files, 2 files).
 
 ### Front door
 
@@ -387,34 +387,7 @@ Used by 82 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 
 ### Loose ends
 
-- `App/BackroomApp.swift` (2): Lantern, PrivateSymbol
-- `App/ContentView.swift` (1): Lantern
-- `Backend/Albums/AlbumQuality.swift` (1): Activity
-- `Backend/Clean/CleanLibrary.swift` (1): Lantern
-- `Backend/Create/CreateService.swift` (2): KeychainStore, Lantern
-- `Backend/Downloads/AutoLibraryDownloader.swift` (1): DiskSpace
-- `Backend/LastFM/LastFMClient.swift` (1): KeychainStore
-- `Backend/LastFM/LastFMSettings.swift` (1): KeychainStore
-- `Backend/Library/LibraryScanner.swift` (2): Activity, DiskSpace
-- `Backend/Library/MediaLibrary.swift` (1): Activity
-- `Backend/Lyrics/LyricsService.swift` (1): Activity
-- `Backend/Modules/ModuleEngine.swift` (1): KeychainStore
 - `Backend/Playback/PlaybackCoordinator.swift` (1): NewestAnswer.Ticket
-- `Backend/Playback/RangedDownload.swift` (1): DiskSpace
-- `Backend/Search/AppleStoreLookup.swift` (1): Lantern.Ask
-- `Backend/Search/SpotifySettings.swift` (1): KeychainStore
-- `Backend/State/LibraryState.swift` (2): Activity, ActivitySubject
-- `Backend/Store/ImageStore.swift` (3): Activity, ActivitySubject, CacheRow
-- `Backend/Store/SavedFile.swift` (1): Activity
-- `Backend/Store/SavedFolder.swift` (1): Activity
-- `Backend/Store/Store.swift` (3): Activity, CacheBook, CacheRow
-- `Debug/FrameHitchMeter.swift` (1): Lantern.Mark
-- `Debug/HiddenNamesLog.swift` (1): PrivateSymbol
-- `Debug/LaunchHooks.swift` (1): DebugSnapshot
-- `Debug/ScreenPictures.swift` (1): DebugSnapshot
-- `Views/Album/AlbumDetailView.swift` (1): DebugSnapshot
-- `Views/NowPlaying/NativeBackdrop.swift` (1): PrivateSymbol
-- `Views/QueueTab/QueueTabView.swift` (3): ActivityFeed, AppStorageSizes, StorageBreakdown
 - `Views/Trackers/ArtistCatalogRegroup.swift` (1): NewestAnswer.Ticket
 
 ## Downloads

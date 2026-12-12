@@ -2,7 +2,7 @@
 
 Folder `Backroom/Vitrine`: 3 files, 6 types, 47 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (4), Core-Models (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Support (1), Core-Shared (1).
+Uses types from: Views-Shared (4), Core-Models (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Work (1), Core-Shared (1).
 
 Its types are used from: Views-NowPlaying (1).
 
