@@ -11,6 +11,10 @@ final class SavedRead<Value>: Sendable {
     var value: Value? { file.value }
 }
 
+extension SavedRead: CustomReflectable {
+    var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+}
+
 @MainActor
 final class LibraryShelf<Value: Equatable & Sendable>: ObservableObject {
     @Published private(set) var value: Value
@@ -25,4 +29,8 @@ final class LibraryShelf<Value: Equatable & Sendable>: ObservableObject {
         value = next
         saved?.file.save(next)
     }
+}
+
+extension LibraryShelf: CustomReflectable {
+    nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
 }
