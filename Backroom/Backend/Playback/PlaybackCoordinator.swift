@@ -592,7 +592,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func preload(_ track: MediaItem) async {
         let t0 = Date()
         let name = "\"\(track.title)\""
-        let art = await ArtworkLoader.uiImage(from: track.artworkURL)
+        let art = await ArtworkLoader.uiImage(from: displayCover(for: track).url)
         let cover = await NowPlayingArtworkStore.shared.prepare(for: track)
         Self.log.debug("Preload \(name, privacy: .private) art=\(art != nil ? "ok" : "none") lockCover=\(cover ? "fetched" : "cached/none") +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
         guard !Task.isCancelled, !isTrackMissing(track), avPlayer != nil else { return }

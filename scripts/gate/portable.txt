@@ -153,6 +153,8 @@ scripts/one-design-file.sh
 scripts/tests/one-design-file.test.sh
 scripts/design-map.sh
 scripts/tests/design-map.test.sh
+python3 scripts/code-map.py --check
+scripts/tests/code-map.test.sh
 scripts/toolbar-button-plain.sh
 scripts/tests/toolbar-button-plain.test.sh
 scripts/one-file-store.sh
