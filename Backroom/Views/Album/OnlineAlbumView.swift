@@ -97,7 +97,7 @@ struct OnlineAlbumView: View {
         var actions: [AlbumMenuAction] = []
         if !inLibrary {
             actions.append(AlbumMenuAction(title: "Add to Library", icon: "plus.square") {
-                DatabaseStore.addToLibrary(tracks)
+                LibraryState.shared.apply(.addedToLibrary(tracks))
             })
         }
         actions.append(AlbumMenuAction(title: "Download Offline", icon: DownloadMenuSymbol.name) {
@@ -161,9 +161,9 @@ struct OnlineAlbumView: View {
                         Task { AlbumDownloads.cancel(await OnlineAlbumVersionsPage.tracks(of: partners)) }
                     },
                     onAddAlbumToLibrary: inLibrary ? nil : {
-                        DatabaseStore.addToLibrary(tracks)
+                        LibraryState.shared.apply(.addedToLibrary(tracks))
                         let partners = versionPartners
-                        Task { DatabaseStore.addToLibrary(await OnlineAlbumVersionsPage.tracks(of: partners)) }
+                        Task { LibraryState.shared.apply(.addedToLibrary(await OnlineAlbumVersionsPage.tracks(of: partners))) }
                     },
                     onShareAlbum: {
                         ShareKit.present([sharePayload])

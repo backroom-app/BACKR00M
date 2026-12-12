@@ -482,7 +482,6 @@ enum DatabaseStore {
     }
 
     static func addToLibrary(_ items: [MediaItem]) {
-        OfflineDownloadManager.uncancel(ids: items.map(\.id))
         dbWriteLock.withLock { _ in
             decodedByPath.withLock { decodedByPath in
                 var rows = databaseFile.value ?? []

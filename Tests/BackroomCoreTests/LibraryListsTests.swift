@@ -81,4 +81,17 @@ struct LibraryListsTests {
         #expect(rows.map(\.count) == [3, 2, 1, 1], "count is the number of songs")
         #expect(rows.first?.id == "z", "a row is known by its name")
     }
+
+    @Test func recentAlbums() {
+        let albums = [
+            [song("o1", "a", added: 1), song("o2", "b", added: 2)],
+            [song("u", "c")],
+            [song("n1", "d", added: 9), song("n2", "e")],
+            [],
+            [song("t", "f", added: 2)],
+        ]
+        #expect(LibraryLists.newestFirst(albums) { $0 } == [2, 0, 4, 1, 3],
+                "newest song added first; a tie keeps library order; an album with no dates or no songs goes last")
+        #expect(LibraryLists.newestFirst([[MediaItem]]()) { $0 }.isEmpty, "no albums, no order")
+    }
 }
