@@ -12,6 +12,7 @@ enum LibraryChange: Sendable {
     case playlistDeleted(id: UUID)
     case playlistCreated(id: UUID, name: String)
     case playlistItemsAdded([MediaItem], playlistID: UUID)
+    case playlistItemsMoved(itemIDs: [String], from: UUID, to: UUID)
     case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
@@ -38,6 +39,7 @@ struct LibraryWriter: Sendable {
     var reorderPlaylist: @MainActor @Sendable (UUID, [String]) -> Void = { _, _ in }
     var createPlaylist: @MainActor @Sendable (UUID, String) -> Void = { _, _ in }
     var addToPlaylist: @MainActor @Sendable ([MediaItem], UUID) -> Void = { _, _ in }
+    var moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void = { _, _, _ in }
     var override: @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }
 
     static func settled() async { await Work.io.flush() }
@@ -80,6 +82,9 @@ struct LibraryWriter: Sendable {
         },
         addToPlaylist: { items, id in
             PlaylistStore.shared.add(items, to: id)
+        },
+        moveBetweenPlaylists: { itemIDs, source, target in
+            PlaylistStore.shared.move(itemIDs: itemIDs, from: source, to: target)
         },
         override: { DatabaseStore.tagOverride(for: $0) })
 }
@@ -204,6 +209,8 @@ final class LibraryState {
             writer.createPlaylist(id, name)
         case .playlistItemsAdded(let items, let id):
             writer.addToPlaylist(items, id)
+        case .playlistItemsMoved(let itemIDs, let source, let target):
+            writer.moveBetweenPlaylists(itemIDs, source, target)
         case .playlistDeleted(let id):
             writer.deletePlaylist(id)
         case .cover(let id, let url):
@@ -279,7 +286,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }
