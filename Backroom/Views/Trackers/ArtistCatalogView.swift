@@ -531,7 +531,7 @@ struct ArtistCatalogView: View {
             resolvedURLs[row.track.stableID].map { makeItem(row, url: $0) }
         }
         let label = artist.name
-        Task { await OfflineDownloadManager.shared.downloadBatch(items, label: label) }
+        Task { await AlbumDownloads.download(items, label: label) }
     }
 
     /// Stage rows in the Library (no files yet): builds the same MediaItems

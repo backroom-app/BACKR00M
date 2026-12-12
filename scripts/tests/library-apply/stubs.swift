@@ -101,7 +101,7 @@ extension MediaLibrary {
 
 extension LibraryFiles {
     static let disk = unused.rescanning { await MediaLibrary.shared.refresh(forceScan: true) }
-    static let unused = LibraryFiles(loaded: {}, rescan: {}, sameRecordings: { [] },
+    static let unused = LibraryFiles(isLoaded: { false }, isScanning: { false }, loaded: {}, rescan: {}, sameRecordings: { [] },
                                      duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
                                      archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
                                      replaceAudio: { _, _ in }, catalogCover: { _, _ in })
@@ -109,7 +109,7 @@ extension LibraryFiles {
 
 extension LibraryFiles {
     func rescanning(_ rescan: @escaping @MainActor @Sendable () async -> Void) -> LibraryFiles {
-        LibraryFiles(loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
+        LibraryFiles(isLoaded: isLoaded, isScanning: isScanning, loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
                      archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover)
     }
 }
