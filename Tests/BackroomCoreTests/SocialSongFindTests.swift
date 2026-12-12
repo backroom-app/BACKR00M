@@ -58,4 +58,69 @@ struct SocialSongFindTests {
         #expect(warmed == Array(many.prefix(4)))
         #expect(SocialSongFind.warmMost == 4)
     }
+
+    func item(_ title: String, _ artist: String) -> MediaItem {
+        MediaItem(id: "\(title) \(artist)", title: title, artistName: artist, albumTitle: nil, albumArtistName: nil,
+                  duration: nil, artworkURL: nil, source: .createTrack(trackID: title))
+    }
+
+    @MainActor @Test func aKeptMatchGivesTheItemAndNeverSearches() async {
+        let kept = item("Espresso", "Sabrina Carpenter")
+        var searches = 0
+        var drops = 0
+        let found = await SocialSongFind.item(espresso, onPhone: nil, kept: kept, drop: { drops += 1 }) {
+            searches += 1
+            return item("Espresso", "Lofi Covers")
+        }
+        #expect(found == kept)
+        #expect(searches == 0)
+        #expect(drops == 0)
+    }
+
+    @MainActor @Test func thePhonesCopyGivesTheItemAndNeverSearches() async {
+        let local = item("Espresso", "Sabrina Carpenter")
+        var searches = 0
+        let found = await SocialSongFind.item(espresso, onPhone: local, kept: nil, drop: {}) {
+            searches += 1
+            return nil
+        }
+        #expect(found == local)
+        #expect(searches == 0)
+    }
+
+    @MainActor @Test func aDoubtedKeptMatchIsDroppedThenSearchedOnce() async {
+        let fresh = item("Espresso", "Sabrina Carpenter")
+        var steps: [String] = []
+        let found = await SocialSongFind.item(espresso, onPhone: nil, kept: item("Espresso", "Some Cover Band"), drop: { steps.append("drop") }) {
+            steps.append("search")
+            return fresh
+        }
+        #expect(found == fresh)
+        #expect(steps == ["drop", "search"])
+    }
+
+    @MainActor @Test func nothingKeptSearchesOnceAndDropsNothing() async {
+        var steps: [String] = []
+        let found = await SocialSongFind.item(birds, onPhone: nil, kept: nil, drop: { steps.append("drop") }) {
+            steps.append("search")
+            return nil
+        }
+        #expect(found == nil)
+        #expect(steps == ["search"])
+    }
+
+    @Test func readyIsThePhonesCopyOrAKeptMatchOnly() {
+        let local = item("Espresso", "Sabrina Carpenter")
+        let kept = item("espresso", "Sabrina Carpenter")
+        #expect(SocialSongFind.ready(espresso, onPhone: local, kept: kept) == local)
+        #expect(SocialSongFind.ready(espresso, onPhone: nil, kept: kept) == kept)
+        #expect(SocialSongFind.ready(espresso, onPhone: nil, kept: item("Espresso", "Some Cover Band")) == nil)
+        #expect(SocialSongFind.ready(espresso, onPhone: nil, kept: nil) == nil)
+    }
+
+    @Test func chosenIsTheHitOfTheSameRecording() {
+        let hits = [item("Espresso (Karaoke)", "Sing King"), item("Espresso", "Sabrina Carpenter")]
+        #expect(SocialSongFind.chosen(espresso, among: hits) == hits[1])
+        #expect(SocialSongFind.chosen(espresso, among: [item("Espresso", "Lofi Covers")]) == nil)
+    }
 }
