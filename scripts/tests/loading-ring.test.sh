@@ -10,7 +10,8 @@ if [[ ! -f $view ]]; then
   print -r -- "FAIL: no shared glass ring view ($view)"; fail=1
 else
   ring=$(awk '/^struct LoadingRingView/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $view)
-  print -r -- "$ring" | grep -qF 'LoadingRing.transform(at:' || { print -r -- "FAIL: LoadingRingView is not drawn from the one Core value, LoadingRing.transform(at:side:)"; fail=1 }
+  print -r -- "$ring" | grep -qF 'TimelineView(.animation) { timeline in' && print -r -- "$ring" | grep -qF 'let shape = LoadingRing.transform(on: timeline.date, side: side)' || { print -r -- "FAIL: LoadingRingView is not drawn from the one Core value, LoadingRing.transform(on: timeline.date, side: side), on every frame's own time (review c, tests-4)"; fail=1 }
+  [[ $(print -r -- "$ring" | grep -c 'LoadingRing\.transform') == 1 ]] || { print -r -- "FAIL: LoadingRingView reads LoadingRing.transform once, with the frame's date"; fail=1 }
   print -r -- "$ring" | grep -qF '.transformEffect(CGAffineTransform(a: shape.a, b: shape.b, c: shape.c, d: shape.d, tx: shape.tx, ty: shape.ty))' || { print -r -- "FAIL: LoadingRingView does not apply LoadingRing.transform whole (transformEffect with all six values)"; fail=1 }
   print -r -- "$ring" | grep -nE 'rotationEffect|rotation3DEffect|scaleEffect|offset\(|projectionEffect' && { print -r -- "FAIL: LoadingRingView moves the ring by its own effects: its spin, lean and turn come only from LoadingRing.transform"; fail=1 }
   print -r -- "$ring" | grep -qF 'LoadingRing.glass' || grep -qF 'LoadingRing.glass' $view || { print -r -- "FAIL: the ring's glass light does not come from LoadingRing.glass"; fail=1 }
