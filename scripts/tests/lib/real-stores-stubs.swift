@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 enum OfflineDownloadManager {
@@ -39,8 +40,7 @@ enum AlbumFactsStore {
 
 @MainActor
 enum LibraryMirrors {
-    static func watch(_ store: FavoritesStore) {}
-    static func watch(_ store: PlaylistStore) {}
+    static func hold(_ more: [AnyCancellable]) {}
 }
 
 extension DatabaseStore {

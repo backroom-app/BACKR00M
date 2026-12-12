@@ -256,7 +256,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 
     Activity.notes = []
     Activity.subjects = []
-    state.apply(.playlists([UserPlaylist(id: list, name: "Road", items: [], createdAt: Date(), updatedAt: Date())]))
+    state.apply(.mirrored(.playlists([UserPlaylist(id: list, name: "Road", items: [], createdAt: Date(), updatedAt: Date())])))
     Activity.notes = []
     Activity.subjects = []
     state.apply(.playlistItemRemoved(itemID: "a", playlistID: list))
@@ -309,8 +309,8 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     let road = UUID(), night = UUID()
     let lists = [UserPlaylist(id: road, name: "Road", items: [item("p1", album: "P")], createdAt: Date(), updatedAt: Date()),
                  UserPlaylist(id: night, name: "Night", items: [], createdAt: Date(), updatedAt: Date())]
-    state.apply(.playlists(lists))
-    state.apply(.playlists([lists[0]]))
+    state.apply(.mirrored(.playlists(lists)))
+    state.apply(.mirrored(.playlists([lists[0]])))
     expect(state.playlistIDs == [road.uuidString] && state.playlistNames[night.uuidString] == nil
            && state.playlistSongs(night.uuidString).isEmpty && state.playlistNames[road.uuidString] == "Road",
            "a deleted playlist leaves the shown list, its name and its songs")
@@ -359,7 +359,7 @@ final class Woke: @unchecked Sendable {
     state.apply(.downloads(["m.o1": .init(progress: 0.5)]))
     expect(woke.names == ["downloads"], "a new download list wakes a reader of downloads and no reader of another field: \(woke.names)")
     watchAll()
-    state.apply(.playlists([UserPlaylist(id: UUID(), name: "Road", items: [], createdAt: Date(), updatedAt: Date())]))
+    state.apply(.mirrored(.playlists([UserPlaylist(id: UUID(), name: "Road", items: [], createdAt: Date(), updatedAt: Date())])))
     expect(woke.names.sorted() == ["playlistNames"], "a new playlist wakes a reader of playlist names and no reader of another field: \(woke.names)")
 }
 

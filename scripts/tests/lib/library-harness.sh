@@ -26,10 +26,19 @@ library_harness() {
     print -r -- '}'
     sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
   } > $dir/real.swift
+  harness_state=$app/Backend/State/LibraryState.swift
+  [[ $mode == stand-in ]] && harness_state=$dir/LibraryState.swift
   harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" "$app/Core/Library/SongKey.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
-    "$app/Backend/State/LibraryState.swift")
+    $harness_state)
   harness_flags=(-warnings-as-errors)
   if [[ $mode == stand-in ]]; then
+    {
+      awk '/^extension LibraryMirrors \{/ { skip = 1; next } skip && /^}$/ { skip = 0; next } !skip { print }' $app/Backend/State/LibraryState.swift
+      print -r -- 'extension LibraryMirror {'
+      print -r -- '    static func favorites(_ keys: Set<String>, kept: [MediaItem]) -> LibraryMirror { LibraryMirror(.favorites(keys, kept: kept)) }'
+      print -r -- '    static func playlists(_ all: [UserPlaylist]) -> LibraryMirror { LibraryMirror(.playlists(all)) }'
+      print -r -- '}'
+    } > $harness_state
     harness_sources+=($PWD/scripts/tests/library-apply/store-stand-ins.swift)
   else
     harness_sources+=("$app/Core/Library/PlaylistBook.swift" "$app/Core/Library/FavoritesFile.swift" "$app/Core/Store/StableJSON.swift"

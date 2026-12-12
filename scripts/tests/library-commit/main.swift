@@ -107,7 +107,7 @@ for run in 0..<400 {
         default:
             let picked = songIDs.shuffled().prefix(Int.random(in: 0...8))
             let ordered = picked.prefix(Int.random(in: 0...picked.count))
-            change = .favorites(Set(picked.map(FavoritesStore.stableKey)), kept: ordered.map { song($0, album: "Kept") })
+            change = .mirrored(.favorites(Set(picked.map(FavoritesStore.stableKey)), kept: ordered.map { song($0, album: "Kept") }))
             log.append("favorites")
         }
         now.apply(change)
