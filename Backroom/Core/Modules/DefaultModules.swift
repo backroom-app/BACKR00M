@@ -26,7 +26,7 @@ enum DefaultModules {
         offering(id, to: read(offeredKey) ?? [])
     }
 
-    static func plan(installed: [String], hasModuleList: Bool, offered: [String]?, busy: Bool) -> Plan {
+    private static func plan(installed: [String], hasModuleList: Bool, offered: [String]?, busy: Bool) -> Plan {
         let named = (offered ?? []).map { entry in all.first { $0.url == entry }?.id ?? entry }
         if hasModuleList, offered == nil { return Plan(install: [], offered: all.map(\.id)) }
         let onPhone = all.map(\.id).filter(installed.contains)
@@ -37,7 +37,7 @@ enum DefaultModules {
         return Plan(install: install, offered: nowOffered)
     }
 
-    static func offering(_ id: String, to offered: [String]) -> [String] {
+    private static func offering(_ id: String, to offered: [String]) -> [String] {
         offered.contains(id) ? offered : offered + [id]
     }
 }
