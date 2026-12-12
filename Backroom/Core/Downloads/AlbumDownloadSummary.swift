@@ -38,7 +38,8 @@ enum TrackDownloadStatus: Equatable {
     }
 
     static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
-        make(isOffline: !item.source.isStream || item.remoteIDs.contains(where: saved), job: job(item.id),
+        if case .createTrack = item.source { return .skipped }
+        return make(isOffline: !item.source.isStream || item.remoteIDs.contains(where: saved), job: job(item.id),
              skipped: DownloadPlan.isPreviewOnly(item))
     }
 }
