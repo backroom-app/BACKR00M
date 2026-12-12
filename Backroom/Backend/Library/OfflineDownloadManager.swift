@@ -246,23 +246,34 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    private static var twinMisses: (version: Int, songs: Set<LibraryTwin.Song>) = (-1, [])
+    private static var twinMisses = CacheMisses.untilForgotten
+    private static var twinMissesVersion = -1
 
     @MainActor
     static func localFallback(for item: MediaItem) async -> URL? {
         await MediaLibrary.shared.ready()
         let albums = MediaLibrary.shared.albums
         let version = MediaLibrary.shared.albumsVersion
-        let wanted = twinSong(item)
-        if twinMisses.version == version, twinMisses.songs.contains(wanted) { return nil }
+        let wanted = twinKey(twinSong(item))
+        if twinMissesVersion == version, !twinMisses.mayTry(wanted, now: Date()) { return nil }
         let found = await Work.background(.userInitiated) {
             localMatch(for: item, in: albums)
         }
         if found == nil, MediaLibrary.shared.albumsVersion == version {
-            if twinMisses.version != version { twinMisses = (version, []) }
-            twinMisses.songs.insert(wanted)
+            if twinMissesVersion != version {
+                twinMisses.forgetAll()
+                twinMissesVersion = version
+            }
+            twinMisses.missed(wanted, now: Date())
         }
         return found
+    }
+
+    private nonisolated static func twinKey(_ song: LibraryTwin.Song) -> String {
+        let artists = "\(song.artists.count)\u{1E}" + song.artists.joined(separator: "\u{1E}")
+        let album = song.album.map { "+" + $0 } ?? "-"
+        let fileName = song.fileName.map { "+" + $0 } ?? "-"
+        return [song.title, artists, album, fileName].joined(separator: "\u{1F}")
     }
 
     nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL? {
