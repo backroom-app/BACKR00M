@@ -135,7 +135,7 @@ final class PlaybackCoordinator: ObservableObject {
                 self?.cacheSkip.removeAll()
                 self?.cacheAttempts.removeAll()
                 self?.schedulePreload()
-                _ = SystemVolume.isAvailable
+                SystemVolume.prepare()
                 self?.startVolumeWatch()
                 try? await Task.sleep(nanoseconds: 300_000_000)
                 self?.syncVolumeFromSystem()
@@ -1024,8 +1024,8 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func syncVolumeFromSystem(reported: Float? = nil) {
-        guard SystemVolume.isAvailable else { return }
-        guard let current = reported ?? SystemVolume.current else { return }
+        guard let live = SystemVolume.current else { return }
+        let current = reported ?? live
         guard abs(current - volume) > 0.005,
               Date().timeIntervalSince(lastUserVolumeAt) > 0.5 else { return }
         Self.log.debug("Volume bar \(self.volume) -> device \(current)")
