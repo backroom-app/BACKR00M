@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: screens-${{ github.ref }}
+  group: screens-intel-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   screens:
