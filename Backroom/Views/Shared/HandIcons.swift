@@ -31,6 +31,16 @@ enum HandIcons {
     }
 }
 
+struct BigIcon: View {
+    let name: String
+    let size: CGFloat
+
+    var body: some View {
+        Image(icon: name, drawnAt: size)
+            .font(.system(size: size))
+    }
+}
+
 extension Image {
     init(icon name: String) {
         if let asset = HandIcons.asset(name) {

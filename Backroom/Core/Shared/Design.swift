@@ -360,6 +360,8 @@ enum Design {
         static let titleTop: CGFloat = 90.33
         static let transportPlayGap: CGFloat = 69.66
         static let transportPrevGap: CGFloat = 69.67
+        static let transportPauseFont: CGFloat = 49
+        static let transportPlayFont: CGFloat = 43.3
         static let transportSkipFont: CGFloat = 29.9
         static let transportSkipHeight: CGFloat = 22.7
         static let transportSkipWidth: CGFloat = 39.7
