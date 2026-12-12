@@ -28,6 +28,10 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 - `duplicatePairs()`: same-name pairs, after a plain refresh and once the album index matches the shown albums.
 - `archive(_:)` returns a `LibraryArchive` (moved songs, emptied-folder offers): files go to Archive (`ArchivePick` skips streams, gone files, files already in Archive and doubles), the moved songs leave the shown albums at once, then one rescan.
 - `replaceAudio(of:with:)`: keeps the original in Archive, puts the new file at the song's path (the original goes back if that fails), then one rescan.
+- `removeEmptiedFolder(_:)`: deletes a folder an archive emptied, only while it is still empty and inside the music folder.
+- `archivedFiles()` lists the Archive folder as `ArchivedSong`s, newest first, off the main thread; `archivedInfo(_:)` gives a file's saved details, else reads its tags.
+- `apply(.archiveRestored(urls))` moves those files back into the music folder, then one rescan; `apply(.archiveDeleted(urls))` and `apply(.archiveEmptied)` delete for good, with no rescan. An empty list does nothing.
+- `importFiles(_:)` imports each picked file, folder or ZIP, then rescans once before it returns; the `LibraryImport` it returns counts the files brought in and the items that failed (`failureNotice`, `importedText`). An empty list does nothing.
 The disk side is `LibraryFiles.disk`; tests hand `LibraryWriter` a stand-in `LibraryFiles`.
 
 ## Changes

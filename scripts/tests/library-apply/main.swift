@@ -471,6 +471,8 @@ final class FileCalls: @unchecked Sendable {
     var replaceFails = false
     var isLoaded = false
     var isScanning = false
+    var searched: [String] = []
+    var soundChecks = 0
 }
 
 @MainActor func runFiles() async {
@@ -487,7 +489,16 @@ final class FileCalls: @unchecked Sendable {
             if calls.replaceFails { throw CocoaError(.fileWriteUnknown) }
             calls.replaced.append(original.lastPathComponent)
         },
-        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) })
+        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) },
+        archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
+        emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 },
+        search: { text in
+            calls.searched.append(text)
+            return [.album(LocalAlbum(id: "found", title: text, artistName: "Artist", artworkURL: nil, tracks: []))]
+        },
+        versions: { [$0] }, related: { _ in ([], []) },
+        checkSounds: { songs in calls.soundChecks += 1; return songs.contains { $0.id == "b" } },
+        savedID: { $0.id == "saved-stream" ? "b" : nil })
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
@@ -510,9 +521,28 @@ final class FileCalls: @unchecked Sendable {
     state.apply(.albumIndexChanged, reported: false)
     expect(woke.count == 1 && state.isLoaded && state.isScanning,
            "isLoaded and isScanning read the disk's own flags and wake a reader when the library says its index or load changed: \(woke.count)")
+    let hits = state.search("Tw")
+    expect(calls.searched == ["Tw"] && hits.map(\.id) == ["album found"],
+           "library search is the disk's own search, handed the text as typed: \(calls.searched) \(hits.map(\.id))")
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
+    let held = state.libraryAlbum(holding: [track("b", "Two")])
+    expect(held.inLibrary && held.album?.id == "album.two", "songs the library holds open the album that holds them")
+    let stream = MediaItem(id: "saved-stream", title: "b", artistName: "Artist", albumTitle: "Two", albumArtistName: nil, duration: nil,
+                           artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "b"))
+    let viaDownload = state.libraryAlbum(holding: [stream])
+    expect(viaDownload.inLibrary && viaDownload.album?.id == "album.two", "a song saved as a download opens the album holding the saved file")
+    let partly = state.libraryAlbum(holding: [track("b", "Two"), track("elsewhere", "Two")])
+    expect(!partly.inLibrary && partly.album == nil, "an album with a song the library lacks is not in the library")
+    expect(!state.libraryAlbum(holding: []).inLibrary, "no songs are not in the library")
+    let contentBefore = state.contentVersion
+    let indexBefore = state.albumIndexes
+    await state.listenForSameRecordings(of: [track("a", "One")])
+    expect(state.contentVersion == contentBefore && state.albumIndexes == indexBefore, "a sound check that finds nothing changes nothing")
+    await state.listenForSameRecordings(of: [track("b", "Two")])
+    expect(calls.soundChecks == 2 && state.contentVersion == contentBefore + 1 && state.albumIndexes == indexBefore + 1,
+           "a sound check that finds the same recording moves the content version and wakes the album pages")
 
     let archived = state.archive([track("a", "One"), track("stays", "One"), track("b", "Two")])
     expect(archived.moved.map(\.id) == ["a", "b"], "archive returns the songs whose files moved")
@@ -650,9 +680,90 @@ final class MissingCalls: @unchecked Sendable {
     expect(calls.rescans == 1, "a deleted album rescans after its rows go")
 }
 
+final class ArchiveCalls: @unchecked Sendable {
+    var restored: [[String]] = []
+    var deleted: [[String]] = []
+    var emptied = 0
+    var removedFolders: [String] = []
+    var imported: [String] = []
+    var rescans = 0
+    var asked: [String] = []
+}
+
+@MainActor func runArchiveDoors() async {
+    let calls = ArchiveCalls()
+    let newest = ArchivedSong(url: URL(fileURLWithPath: "/Archive/b.m4a"), filename: "b.m4a", byteSize: 2, modifiedDate: Date(timeIntervalSince1970: 2))
+    let saved = MediaItem(id: "saved", title: "Saved", artistName: "A", albumTitle: nil, albumArtistName: nil, duration: nil,
+                          artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
+    let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
+    let doors = LibraryFiles(
+        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, duplicatePairs: files.duplicatePairs,
+        archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
+        archived: { [newest] },
+        archivedInfo: { file in
+            calls.asked.append(file.lastPathComponent)
+            return file.lastPathComponent == "b.m4a" ? saved : nil
+        },
+        restoreArchived: { urls in calls.restored.append(urls.map(\.lastPathComponent)) },
+        deleteArchived: { urls in calls.deleted.append(urls.map(\.lastPathComponent)) },
+        emptyArchive: { calls.emptied += 1 },
+        removeEmptiedFolder: { folder in calls.removedFolders.append(folder.name) },
+        importItem: { file in
+            calls.imported.append(file.lastPathComponent)
+            if file.lastPathComponent == "bad.mp3" { throw CocoaError(.fileReadCorruptFile) }
+            return file.pathExtension == "zip" ? 3 : 1
+        },
+        search: { _ in [] },
+        versions: files.versions, related: files.related, checkSounds: files.checkSounds, savedID: files.savedID)
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, missingSongs: { [] }, override: { _ in nil },
+                               reload: {}, moveFavorites: { _, _ in }, files: doors)
+    let state = LibraryState(writer: writer)
+    func settle() async { for _ in 0..<5 { await Task.yield() } }
+    let one = URL(fileURLWithPath: "/Archive/a.m4a")
+    let two = URL(fileURLWithPath: "/Archive/b.m4a")
+
+    expect(await state.archivedFiles() == [newest], "the archive list comes from the one disk answer")
+    expect(await state.archivedInfo(two)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+
+    Activity.notes = []
+    state.apply(.archiveRestored([one, two]))
+    expect(calls.restored == [["a.m4a", "b.m4a"]] && calls.rescans == 0,
+           "a restore moves exactly those files back at once and leaves the rescan to its own task: \(calls.restored) \(calls.rescans)")
+    await settle()
+    expect(calls.rescans == 1, "a restore rescans the music folder once: \(calls.rescans)")
+    state.apply(.archiveRestored([]))
+    await settle()
+    expect(calls.restored.count == 1 && calls.rescans == 1, "restoring nothing moves nothing and does not rescan: \(calls.rescans)")
+
+    state.apply(.archiveDeleted([two]))
+    state.apply(.archiveDeleted([]))
+    await settle()
+    expect(calls.deleted == [["b.m4a"]], "a delete removes exactly those files, and deleting nothing calls nothing: \(calls.deleted)")
+    expect(calls.rescans == 1, "deleting archived files does not rescan, as it does not today: \(calls.rescans)")
+    state.apply(.archiveEmptied)
+    await settle()
+    expect(calls.emptied == 1 && calls.rescans == 1, "emptying the archive empties it once and does not rescan")
+    expect(Activity.notes.isEmpty, "archive changes add no note, as they add none today")
+
+    state.removeEmptiedFolder(EmptiedFolder(url: URL(fileURLWithPath: "/Documents/Queen"), contents: []))
+    expect(calls.removedFolders == ["Queen"], "an emptied folder is handed to the disk once: \(calls.removedFolders)")
+
+    let none = await state.importFiles([])
+    expect(none == LibraryImport(total: 0) && calls.imported.isEmpty && calls.rescans == 1, "importing nothing reads nothing and does not rescan")
+    let run = await state.importFiles([URL(fileURLWithPath: "/In/a.m4a"), URL(fileURLWithPath: "/In/bad.mp3"), URL(fileURLWithPath: "/In/box.zip")])
+    expect(calls.imported == ["a.m4a", "bad.mp3", "box.zip"], "every picked item is imported once, in order: \(calls.imported)")
+    expect(run == LibraryImport(total: 3, imported: 4, failed: 1), "an import counts the files brought in and the items that failed: \(run)")
+    expect(calls.rescans == 2, "an import ends with one rescan, already done when it returns: \(calls.rescans)")
+}
+
 runObservation()
 runState()
 await runMissing()
+await runArchiveDoors()
 await runDownloadRemoval()
 await runReload()
 await runHistory()

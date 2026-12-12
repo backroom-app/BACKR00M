@@ -146,9 +146,9 @@ enum LaunchHooks {
         // first track muted, pauses it at 0:00 and opens the player, ready for
         // `pymobiledevice3 developer dvt screenshot`. Replaces the queue, so test launches only.
         if let needle = ProcessInfo.processInfo.environment["AMR_NPCAPTURE"]?.lowercased() {
-            await MediaLibrary.shared.refresh()
+            let albums = await LibraryState.shared.albumsOnceLoaded()
             try? await Task.sleep(nanoseconds: 1_500_000_000)
-            if let album = MediaLibrary.shared.albums.first(where: { $0.title.lowercased().contains(needle) }),
+            if let album = albums.first(where: { $0.title.lowercased().contains(needle) }),
                let track = album.tracks.first {
                 player.setVolume(0)
                 try? await player.play(track, queue: album.tracks)
@@ -179,10 +179,9 @@ enum LaunchHooks {
             #endif
         }()
         if let needle = probeNeedle?.lowercased() {
-            await MediaLibrary.shared.refresh()
+            let albums = await LibraryState.shared.albumsOnceLoaded()
             try? await Task.sleep(nanoseconds: 1_200_000_000)
             await MainActor.run {
-                let albums = MediaLibrary.shared.albums
                 let pick = albums.first { $0.title.lowercased().contains(needle) }
                     ?? albums.first
                 debugLog("[AMR-AUTOALBUM] pick=\(pick?.title ?? "none") needle=\(needle)")
@@ -214,10 +213,9 @@ enum LaunchHooks {
                 .first { $0.element == "-AMR-album" }
                 .flatMap { $0.offset + 1 < args.count ? args[$0.offset + 1] : nil }?
                 .lowercased()
-            await MediaLibrary.shared.refresh()
+            let albums = await LibraryState.shared.albumsOnceLoaded()
             try? await Task.sleep(nanoseconds: 1_500_000_000)
             await MainActor.run {
-                let albums = MediaLibrary.shared.albums
                 let pick = (needle == nil ? nil
                     : albums.first { $0.title.lowercased().contains(needle!) })
                     ?? albums.first
@@ -243,10 +241,9 @@ enum LaunchHooks {
         // album's first 6 songs MUTED, 5s apart, as if tapped; the [AMR][timing]
         // lines in the console give tap -> audible per song.
         if let needle = ProcessInfo.processInfo.environment["AMR_PLAYTEST"]?.lowercased() {
-            await MediaLibrary.shared.refresh()
+            let albums = await LibraryState.shared.albumsOnceLoaded()
             try? await Task.sleep(nanoseconds: 2_000_000_000)
             let tracks: [MediaItem] = await MainActor.run {
-                let albums = MediaLibrary.shared.albums
                 let pick = albums.first { $0.title.lowercased().contains(needle) } ?? albums.first
                 debugLog("[AMR-PLAYTEST] album=\(pick?.title ?? "none")")
                 // Main-thread stall watchdog: logs any gap >120ms in main's response.
@@ -326,8 +323,8 @@ enum LaunchHooks {
             } else {
                 debugLog("[AMR-PERF] artist lookup failed for \"%@\"", name)
             }
-            await MediaLibrary.shared.refresh()
-            let albums = await MainActor.run { Array(MediaLibrary.shared.albums.sorted { $0.tracks.count > $1.tracks.count }.prefix(5)) }
+            let loaded = await LibraryState.shared.albumsOnceLoaded()
+            let albums = await MainActor.run { Array(loaded.sorted { $0.tracks.count > $1.tracks.count }.prefix(5)) }
             for album in albums {
                 let o0 = CFAbsoluteTimeGetCurrent()
                 let tracks = AlbumPresentation.canonicalOrder(album.tracks)
@@ -366,11 +363,11 @@ enum LaunchHooks {
         #if DEBUG
         if LaunchHooks.argument("-AMR-cycle") {
             if player.currentTrack == nil {
-                await MediaLibrary.shared.refresh()
+                let albums = await LibraryState.shared.albumsOnceLoaded()
                 try? await Task.sleep(nanoseconds: 1_500_000_000)
                 await MainActor.run {
                     player.setVolume(0)
-                    if let t = MediaLibrary.shared.albums.first?.tracks.first {
+                    if let t = albums.first?.tracks.first {
                         Task { try? await player.play(t) }
                     }
                 }

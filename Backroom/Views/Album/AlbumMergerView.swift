@@ -10,7 +10,8 @@ struct AlbumMergerView: View {
     var dismissAfterMerge = false
     var fitsSheet = false
     @Environment(\.dismiss) private var dismiss
-    @ObservedObject private var library = MediaLibrary.shared
+    private let state = LibraryState.shared
+    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
 
     @State private var selectedAlbumIDs: Set<String> = []
     @State private var targetTitle: String = ""
@@ -26,7 +27,7 @@ struct AlbumMergerView: View {
 
     /// Fuzzy groups from the same title-fold the Settings row counts.
     private var suggestions: [[LocalAlbum]] {
-        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
+        AlbumMergeSuggestions.suggestionGroups(in: libraryAlbums)
     }
 
     private func albumRow(_ album: LocalAlbum) -> some View {
@@ -90,7 +91,7 @@ struct AlbumMergerView: View {
     @ViewBuilder
     private var albumsSection: some View {
         Section("Select Albums to Merge") {
-            ForEach(library.albums) { album in
+            ForEach(libraryAlbums) { album in
                 albumRow(album)
             }
         }
@@ -110,7 +111,7 @@ struct AlbumMergerView: View {
             .tint(ModSettings.accent)
             .environment(\.editMode, .constant(.active))
             .onChange(of: selectedAlbumIDs) { _, ids in
-                if targetTitle.isEmpty, let first = library.albums.first(where: { ids.contains($0.id) }) {
+                if targetTitle.isEmpty, let first = libraryAlbums.first(where: { ids.contains($0.id) }) {
                     targetTitle = first.title
                     targetArtist = first.artistName
                 }
@@ -126,11 +127,11 @@ struct AlbumMergerView: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Merge") {
-                        let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
+                        let chosen = libraryAlbums.filter { selectedAlbumIDs.contains($0.id) }
                         LibraryState.shared.apply(.merge(albumIDs: chosen.map(\.id), title: targetTitle, artist: targetArtist))
                         if dismissAfterMerge { dismiss() }
                     }
-                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || library.isScanning)
+                    .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || state.isScanning)
                 }
             }
             .onAppear {
@@ -190,7 +191,7 @@ struct AlbumMergerView: View {
                 suggestedMerge = group
             }
             .buttonStyle(.universalCompact)
-            .disabled(library.isScanning)
+            .disabled(state.isScanning)
         }
     }
 
