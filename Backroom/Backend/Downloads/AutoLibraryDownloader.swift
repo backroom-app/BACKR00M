@@ -30,11 +30,10 @@ final class AutoLibraryDownloader {
                 if on { self.retryAll() } else { self.stop() }
             }
             .store(in: &bag)
-        PlaylistStore.shared.shelf.values
-            .dropFirst()
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in self?.kick() }
-            .store(in: &bag)
+        PlaylistStore.shared.shelf.watchChanges { [weak self] _ in
+            DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.kick() } }
+        }
+        .store(in: &bag)
         LibraryState.shared.watch(.refreshed) { [weak self] in
             guard let self else { return false }
             self.kick()
