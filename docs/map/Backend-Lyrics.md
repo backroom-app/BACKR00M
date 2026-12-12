@@ -1,16 +1,16 @@
 # Backend-Lyrics
 
-Folder `Backroom/Backend/Lyrics`: 5 files, 13 types, 58 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 56 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Support (2), Backend-Modules (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
+Uses types from: Backend-Store (7), Core-Models (6), Backend-Artwork (3), Backend-Settings (3), Core-Lyrics (3), Backend-Library (2), Backend-Playback (2), Backend-Work (2), Backend-Modules (1), Backend-Support (1), Core-Modules (1), Core-Shared (1), Debug (1), Views-Shared (1).
 
-Its types are used from: Views-Lyrics (6), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
+Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
 
 ## Files
 
 - `Backend/Lyrics/LyricFileRead.swift`: LyricFileRead, TagLyrics
 - `Backend/Lyrics/LyricLockScreenService.swift`: LyricLockScreenService
-- `Backend/Lyrics/LyricLookup.swift`: LyricLookup, LyricOutcome, LyricTurn, LyricsUnreachable
+- `Backend/Lyrics/LyricLookup.swift`: LyricLookup, LyricOutcome, LyricsUnreachable
 - `Backend/Lyrics/LyricsService.swift`: LyricIndexEntry, LyricsService, LyricsService.Availability, LyricsService.GeniusMeanings, LyricsService.GeniusMeanings.Referent
 - `Backend/Lyrics/TTMLParser.swift`: TTMLParser
 
@@ -50,7 +50,7 @@ Declared: `Backend/Lyrics/LyricLockScreenService.swift:5`
 
 Used by 2 files: `Backend/Playback/MusicBackend.swift` 9, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator
+Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator, Work
 
 - `static let shared` (Backend/Lyrics/LyricLockScreenService.swift:6)
 - `func follow(_ player: PlaybackCoordinator)` (Backend/Lyrics/LyricLockScreenService.swift:20)
@@ -62,16 +62,16 @@ Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, Medi
 
 ### LyricLookup (enum)
 
-Declared: `Backend/Lyrics/LyricLookup.swift:29`
+Declared: `Backend/Lyrics/LyricLookup.swift:16`
 
 Used by 2 files: `Backend/Lyrics/LyricsService.swift` 3, `Backend/Modules/ModuleRegistry.swift` 1
 
-Uses: LyricOutcome, LyricTurn, LyricsUnreachable, Store, StorePolicy
+Uses: LyricOutcome, LyricsUnreachable, Store, StorePolicy
 
-- `static func policy(nothingKeptFor: TimeInterval = 30 * 60) -> StorePolicy<Lyrics?>` (Backend/Lyrics/LyricLookup.swift:30)
-- `static func rows<Source, Row>(from sources: [Source], ask: (Source) async throws -> [Row]) async throws -> [Row]` (Backend/Lyrics/LyricLookup.swift:39)
-- `static func synced(_ found: Lyrics?, unreachable: Bool) throws -> Lyrics?` (Backend/Lyrics/LyricLookup.swift:54)
-- `static func outcome(_ key: String, in store: Store<String, Lyrics?>, label: String, onUpdate: ((Lyrics?) -> Void)? = nil, fetch: () async throws -> Lyrics?) async -> LyricOutcome` (Backend/Lyrics/LyricLookup.swift:59)
+- `static func policy(nothingKeptFor: TimeInterval = 30 * 60) -> StorePolicy<Lyrics?>` (Backend/Lyrics/LyricLookup.swift:17)
+- `static func rows<Source, Row>(from sources: [Source], ask: (Source) async throws -> [Row]) async throws -> [Row]` (Backend/Lyrics/LyricLookup.swift:26)
+- `static func synced(_ found: Lyrics?, unreachable: Bool) throws -> Lyrics?` (Backend/Lyrics/LyricLookup.swift:41)
+- `static func outcome(_ key: String, in store: Store<String, Lyrics?>, label: String, onUpdate: ((Lyrics?) -> Void)? = nil, fetch: () async throws -> Lyrics?) async -> LyricOutcome` (Backend/Lyrics/LyricLookup.swift:46)
 
 ### LyricOutcome (enum)
 
@@ -79,22 +79,11 @@ Declared: `Backend/Lyrics/LyricLookup.swift:5`
 
 Used by 2 files: `Backend/Lyrics/LyricsService.swift` 3, `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: LyricLookup, LyricTurn, LyricsUnreachable, Store, StorePolicy
+Uses: LyricLookup, LyricsUnreachable, Store, StorePolicy
 
 Cases: found, nothing, unreachable
 
 - `var sheet: Lyrics?` (Backend/Lyrics/LyricLookup.swift:10)
-
-### LyricTurn (class)
-
-Declared: `Backend/Lyrics/LyricLookup.swift:16`
-
-Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
-
-Uses: LyricLookup, LyricOutcome, LyricsUnreachable, Store, StorePolicy
-
-- `func next()` (Backend/Lyrics/LyricLookup.swift:19)
-- `func ask<Value>(_ work: () async -> Value) async -> Value?` (Backend/Lyrics/LyricLookup.swift:21)
 
 ### LyricsService (enum)
 
@@ -169,7 +158,7 @@ Declared: `Backend/Lyrics/LyricLookup.swift:3`
 
 Used by: no other file.
 
-Uses: LyricLookup, LyricOutcome, LyricTurn, Store, StorePolicy
+Uses: LyricLookup, LyricOutcome, Store, StorePolicy
 
 ### TTMLParser (enum)
 
@@ -224,7 +213,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -254,26 +243,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:527`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
-### next (6 types)
-
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- LyricTurn: `Backend/Lyrics/LyricLookup.swift:19`
-- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
-- ScreenSettle: `Core/Support/NamedScreen.swift:152`
-- SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:116`
-
 ### outcome (4 types)
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:14`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:5`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:59`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 
 ### parse (5 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:188`, `Backend/Search/AppleSearchRanking.swift:192`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
@@ -295,7 +275,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### revision (3 types)
 
@@ -318,7 +298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:66`
@@ -327,7 +307,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`

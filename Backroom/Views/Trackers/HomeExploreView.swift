@@ -18,7 +18,7 @@ struct HomeExploreView: View {
     @State private var failure: String?
     @State private var query = ""
     @State private var showSettings = false
-    @State private var loadGeneration = 0
+    @State private var loads = Newest()
 
     /// The Library grid's fixed tile columns; artist cards share the album
     /// tile's exact sizing (169 / 12 / 12).
@@ -78,7 +78,7 @@ struct HomeExploreView: View {
             .task { await load() }
             .onChange(of: modules.installed.map(\.moduleID)) {
                 artists = []
-                loadGeneration += 1
+                loads.next()
                 Task { await load() }
             }
         }
@@ -133,18 +133,17 @@ struct HomeExploreView: View {
     private func load() async {
         guard artists.isEmpty else { return }
         ModuleRegistry.shared.warmUp()
-        loadGeneration += 1
-        let generation = loadGeneration
+        let ticket = loads.next()
         loading = true
         failure = nil
         do {
             LaunchProbe.mark("home load start")
             let fetched = try await TrackerAPI.shared.fetchArtists()
-            guard generation == loadGeneration else { return }
+            guard loads.holds(ticket) else { return }
             artists = fetched
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
-            guard generation == loadGeneration else { return }
+            guard loads.holds(ticket) else { return }
             if error.isCancellation { loading = false; return }
             if case .unavailable? = error as? TrackerError {
                 failure = "Add a Trackers module in Settings → Modules to see artists here."

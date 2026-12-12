@@ -52,6 +52,7 @@ final class AppleSearchRanking {
     struct Snapshot: Sendable, Codable {
         let order: Order
         let items: [CatalogItem]
+        var shelf: [CatalogItem] = []
 
         var isEmpty: Bool { order.isEmpty && items.isEmpty }
     }
@@ -182,7 +183,21 @@ final class AppleSearchRanking {
 
     nonisolated static func snapshot(in html: String) -> Snapshot {
         let pages = pageData(in: html)
-        return Snapshot(order: parse(pages: pages) ?? Order(), items: catalogItems(pages: pages))
+        return Snapshot(order: parse(pages: pages) ?? Order(), items: catalogItems(pages: pages),
+                        shelf: shelfAlbums(pages: pages))
+    }
+
+    nonisolated static func shelfAlbums(pages: [[String: Any]]) -> [CatalogItem] {
+        SearchLead.shelfAlbums(pages: pages).map { album in
+            CatalogItem(kind: "album",
+                        id: album.id,
+                        title: album.title,
+                        subtitle: "Album · \(album.artist)",
+                        artworkURL: artwork(from: album.artwork),
+                        url: album.url,
+                        key: CatalogMerge.matchKey(title: album.title, artist: album.artist),
+                        isExplicit: album.isExplicit)
+        }
     }
 
     nonisolated static func parse(_ html: String) -> Order? {

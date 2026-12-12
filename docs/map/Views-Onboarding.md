@@ -438,7 +438,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -530,7 +530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
@@ -596,8 +596,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### next (6 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- LyricTurn: `Backend/Lyrics/LyricLookup.swift:19`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
+- NewestAnswer: `Core/Work/Newest.swift:15`
 - ScreenSettle: `Core/Support/NamedScreen.swift:152`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`

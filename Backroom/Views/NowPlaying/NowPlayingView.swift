@@ -203,7 +203,7 @@ struct NowPlayingView: View {
     @State private var commitPreview: SwipePreview? = nil
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
-    @State private var commitSerial = 0
+    @State private var commits = Newest()
     /// True while a cancelled release GLIDES home (keeps the drag layers
     /// mounted so the spring actually slides; without it the branch swap
     /// crossfades the text instead).
@@ -1524,8 +1524,7 @@ struct NowPlayingView: View {
                 return
             }
             commitInFlight = true
-            commitSerial += 1
-            let serial = commitSerial
+            let serial = commits.next()
             amrCoverLog("SKIP swipe commit")
             // Snapshot the preview BEFORE firing the transport: advance()
             // moves queuePosition synchronously, so live previews would
@@ -1549,7 +1548,7 @@ struct NowPlayingView: View {
             // 2.5s: a search track resolves its stream first, and landing after 1.2s fell through
             // to the plain swap, which crossfades the text.
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                guard commitInFlight, commitSerial == serial else { return }
+                guard commitInFlight, commits.holds(serial) else { return }
                 commitInFlight = false
                 commitPreview = nil
                 skipGate.dragDirection = nil
