@@ -11,7 +11,14 @@ func expect(_ ok: Bool, _ what: String) {
 }
 
 @MainActor func finished(_ library: DuplicateLibrary) async {
-    while library.looking { await Task.yield() }
+    let deadline = Date().addingTimeInterval(30)
+    while library.looking {
+        guard Date() < deadline else {
+            expect(false, "the duplicate check finishes within 30 seconds")
+            return
+        }
+        await Task.yield()
+    }
     await settle()
 }
 

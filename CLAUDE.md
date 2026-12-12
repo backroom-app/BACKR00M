@@ -11,7 +11,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | A setting and its description sit in `SettingRow` | swiftlint `one_setting_row` |
 | No "leak" wording in app text | swiftlint `no_leak_wording` |
 | No waiting a fixed time to cover timing bugs | swiftlint `no_delayed_call`, `no_timer`, `no_task_sleep` (existing sleeps in `.swiftlint-baseline.json`; Chroma and Apple Now Playing ports exempt; the Apple port also keeps its force tries and casts) |
-| A player's volume (full when the phone's volume slider is found, else the app volume) comes from `SystemVolume.playerVolume(for:)` | the compiler: `SystemVolume.isAvailable` is private, so `playerVolume(for:)` is the only place that picks |
+| A player's volume (full when the phone's volume slider is found, else the app volume) comes from `SystemVolume.playerVolume(for:)` | the compiler stops reading `SystemVolume.isAvailable` outside SystemVolume (it is private). Not stopped: `playerVolume(for:systemSlider:)` is internal (its tests call it), and `SystemVolume.current != nil ? 1 : v` would rebuild the pick by hand |
 | Byte-range requests are built with `URLRequest(url:bytes:)` (closed ranges only; one piece size `URLRequest.rangePiece`) | swiftlint `one_range_header` |
 | Debug hooks (launch arguments, env, Documents flag files) are read only in Debug builds | `scripts/amr-env-debug-only.sh` + `scripts/tests/amr-env-debug-only.test.sh` (gate) |
 | No hiding glitches with alpha 0 | swiftlint `no_hide_by_invisibility` |
