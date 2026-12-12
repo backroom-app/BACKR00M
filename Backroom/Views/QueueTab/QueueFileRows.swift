@@ -6,7 +6,6 @@ private struct FileLists: Sendable {
 }
 
 struct QueueFileRows: View {
-    @ObservedObject private var library = MediaLibrary.shared
     @ObservedObject private var duplicates = DuplicateLibrary.shared
     private let state = LibraryState.shared
     @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
@@ -94,8 +93,8 @@ struct QueueFileRows: View {
                 if !missingTracks.isEmpty { Text("\(missingTracks.count) missing") }
             }
         }
-        .disabled(library.isScanning)
-        if library.isScanning {
+        .disabled(state.isScanning)
+        if state.isScanning {
             StatsRow(title: "Scanning files…", detail: "Reloading songs…")
         } else {
             ForEach(missingTracks) { song in
@@ -111,12 +110,14 @@ struct QueueFileRows: View {
         }
     }
 
+    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
+
     private var songCount: Int {
-        library.albums.reduce(0) { $0 + $1.tracks.count }
+        libraryAlbums.reduce(0) { $0 + $1.tracks.count }
     }
 
     private var mergeSuggestionGroups: [[LocalAlbum]] {
-        AlbumMergeSuggestions.suggestionGroups(in: library.albums)
+        AlbumMergeSuggestions.suggestionGroups(in: libraryAlbums)
     }
 
     private func missingRow(_ song: MediaItem) -> some View {
@@ -157,8 +158,8 @@ struct QueueFileRows: View {
         Task {
             await LibraryState.shared.rescan()
             reloadCleared = false
-            let count = library.albums.count
-            let trackCount = library.albums.reduce(0) { $0 + $1.tracks.count }
+            let count = libraryAlbums.count
+            let trackCount = songCount
             databaseMessage = "Database regenerated — \(count) album\(count == 1 ? "" : "s"), \(trackCount) track(s) rescanned."
         }
     }

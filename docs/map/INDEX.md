@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 74 · Covers 7 · Cache 0 · Threads 21 · Downloads 25 (total 127)
+Loose ends: Song state 0 · Library 70 · Covers 7 · Cache 0 · Threads 21 · Downloads 25 (total 123)
 
 # Code map
 
@@ -32,7 +32,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-History](Backend-History.md) | `Backroom/Backend/History` | 8 | 17 | 129 | HistoryStore, PlaylistDiff, SessionRecorder, HistoryHash, LibraryLedger, SessionPlaceFinder |
 | [Backend-Import](Backend-Import.md) | `Backroom/Backend/Import` | 2 | 4 | 13 | ImportAppIcons, LibraryImporter |
 | [Backend-LastFM](Backend-LastFM.md) | `Backroom/Backend/LastFM` | 3 | 8 | 41 | LastFMClient, LastFMSettings, ScrobbleService, FMResponse |
-| [Backend-Library](Backend-Library.md) | `Backroom/Backend/Library` | 16 | 45 | 400 | LocalAlbum, DatabaseStore, MediaLibrary, OfflineDownloadManager, LibraryScanner, PlayHistoryStore |
+| [Backend-Library](Backend-Library.md) | `Backroom/Backend/Library` | 16 | 45 | 400 | LocalAlbum, DatabaseStore, OfflineDownloadManager, MediaLibrary, LibraryScanner, PlayHistoryStore |
 | [Backend-Lyrics](Backend-Lyrics.md) | `Backroom/Backend/Lyrics` | 5 | 12 | 55 | LyricsService, LyricLockScreenService, LyricLookup, LyricOutcome, TTMLParser, LyricFileRead |
 | [Backend-Models](Backend-Models.md) | `Backroom/Backend/Models` | 2 | 4 | 42 | AlbumSection, Album, Song, SourceState |
 | [Backend-Modules](Backend-Modules.md) | `Backroom/Backend/Modules` | 7 | 15 | 105 | ModuleRegistry, ModuleInfo, ModuleRoles, ModuleEngine, ModuleTrack, ModuleSetting |
@@ -816,7 +816,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `songCount` (2): DownloadBatchSnapshot (`Core/Downloads/DownloadBatchSnapshot.swift:6`), OperationText (`Core/History/OperationText.swift:8`)
 - `songID` (2): BackroomLink (`Core/Create/BackroomLink.swift:31`), NowPlayingView (`Views/NowPlaying/NowPlayingView.swift:40`)
 - `sort` (2): AlbumSortChoice (`Core/Library/AlbumOrder.swift:32`), SongComments (`Views/NowPlaying/SongComments.swift:84`)
-- `sourceAlbum` (2): AlbumMergerSheet (`Views/Album/AlbumMergerView.swift:233`), AlbumMergerView (`Views/Album/AlbumMergerView.swift:8`)
+- `sourceAlbum` (2): AlbumMergerSheet (`Views/Album/AlbumMergerView.swift:234`), AlbumMergerView (`Views/Album/AlbumMergerView.swift:8`)
 - `sourceLabel` (2): MediaItem (`Backend/Search/SearchProvider.swift:336`), QueueHeaderOverlay (`Views/NowPlaying/QueueListView.swift:52`)
 - `span` (2): ActionWheel (`Views/Album/AlbumActionRow.swift:231`), HistoryText (`Core/History/HistoryText.swift:43`)
 - `spotlight` (2): TourController (`Views/Onboarding/Tour.swift:88`), TourStep (`Views/Onboarding/Tour.swift:36`)
