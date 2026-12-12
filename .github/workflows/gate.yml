@@ -21,7 +21,7 @@ jobs:
       - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/ci-tools.sh
       - name: Last commit the gate passed on this branch
-        run: scripts/ci-last-green.sh >> "$GITHUB_ENV" || echo "AMR_TDD_SINCE=0000000000000000000000000000000000000000" >> "$GITHUB_ENV"
+        run: scripts/ci-last-green.sh >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ github.token }}
       - run: ./gate.sh

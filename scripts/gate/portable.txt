@@ -327,3 +327,7 @@ scripts/tests/gate-runner.test.sh
 scripts/tests/no-raw-font-size.test.sh
 scripts/tests/mutations-tool.test.sh
 scripts/tests/private-symbols.test.sh
+scripts/tests/ci-last-green.test.sh
+scripts/mutations-rows.sh
+scripts/tests/mutations-rows.test.sh
+scripts/tests/no-comments-lint.test.sh

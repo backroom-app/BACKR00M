@@ -72,6 +72,7 @@ Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runner
 8. Fix whatever the first Mac run reports for the work since 14:12 UTC Dec 11 (also never run anywhere yet: `scripts/tests/trackerkit.test.sh`). Expect `scripts/private-symbols.sh` first: it checks private names against the Xcode SDK's .tbd files, and seven of the twelve names are in MediaCoreUI, a private framework the public SDK may ship no .tbd for; if so the step always fails and must read the names from somewhere the Mac has (unverified, found by the review of the gate commits).
 8b. swift-crypto on Linux (main chat's decision, Dec 11; right after unit 8): use the version `scripts/tests/lantern.test.sh` already pins (`exact: "3.10.0"`), one pin for the repo, named in TODO.md. Declare the dependency only on Linux (`#if os(Linux)` around the dependency and the product in each Package.swift), so the app's package graph stays the same; check on the next Mac run that the app's resolved packages did not change. One file per package holds `#if canImport(CryptoKit) import CryptoKit #else import Crypto #endif`: HTTPCache.swift in TrackerKit, and in Core one hashing file the others call (Store.swift's `fileName`, HistoryHash and the files that only hash then import Foundation alone). Files that seal or sign (KeychainStore, Lantern, CredentialsFile) stay in Backend with CryptoKit. Prove the names do not change: fixed inputs with their expected SHA-256 hex, run on Linux and in the Mac list (or BackroomTests). Then move `scripts/tests/trackerkit.test.sh` to the portable list and fold in track-downloader-file and track-downloader-size.
 9b. Red proofs replayed by CI (main chat's decision, Dec 11): today a hand-written `.tdd/red/<sha>.txt` with any text passes the test-first check. CI replays each proof itself: for a commit that adds or changes a test, a worktree at the commit's parent with the commit's test files copied in; the test must build and fail there, then pass at the commit. After that, the proof files and tdd-red.sh's file writing are deleted.
+9c. Generated mutants (main chat's decision, Dec 12; after 9b): `scripts/mutate-gen.py` makes mechanical boundary flips in Core files (`<`/`<=`, `>`/`>=`, `==`/`!=`, `&&`/`||`, `min`/`max`, `true`/`false`, a dropped `!`, a dropped `+ 1`/`- 1`), skipping text inside strings. On push it plants only lines the push changed in `Backroom/Core/` and runs the suites that name the file's types; a survivor fails the run unless the commit carries `Equivalent-mutant: <file>:<line>, <why>` (printed in the Gate log like the other trailers). The nightly run sweeps every Core file and writes the survivors per file into `docs/maintainability-map/ledger.tsv`, a burn-down that may only go down: no baseline file. `scripts/mutations.tsv` then keeps only rows for CLAUDE.md rules.
 9. Run the 83 `BackroomTests` files on a simulator in the Mac job. They have never run in CI. Done when song-row-badge renders the real LibrarySongRow on the simulator and its cut-and-stub test is deleted.
 10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
 11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
@@ -102,6 +103,17 @@ Stage 3 needs the owner's Mac:
 - Unit 6, as far as Linux allows: TrackerKit's own XCTest suite (13 tests) runs in the Mac step list through `scripts/tests/trackerkit.test.sh`. It cannot build on Linux (HTTPCache.swift imports CryptoKit) and no Mac has run it yet, so it is unproven: unit 8 checks it. When swift-crypto lands (Stage 2, main chat's decision), move it to the portable list and fold in track-downloader-file and track-downloader-size.
 - Unit 0 (the review of the gate commits, from the main chat): see the list below.
 
+### Unit 0c: third review (main chat, Dec 12)
+1. Done: edge tests for the six plants the review found surviving (ListenClock, EmailCode, ZIPDirectory, WorkSafeWords, ListeningSession, the morning hours) and for FolderTrim and TagFold, plus new suites for FLACTags, OperationText, HistoryModels and SessionArtists; each with a mutation row.
+2. Done: rows that only changed a tuning number or a string were dropped (16); a kept constant row names the CLAUDE.md rule it holds.
+3. Done: generated mutants are unit 9c above.
+4. Done: tdd-red refuses a test script that does not parse or is missing (exit 2), instead of taking the shell's error as red.
+5. Done: `scripts/ci-last-green.sh` fails with its reason when GitHub cannot be asked or answers garbage, and the Gate workflow no longer falls back to checking nothing.
+6. Done: `scripts/mutations-rows.sh` (gate) checks every row of `scripts/mutations.tsv` without building: five fields, the file exists, the text occurs once, the suite file exists.
+7. Done: block comments (`/* */`) are caught by `no_comments_in_cleaned_files` like line comments.
+8. Done: a plant that does not build or crashes counts as "did not build", not as killed, and fails the run.
+Nits done: TagText's 15 MB check is timed, SessionPlaces and ScrubSnap expectations read one fact each.
+
 ### Unit 0b: second review (main chat, Dec 11 evening)
 1. Done: core-package.test.sh skips its UI-import probe on a Mac (the Linux job enforces it).
 2. Done: a timed-out step's whole process group is stopped (perl runner in gate.sh).
@@ -118,7 +130,7 @@ Stage 3 needs the owner's Mac:
 4. Flagged in unit 8 below (needs a Mac): private-symbols and MediaCoreUI's .tbd.
 5. Done: the IPA job packages and uploads the IPA before the Mac list runs, and keeps build.log and gate.log when it fails.
 6. Done: a run says how many steps of the other list it did not run; `.gate-passed` (no reader in the repo) is written only when both lists ran.
-7. Done: every step stops after `AMR_STEP_SECONDS` (900 s, perl alarm, so it works on macOS too) and a failure prints as soon as its step ends. A stopped step's own child processes are not killed.
+7. Done: every step stops after `AMR_STEP_SECONDS` (900 s, perl alarm, so it works on macOS too) and a failure prints as soon as its step ends. Since unit 0b the step's whole process group is stopped with it.
 8. Done: no_raw_font_size also catches a number inside a nested size argument (`max(Design.T.h2, 12)`); six stale baseline entries for it are gone (156 left).
 Nits done: Gate and IPA read with contents-read permissions and keep no checkout token; an empty step list fails; a step listed twice under another spelling (`zsh x` and `x`) is refused; INT and TERM clean up the temp folder.
 

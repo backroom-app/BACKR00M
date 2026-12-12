@@ -363,7 +363,7 @@ custom_rules:
   no_comments_in_cleaned_files:
     name: "Comment in a cleaned file"
     included: "(Backend|Core)/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)|Tests/BackroomCoreTests/"
-    regex: "//"
+    regex: "//|/\\*"
     match_kinds: [comment, doccomment]
     message: "No code comments. Name or type the code instead."
     severity: error

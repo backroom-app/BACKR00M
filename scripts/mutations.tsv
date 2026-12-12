@@ -10,21 +10,16 @@ Backroom/Core/Search/CatalogIdentity.swift	return !a.isEmpty && !b.isEmpty && a 
 Backroom/Core/NowPlaying/ScrubSnap.swift	min(reach, start / 2, (1 - start) / 2)	min(reach, start / 2)	ScrubSnapTests	review: end-side zone
 Backroom/Core/Library/AlbumOrder.swift	if y > bottom - edgeBand { return edgeMaxSpeed	if y > bottom - edgeBand { return -edgeMaxSpeed	AlbumOrderTests	conversion plant: album-order
 Backroom/Core/Models/MusicModels.swift	hasPrefix("video-ssl") == true	hasPrefix("video-ssl") == false	MusicModelsTests	conversion plant: music-models
-Backroom/Core/Clean/CleanRun.swift	case 1: "Found 1 explicit word"	case 1: "Found 1 explicit words"	CleanRunTests	conversion plant: clean-run
 Backroom/Core/Create/BackroomLink.swift	text.first != "0"	text.first != "9"	BackroomLinkTests	conversion plant: backroom-link
-Backroom/Core/Tracker/TrackerRules+Text.swift	minimumRecordingSeconds: TimeInterval = 20	minimumRecordingSeconds: TimeInterval = 21	TrackerTextTests	conversion plant: tracker-text
-Backroom/Core/Support/SafeLog.swift	return "\(error.domain) \(error.code)"	return "\(error.domain) \(error.code) \(error.localizedDescription)"	SafeLogTests	conversion plant: safe-log
-Backroom/Core/Shared/FavoriteSymbol.swift	favorited ? "star.slash" : "star"	favorited ? "star" : "star"	FavoriteSymbolTests	conversion plant: favorite-symbol
-Backroom/Core/Shared/ShareText.swift	return card(title, artist) + "\n\n" + list	return card(title, artist) + "\n" + list	ShareTextTests	conversion plant: share-text
+Backroom/Core/Support/SafeLog.swift	return "\(error.domain) \(error.code)"	return "\(error.domain) \(error.code) \(error.localizedDescription)"	SafeLogTests	rule: errors log SafeLog.error(error), domain and code only
+Backroom/Core/Shared/FavoriteSymbol.swift	favorited ? "star.slash" : "star"	favorited ? "star" : "star"	FavoriteSymbolTests	rule: favorite stars come only from FavoriteSymbol
 Backroom/Core/Search/AlbumFactsRules.swift	notes != nil || artworkURL != nil	notes != nil	AlbumFactsKeptTests	conversion plant: album-facts-kept
 Backroom/Core/Shared/SongLength.swift	seconds.isFinite, seconds >= 0, seconds <= longest	seconds.isFinite, seconds >= -10, seconds <= longest	TrackerLengthTests	conversion plant: tracker-length
 Backroom/Core/Duplicates/DuplicateFinder.swift	a.codec == b.codec, !a.codec.isEmpty else	a.codec == b.codec else	DuplicateFinderTests	conversion plant: duplicate-finder
-Backroom/Core/Clean/CleanPlan.swift	static let shortestWord = 0.12	static let shortestWord = 0.05	CleanWordsTests	conversion plant: clean-words
 Backroom/Core/Tracker/TrackerRules+Text.swift	return (rest, featured)	return (title, featured)	TitleFeatureTests	conversion plant: title-feature
 Backroom/Core/Clean/CleanPrint.swift	let same = lengthMatches && envelopeGap <= envelopeLimit && bandGap <= bandLimit	let same = envelopeGap <= envelopeLimit && bandGap <= bandLimit	CleanPrintTests	conversion plant: clean-print
 Backroom/Core/Library/ArtistCredits.swift	guard parts.count > 1 else { return trimmed }	guard parts.count > 1 else { return "" }	ArtistCreditsTests	conversion plant: artist-credits
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	case .estimating, .downloading: .cancel	case .estimating, .downloading: .start	DownloadPhaseTests	conversion plant: download-phase
-Backroom/Core/Search/SearchSwipeModel.swift	let pulled = max(0, dragged) * 0.45	let pulled = max(0, dragged) * 0	SearchSwipeTests	conversion plant: search-swipe
 Backroom/Core/AudioFiles/FramedAudioCut.swift	guard lead + head.length <= frame.range.upperBound - 2 else	guard lead + head.length <= frame.range.lowerBound else	FlacCutShortTests	conversion plant: flac-cut-short
 Backroom/Core/Clean/DemucsLayout.swift	if inside < 0 { return -inside }	if inside < 0 { return -inside - 1 }	DemucsLayoutTests	conversion plant: demucs-layout
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	static func countsAsDuplicate(isVideo: Bool) -> Bool { !isVideo }	static func countsAsDuplicate(isVideo: Bool) -> Bool { isVideo }	DownloadedVideosTests	conversion plant: downloaded-videos
@@ -33,15 +28,13 @@ Backroom/Core/Library/VersionedMemo.swift	if version != current {	if version == 
 Backroom/Core/Search/ArtistPage.swift	page.bornDate = new.bornDate ?? old?.bornDate	page.bornDate = new.bornDate	ArtistPageKeptTests	conversion plant: artist-page-kept
 Backroom/Core/Library/ArchiveTitle.swift	return rest.isEmpty ? title : rest	return rest	ArchiveTitleTests	conversion plant: archive-title
 Backroom/Core/Artwork/RegistryPrune.swift	guard !liveKeys.isEmpty else { return registry }	guard liveKeys.isEmpty else { return registry }	RegistryPruneTests	conversion plant: registry-prune
-Backroom/Core/Modules/ModuleMoves.swift	static let youtubeMusicDirect = "https://raw.githubusercontent.com/backroom-app/streaming/	static let youtubeMusicDirect = "https://raw.githubusercontent.com/backroom-app/streaming2/	ModuleMovesTests	conversion plant: module-moves
 Backroom/Core/Lyrics/LyricMatch.swift	firstIndex(where: { $0.contains(needle) })	firstIndex(where: { $0.hasPrefix(needle) })	LyricMatchTests	conversion plant: lyric-match
-Backroom/Core/Library/MusicFolderChange.swift	$0.hasPrefix(".") }) else { return false }	$0.hasPrefix("#") }) else { return false }	MusicFolderChangeTests	conversion plant: music-folder-change
+Backroom/Core/Library/MusicFolderChange.swift	$0.hasPrefix(".") }) else { return false }	$0.hasPrefix("#") }) else { return false }	MusicFolderChangeTests	rule: which music folder changes count lives in MusicFolderChange
 Backroom/Core/Shared/Picture.swift	return (square * square + square * max(0, width)).squareRoot() - square	return (square * square + square * max(0, width)).squareRoot() - square - 1	PictureNestTests	conversion plant: picture-nest
 Backroom/Core/Downloads/DownloadReuse.swift	return soundSame == true	return soundSame != false	DownloadReuseTests	conversion plant: download-reuse
 Backroom/Core/Shared/BottomStack.swift	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap - 1)	BottomStackTests	conversion plant: bottom-stack
 Backroom/Core/History/PlaceNames.swift	let east = min(across, 360 - across) * squeeze	let east = across * squeeze	SessionPlacesTests	conversion plant: session-places
 Backroom/Core/Album/AlbumShelf.swift	if keptNames.contains(key) { continue }	if !keptNames.contains(key) { continue }	AlbumShelfTests	conversion plant: album-shelf
-Backroom/Core/Create/EmailCode.swift	static let longest = 10	static let longest = 9	EmailCodeTests	conversion plant: email-code
 Backroom/Core/Import/LibraryImportFile.swift	host.hasSuffix("spotify.com")	host.hasSuffix("com")	LibraryImportTests	conversion plant: library-import
 Backroom/Core/Library/PageDotsPlacement.swift	if popupOpen && openProgress <= 0 { return 0 }	if popupOpen && openProgress < 0 { return 0 }	PageDotsTests	conversion plant: page-dots
 Backroom/Core/Library/MusicFolderChange.swift	scannedOnce || wasOff	scannedOnce && wasOff	FolderWatchRescanTests	conversion plant: folder-watch-rescan
@@ -52,24 +45,20 @@ Backroom/Core/Shared/ToastTop.swift	if nowPlayingOpen { return safeTop }	if nowP
 Backroom/Core/Modules/ModuleMoves.swift	if loaded.contains(declared)	if !loaded.contains(declared)	ModuleReloadIdTests	conversion plant: module-reload-id
 Backroom/Core/Artwork/ArtworkLimits.swift	return (200..<300).contains(status)	return (200..<299).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
 Backroom/Core/History/PlaySessions.swift	calendar.dateInterval(of: .weekOfYear, for: now)	calendar.dateInterval(of: .day, for: now)	HistorySessionsTests	conversion plant: history-sessions
-Backroom/Core/Artwork/ArtworkLimits.swift	static let motionVariantSide = 1200	static let motionVariantSide = 1201	ArtworkDownloadTests	conversion plant: artwork-download
-Backroom/Core/Search/ArtistPhotoRules.swift	static let flatTolerance = 24	static let flatTolerance = 0	ArtistPhotoSourcesTests	conversion plant: artist-photo-sources
+Backroom/Core/Search/ArtistPhotoRules.swift	static let flatTolerance = 24	static let flatTolerance = 0	ArtistPhotoSourcesTests	rule: artist photo falls back when Apple's is blank or one flat color
 Backroom/Core/Albums/SoundMatchLimits.swift	tries < mostTries	tries <= mostTries	SoundMatchLimitsTests	conversion plant: sound-match-limits
 Backroom/Core/Create/DropUpload.swift	try? FileManager.default.removeItem(at: url)	_ = url	DropUploadTests	conversion plant: drop-upload
 Backroom/Core/Artist/ArtistSectionOrder.swift	order.map(\.rawValue)	order.reversed().map(\.rawValue)	ArtistSectionOrderTests	conversion plant: artist-section-order
-Backroom/Core/Support/AddressCheck.swift	id.count <= 64 else	id.count <= 640 else	ArtistLogoFileTests	conversion plant: artist-logo-file
-Backroom/Core/History/HistoryText.swift	("Left in Queue", hasCurrent	("Left in Que", hasCurrent	SessionPageTests	conversion plant: session-page
-Backroom/Core/Library/FavoritesFile.swift	["module.", "catalog.",	["modulex.", "catalog.",	FavoritesFileTests	conversion plant: favorites-file
+Backroom/Core/History/HistoryText.swift	("Left in Queue", hasCurrent	("Left in Que", hasCurrent	SessionPageTests	rule: session page says Left in Queue
 Backroom/Core/Artwork/PictureAddress.swift	side(url).map { min(wanted, $0) } ?? wanted	side(url).map { max(wanted, $0) } ?? wanted	PictureAddressTests	conversion plant: picture-address
 Backroom/Core/Stats/StatsGraphHold.swift	(x / (width / CGFloat(count))).rounded(.down)	(x / (width / CGFloat(count))).rounded(.up)	StatsGraphHoldTests	conversion plant: stats-graph-hold
 Backroom/Core/Support/AddressCheck.swift	host.hasSuffix("." + domain)	host.hasSuffix(domain)	StreamGatedHostTests	conversion plant: stream-gated-host
-Backroom/Core/Artwork/ArtworkLimits.swift	static let motionPieces = 64	static let motionPieces = 65	MotionCoverTests	conversion plant: motion-cover
 Backroom/Core/Modules/ModuleMoves.swift	        sealedPrefix + setting	        setting	ModuleSettingsSealedTests	conversion plant: module-settings-sealed
 Backroom/Core/Store/SealedPlace.swift	return (main, copy)	return (old, copy)	SealedPlaceTests	conversion plant: sealed-place
 Backroom/Core/Library/ScanProgressList.swift	byKey[Self.identityKey(track)] = track	byKey[Self.identityKey(track)] = byKey[Self.identityKey(track)] ?? track	ScanProgressTests	conversion plant: scan-progress
 Backroom/Core/NowPlaying/ScrubSnap.swift	let buzz = !snapped	let buzz = true	ScrubSnapTests	conversion plant: scrub-snap
 Backroom/Core/Modules/ModuleMoves.swift	        settings + Data(key.utf8).base64EncodedString()	        Data(key.utf8).base64EncodedString()	ModuleSettingsTests	conversion plant: module-settings
-Backroom/Core/Shared/Picture.swift	let own = side * Design.Shared.pictureCornerShare	let own = side * Design.Shared.pictureCornerShare * 2	PictureShapeTests	conversion plant: picture-shape
+Backroom/Core/Shared/Picture.swift	let own = side * Design.Shared.pictureCornerShare	let own = side * Design.Shared.pictureCornerShare * 2	PictureShapeTests	rule: a picture's corner is a fixed share of its size
 Backroom/Core/Support/AddressCheck.swift	return path.hasPrefix(base.hasSuffix("/") ? base : base + "/")	return path.hasPrefix(base)	ArtworkFileInsideTests	conversion plant: artwork-file-inside
 Backroom/Core/Artist/ArtistSongSource.swift	case .trackers: [.tracker]	case .trackers: [.tracker, .apple]	ArtistSongSourceTests	conversion plant: artist-song-source
 Backroom/Core/Shared/SongLength.swift	$0.doubleValue / 1000	$0.doubleValue / 100	ModuleSongLengthTests	conversion plant: module-song-length
@@ -77,16 +66,11 @@ Backroom/Core/Shared/SongLength.swift	guard let seconds = usable(seconds), secon
 Backroom/Core/Lyrics/LyricMatch.swift	first { $0.isSynced && $0.offered != true }	first { $0.isSynced }	LyricPickTests	conversion plant: lyric-pick
 Backroom/Core/Library/PageDotsPlacement.swift	y: lane.maxY - container.minY - pillHeight / 2	y: lane.maxY * 0.5 - container.minY - pillHeight / 2	SwipeNoChaseTests	conversion plant: swipe-no-chase
 Backroom/Core/Library/PlayHistoryList.swift	heard >= shortest	heard > shortest	PlayHistoryTests	conversion plant: play-history
-Backroom/Core/Library/ZIPDirectory.swift	static let maxEntries = 10_000	static let maxEntries = 1	ZipLimitsTests	conversion plant: zip-limits
-Backroom/Core/Library/LibraryPinList.swift	static let limit = 8	static let limit = 7	LibraryPinsTests	conversion plant: library-pins
+Backroom/Core/Library/LibraryPinList.swift	static let limit = 8	static let limit = 7	LibraryPinsTests	rule: Library pins hold at most 8
 Backroom/Core/Search/ArtistPhotoRules.swift	static func shouldSave(_ template: String) -> Bool { !template.isEmpty }	static func shouldSave(_ template: String) -> Bool { template.isEmpty }	ArtistPhotoTests	conversion plant: artist-photo
-Backroom/Core/Support/TagText.swift	static let longest = 500	static let longest = 400	TagTextTests	conversion plant: tag-text
-Backroom/Core/Library/HomePage.swift	static let topBarSlots = 2	static let topBarSlots = 1	FloatingCircleTests	conversion plant: floating-circle
 Backroom/Core/Lyrics/LyricSidecar.swift	source != label	source == label	LyricSidecarTests	conversion plant: lyric-sidecar
 Backroom/Core/Onboarding/TipRule.swift	works && !target.isNull	!target.isNull	TipRuleTests	conversion plant: tip-rule
 Backroom/Core/Artist/ArtistReleaseList.swift	owned[key(entry.title)] ?? entry	entry	ArtistReleaseListTests	conversion plant: artist-release-list
-Backroom/Core/Store/StableJSON.swift	encoder.outputFormatting = [.sortedKeys]	encoder.outputFormatting = [.prettyPrinted]	SavedJsonNumbersTests	conversion plant: saved-json-numbers
-Backroom/Core/Modules/ModuleMoves.swift	anyOrigin(moduleID: moduleID) + origin + "."	anyOrigin(moduleID: moduleID) + origin + "!"	ModuleOriginTests	conversion plant: module-origin
 Backroom/Core/Support/AddressCheck.swift	url.host?.lowercased() == "music.apple.com"	url.host?.lowercased().hasPrefix("music.apple.com") == true	AppleMusicLinkTests	conversion plant: apple-music-link
-Backroom/Core/Shared/InitialLetter.swift	side * Design.Shared.initialLetterShare	side * Design.Shared.initialLetterShare + 1	InitialLetterTests	conversion plant: initial-letter
+Backroom/Core/Shared/InitialLetter.swift	side * Design.Shared.initialLetterShare	side * Design.Shared.initialLetterShare + 1	InitialLetterTests	rule: the initial letter keeps one share of the circle
 Backroom/Core/NowPlaying/NowPlayingPlacement.swift	        guard !artRest.isEmpty else { return .zero }	        guard artRest.isEmpty else { return .zero }	NpPlacementTests	conversion plant: np-placement

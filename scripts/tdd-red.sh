@@ -3,8 +3,20 @@ root=${AMR_TDD_ROOT:-${0:A:h}/..}
 cd $root || exit 1
 test=$1
 [[ -f $test ]] || { print -r -- "usage: scripts/tdd-red.sh scripts/tests/<name>.test.sh | Tests/BackroomCoreTests/<Name>.swift"; exit 2 }
+if [[ $test == scripts/tests/* ]]; then
+  shell=$(head -1 $test | sed -nE 's|^#!.*/(env )?([a-z]+).*|\2|p')
+  if ! syntax=$(${shell:-zsh} -n $test 2>&1); then
+    print -r -- "$syntax"
+    print -r -- "not red: $test does not parse (${shell:-zsh} -n). A red proof must come from the test's own checks failing."; exit 2
+  fi
+fi
 out=$(zsh ${0:A:h}/test-run.sh $test 2>&1); code=$?
 [[ $code -eq 2 && $test != scripts/tests/* ]] && { print -r -- "$out"; exit 2 }
+missing=$(print -r -- "$out" | grep -iE '(no such file or directory|command not found|permission denied): ' | head -3)
+if [[ $code -eq 126 || $code -eq 127 || -n $missing ]]; then
+  print -r -- "$out" | tail -5
+  print -r -- "not red: $test stopped with exit $code (a command it runs is missing or cannot run). A guard's test must fail on a planted violation, not on a missing script."; exit 2
+fi
 if [[ $code -eq 0 ]]; then
   print -r -- "$out" | tail -5
   print -r -- "not red: $test passes, so it doesn't catch the bug. Make it fail for the bug first."; exit 1

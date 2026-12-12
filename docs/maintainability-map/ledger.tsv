@@ -444,3 +444,7 @@ test	Tests/BackroomCoreTests/RecordingPickTests.swift	new	181bad93	kills the len
 guard	scripts/mutations.sh	new	181bad93	plants every row of scripts/mutations.tsv; nightly workflow
 guard	scripts/test-run.sh	new	e6236c02	runs one test; refuses a Swift test that does not build or runs none
 test	scripts/tests/private-symbols.test.sh	new	8564e6b0	export-list fixture: real names green, made-up name red
+guard	scripts/mutations-rows.sh	new	0c	every mutations.tsv row has five fields, its file, its text once and its suite
+test	scripts/tests/mutations-rows.test.sh	new	0c	good rows green; missing file, text twice, missing suite red
+test	scripts/tests/ci-last-green.test.sh	new	0c	stand-in GitHub API: green head found; 500 and garbage fail
+test	scripts/tests/no-comments-lint.test.sh	new	0c	a block comment in a Core test is a lint error

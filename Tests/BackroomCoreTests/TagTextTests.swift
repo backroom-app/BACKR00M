@@ -2,6 +2,7 @@ import Foundation
 import Testing
 @testable import BackroomCore
 
+@Suite(.timeLimit(.minutes(1)))
 struct TagTextTests {
     @Test func tagText() {
         let cap = TagText.longest
@@ -26,13 +27,13 @@ struct TagTextTests {
         let spaces = "A" + String(repeating: " ", count: 200_000) + "B"
         #expect(TagText.cappedLine(spaces).count == cap, "a huge run of spaces is cut to the cap")
         let feature = "A ft" + String(repeating: " ", count: 3_000) + "x\ny"
-        #expect(TagText.cappedLine(feature).contains("\n") == false, "a long feature credit loses the text after its line break")
+        #expect(!TagText.cappedLine(feature).contains("\n"), "a long feature credit loses the text after its line break")
 
-        let started = Date()
         let huge = String(repeating: "q, ", count: 5_000_000)
-        _ = TagText.capped(huge)
-        _ = TagText.cappedLine(huge)
-        #expect(((Date().timeIntervalSince(started) < 5)), "capping 15 MB of tag text is quick")
+        timed("capping 15 MB of tag text", under: 5) {
+            _ = TagText.capped(huge)
+            _ = TagText.cappedLine(huge)
+        }
 
         let normal = MediaItem(id: "1", title: "Song (feat. X)", artistName: "Tyler, The Creator", albumTitle: "Album",
                                albumArtistName: "Earth, Wind & Fire", duration: 200, artworkURL: nil,
