@@ -16,6 +16,9 @@ A guard or lint is deleted only when its replacement catches everything it caugh
 3. Then the one-state series. Done locally and set aside (never pushed; local ref `onestate-local` at 2e4bf909 in the worktree, on top of ec16bfa8): bbba8089 fixtures, 5b7a1851 apply(_:reported:) with library-apply.test.sh (red proof b293ca61), 9c8d5715 remove (unreported), 782801a1 rename, 20fbc934 delete, 2e4bf909 reorder. Left before that push: create (caller makes the UUID; `create(id:name:)`), add (PlaylistsView x2, PlaylistHistoryView), move (PlaylistsView x2), the async history entry on LibraryState (HistoryStore:411, :428), the three unheld favorite sites (BackroomAccessories x2, LocalArtistCatalogView) with `reported: false`, then two fresh reviewer subagents, then push alone. Table: `docs/maintainability-map/one-state-table.md`. Held callers and the token commit after the bug branch lands.
 4. H1 (one hashing path), family A, family B; G1 and Q2 step 3 (past the terms screen, one picture per named screen, no fixed waits, one screen list) in CI waits.
 
+## Scoreboard note
+The scoreboard counted only tests with grep or rg and the text "Backroom/" (63). Counting every gated test that reads app files as text (grep, rg, awk, sed or perl on Backroom, $app or $root, including the ones that cut code out of app files to compile it) gives 159 on Dec 12: that is the true starting number for retiring source-text tests.
+
 ## Known limits written down
 - tdd-red cannot prove a change to a test's fixture folder (review row quality-q5-2): such commits carry No-test quoting the red build error.
 - A commit that edits `.github/` can skip the Gate's extra test-first step; tdd-check lists every such commit.
