@@ -97,8 +97,8 @@ scripts/tests/network-path-builds.test.sh
 scripts/artwork-download-one-path.sh
 scripts/tests/artwork-download-one-path.test.sh
 scripts/tests/no-public-personal-log.test.sh
-scripts/release-nslog.sh
-scripts/tests/release-nslog.test.sh
+scripts/must-not-compile.sh
+scripts/tests/must-not-compile.test.sh
 scripts/sealed-store-not-in-documents.sh
 scripts/tests/sealed-store-not-in-documents.test.sh
 scripts/tests/sealed-place.test.sh

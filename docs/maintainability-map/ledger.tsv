@@ -43,7 +43,7 @@ guard	scripts/sheet-heights.sh	old	47224973
 guard	scripts/one-playlist-diff.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
 guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
 guard	scripts/artwork-download-one-path.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/release-nslog.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
+guard	scripts/release-nslog.sh	compiler	F1	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift); deleted with its test and baseline
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
@@ -71,7 +71,7 @@ guard	scripts/tests-leave-app-tree-alone.sh	old	47224973
 guard	scripts/one-work.sh	old	47224973	
 guard	scripts/one-state.sh	old	47224973	
 guard	scripts/one-local-id.sh	old	47224973	
-guard	scripts/shared-pieces-left.sh	deleted	Q0	folded into scripts/scoreboard.sh
+guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
 guard	scripts/no-build-wait-loops.sh	old	47224973	
 guard	scripts/tests-own-temp.sh	old	47224973	
 guard	scripts/np-no-touch-trackers.sh	old	47224973	
@@ -325,7 +325,7 @@ test	scripts/tests/function-deploy.test.sh	old	47224973
 test	scripts/tests/create-song-length.test.sh	old	47224973	
 test	scripts/tests/artwork-download-one-path.test.sh	old	47224973	
 test	scripts/tests/no-public-personal-log.test.sh	old	47224973	
-test	scripts/tests/release-nslog.test.sh	old	47224973	
+test	scripts/tests/release-nslog.test.sh	deleted	F1	goes with its guard
 test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973	
 test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
 test	scripts/tests/create-own-session.test.sh	old	47224973	
@@ -370,7 +370,7 @@ test	scripts/tests/workflow-hooks.test.sh	old	47224973
 test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973	
 test	scripts/tests/one-work.test.sh	old	47224973	
 test	scripts/tests/one-local-id.test.sh	old	47224973	
-test	scripts/tests/shared-pieces-left.test.sh	deleted	Q0	renamed to scoreboard.test.sh
+test	scripts/tests/shared-pieces-left.test.sh	deleted	c3413437	renamed to scoreboard.test.sh
 test	scripts/tests/one-state.test.sh	old	47224973	
 test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
 test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
@@ -462,5 +462,8 @@ test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	8884d95b	added i
 test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
 test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
 test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	8884d95b	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
-guard	scripts/scoreboard.sh	new	Q0	prints the restructuring numbers; checks TODO.md's shared-pieces line
-test	scripts/tests/scoreboard.test.sh	new	Q0	
+guard	scripts/scoreboard.sh	new	c3413437	prints the restructuring numbers; checks TODO.md's shared-pieces line
+test	scripts/tests/scoreboard.test.sh	new	c3413437	
+guard	scripts/must-not-compile.sh	new	F1	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
+test	scripts/tests/must-not-compile.test.sh	new	F1	
+guard	scripts/must-not-compile-ios.sh	new	F1	tool, Mac list: the same snippets against the iOS Simulator SDK
