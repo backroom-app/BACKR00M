@@ -517,7 +517,7 @@ extension View {
     }
 }
 
-private struct ShownPageScrollTracker: UIViewRepresentable {
+private struct ShownPageScrollTracker: TouchlessRepresentable {
     let page: Int
 
     func makeUIView(context: Context) -> TrackerView { TrackerView() }

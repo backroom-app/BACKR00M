@@ -444,7 +444,7 @@ struct TiltedCapsule: Shape {
     }
 }
 
-struct RowUnclip: UIViewRepresentable {
+struct RowUnclip: TouchlessRepresentable {
     func makeUIView(context: Context) -> UnclipView {
         UnclipView()
     }

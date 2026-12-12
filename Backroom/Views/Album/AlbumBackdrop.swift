@@ -35,7 +35,7 @@ final class DiscBackdropTops {
     var tops: [Int: CGFloat] = [:]
 }
 
-struct AlbumBackdrop: UIViewRepresentable {
+struct AlbumBackdrop: TouchlessRepresentable {
     let url: URL?
 
     func makeUIView(context: Context) -> TouchlessView {
