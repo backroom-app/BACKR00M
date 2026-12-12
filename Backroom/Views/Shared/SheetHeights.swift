@@ -71,7 +71,7 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
     var onFooterHeight: (CGFloat) -> Void = { _ in }
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
-    @State private var footerHeight: CGFloat?
+    @State private var row = SheetFit.Footer.Row()
 
     var body: some View {
         VStack(spacing: 0) {
@@ -81,12 +81,12 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
                     .padding([.horizontal, .bottom], Design.Space.ml)
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
-                footerHeight = $0
+                row.measured($0)
                 onFooterHeight($0)
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)
-        .preference(key: SheetFooterHeight.self, value: SheetFit.Footer.of(footerHeight))
+        .preference(key: SheetFooterHeight.self, value: row.footer)
     }
 }
 
