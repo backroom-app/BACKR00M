@@ -36,10 +36,22 @@ extension ExplicitBadge {
         ExplicitBadge(letter: CleanBadge.letter(for: id))
     }
 
+    static func song(shown: SongShown?) -> ExplicitBadge {
+        ExplicitBadge(letter: shown?.rating == .cleaned ? "C" : "E")
+    }
+
     @MainActor
     static func list(_ id: String? = nil) -> ExplicitBadge {
+        list(letter: CleanBadge.letter(for: id))
+    }
+
+    static func list(shown: SongShown) -> ExplicitBadge {
+        list(letter: shown.rating == .cleaned ? "C" : "E")
+    }
+
+    private static func list(letter: String) -> ExplicitBadge {
         ExplicitBadge(width: 12, height: 12, cornerRadius: Design.Shared.explicitBadgeListCorner, fontSize: 9.4,
-                      fill: Palette.explicitBadge, blend: .normal, letter: CleanBadge.letter(for: id))
+                      fill: Palette.explicitBadge, blend: .normal, letter: letter)
     }
 
     @MainActor

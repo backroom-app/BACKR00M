@@ -34,7 +34,8 @@ enum AlbumPresentation {
             // by definition; catalog tracks are offline only once their
             // download recorded a remote->local path.
             isOffline: track.source.isLocalFile
-                || AlbumDownloads.isSaved(track)
+                || AlbumDownloads.isSaved(track),
+            item: track
         )
     }
 
@@ -172,7 +173,8 @@ enum AlbumPresentation {
                 artists: artistLine.isEmpty ? nil : artistLine,
                 isMusicVideo: track.listsAsMusicVideo,
                 previewOnly: DownloadPlan.isPreviewOnly(track),
-                coverInRow: true
+                coverInRow: true,
+                item: track
             )
         }
         return Album(

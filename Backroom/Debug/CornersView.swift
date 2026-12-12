@@ -77,7 +77,7 @@ struct CornersView: View {
                 }
             }
             Section("Library · song row") {
-                LibrarySongRow(song: item)
+                LibrarySongRow(song: item, shown: LibraryState.shared.shown(item))
             }
         }
     }

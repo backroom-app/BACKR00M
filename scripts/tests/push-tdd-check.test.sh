@@ -41,6 +41,10 @@ run "zsh scripts/notes-check.sh; git push origin HEAD:main" $repo; code=$?
 badfull=$(git -C $repo rev-parse HEAD)
 AMR_TDD_ASK="echo AMR_TDD_GREEN=$badfull" run "git push origin main" $repo; code=$?
 [[ $code -eq 0 ]] || { print -r -- "FAIL: a commit GitHub lists as green (a landed branch's tip) is checked again from the remote head and refused (exit $code): $(head -3 $tmpdir/err)"; fail=1 }
+nogh=$tmpdir/nogh; mkdir -p $nogh
+for d in $path; do for f in $d/*(N-*); do [[ ${f:t} == gh || -e $nogh/${f:t} ]] || ln -s $f $nogh/${f:t}; done; done
+GH_TOKEN= PATH=$nogh AMR_TDD_ASK="echo AMR_TDD_GREEN=$badfull" run "git push origin main" $repo; code=$?
+[[ $code -eq 0 ]] || { print -r -- "FAIL: on a machine without the gh tool (and no GH_TOKEN), the green commits GitHub lists were dropped and a landed branch's tip was refused (exit $code): $(head -3 $tmpdir/err)"; fail=1 }
 AMR_TDD_ASK="false" run "git push origin main" $repo; code=$?
 [[ $code -eq 2 ]] || { print -r -- "FAIL: when GitHub cannot be asked, the check from the remote head alone was skipped (exit $code)"; fail=1 }
 
