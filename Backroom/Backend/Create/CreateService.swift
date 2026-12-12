@@ -390,7 +390,7 @@ final class CreateService: ObservableObject {
 
         let known: [MediaItem] = player.queue + PlayHistoryStore.shared.entries.map(\.item)
         let playlistItems: [MediaItem] = PlaylistStore.shared.playlists.flatMap(\.items)
-        let favorites = FavoritesStore.shared.storedItems.filter(isCreate)
+        let favorites = LibraryState.shared.favoriteSongs.filter(isCreate)
         for id in Set((known + playlistItems + favorites).filter(isCreate).map(\.id)) {
             if let file = PreloadStore.fileURL(for: id) { PreloadStore.remove(file) }
         }
