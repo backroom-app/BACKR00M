@@ -193,7 +193,7 @@ Backroom/Core/Shared/Hashing.swift	Array(SHA256.hash(data: data))	Array(SHA512.h
 Backroom/Core/Shared/ErrorNotice.swift	guard !error.isCancellation else { return nil }	_ = error	ErrorNoticeTests	review P1: a cancelled request gives no notice text (CLAUDE.md: a cancelled request never becomes a notice)
 Backroom/Core/Shared/ErrorNotice.swift	return text.isEmpty ? nil : text	return text	ErrorNoticeTests	review P1: an empty description is no notice
 Backroom/Core/Shared/ErrorNotice.swift	text(error).map(wrap)	text(error)	ErrorNoticeTests	review P1: the wrapped notice keeps the screen's words
-Backroom/Core/Create/DropUpload.swift	if let reason = Notice.error(error) { failure = "\(name: url.lastPathComponent): \(reason)" }	failure = "\(name: url.lastPathComponent): \(name: error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
+Backroom/Core/Create/DropUpload.swift	if let reason = Notice.error(error) {	if let reason = Optional<Notice>("\(name: error.localizedDescription)") {	DropUploadTests	review P1: an upload stopped on purpose is no failure
 Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
@@ -306,3 +306,6 @@ Backroom/Core/Shared/BarMotion.swift	y2: curve.y2, seconds: found.seconds)	y2: c
 Backroom/Core/Shared/BarMotion.swift	.curve(x1: curve.x1, y1: curve.y1,	.curve(x1: curve.x1, y1: curve.x1,	BarWatchTests	tests-3: the bar's curve is copied with a wrong control point
 Backroom/Core/Shared/BarMotion.swift	case position, bounds, transform, opacity, hidden	case position, bounds, opacity, hidden	BarWatchTests	guards-3: a bar that scales or slides by transform is not watched
 Backroom/Core/Shared/LoadingRing.swift	transform(at: date.timeIntervalSinceReferenceDate, side: side)	transform(at: 0, side: side)	LoadingRingTests	tests-4: every frame draws the ring at one moment, so it never moves
+Backroom/Core/Create/DropUpload.swift	if first == nil { first = "\(name: url.lastPathComponent): \(reason)" }	first = "\(name: url.lastPathComponent): \(reason)"	DropUploadTests	tests-8: with several failures the notice names the last one, not the first picked
+Backroom/Core/Create/DropUpload.swift	return failed == 1 ? first : "\(failed) files didn't upload. \(first)"	return first	DropUploadTests	tests-8: several failures read as one, so the others are never mentioned
+Backroom/Core/Create/DropUpload.swift	                    failed += 1	                    failed = max(failed, 1)	DropUploadTests	tests-8: failures after the first are not counted, so several read as one
