@@ -50,7 +50,7 @@ Declared: `Backend/Lyrics/LyricLockScreenService.swift:5`
 
 Used by 2 files: `Backend/Playback/MusicBackend.swift` 9, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkDiary, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator
+Uses: ArtworkDiary, Covers, LyricVideoStore, LyricsService, MediaItem, ModSettings, MusicBackend, PlaybackCoordinator
 
 - `static let shared` (Backend/Lyrics/LyricLockScreenService.swift:6)
 - `func follow(_ player: PlaybackCoordinator)` (Backend/Lyrics/LyricLockScreenService.swift:20)
@@ -281,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:72`
-- Covers: `Backend/Artwork/Covers.swift:52`
+- Covers: `Backend/Artwork/Covers.swift:53`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 

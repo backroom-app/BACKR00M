@@ -109,7 +109,7 @@ Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/M
 
 Used by 16 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
 
-Uses: AnimatedArtworkService, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader, Work
+Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader, Work
 
 - `static let shared` (Backend/Modules/ModuleRegistry.swift:8)
 - `private(set) var installed: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:10)
@@ -144,7 +144,7 @@ Declared: `Backend/Modules/ModuleRegistry.swift:38`
 
 Used by 1 files: `Views/Settings/ModulesView.swift` 2
 
-Uses: AnimatedArtworkService, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader
+Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader
 
 - `var id: String` (Backend/Modules/ModuleRegistry.swift:39)
 - `let name: String` (Backend/Modules/ModuleRegistry.swift:40)
@@ -159,7 +159,7 @@ Declared: `Backend/Modules/ModuleRegistry.swift:15`
 
 Used by: no other file.
 
-Uses: AnimatedArtworkService, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader
+Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, StreamAssetLoader
 
 - `var id: String` (Backend/Modules/ModuleRegistry.swift:16)
 - `let moduleID: String` (Backend/Modules/ModuleRegistry.swift:17)
