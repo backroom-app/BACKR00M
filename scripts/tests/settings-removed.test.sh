@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-settings=Backroom/Views/Settings/BackendSettingsView.swift
+app=Backroom
+settings=$app/Views/Settings/BackendSettingsView.swift
 for word in 'Library grid' 'Waveform playback bar' 'colorful context menus'; do
   grep -q "$word" $settings && { print "Settings no longer offers \"$word\" (owner, Dec 12)"; fail=1 }
 done
