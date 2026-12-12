@@ -355,7 +355,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:346`
+- LibraryState: `Backend/State/LibraryState.swift:360`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -412,7 +412,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorite (2 types)
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:25`
-- LibraryWriter: `Backend/State/LibraryState.swift:68`
+- LibraryWriter: `Backend/State/LibraryState.swift:70`
 
 ### frames (5 types)
 
@@ -542,7 +542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:268`
+- LibraryState: `Backend/State/LibraryState.swift:275`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -559,7 +559,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:295`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
 
 ### rows (19 types)

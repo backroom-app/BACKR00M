@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Search`: 4 files, 9 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (14), Core-Shared (11), Backend-Search (10), Backend-Library (4), Debug (4), Views-Album (4), Backend-Work (3), Core-Search (3), Views-Library (3), Backend-Modules (2), Core-Models (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Library (1), Core-Lyrics (1), Core-SongState (1), Core-Support (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (14), Core-Shared (11), Backend-Search (10), Debug (4), Views-Album (4), Backend-Library (3), Backend-Work (3), Core-Search (3), Views-Library (3), Backend-Modules (2), Core-Models (2), Views-Artist (2), Backend-Downloads (1), Backend-Import (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-State (1), Core-Library (1), Core-Lyrics (1), Core-SongState (1), Core-Support (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (3).
 
@@ -107,7 +107,7 @@ Declared: `Views/Search/SearchView.swift:8`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, DatabaseStore, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSwipeModel, SearchTapGuardBox, SearchView, SearchView.SearchScope, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSwipeModel, SearchTapGuardBox, SearchView, SearchView.SearchScope, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 - `static var query` (Views/Search/SearchView.swift:9)
 - `static var closedByTap` (Views/Search/SearchView.swift:10)
@@ -121,7 +121,7 @@ Declared: `Views/Search/SearchView.swift:20`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, DatabaseStore, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/Search/SearchView.swift:97)
 
@@ -131,7 +131,7 @@ Declared: `Views/Search/SearchView.swift:25`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, DatabaseStore, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDownloads, AlbumPageDismiss, AlbumPresentation, AlbumZoomGrid, AppleSearchRanking, AppleSearchRanking.CatalogItem, ArtistMenu, ArtistPhotoView, ArtworkView, ClipRelease.Link, Design, Design.Control, Design.Corner, Design.List, Design.Page, Design.Search, Design.Space, Design.TextSize, ExplicitBadge, FileStorage, FrameHitchMeter, GlassField, GlassFieldBox, GlassSwitcher, KeyboardPeek, LastTouch, LibrarySearch.Hit, LibraryState, ListFadeMask, LocalAlbum, LocalSearchIndex, LyricSearchIndex, LyricsService, MediaItem, ModuleRegistry, ModuleSearchSection, NativeDotsMenu, Notice, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlinePlaylistView, PageSwipeDrag, Palette, RecentSearches, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchQuery, SearchRepeat, SearchService, SearchService.SearchRow, SearchService.Section, SearchSession, SearchSwipeModel, SearchTapGuardBox, ShareKit, ShareText, SongShown, StartPlayback, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 Cases: appleMusic, library, lyrics
 
@@ -248,7 +248,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:676`
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 
