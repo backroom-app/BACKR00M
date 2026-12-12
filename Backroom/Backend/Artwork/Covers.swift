@@ -41,9 +41,12 @@ enum Covers {
     }
 
     static func prefetch(_ urls: [URL], pixels: Int, inOrder: Bool = false) async {
-        let files = urls.filter { $0.isFileURL && !has($0, pixels: pixels) }
-        for file in Set(files) {
-            Task { _ = await fileImage(file, pixels: pixels) }
+        var seen = Set<URL>()
+        let files = urls.filter { $0.isFileURL && !has($0, pixels: pixels) && seen.insert($0).inserted }
+        if !files.isEmpty {
+            Task {
+                for file in files where !Task.isCancelled { _ = await fileImage(file, pixels: pixels) }
+            }
         }
         let remote = urls.filter { !$0.isFileURL }
         guard !remote.isEmpty else { return }
