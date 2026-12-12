@@ -255,7 +255,7 @@ struct LibraryChangeDetailView: View {
             if let operation {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(OperationText.describe(operation))
+                        Text(OperationText.describe(operation).text)
                             .font(.headline)
                         Text(operation.at.formatted(date: .complete, time: .shortened))
                             .font(.subheadline)
@@ -322,7 +322,7 @@ struct LibraryChangeDetailView: View {
                isPresented: Binding(get: { outcome != nil }, set: { if !$0 { outcome = nil } })) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(outcome?.message ?? "")
+            Text(outcome?.message.text ?? "")
         }
         .task(id: history.revision) { await load() }
     }
