@@ -10,7 +10,14 @@ enum ActivityKind { case library }
 enum ActivitySubject { case text(String), url(URL) }
 enum Activity {
     nonisolated(unsafe) static var notes: [String] = []
-    static func note(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, detail: String? = nil) { notes.append(tag) }
+    nonisolated(unsafe) static var subjects: [String] = []
+    static func note(_ kind: ActivityKind, _ tag: String = "", _ subject: ActivitySubject, detail: String? = nil) {
+        notes.append(tag)
+        switch subject {
+        case .text(let text): subjects.append(text)
+        case .url(let url): subjects.append(url.lastPathComponent)
+        }
+    }
 }
 
 enum AlbumOrder {
@@ -57,16 +64,22 @@ extension DatabaseStore {
 @MainActor
 final class PlaylistStore {
     static let shared = PlaylistStore()
-    func remove(itemID: String, from id: UUID) {}
-    func rename(id: UUID, name: String) {}
-    func reorder(id: UUID, orderedItemIDs: [String]) {}
-    func delete(id: UUID) {}
+    var log: [String] = []
+    var historyAnswer = true
+    func remove(itemID: String, from id: UUID) { log.append("remove \(itemID) from \(id)") }
+    func rename(id: UUID, name: String) { log.append("rename \(id) \(name)") }
+    func reorder(id: UUID, orderedItemIDs: [String]) { log.append("reorder \(id) \(orderedItemIDs)") }
+    func delete(id: UUID) { log.append("delete \(id)") }
     func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
-                      undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool { true }
-    func move(itemIDs: [String], from source: UUID, to target: UUID) {}
-    func add(_ items: [MediaItem], to id: UUID) {}
-    @discardableResult func create(id: UUID, name: String) -> UUID { id }
-    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
+                      undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool {
+        let shown = targets.map { "\($0.0)=\($0.1?.items ?? [])" }
+        log.append("history \(kind) \(shown) undoes \(undoes?.uuidString ?? "-") from \(restoredFrom?.uuidString ?? "-") label \(label ?? "-")")
+        return historyAnswer
+    }
+    func move(itemIDs: [String], from source: UUID, to target: UUID) { log.append("move \(itemIDs) from \(source) to \(target)") }
+    func add(_ items: [MediaItem], to id: UUID) { log.append("add \(items.map(\.id)) to \(id)") }
+    @discardableResult func create(id: UUID, name: String) -> UUID { log.append("create \(id) \(name)"); return id }
+    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) { log.append("artwork \(file.lastPathComponent)") }
 }
 
 enum MediaLibrary {
