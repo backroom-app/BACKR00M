@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 11 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Support (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 

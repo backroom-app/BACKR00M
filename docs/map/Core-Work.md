@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Work`: 1 files, 2 types, 3 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Playback (1), Backend-Support (1), Views-Trackers (1).
+Its types are used from: Backend-Playback (1), Backend-Work (1), Views-Trackers (1).
 
 ## Files
 
@@ -14,7 +14,7 @@ Its types are used from: Backend-Playback (1), Backend-Support (1), Views-Tracke
 
 Declared: `Core/Work/Newest.swift:3`
 
-Used by 1 files: `Backend/Support/Work.swift` 1
+Used by 1 files: `Backend/Work/Work.swift` 1
 
 - `var latest: Ticket` (Core/Work/Newest.swift:12)
 - `mutating func next() -> Ticket` (Core/Work/Newest.swift:15)

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Create`: 4 files, 26 types, 157 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Support (4), Backend-Playback (3), Core-Shared (3), Backend-Store (2), Core-Models (2), Backend-Search (1), Backend-State (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
+Uses types from: Backend-Library (4), Backend-Playback (3), Core-Shared (3), Backend-Store (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Search (1), Backend-State (1), Core-Clean (1), Core-Create (1), Core-Import (1), Core-Support (1).
 
 Its types are used from: Views-Social (18), Views-Create (5), Views-Settings (5), Backend-Support (4), Backend-Clean (2), Backend-Playback (2), App (1), Views-Shared (1).
 
@@ -775,7 +775,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:113`
+- Work: `Backend/Work/Work.swift:113`
 
 ### warm (4 types)
 
