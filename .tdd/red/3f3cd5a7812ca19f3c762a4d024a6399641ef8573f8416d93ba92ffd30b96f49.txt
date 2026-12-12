@@ -1,0 +1,6 @@
+test: scripts/tests/artist-album-hold.test.sh
+time: 2026-12-12T06:32:48Z
+head: e918f6e56e8c4e4fc7c48a483aab0180a2aea4b6
+exit: 1
+failure:
+A video's Share is the app's one Share… (ShareKit), like every other hold menu (review K5)
