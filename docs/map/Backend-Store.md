@@ -268,16 +268,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Work/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:56`
 
 ### remove (13 types)
 
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
@@ -344,7 +344,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Work/Work.swift:113`
+- Work: `Backend/Work/Work.swift:114`
 
 ### version (15 types)
 
@@ -353,7 +353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:288`
+- LibraryState: `Backend/State/LibraryState.swift:304`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -368,4 +368,4 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
-- Work.Lane: `Backend/Work/Work.swift:38`
+- Work.Lane: `Backend/Work/Work.swift:39`

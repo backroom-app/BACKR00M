@@ -607,7 +607,7 @@ struct ArtistCatalogView: View {
             Button {
                 guard let url = resolvedURLs[row.track.stableID] else { return }
                 let item = makeItem(row, url: url)
-                Task { await downloader.download(item, resolvedStreamURL: url) }
+                Task { await AlbumDownloads.downloadSong(item, streamURL: url) }
             } label: {
                 Label("Download Offline", icon: DownloadMenuSymbol.name)
             }

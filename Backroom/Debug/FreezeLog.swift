@@ -41,7 +41,7 @@ enum FreezeLog {
         if caught == nil {
             append(FreezeEntry.opening(started, stack: [], recent: TouchLog.recentLines()))
         }
-        Task { @MainActor in
+        Work.onMain {
             append(FreezeEntry.closing(started, lasted: milliseconds, screen: ScreenFacts.current()))
         }
     }
