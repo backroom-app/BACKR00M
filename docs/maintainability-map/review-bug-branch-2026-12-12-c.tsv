@@ -17,8 +17,8 @@ rootcause-3	after the landing (A3)	Notice(stringLiteral: variable) and "\(name: 
 guards-4	after the landing (A3)	one_error_notice is included: Views/ only and matches only \.localizedDescription\b	open; lint half queued on the one branch
 rootcause-4	after the landing (A4)	the touchless guard does not see UIViewControllerRepresentable (NativeNowPlaying.swift and AlbumZoomPush.swift are the two today)	open
 tests-7	after the landing (A4)	same as rootcause-4	open
-tests-5	after the landing (A5)	a fix from an hour before the session names nothing: the abs in located(at:) survives its removal	open
-tests-6	after the landing (A5)	the match at index 4 of the hits (`prefix(searchSize - 1)` survives); two songs with one title by two artists are both warmed (`matchKey(title:, artist: "")` survives)	open
+tests-5	after the landing (A5)	a fix from an hour before the session names nothing: the abs in located(at:) survives its removal	fixed 6a312649: case aFixFromAnHourBeforeTheSessionNamesNothing; the abs plant is killed
+tests-6	after the landing (A5)	the match at index 4 of the hits (`prefix(searchSize - 1)` survives); two songs with one title by two artists are both warmed (`matchKey(title:, artist: "")` survives)	fixed 6a312649: cases theFifthHitStillCounts and oneTitleByTwoArtistsWarmsBoth; the prefix(searchSize - 1) and artist: "" plants are killed
 guards-9	after the landing (A6)	OperationText.describe and undoneVerb went to Notice; history rows want String, only the undo offer (HistoryStore.swift:257) wraps them	open
 rootcause-7	nit (A7)	PlainReason (Backend/Playback/PlainReason.swift:4-30) belongs in Core and should give nil for a cancelled request	open
 rootcause-8	nit (A7)	BottomStack.followsBar is dead next to follow (Core/Shared/BottomStack.swift:94-100); rows 252-253 plant inside follow	open
