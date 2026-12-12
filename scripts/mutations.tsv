@@ -563,3 +563,5 @@ Backroom/Core/Shared/StoreLookup.swift	miss.count > freeMisses,	true,	CacheMisse
 Backroom/Core/Library/LibraryLists.swift	newest[$0] != newest[$1] ? newest[$0] > newest[$1] : $0 < $1	newest[$0] != newest[$1] ? newest[$0] < newest[$1] : $0 < $1	LibraryListsTests	split: Library Recently Added albums newest first
 Backroom/Core/Library/LibraryLists.swift	newest[$0] != newest[$1] ? newest[$0] > newest[$1] : $0 < $1	newest[$0] != newest[$1] ? newest[$0] > newest[$1] : $0 > $1	LibraryListsTests	split: Recently Added albums added together keep library order
 Backroom/Core/Library/LibraryLists.swift	tracks($0).compactMap(\.dateAdded).max() ?? .distantPast	tracks($0).compactMap(\.dateAdded).min() ?? .distantPast	LibraryListsTests	split: an album counts from its newest song
+Backroom/Core/Library/FirstScan.swift	guard !started, !scannedOnce else { return false }	guard !scannedOnce else { return false }	FirstScanTests	library: every load signal starts another first scan
+Backroom/Core/Library/FirstScan.swift	guard !started, !scannedOnce else { return false }	guard !started else { return false }	FirstScanTests	library: the load scans a library that was already scanned
