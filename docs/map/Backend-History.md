@@ -1,0 +1,807 @@
+# Backend-History
+
+Folder `Backroom/Backend/History`: 8 files, 17 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Support (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
+
+Its types are used from: Views-History (12), Backend-Library (1), Backend-Playback (1), Views-Settings (1), Views-Stats (1).
+
+## Files
+
+- `Backend/History/HistoryChunks.swift`: HistoryChunks
+- `Backend/History/HistoryHash.swift`: HistoryHash
+- `Backend/History/HistoryStore.swift`: HistoryStore, HistoryStore.Outcome, HistoryStore.UndoOffer, PlayHistoryEntry (extension)
+- `Backend/History/LibraryLedger.swift`: LibraryLedger, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryLedger.Walk
+- `Backend/History/PlaylistDiff.swift`: PlaylistDiff, VersionComparison
+- `Backend/History/PlaylistMerge.swift`: PlaylistMerge, PlaylistMerge.Outcome
+- `Backend/History/SessionPlaceFinder.swift`: SessionPlaceFinder
+- `Backend/History/SessionRecorder.swift`: SessionRecorder, SessionRecorder.Restored
+
+## Types
+
+### HistoryChunks (class)
+
+Declared: `Backend/History/HistoryChunks.swift:4`
+
+Used by 1 files: `Backend/History/HistoryStore.swift` 10
+
+Uses: SavedFolder, SavedFolder.Read
+
+- `nonisolated let folder: SavedFolder<[String: Entry]>` (Backend/History/HistoryChunks.swift:5)
+- `init(directory: URL)` (Backend/History/HistoryChunks.swift:10)
+- `func peek(_ file: String) -> [String: Entry]?` (Backend/History/HistoryChunks.swift:14)
+- `func load(_ file: String) async -> [String: Entry]` (Backend/History/HistoryChunks.swift:18)
+- `func load(_ files: Set<String>) async` (Backend/History/HistoryChunks.swift:34)
+- `func update(_ file: String, _ changes: [String: Entry?])` (Backend/History/HistoryChunks.swift:41)
+- `func replace(_ file: String, with payload: [String: Entry])` (Backend/History/HistoryChunks.swift:58)
+- `func remove(_ file: String)` (Backend/History/HistoryChunks.swift:64)
+
+### HistoryHash (enum)
+
+Declared: `Backend/History/HistoryHash.swift:3`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 3, `Backend/History/LibraryLedger.swift` 4
+
+Uses: Hashing
+
+- `static func key(_ id: String) -> String` (Backend/History/HistoryHash.swift:4)
+- `static func content(_ ids: [String]) -> String` (Backend/History/HistoryHash.swift:9)
+- `static func sequence(_ ids: [String]) -> String` (Backend/History/HistoryHash.swift:13)
+- `static func bucket(_ id: String, of count: Int) -> Int` (Backend/History/HistoryHash.swift:17)
+
+### HistoryStore (class)
+
+Declared: `Backend/History/HistoryStore.swift:6`
+
+Used by 8 files: `Backend/History/SessionRecorder.swift` 3, `Backend/Library/PlaylistStore.swift` 3, `Views/History/HistoryPieces.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/LibraryChangesView.swift` 3, `Views/History/PlaylistHistoryView.swift` 4, `Views/History/SessionDetailView.swift` 2, `Views/Stats/RadioView.swift` 1
+
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+
+- `static let shared` (Backend/History/HistoryStore.swift:7)
+- `static let folderName` (Backend/History/HistoryStore.swift:10)
+- `static let itemBuckets` (Backend/History/HistoryStore.swift:11)
+- `private(set) var ledger` (Backend/History/HistoryStore.swift:31)
+- `private(set) var sessions: [SessionHeader]` (Backend/History/HistoryStore.swift:32)
+- `private(set) var isLoaded` (Backend/History/HistoryStore.swift:33)
+- `private(set) var revision` (Backend/History/HistoryStore.swift:34)
+- `private(set) var changesFrom: String?` (Backend/History/HistoryStore.swift:35)
+- `var undoOffer: UndoOffer?` (Backend/History/HistoryStore.swift:36)
+- `init(folder: URL, backups: URL)` (Backend/History/HistoryStore.swift:76)
+- `func loaded() async` (Backend/History/HistoryStore.swift:158)
+- `var activeSession: ListeningSession?` (Backend/History/HistoryStore.swift:162)
+- `static func chunk(_ date: Date) -> String` (Backend/History/HistoryStore.swift:188)
+- `func state(of playlist: UserPlaylist?) -> PlaylistState?` (Backend/History/HistoryStore.swift:198)
+- `func baseline(_ playlists: [UserPlaylist])` (Backend/History/HistoryStore.swift:202)
+- `func record(_ kind: LibraryOperation.Kind, _ changes: [(id: UUID, before: UserPlaylist?, after: UserPlaylist?)], undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) -> UUID` (Backend/History/HistoryStore.swift:211)
+- `var hasOlderChanges: Bool` (Backend/History/HistoryStore.swift:292)
+- `func loadChanges(atLeast count: Int) async` (Backend/History/HistoryStore.swift:297)
+- `func loadVersions(of playlistID: UUID) async` (Backend/History/HistoryStore.swift:310)
+- `func findOperation(_ id: UUID, near month: String? = nil) async -> LibraryOperation?` (Backend/History/HistoryStore.swift:319)
+- `func findHeader(_ id: UUID, near month: String? = nil) async -> RevisionHeader?` (Backend/History/HistoryStore.swift:329)
+- `func rebuild(_ revisionID: UUID, near month: String? = nil) async -> LibraryLedger.Rebuilt` (Backend/History/HistoryStore.swift:343)
+- `func register(_ items: [MediaItem])` (Backend/History/HistoryStore.swift:360)
+- `func items(_ ids: [String]) async -> [String: MediaItem]` (Backend/History/HistoryStore.swift:370)
+- `nonisolated static func isAvailable(_ item: MediaItem?) -> Bool` (Backend/History/HistoryStore.swift:383)
+- `func undo(_ operationID: UUID) async -> Outcome` (Backend/History/HistoryStore.swift:389)
+- `func restore(_ revisionID: UUID, label: String?) async -> Outcome` (Backend/History/HistoryStore.swift:417)
+- `func addSnapshot(named name: String, playlist: UUID, revision revisionID: UUID? = nil)` (Backend/History/HistoryStore.swift:453)
+- `func renameSnapshot(_ id: UUID, to name: String)` (Backend/History/HistoryStore.swift:462)
+- `func removeSnapshot(_ id: UUID)` (Backend/History/HistoryStore.swift:470)
+- `func erasePlaylistHistory(_ playlistID: UUID)` (Backend/History/HistoryStore.swift:477)
+- `func eraseLibraryHistory()` (Backend/History/HistoryStore.swift:497)
+- `func pruneItems() async` (Backend/History/HistoryStore.swift:516)
+- `func commit(_ session: ListeningSession)` (Backend/History/HistoryStore.swift:546)
+- `func saveActive(_ session: ListeningSession?)` (Backend/History/HistoryStore.swift:558)
+- `func session(_ id: UUID) async -> ListeningSession?` (Backend/History/HistoryStore.swift:563)
+- `func deleteSession(_ id: UUID)` (Backend/History/HistoryStore.swift:570)
+- `func eraseSessions()` (Backend/History/HistoryStore.swift:581)
+
+### HistoryStore.Outcome (enum)
+
+Declared: `Backend/History/HistoryStore.swift:19`
+
+Used by: not traced (another type has the same name).
+
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, HistoryStore.UndoOffer, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+
+Cases: done, nothing, failed
+
+- `var message: Notice` (Backend/History/HistoryStore.swift:24)
+
+### HistoryStore.UndoOffer (struct)
+
+Declared: `Backend/History/HistoryStore.swift:13`
+
+Used by: no other file.
+
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+
+- `let id: UUID` (Backend/History/HistoryStore.swift:14)
+- `let text: Notice` (Backend/History/HistoryStore.swift:15)
+- `let at: Date` (Backend/History/HistoryStore.swift:16)
+
+### LibraryLedger (struct)
+
+Declared: `Backend/History/LibraryLedger.swift:3`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 10, `Views/History/LibraryChangesView.swift` 2
+
+Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistDiff, PlaylistState, RevisionHeader, RevisionItems, SessionCalendar, UndoLink
+
+- `static let snapshotEvery` (Backend/History/LibraryLedger.swift:4)
+- `private(set) var months: Set<String>` (Backend/History/LibraryLedger.swift:41)
+- `init(heads saved: LibraryHeads = LibraryHeads())` (Backend/History/LibraryLedger.swift:43)
+- `var saved: LibraryHeads` (Backend/History/LibraryLedger.swift:53)
+- `func header(_ id: UUID) -> RevisionHeader?` (Backend/History/LibraryLedger.swift:68)
+- `func operation(_ id: UUID) -> LibraryOperation?` (Backend/History/LibraryLedger.swift:72)
+- `func month(of operationID: UUID) -> String?` (Backend/History/LibraryLedger.swift:76)
+- `func head(of playlistID: UUID) -> RevisionHeader?` (Backend/History/LibraryLedger.swift:80)
+- `func lastLive(of playlistID: UUID) -> RevisionHeader?` (Backend/History/LibraryLedger.swift:84)
+- `func hasLoaded(_ month: String) -> Bool` (Backend/History/LibraryLedger.swift:88)
+- `func revisions(of playlistID: UUID) -> [RevisionHeader]` (Backend/History/LibraryLedger.swift:92)
+- `func snapshots(of playlistID: UUID) -> [NamedSnapshot]` (Backend/History/LibraryLedger.swift:103)
+- `var changes: [LibraryOperation]` (Backend/History/LibraryLedger.swift:107)
+- `func changes(since month: String?) -> [LibraryOperation]` (Backend/History/LibraryLedger.swift:111)
+- `var deletedPlaylists: [RevisionHeader]` (Backend/History/LibraryLedger.swift:119)
+- `func undoLink(_ operationID: UUID) -> UndoLink?` (Backend/History/LibraryLedger.swift:123)
+- `func undoneBy(_ operationID: UUID) -> UUID?` (Backend/History/LibraryLedger.swift:127)
+- `func contains(_ operationID: UUID) -> Bool` (Backend/History/LibraryLedger.swift:131)
+- `func chain(of id: UUID) -> [RevisionHeader]?` (Backend/History/LibraryLedger.swift:135)
+- `func walkToBase(_ id: UUID) -> Walk` (Backend/History/LibraryLedger.swift:140)
+- `func walkToFirst(of playlistID: UUID) -> Walk` (Backend/History/LibraryLedger.swift:144)
+- `func rebuild(_ id: UUID, items: (UUID) -> RevisionItems?) -> Rebuilt` (Backend/History/LibraryLedger.swift:169)
+- `static func matches(_ header: RevisionHeader?, _ state: PlaylistState?, sequence: String? = nil) -> Bool` (Backend/History/LibraryLedger.swift:181)
+- `mutating func record(_ kind: LibraryOperation.Kind, changes: [PlaylistChangeInput], at date: Date, chunk: String, id: UUID = UUID(), undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) -> Recorded?` (Backend/History/LibraryLedger.swift:188)
+- `mutating func absorb(_ month: String, operations: [LibraryOperation], versions: [RevisionHeader]) -> Bool` (Backend/History/LibraryLedger.swift:225)
+- `static func summary(_ kind: LibraryOperation.Kind, _ changes: [PlaylistChangeInput], label: String?) -> OperationSummary` (Backend/History/LibraryLedger.swift:307)
+- `mutating func addSnapshot(_ snapshot: NamedSnapshot)` (Backend/History/LibraryLedger.swift:327)
+- `mutating func renameSnapshot(_ id: UUID, to name: String)` (Backend/History/LibraryLedger.swift:333)
+- `mutating func removeSnapshot(_ id: UUID)` (Backend/History/LibraryLedger.swift:338)
+- `mutating func forget(playlist playlistID: UUID) -> Forgotten` (Backend/History/LibraryLedger.swift:342)
+- `static func split(_ old: LibraryIndex, month: (Date) -> String = { SessionCalendar.chunk(for: $0) }) -> (heads: LibraryHeads, months: [String: LibraryMonth])` (Backend/History/LibraryLedger.swift:362)
+- `static func recovered(_ months: [String: LibraryMonth]) -> LibraryLedger` (Backend/History/LibraryLedger.swift:383)
+
+### LibraryLedger.Forgotten (struct)
+
+Declared: `Backend/History/LibraryLedger.swift:24`
+
+Used by: no other file.
+
+Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryLedger.Walk, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistDiff, PlaylistState, RevisionHeader, RevisionItems, SessionCalendar, UndoLink
+
+- `var revisions: [RevisionHeader]` (Backend/History/LibraryLedger.swift:25)
+- `var operations: [String: [UUID]]` (Backend/History/LibraryLedger.swift:26)
+
+### LibraryLedger.Rebuilt (enum)
+
+Declared: `Backend/History/LibraryLedger.swift:12`
+
+Used by 2 files: `Backend/History/HistoryStore.swift` 1, `Views/History/LibraryChangesView.swift` 2
+
+Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryLedger.Forgotten, LibraryLedger.Recorded, LibraryLedger.Walk, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistDiff, PlaylistState, RevisionHeader, RevisionItems, SessionCalendar, UndoLink
+
+Cases: state, deleted, unreadable
+
+### LibraryLedger.Recorded (struct)
+
+Declared: `Backend/History/LibraryLedger.swift:6`
+
+Used by: no other file.
+
+Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Walk, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistDiff, PlaylistState, RevisionHeader, RevisionItems, SessionCalendar, UndoLink
+
+- `let operation: LibraryOperation` (Backend/History/LibraryLedger.swift:7)
+- `let headers: [RevisionHeader]` (Backend/History/LibraryLedger.swift:8)
+- `let items: [UUID: RevisionItems]` (Backend/History/LibraryLedger.swift:9)
+
+### LibraryLedger.Walk (enum)
+
+Declared: `Backend/History/LibraryLedger.swift:18`
+
+Used by: no other file.
+
+Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryMonth, LibraryOperation, NamedSnapshot, OperationSummary, PlaylistChangeInput, PlaylistDiff, PlaylistState, RevisionHeader, RevisionItems, SessionCalendar, UndoLink
+
+Cases: complete, needs, broken
+
+### PlaylistDiff (struct)
+
+Declared: `Backend/History/PlaylistDiff.swift:3`
+
+Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Backend/History/PlaylistMerge.swift` 1, `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 2
+
+Uses: LibraryOperation, OperationText, PlaylistState, VersionComparison
+
+- `let added: [String]` (Backend/History/PlaylistDiff.swift:4)
+- `let removed: [String]` (Backend/History/PlaylistDiff.swift:5)
+- `let moved: Int` (Backend/History/PlaylistDiff.swift:6)
+- `let reordered: Bool` (Backend/History/PlaylistDiff.swift:7)
+- `static let none` (Backend/History/PlaylistDiff.swift:9)
+- `init(from old: [String], to new: [String])` (Backend/History/PlaylistDiff.swift:11)
+- `init(_ kind: LibraryOperation.Kind, before: PlaylistState?, after: PlaylistState?)` (Backend/History/PlaylistDiff.swift:24)
+- `var isEmpty: Bool` (Backend/History/PlaylistDiff.swift:32)
+- `static func songs(_ list: [String]) -> [String]` (Backend/History/PlaylistDiff.swift:34)
+
+### PlaylistMerge (enum)
+
+Declared: `Backend/History/PlaylistMerge.swift:3`
+
+Used by 1 files: `Backend/History/HistoryStore.swift` 1
+
+Uses: Notice, PlaylistDiff, PlaylistState
+
+- `static func reverting(before: PlaylistState?, after: PlaylistState?, current: PlaylistState?) -> Outcome` (Backend/History/PlaylistMerge.swift:10)
+- `static func revert(before: PlaylistState, after: PlaylistState, current: PlaylistState) -> PlaylistState` (Backend/History/PlaylistMerge.swift:31)
+
+### PlaylistMerge.Outcome (enum)
+
+Declared: `Backend/History/PlaylistMerge.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: Notice, PlaylistDiff, PlaylistState
+
+Cases: apply, nothing, conflict
+
+### SessionPlaceFinder (class)
+
+Declared: `Backend/History/SessionPlaceFinder.swift:5`
+
+Used by 2 files: `Backend/History/SessionRecorder.swift` 2, `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: ModSettings, PlaceNames, SessionPlace, SessionPlaceSteps, SessionPlaceSteps.Access, SessionRecorder, Toast, Work
+
+- `static let shared` (Backend/History/SessionPlaceFinder.swift:6)
+- `func switched(_ on: Bool)` (Backend/History/SessionPlaceFinder.swift:24)
+- `func find(end: Bool, for id: UUID)` (Backend/History/SessionPlaceFinder.swift:28)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation])` (Backend/History/SessionPlaceFinder.swift:64)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error)` (Backend/History/SessionPlaceFinder.swift:72)
+- `nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager)` (Backend/History/SessionPlaceFinder.swift:81)
+
+### SessionRecorder (class)
+
+Declared: `Backend/History/SessionRecorder.swift:4`
+
+Used by 4 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 3, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1
+
+Uses: HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, UserPlaylist, Work
+
+- `static let shared` (Backend/History/SessionRecorder.swift:5)
+- `init(store: HistoryStore)` (Backend/History/SessionRecorder.swift:22)
+- `func checkpoint(_ player: PlaybackCoordinator)` (Backend/History/SessionRecorder.swift:37)
+- `func queueReplaced()` (Backend/History/SessionRecorder.swift:48)
+- `func place(_ place: SessionPlace, end: Bool, for id: UUID)` (Backend/History/SessionRecorder.swift:93)
+- `static func repeatMode(_ mode: PlaybackCoordinator.RepeatMode) -> SessionRepeat` (Backend/History/SessionRecorder.swift:104)
+- `static func repeatMode(_ mode: SessionRepeat) -> PlaybackCoordinator.RepeatMode` (Backend/History/SessionRecorder.swift:112)
+- `static func origin(of list: [MediaItem], playlists: [UserPlaylist]) -> SessionOrigin?` (Backend/History/SessionRecorder.swift:128)
+- `func restore(_ session: ListeningSession, player: PlaybackCoordinator) async -> Restored` (Backend/History/SessionRecorder.swift:146)
+
+### SessionRecorder.Restored (struct)
+
+Declared: `Backend/History/SessionRecorder.swift:141`
+
+Used by: no other file.
+
+Uses: HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, UserPlaylist, Work
+
+- `let message: Notice?` (Backend/History/SessionRecorder.swift:142)
+- `let started: Bool` (Backend/History/SessionRecorder.swift:143)
+
+### VersionComparison (struct)
+
+Declared: `Backend/History/PlaylistDiff.swift:56`
+
+Used by 1 files: `Views/History/PlaylistHistoryView.swift` 2
+
+Uses: LibraryOperation, OperationText, PlaylistDiff, PlaylistState
+
+- `let restoring: PlaylistDiff` (Backend/History/PlaylistDiff.swift:57)
+- `let nameNow: String?` (Backend/History/PlaylistDiff.swift:58)
+- `let nameThen: String` (Backend/History/PlaylistDiff.swift:59)
+- `init(version: PlaylistState, now: PlaylistState?)` (Backend/History/PlaylistDiff.swift:61)
+- `var comesBack: [String]` (Backend/History/PlaylistDiff.swift:67)
+- `var leaves: [String]` (Backend/History/PlaylistDiff.swift:68)
+- `var reordered: Bool` (Backend/History/PlaylistDiff.swift:69)
+- `var renamed: Bool` (Backend/History/PlaylistDiff.swift:70)
+- `var isSame: Bool` (Backend/History/PlaylistDiff.swift:71)
+- `var effect: String` (Backend/History/PlaylistDiff.swift:73)
+
+## Extensions here of types from elsewhere
+
+### PlayHistoryEntry (from Core-Library)
+
+Extended in: `Backend/History/HistoryStore.swift:591`
+
+- `var listenedArtist: String` (Backend/History/HistoryStore.swift:592)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### addSnapshot (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:453`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:327`
+
+### added (4 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:13`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:234`
+- OperationSummary: `Core/History/HistoryModels.swift:81`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
+
+### at (12 types)
+
+- HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
+- Lantern.Mark: `Backend/Support/Lantern.swift:53`
+- LibraryOperation: `Core/History/HistoryModels.swift:94`
+- LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
+- NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- PagerArrows: `Core/Album/AlbumShelf.swift:26`
+- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:79`
+- RevisionHeader: `Core/History/HistoryModels.swift:65`
+- SessionPlace: `Core/History/ListeningSession.swift:25`
+- SessionPlay: `Core/History/ListeningSession.swift:17`
+- UndoLink: `Core/History/HistoryModels.swift:122`
+
+### chain (2 types)
+
+- ClipRelease: `Core/Shared/ClipRelease.swift:19`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:135`
+
+### changes (4 types)
+
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:210`, `Backend/Store/AppDataRegistry.swift:287`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
+
+### chunk (4 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:188`
+- RevisionHeader: `Core/History/HistoryModels.swift:66`
+- SessionCalendar: `Core/History/ListeningSession.swift:290`
+- SessionHeader: `Core/History/ListeningSession.swift:64`
+
+### commit (3 types)
+
+- BuildStamp: `App/BuildStamp.swift:4`
+- HistoryStore: `Backend/History/HistoryStore.swift:546`
+- ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
+
+### content (10 types)
+
+- BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:178`
+- HistoryHash: `Backend/History/HistoryHash.swift:9`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:84`
+- PictureCard: `Views/Shared/ArtworkView.swift:72`
+- PictureColumnCard: `Views/Shared/ArtworkView.swift:89`
+- SettingRow: `Views/Settings/SettingRow.swift:6`
+- SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
+- SwipePager: `Views/Shared/SwipePager.swift:28`
+- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+
+### find (3 types)
+
+- ArtistPageLink: `Backend/Search/SearchService.swift:820`
+- SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
+
+### folder (8 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:53`
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:5`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:4`
+- ScreenPictures: `Debug/ScreenPictures.swift:7`
+- SealedPlace: `Core/Store/SealedPlace.swift:4`
+
+### folderName (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:10`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:5`
+
+### forget (5 types)
+
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+
+### header (4 types)
+
+- AlbumSection: `Backend/Models/Models.swift:131`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:68`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:83`
+- PlaySession: `Core/History/PlaySessions.swift:5`
+
+### isAvailable (3 types)
+
+- HistorySongSection: `Views/History/HistorySongSection.swift:38`
+- HistoryStore: `Backend/History/HistoryStore.swift:383`
+- VocalSplitter: `Backend/Clean/CleanAudio.swift:166`
+
+### isEmpty (3 types)
+
+- AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:14`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:56`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:32`
+
+### isLoaded (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:33`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
+
+### isSame (3 types)
+
+- CleanPrintMatch: `Core/Clean/CleanPrint.swift:56`
+- SoundMatch.Verdict: `Backend/Albums/SoundMatch.swift:34`
+- VersionComparison: `Backend/History/PlaylistDiff.swift:71`
+
+### items (15 types)
+
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
+- ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- EraActionRow: `Views/Album/AlbumActionRow.swift:50`
+- HistoryStore: `Backend/History/HistoryStore.swift:370`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:683`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:43`
+- PlaylistState: `Core/History/HistoryModels.swift:9`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:305`
+- SongPages: `Views/Shared/SongPages.swift:4`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+
+### key (23 types)
+
+- ActivityItem: `Backend/Support/WorkActivity.swift:34`
+- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
+- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
+- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
+- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
+- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
+- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
+- HistoryHash: `Backend/History/HistoryHash.swift:4`
+- Lantern: `Backend/Support/Lantern.swift:81`
+- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
+- LibraryPin: `Core/Library/LibraryPinList.swift:17`
+- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
+- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
+
+### lastLive (2 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:128`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:84`
+
+### listenedArtist (2 types)
+
+- ListenedPlay: `Core/History/SessionArtists.swift:4`
+- PlayHistoryEntry: `Backend/History/HistoryStore.swift:592`
+
+### load (15 types)
+
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:155`
+- AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AvatarPicture: `Views/Shared/AvatarImage.swift:57`
+- CoverPicture: `Views/Social/SongShareSheet.swift:242`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
+- ImageStore: `Backend/Store/ImageStore.swift:241`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
+- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SearchGenres: `Views/Search/SearchGenres.swift:16`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:247`
+- VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
+
+### loaded (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:158`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
+
+### matches (3 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:181`
+- LibraryTwin: `Core/Search/CatalogIdentity.swift:222`
+- LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
+
+### message (21 types)
+
+- ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
+- CreateService.APIError: `Backend/Create/CreateService.swift:38`
+- HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- LibraryScanner.EmptiedFolder: `Backend/Library/LibraryScanner.swift:121`
+- LongPressTip: `Views/Onboarding/Tips.swift:79`
+- LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
+- LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
+- LyricsOffsetTip: `Views/Onboarding/Tips.swift:65`
+- LyricsReloadTip: `Views/Onboarding/Tips.swift:51`
+- LyricsStarTip: `Views/Onboarding/Tips.swift:58`
+- MiniBarTip: `Views/Onboarding/Tips.swift:14`
+- NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
+- QualityTip: `Views/Onboarding/Tips.swift:93`
+- QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:142`
+- SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
+- StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
+- TipCard: `Views/Onboarding/Tips.swift:183`
+- TourStep: `Views/Onboarding/Tour.swift:34`
+- TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
+
+### moved (7 types)
+
+- ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
+- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
+- OperationSummary: `Core/History/HistoryModels.swift:83`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:71`
+- SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
+
+### none (3 types)
+
+- PagerArrows: `Core/Album/AlbumShelf.swift:24`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:14`
+
+### operation (4 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:72`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:7`
+- RevisionHeader: `Core/History/HistoryModels.swift:64`
+- UndoLink: `Core/History/HistoryModels.swift:120`
+
+### operations (3 types)
+
+- LibraryIndex: `Core/History/HistoryModels.swift:114`
+- LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:26`
+- LibraryMonth: `Core/History/HistoryModels.swift:134`
+
+### origin (6 types)
+
+- AppleArtistPage: `Core/Search/ArtistPage.swift:24`
+- ImageResult: `Backend/Store/ImageStore.swift:79`
+- ListeningSession: `Core/History/ListeningSession.swift:34`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:95`
+- SessionHeader: `Core/History/ListeningSession.swift:58`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:128`
+
+### peek (7 types)
+
+- HistoryChunks: `Backend/History/HistoryChunks.swift:14`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
+- LRUCache: `Backend/Store/LRUCache.swift:24`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- SearchGenres: `Views/Search/SearchGenres.swift:12`
+- Store: `Backend/Store/Store.swift:98`
+- VersionedMemo: `Core/Library/VersionedMemo.swift:19`
+
+### place (8 types)
+
+- ArtistMenu.From: `Views/Library/LibraryPins.swift:164`
+- PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
+- SessionCalendar: `Core/History/ListeningSession.swift:231`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionTracker: `Core/History/ListeningSession.swift:170`
+- SettingsArtRow: `Views/Settings/SettingRow.swift:55`
+- SettingsSongRow: `Views/Settings/SettingRow.swift:24`
+- Toast: `Views/Shared/Toast.swift:63`
+
+### rebuild (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:343`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:169`
+
+### record (6 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
+- FlightRecorder: `Debug/LaunchHooks.swift:531`
+- HistoryStore: `Backend/History/HistoryStore.swift:211`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:188`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
+
+### remove (13 types)
+
+- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
+- ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
+- HistoryChunks: `Backend/History/HistoryChunks.swift:64`
+- ImageStore: `Backend/Store/ImageStore.swift:226`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:54`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:59`
+- SavedFile: `Backend/Store/SavedFile.swift:123`
+- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:28`
+
+### removeSnapshot (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:470`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:338`
+
+### removed (6 types)
+
+- HistorySongMark: `Views/History/HistorySongSection.swift:17`
+- ItemDelta: `Core/History/HistoryModels.swift:18`
+- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:235`
+- OperationSummary: `Core/History/HistoryModels.swift:82`
+- Palette: `Views/Shared/Theme.swift:6`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+
+### renameSnapshot (2 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:462`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:333`
+
+### renamed (2 types)
+
+- LibraryState: `Backend/State/LibraryState.swift:235`
+- VersionComparison: `Backend/History/PlaylistDiff.swift:70`
+
+### reordered (2 types)
+
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:7`
+- VersionComparison: `Backend/History/PlaylistDiff.swift:69`
+
+### repeatMode (4 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:40`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:104`, `Backend/History/SessionRecorder.swift:112`
+
+### restore (8 types)
+
+- ClipRelease: `Core/Shared/ClipRelease.swift:42`
+- CoverPlayhead: `Views/Shared/AnimatedCover.swift:147`
+- HistoryStore: `Backend/History/HistoryStore.swift:417`
+- Lantern: `Backend/Support/Lantern+Store.swift:39`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:97`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
+- Store: `Backend/Store/Store.swift:139`
+
+### restoring (2 types)
+
+- Store: `Backend/Store/Store.swift:143`
+- VersionComparison: `Backend/History/PlaylistDiff.swift:57`
+
+### revert (2 types)
+
+- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:257`, `Backend/Store/AppDataRegistry.swift:291`
+- PlaylistMerge: `Backend/History/PlaylistMerge.swift:31`
+
+### revision (3 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:34`
+- LyricsService.Availability: `Backend/Lyrics/LyricsService.swift:26`
+- NamedSnapshot: `Core/History/HistoryModels.swift:107`
+
+### revisions (4 types)
+
+- LibraryIndex: `Core/History/HistoryModels.swift:115`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:92`
+- LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:25`
+- LibraryOperation: `Core/History/HistoryModels.swift:95`
+
+### saved (10 types)
+
+- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:79`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
+- FreezeLog: `Debug/FreezeLog.swift:66`
+- Lantern.Mark: `Backend/Support/Lantern.swift:47`
+- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:70`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:53`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+
+### session (3 types)
+
+- CreateService: `Backend/Create/CreateService.swift:93`
+- HistoryStore: `Backend/History/HistoryStore.swift:563`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:218`
+
+### sessions (4 types)
+
+- HistoryStore: `Backend/History/HistoryStore.swift:32`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:24`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
+- SessionIndex: `Core/History/ListeningSession.swift:84`
+
+### snapshots (3 types)
+
+- LibraryHeads: `Core/History/HistoryModels.swift:129`
+- LibraryIndex: `Core/History/HistoryModels.swift:116`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:103`
+
+### songs (22 types)
+
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
+- AlbumSection: `Backend/Models/Models.swift:133`
+- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
+- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:103`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
+- ImportedList: `Core/Import/LibraryImportFile.swift:12`
+- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
+- LibraryState: `Backend/State/LibraryState.swift:230`
+- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
+- OperationText: `Core/History/OperationText.swift:4`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:344`
+- SessionHeader: `Core/History/ListeningSession.swift:59`
+- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialListener: `Views/Social/SocialSample.swift:153`
+- StatsDay: `Views/Stats/StatsGraph.swift:16`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+
+### started (4 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:58`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
+
+### state (8 types)
+
+- CleanRun: `Core/Clean/CleanRun.swift:116`
+- FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
+- HistoryStore: `Backend/History/HistoryStore.swift:198`
+- NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
+- PageSwipeShift: `Views/Shared/SwipePager.swift:253`
+- SocialFriendButton: `Views/Social/SocialProfile.swift:50`
+- SocialFriends: `Backend/Create/SocialFriends.swift:211`
+
+### summary (3 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:307`
+- LibraryOperation: `Core/History/HistoryModels.swift:97`
+- ScreenFacts: `Debug/ScreenFacts.swift:13`
+
+### switched (2 types)
+
+- SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:24`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:51`
+
+### undo (3 types)
+
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
+- HistoryStore: `Backend/History/HistoryStore.swift:389`
+- UndoLink: `Core/History/HistoryModels.swift:121`
+
+### update (2 types)
+
+- HistoryChunks: `Backend/History/HistoryChunks.swift:41`
+- SavedFile: `Backend/Store/SavedFile.swift:103`
