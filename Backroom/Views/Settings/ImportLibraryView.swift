@@ -28,6 +28,8 @@ struct ImportLibraryView: View {
             }
         }
         .listBoxGap()
+        .contentMargins(.top, GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)
+        .contentMargins(.bottom, 0, for: .scrollContent)
         .navigationTitle("Import Library")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
