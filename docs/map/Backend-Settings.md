@@ -149,13 +149,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:27`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:19`
 
-### keys (5 types)
+### keys (6 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:23`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:5`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
+- LRUCache: `Core/Shared/LRUCache.swift:25`
 
 ### lockScreenLyrics (2 types)
 
@@ -165,7 +166,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### object (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:63`
-- ImagePayload: `Backend/Artwork/ImageStore.swift:46`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:47`
 - LaunchHooks: `Debug/LaunchHooks.swift:45`
 
 ### pinAnimatedArtwork (2 types)
@@ -199,7 +200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
-- LRUCache: `Backend/Store/LRUCache.swift:28`
+- LRUCache: `Core/Shared/LRUCache.swift:38`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
 - Locked: `Backend/Work/Locked.swift:18`

@@ -189,8 +189,7 @@ extension Covers {
         guard url.scheme == nil else { return url }
         let name = url.lastPathComponent
         guard !name.isEmpty else { return nil }
-        let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
-        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+        return savedCover(named: name)
     }
 
     nonisolated static func dropFileCovers() {
@@ -204,6 +203,20 @@ extension Covers {
 
     nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]? {
         ImageStore.colors(of: picture, side: side)
+    }
+
+    nonisolated static func rgba(file path: String, side: Int, decodedAt pixels: Int) -> [UInt8]? {
+        ImageStore.colors(ofFile: path, side: side, decodedAt: pixels)
+    }
+
+    @MainActor
+    static func pastedCover() -> (@Sendable () async -> Data?)? {
+        ImageStore.pastedCover()
+    }
+
+    nonisolated static func savedCover(named name: String) -> URL? {
+        let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
+        return FileManager.default.fileExists(atPath: file.path) ? file : nil
     }
 
     nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data? {
