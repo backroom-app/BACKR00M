@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 725 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Backend-Artwork (7), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Backend-Artwork (7), Backend-State (7), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -388,7 +388,7 @@ Declared: `Views/NowPlaying/CleanSongSheet.swift:3`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.Space, DownloadRing, ExplicitBadge, MediaItem, MusicBackend, SheetBottomStack, SongLength, TrailingSwipeMarker.View
+Uses: CleanJobs, CleanLibrary, CleanRecord, CleanRun, CleanStep, CleanStepState, CleanText, Design, Design.Space, DownloadRing, ExplicitBadge, LibraryState, MediaItem, MusicBackend, SheetBottomStack, SongLength, TrailingSwipeMarker.View
 
 - `let track: MediaItem` (Views/NowPlaying/CleanSongSheet.swift:4)
 - `var body: some View` (Views/NowPlaying/CleanSongSheet.swift:13)
@@ -525,25 +525,25 @@ Uses: HiddenDuringTransition, PopupTransitionProgress, TrailingSwipeMarker.View
 
 ### LNPopupSkipGate (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:27`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:26`
 
 Used by 5 files: `App/ContentView.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `var isEnabled` (Views/NowPlaying/LNPopupSkipInstaller.swift:28)
-- `var tapRects: [SkipTapTarget: CGRect]` (Views/NowPlaying/LNPopupSkipInstaller.swift:29)
-- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:31)
-- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:35)
-- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:37)
-- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:40)
-- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
-- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:43)
-- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:46)
-- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:50)
-- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:52)
-- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:55)
-- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:57)
+- `var isEnabled` (Views/NowPlaying/LNPopupSkipInstaller.swift:27)
+- `var tapRects: [SkipTapTarget: CGRect]` (Views/NowPlaying/LNPopupSkipInstaller.swift:28)
+- `func passesThrough(_ windowPoint: CGPoint) -> Bool` (Views/NowPlaying/LNPopupSkipInstaller.swift:30)
+- `static let swipeBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:34)
+- `static let artBandBottom: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:36)
+- `static let titleBandRight: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:39)
+- `var dragX: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:41)
+- `var dragging` (Views/NowPlaying/LNPopupSkipInstaller.swift:42)
+- `var dragDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:45)
+- `var lastArmedDirection: SwipeArmDirection?` (Views/NowPlaying/LNPopupSkipInstaller.swift:49)
+- `var commitToken` (Views/NowPlaying/LNPopupSkipInstaller.swift:51)
+- `static let armDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:54)
+- `static let slideDistance: CGFloat` (Views/NowPlaying/LNPopupSkipInstaller.swift:56)
 
 ### LaunchSwitch (struct)
 
@@ -640,7 +640,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:505`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `let player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:506)
 - `let skipGate: LNPopupSkipGate` (Views/NowPlaying/NativeNowPlaying.swift:507)
@@ -653,20 +653,20 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:517`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `override func viewDidLayoutSubviews()` (Views/NowPlaying/NativeNowPlaying.swift:518)
 
 ### MusicVideoScreen (enum)
 
-Declared: `Views/NowPlaying/NowPlayingView.swift:1601`
+Declared: `Views/NowPlaying/NowPlayingView.swift:1607`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, NowPlayingView, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongShown, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
-- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1604)
-- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1615)
+- `static func open(_ player: AVPlayer)` (Views/NowPlaying/NowPlayingView.swift:1610)
+- `static func follow(_ player: AVPlayer?)` (Views/NowPlaying/NowPlayingView.swift:1621)
 
 ### NativeBackdrop (enum)
 
@@ -698,7 +698,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:36`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:37)
 - `var onExpand: () -> Void` (Views/NowPlaying/NativeNowPlaying.swift:38)
@@ -713,7 +713,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:105`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `let enabled: Bool` (Views/NowPlaying/NativeNowPlaying.swift:106)
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:107)
@@ -726,7 +726,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:23`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `static let artID` (Views/NowPlaying/NativeNowPlaying.swift:24)
 - `let namespace: Namespace.ID` (Views/NowPlaying/NativeNowPlaying.swift:25)
@@ -765,7 +765,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:13`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var style: NativePlayerStyle` (Views/NowPlaying/NativeNowPlaying.swift:14)
 - `var phase: NativeTransitionPhase` (Views/NowPlaying/NativeNowPlaying.swift:15)
@@ -778,7 +778,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:288`
 
 Used by 2 files: `Debug/LaunchHooks.swift` 2, `Views/Library/LibraryJump.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `static let shared` (Views/NowPlaying/NativeNowPlaying.swift:290)
 - `var miniPlayerView: UIView?` (Views/NowPlaying/NativeNowPlaying.swift:296)
@@ -802,7 +802,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:5`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 Cases: mini, fullScreen
 
@@ -812,7 +812,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:8`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NowPlayingAnimationController, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 Cases: expanding, expandingAfterCancelledDismissal, expanded, dismissingInteractively
 
@@ -822,7 +822,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:244`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingHost, NowPlayingScreen, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var morph: NativeMorphState?` (Views/NowPlaying/NativeNowPlaying.swift:245)
 - `override func interruptibleAnimator(using ctx: UIViewControllerContextTransitioning) -> UIViewImplicitlyAnimating` (Views/NowPlaying/NativeNowPlaying.swift:250)
@@ -858,7 +858,7 @@ Declared: `Views/NowPlaying/NativeNowPlaying.swift:123`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AlbumPresentation, CleanLibrary, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
+Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Design.TextSize, LNPopupSkipGate, LibraryState, MiniPlayerSlot, MiniPlayerSlotController, NativeMiniPlayer, NativeMiniPlayerAccessory, NativeMorph, NativeMorphState, NativeNowPlayingPresenter, NativePlayerStyle, NativeTransitionPhase, NowPlayingAnimationController, NowPlayingHost, NowPlayingView, PlayHistoryStore, PlaybackCoordinator, StartPlayback, SwipePreview, TrailingSwipeMarker.View
 
 - `var player: PlaybackCoordinator` (Views/NowPlaying/NativeNowPlaying.swift:124)
 - `let isOpen: Bool` (Views/NowPlaying/NativeNowPlaying.swift:125)
@@ -874,7 +874,7 @@ Declared: `Views/NowPlaying/NowPlayingView.swift:12`
 
 Used by 1 files: `Views/NowPlaying/NativeNowPlaying.swift` 1
 
-Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
+Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, BigIcon, CenteredIconTipStyle, ChoreographedBackdrop, CleanLibrary, CleanSongSheet, Covers, Design, Design.Control, Design.Space, DimPressStyle, DotMenuButton, ExplicitBadge, FavoriteSymbol, FrameVideoSource, FrameVideoView, IconBox, LNPopupSkipGate, LibraryState, LyricsService, MarqueeText, MediaItem, ModSettings, MusicBackend, MusicVideoScreen, NativeMorph, NowPlayingClose, NowPlayingPlacement, NowPlayingSwipeTip, PlayCirclePressStyle, PlayHistoryEntry, PlaybackBarRow, PlaybackClock, PopupTransitionProgress, ProgressBarView, QueueHeaderOverlay, SkipSwipeAnchor, SongCommentCountButton, SongComments, SongShown, SwipePreview, TapMenuButton, TopController, TrackInfoPopoverView, TrackNavMenuRows, TrailingSwipeMarker.View, VitrineNowPlayingHost
 
 - `let song: Song` (Views/NowPlaying/NowPlayingView.swift:13)
 - `let artists: String` (Views/NowPlaying/NowPlayingView.swift:14)
@@ -905,8 +905,8 @@ Uses: AddToPlaylist, AirPlayRoutePicker, AppRouter, ArtistMenuTip, ArtworkView, 
 - `var history: [PlayHistoryEntry]` (Views/NowPlaying/NowPlayingView.swift:74)
 - `var onClearHistory: () -> Void` (Views/NowPlaying/NowPlayingView.swift:76)
 - `var onPlayHistory: (MediaItem) -> Void` (Views/NowPlaying/NowPlayingView.swift:78)
-- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:410)
-- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:1249)
+- `static let coverSwap` (Views/NowPlaying/NowPlayingView.swift:414)
+- `var body: some View` (Views/NowPlaying/NowPlayingView.swift:1255)
 
 ### PanacheDirect (enum)
 
@@ -1121,14 +1121,14 @@ Uses: Design, Design.Control, Design.Space, MiniBarLoading, PlaybackClock, Playb
 
 ### PopupCloseProbe (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:232`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:231`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:233)
-- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:236)
+- `static let shared` (Views/NowPlaying/LNPopupSkipInstaller.swift:232)
+- `func watch(_ contentView: LNPopupContentView)` (Views/NowPlaying/LNPopupSkipInstaller.swift:235)
 
 ### PopupTransitionProgress (class)
 
@@ -1270,56 +1270,56 @@ Uses: ArtMorphController, GlassMorph, NativeMorphDriver, PopupTransitionProgress
 
 ### SkipAnchorView (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:66`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:65`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:67)
-- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:69)
+- `weak var coordinator: SkipSwipeAnchor.Coordinator?` (Views/NowPlaying/LNPopupSkipInstaller.swift:66)
+- `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/NowPlaying/LNPopupSkipInstaller.swift:68)
 
 ### SkipDragRecognizer (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:94`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:93`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:95)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:97)
-- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:101)
-- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:112)
-- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:162)
-- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:184)
+- `weak var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:94)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:95)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:96)
+- `override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:100)
+- `override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:111)
+- `override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:161)
+- `override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent)` (Views/NowPlaying/LNPopupSkipInstaller.swift:183)
 
 ### SkipSwipeAnchor (struct)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:194`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:193`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 2
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:195)
-- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
-- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:197)
-- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:199)
-- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:201)
-- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:211)
+- `let gate: LNPopupSkipGate` (Views/NowPlaying/LNPopupSkipInstaller.swift:194)
+- `var canSkipNext` (Views/NowPlaying/LNPopupSkipInstaller.swift:195)
+- `var canSkipPrevious` (Views/NowPlaying/LNPopupSkipInstaller.swift:196)
+- `func makeCoordinator() -> Coordinator` (Views/NowPlaying/LNPopupSkipInstaller.swift:198)
+- `func makeUIView(context: Context) -> UIView` (Views/NowPlaying/LNPopupSkipInstaller.swift:200)
+- `func updateUIView(_ uiView: UIView, context: Context)` (Views/NowPlaying/LNPopupSkipInstaller.swift:210)
 
 ### SkipSwipeAnchor.Coordinator (class)
 
-Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:226`
+Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:225`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
-- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:227)
-- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:228)
+- `var gate: LNPopupSkipGate?` (Views/NowPlaying/LNPopupSkipInstaller.swift:226)
+- `weak var recognizer: SkipDragRecognizer?` (Views/NowPlaying/LNPopupSkipInstaller.swift:227)
 
 ### SkipTapTarget (enum)
 
@@ -1327,7 +1327,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:11`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SongComments, SwipeArmDirection, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SongComments, SongShown, SwipeArmDirection, SwipePreview, TouchLog
 
 Cases: artist, badge, titleActions
 
@@ -1584,7 +1584,7 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:6`
 
 Used by: no other file.
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipePreview, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipePreview, TouchLog
 
 Cases: next, previous
 
@@ -1594,12 +1594,11 @@ Declared: `Views/NowPlaying/LNPopupSkipInstaller.swift:16`
 
 Used by 2 files: `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 4
 
-Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SwipeArmDirection, TouchLog
+Uses: AppRouter, LNPopupSkipGate, PopupCloseProbe, SkipAnchorView, SkipDragRecognizer, SkipSwipeAnchor, SkipTapTarget, SongComments, SongShown, SwipeArmDirection, TouchLog
 
 - `let title: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:17)
 - `let artists: String` (Views/NowPlaying/LNPopupSkipInstaller.swift:18)
-- `var isExplicit` (Views/NowPlaying/LNPopupSkipInstaller.swift:19)
-- `var isClean` (Views/NowPlaying/LNPopupSkipInstaller.swift:20)
+- `var shown: SongShown?` (Views/NowPlaying/LNPopupSkipInstaller.swift:19)
 
 ### TapMenuButton (struct)
 
@@ -1775,14 +1774,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:81`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:77`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -1806,14 +1805,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -1847,7 +1846,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
@@ -1956,14 +1955,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canSkipNext (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:55`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
 
 ### canSkipPrevious (3 types)
 
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:61`
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:97`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:197`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:96`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:196`
 
 ### children (4 types)
 
@@ -2094,12 +2093,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dragX (2 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:41`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:90`
 
 ### dragging (3 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:43`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:42`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:94`
 - PageSwipeState: `Views/Shared/SwipePager.swift:194`
 
@@ -2197,7 +2196,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -2212,9 +2211,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### gate (3 types)
 
-- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:95`
-- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:195`
-- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:227`
+- SkipDragRecognizer: `Views/NowPlaying/LNPopupSkipInstaller.swift:94`
+- SkipSwipeAnchor: `Views/NowPlaying/LNPopupSkipInstaller.swift:194`
+- SkipSwipeAnchor.Coordinator: `Views/NowPlaying/LNPopupSkipInstaller.swift:226`
 
 ### height (5 types)
 
@@ -2251,11 +2250,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1136`
 - SongRow: `Views/Album/AlbumSongRow.swift:15`
 
-### isClean (2 types)
-
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:50`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:20`
-
 ### isDeleted (3 types)
 
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:26`
@@ -2264,22 +2258,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isEnabled (4 types)
 
-- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:28`
+- LNPopupSkipGate: `Views/NowPlaying/LNPopupSkipInstaller.swift:27`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:112`
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:22`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:40`
-
-### isExplicit (9 types)
-
-- ApplePageCard: `Core/Search/ArtistPage.swift:8`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:95`
-- MediaItem: `Core/Models/MusicModels.swift:36`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:78`
-- OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:12`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:9`
-- Song: `Backend/Models/Models.swift:46`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:88`
 
 ### isFresh (3 types)
 
@@ -2487,7 +2469,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHome: `Views/Library/LibraryHome.swift:90`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:349`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
-- PinnedTile: `Views/Library/LibraryHome.swift:330`
+- PinnedTile: `Views/Library/LibraryHome.swift:329`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
 
 ### onClearHistory (2 types)
@@ -2556,7 +2538,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:134`, `Views/Album/AlbumZoomPush.swift:164`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:7`
 - LibraryJump: `Views/Library/LibraryJump.swift:9`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1604`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1610`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
@@ -2598,11 +2580,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### phase (9 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:51`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:75`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:100`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
@@ -2617,7 +2599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Backend/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:297`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:298`
 
 ### player (16 types)
 
@@ -2675,7 +2657,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### progress (11 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:131`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:127`
 - DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:11`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
@@ -2772,7 +2754,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongRow: `Views/Album/AlbumSongRow.swift:23`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
 
-### shown (22 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -2784,16 +2766,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -2804,7 +2787,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1148`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -2846,11 +2829,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:481`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:485`
 - LibraryState: `Backend/State/LibraryState.swift:280`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:142`
 - SocialCover: `Views/Social/SocialSample.swift:283`
@@ -3012,7 +2995,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:433`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 
 ### weight (3 types)
 
