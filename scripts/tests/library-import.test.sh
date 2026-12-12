@@ -12,4 +12,10 @@ grep -vE '^import Foundation$|^$' $file | grep -q '^import ' && { print -r -- "F
 view=$(awk '/^struct ImportLibraryView/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Settings/ImportLibraryView.swift)
 [[ $view == *'.contentMargins(.top, GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)'* ]] || { print -r -- "FAIL Import Library keeps the list's built-in gap under its title (owner, Dec 12): trim it like Modules"; fail=1 }
 [[ $view == *'.contentMargins(.bottom, 0, for: .scrollContent)'* ]] || { print -r -- "FAIL Import Library keeps the list's built-in gap under its last line (owner, Dec 12)"; fail=1 }
+icons=$app/Backend/Import/ImportAppIcons.swift
+grep -nE 'row\[|as\? (Int|Double|String)' $icons && { print -r -- "FAIL ImportAppIcons reads Apple's rows by hand: the service icons go through ITunesProvider.appIcon, which uses the shared row readers"; fail=1 }
+grep -qF 'ITunesProvider.appIcon(' $icons || { print -r -- "FAIL ImportAppIcons does not read the service icons through ITunesProvider.appIcon"; fail=1 }
+reader=$(awk '/static func appIcon\(/ {on=1} on {print} on && /^    }/ {exit}' $app/Backend/Search/CatalogProviders.swift)
+[[ $reader == *'entry.int("trackId")'* ]] || { print -r -- "FAIL an app's number is read with the shared int reader (it also takes a number sent as text)"; fail=1 }
+[[ $reader == *'entry.string("artworkUrl512") ?? entry.string("artworkUrl100")'* ]] || { print -r -- "FAIL an app icon falls back to the 100-pixel art when the 512 one is missing or empty (shared string reader)"; fail=1 }
 exit $fail

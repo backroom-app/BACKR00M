@@ -1,0 +1,11 @@
+test: scripts/tests/library-import.test.sh
+time: 2026-12-12T10:34:07Z
+head: 81cf45a17c62dd5d2e7cdf9fcad687a094a512bc
+exit: 1
+failure:
+20:            let number = (row["trackId"] as? Int) ?? (row["trackId"] as? Double).map { Int($0) }
+21:            let art = (row["artworkUrl512"] as? String) ?? (row["artworkUrl100"] as? String)
+FAIL ImportAppIcons reads Apple's rows by hand: the service icons go through ITunesProvider.appIcon, which uses the shared row readers
+FAIL ImportAppIcons does not read the service icons through ITunesProvider.appIcon
+FAIL an app's number is read with the shared int reader (it also takes a number sent as text)
+FAIL an app icon falls back to the 100-pixel art when the 512 one is missing or empty (shared string reader)
