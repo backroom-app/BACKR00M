@@ -272,8 +272,8 @@ Backroom/Core/Create/SocialSongFind.swift	        case .phone: return onPhone	  
 Backroom/Core/Create/SocialSongFind.swift	            drop()	            if kept == nil { drop() }	SocialSongFindTests	B1: a doubted kept match is searched for without being dropped
 Backroom/Core/Create/SocialSongFind.swift	        case .kept: kept	        case .kept: nil	SocialSongFindTests	B1: a kept match is not ready, so the tap waits for a search
 Backroom/Core/Create/SocialSongFind.swift	        case .doubted, .catalog: nil	        case .doubted, .catalog: kept	SocialSongFindTests	B1: a doubted kept match plays at once
-Backroom/Core/History/SessionPlaceSteps.swift	        guard failure == .passing, tries < Self.retries, !queue.isEmpty else {	        guard failure == .passing, !queue.isEmpty else {	SessionPlaceStepsTests	recheck-7: the phone asks for a fix again and again when it cannot find itself
+Backroom/Core/History/SessionPlaceSteps.swift	tries < Self.retries, !queue.isEmpty	!queue.isEmpty	SessionPlaceStepsTests	recheck-7: the phone asks for a fix again and again when it cannot find itself
 Backroom/Core/History/SessionPlaceSteps.swift	        tries += 1	        _ = tries	SessionPlaceStepsTests	recheck-7: passing failures never use up their tries
-Backroom/Core/History/SessionPlaceSteps.swift	            queue.removeAll()	            _ = queue	SessionPlaceStepsTests	recheck-7: sessions that waited through a lasting failure take a much later fix
+Backroom/Core/History/SessionPlaceSteps.swift	            forget()	            tries = 0	SessionPlaceStepsTests	recheck-7: sessions that waited through a lasting failure take a much later fix
 Backroom/Core/History/SessionPlaceSteps.swift	        return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)	        return queue.map(\.wait)	SessionPlaceStepsTests	recheck-7: a session that started minutes before Allow gets the place the phone is at now
-Backroom/Core/History/SessionPlaceSteps.swift	        defer { (queue, tries) = ([], 0) }	        defer { queue = [] }	SessionPlaceStepsTests	recheck-7: a good fix leaves the failed tries counted against the next session
+Backroom/Core/History/SessionPlaceSteps.swift	        defer { forget() }	        defer { queue = [] }	SessionPlaceStepsTests	recheck-7: a good fix leaves the failed tries counted against the next session
