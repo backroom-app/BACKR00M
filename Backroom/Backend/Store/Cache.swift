@@ -304,6 +304,10 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
         held.withLock { $0.memory.set(value, for: key, cost: cost) }
     }
 
+    func update(_ key: Key, cost: Int = 0, _ change: (Value?) -> Value) {
+        held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) }
+    }
+
     func value(_ key: Key, orMake make: () -> Value?) -> Value? {
         if let found = value(key) { return found }
         guard let made = make() else { return nil }
