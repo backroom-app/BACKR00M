@@ -80,10 +80,26 @@ jobs:
           xcodebuild -version
       - name: Tools
         uses: ./.github/actions/tools
+      - name: Newest iOS simulator runtime
+        id: runtime
+        run: |
+          build=$(xcrun simctl list runtimes -j | python3 -I -c '
+          import json, sys
+          rows = [r for r in json.load(sys.stdin).get("runtimes", []) if r.get("platform") == "iOS" and r.get("isAvailable")]
+          rows.sort(key=lambda r: [int(p) for p in r.get("version", "0").split(".")])
+          print(rows[-1].get("buildversion", "none") if rows else "none")
+          ')
+          echo "newest iOS simulator runtime: $build"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/private-symbols-cache
+          key: private-symbols-${{ steps.runtime.outputs.build }}-${{ hashFiles('scripts/private-symbols.sh') }}
       - name: Mac-only gate steps
         env:
           AMR_STEP_SECONDS: 1800
           AMR_GATE_LOGS: gate-logs
+          PRIVATE_SYMBOL_CACHE: ${{ runner.temp }}/private-symbols-cache
         run: |
           set -o pipefail
           ./gate.sh scripts/gate/mac.txt 2>&1 | tee gate.log
@@ -148,6 +164,8 @@ jobs:
           xcrun simctl list devices available
           xcrun simctl list devices | grep "$udid"
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Simulator stubs for this Mac
+        uses: ./.github/actions/sim-stubs
       - name: Build for the simulator
         run: |
           xcodegen generate --quiet

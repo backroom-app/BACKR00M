@@ -62,6 +62,13 @@ for r in rows[:-1]:
     exit 1
   fi
   source="${${runtime#*$'\t'}//$'\t'/ } at $root"
+  cache=
+  if [[ -n $PRIVATE_SYMBOL_CACHE ]]; then
+    key=$(print -r -- "$newest" | cat - ${0:A} | python3 -I -c 'import hashlib, sys; print(hashlib.sha256(sys.stdin.buffer.read()).hexdigest()[:16])')
+    cache=$PRIVATE_SYMBOL_CACHE/$key
+    mkdir -p $cache || exit 1
+    print -r -- "private-symbols: name table cache $cache (runtime $newest and this script)"
+  fi
   for binary in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI \
       Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore; do
     file=$root/System/Library/$binary
@@ -72,22 +79,34 @@ for r in rows[:-1]:
       fail=1; continue
     fi
     started=$SECONDS
+    kept=${cache:+$cache/${binary:t}.tsv}
+    if [[ -n $kept && -s $kept ]]; then
+      cat $kept >> $table
+      print -r -- "private-symbols: ${binary:t} from the cache"
+      continue
+    fi
+    one=$work/one.tsv
     nm -a $file 2>/dev/null | awk -v bin=${binary:t} 'NF >= 3 {
       k = $(NF-1)
       if (k == "U") next
-      print bin "\t" (k ~ /^[A-Z]$/ ? "exported" : "local") "\t" $NF "\t" }' >> $table
+      print bin "\t" (k ~ /^[A-Z]$/ ? "exported" : "local") "\t" $NF "\t" }' > $one
     if [[ $binary != *UIKitCore* ]]; then
       nm -m -u $file 2>/dev/null | awk -v bin=${binary:t} '/external/ {
         lib = "?"
         if (match($0, /\(from [^)]+\)/)) lib = substr($0, RSTART + 6, RLENGTH - 7)
         for (i = 1; i <= NF; i++) if ($i == "external") name = $(i+1)
-        print bin "\tundefined\t" name "\t" lib }' >> $table
+        print bin "\tundefined\t" name "\t" lib }' >> $one
+    fi
+    cat $one >> $table
+    if [[ -n $kept && -s $one ]]; then
+      cp $one $kept.part && mv $kept.part $kept
     fi
     print -r -- "private-symbols: ${binary:t} read in $(( SECONDS - started )) s"
   done
   (( fail )) && exit 1
 fi
 print -r -- "private-symbols: names checked against $source"
+[[ -n $PRIVATE_SYMBOL_TABLE_COPY ]] && cp $table $PRIVATE_SYMBOL_TABLE_COPY
 print -rl -- $names > $work/names
 print -rl -- $deviceNames > $work/device
 python3 -I - $table $work/names "$source" $work/device <<'PY' || fail=1
