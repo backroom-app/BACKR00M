@@ -7,7 +7,7 @@ guard	scripts/mcui-no-raw-memory.sh	old	47224973
 guard	scripts/mcui-unread-stops.sh	old	47224973	
 guard	scripts/private-symbols.sh	old	8564e6b0	names read from the newest iOS Simulator runtime binaries
 guard	scripts/mcui-single-types.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
-guard	scripts/np-host-fence.sh	old	47224973	
+guard	scripts/np-host-fence.sh	lint	A4	rung 5: the switch names are strings, which no type can stop; now SwiftLint np_host_fence with no baseline
 guard	scripts/no-quality-in-dialogs.sh	old	47224973	
 guard	scripts/favorites-one-path.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
 guard	scripts/download-menu-symbol.sh	old	47224973	
@@ -43,11 +43,11 @@ guard	scripts/sheet-heights.sh	old	47224973
 guard	scripts/one-playlist-diff.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
 guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
 guard	scripts/artwork-download-one-path.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift); deleted with its test and baseline
+guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift), proven on iOS by must-not-compile-ios in IPA run 48928893888; deleted with its test and baseline
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/one-keychain.sh	old	47224973	
+guard	scripts/one-keychain.sh	compiler	27e62271	rung 3, Darwin only: SecItem functions, kSecClass, SymmetricKey and AES unavailable outside KeychainStore, CredentialsFile and Hashing; deleted with its test and baseline
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
@@ -57,7 +57,7 @@ guard	scripts/search-glass-one-path.sh	old	3ac6d49c	scope widened to Backroom/Co
 guard	scripts/search-one-row.sh	old	47224973	
 guard	scripts/list-action-row.sh	old	47224973	
 guard	python3 scripts/popover-no-universal.py	old	47224973	
-guard	scripts/one-store.sh	old	47224973	
+guard	scripts/one-store.sh	narrowed	13c33be1	NSCache moved to rung 3 (Unavailable.swift); LRUCache waits for Store in Core (Q3), JSON in Caches goes rung 5
 guard	scripts/one-design-file.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/design-map.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/toolbar-button-plain.sh	old	47224973	
@@ -68,7 +68,7 @@ guard	scripts/one-song-length.sh	old	47224973
 guard	scripts/song-pages-one-path.sh	old	47224973	
 guard	scripts/one-memo.sh	old	47224973	
 guard	scripts/tests-leave-app-tree-alone.sh	old	47224973	
-guard	scripts/one-work.sh	old	47224973	
+guard	scripts/one-work.sh	narrowed	a99bdbb2	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
 guard	scripts/one-state.sh	old	47224973	
 guard	scripts/one-local-id.sh	old	47224973	
 guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
@@ -107,11 +107,11 @@ lint	no_raw_font_size	old	c50467b5	nested numbers caught; 6 stale baseline entri
 lint	no_fixed_nonce	old	47224973	
 lint	one_mediaitem_copy	old	47224973	
 lint	one_stream_check	old	47224973	
-lint	one_cover_artist	old	47224973	
+lint	one_cover_artist	final	5fa601cd	baseline 8 -> 0 (seven sites call coverArtist, one entry was stale); stays a lint: hiding albumArtistName would touch every reader
 lint	no_task_sleep	old	47224973	
 lint	settings_in_settings_file	old	47224973	
 lint	no_inline_regex_compile	old	47224973	
-lint	one_tracker_row_filter	old	47224973	
+lint	one_tracker_row_filter	narrowed	0dd5e9f8	baseline 4 -> 0 (the two regroup filters call keeps); isRecording private (rung 2); isLowQuality stays a lint (Core tests call it)
 lint	one_feature_credit_pattern	old	47224973	
 lint	no_raw_color	old	47224973	
 lint	no_number_offset	old	47224973	
@@ -131,21 +131,21 @@ lint	one_song_row	old	47224973
 lint	no_custom_row_chevron	old	47224973	
 lint	one_setting_row	old	47224973	
 lint	no_leak_wording	old	47224973	
-lint	one_accent_name	old	47224973	
+lint	one_accent_name	final	51bf2779	restored: deleting it lost a redeclared themeRed or storedAccent; rung 5 by design (a name, not a type)
 lint	no_green_tint	old	47224973	
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
 lint	one_glass_card	old	47224973	
-lint	one_player_volume	old	47224973	
+lint	one_player_volume	compiler	d69c3621	rung 2: SystemVolume.isAvailable private; prepare() is the warm-up; lint rule deleted
 lint	one_shuffle_order	old	47224973	
 lint	one_range_header	old	47224973	
 lint	one_key_window	old	47224973	
 lint	one_documents_folder	old	47224973	
 lint	one_free_space_read	old	47224973	
-lint	one_timeout_race	old	47224973	
+lint	one_timeout_race	deleted	3c701719	subsumed: no_task_sleep stops every Task.sleep outside Work.swift, the same scope
 lint	one_search_address	old	47224973	
 lint	module_search_through_registry	old	47224973	
-lint	no_hand_provider_list	old	47224973	
+lint	no_hand_provider_list	final	47224973	rung 5 by design: an array literal of enum cases cannot be stopped by a type; empty baseline
 lint	one_timing_log	compiler	36c73e27	its only job (no NSLog("[AMR in Search, Modules, Create, Support) is the compiler's since 7557e15e; deleted
 lint	one_module_quality	old	47224973	
 lint	cut_artist_only_for_matching	old	47224973	
@@ -330,7 +330,7 @@ test	scripts/tests/sealed-store-not-in-documents.test.sh	old	47224973
 test	scripts/tests/no-secret-in-settings.test.sh	old	47224973	
 test	scripts/tests/create-own-session.test.sh	old	47224973	
 test	scripts/tests/module-secret-field.test.sh	old	47224973	
-test	scripts/tests/one-keychain.test.sh	old	47224973	
+test	scripts/tests/one-keychain.test.sh	deleted	27e62271	goes with its guard
 test	scripts/tests/lantern-one-path.test.sh	old	47224973	
 test	scripts/tests/lantern-key.test.sh	old	47224973	
 test	scripts/tests/boot-time-reason.test.sh	old	47224973	
@@ -467,3 +467,6 @@ test	scripts/tests/scoreboard.test.sh	new	c3413437
 guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
 test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
+lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
+lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
+lint	no_qualified_crypto_name	new	A8	split from no_qualified_system_name so each module family has exactly the old guards' allowed files

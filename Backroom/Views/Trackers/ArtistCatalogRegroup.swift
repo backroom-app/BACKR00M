@@ -36,7 +36,7 @@ enum CatalogRegroup {
         if let eras = response.eras, !eras.isEmpty {
             for era in eras {
                 var position = 0
-                for track in era.tracks where !TrackerRules.isLowQuality(track.quality) && TrackerRules.isRecording(track) {
+                for track in era.tracks where TrackerRules.keeps(track) {
                     rows.append(ArtistCatalogView.CatalogRow(eraName: era.name,
                                                              coverURL: TrackerRules.eraArtworkURL(era),
                                                              track: track,
@@ -48,7 +48,7 @@ enum CatalogRegroup {
             let byEra = Dictionary(grouping: flat, by: \.era)
             for eraName in byEra.keys.sorted() {
                 var position = 0
-                for row in byEra[eraName] ?? [] where !TrackerRules.isLowQuality(row.track.quality) && TrackerRules.isRecording(row.track) {
+                for row in byEra[eraName] ?? [] where TrackerRules.keeps(row.track) {
                     rows.append(ArtistCatalogView.CatalogRow(eraName: eraName,
                                                              coverURL: nil,
                                                              track: row.track,
