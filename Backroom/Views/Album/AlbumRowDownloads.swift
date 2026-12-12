@@ -267,8 +267,6 @@ struct RowDownloadAccessory: View {
     }
 }
 
-/// A favorited song's star in the song list, left of the download disc and
-/// drawn in the disc's own box and color so the two read as one size (owner).
 private struct RowFavoriteMark: View {
     @ObservedObject private var favorites = FavoritesStore.shared
     let song: Song

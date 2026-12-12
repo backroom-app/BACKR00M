@@ -1251,8 +1251,6 @@ struct AlbumDetailView: View {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,
                                    side: ArtworkView.albumHeaderSide, fetch: true,
-                                   // A neighbor page in an album pager is built
-                                   // but not shown: its cover holds still.
                                    paused: !shownInPager)
             }
         }
@@ -1343,10 +1341,6 @@ struct AlbumDetailView: View {
         // separator geometry. Only the top edge is suppressed; the row
         // separators inside are the traced ones.
         .listSectionSeparator(.hidden, edges: .top)
-        // The list's own rule under the last song stacked with the section's
-        // bottom rule and read taller than the header's (owner: "the line at
-        // the bottom of the song list is taller than the one at the top").
-        // The last row draws the header's own rule instead (see `row(for:)`).
         .listSectionSeparator(isLastSection ? .hidden : .automatic, edges: .bottom)
     }
     private func sectionHeader(_ title: String) -> some View {
@@ -1459,8 +1453,6 @@ struct AlbumDetailView: View {
         // measured 384.67, i.e. 15pt wide of the reference rule on both sides.
         // So: 51.00 and 369.67 for the indented rule, 0 and 390 for the last
         // row's full bleed.
-        // The last row's rule is the header's `fullDivider`: same 1pt height,
-        // same side insets, so the list ends on the line it starts with.
         .overlay(alignment: .bottom) {
             if dividerStyle == .full { fullDivider }
         }
