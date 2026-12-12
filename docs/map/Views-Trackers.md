@@ -235,7 +235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
 ### isOn (5 types)

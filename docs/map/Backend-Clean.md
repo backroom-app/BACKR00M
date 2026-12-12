@@ -380,10 +380,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
 
-### made (2 types)
+### made (3 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:11`
-- Covers: `Backend/Artwork/Covers.swift:74`
+- CoverPicture: `Backend/Artwork/Covers.swift:17`
+- Covers: `Backend/Artwork/Covers.swift:80`
 
 ### make (6 types)
 
