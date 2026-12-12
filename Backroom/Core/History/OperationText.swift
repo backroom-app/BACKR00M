@@ -9,37 +9,37 @@ enum OperationText {
         count == 1 ? "1 song" : "\(count) songs"
     }
 
-    static func describe(_ operation: LibraryOperation) -> Notice {
+    static func describe(_ operation: LibraryOperation) -> String {
         describe(operation.kind, operation.summary, undoneKind: operation.undoneKind)
     }
 
     static func describe(_ kind: LibraryOperation.Kind, _ summary: OperationSummary,
-                         undoneKind: LibraryOperation.Kind? = nil) -> Notice {
+                         undoneKind: LibraryOperation.Kind? = nil) -> String {
         let name = quoted(summary.playlist)
         switch kind {
         case .baseline:
-            return "Started keeping history for \(name: name)"
+            return "Started keeping history for \(name)"
         case .create:
-            return summary.added > 0 ? "Created \(name: name) with \(songCount(summary.added))" : "Created \(name: name)"
+            return summary.added > 0 ? "Created \(name) with \(songs(summary.added))" : "Created \(name)"
         case .delete:
-            return "Deleted \(name: name)"
+            return "Deleted \(name)"
         case .rename:
-            return "Renamed \(name: quoted(summary.oldName ?? "")) to \(name: name)"
+            return "Renamed \(quoted(summary.oldName ?? "")) to \(name)"
         case .add:
-            return "Added \(songCount(summary.added)) to \(name: name)"
+            return "Added \(songs(summary.added)) to \(name)"
         case .remove:
-            return "Removed \(songCount(summary.removed)) from \(name: name)"
+            return "Removed \(songs(summary.removed)) from \(name)"
         case .reorder:
-            return summary.moved == 1 ? "Moved a song in \(name: name)" : "Reordered \(songCount(summary.moved)) in \(name: name)"
+            return summary.moved == 1 ? "Moved a song in \(name)" : "Reordered \(songs(summary.moved)) in \(name)"
         case .move:
-            return "Moved \(songCount(summary.added)) to \(name: name)"
+            return "Moved \(songs(summary.added)) to \(name)"
         case .edit:
-            return "Edited \(name: name)"
+            return "Edited \(name)"
         case .restore:
-            if let label = summary.label { return "Restored \(name: name) to \(name: label)" }
-            return "Restored a previous version of \(name: name)"
+            if let label = summary.label { return "Restored \(name) to \(label)" }
+            return "Restored a previous version of \(name)"
         case .undo:
-            return "Undid \(undoneVerb(undoneKind)) in \(name: name)"
+            return "Undid \(undoneVerb(undoneKind)) in \(name)"
         }
     }
 
@@ -98,7 +98,7 @@ enum OperationText {
         return lines
     }
 
-    private static func undoneVerb(_ kind: LibraryOperation.Kind?) -> Notice {
+    private static func undoneVerb(_ kind: LibraryOperation.Kind?) -> String {
         switch kind {
         case .create: "creating a playlist"
         case .delete: "deleting a playlist"
