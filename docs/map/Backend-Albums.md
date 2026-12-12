@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Albums`: 4 files, 9 types, 36 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Store (4), Backend-Support (3), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Core-Search (1), Core-Shared (1).
+Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1).
 
 Its types are used from: Backend-Library (5), Views-Album (5), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
 

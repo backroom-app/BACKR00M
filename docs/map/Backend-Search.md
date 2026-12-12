@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 299 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (22), Backend-Store (20), Backend-Modules (9), Backend-Support (9), Core-Models (8), Core-Support (7), Backend-Artwork (4), Backend-Library (4), Core-Shared (4), Core-Artwork (3), Backend-Playback (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Views-Trackers (2), Backend-State (1), Core-Modules (1).
+Uses types from: Core-Search (22), Backend-Store (20), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (4), Backend-Library (4), Core-Shared (4), Core-Artwork (3), Backend-Playback (2), Backend-Settings (2), Backend-Support (2), Core-Import (2), Core-Library (2), Debug (2), Views-Trackers (2), Backend-State (1), Core-Modules (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 

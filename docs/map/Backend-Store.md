@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Store`: 10 files, 32 types, 154 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Support (13), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1), Core-Search (1).
+Uses types from: Backend-Support (8), Backend-Work (5), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1), Core-Search (1).
 
-Its types are used from: Backend-Library (21), Backend-Search (20), Backend-Artwork (17), Backend-Playback (11), Backend-Support (10), Backend-Lyrics (7), Views-Artist (7), Backend-History (6), Views-Album (6), Backend-Albums (4), Debug (4), Views-NowPlaying (4), Views-Shared (4), Backend-Settings (3), Backend-Create (2), Backend-Modules (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Views-Library (1).
+Its types are used from: Backend-Library (21), Backend-Search (20), Backend-Artwork (17), Backend-Playback (11), Backend-Support (9), Backend-Lyrics (7), Views-Artist (7), Backend-History (6), Views-Album (6), Backend-Albums (4), Debug (4), Views-NowPlaying (4), Views-Shared (4), Backend-Settings (3), Backend-Create (2), Backend-Modules (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Work (1), Views-Library (1).
 
 ## Files
 
@@ -256,7 +256,7 @@ Uses: LocalAlbum, MediaLibrary, SavedFile, Work
 
 Declared: `Backend/Store/Locked.swift:3`
 
-Used by 22 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ArtworkDownload.swift` 2, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/ImageStore.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Store/SavedFolder.swift` 1, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/Work.swift` 1, `Backend/Support/WorkActivity.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
+Used by 22 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ArtworkDownload.swift` 2, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/ImageStore.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Store/SavedFolder.swift` 1, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
 
 Uses: RecordingPick.Result
 
@@ -821,7 +821,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### recent (3 types)
 
@@ -1050,7 +1050,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:113`
+- Work: `Backend/Work/Work.swift:113`
 
 ### version (15 types)
 
@@ -1085,7 +1085,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:229`, `Backend/Store/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
-- Work.Lane: `Backend/Support/Work.swift:38`
+- Work.Lane: `Backend/Work/Work.swift:38`
 
 ### year (10 types)
 

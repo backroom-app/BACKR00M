@@ -12,7 +12,7 @@ only_rules:
   - force_cast
 custom_rules:
   no_qualified_system_name:
-    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Support/Work\\.swift|Backend/Store/"
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Work/Work\\.swift|Backend/Store/"
     name: "System name written with its module"
     regex: "(?<![A-Za-z0-9_.])`?(Foundation|Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_]"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -33,7 +33,7 @@ custom_rules:
     message: "Caches go through the shared Store (Backend/Store/)."
     severity: error
   no_qualified_lock_or_queue:
-    excluded: "Core/Shared/Unavailable\\.swift|Backend/Support/Work\\.swift|Backend/Store/"
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Work/Work\\.swift|Backend/Store/"
     name: "Lock or queue written with its module"
     regex: "(?<![A-Za-z0-9_.])`?(Foundation`?\\s*\\.\\s*`?(NSLock|NSRecursiveLock|NSCondition|NSConditionLock|OperationQueue)\\b|(Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_])"
     excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
@@ -158,7 +158,7 @@ custom_rules:
     message: "Use MediaItem.coverArtist."
     severity: error
   no_task_sleep:
-    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Support/Work\\.swift"
+    excluded: "Views/(Settings/Chroma|MCUI)/|Backend/Work/Work\\.swift"
     name: "Fixed-time wait"
     regex: "\\bTask\\.sleep\\b"
     match_kinds: [identifier, typeidentifier]
@@ -338,73 +338,73 @@ custom_rules:
   one_key_window:
     name: "Hand-found key window"
     regex: "\\.keyWindow\\b|first\\(where:[^\\n]*isKeyWindow"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Support/KeyWindow\\.swift"
     message: "Use UIApplication.shared.appKeyWindow (Backend/Support/KeyWindow.swift)."
     severity: error
   one_documents_folder:
     name: "Documents folder built by hand"
     regex: "\\.documentDirectory\\b"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Use DatabaseStore.folder."
     severity: error
   one_free_space_read:
     name: "Free space read by hand"
     regex: "volumeAvailableCapacity|systemFreeSize"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Support/DiskSpace\\.swift"
     message: "Read free space with DiskSpace.free() (Backend/Support/DiskSpace.swift)."
     severity: error
   one_search_address:
     name: "Search address built without plus escaping"
     regex: "components\\??\\.(url\\b|percentEncodedQuery\\s*[,)])"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Build query addresses with components.plusSafeURL / plusSafeQuery (SearchProvider.swift) so a plus sign is not read as a space."
     severity: error
   module_search_through_registry:
     name: "Module engine searched directly"
     regex: "\\bsearchTracks\\(moduleID:"
-    included: "(Backend|Core)/(Search|Create|Support)/"
+    included: "(Backend|Core)/(Search|Create|Support|Work)/"
     message: "Search a module with ModuleRegistry.shared.search or .tracks (Backend/Modules/ModuleRegistry.swift)."
     severity: error
   no_hand_provider_list:
     name: "Hand-written provider list"
     regex: "\\[\\s*\\.itunes\\s*,"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     message: "Use SearchProviderID.allCases (declared in merge order)."
     severity: error
   one_timeout_race:
     name: "Hand-built timeout race"
     regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
-    excluded: "(Backend|Core)/Support/Work\\.swift"
-    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
+    excluded: "Backend/Work/Work\\.swift"
+    message: "Use Work.deadline (Backend/Work/Work.swift) so every timeout is one tested piece."
     severity: error
   one_module_quality:
     name: "Module quality chosen twice"
     regex: "(key: |key == )\"quality\""
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Modules/ModuleEngine\\.swift"
     message: "ModuleEngine.quality picks a module's quality; call streamURL or downloadURL without one."
     severity: error
   cut_artist_only_for_matching:
     name: "Cut artist name used outside matching"
     regex: "\\bleadingArtist\\(|\\.primaryArtistName\\b"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Search/(CatalogIdentity|SearchProvider|PlaybackResolver)\\.swift"
     message: "leadingArtist / primaryArtistName cut band names (Tyler, The Creator) and are only for matching; show the full artist credit."
     severity: error
   no_sleep_poll:
     name: "Sleep polling"
     regex: "\\b(for|while)\\b[^\\n{]*\\{\\s*(try\\??\\s+)?await Task\\.sleep"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Polling hides a missing event: await the task that finishes, with Work.value(of:within:) for a time limit."
     severity: error
   one_version_words:
     name: "Own list of version words"
     regex: "\"karaoke\""
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Search/CatalogIdentity\\.swift"
     message: "Words that mark another version of a song live in CatalogMerge.otherVersionWords (CatalogIdentity.swift); add a caller's extras with .union."
     severity: error
@@ -423,7 +423,7 @@ custom_rules:
   one_itunes_api:
     name: "Hand-built iTunes request"
     regex: "itunes\\.apple\\.com/(search|lookup)"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     message: "Call ITunesProvider.results (CatalogProviders.swift) so every Apple lookup shares one timeout, status check and encoding."
     severity: error
   one_js_text_read:
@@ -441,7 +441,7 @@ custom_rules:
   one_cancellation_check:
     name: "Hand-written cancellation check"
     regex: "\\bis CancellationError\\b|\\?\\.code == \\.cancelled\\b"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/|Views/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/|Views/"
     excluded: "Core/Shared/Cancellation\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use error.isCancellation (Core/Shared/Cancellation.swift); a cancelled request is not a failure."
     severity: error
@@ -454,7 +454,7 @@ custom_rules:
     severity: error
   no_comments_in_cleaned_files:
     name: "Comment in a cleaned file"
-    included: "Backroom/Core/|/Tests/|Backend/(Create/|Support/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
+    included: "Backroom/Core/|/Tests/|Backend/(Create/|Support/|Work/|Modules/Module(Models|Moves|Roles|SearchFanout)\\.swift|Search/(AlbumFactsStore|ApplePlaylist|AppleStorefront|AppleStoreLookup|CatalogMerge|HTMLText|RecentSearches|SpotifySettings)\\.swift)"
     regex: "//|/\\*"
     match_kinds: [comment, doccomment]
     message: "No code comments. Name or type the code instead."
@@ -462,7 +462,7 @@ custom_rules:
   one_artwork_template:
     name: "Hand-filled artwork template"
     regex: "\\{[whcf]\\}|%7[Bb][wWhH]%7[Dd]"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     match_kinds: [string]
     message: "Fill Apple artwork templates with SearchHTTP.filled (SearchProvider.swift)."
@@ -470,7 +470,7 @@ custom_rules:
   one_html_text:
     name: "Hand-decoded web text"
     regex: "&(amp|quot|lt|gt|apos|#39|#x27);"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    included: "(Backend|Core)/(Search|Modules|Create|Support|Work)/"
     excluded: "(Backend|Core)/Search/HTMLText\\.swift"
     match_kinds: [string]
     message: "Use HTMLText.plain / HTMLText.decodingEntities (Backend/Search/HTMLText.swift) so web codes are decoded the same way everywhere."

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 24 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Albums (1), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
+Uses types from: Backend-Library (4), Backend-Albums (1), Backend-AudioFiles (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
 
 Its types are used from: Views-QueueTab (2), Backend-Clean (1), Views-Social (1).
 

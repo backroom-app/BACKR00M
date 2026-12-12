@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/AudioFiles`: 2 files, 4 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-AudioFiles (2), Backend-Library (1), Backend-Lyrics (1), Backend-Support (1), Core-Models (1).
+Uses types from: Core-AudioFiles (2), Backend-Library (1), Backend-Lyrics (1), Backend-Work (1), Core-Models (1).
 
 Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplicates (1), Backend-Library (1).
 
@@ -144,7 +144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:55`
+- Work.Lane: `Backend/Work/Work.swift:55`
 
 ### rulesVersion (2 types)
 

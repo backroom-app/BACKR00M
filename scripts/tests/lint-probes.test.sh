@@ -33,7 +33,7 @@ typeset -A places=(
   chroma Backroom/Views/Settings/Chroma/ZZProbe.swift
   mcui Backroom/Views/MCUI/ZZProbe.swift
   store Backroom/Backend/Store/ZZOther.swift
-  work Backroom/Backend/Support/Work.swift
+  work Backroom/Backend/Work/Work.swift
   debuglog Backroom/Core/Shared/DebugLog.swift
   unavailable Backroom/Core/Shared/Unavailable.swift
   keychain Backroom/Backend/Support/KeychainStore.swift
