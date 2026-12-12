@@ -30,6 +30,16 @@ struct NamedScreenTests {
         #expect(NamedScreen.allCases.filter(\.expectsCover) == [.terms])
     }
 
+    @Test func onlySettingsPushesSettings() {
+        #expect(NamedScreen.allCases.filter(\.pushesSettings) == [.settings])
+    }
+
+    @Test func eachScreenStartsWhereItsMarkIs() {
+        #expect(NamedScreen.libraryEmpty.homePage == .library && NamedScreen.libraryEmpty.condition == .libraryEmpty)
+        #expect(NamedScreen.social.homePage == .social && NamedScreen.social.route.target == .social)
+        #expect(NamedScreen.settings.homePage == .library && NamedScreen.settings.route.target == .settings)
+    }
+
     @Test func everyHomePageIsShown() {
         for screen in NamedScreen.allCases {
             guard let page = screen.homePage else { continue }

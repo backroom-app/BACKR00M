@@ -57,8 +57,17 @@ enum LaunchHooks {
         #endif
     }
 
+    static var screen: NamedScreen? {
+        #if DEBUG
+        return NamedScreen.requested(in: ProcessInfo.processInfo.arguments, flag: "-AMR-screen")
+        #else
+        return nil
+        #endif
+    }
+
     static var homePage: String? {
         #if DEBUG
+        if let page = screen?.homePage.map({ "\($0)" }) { return page }
         return ProcessInfo.processInfo.environment["AMR_HOME_PAGE"]
         #else
         return nil
