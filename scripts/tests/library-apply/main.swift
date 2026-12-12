@@ -20,17 +20,17 @@ final class Calls: @unchecked Sendable {
 
 @MainActor func run() {
     let calls = Calls()
-    var writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in },
+                               favorite: { item, on in calls.favorited.append((item.id, on)) }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { item, list in calls.removed.append((item, list)) },
                                playlistArtwork: { _, _ in },
                                renamePlaylist: { id, name in calls.renamed.append((id, name)) },
                                deletePlaylist: { id in calls.deleted.append(id) },
-                               reorderPlaylist: { id, itemIDs in calls.reordered.append((id, itemIDs)) })
-    writer.createPlaylist = { id, name in calls.created.append((id, name)) }
-    writer.addToPlaylist = { items, id in calls.added.append((items.map(\.id), id)) }
-    writer.moveBetweenPlaylists = { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) }
-    writer.favorite = { item, on in calls.favorited.append((item.id, on)) }
-    writer.playlistHistory = { change in calls.history.append(change); return true }
+                               reorderPlaylist: { id, itemIDs in calls.reordered.append((id, itemIDs)) },
+                               createPlaylist: { id, name in calls.created.append((id, name)) },
+                               addToPlaylist: { items, id in calls.added.append((items.map(\.id), id)) },
+                               moveBetweenPlaylists: { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) },
+                               playlistHistory: { change in calls.history.append(change); return true })
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -115,9 +115,11 @@ final class Calls: @unchecked Sendable {
 
 @MainActor func runHistory() async {
     let calls = Calls()
-    var writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
-                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in })
-    writer.playlistHistory = { change in calls.history.append(change); return change.kind == .undo }
+    let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { change in calls.history.append(change); return change.kind == .undo })
     let state = LibraryState(writer: writer)
     let list = UUID(), operation = UUID()
     Activity.notes = []
