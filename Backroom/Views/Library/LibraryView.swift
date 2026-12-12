@@ -110,17 +110,6 @@ private struct LibraryTitleScrollFade: ViewModifier {
     }
 }
 
-@MainActor
-final class LibraryAlbumsFeed: ObservableObject {
-    private var subscription: AnyCancellable?
-
-    init(library: MediaLibrary = .shared) {
-        subscription = library.$albums
-            .dropFirst()
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-    }
-}
-
 private struct LibraryTrailingToolbar: ToolbarContent {
     let page: Int
     @ObservedObject var chrome: LibraryChromeState
@@ -226,8 +215,6 @@ struct LibraryView: View {
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
-    private let library = MediaLibrary.shared
-    @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pinEdit = PinEditMode.shared
     @State private var zoomGrid = AlbumZoomGrid()
@@ -299,7 +286,6 @@ struct LibraryView: View {
             .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
-            .task { if !library.hasScannedOnce { await library.refresh() } }
         }
         .tint(nil)
     }
