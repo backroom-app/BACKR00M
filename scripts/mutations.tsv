@@ -436,3 +436,10 @@ Backroom/Core/History/PlaylistHistoryModel.swift	ids.count(where: { !available.c
 Backroom/Core/History/PlaylistHistoryModel.swift	previous != now ? previous : nil	previous != now ? now : nil	PlaylistHistoryModelTests	Renamed From shows the new name
 Backroom/Core/History/HistoryPreview.swift	count > preview	count >= preview	PlaylistHistoryModelTests	Show All under a list exactly the preview long
 Backroom/Core/History/HistoryPreview.swift	expanded ? lines : Array(lines.prefix(preview))	Array(lines.prefix(preview))	PlaylistHistoryModelTests	Show All never shows the rest
+Backroom/Core/Library/LibraryLists.swift	if l != r { return l > r }	if l != r { return l < r }	LibraryListsTests	split: Library Songs Recently Added newest first
+Backroom/Core/Library/LibraryLists.swift	if $0.count != $1.count { return $0.count > $1.count }	if $0.count != $1.count { return $0.count < $1.count }	LibraryListsTests	split: Library Artists most songs first
+Backroom/Core/Library/LibraryLists.swift	for track in tracks where place[track] == nil { place[track] = index }	for track in tracks { place[track] = index }	LibraryListsTests	split: a song in two albums keeps its first album's place
+Backroom/Core/Library/LibraryLists.swift	self = LibrarySongSort(rawValue: raw) ?? .recent	self = LibrarySongSort(rawValue: raw) ?? .title	LibraryListsTests	split: unknown saved Songs sort opens on Recently Added
+Backroom/Core/Library/LibraryLists.swift	if artist != .orderedSame { return artist == .orderedAscending }	if artist != .orderedSame { return artist == .orderedDescending }	LibraryListsTests	split: Songs by artist A to Z
+Backroom/Core/Library/LibraryLists.swift	if title != .orderedSame { return title == .orderedAscending }	if title != .orderedSame { return title == .orderedDescending }	LibraryListsTests	split: Songs by album title A to Z
+Backroom/Core/Library/LibraryLists.swift	albumIDs.flatMap { id in tracks(id) ?? [] }	albumIDs.reversed().flatMap { id in tracks(id) ?? [] }	LibraryListsTests	split: library songs follow album order
