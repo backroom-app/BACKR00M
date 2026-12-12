@@ -3,7 +3,8 @@ cd "${0:A:h}/../.."
 fail=0
 tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 stand=scripts/tests/touchless-probes
-touchless=Backroom/Views/Shared/TouchlessView.swift
+app=$PWD/Backroom
+touchless=$app/Views/Shared/TouchlessView.swift
 
 guard() {
   python3 - "$@" <<'PY'
