@@ -23,7 +23,7 @@
         }
         for id in albums.keys where next[id] == nil { nextVersions[id] = nil }
 
-        if albums != next || albumIDs != order { contentVersion += 1 }
+        if albums != next || albumIDs != order { fields.contentVersion += 1 }
         albumOfSong = owner
         libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
                                     uniquingKeysWith: { first, second in min(first, second) })
@@ -32,13 +32,13 @@
             place[track.id] = place.count
         }
         songPlace = place
-        if songs != nextSongs { songs = nextSongs }
-        if kept != nextKept { kept = nextKept }
-        if albums != next { albums = next }
-        if versions != nextVersions { versions = nextVersions }
-        if renamed != nextRenamed { renamed = nextRenamed }
+        if songs != nextSongs { fields.songs = nextSongs }
+        if kept != nextKept { fields.kept = nextKept }
+        if albums != next { fields.albums = next }
+        if versions != nextVersions { fields.versions = nextVersions }
+        if renamed != nextRenamed { fields.renamed = nextRenamed }
         if albumIDs != order {
-            albumIDs = order
-            listVersion += 1
+            fields.albumIDs = order
+            fields.listVersion += 1
         }
     }

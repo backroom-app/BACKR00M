@@ -122,6 +122,34 @@ extension LibraryState: CustomReflectable {
     nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
 }
 
+@MainActor
+@Observable
+fileprivate final class LibraryFields {
+    var albumIDs: [String] = []
+    var albums: [String: LocalAlbum] = [:]
+    var songs: [String: MediaItem] = [:]
+    var kept: [String: MediaItem] = [:]
+    var versions: [String: Int] = [:]
+    var listVersion: Int = 0
+    var contentVersion: Int = 0
+    var renamed: [String: String] = [:]
+    var favorites: Set<String> = []
+    var favoriteOrder: [String] = []
+    var playlistIDs: [String] = []
+    var playlistNames: [String: String] = [:]
+    var playlists: [String: [String]] = [:]
+    var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
+    var queue: [String] = []
+    var queuePosition: Int = 0
+    var refreshes: Int = 0
+    var downloadBatches: Int = 0
+    var albumIndexes: Int = 0
+}
+
+extension LibraryFields: CustomReflectable {
+    nonisolated var customMirror: Mirror { Mirror(self, children: KeyValuePairs<String, Any>()) }
+}
+
 extension LibraryChange {
     var name: String { Mirror(reflecting: self).children.first?.label ?? "\(self)" }
 }
@@ -131,26 +159,27 @@ extension LibraryChange {
 final class LibraryState {
     static let shared = LibraryState(writer: .disk)
 
-    private(set) var albumIDs: [String] = []
-    private(set) var albums: [String: LocalAlbum] = [:]
-    private(set) var songs: [String: MediaItem] = [:]
-    private(set) var kept: [String: MediaItem] = [:]
-    private(set) var versions: [String: Int] = [:]
-    private(set) var listVersion = 0
-    private(set) var contentVersion = 0
-    private(set) var renamed: [String: String] = [:]
-    private(set) var favorites: Set<String> = []
-    private(set) var favoriteOrder: [String] = []
-    private(set) var playlistIDs: [String] = []
-    private(set) var playlistNames: [String: String] = [:]
-    private(set) var playlists: [String: [String]] = [:]
-    private(set) var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
-    private(set) var queue: [String] = []
-    private(set) var queuePosition = 0
-    private(set) var refreshes = 0
-    private(set) var downloadBatches = 0
-    private(set) var albumIndexes = 0
+    var albumIDs: [String] { fields.albumIDs }
+    var albums: [String: LocalAlbum] { fields.albums }
+    var songs: [String: MediaItem] { fields.songs }
+    var kept: [String: MediaItem] { fields.kept }
+    var versions: [String: Int] { fields.versions }
+    var listVersion: Int { fields.listVersion }
+    var contentVersion: Int { fields.contentVersion }
+    var renamed: [String: String] { fields.renamed }
+    var favorites: Set<String> { fields.favorites }
+    var favoriteOrder: [String] { fields.favoriteOrder }
+    var playlistIDs: [String] { fields.playlistIDs }
+    var playlistNames: [String: String] { fields.playlistNames }
+    var playlists: [String: [String]] { fields.playlists }
+    var downloads: [String: OfflineDownloadManager.JobProgress] { fields.downloads }
+    var queue: [String] { fields.queue }
+    var queuePosition: Int { fields.queuePosition }
+    var refreshes: Int { fields.refreshes }
+    var downloadBatches: Int { fields.downloadBatches }
+    var albumIndexes: Int { fields.albumIndexes }
 
+    @ObservationIgnored private let fields = LibraryFields()
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
     @ObservationIgnored private var libraryIDByKey: [String: String] = [:]
     @ObservationIgnored private var songPlace: [String: Int] = [:]
@@ -260,32 +289,32 @@ final class LibraryState {
             setFavorite(item, !isFavorite(item.id))
         case .favorites(let keys, let items):
             keep(items)
-            if favorites != keys { favorites = keys }
+            if favorites != keys { fields.favorites = keys }
             let order = items.map(\.id)
-            if favoriteOrder != order { favoriteOrder = order }
+            if favoriteOrder != order { fields.favoriteOrder = order }
         case .remember(let items):
             writer.remember(items)
         case .playlists(let all):
             for playlist in all { store(playlist) }
             let ids = all.map(\.id.uuidString)
             for id in playlistIDs where !ids.contains(id) {
-                playlists[id] = nil
-                playlistNames[id] = nil
+                fields.playlists[id] = nil
+                fields.playlistNames[id] = nil
             }
-            if playlistIDs != ids { playlistIDs = ids }
+            if playlistIDs != ids { fields.playlistIDs = ids }
         case .downloads(let all):
-            if downloads != all { downloads = all }
+            if downloads != all { fields.downloads = all }
         case .queue(let items, let position):
             keep(items)
             let ids = items.map(\.id)
-            if queue != ids { queue = ids }
-            if queuePosition != position { queuePosition = position }
+            if queue != ids { fields.queue = ids }
+            if queuePosition != position { fields.queuePosition = position }
         case .refreshed:
-            refreshes += 1
+            fields.refreshes += 1
         case .downloadBatchFinished:
-            downloadBatches += 1
+            fields.downloadBatches += 1
         case .albumIndexChanged:
-            albumIndexes += 1
+            fields.albumIndexes += 1
         }
     }
 
@@ -345,12 +374,12 @@ final class LibraryState {
     private func setFavorite(_ item: MediaItem, _ on: Bool) {
         keep([item])
         let key = FavoritesStore.stableKey(item.id)
-        favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
+        fields.favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
         if on {
-            favorites.insert(key)
-            favoriteOrder.insert(item.id, at: 0)
+            fields.favorites.insert(key)
+            fields.favoriteOrder.insert(item.id, at: 0)
         } else {
-            favorites.remove(key)
+            fields.favorites.remove(key)
         }
         writer.favorite(item, on)
     }
@@ -360,7 +389,7 @@ final class LibraryState {
             let shown = writer.override(item).map {
                 DatabaseStore.applyingFields($0, to: DatabaseStore.applyingCustomArtwork($0, to: item))
             } ?? item
-            if kept[item.id] != shown { kept[item.id] = shown }
+            if kept[item.id] != shown { fields.kept[item.id] = shown }
         }
     }
 
@@ -368,9 +397,9 @@ final class LibraryState {
         let id = playlist.id.uuidString
         keep(playlist.items)
         let ids = playlist.items.map(\.id)
-        if playlists[id] != ids { playlists[id] = ids }
-        if playlistNames[id] != playlist.name { playlistNames[id] = playlist.name }
-        if !playlistIDs.contains(id) { playlistIDs.append(id) }
+        if playlists[id] != ids { fields.playlists[id] = ids }
+        if playlistNames[id] != playlist.name { fields.playlistNames[id] = playlist.name }
+        if !playlistIDs.contains(id) { fields.playlistIDs.append(id) }
     }
 
     private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) {
@@ -409,10 +438,10 @@ final class LibraryState {
             let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
             guard new != old else { continue }
             guard songs[songID] != nil else {
-                kept[songID] = new
+                fields.kept[songID] = new
                 continue
             }
-            songs[songID] = new
+            fields.songs[songID] = new
             if let owner = albumOfSong[songID] { touched.insert(owner) }
         }
         if !touched.isEmpty { regroup(touched) }
@@ -492,7 +521,7 @@ final class LibraryState {
         let albumsChanged = !changed.isEmpty || !removed.isEmpty
         let orderChanged = albumIDs != order
 
-        if albumsChanged || orderChanged { contentVersion += 1 }
+        if albumsChanged || orderChanged { fields.contentVersion += 1 }
         albumOfSong = owner
         if nextSongs.count != songs.count || nextSongs.keys.contains(where: { songs[$0] == nil }) {
             libraryIDByKey = Dictionary(nextSongs.keys.map { (FavoritesStore.stableKey($0), $0) },
@@ -506,14 +535,14 @@ final class LibraryState {
             }
             songPlace = place
         }
-        if songs != nextSongs { songs = nextSongs }
-        if kept != nextKept { kept = nextKept }
-        if albumsChanged { albums = next }
-        if versions != nextVersions { versions = nextVersions }
-        if renamed != nextRenamed { renamed = nextRenamed }
+        if songs != nextSongs { fields.songs = nextSongs }
+        if kept != nextKept { fields.kept = nextKept }
+        if albumsChanged { fields.albums = next }
+        if versions != nextVersions { fields.versions = nextVersions }
+        if renamed != nextRenamed { fields.renamed = nextRenamed }
         if orderChanged {
-            albumIDs = order
-            listVersion += 1
+            fields.albumIDs = order
+            fields.listVersion += 1
         }
     }
 }
