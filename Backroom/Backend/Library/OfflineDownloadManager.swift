@@ -162,7 +162,7 @@ final class OfflineDownloadManager: ObservableObject {
         if Thread.isMainThread {
             MainActor.assumeIsolated { shared.dropJobs(ids) }
         } else {
-            Task { @MainActor in shared.dropJobs(ids) }
+            Work.onMain { shared.dropJobs(ids) }
         }
     }
 
@@ -545,7 +545,7 @@ final class OfflineDownloadManager: ObservableObject {
 
             let itemID = item.id
             let onProgress: @Sendable (Double) -> Void = { fraction in
-                Task { @MainActor in
+                Work.onMain {
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
@@ -765,7 +765,7 @@ final class OfflineDownloadManager: ObservableObject {
             let kept = batch.items.filter { !ids.contains($0.id) }
             return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
         })
-        Task { @MainActor in shared.clearJobs(ids) }
+        Work.onMain { shared.clearJobs(ids) }
     }
 
     private var transfers: [String: Task<URL, Error>] = [:]
