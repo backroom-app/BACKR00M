@@ -2,7 +2,7 @@
 import SwiftUI
 
 struct SocialInbox: View {
-    @State private var opened: SocialReaction?
+    @State private var opened: SocialReply?
     @State private var recapShown = false
 
     var body: some View {
@@ -18,19 +18,37 @@ struct SocialInbox: View {
                         .padding(.top, Design.Space.xl)
                         .padding(.bottom, Design.Space.xs)
                     ForEach(day.reactions) { reaction in
-                        Button { opened = reaction } label: { SocialReactionRow(reaction: reaction) }
+                        Button { opened = .reaction(reaction) } label: { SocialReactionRow(reaction: reaction) }
                             .buttonStyle(.plain)
                     }
                 }
             }
         }
         .background(Color.black)
-        .sheet(item: $opened) { SocialReplySheet(reaction: $0) }
+        .socialReply($opened)
         .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
     }
 }
 
-struct SocialReplySheet: View {
+enum SocialReply: Identifiable {
+    case note(SocialNote)
+    case reaction(SocialReaction)
+
+    var id: String {
+        switch self {
+        case .note(let note): "note " + note.id
+        case .reaction(let reaction): "reaction " + reaction.id
+        }
+    }
+}
+
+extension View {
+    func socialReply(_ reply: Binding<SocialReply?>) -> some View {
+        self.sheet(item: reply) { SocialReplySheet($0) }
+    }
+}
+
+private struct SocialReplySheet: View {
     let person: SocialPerson
     let song: SocialSong
     let when: String
@@ -39,18 +57,19 @@ struct SocialReplySheet: View {
     @Environment(\.dismiss) private var dismiss
     private let columns = Array(repeating: GridItem(.flexible(), spacing: Design.Space.xl), count: 3)
 
-    init(note: SocialNote) {
-        person = note.person
-        song = note.song
-        when = note.time == "Now" ? "playing now" : "\(note.time) ago"
-        received = nil
-    }
-
-    init(reaction: SocialReaction) {
-        person = reaction.person
-        song = reaction.song
-        when = reaction.time
-        received = reaction.stamp
+    init(_ reply: SocialReply) {
+        switch reply {
+        case .note(let note):
+            person = note.person
+            song = note.song
+            when = note.time == "Now" ? "playing now" : "\(note.time) ago"
+            received = nil
+        case .reaction(let reaction):
+            person = reaction.person
+            song = reaction.song
+            when = reaction.time
+            received = reaction.stamp
+        }
     }
 
     var body: some View {
