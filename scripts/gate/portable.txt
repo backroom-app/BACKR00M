@@ -334,3 +334,4 @@ scripts/tests/history-core.test.sh
 scripts/tests/probe-passes-taps.test.sh
 scripts/tests/album-edit-no-merge.test.sh
 scripts/tests/button-swell-unclipped.test.sh
+scripts/tests/music-bar-buttons.test.sh
