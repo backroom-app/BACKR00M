@@ -146,7 +146,7 @@ lint	one_timeout_race	old	47224973
 lint	one_search_address	old	47224973	
 lint	module_search_through_registry	old	47224973	
 lint	no_hand_provider_list	old	47224973	
-lint	one_timing_log	compiler	F2	its only job (no NSLog("[AMR in Search, Modules, Create, Support) is the compiler's since 7557e15e; deleted
+lint	one_timing_log	compiler	36c73e27	its only job (no NSLog("[AMR in Search, Modules, Create, Support) is the compiler's since 7557e15e; deleted
 lint	one_module_quality	old	47224973	
 lint	cut_artist_only_for_matching	old	47224973	
 lint	no_sleep_poll	old	47224973	
