@@ -295,7 +295,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
 - FileTags: `Core/Library/FileTags.swift:6`
 - MediaItem: `Core/Models/MusicModels.swift:26`
-- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:666`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:199`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
@@ -309,7 +309,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:756`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:74`
 - PlayHistoryStore.AlbumStats: `Backend/Library/PlayHistoryStore.swift:200`
@@ -568,7 +568,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`
@@ -641,7 +641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Support/Work.swift:113`
 
 ### version (14 types)
 

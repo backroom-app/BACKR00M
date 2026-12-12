@@ -716,7 +716,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -774,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:79`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 

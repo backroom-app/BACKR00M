@@ -211,7 +211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`
@@ -252,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sourceID (4 types)
 
 - AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:66`
-- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:664`
 - Song: `Backend/Models/Models.swift:16`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:13`
 
