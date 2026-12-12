@@ -274,6 +274,10 @@ final class LibraryState {
         versions[resolve(albumID)] ?? 0
     }
 
+    func holdingAlbum(ofSong songID: String) -> LocalAlbum? {
+        albumOfSong[songID].flatMap { albums[$0] }
+    }
+
     func isFavorite(_ songID: String) -> Bool {
         favorites.contains(FavoritesStore.stableKey(songID))
     }
@@ -402,13 +406,14 @@ final class LibraryState {
         }
     }
 
-    enum Signal: Sendable { case refreshed, albumIndexChanged }
+    enum Signal: Sendable { case refreshed, albumIndexChanged, album(String) }
 
     func watch(_ signal: Signal, _ action: @escaping @MainActor () -> Bool) {
         withObservationTracking {
             switch signal {
             case .refreshed: _ = refreshes
             case .albumIndexChanged: _ = albumIndexes
+            case .album(let id): _ = version(of: id)
             }
         } onChange: {
             Task { @MainActor in
