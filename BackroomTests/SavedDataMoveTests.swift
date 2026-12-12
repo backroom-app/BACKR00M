@@ -78,14 +78,19 @@ final class SavedDataMoveTests: XCTestCase {
         box.settings.set(try JSONEncoder().encode(old), forKey: favoritesKey)
 
         let file = box.file("Favorite Items.json", as: [MediaItem].self)
-        XCTAssertEqual(FavoritesStore.loadStoredItems(itemsKey: favoritesKey, file: file, defaults: box.settings), old)
+        let loaded = FavoritesStore.loadStoredItems(itemsKey: favoritesKey, saved: file.value, fileName: "Favorite Items.json", defaults: box.settings)
+        XCTAssertEqual(loaded.items, old)
+        XCTAssertTrue(loaded.moved)
+        file.save(loaded.items)
         file.flush()
         XCTAssertEqual(try box.decoded("Favorite Items.json", as: [MediaItem].self), old)
         XCTAssertFalse(try box.settingsKeysOnDisk().contains(favoritesKey))
 
         let moved = try Data(contentsOf: box.url("Favorite Items.json"))
         let relaunched = box.file("Favorite Items.json", as: [MediaItem].self)
-        XCTAssertEqual(FavoritesStore.loadStoredItems(itemsKey: favoritesKey, file: relaunched, defaults: box.settings), old)
+        let again = FavoritesStore.loadStoredItems(itemsKey: favoritesKey, saved: relaunched.value, fileName: "Favorite Items.json", defaults: box.settings)
+        XCTAssertEqual(again.items, old)
+        XCTAssertFalse(again.moved)
         relaunched.flush()
         XCTAssertEqual(try Data(contentsOf: box.url("Favorite Items.json")), moved)
     }
@@ -100,7 +105,9 @@ final class SavedDataMoveTests: XCTestCase {
         seed.flush()
 
         let file = box.file("Favorite Items.json", as: [MediaItem].self)
-        XCTAssertEqual(FavoritesStore.loadStoredItems(itemsKey: favoritesKey, file: file, defaults: box.settings), newValue)
+        let loaded = FavoritesStore.loadStoredItems(itemsKey: favoritesKey, saved: file.value, fileName: "Favorite Items.json", defaults: box.settings)
+        XCTAssertEqual(loaded.items, newValue)
+        XCTAssertFalse(loaded.moved)
         file.flush()
         XCTAssertEqual(try box.decoded("Favorite Items.json", as: [MediaItem].self), newValue)
         XCTAssertTrue(try box.settingsKeysOnDisk().contains(favoritesKey))
@@ -109,7 +116,9 @@ final class SavedDataMoveTests: XCTestCase {
     func testFavoriteItemsWithNothingSavedStayEmptyAndWriteNoFile() throws {
         let box = sandbox()
         let file = box.file("Favorite Items.json", as: [MediaItem].self)
-        XCTAssertEqual(FavoritesStore.loadStoredItems(itemsKey: favoritesKey, file: file, defaults: box.settings), [])
+        let loaded = FavoritesStore.loadStoredItems(itemsKey: favoritesKey, saved: file.value, fileName: "Favorite Items.json", defaults: box.settings)
+        XCTAssertEqual(loaded.items, [])
+        XCTAssertFalse(loaded.moved)
         file.flush()
         XCTAssertFalse(FileManager.default.fileExists(atPath: box.url("Favorite Items.json").path))
     }

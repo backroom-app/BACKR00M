@@ -30,7 +30,7 @@ final class AutoLibraryDownloader {
                 if on { self.retryAll() } else { self.stop() }
             }
             .store(in: &bag)
-        PlaylistStore.shared.$playlists
+        PlaylistStore.shared.shelf.$value
             .dropFirst()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.kick() }
