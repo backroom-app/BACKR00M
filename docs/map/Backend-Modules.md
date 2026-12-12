@@ -335,7 +335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### catalog (2 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:252`
+- MediaItem: `Backend/Search/SearchProvider.swift:254`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:48`, `Backend/Modules/ModuleRegistry.swift:59`
 
 ### defaultValue (2 types)
@@ -367,7 +367,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
-- SearchError: `Backend/Search/SearchProvider.swift:173`
+- SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### forget (6 types)
@@ -460,7 +460,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:701`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:525`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -559,7 +559,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
-- SearchProvider: `Backend/Search/SearchProvider.swift:154`
+- SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:125`
 
 ### setOrder (2 types)

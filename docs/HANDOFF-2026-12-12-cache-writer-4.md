@@ -9,11 +9,11 @@ Read with: docs/HANDOFF-2026-12-12-cache-writer-3.md (tools, gate pattern), docs
 - Fixes for IPA on 8e992d96: WorkActivity no longer names Covers (ImageStore adds its row); NamedScreen imports CoreGraphics; AlbumFactsTests, ArtworkCacheTests (deleted).
 
 ## In flight at hand-off (helpers in .claude/worktrees, base 1bfd06cb)
-- ImageStore memory onto LRUCache (reviewer OK; late answers via NewestByKey if it drops any). ImageStore then counts as the Covers door's own picture cache: take it off the own-caches list in the same batch.
-- ArtistLogo PNGs into ImageStore's disk cache through Covers, session CacheMisses for failures (reviewer OK; visible difference: logos can be evicted and fetched again).
+- ImageStore memory onto LRUCache: done by a helper as e17c691f (not merged, not pushed; the commit is lost with this container, so redo from this note). Two blockers: one-store.sh refuses LRUCache outside Backend/Store (empty baseline; don't loosen it: give Shelf a `withLock`/keys form or let the guard allow Core's LRUCache only inside a door's insides, with the reviewer); and its size lookups (largest, reusable) became scans over all keys on draw paths (150-1000 entries), and LRUCache's eviction copies the dictionary (`entries.filter`): keep ImageStore's size index and make LRUCache evict without the copy before moving it. Late answers: the flight-id check becomes NewestByKey (that part was clean).
+- ArtistLogo PNGs into the Covers disk cache: landed (dafff062)...
 
 ## Next
-1. Downloads writer (session_017c3W6rdzq8eyWyxCVKbWZP) pings when its OfflineDownloadManager/AutoLibraryDownloader batch is pushed: then twinMisses and skipUntilRetry -> CacheMisses.untilForgotten + forgetAll (call sites only; remap memos stay).
+1. OfflineDownloadManager is free now (downloads writer, d52a142e); AutoLibraryDownloader waits for its second ping. Then twinMisses and skipUntilRetry -> CacheMisses.untilForgotten + forgetAll (call sites only; remap memos stay).
 2. New song-state writer session_017c3W6sPzywV95nXNbH79xD may ask for Covers.albumKey(for:) (it exists); MediaLibrary.recentCache is theirs to delete.
 3. Trackers' link cache (DatabaseStore.linkCacheEntry / saveLinkCacheEntry, read and written by Views/Trackers/ArtistCatalogView and TrackerSongs; reviewer: a real cache, move behind Store keyed by artist id; writer 7 session_017c3W6sPzywV95nXNbH79xD left those calls for us; failed links are retried only on pull-to-refresh: keep that, and say if the move to Caches drops saved links once). Left: DatabaseStore Silence Cache file, LyricVideoStore.stillsInFlight, ModuleStreamLinks (undecided). Covers: AppleBackdropView after an iPhone build; then tighten ArtworkCache/ImageStore access (only AppleBackdropView reaches them from outside).
 4. CreateServiceTests (Notice vs String) fixed in 5a8aae69; read IPA simulator on the next push.
