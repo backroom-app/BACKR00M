@@ -107,11 +107,11 @@ lint	no_raw_font_size	old	c50467b5	nested numbers caught; 6 stale baseline entri
 lint	no_fixed_nonce	old	47224973	
 lint	one_mediaitem_copy	old	47224973	
 lint	one_stream_check	old	47224973	
-lint	one_cover_artist	old	47224973	
+lint	one_cover_artist	final	A6	baseline 8 -> 0 (seven sites call coverArtist, one entry was stale); stays a lint: hiding albumArtistName would touch every reader
 lint	no_task_sleep	old	47224973	
 lint	settings_in_settings_file	old	47224973	
 lint	no_inline_regex_compile	old	47224973	
-lint	one_tracker_row_filter	narrowed	A5	baseline 4 -> 0 (the two regroup filters call keeps); isRecording private (rung 2); isLowQuality stays a lint (Core tests call it)
+lint	one_tracker_row_filter	narrowed	0dd5e9f8	baseline 4 -> 0 (the two regroup filters call keeps); isRecording private (rung 2); isLowQuality stays a lint (Core tests call it)
 lint	one_feature_credit_pattern	old	47224973	
 lint	no_raw_color	old	47224973	
 lint	no_number_offset	old	47224973	

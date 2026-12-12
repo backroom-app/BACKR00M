@@ -154,7 +154,7 @@ struct TagEditorPopoverView: View {
             title = item.title
             artistName = item.artistName
             albumTitle = item.albumTitle ?? ""
-            albumArtistName = item.albumArtistName ?? item.artistName
+            albumArtistName = item.coverArtist
             trackNumberText = item.trackNumber.map(String.init) ?? ""
             discNumberText = item.discNumber.map(String.init) ?? ""
             genre = item.genre ?? ""

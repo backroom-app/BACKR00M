@@ -898,7 +898,7 @@ struct NowPlayingView: View {
                     // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
-                                   artist: currentTrack?.albumArtistName ?? currentTrack?.artistName,
+                                   artist: currentTrack?.coverArtist,
                                    side: Design.NowPlaying.artSlotSide,
                                    fetch: true,
                                    // Crossfade static -> animated as the player opens, back on close.
@@ -1264,18 +1264,18 @@ struct NowPlayingView: View {
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)
         .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
-        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.albumArtistName ?? currentTrack?.artistName ?? "")|\(modSettings.animatedCovers)") {
+        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.coverArtist ?? "")|\(modSettings.animatedCovers)") {
             // The old cover stays until the next is known, then they crossfade (like the backdrop).
             var found: URL?
             if modSettings.animatedCovers, let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
                 // Saved on disk: swap now, before the static cover gets a frame on screen.
-                let artist = track.albumArtistName ?? track.artistName
+                let artist = track.coverArtist
                 if let cached = AnimatedArtworkService.shared.cachedAlbumMotionVideo(
                     albumTitle: album, artist: artist, type: "tall"), cached != tallCoverURL {
                     withAnimation(Self.coverSwap) { tallExiting = false; tallCoverURL = cached }
                 }
                 found = await AnimatedArtworkService.shared.albumMotionVideo(
-                    albumTitle: album, artist: track.albumArtistName ?? track.artistName, type: "tall",
+                    albumTitle: album, artist: track.coverArtist, type: "tall",
                     storeID: track.appleStoreID)
             }
             guard !Task.isCancelled else { return }
