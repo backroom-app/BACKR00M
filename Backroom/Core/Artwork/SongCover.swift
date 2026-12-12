@@ -1,20 +1,29 @@
 import Foundation
 
 enum SongCover {
-    enum Shown: Hashable, Sendable {
+    enum Art: Hashable, Sendable {
         case file(URL, waiting: Bool)
         case remote(URL)
         case none
+    }
+
+    struct Shown: Hashable, Sendable {
+        var art: Art
+        var dimmed: Bool = false
+
+        static let none = Shown(art: .none)
+        static func file(_ url: URL, waiting: Bool) -> Shown { Shown(art: .file(url, waiting: waiting)) }
+        static func remote(_ url: URL) -> Shown { Shown(art: .remote(url)) }
 
         var url: URL? {
-            switch self {
+            switch art {
             case .file(let url, _), .remote(let url): url
             case .none: nil
             }
         }
 
         var picture: URL? {
-            switch self {
+            switch art {
             case .file(let url, _): url
             case .remote(let url): PictureAddress.same(url)
             case .none: nil
@@ -22,7 +31,7 @@ enum SongCover {
         }
 
         var isWaiting: Bool {
-            if case .file(_, true) = self { return true }
+            if case .file(_, true) = art { return true }
             return false
         }
     }
@@ -32,9 +41,16 @@ enum SongCover {
         var chosen: URL? = nil
         var savedApple: URL? = nil
         var artworkFolder: URL
+        var audioGone: Bool = false
     }
 
     static func pick(_ facts: Facts, exists: (URL) -> Bool) -> Shown {
+        var shown = art(facts, exists: exists)
+        shown.dimmed = facts.audioGone && shown.art != .none
+        return shown
+    }
+
+    private static func art(_ facts: Facts, exists: (URL) -> Bool) -> Shown {
         if let chosen = present(facts.chosen, folder: facts.artworkFolder, exists: exists) {
             return .file(chosen, waiting: false)
         }
