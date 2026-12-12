@@ -1358,8 +1358,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (13 types)
 
-- Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1731`
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1421,9 +1421,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
 
-### copy (3 types)
+### copy (2 types)
 
-- FavoriteMove: `Core/Library/FavoriteMove.swift:29`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:184`
 - SongShown: `Core/SongState/SongState.swift:46`
 
@@ -1497,7 +1496,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:246`
+- LibraryState: `Backend/State/LibraryState.swift:239`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -1576,23 +1575,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:116`
 - SongComment: `Views/NowPlaying/SongComments.swift:6`
 
-### item (20 types)
+### item (19 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
-- Song: `Backend/Models/Models.swift:64`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1614,7 +1612,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -1902,7 +1900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -1927,7 +1925,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:105`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### shown (22 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1939,16 +1937,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -1966,10 +1961,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:481`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:480`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -1989,9 +1984,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (22 types)
 
-- Album: `Backend/Models/Models.swift:81`
+- Album: `Backend/Models/Models.swift:80`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
@@ -2001,7 +1996,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:240`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -2060,7 +2055,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -2109,7 +2104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### toggle (4 types)
 
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:106`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:101`
 - SessionFolds: `Core/History/PlaySessions.swift:162`
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
@@ -2153,7 +2148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:860`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:22`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### width (7 types)
 

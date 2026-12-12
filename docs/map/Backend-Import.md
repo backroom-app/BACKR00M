@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 2 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (6), Backend-Search (2), Backend-Library (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (6), Backend-Search (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
 Its types are used from: Views-Settings (2), Views-Search (1).
 
@@ -31,14 +31,14 @@ Declared: `Backend/Import/LibraryImporter.swift:5`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, Work
 
 - `static let shared` (Backend/Import/LibraryImporter.swift:6)
 - `private(set) var phase` (Backend/Import/LibraryImporter.swift:22)
 - `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:35)
 - `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:40)
 - `func resume()` (Backend/Import/LibraryImporter.swift:56)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:158)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:160)
 
 ### LibraryImporter.Phase (enum)
 
@@ -46,7 +46,7 @@ Declared: `Backend/Import/LibraryImporter.swift:15`
 
 Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, Work
 
 Cases: idle, working, stopped, finished
 
@@ -56,7 +56,7 @@ Declared: `Backend/Import/LibraryImporter.swift:8`
 
 Used by: no other file.
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, LocalSearchIndex, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, Work
 
 - `var lists` (Backend/Import/LibraryImporter.swift:9)
 - `var found` (Backend/Import/LibraryImporter.swift:10)
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1202`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
 
 ### start (24 types)
 
