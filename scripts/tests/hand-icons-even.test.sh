@@ -13,4 +13,13 @@ if python3 scripts/handdrawn/make-symbolsets.py scripts/handdrawn/outlines.json 
 else
   print -r -- "scripts/handdrawn/make-symbolsets.py could not draw the icons from scripts/handdrawn/outlines.json"; fail=1
 fi
+cut=$(python3 -c '
+import json, sys
+icons = json.load(open(sys.argv[1]))
+for name, icon in sorted(icons.items()):
+    xs = [float(p.split(",")[0]) for c in icon["contours"] for p in c["points"].split()]
+    if xs and max(xs) > icon["width"] - 0.5:
+        print(name)
+' scripts/handdrawn/outlines.json)
+[[ -z $cut ]] || { print -r -- "these icons were traced from a picture narrower than their drawing, so their right side is sliced flat; render them with room (scripts/handdrawn/render-symbols.swift) and trace them again:"; print -r -- "$cut"; fail=1 }
 exit $fail
