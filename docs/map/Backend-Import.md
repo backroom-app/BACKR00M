@@ -111,7 +111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -123,7 +123,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1204`
 
 ### start (24 types)
 

@@ -199,7 +199,7 @@ final class MediaLibrary: ObservableObject {
         let callers = callers(Thread.callStackSymbols, skip: 1, take: 4)
         TouchLog.log("library reload asked by \(callers.joined(separator: " < "))")
         #endif
-        Task { @MainActor in shared.scheduleRepublish() }
+        Work.onMain { shared.scheduleRepublish() }
     }
 
     private func loadInBackground() async {
@@ -554,7 +554,7 @@ final class MediaLibrary: ObservableObject {
         var seen = Set<String>()
         let deduped = tracks.sorted { $0.id < $1.id }.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 
-        let downloadIndex = OfflineDownloadManager.loadRemap()
+        let downloadIndex = AlbumDownloads.ownFiles()
         var liveDownloadFiles: [String: Bool] = [:]
         let unshadowed = deduped.filter { item in
             guard item.source.isStream,
@@ -727,7 +727,7 @@ extension MediaLibrary {
     }
 
     nonisolated static func duplicateCandidates(in albums: [LocalAlbum]) -> DuplicateCandidates {
-        let videos = OfflineDownloadManager.downloadedMusicVideoIDs()
+        let videos = AlbumDownloads.downloadedVideoIDs()
         var entries: [VersionDuplicates.Entry] = []
         for album in albums {
             for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {

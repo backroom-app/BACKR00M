@@ -534,3 +534,11 @@ Backroom/Core/Search/SearchLead.swift	for artist in order where best.map({ count
 Backroom/Core/Search/SearchLead.swift	isExplicit: item["showExplicitBadge"] as? Bool ?? false,	isExplicit: false,	SearchLeadTests	search: shelf albums keep the store E badge
 Backroom/Core/Search/SearchLead.swift	return !wanted.isEmpty && plain(name) == wanted	return !wanted.isEmpty && name == query	SearchLeadTests	search: exact match ignores case and spacing
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .createTrack = item.source { return .skipped }	if case .createTrack = item.source { _ = 0 }	DownloadPhaseTests	downloads: an upload row shows as on the phone
+Backroom/Core/Downloads/DownloadPlan.swift	var seen = running	var seen = Set<String>()	DownloadStartTests	found bug: a second download of a song already downloading starts a second transfer and saves a duplicate song
+Backroom/Core/Work/Newest.swift	turns[key] = nil	turns[key] = nil; turn = 0	NewestByKeyTests	threads: forget resets the one counter, so a key asked again matches its old tickets
+Backroom/Core/Work/Newest.swift	turns[key] = nil	_ = key	NewestByKeyTests	threads: a forgotten key's old answers still count
+Backroom/Core/Work/Newest.swift	guard let ticket, ticket.owner == owner else	guard let ticket else	NewestByKeyTests	threads: another counter's ticket counts
+Backroom/Core/Work/Newest.swift	turns[key] = turn	turns = [key: turn]	NewestByKeyTests	threads: an ask of one key stops every other key's answer
+Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return ticket.turn == turn	NewestByKeyTests	threads: only the newest ask of any key counts, ignoring the ticket's key
+Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return turns[ticket.key] != nil	NewestByKeyTests	threads: a late answer to an older ask of the same key counts
+Backroom/Core/Work/Newest.swift	turns[key].map { Ticket(owner: owner, key: key, turn: $0) }	Ticket(owner: owner, key: key, turn: turn)	NewestByKeyTests	threads: latest of a key reads the newest ask of any key

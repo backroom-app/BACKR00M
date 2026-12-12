@@ -15,6 +15,9 @@ enum Activity {
 }
 
 enum Work {
+    static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        Task { @MainActor in body() }
+    }
     final class Lane: @unchecked Sendable {
         private var pending: [@Sendable () -> Void] = []
         func write(_ body: @escaping @Sendable () -> Void) { pending.append(body) }
@@ -43,6 +46,8 @@ extension DatabaseStore {
         log.append("merge \(albums.map(\.id)) \(intoTitle) \(albumArtist ?? "nil")")
     }
     static func unmergeAlbums(recordID: String) { log.append("unmerge \(recordID)") }
+    static func addToLibrary(_ items: [MediaItem]) { log.append("add rows \(items.map(\.id))") }
+    static func deleteFromDatabase(itemIDs: Set<String>) { log.append("delete rows \(itemIDs.sorted())") }
     static func tagOverride(for item: MediaItem) -> TagOverride? { nil }
     static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         var out = item
@@ -84,6 +89,8 @@ extension DatabaseStore {
 final class LibraryReloads {
     var count = 0
     func refreshAfterTagEdit() async { count += 1 }
+    var scans: [Bool] = []
+    func refresh(forceScan: Bool) async { scans.append(forceScan) }
 }
 
 extension MediaLibrary {

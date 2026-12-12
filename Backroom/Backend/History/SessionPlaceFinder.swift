@@ -66,20 +66,20 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         let latitude = fix.coordinate.latitude
         let longitude = fix.coordinate.longitude
         let date = fix.timestamp
-        Task { @MainActor in self.located(latitude: latitude, longitude: longitude, at: date) }
+        Work.onMain { self.located(latitude: latitude, longitude: longitude, at: date) }
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
         let raw = error as NSError
         let domain = raw.domain
         let code = raw.code
-        Task { @MainActor in
+        Work.onMain {
             self.perform(self.steps.failed(domain: domain, code: code, on: ModSettings.shared.sessionPlaces, open: UIApplication.shared.applicationState == .active))
         }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
-        Task { @MainActor in self.perform(self.steps.answered(Self.access(status))) }
+        Work.onMain { self.perform(self.steps.answered(Self.access(status))) }
     }
 }
