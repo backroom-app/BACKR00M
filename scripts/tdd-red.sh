@@ -3,6 +3,11 @@ root=${AMR_TDD_ROOT:-${0:A:h}/..}
 cd $root || exit 1
 test=$1
 [[ -f $test ]] || { print -r -- "usage: scripts/tdd-red.sh scripts/tests/<name>.test.sh | Tests/BackroomCoreTests/<Name>.swift"; exit 2 }
+others=$(git status --porcelain --untracked-files=all 2>/dev/null | cut -c4- | sed 's/.* -> //' | grep -vxF -- "$test" | grep -vE '^(\.tdd/|scripts/gate/)' | head -5)
+if [[ -n $others ]]; then
+  print -r -- "$others"
+  print -r -- "not a red proof: files other than $test differ from HEAD. A proof runs the test against committed code: commit or set aside everything but the test, then run it again."; exit 2
+fi
 if [[ $test == scripts/tests/* ]]; then
   shell=$(head -1 $test | sed -nE 's|^#!.*/(env )?([a-z]+).*|\2|p')
   if ! syntax=$(${shell:-zsh} -n $test 2>&1); then

@@ -36,8 +36,9 @@ out=$(red scripts/tests/a.test.sh); expect pass "red record for a failing test" 
 cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'code.txt lacks fixed-a' || { print "FAIL: red record misses the failure output"; fail=1 }
 cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'scripts/tests/a.test.sh' || { print "FAIL: red record misses the test path"; fail=1 }
 print fixed-a > $t/src/code.txt
-out=$(red scripts/tests/a.test.sh); expect fail "red refuses a passing test" $? "$out" "not red"
+out=$(red scripts/tests/a.test.sh); expect fail "red refuses a proof while code other than the test differs from HEAD" $? "$out" "differ from HEAD"
 g add -A && g commit -qm "fix a"
+out=$(red scripts/tests/a.test.sh); expect fail "red refuses a passing test" $? "$out" "not red"
 out=$(check); expect pass "test with matching red proof" $? "$out"
 [[ $(cat $t/.tdd/checked 2>/dev/null) == $(git -C $t rev-parse HEAD) ]] || { print "FAIL: marker did not advance"; fail=1 }
 
@@ -54,7 +55,6 @@ out=$(check); expect pass "Test-edit trailer accepted" $? "$out" "tdd: $nb Test-
 chmod -x $t/scripts/tests/b.test.sh; g add -A && g commit -qm "b mode only"
 out=$(check); expect pass "mode-only change needs no red proof" $? "$out"
 
-print fixed-a > $t/src/code.txt
 newtest c fixed-c
 out=$(red scripts/tests/c.test.sh); expect pass "red record for c" $? "$out"
 print -r -- "echo extra" >> $t/scripts/tests/c.test.sh
@@ -114,12 +114,20 @@ mkdir -p $t/scripts/tests
 print -r -- '#!/bin/zsh
 scripts/guard-not-written-yet.sh || exit 1' > $t/scripts/tests/missing.test.sh
 out=$(red scripts/tests/missing.test.sh); expect fail "red refuses a test that only fails because a script is missing" $? "$out" "not on a missing script"
+rm $t/scripts/tests/missing.test.sh
 print -r -- '#!/bin/zsh
 if [[ 1 -eq 1 ]]; then
   print unfinished' > $t/scripts/tests/unparsed.test.sh
 out=$(red scripts/tests/unparsed.test.sh); expect fail "red refuses a test that does not parse" $? "$out" "does not parse"
 [[ -n $(grep -lE 'missing.test.sh|unparsed.test.sh' $t/.tdd/red/*.txt(N) </dev/null) ]] && { print "FAIL: a test that never reached its checks got a red record"; fail=1 }
-rm -f $t/scripts/tests/missing.test.sh $t/scripts/tests/unparsed.test.sh
+rm -f $t/scripts/tests/unparsed.test.sh
+
+g reset -q --hard $base
+newtest k fixed-a
+g add -A && g commit -qm "k pins what code.txt already does"
+since=$base
+out=$(check); expect pass "a commit that only adds a test for existing behavior needs no red proof" $? "$out" "changes tests and no code"
+since=
 
 g reset -q --hard $base
 newtest h fixed-h
@@ -154,12 +162,13 @@ let package = Package(name: "Fixture", targets: [
 struct AnswerTests {
   @Test func answerIsFortyTwo() { #expect(answer() == 42) }
 }' > $t/Tests/BackroomCoreTests/AnswerTests.swift
+  g add Package.swift Backroom && g commit -qm "answer with its bug"
   out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect pass "red record for a failing Core test" $? "$out"
   cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'Tests/BackroomCoreTests/AnswerTests.swift' || { print "FAIL: red record misses the Core test path"; fail=1 }
   cat $t/.tdd/red/*.txt(N) </dev/null | grep -q 'answer() → 41' || { print "FAIL: red record misses the Core test's failure"; fail=1 }
   print -r -- 'func answer() -> Int { 42 }' > $t/Backroom/Core/Answer.swift
-  out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect fail "red refuses a passing Core test" $? "$out" "not red"
   g add -A && g commit -qm "answer fixed with a Core test"
+  out=$(red Tests/BackroomCoreTests/AnswerTests.swift); expect fail "red refuses a passing Core test" $? "$out" "not red"
   since=$base
   out=$(check); expect pass "Core test with matching red proof" $? "$out"
   print -r -- 'import Testing
@@ -168,7 +177,8 @@ struct AnswerTests {
   @Test func answerIsFortyTwo() { #expect(answer() == 42) }
   @Test func answerIsEven() { #expect(answer() % 2 == 0) }
 }' > $t/Tests/BackroomCoreTests/AnswerTests.swift
-  g add -A && g commit -qm "Core test grown without proof"
+  print -r -- 'func answer() -> Int { 40 + 2 }' > $t/Backroom/Core/Answer.swift
+  g add -A && g commit -qm "Core test grown with a code change and no proof"
   out=$(check); expect fail "Core test changed without red proof" $? "$out" "Tests/BackroomCoreTests/AnswerTests.swift"
   print -r -- 'import Testing
 struct Elsewhere {
