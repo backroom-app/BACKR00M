@@ -21,12 +21,8 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         }
     }
 
-    func turnedOn() {
-        perform(steps.turnedOn(Self.access(manager.authorizationStatus)))
-    }
-
-    func turnedOff() {
-        perform(steps.turnedOff())
+    func switched(_ on: Bool) {
+        perform(steps.switched(on: on, access: Self.access(manager.authorizationStatus)))
     }
 
     func find(end: Bool, for id: UUID) {
