@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Downloads`: 2 files, 2 types, 13 members (not private).
 
 Uses types from: Backend-Library (4), Core-Downloads (4), Backend-Settings (2), Core-Models (2), Backend-State (1), Backend-Support (1).
 
-Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2), Backend-Library (1), Views-Library (1).
+Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2), Backend-Library (1), Backend-State (1), Views-Library (1).
 
 ## Files
 
@@ -17,7 +17,7 @@ Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2
 
 Declared: `Backend/Downloads/AlbumDownloads.swift:4`
 
-Used by 11 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 3, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 12 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 3, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadJobSnapshot, MediaItem, OfflineDownloadManager, TrackDownloadStatus
 

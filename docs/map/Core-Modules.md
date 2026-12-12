@@ -31,7 +31,7 @@ Declared: `Core/Modules/DefaultModules.swift:4`
 
 Used by: no other file.
 
-Uses: DefaultModules.Plan, ModuleMoves
+Uses: ModuleMoves
 
 - `let id: String` (Core/Modules/DefaultModules.swift:5)
 - `let url: String` (Core/Modules/DefaultModules.swift:6)
@@ -40,7 +40,7 @@ Uses: DefaultModules.Plan, ModuleMoves
 
 Declared: `Core/Modules/DefaultModules.swift:9`
 
-Used by: no other file.
+Used by: not traced (another type has the same name).
 
 Uses: DefaultModules.Module, ModuleMoves
 
@@ -220,10 +220,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:40`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (2 types)
+### plan (3 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
+- ScanDiff: `Core/Library/ScanDiff.swift:15`
 
 ### removeAll (4 types)
 
