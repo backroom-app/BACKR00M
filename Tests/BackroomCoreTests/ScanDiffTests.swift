@@ -5,13 +5,18 @@ import Testing
 struct ScanDiffTests {
     let music = "/private/var/mobile/Containers/Data/Application/NEW/Documents/Music"
 
-    func row(_ modified: TimeInterval = 5, version: Int = 6, file: Bool = true) -> ScanDiff.Row {
+    func row(_ modified: TimeInterval = 5, version: Int? = 6, file: Bool = true) -> ScanDiff.Row {
         ScanDiff.Row(fileBacked: file, version: version, modified: modified)
     }
 
     func plan(_ files: [String], _ rows: [String: ScanDiff.Row], modified: TimeInterval = 5) -> ScanDiff.Plan {
         ScanDiff.plan(files: files, modified: Dictionary(uniqueKeysWithValues: files.map { ($0, modified) }),
                       rows: rows, version: 6, key: { SongKey.rowKey(path: $0) })
+    }
+
+    @Test func rowWithNoVersionIsParsedAgain() {
+        let a = music + "/a.mp3"
+        #expect(plan([a], [a: row(version: nil)]) == ScanDiff.Plan(toParse: [a], removed: []), "a row saved before versions were recorded is read again")
     }
 
     @Test func unchangedFileIsNotParsedAgain() {

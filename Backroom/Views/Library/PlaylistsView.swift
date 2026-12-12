@@ -400,12 +400,12 @@ struct AddToPlaylistSheet: View {
     }
 
     private var allFavorite: Bool {
-        !items.isEmpty && items.allSatisfy { state.isFavorite($0.id) }
+        !items.isEmpty && state.shown(items).allSatisfy(\.isFavorite)
     }
 
     private func toggleFavorites() {
         let target = !allFavorite
-        for item in items where state.isFavorite(item.id) != target {
+        for item in items where state.shown(item).isFavorite != target {
             state.apply(.favorite(item, target))
         }
         dismiss()

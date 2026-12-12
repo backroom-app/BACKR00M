@@ -458,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -495,7 +495,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### quality (4 types)
 
-- Album: `Backend/Models/Models.swift:92`
+- Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
@@ -544,7 +544,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
-- Song: `Backend/Models/Models.swift:65`
+- Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -623,7 +623,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:281`
+- LibraryState: `Backend/State/LibraryState.swift:288`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

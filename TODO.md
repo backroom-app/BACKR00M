@@ -263,7 +263,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
 - [ ] (?) Now Playing artwork / mini bar skip swipe has its own rule (Now Playing chat owns it).
 - [ ] After the next install (rides with the other chats' build): pull the phone touch log, rerun the Stats swipe replay, and look for "page swipe lost" lines (sideways swipes that never started).
-- [ ] (?) Confirm on phone: double songs in album view (one cause fixed Dec 12: one file is one row), duplicate favorites (still open: a song starred while streamed keeps the stream's key after it is downloaded), animated covers too bright, swipe-delete still white.
+- [ ] (?) Confirm on phone: double songs in album view (one cause fixed Dec 12: one file is one row), duplicate favorites (fixed in code Dec 12: a favorite follows its song when the stream is downloaded into the library, and doubles already saved merge at the next launch), animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar spacing differs by screen: every top bar uses the shared top-bar buttons with system spacing; gate stops hand-spaced rows (7ee66538).

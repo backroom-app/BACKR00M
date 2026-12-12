@@ -517,6 +517,11 @@ Backroom/Core/SongState/SongState.swift	favorites: Set(keys.filter(isFavorite)),
 Backroom/Core/SongState/SongState.swift	audioGone: audioGone($0), in: state)	audioGone: false, in: state)	SongShownTests	songshown: a list drops the file-gone answer
 Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, SongKey.stable(loading) == key { return .loading }	SongShownTests	songshown: the ring marks the tapped row's twins too
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	shown.dimmed = false	SongCoverTests	cover rule: Now Playing, the music bar and the lock screen show a gone song's cover undimmed (owner pick, Dec 12)
+Backroom/Core/Library/FavoriteMove.swift	if !placed { order.append(localID) }	order.append(localID)	FavoriteMoveTests	a doubled favorite is listed twice
+Backroom/Core/Library/FavoriteMove.swift	var keys = favorites.keys.subtracting(moving)	var keys = favorites.keys	FavoriteMoveTests	the stream id stays a favorite beside the file
+Backroom/Core/Library/FavoriteMove.swift	keys.insert(local)	keys.insert(localID)	FavoriteMoveTests	the file's favorite key is not the stable key
+Backroom/Core/Library/FavoriteMove.swift	guard key == local || moving.contains(key) else {	guard moving.contains(key) else {	FavoriteMoveTests	a song starred as stream and file keeps two places
+Backroom/Core/Library/FavoriteMove.swift	copy.source = .localFile(fileURL: file)	copy.source = item.source	FavoriteMoveTests	the downloaded copy still points at the stream
 Backroom/Core/Artwork/PictureAddress.swift	let wanted = max(100, ((pixels + 99) / 100) * 100)	let wanted = max(100, (pixels / 100) * 100)	PictureAddressTests	cover fetch: a cover is asked smaller than it is shown
 Backroom/Core/Artwork/PictureAddress.swift	let current = Int(text[wRange]), current > wanted,	let current = Int(text[wRange]), current > 0,	PictureAddressTests	cover fetch: a cover is asked bigger than its address
 Backroom/Core/Artwork/PictureAddress.swift	let scaledHeight = max(1, Int((Double(height) * Double(wanted) / Double(current)).rounded()))	let scaledHeight = wanted	PictureAddressTests	cover fetch: a wide cover is asked square

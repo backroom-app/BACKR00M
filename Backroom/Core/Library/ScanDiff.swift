@@ -3,7 +3,7 @@ import Foundation
 enum ScanDiff {
     struct Row: Equatable, Sendable {
         let fileBacked: Bool
-        let version: Int
+        let version: Int?
         let modified: TimeInterval
     }
 
