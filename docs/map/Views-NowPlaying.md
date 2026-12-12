@@ -1806,7 +1806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### animationController (2 types)
 
 - NativeNowPlayingPresenter: `Views/NowPlaying/NativeNowPlaying.swift:486`, `Views/NowPlaying/NativeNowPlaying.swift:494`
-- SheetSpike: `Debug/LaunchHooks.swift:481`, `Debug/LaunchHooks.swift:486`
+- SheetSpike: `Debug/LaunchHooks.swift:478`, `Debug/LaunchHooks.swift:483`
 
 ### apply (7 types)
 
@@ -2041,7 +2041,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
-- SheetSpike: `Debug/LaunchHooks.swift:400`
+- SheetSpike: `Debug/LaunchHooks.swift:397`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
@@ -2436,7 +2436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### on (2 types)
 
-- FlightRecorder: `Debug/LaunchHooks.swift:525`
+- FlightRecorder: `Debug/LaunchHooks.swift:522`
 - PlayerGlass: `Views/NowPlaying/PressStyles.swift:46`
 
 ### onAddToPlaylist (7 types)
@@ -2619,7 +2619,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
 - ShareKit: `Views/Shared/ShareKit.swift:11`, `Views/Shared/ShareKit.swift:27`
-- SheetSpike: `Debug/LaunchHooks.swift:409`
+- SheetSpike: `Debug/LaunchHooks.swift:406`
 - TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:259`
 
 ### pressed (2 types)

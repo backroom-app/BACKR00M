@@ -349,7 +349,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### animator (2 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:102`
-- SheetSpike: `Debug/LaunchHooks.swift:473`
+- SheetSpike: `Debug/LaunchHooks.swift:470`
 
 ### apply (7 types)
 
