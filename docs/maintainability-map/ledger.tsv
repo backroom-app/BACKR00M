@@ -68,7 +68,7 @@ guard	scripts/one-song-length.sh	old	47224973
 guard	scripts/song-pages-one-path.sh	old	47224973	
 guard	scripts/one-memo.sh	old	47224973	
 guard	scripts/tests-leave-app-tree-alone.sh	old	47224973	
-guard	scripts/one-work.sh	narrowed	C2	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
+guard	scripts/one-work.sh	narrowed	d14dd495	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
 guard	scripts/one-state.sh	old	47224973	
 guard	scripts/one-local-id.sh	old	47224973	
 guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
@@ -467,3 +467,4 @@ test	scripts/tests/scoreboard.test.sh	new	c3413437
 guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
 test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
+lint	no_qualified_system_name	new	C3	closes the module-qualified door around the rung-3 shadows
