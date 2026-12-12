@@ -115,7 +115,13 @@ for c in $(git rev-list --reverse --no-merges $range); do
     seen[$p]=1
     h=$(tdd_hash $p $c)
     git cat-file -e "$c^:$p" 2>/dev/null && [[ $(tdd_hash $p $c^) == $h ]] && continue
-    [[ -f .tdd/red/$h.txt ]] && continue
+    if [[ -f .tdd/red/$h.txt ]]; then
+      made=$(sed -n 's/^tree: //p' .tdd/red/$h.txt | head -1)
+      [[ -n $made ]] || made=$(git rev-parse -q --verify "$(sed -n 's/^head: //p' .tdd/red/$h.txt | head -1)^{tree}" 2>/dev/null)
+      [[ -n $made && $made == $(git rev-parse "$c^^{tree}") ]] && continue
+      print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) has a red proof for $p that was not made against its parent's tree (proof: ${made:-no tree or parent in this clone}). Run scripts/tdd-red.sh $p again on the commit's parent."
+      fail=1; continue
+    fi
     if named $p; then print -r -- "tdd: $short changed $p without a red proof (named by its Test-edit)"; continue; fi
     print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p${$(tdd_folder $p):+ or its folder} with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer that names ${p:t} if the change can't fail first."
     fail=1

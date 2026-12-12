@@ -344,5 +344,27 @@ g add -A && g commit -q --amend -m "q fixed, fixture edited after the proof"
 out=$(check); expect fail "a fixture edited after the red proof has no proof" $? "$out" "scripts/tests/q.test.sh"
 green=
 
+g reset -q --hard $base
+green=$base
+newtest r fixed-r
+out=$(red scripts/tests/r.test.sh); expect pass "red record for r" $? "$out"
+grep -q "^tree: $(git -C $t rev-parse HEAD^{tree})$" $t/.tdd/red/*.txt(N) || { print "FAIL: a red proof does not record the tree it was made against"; fail=1 }
+print -r -- other > $t/src/other.txt
+g add src/other.txt && g commit -qm "something else lands between the proof and the fix"
+print fixed-a fixed-b fixed-r > $t/src/code.txt
+g add -A && g commit -qm "r fixed on another parent than its proof"
+out=$(check); expect fail "a proof made against another tree than the fix's parent does not count" $? "$out" "not made against"
+g reset -q --hard HEAD~2
+newtest r fixed-r
+out=$(red scripts/tests/r.test.sh); expect pass "red record for r on the fix's parent" $? "$out"
+print fixed-a fixed-b fixed-r > $t/src/code.txt
+g add -A && g commit -qm "r fixed right on its proof's tree"
+out=$(check); expect pass "a proof made against the fix's parent counts" $? "$out"
+proof=$(grep -l 'scripts/tests/r.test.sh' $t/.tdd/red/*.txt(N) | head -1)
+sed -i '/^tree: /d' $proof
+print -r -- "head: 1111111111111111111111111111111111111111" >> $proof
+out=$(check); expect fail "a proof that names neither a tree nor a parent in this clone does not count" $? "$out" "not made against"
+green=
+
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail
