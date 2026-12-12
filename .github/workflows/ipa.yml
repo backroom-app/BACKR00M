@@ -58,6 +58,8 @@ jobs:
           archive: false
           retention-days: 14
       - name: Mac-only gate steps
+        env:
+          AMR_STEP_SECONDS: 1800
         run: |
           set -o pipefail
           ./gate.sh scripts/gate/mac.txt 2>&1 | tee gate.log
