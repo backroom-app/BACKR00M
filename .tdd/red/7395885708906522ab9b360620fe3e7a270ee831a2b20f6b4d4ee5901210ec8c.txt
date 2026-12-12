@@ -1,0 +1,6 @@
+test: scripts/tests/gate-runner.test.sh
+time: 2026-12-12T17:00:35Z
+tree: c1ca462a82962c1c164469c2608f2b2e0af90357
+exit: 1
+failure:
+FAIL: with AMR_GATE_LOGS a passing step's output, exit code and seconds are not kept: 
