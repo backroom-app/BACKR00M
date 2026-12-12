@@ -89,7 +89,6 @@ struct SocialReplySheet: View {
                 .scrollBounceBehavior(.basedOnSize)
             } footer: {
                 SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
-                    .padding(Design.Space.ml)
             }
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
