@@ -475,5 +475,5 @@ lint	no_qualified_cache	new	0c7a0f01	per-family split (review W4)
 lint	no_qualified_lock_or_queue	new	0c7a0f01	per-family split (review W4)
 lint	no_qualified_keychain	new	0c7a0f01	per-family split (review W4)
 test	scripts/tests/lint-probes.test.sh	new	0c7a0f01	33 probes for the qualified-name rules and np_host_fence
-guard	scripts/release-only-names.sh	new	490579f9	interim for review W1: release-nslog widened to every stopped name, Release-only regions only; goes after the first green Release typecheck
-test	scripts/tests/release-only-names.test.sh	new	490579f9	
+guard	scripts/release-only-names.sh	deleted	W1d	the Release build workflow is green (run 48946776189): it compiles the Release-only code the script read
+test	scripts/tests/release-only-names.test.sh	deleted	W1d	goes with its guard
