@@ -9,4 +9,7 @@ grep -qF 'ImportLibrarySheet()' $settings || { print -r -- "FAIL Settings' Impor
 file=$app/Core/Import/LibraryImportFile.swift
 [[ -f $file ]] || { print -r -- "FAIL there is no Foundation-only import reader at Core/Import/LibraryImportFile.swift"; exit 1 }
 grep -vE '^import Foundation$|^$' $file | grep -q '^import ' && { print -r -- "FAIL LibraryImportFile.swift imports more than Foundation"; fail=1 }
+view=$(awk '/^struct ImportLibraryView/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Settings/ImportLibraryView.swift)
+[[ $view == *'.contentMargins(.top, GlassField.inset - GlassField.listFirstBoxTop, for: .scrollContent)'* ]] || { print -r -- "FAIL Import Library keeps the list's built-in gap under its title (owner, Dec 12): trim it like Modules"; fail=1 }
+[[ $view == *'.contentMargins(.bottom, 0, for: .scrollContent)'* ]] || { print -r -- "FAIL Import Library keeps the list's built-in gap under its last line (owner, Dec 12)"; fail=1 }
 exit $fail
