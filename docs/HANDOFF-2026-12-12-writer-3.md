@@ -1,5 +1,7 @@
 # Hand-off: third writer, Dec 12 evening (session_017c3W6sKFEyx7gdgLpJfRiZ)
 
+Landed: both pending series were applied in the fourth writer's first push and the pending folder deleted; the patch text is in git history (the commit before that push).
+
 Read with it: docs/HANDOFF-2026-12-12-maintainability-state.md (green bar, deletion rule, tools), then docs/maintainability-map/queue.md (the order; this commit adds R13, the Z2 conditions and R14 to R23 at its end). This file says only what this writer left.
 
 ## Pushed and green

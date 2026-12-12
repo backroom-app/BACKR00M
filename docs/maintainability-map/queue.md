@@ -337,3 +337,13 @@ Z2 CONDITIONS (sent by the main chat at 16:04 UTC Dec 12, answering the writer's
 5. DatabaseStore's own file names join T5; until T5 they are named in the gap row.
 6. When the baseline reaches zero: TODO's count line, the scoreboard and the CLAUDE.md row in the same commit.
 Report on the way, without acting: which writes update what is shown only through a later reload, and any screen where a delete or rebuild behaves differently from another screen's.
+
+KICKOFF OF THE FOURTH WRITER (main chat, Dec 12 evening; supersedes the 16:31 ORDER above):
+- The pending stack and screens series landed as built, in their own order (stack, then screens), with the proofs whose parents changed re-recorded; the 16:31 order (R18 a and b, R14, R15 before R13) is withdrawn. R22's last part (every nearest green ancestor) landed with them.
+- R14: dropped. R17 c: dropped. R18 c: dropped. R16: only the R2b fields' own setters, no deeper walk. R20: only "the Mac probe step fails on an empty or missing table"; the rest dropped.
+- R18 a and b: one follow-up commit after the first push, with R13's apply-sequence check rerun on the corrected stand-in.
+- Kept as they are: R15's records, R17 a and b, R19, R21, R22, R23, T5, the six Z2 conditions, R6.
+- Next, until the main chat's batch plan arrives: the R18 follow-up, R15's records, then R6. Prefer work a Linux test or the Linux compiler proves completely; put iPhone-only proofs into as few pushes as possible.
+- Deliberate tricks (Mirror, key-path casts, unsafe casts, copying a publisher to assign into it) are out of scope for locks: one lint rule against those spellings in app code outside Debug and one line in docs/STATE.md, no more probes or rounds for them.
+- Text checks are not hardened: a grep or perl check found to miss spellings is replaced by a type or a real test, or gets one honest line in its row and a queue line. View code only a phone can test: pin the whole function.
+- The bug chat's branch is not merged until the main chat sends the exact commit; U1 stays held.
