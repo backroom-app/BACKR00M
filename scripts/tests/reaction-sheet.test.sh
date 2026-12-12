@@ -77,6 +77,16 @@ done
 out=$(held $tmpdir/held/good) || { print -r -- "FAIL the reply-route check flags a reply opened through the route:"; print -r -- "$out"; fail=1 }
 held $tmpdir/held/none >/dev/null 2>&1 && { print -r -- "FAIL the reply-route check passes a folder with no Swift files"; fail=1 }
 out=$(held $app) || { print -r -- "FAIL every reply opens through the reply route (owner, Dec 12: there's actually 2 reply screens; review M9):"; print -r -- "$out"; fail=1 }
+reply_sheets() { grep -hoE '(^|[^A-Za-z0-9_])(struct|class|enum|actor|typealias)[[:space:]]+[A-Za-z_][A-Za-z0-9_]*' "$@" | awk '{print $NF}' | grep -E '(Reply|React)' | grep -E '(Sheet|Screen|Page|Panel|Popup|Popover|Modal)' | sort -u | tr '\n' ' ' }
+for bad in SocialReplySheetView SocialReactionSheetHost SocialReactionSheet SocialNoteReplySheet ReplySheet ReactionSheet FriendReplySheet SocialSheetForReply ReplySheetBox SocialReplyPage; do
+  for form in "private struct $bad: View {" "@MainActor struct $bad: View {" "final class $bad {" "enum $bad {" "actor $bad {" "typealias $bad = SocialReplySheet"; do
+    found=$(print -r -- "struct SocialReplySheet: View {"$'\n'"$form" | reply_sheets)
+    [[ $found == 'SocialReplySheet ' ]] && { print -r -- "The one-reply-screen check misses a second sheet declared '$form'"; fail=1 }
+  done
+done
+[[ $(print -r -- "struct SocialReplySheet: View {"$'\n'"struct SocialReactionRow: View {" | reply_sheets) == 'SocialReplySheet ' ]] || { print -r -- "The one-reply-screen check flags SocialReplySheet itself or a row"; fail=1 }
+sheets=$(reply_sheets -r Backroom)
+[[ $sheets == 'SocialReplySheet ' ]] || { print -r -- "One reply screen (owner, Dec 12: there's actually 2 reply screens): SocialReplySheet is the only reply or reaction sheet, screen, page, panel or popup in the app, found: $sheets"; fail=1 }
 sheet=$(awk '/^private struct SocialReplySheet/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialInbox.swift)
 [[ -n $sheet ]] || { print -r -- "FAIL SocialReplySheet is missing from $inbox"; fail=1 }
 [[ $sheet != *'role: .close'* ]] || { print -r -- "The reply sheet has no X: it closes by swiping down"; fail=1 }
