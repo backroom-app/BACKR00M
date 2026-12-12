@@ -108,6 +108,20 @@ Stage 3 needs the owner's Mac:
 - Unit 0 (the review of the gate commits, from the main chat): see the list below.
 - Unit 8b done: swift-crypto 3.10.0 (exact) is a dependency only on Linux, in the root Package.swift and in TrackerKit's (`#if os(Linux)`), so the app's packages do not change. `Backroom/Core/Shared/Hashing.swift` is the one Core file that imports CryptoKit or Crypto (`sha256`, `sha256Hex`, `md5Hex`); Store's `fileName`, HistoryHash, AppDataRegistry, ImageStore, PreloadStore, AnimatedArtworkService, AlbumQuality, CreateService's token mark and LastFM's signature call it and import Foundation alone; Hex.swift moved to Core/Shared. Files that seal, sign or MAC (KeychainStore, CredentialsFile, Lantern, ModuleEngine) keep CryptoKit. Names cannot change: `Tests/Fixtures/hash-vectors.tsv` (SHA-256 and MD5 of fixed inputs) is checked by `HashingTests` on Linux and by `scripts/tests/hashing.test.sh` in the Mac list. Tests that build Store or HistoryHash with swiftc use `scripts/tests/lib/swift-crypto-build.sh` (swiftc with CryptoKit on a Mac, a scratch SwiftPM package with swift-crypto on Linux); the SHA-256 stand-ins in store-restore and apple-store-lookup are gone (app-data-registry keeps a counting Hashing double: it checks how many files get hashed). history-core and trackerkit moved to the portable list; track-downloader-file and track-downloader-size are TrackerKit XCTest cases now (`TrackDownloaderTests`; a plant that moves the source and one that drops the size check fail them; dropping the per-chunk byte limit alone is caught by neither the old scripts nor the new tests, since the size check after the download still refuses the file). On Linux an `async` XCTest of the download hung, so the test waits on a semaphore with a 30 s limit like the old script.
 
+### Unit 0d: review of 0c (main chat, Dec 12)
+The review's own 88 plants: 45 killed, 40 survived the Core tests and 38 everything that runs on Linux, so a hand-kept list measures the list, not the tests; generated mutants (9c step a) come next.
+1. Done: the 11 red proofs 0c added (made against uncommitted plants) are deleted, and 8b's two the same way; tdd-red writes a proof only while nothing but the test and the step lists differs from HEAD; a commit that changes tests and no code needs no proof, its rows are the proof.
+2. Left as is until 9b: tdd-red still reads the test's output for missing scripts.
+3. Done: every dropped limit has a test at it and one past it, with a row flipping the comparison (ZIP entries, store ids, email codes, tag length, motion size, tracker length, StableJSON key order); CleanRun, CleanPlan, HomePage, SearchSwipeModel, FavoritesFile, TagText, StableJSON and ShareText have rows (43 new). motionPieces is compared only in Backend (AnimatedArtworkService), so it has no Core row.
+4. Done: the weak tests are fixed (ListeningSession's new session is required, ScrubSnap's repeat checks the buzz on return, FLACTags pins every cut and gains two comment blocks, a second front cover, the ID3 0x7F mask and non-ASCII keys; the empty-key expectation is gone); the two equivalent HistoryModels rows and their restating checks are removed; the duplicate suites are merged (ListenClockEdge into PlayHistory, EmailCodePaste into EmailCode, ZipOverlap into ZipLimits with one set of byte builders, ListeningSessionEdge into HistorySessions).
+5. Done: mutations-rows.sh refuses duplicates, no-op plants, plants outside app code, rows with no why, suites that name nothing in the file, and number- or string-only plants without a CLAUDE.md rule; eight old rows became logic plants.
+6. Done: ci-last-green takes full commit ids only, says re-run the job when GitHub fails, starts from the repository variable AMR_TDD_START when no green run is in the clone; tdd-check's AMR_TDD_SINCE path is deleted; the record says what the old fallback did.
+7. Done: no comments anywhere in Backroom/Core or Tests/.
+8. Done: the Mutations workflow runs the row checker.
+9. Done: ledger rows name commits; counts below.
+10. Reported, not changed (each its own unit after 0d, with a red test first): SessionArtists.artists sorts only by seconds (equal times come out in Dictionary order); ItemDelta.applied removes two songs for removal indexes [1, 1]; LibraryImportFile.spotifyPlaylistID accepts any host ending in "spotify.com", so notspotify.com passes.
+Counts at 0d: 151 rows, all killed on Linux (local sweep); 231 Core tests; tests-only rows replace proofs for 8b's Hashing tests (MD5 swapped for SHA-1, hex without zero padding).
+
 ### Unit 0c: third review (main chat, Dec 12)
 1. Done: edge tests for the six plants the review found surviving (ListenClock, EmailCode, ZIPDirectory, WorkSafeWords, ListeningSession, the morning hours) and for FolderTrim and TagFold, plus new suites for FLACTags, OperationText, HistoryModels and SessionArtists; each with a mutation row.
 2. Done: rows that only changed a tuning number or a string were dropped (16); a kept constant row names the CLAUDE.md rule it holds.
@@ -118,11 +132,12 @@ Stage 3 needs the owner's Mac:
 7. Done: block comments (`/* */`) are caught by `no_comments_in_cleaned_files` like line comments.
 8. Done: a plant that does not build or crashes counts as "did not build", not as killed, and fails the run.
 Nits done: TagText's 15 MB check is timed, SessionPlaces and ScrubSnap expectations read one fact each.
+Counts at 0c: rows 91, then 75 after dropping 16, then 103, all killed; Core tests 146 to 219 (the review found 38 of its own 85 plants surviving: see 0d).
 
 ### Unit 0b: second review (main chat, Dec 11 evening)
 1. Done: core-package.test.sh skips its UI-import probe on a Mac (the Linux job enforces it).
 2. Done: a timed-out step's whole process group is stopped (perl runner in gate.sh).
-3. Done: edge tests for the three plants that survived, and `scripts/mutations.sh` over `scripts/mutations.tsv` (91 plants: the review's nine and every conversion plant; all killed by a named check). Its workflow `.github/workflows/mutations.yml` runs by hand and nightly; GitHub runs schedules only on the default branch, so the nightly run starts once this branch's work is on the default branch.
+3. Done: edge tests for the three plants that survived, and `scripts/mutations.sh` over `scripts/mutations.tsv` (91 plants then: the review's nine and every conversion plant; all killed by a named check; 151 rows after units 0c and 0d). Its workflow `.github/workflows/mutations.yml` runs by hand and nightly; GitHub runs schedules only on the default branch, so the nightly run starts once this branch's work is on the default branch.
 4. Done: suites require a count before indexing a result (HistorySessions, PlayHistory, DemucsLayout, DuplicateFinder).
 5. Done: `.timeLimit(.minutes(1))` on ArtistCredits and TitleFeature; it does not stop a synchronous hang on Linux, the gate's step limit does.
 6. Done: test-run.sh fails a suite that runs no test.

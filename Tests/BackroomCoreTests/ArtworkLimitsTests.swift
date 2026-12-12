@@ -82,6 +82,7 @@ struct ArtworkLimitsTests {
         #expect(ArtworkLimits.isGoodAnswer(status: 299), "a 299 answer is read")
         #expect(!(ArtworkLimits.isGoodAnswer(status: 199)), "a 199 answer is refused")
         #expect(!(ArtworkLimits.isGoodAnswer(status: 304)), "a 304 answer is refused")
+        #expect(!ArtworkLimits.isGoodAnswer(status: 300), "a 300 answer is refused")
         #expect(!(ArtworkLimits.isGoodAnswer(status: 404)), "a 404 page is refused")
         #expect(!(ArtworkLimits.isGoodAnswer(status: 500)), "a 500 page is refused")
         #expect(!(ArtworkLimits.isGoodAnswer(status: nil)), "an answer that is not HTTP is refused")
