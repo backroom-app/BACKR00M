@@ -1,0 +1,25 @@
+library_harness() {
+  local dir=$1 app=$PWD/Backroom
+  {
+    print -r -- 'import Foundation'
+    print -r -- '@MainActor'
+    print -r -- 'final class FavoritesStore {'
+    print -r -- '    static let shared = FavoritesStore()'
+    print -r -- '    var favorite: Set<String> = []'
+    print -r -- '    var toggled: [String] = []'
+    print -r -- '    func isFavorite(songID: String) -> Bool { favorite.contains(songID) }'
+    print -r -- '    func toggle(_ item: MediaItem) {'
+    print -r -- '        toggled.append(item.id)'
+    print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
+    print -r -- '    }'
+    print -r -- '    func remember(_ items: [MediaItem]) {}'
+    awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
+    print -r -- '}'
+    print -r -- 'enum DatabaseStore {'
+    awk '/static func canonicalOverrideKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/DatabaseStore.swift
+    print -r -- '}'
+    sed -n '/^struct LocalAlbum/,/^}/p' $app/Backend/Library/MediaLibrary.swift
+  } > $dir/real.swift
+  harness_sources=("$app/Core/Models/MusicModels.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+    "$app/Backend/State/LibraryState.swift")
+}
