@@ -1,0 +1,6 @@
+test: scripts/tests/artist-album-hold.test.sh
+time: 2026-12-12T03:57:05Z
+head: c4dfa8130b99895de76ec5cd74eacaa975565220
+exit: 1
+failure:
+Music videos on artist pages and their See All can't be held (owner, Dec 12): each video card takes .videoHoldMenu (0 of 3)

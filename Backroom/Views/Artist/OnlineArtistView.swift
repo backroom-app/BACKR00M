@@ -758,7 +758,7 @@ struct OnlineArtistView: View {
         Group {
             if !pageCards("Music Videos").isEmpty {
                 sectionHeaderLink("Music Videos") {
-                    AppleCardsSeeAllView(title: "Music Videos",
+                    AppleCardsSeeAllView(title: "Music Videos", artist: artist.name,
                                          cards: pageCards("Music Videos"))
                 }
                 ScrollView(.horizontal, showsIndicators: false) {
@@ -774,7 +774,7 @@ struct OnlineArtistView: View {
                 .scrollTargetBehavior(.viewAligned)
             } else if !videos.isEmpty {
                 sectionHeaderLink("Music Videos") {
-                    AppleCardsSeeAllView(title: "Music Videos",
+                    AppleCardsSeeAllView(title: "Music Videos", artist: artist.name,
                                          cards: videos.map {
                                              ApplePageCard(title: $0.title,
                                                            subtitle: $0.year.map(String.init),
@@ -824,8 +824,10 @@ struct OnlineArtistView: View {
         if let id = card.storeID {
             Button { Task { await MusicVideoPlayer.play(id: id) } } label: { art }
                 .buttonStyle(.plain)
+                .videoHoldMenu(id: id, title: card.title, artist: artist.name)
         } else {
             art
+                .videoHoldMenu(id: nil, title: card.title, artist: artist.name)
         }
     }
 
@@ -849,6 +851,7 @@ struct OnlineArtistView: View {
         // Same as the page's own video cards: resolve and play in-app.
         Button { Task { await MusicVideoPlayer.play(id: video.videoID) } } label: { card }
             .buttonStyle(.plain)
+            .videoHoldMenu(id: video.videoID, title: video.title, artist: artist.name)
     }
 
     // MARK: Similar Artists + About footer
@@ -1013,7 +1016,7 @@ struct OnlineArtistView: View {
             }
         } catch {
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil {
-                failure = error.localizedDescription
+                failure = ErrorNotice.text(error)
             }
         }
         isLoading = false

@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
     var body: some View {
         NavigationStack {
@@ -206,7 +205,7 @@ struct ModulesScreen: View {
                 message = "Installed \(info.name)."
             } catch {
                 installingURL = nil
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }
@@ -221,7 +220,7 @@ struct ModulesScreen: View {
                 customURL = ""
                 message = "Installed \(info.name)."
             } catch {
-                message = error.localizedDescription
+                message = ErrorNotice.text(error)
             }
         }
     }

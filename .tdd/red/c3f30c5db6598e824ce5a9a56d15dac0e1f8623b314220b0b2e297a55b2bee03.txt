@@ -1,0 +1,30 @@
+test: Tests/BackroomCoreTests/ImportServiceIconTests.swift
+time: 2026-12-12T04:11:28Z
+head: 21d50a467bc05a1589ee9d0cc5e6cae842346fe7
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 04:11:28.162
+Test Suite 'Selected tests' passed at 2026-12-12 04:11:28.168
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ImportServiceIconTests started.
+◇ Test everyServiceHasItsApp() started.
+◇ Test serviceFromApp() started.
+✘ Test everyServiceHasItsApp() recorded an issue at ImportServiceIconTests.swift:7:9: Expectation failed: ImportService.allCases.allSatisfy { !$0.appStoreID.isEmpty }
+↳ every service in Import Library shows its own app icon
+✘ Test serviceFromApp() recorded an issue at ImportServiceIconTests.swift:15:9: Expectation failed: (ImportService(appStoreID: "336353151") → nil) == .soundcloud
+↳ an App Store answer is matched back to its service
+✘ Test everyServiceHasItsApp() recorded an issue at ImportServiceIconTests.swift:8:9: Expectation failed: (Set(ImportService.allCases.map(\.appStoreID)).count → 1) == (ImportService.allCases.count → 7)
+↳ no two services share an app
+✘ Test everyServiceHasItsApp() recorded an issue at ImportServiceIconTests.swift:9:9: Expectation failed: (ImportService.spotify.appStoreID → "") == "324684580"
+↳ Spotify's App Store app
+✘ Test everyServiceHasItsApp() recorded an issue at ImportServiceIconTests.swift:10:9: Expectation failed: (ImportService.appleMusic.appStoreID → "") == "1108187390"
+↳ Apple Music's App Store app
+✘ Test serviceFromApp() failed after 0.001 seconds with 1 issue.
+✘ Test everyServiceHasItsApp() recorded an issue at ImportServiceIconTests.swift:11:9: Expectation failed: (ImportService.youtubeMusic.appStoreID → "") == "1017492454"
+↳ YouTube Music's App Store app
+✘ Test everyServiceHasItsApp() failed after 0.001 seconds with 5 issues.
+✘ Suite ImportServiceIconTests failed after 0.001 seconds with 6 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.001 seconds with 6 issues.

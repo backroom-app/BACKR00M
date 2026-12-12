@@ -1,0 +1,7 @@
+test: scripts/tests/one-scrubber.test.sh
+time: 2026-12-12T04:24:49Z
+head: c89b9c859e112529b62931b61e0582d7215b43bd
+exit: 1
+failure:
+FAIL: the track and its mask are one shape (a capsule, or the waveform) that swells on press
+FAIL: pressing the waveform makes its bars only taller: each bar keeps its rest width (from restWidth), the gap never shrinks

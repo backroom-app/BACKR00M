@@ -145,14 +145,11 @@ struct HomeExploreView: View {
             LaunchProbe.mark("home artists (\(artists.count))")
         } catch {
             guard generation == loadGeneration else { return }
-            // Task cancellation (navigate away / reload) is normal — never
-            // surface it as a failure. Only real network errors set failure.
-            if error is CancellationError { loading = false; return }
-            if (error as? URLError)?.code == .cancelled { loading = false; return }
+            if error.isCancellation { loading = false; return }
             if case .unavailable? = error as? TrackerError {
                 failure = "Add a Trackers module in Settings → Modules to see artists here."
             } else {
-                failure = "Couldn't load trackers: \(error.localizedDescription)"
+                failure = ErrorNotice.text(error) { "Couldn't load trackers: \($0)" }
             }
         }
         loading = false

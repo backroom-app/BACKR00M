@@ -57,4 +57,7 @@ fi
 need Backroom/Views/Social/SocialChatPage.swift 'contentShape\(\.contextMenuPreview' "holding a message lifts the bubble in its own shape"
 need Backroom/Views/Social/SocialChatPage.swift 'PictureCard\(look: \.replied' "a replied song's art follows its card's curve"
 need Backroom/Views/Social/SongShareSheet.swift 'PictureCard\(look: \.sentSong' "a sent song's art follows its card's curve"
+feed=$(awk '/^struct SocialFeed/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialView.swift)
+notes=$(print -r -- "$feed" | awk '/private var notes:/ {on=1} on {print} on && /^    }/ {exit}')
+[[ $notes == *'return []'* || $notes == *': []'* ]] && { print -r -- "The listening row in Social never disappears while signed in (owner, Dec 12): with no friend playing, it shows the samples like the rest of Social"; fail=1 }
 exit $fail

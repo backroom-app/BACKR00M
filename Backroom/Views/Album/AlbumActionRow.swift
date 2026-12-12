@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct AlbumActionRow<Third: View>: View {
     let hasThird: Bool
@@ -95,6 +96,7 @@ struct ListActionSection<Content: View, Footer: View>: View {
         Section {
             content()
                 .frame(maxWidth: .infinity)
+                .background(RowUnclip())
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
@@ -439,5 +441,60 @@ struct TiltedCapsule: Shape {
         }
         path.closeSubpath()
         return path
+    }
+}
+
+struct RowUnclip: UIViewRepresentable {
+    func makeUIView(context: Context) -> UnclipView {
+        UnclipView()
+    }
+
+    func updateUIView(_ uiView: UnclipView, context: Context) {}
+
+    static func dismantleUIView(_ uiView: UnclipView, coordinator: ()) {
+        uiView.putBack()
+    }
+
+    final class UnclipView: TouchlessView {
+        private var release = ClipRelease<ObjectIdentifier>()
+        private let held = NSHashTable<UIView>.weakObjects()
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            putBack()
+            if window != nil { unclip() }
+        }
+
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            unclip()
+        }
+
+        func putBack() {
+            let back = Set(release.restore())
+            held.allObjects.filter { back.contains(ObjectIdentifier($0)) }.forEach { $0.clipsToBounds = true }
+            held.removeAllObjects()
+        }
+
+        private func unclip() {
+            var chain: [UIView] = []
+            var next = superview
+            while let view = next {
+                chain.append(view)
+                next = view.superview
+            }
+            let links = chain.map {
+                ClipRelease<ObjectIdentifier>.Link(id: ObjectIdentifier($0), clips: $0.clipsToBounds,
+                                                   isCell: $0 is UICollectionViewCell || $0 is UITableViewCell)
+            }
+            let now = Set(release.release(up: links))
+            for view in chain where now.contains(ObjectIdentifier(view)) {
+                #if DEBUG
+                TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
+                #endif
+                view.clipsToBounds = false
+                held.add(view)
+            }
+        }
     }
 }

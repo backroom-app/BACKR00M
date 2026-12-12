@@ -7,6 +7,7 @@ import sys
 
 STYLES = {
     "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0),
+    "HandDrawnBig": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0, calm=0.25),
 }
 LEFT = 1400.0
 HALF_STROKE = 4.5
@@ -139,7 +140,8 @@ def hand(pts, rows, style, bends, grain):
 
 def svg(contours, rows, width, style, name):
     rng = random.Random(f"{style['seed']}:{name}")
-    fields = [(min(amp, CURVE * (wave / math.tau) ** 2), wave, (waves(rng, wave), waves(rng, wave))) for amp, wave in style["layers"]]
+    calm = style.get("calm", 1.0)
+    fields = [(min(amp, CURVE * (wave / math.tau) ** 2) * calm, wave, (waves(rng, wave), waves(rng, wave))) for amp, wave in style["layers"]]
     bends = [(amp, f) for amp, wave, f in fields if wave >= 2 * HALF_STROKE]
     grain = [(amp, f) for amp, wave, f in fields if wave < 2 * HALF_STROKE]
     d = []
@@ -196,4 +198,5 @@ def main():
         print(folder, len(list(root.glob("*.symbolset"))))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,6 @@
+test: scripts/tests/settings-removed.test.sh
+time: 2026-12-12T04:26:19Z
+head: f5b65fde6af3e6b6b0702058f2a85e5491bb870b
+exit: 1
+failure:
+Menus are always plain white: no plainContextMenus switch left (owner, Dec 12)

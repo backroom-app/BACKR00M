@@ -103,7 +103,7 @@ struct QueueHeaderOverlay: View {
 
                 VStack(alignment: .leading, spacing: Design.NowPlaying.queueHeaderTextGap) {
                     TileLabel(text: song.title, font: .body.weight(.semibold), color: .white)
-                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65))
+                    TileLabel(text: artists, font: .subheadline, color: .white.opacity(0.65), tapMenu: menuNavRows)
                 }
                 .dynamicTypeSize(...DynamicTypeSize.large)
                 .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)

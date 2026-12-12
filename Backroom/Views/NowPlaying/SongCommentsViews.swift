@@ -158,8 +158,6 @@ struct SongCommentsPane: View {
     @State private var keyboardTop: CGFloat = .infinity
     @FocusState private var typing: Bool
 
-    static let height: CGFloat = Design.NowPlaying.commentsPaneHeight
-
     private var keyboardLift: CGFloat {
         guard typing else { return 0 }
         return max(0, composerBottom - keyboardTop + 8)
@@ -173,7 +171,7 @@ struct SongCommentsPane: View {
             list
             composerSlot
         }
-        .frame(height: Self.height, alignment: .top)
+        .frame(maxHeight: .infinity, alignment: .top)
         .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
             guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect else { return }
             withAnimation(.easeOut(duration: 0.25)) { keyboardTop = frame.minY }

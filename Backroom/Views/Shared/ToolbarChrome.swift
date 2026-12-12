@@ -1,23 +1,12 @@
 import SwiftUI
 
-/// "Disable colorful context menus" (default ON): menus render monochrome
-/// white like the reference app instead of inheriting the tab tint (red with
-/// the redesign, basic blue without). Off = menus take the tab tint again.
-/// Role colors win over tint, so destructive stays system red either way.
-///
-/// Attach to the view hosting the Menu/contextMenu — menu content inherits
-/// the host's environment. Attach per-menu (or per row-builder), never at
-/// a screen root that also hosts tint-sensitive controls (switches,
-/// segmented pickers, toolbar text buttons).
 struct PlainMenuTintModifier: ViewModifier {
-    @ObservedObject private var mod = ModSettings.shared
     func body(content: Content) -> some View {
-        content.tint(mod.plainContextMenus ? .white : nil)
+        content.tint(.white)
     }
 }
 
 extension View {
-    /// See PlainMenuTintModifier.
     func plainMenuTint() -> some View {
         modifier(PlainMenuTintModifier())
     }
@@ -53,17 +42,13 @@ extension View {
 }
 
 struct TrailingSwipeMarker: UIViewRepresentable {
-    final class View: UIView {
+    final class View: TouchlessView {
         static func isInside(_ root: UIView) -> Bool {
             root is View || root.subviews.contains { isInside($0) }
         }
     }
 
-    func makeUIView(context: Context) -> View {
-        let view = View()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> View { View() }
 
     func updateUIView(_ view: View, context: Context) {}
 }

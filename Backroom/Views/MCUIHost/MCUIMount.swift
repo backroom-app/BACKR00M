@@ -374,14 +374,12 @@ import UIKit
 }
 
 struct MCUIArtworkSwipeArea: UIViewRepresentable {
-    final class Marker: UIView {
+    final class Marker: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard window != nil else { return }
             MCUISession.shared.artworkAreaMoved(self)
         }
-
-        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
     }
 
     static func frames(in view: UIView) -> [CGRect] {
