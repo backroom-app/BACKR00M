@@ -275,7 +275,7 @@ final class AnimatedArtworkService {
         FileDefaults.shared.set(owners, forKey: motionOwnersKey)
     }
 
-    func forget(moduleID: String, servedMotion: Bool) {
+    func forget(moduleID: String, servedMotion: Bool?) {
         let registry = ModuleRegistry.shared
         let others = registry.installed.contains { $0.moduleID != moduleID && $0.hasCapability("animatedArtwork") }
             || registry.failedToLoad.contains { $0.moduleID != moduleID }
@@ -283,7 +283,7 @@ final class AnimatedArtworkService {
                                             owners: FileDefaults.shared.dictionary(forKey: Self.motionOwnersKey) as? [String: String] ?? [:],
                                             albums: FileDefaults.shared.dictionary(forKey: Self.albumMotionKey) as? [String: String] ?? [:],
                                             othersServeMotion: others)
-        if servedMotion || left.changes { forgetMisses() }
+        if servedMotion != false || left.changes { forgetMisses() }
         guard left.changes else { return }
         FileDefaults.shared.set(left.owners, forKey: Self.motionOwnersKey)
         FileDefaults.shared.set(left.albums, forKey: Self.albumMotionKey)
