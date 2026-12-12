@@ -207,7 +207,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:243`
+- ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -252,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:37`
 - ClipRelease: `Core/Shared/ClipRelease.swift:12`, `Core/Shared/ClipRelease.swift:29`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:219`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
 - PageSwipeState: `Views/Shared/SwipePager.swift:216`
 - ZoomCoverHost: `Views/Album/ZoomCoverHost.swift:50`
 

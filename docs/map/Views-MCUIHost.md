@@ -488,7 +488,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
-- ScreenSettle: `Core/Support/NamedScreen.swift:152`
+- ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
 
@@ -559,7 +559,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### rows (19 types)

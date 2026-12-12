@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 213 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (21), Core-Shared (11), Backend-Work (10), Core-Models (7), Backend-Library (6), Backend-Playback (5), Backend-Support (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (21), Core-Shared (11), Backend-Work (10), Core-Models (7), Backend-Library (6), Backend-Support (6), Backend-Playback (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
-Its types are used from: Backend-Library (7), Views-Album (6), Views-NowPlaying (6), Backend-Search (4), Views-Library (4), Views-Shared (4), Backend-Playback (3), Views-Artist (3), Views-Settings (3), App (2), Backend-Create (1), Backend-History (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Support (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
+Its types are used from: Backend-Library (7), Views-Album (6), Views-NowPlaying (6), Backend-Search (4), Views-Library (4), Views-Shared (4), Backend-Playback (3), Views-Artist (3), Views-Settings (3), App (2), Backend-Create (1), Backend-History (1), Backend-Lyrics (1), Backend-Modules (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
 ## Files
 
@@ -257,7 +257,7 @@ Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, Artwork
 
 Declared: `Backend/Artwork/Covers.swift:21`; extended: `Backend/Artwork/Covers.swift:129`, `Backend/Artwork/Covers.swift:157`, `Backend/Artwork/Covers.swift:270`
 
-Used by 44 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 4, `Backend/Create/OwnAvatar.swift` 1, `Backend/History/PlayHistory.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 4, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumZoomPush.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArchiveView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Shared/AnimatedCover.swift` 4, `Views/Shared/ArtworkView.swift` 20, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SongShareSheet.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 44 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 4, `Backend/Artwork/ImageStore.swift` 1, `Backend/Create/OwnAvatar.swift` 1, `Backend/History/PlayHistory.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Playback/MusicBackend.swift` 5, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 4, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 2, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumZoomPush.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/QueueTab/QueueFileRows.swift` 3, `Views/Settings/ArchiveView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 9, `Views/Settings/BackendSettingsView.swift` 2, `Views/Shared/AnimatedCover.swift` 4, `Views/Shared/ArtworkView.swift` 20, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SongShareSheet.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, BakeSelfTest, CacheRow, CoverPicture, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, PictureAddress, SongCover, SongCover.Shown, Work
 
@@ -308,7 +308,7 @@ Declared: `Backend/Artwork/ImageStore.swift:40`
 
 Used by 4 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 2
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let source: ImageSource` (Backend/Artwork/ImageStore.swift:41)
 - `let pixels: Int` (Backend/Artwork/ImageStore.swift:42)
@@ -320,7 +320,7 @@ Declared: `Backend/Artwork/ImageStore.swift:68`
 
 Used by 1 files: `Backend/Artwork/NowPlayingArtwork.swift` 1
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 Cases: disk, decode
 
@@ -332,7 +332,7 @@ Declared: `Backend/Artwork/ImageStore.swift:46`
 
 Used by 5 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 1, `Views/Shared/ArtworkView.swift` 1
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImageOrigin, ImageResult, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let object: AnyObject` (Backend/Artwork/ImageStore.swift:47)
 - `let cost: Int` (Backend/Artwork/ImageStore.swift:48)
@@ -347,7 +347,7 @@ Declared: `Backend/Artwork/ImageStore.swift:79`
 
 Used by 3 files: `Backend/Artwork/ArtworkCache.swift` 2, `Backend/Artwork/Covers.swift` 2, `Backend/Artwork/NowPlayingArtwork.swift` 2
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageSource, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 - `let payload: ImagePayload` (Backend/Artwork/ImageStore.swift:80)
 - `let origin: ImageOrigin` (Backend/Artwork/ImageStore.swift:81)
@@ -359,7 +359,7 @@ Declared: `Backend/Artwork/ImageStore.swift:5`
 
 Used by 3 files: `Backend/Artwork/ArtworkCache.swift` 1, `Backend/Artwork/Covers.swift` 2, `Backend/Artwork/NowPlayingArtwork.swift` 2
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageStore, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageStore, ImageVariant, Locked, TouchLog, Work
 
 Cases: file, remote, id
 
@@ -369,40 +369,40 @@ Cases: file, remote, id
 
 ### ImageStore (class)
 
-Declared: `Backend/Artwork/ImageStore.swift:89`; extended: `Backend/Artwork/ImageStore.swift:292`
+Declared: `Backend/Artwork/ImageStore.swift:89`; extended: `Backend/Artwork/ImageStore.swift:296`
 
 Used by 7 files: `Backend/Artwork/ArtworkCache.swift` 8, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 20, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 4, `Backend/Artwork/NowPlayingArtwork.swift` 6, `Views/NowPlaying/AppleBackdropView.swift` 2
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageVariant, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageVariant, Locked, TouchLog, Work
 
-- `static let shared` (Backend/Artwork/ImageStore.swift:90)
-- `init(costLimit: Int)` (Backend/Artwork/ImageStore.swift:162)
-- `func cached(_ key: ImageKey) -> ImagePayload?` (Backend/Artwork/ImageStore.swift:170)
-- `var row: CacheRow` (Backend/Artwork/ImageStore.swift:177)
-- `func image(_ key: ImageKey) -> UIImage?` (Backend/Artwork/ImageStore.swift:181)
-- `func largest(_ source: ImageSource, _ variant: ImageVariant) -> (pixels: Int, payload: ImagePayload)?` (Backend/Artwork/ImageStore.swift:185)
-- `func reusable(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> ImagePayload?` (Backend/Artwork/ImageStore.swift:194)
-- `func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int?` (Backend/Artwork/ImageStore.swift:202)
-- `func isLoading(_ key: ImageKey) -> Bool` (Backend/Artwork/ImageStore.swift:206)
-- `func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>?` (Backend/Artwork/ImageStore.swift:210)
-- `func runningAny(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>?` (Backend/Artwork/ImageStore.swift:217)
-- `func put(_ payload: ImagePayload, for key: ImageKey)` (Backend/Artwork/ImageStore.swift:223)
-- `func remove(_ source: ImageSource)` (Backend/Artwork/ImageStore.swift:228)
-- `func load(_ key: ImageKey, priority: TaskPriority = .userInitiated, _ work: () async -> ImageResult?) async -> ImagePayload?` (Backend/Artwork/ImageStore.swift:243)
-- `func start(_ key: ImageKey, priority: TaskPriority = .userInitiated, _ work: () async -> ImageResult?) -> Task<ImagePayload?, Never>` (Backend/Artwork/ImageStore.swift:251)
-- `static func decode(_ data: Data, maxPixel: Int) -> UIImage?` (Backend/Artwork/ImageStore.swift:293)
-- `static func colors(of data: Data, side: Int) -> [UInt8]?` (Backend/Artwork/ImageStore.swift:298)
-- `static func colors(ofFile path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (Backend/Artwork/ImageStore.swift:302)
-- `static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage?` (Backend/Artwork/ImageStore.swift:318)
-- `static func decodeLockScreen(_ data: Data) -> UIImage?` (Backend/Artwork/ImageStore.swift:324)
-- `static func decodeLockScreenFile(atPath path: String) -> UIImage?` (Backend/Artwork/ImageStore.swift:328)
-- `static func canDecode(_ data: Data) -> Bool` (Backend/Artwork/ImageStore.swift:338)
-- `static func savableCover(_ data: Data?) -> Data?` (Backend/Artwork/ImageStore.swift:343)
-- `static func pickedCover(_ data: Data?) -> Data?` (Backend/Artwork/ImageStore.swift:348)
-- `static func pastedCover() -> (() async -> Data?)?` (Backend/Artwork/ImageStore.swift:356)
-- `static func pastedPicture(_ image: UIImage) -> Data?` (Backend/Artwork/ImageStore.swift:368)
-- `static func pixelSize(atPath path: String) -> (width: Int, height: Int)?` (Backend/Artwork/ImageStore.swift:380)
-- `static func fetchRemote(_ url: URL, request: URLRequest? = nil, maxPixel: Int, keepOnDisk: Bool) async -> (image: UIImage, origin: ImageOrigin)?` (Backend/Artwork/ImageStore.swift:408)
+- `static let shared: ImageStore` (Backend/Artwork/ImageStore.swift:90)
+- `init(costLimit: Int)` (Backend/Artwork/ImageStore.swift:166)
+- `func cached(_ key: ImageKey) -> ImagePayload?` (Backend/Artwork/ImageStore.swift:174)
+- `var row: CacheRow` (Backend/Artwork/ImageStore.swift:181)
+- `func image(_ key: ImageKey) -> UIImage?` (Backend/Artwork/ImageStore.swift:185)
+- `func largest(_ source: ImageSource, _ variant: ImageVariant) -> (pixels: Int, payload: ImagePayload)?` (Backend/Artwork/ImageStore.swift:189)
+- `func reusable(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> ImagePayload?` (Backend/Artwork/ImageStore.swift:198)
+- `func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int?` (Backend/Artwork/ImageStore.swift:206)
+- `func isLoading(_ key: ImageKey) -> Bool` (Backend/Artwork/ImageStore.swift:210)
+- `func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>?` (Backend/Artwork/ImageStore.swift:214)
+- `func runningAny(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>?` (Backend/Artwork/ImageStore.swift:221)
+- `func put(_ payload: ImagePayload, for key: ImageKey)` (Backend/Artwork/ImageStore.swift:227)
+- `func remove(_ source: ImageSource)` (Backend/Artwork/ImageStore.swift:232)
+- `func load(_ key: ImageKey, priority: TaskPriority = .userInitiated, _ work: () async -> ImageResult?) async -> ImagePayload?` (Backend/Artwork/ImageStore.swift:247)
+- `func start(_ key: ImageKey, priority: TaskPriority = .userInitiated, _ work: () async -> ImageResult?) -> Task<ImagePayload?, Never>` (Backend/Artwork/ImageStore.swift:255)
+- `static func decode(_ data: Data, maxPixel: Int) -> UIImage?` (Backend/Artwork/ImageStore.swift:297)
+- `static func colors(of data: Data, side: Int) -> [UInt8]?` (Backend/Artwork/ImageStore.swift:302)
+- `static func colors(ofFile path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (Backend/Artwork/ImageStore.swift:306)
+- `static func decodeFile(atPath path: String, maxPixel: Int) -> UIImage?` (Backend/Artwork/ImageStore.swift:322)
+- `static func decodeLockScreen(_ data: Data) -> UIImage?` (Backend/Artwork/ImageStore.swift:328)
+- `static func decodeLockScreenFile(atPath path: String) -> UIImage?` (Backend/Artwork/ImageStore.swift:332)
+- `static func canDecode(_ data: Data) -> Bool` (Backend/Artwork/ImageStore.swift:342)
+- `static func savableCover(_ data: Data?) -> Data?` (Backend/Artwork/ImageStore.swift:347)
+- `static func pickedCover(_ data: Data?) -> Data?` (Backend/Artwork/ImageStore.swift:352)
+- `static func pastedCover() -> (() async -> Data?)?` (Backend/Artwork/ImageStore.swift:360)
+- `static func pastedPicture(_ image: UIImage) -> Data?` (Backend/Artwork/ImageStore.swift:372)
+- `static func pixelSize(atPath path: String) -> (width: Int, height: Int)?` (Backend/Artwork/ImageStore.swift:384)
+- `static func fetchRemote(_ url: URL, request: URLRequest? = nil, maxPixel: Int, keepOnDisk: Bool) async -> (image: UIImage, origin: ImageOrigin)?` (Backend/Artwork/ImageStore.swift:412)
 
 ### ImageVariant (enum)
 
@@ -410,7 +410,7 @@ Declared: `Backend/Artwork/ImageStore.swift:31`
 
 Used by: no other file.
 
-Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheRow, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, Locked, TouchLog, Work
+Uses: Activity, ActivitySubject, ArtworkDownload, ArtworkLimits, CacheBook, CacheRow, Covers, Hashing, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, Locked, TouchLog, Work
 
 Cases: plain, blurredBackdrop, backdropTextures, lockScreen, bar, made
 
@@ -606,14 +606,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:170`
+- ImageStore: `Backend/Artwork/ImageStore.swift:174`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
 ### canDecode (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:13`
-- ImageStore: `Backend/Artwork/ImageStore.swift:338`
+- ImageStore: `Backend/Artwork/ImageStore.swift:342`
 
 ### cancel (7 types)
 
@@ -633,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### colors (4 types)
 
-- ImageStore: `Backend/Artwork/ImageStore.swift:298`, `Backend/Artwork/ImageStore.swift:302`
+- ImageStore: `Backend/Artwork/ImageStore.swift:302`, `Backend/Artwork/ImageStore.swift:306`
 - SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
@@ -686,7 +686,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fetch (3 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:123`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:127`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
 - Covers: `Backend/Artwork/Covers.swift:199`
 
@@ -700,8 +700,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fingerprint (3 types)
 
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
-- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:391`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
 
 ### forget (6 types)
 
@@ -719,7 +719,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Artwork/ImageStore.swift:60`
-- ImageStore: `Backend/Artwork/ImageStore.swift:181`
+- ImageStore: `Backend/Artwork/ImageStore.swift:185`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -737,7 +737,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isLoading (3 types)
 
-- ImageStore: `Backend/Artwork/ImageStore.swift:206`
+- ImageStore: `Backend/Artwork/ImageStore.swift:210`
 - Store: `Backend/Store/Cache.swift:111`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
@@ -796,7 +796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:243`
+- ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -870,7 +870,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
 - Covers: `Backend/Artwork/Covers.swift:213`
-- ImageStore: `Backend/Artwork/ImageStore.swift:356`
+- ImageStore: `Backend/Artwork/ImageStore.swift:360`
 
 ### payload (2 types)
 
@@ -904,7 +904,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (5 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Artwork/ImageStore.swift:223`
+- ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - Shelf: `Backend/Store/Cache.swift:303`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:163`
@@ -921,7 +921,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:228`
+- ImageStore: `Backend/Artwork/ImageStore.swift:232`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -951,7 +951,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Artwork/ImageStore.swift:177`
+- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -982,7 +982,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
-- ImageStore: `Backend/Artwork/ImageStore.swift:210`
+- ImageStore: `Backend/Artwork/ImageStore.swift:214`
 
 ### segment (2 types)
 
@@ -1064,7 +1064,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:251`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
