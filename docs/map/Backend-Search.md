@@ -1077,7 +1077,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### hits (5 types)
 
 - CacheRow: `Backend/Support/WorkActivity.swift:215`
-- LibrarySearch: `Backend/Library/LocalSearchIndex.swift:99`
+- LibrarySearch: `Backend/Library/LocalSearchIndex.swift:89`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:43`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
 - SearchService.Section: `Backend/Search/SearchService.swift:14`
@@ -1331,7 +1331,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### ranked (3 types)
 
-- LibrarySearch: `Backend/Library/LocalSearchIndex.swift:107`
+- LibrarySearch: `Backend/Library/LocalSearchIndex.swift:97`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:39`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
 
@@ -1404,9 +1404,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchRelevance: `Backend/Search/SearchProvider.swift:350`
 - SongComment: `Views/NowPlaying/SongComments.swift:20`
 
-### search (6 types)
+### search (8 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
+- LibraryFiles: `Backend/State/LibraryState.swift:795`
+- LibraryState: `Backend/State/LibraryState.swift:889`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
@@ -1523,7 +1525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:546`
+- ContentView: `App/ContentView.swift:545`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
@@ -1571,7 +1573,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:798`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:799`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
