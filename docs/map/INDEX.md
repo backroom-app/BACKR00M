@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 41 · Covers 3 · Cache 0 · Threads 22 · Downloads 25 (total 91)
+Loose ends: Song state 0 · Library 40 · Covers 3 · Cache 0 · Threads 22 · Downloads 25 (total 90)
 
 # Code map
 
@@ -76,7 +76,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Artist](Views-Artist.md) | `Backroom/Views/Artist` | 6 | 17 | 70 | ArtistPhotoView, ArtistPageView, OnlineArtistView, ArtistSectionHeader, ArtistSectionStore, ArtistSectionsSheet |
 | [Views-Create](Views-Create.md) | `Backroom/Views/Create` | 2 | 3 | 4 | CreateView, ReportSheet, AppleSignInFlag |
 | [Views-History](Views-History.md) | `Backroom/Views/History` | 7 | 21 | 81 | HistorySongLine, HistorySongSection, HistoryOutcomeAlert, HistorySongRow, LibraryChangesView, PlaylistHistoryView |
-| [Views-Library](Views-Library.md) | `Backroom/Views/Library` | 11 | 59 | 194 | AddToPlaylist, LibraryListsMemo, ArtistMenu, FavoritesView, LibraryPins, MosaicArtworkView |
+| [Views-Library](Views-Library.md) | `Backroom/Views/Library` | 11 | 58 | 193 | AddToPlaylist, LibraryListsMemo, ArtistMenu, FavoritesView, LibraryPins, MosaicArtworkView |
 | [Views-Lyrics](Views-Lyrics.md) | `Backroom/Views/Lyrics` | 3 | 6 | 20 | LyricsPane, AttachLyricsSheet, GeniusButton, LyricOffsetPopoverView, MeaningContent, MeaningSheet |
 | [Views-MCUIHost](Views-MCUIHost.md) | `Backroom/Views/MCUIHost` | 5 | 24 | 108 | MCUIFeed, MCUIFrame, MCUISession, TrackNavMenuRows, BackroomController, BackroomHostedView |
 | [Views-NowPlaying](Views-NowPlaying.md) | `Backroom/Views/NowPlaying` | 37 | 104 | 715 | PopupTransitionProgress, ListFadeMask, LNPopupSkipGate, SongComments, AppleBackdropView, ArtMorphController |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-452 files, 1360 types, 7381 members, 764 names declared in several places.
+452 files, 1359 types, 7380 members, 764 names declared in several places.
 
 ## Same name in several places, most first
 
