@@ -14,6 +14,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - R16 7bc4c46b: LibraryWriter's closures are `let` with an explicit init.
 - Z5/Z6 b313736b: Core only; the app compiles the same file.
 - The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
+- PlaylistHistoryModel / HistoryPreview move (Core): PlaylistHistoryView.swift call sites (name, isDeleted, deleted row line, loading row, snapshot line, version row, unavailable count, comparison switch, restore effect, version line, Renamed From, addBack guard, play queue) and HistorySongSection.swift (hasMore, shown).
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
