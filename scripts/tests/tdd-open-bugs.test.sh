@@ -94,7 +94,11 @@ out=$(hook)
 calm=("make the title slide in smooth like Apple Music" "slow the spring down a little when the sheet opens" "add a freeze frame button to the video" "looks great, so smooth" "it went without a hitch")
 for s in $calm; do owner 2026-01-01T00:15:51Z "$s" >> $t/tr.jsonl; done
 out=$(hook)
-[[ $(bugs) == 0 ]] || { print -r -- "FAIL: requests and praise that use speed words are logged as reports ('$(bugs)' open): $(python3 -c 'import json,sys; print([b["text"] for b in json.load(open(sys.argv[1])) if not b.get("closed")])' $t/.tdd/open-bugs.json)"; fail=1 }
+[[ $(bugs) == 5 ]] || { print -r -- "FAIL: requests and praise that use speed words are not logged; when unsure the hook counts (review c, L1) ('$(bugs)' of 5 open)"; fail=1 }
+notes=(); for s in $calm; do notes+=("Not-a-bug: $s, a request or praise"); done
+commit $((day+975)) "Calm notes" "${(F)notes}"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: Not-a-bug did not close the requests and praise ('$(bugs)' open)"; fail=1 }
 
 owner 2026-01-01T00:16:00Z "Swiping between inbox social lags" >> $t/tr.jsonl
 out=$(hook)

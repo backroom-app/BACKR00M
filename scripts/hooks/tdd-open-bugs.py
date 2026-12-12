@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
 import datetime, hashlib, json, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bug_words import reports
 from workflow_transcript import entries, is_owner_message, warn_once
 
-BUG = re.compile(r"\b(doesn't|does not|don't work|isn't|is not|aren't|not working|broken|still|wrong|missing|too (small|big|far|close|slow|fast)|can't|cannot|won't|no longer|crash\w*|bug|pixelat\w*|blurry"
-                 r"|lags|lagg(y|ing|ed)|choppy|janky|sluggish|stutter(s|ing|ed|y)|hitch(es|ing|ed)|froze|freezes|freezing"
-                 r"|(is|are|was|were|feels?|felt|so|too|really|very|super|kinda|pretty) (slow\w*|laggy|choppy|janky)"
-                 r"|(is|was|got|gets|stays|stayed|went) frozen"
-                 r"|(some|a lot of|lots of|so much|a bit of|bad|any) (lag|stutter|jank)"
-                 r"|(not|never|should be|needs to be|has to be|must be) (smooth|snappy|instant))\b")
 PORTS = ("Backroom/Views/MCUI/", "Backroom/Views/MusicNP/")
 data = json.load(sys.stdin)
 if data.get("stop_hook_active"):
@@ -65,7 +60,7 @@ for e in entries(data["transcript_path"]):
         continue
     text = text_of(e)
     t = epoch(e.get("timestamp"))
-    if BUG.search(text.lower().replace("’", "'")) and (t, text) not in known:
+    if reports(text) and (t, text) not in known:
         bugs.append({"text": text, "time": t, "closed": None, "session": session})
         known.add((t, text))
 
