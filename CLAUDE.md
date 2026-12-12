@@ -143,7 +143,7 @@ Commit right away; `./gate.sh` runs in the background after each reply, and a fa
 | The project file lists only Swift files that are in git (a clean copy builds) | `scripts/project-files-in-git.sh` + `scripts/tests/project-files-in-git.test.sh` (gate) |
 | The whole app compiles before any commit (existing Now Playing errors are warnings only) | `scripts/app-typecheck.sh` (run by `gate.sh`) |
 | The key window comes from `UIApplication.shared.appKeyWindow`; the Documents folder from `DatabaseStore.folder`; free space from `DiskSpace.free()` (Backend Search, Modules, Create, Support so far) | swiftlint `one_key_window`, `one_documents_folder`, `one_free_space_read` |
-| Timeouts go through `Work.deadline` (Backend Search, Modules, Create, Support so far) | swiftlint `one_timeout_race` |
+| Timeouts go through `Work.deadline`: a hand-built race needs `Task.sleep`, which is allowed only in Backend/Support/Work.swift | swiftlint `no_task_sleep` |
 | Search addresses escape the plus sign: build them with `plusSafeURL` / `plusSafeQuery` (Backend Search, Modules, Create, Support) | swiftlint `one_search_address` |
 | Modules are searched through `ModuleRegistry.shared.search` / `.tracks`, never the engine directly (Backend Search, Create, Support) | swiftlint `module_search_through_registry` |
 | Provider lists come from `SearchProviderID.allCases` (Backend Search, Modules, Create, Support) | swiftlint `no_hand_provider_list` |

@@ -136,13 +136,13 @@ lint	no_green_tint	old	47224973
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
 lint	one_glass_card	old	47224973	
-lint	one_player_volume	compiler	A1	rung 2: SystemVolume.isAvailable private; prepare() is the warm-up; lint rule deleted
+lint	one_player_volume	compiler	d69c3621	rung 2: SystemVolume.isAvailable private; prepare() is the warm-up; lint rule deleted
 lint	one_shuffle_order	old	47224973	
 lint	one_range_header	old	47224973	
 lint	one_key_window	old	47224973	
 lint	one_documents_folder	old	47224973	
 lint	one_free_space_read	old	47224973	
-lint	one_timeout_race	old	47224973	
+lint	one_timeout_race	deleted	A2	subsumed: no_task_sleep stops every Task.sleep outside Work.swift, the same scope
 lint	one_search_address	old	47224973	
 lint	module_search_through_registry	old	47224973	
 lint	no_hand_provider_list	old	47224973	
