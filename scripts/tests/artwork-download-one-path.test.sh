@@ -88,7 +88,7 @@ plant $tmpdir/good/Backend/Artwork/LyricVideoStore.swift 'enum LyricVideoStore {
 plant $tmpdir/good/Backend/Artwork/LyricVideoRenderer.swift 'enum LyricVideoRenderer {
     static func cover(_ data: Data) -> CGImage? { ImageStore.decodeLockScreen(data)?.cgImage }
 }'
-plant $tmpdir/good/Backend/Store/ImageStore.swift 'enum ImageStore {
+plant $tmpdir/good/Backend/Artwork/ImageStore.swift 'enum ImageStore {
     static func decode(_ data: Data) -> UIImage? { UIImage(data: data) }
 
     private static func diskData(for url: URL) -> Data? {
@@ -202,7 +202,7 @@ plant $tmpdir/bad/Backend/Artwork/AnimatedArtworkService.swift 'final class Anim
         return String(data: data, encoding: .utf8)
     }
 }'
-plant $tmpdir/bad/Backend/Store/ImageStore.swift 'enum ImageStore {
+plant $tmpdir/bad/Backend/Artwork/ImageStore.swift 'enum ImageStore {
     static func fetchRemote(_ url: URL) async -> Data? { try? await URLSession.shared.bytes(from: url).0 }
 
     private static func diskData(for url: URL) -> Data? {

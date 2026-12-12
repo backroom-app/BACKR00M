@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 24 members (not private)
 
 Uses types from: Backend-Library (4), Backend-Albums (1), Backend-AudioFiles (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
 
-Its types are used from: Views-QueueTab (2), Backend-Clean (1), Views-Social (1).
+Its types are used from: Views-QueueTab (2), Backend-Clean (1).
 
 ## Files
 
@@ -43,7 +43,7 @@ Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, File
 
 Declared: `Backend/Duplicates/DuplicateLibrary.swift:8`
 
-Used by 1 files: `Views/Social/SocialProfile.swift` 2
+Used by: no other file.
 
 Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryScanner, MediaItem, MediaLibrary, SameRecording, SongCopies, TouchLog, Work
 
