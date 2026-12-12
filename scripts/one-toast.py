@@ -70,6 +70,21 @@ def sites(root):
     return found
 
 
+HOLDER = re.compile(r"(?:@Published\s+(?:private\(set\)\s+)?|static\s+)var\s+(\w+)\s*:\s*Notice\?")
+
+
+def unshown(root):
+    files = [p for p in sorted(Path(root).rglob("*.swift")) if not any(part in str(p) for part in EXEMPT)]
+    views = "\n".join(p.read_text(errors="replace") for p in files if "/Views/" in "/" + str(p.relative_to(root)))
+    found = []
+    for path in files:
+        text = path.read_text(errors="replace")
+        for m in HOLDER.finditer(text):
+            if not re.search(r"\." + re.escape(m.group(1)) + r"\b", views):
+                found.append(f"{path}:{line_of(text, m.start())}\t{m.group(0)}")
+    return found
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     root = args[0] if args else "Backroom"
@@ -86,13 +101,17 @@ def main():
             allowed[key] -= 1
         else:
             new.append(f"{name}:{number}\t{text}")
+    held = unshown(root)
+    if held:
+        print("A notice is held where no screen reads it (like the old WarningToast, Nov 26 to Dec 12: play failures went into "
+              "it and nothing showed them). Show it with .toast($holder.name) or Toast.show, or drop the holder.")
+        print("\n".join(held))
     if new:
         print("Notices are the shared glass toast (Toast.show or .toast($message), Views/Shared/Toast.swift): it slides in "
               "from the top and sits below the top bar. No warning-colored message shown inline that pushes the page down, "
               "and no notice row at the bottom.")
         print("\n".join(new))
-        return 1
-    return 0
+    return 1 if new or held else 0
 
 
 sys.exit(main())
