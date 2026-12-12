@@ -1,0 +1,29 @@
+name: Mac tools
+description: xcodegen (restored from the cache when this image already built this version) and the Metal toolchain
+runs:
+  using: composite
+  steps:
+    - id: key
+      shell: bash
+      run: |
+        version=$(brew info --json=v2 xcodegen | python3 -I -c 'import json, sys; print(json.load(sys.stdin)["formulae"][0]["versions"]["stable"])')
+        test -n "$version"
+        echo "xcodegen to install: $version (image $ImageOS $ImageVersion, $(uname -m))"
+        echo "key=xcodegen-$version-$ImageOS-$ImageVersion-$(uname -m)" >> "$GITHUB_OUTPUT"
+    - id: cache
+      uses: actions/cache@v4
+      with:
+        path: ~/xcodegen-keg
+        key: ${{ steps.key.outputs.key }}
+    - shell: bash
+      run: |
+        if [ "${{ steps.cache.outputs.cache-hit }}" = true ] && [ -x "$HOME/xcodegen-keg/bin/xcodegen" ]; then
+          echo "xcodegen from the cache"
+        else
+          brew install xcodegen
+          rm -rf "$HOME/xcodegen-keg"
+          cp -RL "$(brew --prefix xcodegen)" "$HOME/xcodegen-keg"
+        fi
+        echo "$HOME/xcodegen-keg/bin" >> "$GITHUB_PATH"
+        "$HOME/xcodegen-keg/bin/xcodegen" --version
+        xcodebuild -downloadComponent MetalToolchain || true

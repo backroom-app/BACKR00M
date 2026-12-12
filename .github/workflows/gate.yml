@@ -26,5 +26,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           AMR_TDD_START: ${{ vars.AMR_TDD_START }}
       - run: ./gate.sh
+        env:
+          AMR_GATE_LOGS: gate-logs
+      - name: Ten slowest steps
+        if: always()
+        run: |
+          echo "Ten slowest steps (seconds):" >> "$GITHUB_STEP_SUMMARY"
+          for f in gate-logs/*.log; do if [ -f "$f" ]; then printf '%s %s\n' "$(sed -n 2p "$f" | awk '{print $4}')" "$(sed -n 1p "$f" | cut -c7-)"; fi; done | sort -rn | head -10 | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
       - name: Test-first check as it was at the last green commit
         run: scripts/tdd-check-green.sh
