@@ -1,0 +1,82 @@
+diff --git a/Backroom/Views/Album/AlbumDetailView.swift b/Backroom/Views/Album/AlbumDetailView.swift
+index 28e23650..44550308 100644
+--- a/Backroom/Views/Album/AlbumDetailView.swift
++++ b/Backroom/Views/Album/AlbumDetailView.swift
+@@ -1775,7 +1775,7 @@ struct AlbumDetailView: View {
+     private func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {
+         guard !song.pending else { return 0 }
+         var w: CGFloat = 28
+-        if song.isOffline || tracksDownload(song) { w += 26 }
++        if shown.map({ RowDownloadMark.draws($0.download) }) == true || tracksDownload(song) { w += 26 }
+         if shown?.isFavorite == true {
+             w += Design.Album.downloadedDisc + Design.Space.s
+         }
+diff --git a/Backroom/Views/Album/AlbumRowDownloads.swift b/Backroom/Views/Album/AlbumRowDownloads.swift
+index 535f560e..c7fa96bb 100644
+--- a/Backroom/Views/Album/AlbumRowDownloads.swift
++++ b/Backroom/Views/Album/AlbumRowDownloads.swift
+@@ -3,10 +3,6 @@ import SwiftUI
+ 
+ @MainActor
+ enum AlbumRowDownload {
+-    static func status(_ song: Song) -> TrackDownloadStatus {
+-        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending || song.previewOnly)
+-    }
+-
+     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
+         LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
+     }
+@@ -258,10 +254,10 @@ struct RowDownloadAccessory: View {
+                         .seeThrough(Palette.trackNumber)
+                 }
+                 RowFavoriteMark(shown: shown)
+-                if song.isOffline {
+-                    DownloadedTrackDisc()
+-                } else if tracked {
+-                    RowDownloadLive(song: song)
++                if tracked, let item = song.item {
++                    RowDownloadLive(item: item)
++                } else if let shown {
++                    RowDownloadMark(status: shown.download)
+                 }
+             }
+         }
+@@ -283,17 +279,30 @@ private struct RowFavoriteMark: View {
+     }
+ }
+ 
++struct RowDownloadMark: View {
++    let status: TrackDownloadStatus
++
++    static func draws(_ status: TrackDownloadStatus) -> Bool {
++        switch status {
++        case .offline, .downloading: true
++        default: false
++        }
++    }
++
++    var body: some View {
++        switch status {
++        case .offline: DownloadedTrackDisc()
++        case .downloading(let progress): RowDownloadRing(progress: progress)
++        default: EmptyView()
++        }
++    }
++}
++
+ private struct RowDownloadLive: View {
+     @ObservedObject private var downloads = OfflineDownloadManager.shared
+-    let song: Song
++    let item: MediaItem
+ 
+     var body: some View {
+-        if !song.pending {
+-            switch AlbumRowDownload.status(song) {
+-            case .offline: DownloadedTrackDisc()
+-            case .downloading(let progress): RowDownloadRing(progress: progress)
+-            default: EmptyView()
+-            }
+-        }
++        RowDownloadMark(status: LibraryState.shared.shown(item).download)
+     }
+ }
