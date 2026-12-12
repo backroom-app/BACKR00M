@@ -1775,7 +1775,7 @@ struct AlbumDetailView: View {
     private func trailingReserve(for song: Song, shown: SongShown?) -> CGFloat {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
-        if song.isOffline || tracksDownload(song) { w += 26 }
+        if shown.map({ RowDownloadMark.draws($0.download) }) == true || tracksDownload(song) { w += 26 }
         if shown?.isFavorite == true {
             w += Design.Album.downloadedDisc + Design.Space.s
         }
