@@ -9,7 +9,7 @@ Read with: docs/HANDOFF-2026-12-12-cache-writer-3.md (tools, gate pattern), docs
 - Fixes for IPA on 8e992d96: WorkActivity no longer names Covers (ImageStore adds its row); NamedScreen imports CoreGraphics; AlbumFactsTests, ArtworkCacheTests (deleted).
 
 ## In flight at hand-off (helpers in .claude/worktrees, base 1bfd06cb)
-- ImageStore memory onto LRUCache (reviewer OK; late answers via NewestByKey if it drops any). ImageStore then counts as the Covers door's own picture cache: take it off the own-caches list in the same batch.
+- ImageStore memory onto LRUCache: done by a helper as e17c691f (not merged, not pushed; the commit is lost with this container, so redo from this note). Two blockers: one-store.sh refuses LRUCache outside Backend/Store (empty baseline; don't loosen it: give Shelf a `withLock`/keys form or let the guard allow Core's LRUCache only inside a door's insides, with the reviewer); and its size lookups (largest, reusable) became scans over all keys on draw paths (150-1000 entries), and LRUCache's eviction copies the dictionary (`entries.filter`): keep ImageStore's size index and make LRUCache evict without the copy before moving it. Late answers: the flight-id check becomes NewestByKey (that part was clean).
 - ArtistLogo PNGs into ImageStore's disk cache through Covers, session CacheMisses for failures (reviewer OK; visible difference: logos can be evicted and fetched again).
 
 ## Next
