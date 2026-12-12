@@ -1,0 +1,11 @@
+test: scripts/tests/social-play-instant.test.sh
+time: 2026-12-12T11:33:33Z
+head: a16fafa6c9cc37e8cf1adde6df86c94b2726ca48
+exit: 1
+failure:
+FAIL SocialSongFinder does not follow the Core rule (SocialSongFind.ready()
+FAIL SocialSongFinder does not follow the Core rule (SocialSongFind.item()
+FAIL SocialSongFinder does not follow the Core rule (SocialSongFind.chosen()
+FAIL SocialSongFinder does not follow the Core rule (drop: { found.invalidate()
+FAIL each SocialSongFind.ready / .item call is handed the phone's copy and the kept match (onPhone: onPhone(..), kept: found.cached(..)), so a song found once plays from its kept match
+FAIL SocialSongFinder picks between the phone, the kept match and a search itself: SocialSongFind.item decides

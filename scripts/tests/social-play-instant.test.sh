@@ -15,10 +15,13 @@ page=$(awk '/^struct SocialProfilePage/ {on=1} on {print} on && /^}/ {exit}' $ap
 [[ $page == *'.task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }'* ]] || { print "FAIL a profile looks its favorites up as it opens and stops when it closes (.task awaiting SocialPlay.warm)"; fail=1 }
 if [[ -f $finder ]]; then
   found=$(cat $finder)
-  for rule in 'SocialSongFind.source(' 'SocialSongFind.pick(' 'SocialSongFind.warming(' 'limit: SocialSongFind.searchSize'; do
+  for rule in 'SocialSongFind.ready(' 'SocialSongFind.item(' 'SocialSongFind.chosen(' 'SocialSongFind.warming(' 'limit: SocialSongFind.searchSize' 'drop: { found.invalidate('; do
     [[ $found == *"$rule"* ]] || { print "FAIL SocialSongFinder does not follow the Core rule ($rule)"; fail=1 }
   done
-  [[ $found == *'case .doubted'*'invalidate('* ]] || { print "FAIL a doubted kept match is not dropped before the next search (case .doubted, then invalidate)"; fail=1 }
+  calls=$(print -r -- "$found" | grep -cE 'SocialSongFind\.(ready|item)\(')
+  kept=$(print -r -- "$found" | grep -cE 'SocialSongFind\.(ready|item)\(.*onPhone: onPhone\(.*kept: found\.cached\(')
+  [[ $calls -gt 0 && $kept -eq $calls ]] || { print "FAIL each SocialSongFind.ready / .item call is handed the phone's copy and the kept match (onPhone: onPhone(..), kept: found.cached(..)), so a song found once plays from its kept match"; fail=1 }
+  [[ $found == *'case .kept'* || $found == *'case .doubted'* || $found == *'SocialSongFind.source('* ]] && { print "FAIL SocialSongFinder picks between the phone, the kept match and a search itself: SocialSongFind.item decides"; fail=1 }
   [[ $found == *'Task.isCancelled'* || $found == *'checkCancellation'* ]] || { print "FAIL SocialSongFinder.warm keeps searching after the profile closes (no cancellation check)"; fail=1 }
   [[ $found == *'Task {'* || $found == *'Task.detached'* ]] && { print "FAIL SocialSongFinder starts a task of its own, which leaving the profile does not stop"; fail=1 }
 fi
