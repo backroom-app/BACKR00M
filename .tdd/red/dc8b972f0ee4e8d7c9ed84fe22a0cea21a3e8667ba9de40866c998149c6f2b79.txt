@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-12T10:40:12Z
+head: 3d5149569f14a3a626eebbf01207092cf5192e0a
+exit: 1
+failure:
+◇ Test aFixAFewMinutesOldStillCounts() started.
+◇ Test theSessionThatAsksKeepsItsStartPlace() started.
+◇ Test answersNobodyAskedForChangeNothing() started.
+◇ Test switchingOnWhileRefusedForgetsTheWaitingSessions() started.
+◇ Test aPassingFailureTriesAgainAndKeepsTheSessions() started.
+◇ Test aPassingFailureWithNothingWaitingAsksNothing() started.
+◇ Test aFixTriesAgainFromTheStart() started.
+✘ Test passingFailuresGiveUpAfterTwoTries() recorded an issue at SessionPlaceStepsTests.swift:93:9: Expectation failed: (steps.failed(.passing) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+✘ Test aPassingFailureTriesAgainAndKeepsTheSessions() recorded an issue at SessionPlaceStepsTests.swift:86:9: Expectation failed: (steps.failed(.passing) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ Core Location's location unknown passes: ask for a fix again (recheck-7)
+✘ Test passingFailuresGiveUpAfterTwoTries() recorded an issue at SessionPlaceStepsTests.swift:94:9: Expectation failed: (steps.failed(.passing) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+✘ Test aFixTriesAgainFromTheStart() recorded an issue at SessionPlaceStepsTests.swift:106:9: Expectation failed: (steps.failed(.passing) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ a good fix resets the tries
+✔ Test sayingNoAfterTurningTheSwitchOnSaysWhy() passed after 0.001 seconds.
+✔ Test allowedSessionsTakeOneFixEach() passed after 0.001 seconds.
+✔ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() passed after 0.001 seconds.
+✔ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() passed after 0.001 seconds.
+✔ Test aFailedFixForgetsTheWaitingSessions() passed after 0.002 seconds.
+✔ Test theSessionThatAsksKeepsItsStartPlace() passed after 0.002 seconds.
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.001 seconds.
+✔ Test aFixAFewMinutesOldStillCounts() passed after 0.002 seconds.
+✔ Test switchingOnWhileRefusedForgetsTheWaitingSessions() passed after 0.002 seconds.
+✔ Test aPassingFailureWithNothingWaitingAsksNothing() passed after 0.001 seconds.
+✔ Test oneAskForSessionsWaitingOnIt() passed after 0.002 seconds.
+✘ Test passingFailuresGiveUpAfterTwoTries() failed after 0.002 seconds with 2 issues.
+✘ Test aFixTriesAgainFromTheStart() failed after 0.002 seconds with 1 issue.
+✘ Test aPassingFailureTriesAgainAndKeepsTheSessions() recorded an issue at SessionPlaceStepsTests.swift:87:9: Expectation failed: (steps.located(at: now) → []) == ([SessionPlaceSteps.Wait(id: first, end: false)] → [BackroomCore.SessionPlaceSteps.Wait(id: 296F7B0F-DCA9-4E57-9124-9EB5D3D70B0A, end: false)])
+± removed [BackroomCore.SessionPlaceSteps.Wait(id: 296F7B0F-DCA9-4E57-9124-9EB5D3D70B0A, end: false)]
+↳ the session still takes the next fix
+✘ Test aLateFixSkipsSessionsThatWaitedTooLong() recorded an issue at SessionPlaceStepsTests.swift:120:9: Expectation failed: (steps.located(at: fix) → [BackroomCore.SessionPlaceSteps.Wait(id: BF0C7CCA-8DEE-4C9A-877E-CF57E21D60AC, end: false), BackroomCore.SessionPlaceSteps.Wait(id: 90123E8B-D5D0-420B-B71B-7360621A19FD, end: false)]) == ([SessionPlaceSteps.Wait(id: second, end: false)] → [BackroomCore.SessionPlaceSteps.Wait(id: 90123E8B-D5D0-420B-B71B-7360621A19FD, end: false)])
+± inserted [BackroomCore.SessionPlaceSteps.Wait(id: BF0C7CCA-8DEE-4C9A-877E-CF57E21D60AC, end: false)]
+↳ a session that started minutes before Allow gets no place rather than where the phone is now (recheck-7)
+✘ Test aPassingFailureTriesAgainAndKeepsTheSessions() failed after 0.002 seconds with 2 issues.
+✘ Test aLateFixSkipsSessionsThatWaitedTooLong() failed after 0.002 seconds with 1 issue.
+✘ Suite SessionPlaceStepsTests failed after 0.003 seconds with 6 issues.
+✘ Test run with 15 tests in 1 suite failed after 0.003 seconds with 6 issues.

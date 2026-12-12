@@ -6,6 +6,7 @@ struct SessionPlaceStepsTests {
     let first = UUID()
     let second = UUID()
     let now = Date(timeIntervalSinceReferenceDate: 800_000_000)
+    let window: TimeInterval = 5 * 60
 
     @Test func theSessionThatAsksKeepsItsStartPlace() {
         var steps = SessionPlaceSteps()
@@ -77,5 +78,54 @@ struct SessionPlaceStepsTests {
         _ = steps.find(end: false, for: first, at: now, access: .unknown)
         #expect(steps.turnedOn(.refused) == [.refuseLoudly])
         #expect(steps.located(at: now).isEmpty, "a session that waited before location was refused never takes a later fix (recheck-9)")
+    }
+
+    @Test func aPassingFailureTriesAgainAndKeepsTheSessions() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(.passing) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
+        #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)], "the session still takes the next fix")
+    }
+
+    @Test func passingFailuresGiveUpAfterTwoTries() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(.passing) == [.locate])
+        #expect(steps.failed(.passing) == [.locate])
+        #expect(steps.failed(.passing).isEmpty, "no endless asking when the phone cannot find itself")
+        #expect(steps.located(at: now).isEmpty)
+    }
+
+    @Test func aFixTriesAgainFromTheStart() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.failed(.passing)
+        _ = steps.failed(.passing)
+        _ = steps.located(at: now)
+        _ = steps.find(end: false, for: second, at: now, access: .allowed)
+        #expect(steps.failed(.passing) == [.locate], "a good fix resets the tries")
+    }
+
+    @Test func aPassingFailureWithNothingWaitingAsksNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.failed(.passing).isEmpty)
+    }
+
+    @Test func aLateFixSkipsSessionsThatWaitedTooLong() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .unknown)
+        _ = steps.find(end: false, for: second, at: now.addingTimeInterval(window), access: .unknown)
+        #expect(steps.answered(.allowed) == [.locate])
+        let fix = now.addingTimeInterval(window + 1)
+        #expect(steps.located(at: fix) == [SessionPlaceSteps.Wait(id: second, end: false)],
+                "a session that started minutes before Allow gets no place rather than where the phone is now (recheck-7)")
+        #expect(steps.located(at: fix).isEmpty, "the too-old wait is dropped, not kept for later")
+    }
+
+    @Test func aFixAFewMinutesOldStillCounts() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: true, for: first, at: now, access: .allowed)
+        #expect(steps.located(at: now.addingTimeInterval(-window)) == [SessionPlaceSteps.Wait(id: first, end: true)],
+                "a fix Core Location kept from just before still names the place")
     }
 }
