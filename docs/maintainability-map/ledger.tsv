@@ -475,3 +475,5 @@ lint	no_qualified_cache	new	W10	per-family split (review W4)
 lint	no_qualified_lock_or_queue	new	W10	per-family split (review W4)
 lint	no_qualified_keychain	new	W10	per-family split (review W4)
 test	scripts/tests/lint-probes.test.sh	new	W10	33 probes for the qualified-name rules and np_host_fence
+guard	scripts/release-only-names.sh	new	W1	interim for review W1: release-nslog widened to every stopped name, Release-only regions only; goes after the first green Release typecheck
+test	scripts/tests/release-only-names.test.sh	new	W1	
