@@ -14,6 +14,36 @@ enum PictureAddress {
         side(url).map { min(wanted, $0) } ?? wanted
     }
 
+    private static let appleSize = try? NSRegularExpression(pattern: "([0-9]{2,5})x([0-9]{2,5})([a-z]{2}\\.(?:jpg|jpeg|png|webp))$")
+    private static let deezerSize = try? NSRegularExpression(pattern: "/([0-9]{2,5})x([0-9]{2,5})(-)")
+
+    static func fetched(_ url: URL, pixels: Int) -> URL {
+        guard let host = url.host?.lowercased() else { return url }
+        let wanted = max(100, ((pixels + 99) / 100) * 100)
+        var text = url.absoluteString
+        let found: NSRegularExpression?
+        let prefix: String
+        if host.hasSuffix("mzstatic.com") {
+            found = appleSize
+            prefix = ""
+        } else if host.contains("dzcdn.net") {
+            found = deezerSize
+            prefix = "/"
+        } else {
+            return url
+        }
+        guard let regex = found,
+              let match = regex.matches(in: text, range: NSRange(text.startIndex..., in: text)).last,
+              let wRange = Range(match.range(at: 1), in: text),
+              let current = Int(text[wRange]), current > wanted,
+              let hRange = Range(match.range(at: 2), in: text), let height = Int(text[hRange]),
+              let whole = Range(match.range, in: text),
+              let tail = Range(match.range(at: 3), in: text) else { return url }
+        let scaledHeight = max(1, Int((Double(height) * Double(wanted) / Double(current)).rounded()))
+        text.replaceSubrange(whole, with: "\(prefix)\(wanted)x\(scaledHeight)\(text[tail])")
+        return URL(string: text) ?? url
+    }
+
     private static func sized(_ url: URL) -> (width: Int, height: Int)? {
         guard url.host?.lowercased().hasSuffix("mzstatic.com") == true else { return nil }
         let name = url.lastPathComponent

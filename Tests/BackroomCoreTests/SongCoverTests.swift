@@ -161,23 +161,4 @@ struct SongCoverTests {
                 "a song no longer in the library keeps the cover it had")
         #expect(SongCover.latest(held, in: { library[$0] }).title == held.title, "only the cover is taken from the library copy")
     }
-
-    @Test func missesWaitThenRetry() {
-        var misses = CoverMisses()
-        let start = Date(timeIntervalSince1970: 1_000_000)
-        #expect(misses.mayTry("k", now: start), "a cover never missed is tried")
-        misses.missed("k", now: start)
-        #expect(!misses.mayTry("k", now: start.addingTimeInterval(10)), "a cover just missed is not asked again at once")
-        #expect(misses.mayTry("k", now: start.addingTimeInterval(CoverMisses.firstWait)),
-                "a miss is tried again after the first wait, never kept until relaunch")
-        #expect(misses.mayTry("other", now: start), "one cover's miss never holds another")
-        misses.missed("k", now: start)
-        #expect(!misses.mayTry("k", now: start.addingTimeInterval(CoverMisses.firstWait)), "each miss in a row waits longer")
-        #expect(misses.mayTry("k", now: start.addingTimeInterval(2 * CoverMisses.firstWait)), "the second wait is double")
-        for _ in 0..<40 { misses.missed("k", now: start) }
-        #expect(misses.mayTry("k", now: start.addingTimeInterval(CoverMisses.longestWait)), "no wait is longer than the longest")
-        misses.found("k")
-        #expect(misses.mayTry("k", now: start), "a found cover forgets its misses")
-        #expect(CoverMisses.wait(after: 0) == 0, "nothing missed means no wait")
-    }
 }
