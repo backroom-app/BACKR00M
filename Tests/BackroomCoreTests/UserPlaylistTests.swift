@@ -12,6 +12,28 @@ struct UserPlaylistTests {
         UserPlaylist(id: UUID(), name: "P", items: ids.map(song), createdAt: Date(), updatedAt: Date())
     }
 
+    private let file = #"[{"createdAt":100,"id":"00000000-0000-0000-0000-0000000000A1","items":[{"artistName":"A","duration":1,"id":"a","isExplicit":false,"source":{"localFile":{"fileURL":"file:\/\/\/a.mp3"}},"title":"a"}],"name":"Road","updatedAt":200}]"#
+
+    @Test func savesTheBytesPlaylistsJsonHasToday() throws {
+        let saved = UserPlaylist(id: UUID(uuidString: "00000000-0000-0000-0000-0000000000A1")!, name: "Road",
+                                 items: [song("a")], createdAt: Date(timeIntervalSinceReferenceDate: 100),
+                                 updatedAt: Date(timeIntervalSinceReferenceDate: 200))
+        #expect(String(decoding: try StableJSON.encoder().encode([saved]), as: UTF8.self) == file,
+                "a playlist is saved in the shape Playlists.json has today, so saved playlists stay readable")
+    }
+
+    @Test func readsTodaysFileAndARepeatedSongIsKeptOnceOnLoad() throws {
+        let read = try StableJSON.decoder().decode([UserPlaylist].self, from: Data(file.utf8))
+        #expect(read.map(\.id) == [UUID(uuidString: "00000000-0000-0000-0000-0000000000A1")!])
+        #expect(read.first?.name == "Road" && read.first?.items.map(\.id) == ["a"])
+        #expect(read.first?.createdAt == Date(timeIntervalSinceReferenceDate: 100) && read.first?.updatedAt == Date(timeIntervalSinceReferenceDate: 200))
+        let twice = file.replacingOccurrences(of: #""items":[{"#, with: #""items":[{"artistName":"A","duration":1,"id":"a","isExplicit":false,"source":{"localFile":{"fileURL":"file:\/\/\/a.mp3"}},"title":"a"},{"#)
+        var repeated = try StableJSON.decoder().decode([UserPlaylist].self, from: Data(twice.utf8))[0]
+        #expect(repeated.items.map(\.id) == ["a", "a"], "decoding keeps a song a saved file repeats (the decoder does not go through init)")
+        repeated.setItems(repeated.items)
+        #expect(repeated.items.map(\.id) == ["a"], "PlaylistStore's load passes the items through setItems, which keeps each song once")
+    }
+
     @Test func arrangeKeepsUnlistedSongsAtTheEnd() {
         var list = playlist(["a", "b", "c"])
         let changed1 = list.arrange(listedFirst: ["c", "a"])
