@@ -25,6 +25,10 @@ struct ArtworkView: View {
 }
 
 enum Palette { static let secondaryText = Color.gray }
+
+extension View {
+    func songLoading(_ id: String?) -> some View { self }
+}
 enum SongLength { static func text(_ seconds: TimeInterval?) -> String? { "3:20" } }
 
 @MainActor enum Seen { static var badge: CGRect = .null }
