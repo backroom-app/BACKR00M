@@ -31,6 +31,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Queue star, the music bar's star and the Now Playing menus read LibraryState.shown(track).isFavorite: QueueListView.swift:116, PlaybackMenuContent.swift:285, BackroomAccessories.swift:109 and :133. To measure on the phone: shown() checks the file and the copies on each call (expected well under a millisecond per song).
 - Album download summary reads SongShown: AlbumRowDownloads.swift line 11 (statuses from LibraryState.shown) and RowDownloadLive's default: case. To measure on the phone: statuses builds the SongShown list each time the download control redraws during a download.
 - Library song rows read SongShown (E / C letter, length): LibraryHome.swift (songsSection asks shown once; LibrarySongRow takes shown), LibraryListsView.swift and Debug/CornersView.swift (LibrarySongRow(song:shown:)); PlaylistsView.swift (Add to Playlist's Favorites row: allFavorite and toggleFavorites read shown).
+- Search song rows read the E / C letter from SongShown: ExplicitBadge.swift (list(shown:), shared list(letter:)), SearchView.swift (rowView(_:shown:), shownByID, featureTexts(shown:), featureRow(shown:), librarySongRow per row).
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
