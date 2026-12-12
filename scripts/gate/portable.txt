@@ -1,3 +1,5 @@
+scripts/tests/core-package.test.sh
+scripts/core-package.sh
 scripts/notes-check.sh
 scripts/no-folder-locks.sh
 scripts/mcui-address-comments.sh
@@ -221,6 +223,7 @@ scripts/website-asset-version.sh
 zsh scripts/tests/website-asset-version.test.sh
 scripts/tests/song-preview.test.sh
 scripts/tests/project-files-in-git.test.sh
+scripts/project-files-in-git.sh
 scripts/lnpopup-no-new-uses.sh
 scripts/tests/home-page-by-name.test.sh
 scripts/tests/settings-push.test.sh
@@ -316,8 +319,6 @@ scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
 scripts/tests/history-sessions.test.sh
 scripts/tests/stats-graph-hold.test.sh
-scripts/core-package.sh
-scripts/tests/core-package.test.sh
 scripts/swift-parse.sh
 scripts/tests/swift-parse.test.sh
 scripts/tests/module-storage-sealed.test.sh
@@ -349,6 +350,7 @@ scripts/tests/no-lint-switch.test.sh
 scripts/core-release.sh
 scripts/tests/core-release.test.sh
 scripts/tests/library-write.test.sh
+scripts/tests/library-write-probes.test.sh
 scripts/tests/build-label.test.sh
 scripts/tests/screens-take.test.sh
 scripts/tests/stamp-build.test.sh
