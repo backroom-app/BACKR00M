@@ -280,3 +280,7 @@ Backroom/Core/History/SessionPlaceSteps.swift	        defer { forget() }	       
 Backroom/Core/History/SessionPlaceSteps.swift	func turnedOff() { forget() }	func turnedOff() {}	SessionPlaceStepsTests	B3: sessions keep waiting for a place after the switch went off
 Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, failure	guard open, failure	SessionPlaceStepsTests	B3: the phone asks for location again after Name Sessions by Place was turned off
 Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, failure	guard on, failure	SessionPlaceStepsTests	B3: the phone asks for location again after the app left the screen
+Backroom/Core/Import/LibraryImportFile.swift	creditedArtists(candidate.artist).contains(asked)	creditedArtists(candidate.artist).contains { $0.contains(asked) }	LibraryImportTests	A1: asked Drake picks Drake Bell (a credit that only holds the asked name)
+Backroom/Core/Search/CatalogIdentity.swift	while let marker = firstCreditMarker(in: rest) {	if let marker = firstCreditMarker(in: rest) {	LibraryImportTests	A1: only the first two credits are read, so a later guest's song is missed
+Backroom/Core/Search/CatalogIdentity.swift	names.map { key(folded($0), fallback: $0) }	names.map { key($0, fallback: $0) }	LibraryImportTests	A1: an accented credit (Beyoncé) misses the plain spelling
+Backroom/Core/Search/CatalogIdentity.swift	        names.append(String(rest))	        _ = rest	LibraryImportTests	A1: the last credit is dropped, so an & or , guest's song is missed

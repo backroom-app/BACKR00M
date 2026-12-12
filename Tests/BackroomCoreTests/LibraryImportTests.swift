@@ -47,4 +47,21 @@ struct LibraryImportTests {
         #expect(ImportMatch.best(ImportedSong(title: "Stronger", artist: "Kanye West"), among: [("Stronger", "Kelly Clarkson")]) == nil, "another artist's song of the same name is never picked")
         #expect(ImportMatch.best(ImportedSong(title: "Stay", artist: "The Kid LAROI, Justin Bieber"), among: [("STAY", "The Kid LAROI & Justin Bieber")]) == 0, "credits written differently still match")
     }
+
+    @Test func anotherArtistWhoseNameHoldsTheAskedOneIsNeverPicked() {
+        let pairs = [("Drake", "Drake Bell"), ("Ye", "Yeat"), ("Eve", "Steve Lacy"), ("Shaggy", "Shaggy 2 Dope"), ("Adele", "Adele Tribute Band")]
+        for (asked, other) in pairs {
+            #expect(ImportMatch.best(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) == nil, "\(asked) never picks \(other)'s song (review c, rootcause-1)")
+        }
+    }
+
+    @Test func theAskedArtistAmongTheCreditsStillMatches() {
+        #expect(ImportMatch.best(ImportedSong(title: "This Is What You Came For", artist: "Rihanna"),
+                                 among: [("This Is What You Came For", "Calvin Harris feat. Rihanna")]) == 0, "a featured credit")
+        #expect(ImportMatch.best(ImportedSong(title: "Stay", artist: "Justin Bieber"), among: [("STAY", "The Kid LAROI & Justin Bieber")]) == 0, "an & credit")
+        #expect(ImportMatch.best(ImportedSong(title: "Stay", artist: "Justin Bieber"), among: [("Stay", "The Kid LAROI, Justin Bieber")]) == 0, "a , credit")
+        #expect(ImportMatch.best(ImportedSong(title: "'03 Bonnie & Clyde", artist: "BEYONCE"), among: [("'03 Bonnie & Clyde", "JAY-Z & Beyoncé")]) == 0, "case and accents")
+        #expect(ImportMatch.best(ImportedSong(title: "I'm the One", artist: "Lil Wayne"),
+                                 among: [("I'm the One", "DJ Khaled feat. Justin Bieber, Quavo, Chance the Rapper & Lil Wayne")]) == 0, "the last of five credits")
+    }
 }

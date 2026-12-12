@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SocialSongFindTests.swift
+time: 2026-12-12T11:49:56Z
+head: 7fbf237e6a710556d6a4729a1e0e815f651e1938
+exit: 1
+failure:
+◇ Test readyIsThePhonesCopyOrAKeptMatchOnly() started.
+◇ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() started.
+◇ Test aProfileSpendsAtMostFourSearches() started.
+◇ Test chosenIsTheHitOfTheSameRecording() started.
+◇ Test aKeptMatchGivesTheItemAndNeverSearches() started.
+◇ Test onlyTheFirstFiveHitsCount() started.
+✔ Test theCopyOnThePhoneComesFirst() passed after 0.004 seconds.
+✔ Test nothingKeptMeansTheCatalog() passed after 0.004 seconds.
+✔ Test aKeptMatchOfTheSameSongPlaysWithoutASearch() passed after 0.004 seconds.
+✔ Test aProfileWarmsEachSongOnce() passed after 0.004 seconds.
+✔ Test aKeptMatchOfAnotherSongIsDoubted() passed after 0.004 seconds.
+✔ Test noHitByThatArtistKeepsNothing() passed after 0.004 seconds.
+✔ Test theSameRecordingIsPickedAmongTheHitsNotTheTopOne() passed after 0.004 seconds.
+✔ Test aProfileWarmsOnlySongsNotFoundYet() passed after 0.004 seconds.
+✔ Test aProfileSpendsAtMostFourSearches() passed after 0.004 seconds.
+✔ Test chosenIsTheHitOfTheSameRecording() passed after 0.004 seconds.
+✔ Test thePhonesCopyGivesTheItemAndNeverSearches() passed after 0.005 seconds.
+✔ Test readyIsThePhonesCopyOrAKeptMatchOnly() passed after 0.004 seconds.
+✔ Test nothingKeptSearchesOnceAndDropsNothing() passed after 0.005 seconds.
+✔ Test aDoubtedKeptMatchIsDroppedThenSearchedOnce() passed after 0.004 seconds.
+✔ Test aKeptMatchGivesTheItemAndNeverSearches() passed after 0.004 seconds.
+✔ Test onlyTheFirstFiveHitsCount() passed after 0.004 seconds.
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:130:13: Expectation failed: (SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Drake never plays Drake Bell's song (review c, rootcause-1)
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:131:13: Expectation failed: (SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) → .kept) == .doubted
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:130:13: Expectation failed: (SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Ye never plays Yeat's song (review c, rootcause-1)
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:131:13: Expectation failed: (SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) → .kept) == .doubted
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:130:13: Expectation failed: (SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Eve never plays Steve Lacy's song (review c, rootcause-1)
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:131:13: Expectation failed: (SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) → .kept) == .doubted
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:130:13: Expectation failed: (SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Shaggy never plays Shaggy 2 Dope's song (review c, rootcause-1)
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:131:13: Expectation failed: (SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) → .kept) == .doubted
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:130:13: Expectation failed: (SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) → 0) == nil
+↳ Adele never plays Adele Tribute Band's song (review c, rootcause-1)
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() recorded an issue at SocialSongFindTests.swift:131:13: Expectation failed: (SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) → .kept) == .doubted
+✘ Test aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() failed after 0.006 seconds with 10 issues.
+✘ Suite SocialSongFindTests failed after 0.007 seconds with 10 issues.
+✘ Test run with 17 tests in 1 suite failed after 0.008 seconds with 10 issues.
