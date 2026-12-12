@@ -48,12 +48,23 @@ struct LibraryImportTests {
         #expect(ImportMatch.best(ImportedSong(title: "Stay", artist: "The Kid LAROI, Justin Bieber"), among: [("STAY", "The Kid LAROI & Justin Bieber")]) == 0, "credits written differently still match")
     }
 
-    @Test func spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() {
+    @Test func spotifyLinksAreReadOnlyFromWebSpotifyHosts() {
         #expect(LibraryImportFile.spotifyPlaylistID("  https://open.spotify.com/playlist/abc123\n") == "abc123", "a pasted link with spaces or a newline around it still gives its id")
         #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/abc\u{E9}") == nil, "an id with a letter outside ASCII is refused")
         #expect(LibraryImportFile.spotifyPlaylistID("ftp://open.spotify.com/playlist/abc") == nil, "an ftp link is not a Spotify link")
         #expect(LibraryImportFile.spotifyPlaylistID("javascript://open.spotify.com/playlist/abc") == nil, "a script link is not a Spotify link")
-        #expect(LibraryImportFile.spotifyPlaylistID("http://open.spotify.com/playlist/abc") == nil, "only https links are read")
+        #expect(LibraryImportFile.spotifyPlaylistID("http://open.spotify.com/playlist/abc") == "abc", "an http link is read like an https one")
+        #expect(LibraryImportFile.spotifyPlaylistID("HTTP://open.spotify.com/playlist/abc") == "abc", "an http scheme in capitals is read")
+        #expect(LibraryImportFile.spotifyPlaylistID("HTTPS://open.spotify.com/playlist/abc") == "abc", "an https scheme in capitals is read")
+        #expect(LibraryImportFile.spotifyPlaylistID("hTtPs://open.spotify.com/playlist/abc") == "abc", "an https scheme in mixed case is read")
+        #expect(LibraryImportFile.spotifyPlaylistID("open.spotify.com/playlist/abc") == nil, "a link with no scheme is refused, as before")
+        #expect(LibraryImportFile.spotifyPlaylistID("httpx://open.spotify.com/playlist/abc") == nil, "a scheme that only starts with http is refused")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/" + String(repeating: "a", count: 64)) == String(repeating: "a", count: 64), "an id of 64 letters is read")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/" + String(repeating: "a", count: 65)) == nil, "an id of 65 letters is refused")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/abc-123") == nil, "an id with a dash is refused")
+        #expect(LibraryImportFile.spotifyPlaylistID("spotify:playlist:") == nil, "a Spotify URI with no id is refused")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/") == nil, "a link with no id after playlist is refused")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/abc/playlist/def") == "abc", "the id follows the first playlist in the path")
         #expect(LibraryImportFile.spotifyPlaylistID("https://.spotify.com/playlist/abc") == nil, "a host with an empty first label is refused")
         #expect(LibraryImportFile.spotifyPlaylistID("https://a..spotify.com/playlist/abc") == nil, "a host with an empty label in the middle is refused")
         #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com./playlist/abc") == nil, "a host ending in a dot is refused")
