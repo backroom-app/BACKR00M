@@ -318,7 +318,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
 - LegalDoc: `Views/Settings/LegalView.swift:18`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:150`
-- SheetSpike: `Debug/LaunchHooks.swift:403`
+- SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:216`
