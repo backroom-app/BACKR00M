@@ -192,3 +192,9 @@ Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).
 Backroom/Core/Shared/ClipRelease.swift	for id in now where !released.contains(id)	for id in now	ClipReleaseTests	review P4: each view is put back once
 Backroom/Core/Modules/ModuleRank.swift	if let i = preferredPlayback.firstIndex(of: item.element) { return i }	if let i = preferredPlayback.firstIndex(of: item.element) { return i + item.offset }	ModuleRankTests	review K10: a preferred module installed late loses its place
 Backroom/Core/Modules/ModuleRank.swift	if !list.contains(id) { list.append(id) }	list.append(id)	ModuleRankTests	review K10: a module saved twice shows two rows
+Backroom/Core/NowPlaying/WaveformBars.swift	min(restWidth, rect.width)	rect.width	WaveformBarsTests	review K6: pressing the waveform makes its bars taller, never wider (owner, Dec 12)
+Backroom/Core/NowPlaying/WaveformBars.swift	(rect.width - width) / (count - 1)	rect.width / count	WaveformBarsTests	review K6: the bars reach both ends of the track
+Backroom/Core/NowPlaying/WaveformBars.swift	min(max(level, quietest), 1)	max(level, 0)	WaveformBarsTests	review K6: a silent moment keeps a short bar
+Backroom/Core/NowPlaying/WaveformBars.swift	CGFloat(min(max(level, quietest), 1))	CGFloat(max(level, quietest))	WaveformBarsTests	review K6: a loud bar stops at the track's height
+Backroom/Core/NowPlaying/WaveformBars.swift	rect.midY - height / 2	rect.minY	WaveformBarsTests	review K6: bars are centered on the track
+Backroom/Core/NowPlaying/WaveformBars.swift	max(Design.NowPlaying.waveBarMinWidth,	max(0,	WaveformBarsTests	review K6: bars never get thinner than a visible width
