@@ -197,7 +197,7 @@ Backroom/Core/Create/DropUpload.swift	if let reason = Notice.error(error) {	if l
 Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
 Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
 Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item), 	skipped: false, 	DownloadPlanTests	review P2: an album with a music video never shows its check
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item))	skipped: false)	DownloadPlanTests	review P2: an album with a music video never shows its check
 Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case .spring?: return .system	BarMotionTests	review P3: the row follows the bar's own spring, not a time picked by eye
 Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
 Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
@@ -251,7 +251,7 @@ Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.first(where: 
 Backroom/Core/Shared/BarMotion.swift	keys.last(where: isMove)	keys.last	BarWatchTests	review2-5: a fade is taken for the bar's move
 Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	placed == nil ? nil : .system	BottomStackTests	review2-5: the row moves with an animation of its own instead of the bar's (MiniBarFrame not using BarMotion)
 Backroom/Core/Shared/BottomStack.swift	placed == nil ? nil : motion	motion	BottomStackTests	review2-5: the first placement slides in from nowhere
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	of(id: item.id, isLocal: !item.source.isStream,	of(id: item.id, isLocal: false,	DownloadPlanTests	review2-6: a Library album of song files never shows its check
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	make(isOffline: !item.source.isStream ||	make(isOffline: false ||	DownloadPlanTests	review2-6: a Library album of song files never shows its check
 Backroom/Core/NowPlaying/WaveformBars.swift	let step = bars.count > 1 ?	let step = bars.count > 2 ?	WaveformBarsTests	rule: the waveform is only its track's shape (one scrubber, ProgressBarView): two bars reach both ends of the track (review2-6)
 Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(shown - need) < 3 { return old }	SheetFitTests	rule: every sheet opens at its content's height (SheetFit.heights): content a few points taller moves the sheet (review2-6)
 Backroom/Core/Modules/ModuleRank.swift	let id = moduleID.lowercased()	let id = moduleID	ModuleRankTests	review2-6: a module named with capitals is not taken for YouTube Music, so it does not lead the streaming order
@@ -445,3 +445,22 @@ Backroom/Core/Library/LibraryLists.swift	self = LibrarySongSort(rawValue: raw) ?
 Backroom/Core/Library/LibraryLists.swift	if artist != .orderedSame { return artist == .orderedAscending }	if artist != .orderedSame { return artist == .orderedDescending }	LibraryListsTests	split: Songs by artist A to Z
 Backroom/Core/Library/LibraryLists.swift	if title != .orderedSame { return title == .orderedAscending }	if title != .orderedSame { return title == .orderedDescending }	LibraryListsTests	split: Songs by album title A to Z
 Backroom/Core/Library/LibraryLists.swift	albumIDs.flatMap { id in tracks(id) ?? [] }	albumIDs.reversed().flatMap { id in tracks(id) ?? [] }	LibraryListsTests	split: library songs follow album order
+Backroom/Core/Artwork/ArtworkLimits.swift	guard othersServeMotion || servedMotion == nil else {	guard othersServeMotion else {	MotionCoverTests	uninstalling an artwork module that failed to load wipes every motion cover
+Backroom/Core/Artwork/ArtworkLimits.swift	guard servedMotion == true else {	guard servedMotion != false else {	MotionCoverTests	uninstalling a module that failed to load removes covers saved before owners were recorded
+Backroom/Core/Artwork/ArtworkLimits.swift	guard let album, knownAlbumID == albumID else { return false }	guard let album else { return false }	MotionCoverTests	a song whose lookup found another album takes the shown moving cover
+Backroom/Core/Artwork/ArtworkLimits.swift	return songs.contains { $0.hasPrefix("\(album)|") }	return true	MotionCoverTests	a square moving cover is shown in the tall slot when the album id is known
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if job.error != nil || job.isCompleted { return .notDownloaded }	if job.error != nil { return .notDownloaded }	DownloadPhaseTests	a song whose downloaded file was deleted shows as downloaded while its finished job is remembered
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	make(isOffline: !item.source.isStream || item.remoteIDs.contains(where: saved), job: job(item.id),	make(isOffline: !item.source.isStream || saved(item.id), job: job(item.id),	DownloadPhaseTests	a catalog song saved under its track id shows as not downloaded
+Backroom/Core/Lyrics/LRCParser.swift	(?:[.:](\d{1,3}))?\]	(?:[.:](\d))?\]	LRCParserTests	move: an LRC time tag reads only a one-digit fraction, so hundredths and thousandths lines drop
+Backroom/Core/Lyrics/LRCParser.swift	fraction / pow(10, Double(match.3?.count ?? 0))	fraction / 100	LRCParserTests	move: every LRC fraction is read as hundredths, so tenths and thousandths land at the wrong time
+Backroom/Core/Lyrics/LRCParser.swift	minutes * 60 + seconds	minutes + seconds	LRCParserTests	move: LRC minutes count as seconds
+Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix("[") else	guard !content.isEmpty else	LRCParserTests	move: LRC title, artist and album tags show as lyric lines
+Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix("[") else	guard !content.hasPrefix("[") else	LRCParserTests	move: empty LRC lines become blank lyric rows
+Backroom/Core/Lyrics/LRCParser.swift	for time in times {	for time in times.prefix(1) {	LRCParserTests	move: a line with several LRC time tags plays only at the first
+Backroom/Core/Lyrics/LRCParser.swift	lines.append(LyricLine(time: nil, text: content))	lines.append(LyricLine(time: 0, text: content))	LRCParserTests	move: plain lyrics with no time tags count as synced
+Backroom/Core/Playback/PlaybackRules.swift	lowData != true && !(wifiOnly && (metered ?? true))	!(wifiOnly && (metered ?? true))	NetworkPathTests	Low Data Mode always stops preloads
+Backroom/Core/Playback/PlaybackRules.swift	(metered ?? true)	(metered ?? false)	NetworkPathTests	an unknown link counts as metered
+Backroom/Core/Playback/PlaybackRules.swift	return [first] + rest.shuffled()	return rest.shuffled() + [first]	PlaybackRulesTests	a shuffled list starts with the tapped song
+Backroom/Core/Playback/PlaybackRules.swift	let order = before + addedBefore + [playing] + addedAfter + after	let order = before + addedBefore + [playing] + after + addedAfter	PlaybackRulesTests	songs added to the queue stay right after the playing song when shuffle goes off
+Backroom/Core/Playback/PlaybackRules.swift	guard let songRemaining, songRemaining <= sleepOverrun else { return .fadeNow }	guard let songRemaining, songRemaining < sleepOverrun else { return .fadeNow }	PlaybackRulesTests	the sleep timer waits for a song with exactly 5 minutes left
+Backroom/Core/Playback/PlaybackRules.swift	min((duration ?? 180) / 2, 240)	max((duration ?? 180) / 2, 240)	ListenClockTests	Last.fm counts at half the song, at most four minutes

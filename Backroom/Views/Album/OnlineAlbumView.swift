@@ -77,7 +77,7 @@ struct OnlineAlbumView: View {
         }
         let rows = DatabaseStore.loadEntries()
         let downloaded = tracks.reduce(into: [String: String]()) { found, track in
-            if let url = OfflineDownloadManager.localURL(forRemoteID: track.id) {
+            if let url = AlbumDownloads.savedFile(for: track) {
                 found[track.id] = DatabaseStore.localID(url)
             }
         }

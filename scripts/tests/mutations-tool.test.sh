@@ -31,6 +31,20 @@ out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/unbuilt.tsv zsh scripts/mutations.sh 2
 { print -r -- "file	original	replacement	suite	why"; row 'x * 5' 'x * 3' 'gone code' } > $t/stale.tsv
 out=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/stale.tsv zsh scripts/mutations.sh 2>&1) && { print -r -- "FAIL: a plant whose code is gone passed the run: $out"; fail=1 }
 [[ $out == *"STALE (gone code)"* ]] || { print -r -- "FAIL: a stale plant is not named: $out"; fail=1 }
+{ print -r -- "file	original	replacement	suite	why"; row 'x * 2' 'x * 3' 'doubling'; print; row 'age >= 18' 'age < 18' 'adults'; row 'x * 5' 'x * 3' 'gone code' } > $t/shards.tsv
+planted() { print -r -- "$1" | grep -E '^(killed|STALE)' | sort }
+whole=$(MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/shards.tsv zsh scripts/mutations.sh 2>&1)
+[[ $whole == *"mutations: shard 0/1 planted 3 of 3 rows"* ]] || { print -r -- "FAIL: an unsharded run does not print its shard line: $whole"; fail=1 }
+first=$(MUTATIONS_SHARD=0/2 MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/shards.tsv zsh scripts/mutations.sh 2>&1)
+second=$(MUTATIONS_SHARD=1/2 MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/shards.tsv zsh scripts/mutations.sh 2>&1)
+[[ $first == *"mutations: shard 0/2 planted 2 of 3 rows"* ]] || { print -r -- "FAIL: shard 0/2 does not plant rows 0 and 2: $first"; fail=1 }
+[[ $second == *"mutations: shard 1/2 planted 1 of 3 rows"* ]] || { print -r -- "FAIL: shard 1/2 does not plant row 1: $second"; fail=1 }
+[[ $(planted "$first"$'\n'"$second" | sort) == $(planted "$whole") && $(planted "$whole" | wc -l) -eq 3 ]] || { print -r -- "FAIL: two shards together do not plant every row exactly once: $first / $second / $whole"; fail=1 }
+[[ $(planted "$second") == "killed   RulesTests: adults" ]] || { print -r -- "FAIL: shard 1/2 planted the wrong row: $second"; fail=1 }
+for bad in 2/2 3/2 a/2 1/0 1 -1/2 0/; do
+  out=$(MUTATIONS_SHARD=$bad MUTATIONS_ROOT=$t MUTATIONS_LIST=$t/killed.tsv zsh scripts/mutations.sh 2>&1) && { print -r -- "FAIL: shard value '$bad' passed the run: $out"; fail=1 }
+  [[ $out == *"MUTATIONS_SHARD"* ]] || { print -r -- "FAIL: shard value '$bad' is not named as bad: $out"; fail=1 }
+done
 [[ $(<$t/Backroom/Core/Rules.swift) == *"x * 2"*"age >= 18"* ]] || { print "FAIL: the run changed the real files"; fail=1 }
 [[ $fail -eq 0 ]] && print "mutations-tool: ok"
 exit $fail
