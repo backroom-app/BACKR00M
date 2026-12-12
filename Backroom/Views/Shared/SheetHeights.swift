@@ -38,11 +38,11 @@ enum SheetFit {
         }
 
         private mutating func refit(_ full: CGFloat) {
-            if let list, full > 0, list > full / 2 + 1 {
+            if let list, full > 0, list + footer > full / 2 + 1 {
                 heights = .grows
                 return
             }
-            let need = list ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
+            let need = list.map { $0 + footer } ?? (own > 0 && room > 0 && abs(own - room) > 1 ? own : nil)
             heights = SheetFit.heights(after: heights, need: need, full: full)
         }
     }
@@ -74,6 +74,7 @@ private struct FittedSheetHeights: ViewModifier {
         if fitted {
             content
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitter.own($0, full: Self.full) }
+                .onPreferenceChange(SheetFooterHeight.self) { fitter.footer($0, full: Self.full) }
                 .onScrollGeometryChange(for: CGFloat?.self) { geometry in
                     SheetFit.listNeed(content: geometry.contentSize, insetTop: geometry.contentInsets.top,
                                       container: geometry.containerSize)
@@ -107,19 +108,29 @@ private struct FittedSheetHeights: ViewModifier {
     }
 }
 
+private struct SheetFooterHeight: PreferenceKey {
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value += nextValue() }
+}
+
 struct SheetBottomStack<Content: View, Footer: View>: View {
     var onFooterHeight: (CGFloat) -> Void = { _ in }
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
+    @State private var footerHeight: CGFloat = 0
 
     var body: some View {
         VStack(spacing: 0) {
             content
             footer
                 .padding([.horizontal, .bottom], Design.Space.ml)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { onFooterHeight($0) }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                    footerHeight = $0
+                    onFooterHeight($0)
+                }
         }
         .ignoresSafeArea(.container, edges: .bottom)
+        .preference(key: SheetFooterHeight.self, value: footerHeight)
     }
 }
 
