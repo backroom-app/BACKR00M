@@ -17,7 +17,7 @@ Its types are used from: Views-Album (6), Backend-Playback (3), Backend-Clean (2
 
 Declared: `Backend/Downloads/Downloads.swift:5`
 
-Used by 12 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 5, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 12 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/AlbumPresentation.swift` 1, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/LocalAlbumView.swift` 8, `Views/Album/OnlineAlbumView.swift` 6, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, MediaItem, OfflineDownloadManager, SafeLog, TrackDownloadStatus
 
@@ -81,12 +81,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:773`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:787`
 
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:478`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
