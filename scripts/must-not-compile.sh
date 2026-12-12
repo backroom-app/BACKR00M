@@ -12,6 +12,7 @@ mkdir -p "$tmpdir/pkg/Backroom/Core/MustNotCompile"
 for f in "$cases"/*.swift; do
   name=$(basename "$f")
   grep -q "^$name	" "$cases/expected.tsv" || { echo "must-not-compile: $name has no row in expected.tsv"; exit 1; }
+  grep -q "^$name	.*	darwin$" "$cases/expected.tsv" && continue
   cp "$f" "$tmpdir/pkg/Backroom/Core/MustNotCompile/$name"
 done
 cd "$tmpdir/pkg" || exit 1
@@ -26,8 +27,11 @@ if [ -s "$tmpdir/other" ]; then
   echo "must-not-compile: errors outside the snippets (Core must build without them):"
   head -20 "$tmpdir/other"; bad=1
 fi
-while IFS='	' read -r name want; do
+linux=0
+while IFS='	' read -r name want platform; do
   [ -n "$name" ] || continue
+  [ "$platform" = darwin ] && continue
+  linux=$((linux + 1))
   [ -f "$OLDPWD/$cases/$name" ] || { echo "must-not-compile: expected.tsv names $name, which is missing"; bad=1; continue; }
   grep -F "/MustNotCompile/$name:" "$tmpdir/build.log" | grep -F "error: $want" >/dev/null || {
     echo "must-not-compile: $name did not fail with: $want"
@@ -36,4 +40,4 @@ while IFS='	' read -r name want; do
   }
 done < "$OLDPWD/$cases/expected.tsv"
 [ $bad = 0 ] || exit 1
-echo "must-not-compile: $(grep -c . "$OLDPWD/$cases/expected.tsv") snippets fail with their named errors"
+echo "must-not-compile: $linux snippets fail with their named errors (rows marked darwin run in must-not-compile-ios.sh)"

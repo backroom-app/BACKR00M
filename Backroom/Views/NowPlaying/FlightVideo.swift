@@ -85,7 +85,7 @@ final class AMRFlightCover: NSObject {
     @MainActor private static func flightVideoURL() -> URL? {
         guard let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle else { return nil }
         return AnimatedArtworkService.shared.cachedAlbumMotionVideo(
-            albumTitle: album, artist: track.albumArtistName ?? track.artistName,
+            albumTitle: album, artist: track.coverArtist,
             type: FrameVideoSource.fullBleedActive ? "tall" : "square")
     }
 

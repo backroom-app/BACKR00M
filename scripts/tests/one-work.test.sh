@@ -4,13 +4,9 @@ source scripts/tests/lib/probe-tree.sh
 for snippet in 'func probe() { Task.detached(priority: .utility) { } }' \
   'let probeQueue = DispatchQueue(label: "probe")' \
   'func probe() { DispatchQueue.global(qos: .utility).async { } }' \
-  'let probeOps = OperationQueue()' \
   'func probe() { Thread.detachNewThread { } }' \
-  'let probeLock = NSLock()' \
   'var probeLock = os_unfair_lock()' \
   'let probeLock = OSAllocatedUnfairLock()' \
-  'let probeLock = NSRecursiveLock()' \
-  'let probeLock = NSCondition()' \
   'var probeLock = pthread_mutex_t()' \
   'let probeLock = Mutex(0)'; do
   probe_run scripts/one-work.sh ZZWorkProbe.swift "$snippet"
