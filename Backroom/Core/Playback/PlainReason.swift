@@ -9,7 +9,8 @@ struct PlayFailureReport: Equatable, Sendable {
 
 enum PlainReason {
     static func report(_ error: any Error, provider: String?, online: Bool?) -> PlayFailureReport? {
-        nil
+        guard let notice = playFailure(error, provider: provider, online: online) else { return nil }
+        return PlayFailureReport(notice: notice, waitsForNetwork: online == false || isOffline(error))
     }
 
     static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {
