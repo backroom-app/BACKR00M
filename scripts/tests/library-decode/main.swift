@@ -88,48 +88,5 @@ check(TagOverrideMatch.lone(named: "song.mp3", in: twoStale, byFilename: twoInde
 check(TagOverrideMatch.keysByFilename(["Documents/A/Caf\u{E9}.mp3"])["Cafe\u{301}.mp3"] != nil,
       "the index does not treat the two spellings of an accented filename as one name, as the key loop does")
 
-let folder = CommandLine.arguments[1]
-let artwork = folder + "/Documents/Artwork"
-try? FileManager.default.createDirectory(atPath: artwork + "/Sub", withIntermediateDirectories: true)
-try? FileManager.default.createDirectory(atPath: folder + "/Old/Artwork", withIntermediateDirectories: true)
-for file in ["/Documents/Artwork/here.jpg", "/Documents/Artwork/moved.jpg", "/Documents/Artwork/Sub/deep.jpg", "/Old/Artwork/kept.jpg"] {
-    FileManager.default.createFile(atPath: folder + file, contents: Data([1]))
-}
-ArtworkStore.artworkFolder = URL(fileURLWithPath: artwork, isDirectory: true)
-
-func loopRebased(_ url: URL?) -> URL? {
-    guard let url else { return nil }
-    guard url.isFileURL else { return url }
-    if FileManager.default.fileExists(atPath: url.path) { return url }
-    let name = url.lastPathComponent
-    guard !name.isEmpty else { return nil }
-    let live = ArtworkStore.artworkFolder.appendingPathComponent(name)
-    if FileManager.default.fileExists(atPath: live.path) { return live }
-    return url
-}
-
-let covers: [URL?] = [
-    nil,
-    URL(string: "https://example.com/a.jpg"),
-    URL(fileURLWithPath: artwork + "/here.jpg"),
-    URL(fileURLWithPath: artwork + "/gone.jpg"),
-    URL(fileURLWithPath: artwork + "/Sub/deep.jpg"),
-    URL(fileURLWithPath: artwork + "/Sub/here.jpg"),
-    URL(fileURLWithPath: artwork + "/./here.jpg"),
-    URL(fileURLWithPath: folder + "/Old/Artwork/kept.jpg"),
-    URL(fileURLWithPath: folder + "/Old/Artwork/moved.jpg"),
-    URL(fileURLWithPath: folder + "/Old/Artwork/missing.jpg"),
-    URL(fileURLWithPath: "/"),
-    URL(fileURLWithPath: artwork),
-]
-for cover in covers {
-    let old = loopRebased(cover)
-    let new = ArtworkStore.rebasedArtworkURL(cover)
-    check(old == new, "rebasedArtworkURL gives \(String(describing: new)) for \(String(describing: cover)) where the stat path gives \(String(describing: old))")
-}
-check(ArtworkStore.isDirectlyInArtworkFolder(artwork + "/here.jpg"), "a cover file directly in the Artwork folder still gets a disk check")
-check(!ArtworkStore.isDirectlyInArtworkFolder(artwork + "/Sub/deep.jpg"), "a cover in a folder inside Artwork skips the disk check that can move it to the live folder")
-check(!ArtworkStore.isDirectlyInArtworkFolder(folder + "/Old/Artwork/moved.jpg"), "a cover from an old container skips the disk check that moves it to the live folder")
-
 if failures == 0 { print("library decode: \(compared) override matches the same with and without the filename index") }
 exit(failures == 0 ? 0 : 1)

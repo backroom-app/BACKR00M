@@ -71,7 +71,7 @@ struct LocalArtistSections: Equatable, Sendable, Codable {
         return sortedKeys.compactMap { key in
             guard let rawTracks = grouped[key], !rawTracks.isEmpty else { return nil }
             let ordered = AlbumPresentation.canonicalOrder(rawTracks)
-            let cover = ordered.compactMap(\.artworkURL).first
+            let cover = SongCover.listCover(ordered)
             let genre = ordered.compactMap(\.genre).first { !$0.isEmpty }
             let year = ordered.compactMap(\.year).first.map(String.init)
             let countLabel = "\(ordered.count) \(ordered.count == 1 ? "song" : "songs")"
