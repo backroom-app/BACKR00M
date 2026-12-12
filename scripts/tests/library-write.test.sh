@@ -248,6 +248,40 @@ if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/watch/main.sw
 else
   print -r -- "FAIL: the watch sequence program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
 fi
+mkdir -p $tmpdir/moved
+cat > $tmpdir/moved/main.swift <<'SWIFT'
+import Combine
+import Foundation
+MainActor.assumeIsolated {
+    func song(_ id: String) -> MediaItem {
+        MediaItem(id: id, title: id, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+    }
+    let favorites = FavoritesStore.shared
+    LibraryState.shared.apply(.favoriteToggled(song("m.s")))
+    LibraryState.shared.apply(.favoriteToggled(song("m.o")))
+    let file = URL(fileURLWithPath: "/private/var/mobile/Containers/Data/Application/A/Documents/A/B/01 s.m4a")
+    LibraryState.shared.apply(.streamDownloaded(streamIDs: ["m.s"], as: FavoriteMove.copy(of: song("m.s"), at: file)), reported: false)
+    print("store \(favorites.songIDs.sorted()) \(favorites.storedItems.map(\.id))")
+    print("state \(LibraryState.shared.favoriteOrder) \(LibraryState.shared.favoriteSongs.map(\.id))")
+    LibraryState.shared.apply(.favoriteToggled(FavoriteMove.copy(of: song("m.s"), at: URL(fileURLWithPath: "/var/mobile/Containers/Data/Application/B/Documents/A/B/01 s.m4a"))))
+    print("starred again \(favorites.songIDs.sorted()) \(LibraryState.shared.favoriteOrder)")
+}
+SWIFT
+cat > $tmpdir/moved/expected <<'TEXT'
+store ["local.Documents/A/B/01 s.m4a", "m.o"] ["m.o", "local./private/var/mobile/Containers/Data/Application/A/Documents/A/B/01 s.m4a"]
+state ["m.o", "local./private/var/mobile/Containers/Data/Application/A/Documents/A/B/01 s.m4a"] ["m.o", "local./private/var/mobile/Containers/Data/Application/A/Documents/A/B/01 s.m4a"]
+starred again ["m.o"] ["m.o"]
+TEXT
+if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/moved/main.swift -o $tmpdir/moved/run >$tmpdir/build.log 2>&1; then
+  if $tmpdir/moved/run | diff $tmpdir/moved/expected - >$tmpdir/moved/diff; then
+    print -r -- "ok: a starred streamed song, once downloaded, is one favorite on its file in the real store and the state, in its place, and a star tap on the file unstars it"
+  else
+    print -r -- "FAIL: a downloaded favorite does not follow its file in the real store:"; cat $tmpdir/moved/diff; fail=1
+  fi
+else
+  print -r -- "FAIL: the downloaded favorite program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
+fi
 mkdir -p $tmpdir/will
 cat > $tmpdir/will/main.swift <<'SWIFT'
 import Combine
