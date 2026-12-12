@@ -51,4 +51,8 @@ enum Work {
             queue = DispatchQueue(label: label)
         }
     }
+
+    static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated(body) }
+    }
 }
