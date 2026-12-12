@@ -6,7 +6,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
     }
 
     enum Step: Equatable, Sendable {
-        case ask, locate, refuseLoudly, turnOffQuietly
+        case ask, locate, stop, refuseLoudly, turnOffQuietly
     }
 
     enum Failure: Equatable, Sendable {
@@ -75,7 +75,11 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
-    mutating func turnedOff() { forget() }
+    mutating func turnedOff() -> [Step] {
+        forget()
+        asking = false
+        return [.stop]
+    }
 
     mutating func located(at fix: Date) -> [Wait] {
         defer { forget() }

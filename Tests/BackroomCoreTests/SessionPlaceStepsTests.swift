@@ -139,7 +139,7 @@ struct SessionPlaceStepsTests {
     @Test func turningTheSwitchOffStopsTheRetries() {
         var steps = SessionPlaceSteps()
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
-        steps.turnedOff()
+        _ = steps.turnedOff()
         #expect(steps.waiting.isEmpty, "turning Name Sessions by Place off forgets the sessions waiting for a place (review B3)")
         #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no location ask after the switch went off")
     }
@@ -169,5 +169,13 @@ struct SessionPlaceStepsTests {
         _ = steps.find(end: false, for: first, at: now, access: .allowed)
         #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "the raw error is read by the steps (review c, guards-6)")
         #expect(steps.failed(domain: "kCLErrorDomain", code: 1, on: true, open: true).isEmpty)
+    }
+
+    @Test func aPromptAnsweredAfterTheSwitchWentOffChangesNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown) == [.ask])
+        _ = steps.turnedOff()
+        #expect(steps.answered(.refused).isEmpty, "the switch is already off: a no to the prompt it raised changes nothing (review c, L5)")
+        #expect(steps.answered(.allowed).isEmpty, "the switch is off: a yes asks no location (review c, L5)")
     }
 }
