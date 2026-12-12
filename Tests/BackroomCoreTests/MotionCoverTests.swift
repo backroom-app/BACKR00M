@@ -212,6 +212,12 @@ struct MotionCoverTests {
         blue.add(album: weezer, address: trackCover, storeID: nil)
         #expect(blue.shows(album: weezer, address: trackCover, storeID: nil), "a song the lookup found to be the same album is looked up again on every play")
         #expect(!(blue.shows(album: weezer, address: greenCover, storeID: "221")), "adding one song to the shown album lets a song of another album keep its moving cover")
+        let discTwo = "https://covers.example/weezer-disc-2.jpg"
+        #expect(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: "1001"), "a song of the shown album with its own cover file and no store id drops the moving cover until its lookup ends, though the lookup already found the album")
+        #expect(!(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: "2002")), "a song whose lookup found another album keeps the shown album's moving cover")
+        #expect(!(blue.shows(album: weezer, address: discTwo, storeID: nil, knownAlbumID: nil)), "a song not looked up yet keeps the shown album's moving cover")
+        #expect(!(blue.shows(album: ArtworkLimits.motionAlbumKey(album: "Weezer", artist: "Weezer", type: "square"), address: discTwo, storeID: nil, knownAlbumID: "1001")), "a square moving cover is kept for the tall lock-screen slot when the album id is known")
+        #expect(!(blue.shows(album: nil, address: discTwo, storeID: nil, knownAlbumID: "1001")), "a song with no album title keeps the shown moving cover when the album id is known")
 
 
     }
