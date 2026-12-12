@@ -11,9 +11,7 @@ final class ModSettings: ObservableObject {
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let accentColor = "AMRAccentColor"
-        static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
-        static let libraryGridColumns = "AMRModLibraryGridColumns"
         static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
         static let preloadWindow = "AMRModPreloadWindow"
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
@@ -72,9 +70,6 @@ final class ModSettings: ObservableObject {
             for window in (scene as? UIWindowScene)?.windows ?? [] { window.tintColor = tint }
         }
     }
-    @Published var waveformScrubber: Bool {
-        didSet { defaults.set(waveformScrubber, forKey: Key.waveformScrubber) }
-    }
     @Published var downloadLatestVersion: Bool {
         didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
     }
@@ -91,16 +86,6 @@ final class ModSettings: ObservableObject {
     static let preloadChoices = [0, 1, 3, 5, 10]
     @Published var preloadWifiOnly: Bool {
         didSet { defaults.set(preloadWifiOnly, forKey: Key.preloadWifiOnly) }
-    }
-    @Published var libraryGridColumns: Int {
-        didSet {
-            let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
-            if clamped != libraryGridColumns {
-                libraryGridColumns = clamped
-                return
-            }
-            defaults.set(clamped, forKey: Key.libraryGridColumns)
-        }
     }
 
     private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
@@ -137,7 +122,6 @@ final class ModSettings: ObservableObject {
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent
         Self.applyWindowTint()
-        waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
         let savedWindow = defaults.object(forKey: Key.preloadWindow) as? Int ?? 5
         preloadWindow = Self.preloadChoices.contains(savedWindow) ? savedWindow : 5
@@ -147,8 +131,6 @@ final class ModSettings: ObservableObject {
             defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
         }
         downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
-        let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
-        libraryGridColumns = [2, 3, 4].contains(savedColumns) ? savedColumns : 2
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }
