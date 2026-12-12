@@ -3,7 +3,7 @@ import SwiftUI
 
 struct ArchiveView: View {
     private let state = LibraryState.shared
-    @State private var files: [LibraryScanner.ArchivedAudioFile] = []
+    @State private var files: [ArchivedSong] = []
     @State private var tags: [String: MediaItem] = [:]
     @State private var selection: Set<String> = []
     @State private var editMode: EditMode = .inactive
@@ -52,7 +52,7 @@ struct ArchiveView: View {
                 }
             }
         }
-        .task { reload() }
+        .task { await reload() }
         .alert("Delete permanently?", isPresented: Binding(
             get: { confirmDelete != nil },
             set: { if !$0 { confirmDelete = nil } }
@@ -67,8 +67,8 @@ struct ArchiveView: View {
         }
         .alert("Delete all permanently?", isPresented: $confirmDeleteAll) {
             Button("Delete All", role: .destructive) {
-                try? LibraryScanner.emptyArchive()
-                reload()
+                state.apply(.archiveEmptied)
+                Task { await reload() }
             }
             Button("Cancel", role: .cancel) {}
         } message: {
@@ -87,7 +87,7 @@ struct ArchiveView: View {
         }
     }
 
-    private func row(_ file: LibraryScanner.ArchivedAudioFile, place: BoxRowPlace) -> some View {
+    private func row(_ file: ArchivedSong, place: BoxRowPlace) -> some View {
         let info = tags[file.id]
         return SettingsSongRow(
             artwork: info?.artworkURL,
@@ -103,11 +103,9 @@ struct ArchiveView: View {
         }
     }
 
-    private func archivedTrack(_ file: LibraryScanner.ArchivedAudioFile) async -> MediaItem? {
+    private func archivedTrack(_ file: ArchivedSong) async -> MediaItem? {
         let stem = file.url.deletingPathExtension().lastPathComponent
-        var item = LibraryScanner.archivedInfo(for: file.url)
-        if item == nil { item = try? await LibraryScanner.track(for: file.url, fallbackTitle: stem) }
-        guard var item else { return nil }
+        guard var item = await state.archivedInfo(file.url) else { return nil }
         if item.artworkURL.map({ !FileManager.default.fileExists(atPath: $0.path) }) ?? true {
             item.artworkURL = libraryArtwork(for: item, stem: stem)
         }
@@ -131,26 +129,21 @@ struct ArchiveView: View {
         }?.artworkURL
     }
 
-    private func reload() {
-        files = LibraryScanner.listArchivedFiles()
+    private func reload() async {
+        files = await state.archivedFiles()
         selection = selection.filter { id in files.contains { $0.id == id } }
         if files.isEmpty { editMode = .inactive }
     }
 
     private func putBack(_ ids: Set<String>) {
-        for file in files where ids.contains(file.id) {
-            _ = try? LibraryScanner.restoreArchivedFile(file.url)
-        }
+        state.apply(.archiveRestored(files.filter { ids.contains($0.id) }.map(\.url)))
         selection.subtract(ids)
-        reload()
-        Task { await LibraryState.shared.rescan() }
+        Task { await reload() }
     }
 
     private func delete(_ ids: Set<String>) {
-        for file in files where ids.contains(file.id) {
-            try? LibraryScanner.deleteArchivedFile(file.url)
-        }
+        state.apply(.archiveDeleted(files.filter { ids.contains($0.id) }.map(\.url)))
         selection.subtract(ids)
-        reload()
+        Task { await reload() }
     }
 }
