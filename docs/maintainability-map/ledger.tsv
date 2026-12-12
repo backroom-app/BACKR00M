@@ -5,7 +5,7 @@ guard	scripts/mcui-parse.sh	deleted	ccbfcb2f	no-op on Linux; replaced by swift-p
 guard	scripts/mcui-address-comments.sh	old	47224973	
 guard	scripts/mcui-no-raw-memory.sh	old	47224973	
 guard	scripts/mcui-unread-stops.sh	old	47224973	
-guard	scripts/private-symbols.sh	old	47224973	
+guard	scripts/private-symbols.sh	old	PENDING	names read from the newest iOS Simulator runtime binaries
 guard	scripts/mcui-single-types.sh	deleted	ccbfcb2f	dead or compiler-enforced; see decisions.tsv
 guard	scripts/np-host-fence.sh	old	47224973	
 guard	scripts/no-quality-in-dialogs.sh	old	47224973	
@@ -242,7 +242,7 @@ test	scripts/tests/archive-title.test.sh	moved	3139e39f	swift-testing in Tests/B
 test	scripts/tests/favorite-symbol.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/library-pins.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/pin-menu.test.sh	old	47224973	
-test	scripts/tests/song-row-badge.test.sh	old	47224973	
+test	scripts/tests/song-row-badge.test.sh	old	PENDING	cut-and-stub, replaced by the simulator test in unit 9
 test	scripts/tests/music-folder-change.test.sh	moved	3139e39f	swift-testing in Tests/BackroomCoreTests; checks counted equal; planted bug fails
 test	scripts/tests/folder-watch-rescan.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
 test	scripts/tests/favorites-file.test.sh	split	a729c2ac	compiled half in Tests/BackroomCoreTests (checks counted equal, planted bug fails); grep half stays in its .test.sh
@@ -443,3 +443,4 @@ test	Tests/BackroomCoreTests/PagerPagesTests.swift	new	181bad93	kills the pager 
 test	Tests/BackroomCoreTests/RecordingPickTests.swift	new	181bad93	kills the length-slack and empty-album plants
 guard	scripts/mutations.sh	new	181bad93	plants every row of scripts/mutations.tsv; nightly workflow
 guard	scripts/test-run.sh	new	e6236c02	runs one test; refuses a Swift test that does not build or runs none
+test	scripts/tests/private-symbols.test.sh	new	PENDING	export-list fixture: real names green, made-up name red

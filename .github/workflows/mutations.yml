@@ -1,5 +1,13 @@
 name: Mutations
 on:
+  push:
+    paths:
+      - 'Backroom/Core/**'
+      - 'Tests/**'
+      - 'Package.swift'
+      - 'scripts/mutations.sh'
+      - 'scripts/mutations.tsv'
+      - '.github/workflows/mutations.yml'
   workflow_dispatch:
   schedule:
     - cron: '17 9 * * *'
