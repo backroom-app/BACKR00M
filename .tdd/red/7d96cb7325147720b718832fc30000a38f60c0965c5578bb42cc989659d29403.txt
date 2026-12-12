@@ -1,0 +1,10 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T11:52:53Z
+head: b4736951bb0c8da18f3f4a1a7700930beefc83f3
+exit: 1
+failure:
+FAIL: a red proof does not record the tree it was made against
+FAIL: a proof made against another tree than the fix's parent does not count: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: 3b95c7b touches scripts/gate/portable.txt
+FAIL: a proof that names neither a tree nor a parent in this clone does not count: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: 65864ec touches scripts/gate/portable.txt
