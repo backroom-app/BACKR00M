@@ -139,7 +139,7 @@ final class SessionRecorder {
     }
 
     struct Restored {
-        let message: String?
+        let message: Notice?
         let started: Bool
     }
 
@@ -180,7 +180,7 @@ final class SessionRecorder {
             return Restored(message: nil, started: false)
         }
         let unavailable = present.filter { !$0 }.count + missing
-        return Restored(message: unavailable > 0 ? "\(OperationText.songs(unavailable)) from this session are unavailable." : nil,
-                        started: true)
+        guard unavailable > 0 else { return Restored(message: nil, started: true) }
+        return Restored(message: "\(OperationText.songCount(unavailable)) from this session are unavailable.", started: true)
     }
 }

@@ -1,11 +1,11 @@
 import Foundation
 
 enum PlainReason {
-    static func playFailure(_ error: Error, provider: String?, online: Bool?) -> String {
+    static func playFailure(_ error: Error, provider: String?, online: Bool?) -> Notice {
         if online == false || isOffline(error) { return "You're offline." }
         let why = reason(error)
         guard let provider else { return why }
-        return "\(provider) isn't working right now. \(why)"
+        return "\(name: provider) isn't working right now. \(why)"
     }
 
     static func isOffline(_ error: Error) -> Bool {
@@ -14,8 +14,8 @@ enum PlainReason {
                 .internationalRoamingOff].contains(code)
     }
 
-    private static func reason(_ error: Error) -> String {
-        if let playback = error as? PlaybackCoordinator.PlaybackError { return playback.reason }
+    private static func reason(_ error: Error) -> Notice {
+        if let playback = error as? PlaybackCoordinator.PlaybackError { return Notice.error(playback) ?? "Something went wrong while loading the song." }
         guard let code = (error as? URLError)?.code else { return "Something went wrong while loading the song." }
         switch code {
         case .timedOut:
