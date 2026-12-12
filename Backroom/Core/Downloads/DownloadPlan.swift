@@ -14,6 +14,12 @@ enum DownloadFailure: String, Codable, Sendable, Equatable {
     }
 }
 
+enum DownloadResume: Sendable, Equatable {
+    case drop
+    case batch
+    case favoritesSong
+}
+
 enum DownloadPlan {
     static let previewText: Notice = "Music videos can't be downloaded: Apple only gives a 30-second preview."
 
@@ -32,6 +38,10 @@ enum DownloadPlan {
 
     static func refusal(_ item: MediaItem) -> Notice? {
         isPreviewOnly(item) ? previewText : nil
+    }
+
+    static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume {
+        automatic == true ? .drop : .batch
     }
 
     static func offersModules(outOfSpace: Int) -> Bool {
