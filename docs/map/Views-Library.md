@@ -788,7 +788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:723`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:720`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -802,7 +802,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:239`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:318`
@@ -1094,7 +1094,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
 - ShareKit: `Views/Shared/ShareKit.swift:55`
-- ShelfPager: `Views/Album/OnlineAlbumView.swift:306`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 
@@ -1254,7 +1254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumShelfOrder: `Core/Album/AlbumShelf.swift:34`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:47`
-- OnlineAlbum: `Views/Album/OnlineAlbumView.swift:355`
+- OnlineAlbum: `Views/Album/OnlineAlbumView.swift:340`
 
 ### remove (14 types)
 
