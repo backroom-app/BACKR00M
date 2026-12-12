@@ -471,7 +471,7 @@ struct SocialProfilePage: View {
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .task(id: profile.favorites.map(\.id)) { SocialPlay.warm(profile.favorites) }
+        .task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             if let id = profile.liveID {
