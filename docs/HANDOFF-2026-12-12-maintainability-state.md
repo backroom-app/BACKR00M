@@ -20,13 +20,14 @@ A push is green when Gate, the IPA job (Build, Package, Mac list), the Release b
 - eb6dbe8e: tdd-check's CI range (cherry-pick onto the stack before pushing).
 - After the push: tell the main chat the first and last commit of the one-state range; it runs an independent review.
 
-## Next, in this order
-1. Push the stack above once its gate passes and 0f35d40d's four checks are green.
-2. OfflineDownloadManager's tag write (`DatabaseStore.writeTagOverridesFile` at about line 617) as its own step: it runs inside the download pipeline before the repair step, so a main-actor apply changes timing; design it, test it, then the token commit alone (only LibraryWriter can reach the store mutators).
-3. W14 rest: LibraryImportFile L2/L3 survivors and spotifyPlaylistID's scheme/host check (red first).
-4. W15 part 2 (duplicate-library held-scan settle; needs an app event, its own red test; Mac list only).
-5. Main chat item 2 if it comes back from Bug dump: what tdd-check accepts for a pushed commit (a later commit naming the old one), with its test; no history rewrite.
-6. H1 (one hashing path), family A, family B; G1 and Q2 step 3 in CI waits.
+## Next, in this order (main chat, 09:25)
+The worker hands over after the one-state push and its CI result; the successor starts here.
+1. (a) Whatever the main chat's independent review of the one-state range finds.
+2. (b) Q2 step 2: pictures of named screens past the terms screen on the Screens job (one picture per named screen, one screen list file, no fixed waits, Debug-only hooks). Ahead of H1: every later restructuring needs before-and-after pictures as its "looks the same" proof.
+3. (c) The rest of W14 (LibraryImportFile L2/L3 survivors and spotifyPlaylistID's scheme/host check, red first; no longer held), W15 part 2 (duplicate-library held-scan settle: needs an app event and its own red test; Mac list only), the DispatchSemaphore row (BackroomApp's launch stall probe), OfflineDownloadManager's tag write (`DatabaseStore.writeTagOverridesFile`, about line 617) as its own step (it runs inside the download pipeline before the repair step, so a main-actor apply changes timing), then the one-state token commit alone (only LibraryWriter can reach the store mutators).
+4. (d) H1 (one hashing path), families A and B, G1.
+Screens joins the green bar once its macos-15 leg has been green for a day: green on every run since 5537e77a (run 48939678635, 06:05 UTC Dec 12; later runs that were red failed only on the macos-26 leg, now continue-on-error).
+Stubs: 6e52591a regenerates SwiftUIPrivate from the first stubs-fresh patch; if its IPA Build breaks, revert it and report what broke; never patch the Now Playing port to fit.
 
 ## Known limits written down
 - tdd-red cannot prove a change to a test's fixture folder (review row quality-q5-2): such commits carry No-test quoting the red build error.
