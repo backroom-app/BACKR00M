@@ -259,9 +259,8 @@ cat > $tmpdir/good/Views/Album/AlbumZoomPush.swift <<'SWIFT'
 import SwiftUI
 
 private struct AlbumZoomProbe: TouchlessControllerRepresentable {
-    func makeUIViewController(context: Context) -> ProbeController { ProbeController() }
-    func updateUIViewController(_ probe: ProbeController, context: Context) {}
-    final class ProbeController: TouchlessController {}
+    func makeUIViewController(context: Context) -> TouchlessController { TouchlessController() }
+    func updateUIViewController(_ probe: TouchlessController, context: Context) {}
 }
 SWIFT
 cat > $tmpdir/good/Views/MCUI/Port.swift <<'SWIFT'
@@ -323,6 +322,12 @@ refused "a controller built on TouchlessController loads another view" \
   'final class Open: TouchlessController { override func loadView() { super.loadView() } }' "overrides a 'final'"
 refused "a controller built on TouchlessController swaps its view" \
   'final class Open: TouchlessController { override var view: UIView! { get { UIView(frame: .zero) } set {} } }' "overrides a 'final'"
+refused "a controller built on TouchlessController sets another view itself" \
+  'final class Open: TouchlessController { func swap() { view = UIView(frame: .zero) } }' "'view' is unavailable"
+refused "code holding a TouchlessController sets another view" \
+  'func swap(_ controller: TouchlessController) { controller.view = UIView(frame: .zero) }' "'view' is unavailable"
+refused "code holding a TouchlessController reads its view as a plain view" \
+  'func read(_ controller: TouchlessController) -> UIView { controller.view }' "'view' is unavailable"
 refused "a TouchlessControllerRepresentable holds a controller whose view can take touches" \
   'struct Plain: TouchlessControllerRepresentable { func makeUIViewController(context: Context) -> UIViewController { UIViewController() }; func updateUIViewController(_ controller: UIViewController, context: Context) {} }' "inherit from 'TouchlessController'"
 

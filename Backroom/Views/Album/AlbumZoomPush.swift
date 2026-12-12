@@ -503,15 +503,13 @@ private struct AlbumZoomSource<Content: View>: TouchlessRepresentable {
 private struct AlbumZoomProbe: TouchlessControllerRepresentable {
     let grid: AlbumZoomGrid
 
-    func makeUIViewController(context: Context) -> ProbeController {
-        let probe = ProbeController()
+    func makeUIViewController(context: Context) -> TouchlessController {
+        let probe = TouchlessController()
         grid.probe = probe
         return probe
     }
 
-    func updateUIViewController(_ probe: ProbeController, context: Context) {
+    func updateUIViewController(_ probe: TouchlessController, context: Context) {
         grid.probe = probe
     }
-
-    final class ProbeController: TouchlessController {}
 }
