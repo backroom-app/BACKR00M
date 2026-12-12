@@ -508,7 +508,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
-- StoreLoad: `Backend/Store/Store.swift:45`
+- StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
@@ -543,8 +543,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:31`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:55`
-- StoreKey: `Backend/Store/Store.swift:4`
-- String: `Backend/Store/Store.swift:8`
+- StoreKey: `Backend/Store/Cache.swift:4`
+- String: `Backend/Store/Cache.swift:8`
 
 ### finish (9 types)
 
@@ -630,7 +630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### note (6 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
-- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:142`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:115`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -639,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### object (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:63`
-- ImagePayload: `Backend/Store/ImageStore.swift:45`
+- ImagePayload: `Backend/Store/ImageStore.swift:46`
 - LaunchHooks: `Debug/LaunchHooks.swift:45`
 
 ### on (2 types)
@@ -704,7 +704,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- ImageOrigin: `Backend/Store/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
@@ -735,7 +735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:249`
+- ImageStore: `Backend/Store/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

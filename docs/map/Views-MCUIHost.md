@@ -534,7 +534,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### push (2 types)
 
-- AlbumPageNavigator: `Views/Album/AlbumZoomPush.swift:250`, `Views/Album/AlbumZoomPush.swift:254`
+- AlbumPageNavigator: `Views/Album/AlbumZoomPush.swift:253`, `Views/Album/AlbumZoomPush.swift:257`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:139`
 
 ### queue (11 types)
@@ -624,7 +624,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:541`
+- ContentView: `App/ContentView.swift:540`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
