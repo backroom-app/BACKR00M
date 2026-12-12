@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 enum AlbumRowDownload {
     static func status(_ song: Song) -> TrackDownloadStatus {
-        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending)
+        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending || song.previewOnly)
     }
 
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {

@@ -12,11 +12,11 @@ enum DownloadPlan {
     }
 
     static func refusal(_ item: MediaItem) -> String? {
-        nil
+        isPreviewOnly(item) ? previewText : nil
     }
 
     static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> String? {
-        guard failed > 0 else { return nil }
+        guard failed > 0, !automatic else { return nil }
         let songs = failed == 1 ? "1 song" : "\(failed) songs"
         return hasStreamingSource
             ? "\(songs) couldn't be found to download. Tap to open Modules."

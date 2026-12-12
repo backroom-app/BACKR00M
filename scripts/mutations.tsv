@@ -153,7 +153,7 @@ Backroom/Core/Shared/Hashing.swift	Array(Insecure.MD5.hash(data: Data(text.utf8)
 Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map { String($0, radix: 16) }.joined()	HashingTests	hex names lose the leading zero of small bytes, so saved file names change
 Backroom/Core/History/SessionArtists.swift	return left != right ? left < right : $0.name < $1.name	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
 Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
-Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0 else { return nil }	guard failed >= 0 else { return nil }	DownloadPlanTests	review: toast with nothing failed
+Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed >= 0, !automatic else { return nil }	DownloadPlanTests	review: toast with nothing failed
 Backroom/Core/Modules/DefaultModules.swift	let install = busy ? [] : all.filter	let install = all.filter	DefaultModulesTests	review: two installs of the defaults at once
 Backroom/Core/Modules/DefaultModules.swift	let onPhone = all.map(\.id).filter(installed.contains)	let onPhone = [String]()	DefaultModulesTests	review: a default already on the phone is installed over and comes back after removal
 Backroom/Core/Modules/DefaultModules.swift	all.first { $0.url == entry }?.id ?? entry	entry	DefaultModulesTests	review: an address saved by an older build brings the default back
@@ -178,3 +178,6 @@ Backroom/Core/Shared/ErrorNotice.swift	return text.isEmpty ? nil : text	return t
 Backroom/Core/Shared/ErrorNotice.swift	text(error).map(wrap)	text(error)	ErrorNoticeTests	review P1: the wrapped notice keeps the screen's words
 Backroom/Core/Create/DropUpload.swift	if let text = ErrorNotice.text(error) { failure = "\(url.lastPathComponent): \(text)" }	failure = "\(url.lastPathComponent): \(error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
 Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
+Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
+Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item), 	skipped: false, 	DownloadPlanTests	review P2: an album with a music video never shows its check

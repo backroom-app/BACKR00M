@@ -20,6 +20,31 @@ struct DownloadPlanTests {
         #expect(DownloadPlan.songs([tracker]).count == 1, "a tracker row is the full file, never a preview")
     }
 
+    @Test func aVideoAloneIsRefused() {
+        let song = catalog("song", host: "audio-ssl.itunes.apple.com")
+        let video = catalog("video", host: "video-ssl.itunes.apple.com")
+        let tracker = catalog("t", host: "video-ssl.example.com", provider: "tracker")
+        #expect(DownloadPlan.refusal(video) == DownloadPlan.previewText, "downloading one music video would save Apple's 30-second preview (owner, Dec 12: skip music videos)")
+        #expect(DownloadPlan.refusal(song) == nil, "a song downloads")
+        #expect(DownloadPlan.refusal(tracker) == nil, "a tracker video is the full file")
+    }
+
+    @Test func aVideoNeverHoldsBackTheAlbumCheck() {
+        let song = catalog("song", host: "audio-ssl.itunes.apple.com")
+        let video = catalog("video", host: "video-ssl.itunes.apple.com")
+        let saved = { (id: String) in id == "song" }
+        let none = { (_: String) -> DownloadJobSnapshot? in nil }
+        #expect(TrackDownloadStatus.of(item: video, job: none, saved: saved) == .skipped, "a video the album download skips is not waited for")
+        #expect(TrackDownloadStatus.of(item: song, job: none, saved: saved) == .offline)
+        let statuses = [song, video].map { TrackDownloadStatus.of(item: $0, job: none, saved: saved) }
+        #expect(AlbumDownloadSummary.phase(statuses) == .downloaded, "an album whose songs are saved shows its check, video or not")
+    }
+
+    @Test func onlyDownloadsTheUserStartedSayWhatWasMissed() {
+        #expect(DownloadPlan.notice(failed: 2, hasStreamingSource: true, automatic: true) == nil, "a background batch the user never started pops no toast")
+        #expect(DownloadPlan.notice(failed: 2, hasStreamingSource: true, automatic: false) != nil)
+    }
+
     @Test func noticeSaysWhy() {
         #expect(DownloadPlan.notice(failed: 0, hasStreamingSource: false, automatic: false) == nil, "nothing failed, no toast")
         #expect(DownloadPlan.notice(failed: 3, hasStreamingSource: false, automatic: false) == "No streaming source for 3 songs. Tap to open Modules.", "without a streaming module the toast says so")
