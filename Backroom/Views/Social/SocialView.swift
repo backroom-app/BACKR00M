@@ -175,7 +175,7 @@ extension View {
 struct SocialFeed: View {
     @ObservedObject private var account = CreateService.shared
     @Environment(\.socialPush) private var push
-    @State private var replying: SocialNote?
+    @State private var replying: SocialReply?
     @State private var soon: SocialSoon?
     @State private var live: [SocialNote] = []
     @State private var liveOwner: String?
@@ -189,7 +189,7 @@ struct SocialFeed: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 if !notes.isEmpty {
-                    SocialNotesRow(notes: notes, onTap: { replying = $0 }, onSoon: { soon = $0 })
+                    SocialNotesRow(notes: notes, onTap: { replying = .note($0) }, onSoon: { soon = $0 })
                 }
                 LazyVStack(spacing: 0) {
                     ForEach(SocialSample.chats) { chat in
@@ -201,7 +201,7 @@ struct SocialFeed: View {
             }
         }
         .background(Color.black)
-        .sheet(item: $replying) { SocialReplySheet(note: $0) }
+        .socialReply($replying)
         .socialSoonSheet($soon)
         .task(id: account.socialUserID) { await loadLive() }
     }
