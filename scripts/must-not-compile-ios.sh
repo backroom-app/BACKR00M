@@ -13,6 +13,7 @@ xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -sdk "$sdk" -targ
 bad=0
 while IFS='	' read -r name want platform; do
   [ -n "$name" ] || continue
+  [ "$platform" = release ] && continue
   xcrun --sdk iphonesimulator swiftc -typecheck -swift-version 6 -sdk "$sdk" -target arm64-apple-ios26.0-simulator "$shadows" "$cases/$name" > "$tmpdir/$name.log" 2>&1 && {
     echo "must-not-compile-ios: $name compiled against the iOS SDK; it must fail with: $want"; bad=1; continue
   }

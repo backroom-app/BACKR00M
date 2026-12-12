@@ -51,4 +51,10 @@ typealias SymmetricKey = CryptoKit.SymmetricKey
 
 @available(*, unavailable, message: "sealing happens only in KeychainStore and CredentialsFile; hashing goes through Hashing")
 typealias AES = CryptoKit.AES
+
+@available(*, unavailable, message: "sealing happens only in KeychainStore and CredentialsFile; hashing goes through Hashing")
+typealias ChaChaPoly = CryptoKit.ChaChaPoly
+
+@available(*, unavailable, message: "sealing happens only in KeychainStore and CredentialsFile; hashing goes through Hashing")
+typealias HMAC<H: HashFunction> = CryptoKit.HMAC<H>
 #endif

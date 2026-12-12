@@ -346,3 +346,5 @@ scripts/no-lint-switch.sh
 scripts/tests/no-lint-switch.test.sh
 scripts/release-only-names.sh
 scripts/tests/release-only-names.test.sh
+scripts/core-release.sh
+scripts/tests/core-release.test.sh
