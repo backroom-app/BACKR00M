@@ -608,8 +608,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### candidates (3 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
-- LyricsService: `Backend/Lyrics/LyricsService.swift:155`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:65`
+- LyricsService: `Backend/Lyrics/LyricsService.swift:154`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:60`
 
 ### colors (4 types)
 
@@ -924,7 +924,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
-- LibraryState: `Backend/State/LibraryState.swift:272`
+- LibraryState: `Backend/State/LibraryState.swift:276`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
 ### row (6 types)
@@ -1081,7 +1081,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:288`
+- LibraryState: `Backend/State/LibraryState.swift:292`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

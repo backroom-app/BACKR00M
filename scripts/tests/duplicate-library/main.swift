@@ -31,7 +31,7 @@ func expect(_ ok: Bool, _ what: String) {
         return MediaItem(id: ext, title: "Song", artistName: "Artist", albumTitle: ext, albumArtistName: nil,
                          duration: 1, artworkURL: nil, source: .localFile(fileURL: url))
     }
-    let media = MediaLibrary.shared
+    let media = LibraryState.shared
     media.albums = [LocalAlbum(tracks: items)]
     let duplicates = DuplicateLibrary.shared
 

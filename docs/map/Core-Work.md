@@ -32,7 +32,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### holds (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:296`
+- LibraryState: `Backend/State/LibraryState.swift:300`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 
 ### latest (3 types)

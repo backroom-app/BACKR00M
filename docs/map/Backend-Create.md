@@ -497,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - SearchError: `Backend/Search/SearchProvider.swift:188`
-- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### expiry (2 types)
 
@@ -521,7 +521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:246`
+- LibraryState: `Backend/State/LibraryState.swift:250`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -573,15 +573,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:833`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:243`
+- LibraryState: `Backend/State/LibraryState.swift:247`
 
 ### message (21 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
+- EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
-- LibraryScanner.EmptiedFolder: `Backend/Library/LibraryScanner.swift:121`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`

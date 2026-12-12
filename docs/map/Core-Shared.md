@@ -1395,7 +1395,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
-- LibraryState: `Backend/State/LibraryState.swift:276`
+- LibraryState: `Backend/State/LibraryState.swift:280`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -1674,8 +1674,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### moved (7 types)
 
 - ClipHold: `Core/Shared/ClipHold.swift:30`
+- LibraryArchive: `Core/Library/LibraryArchive.swift:4`
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:236`
-- LibraryScanner.AlbumArchive: `Backend/Library/LibraryScanner.swift:105`
 - OperationSummary: `Core/History/HistoryModels.swift:83`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:6`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`

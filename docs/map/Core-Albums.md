@@ -1,8 +1,8 @@
 # Core-Albums
 
-Folder `Backroom/Core/Albums`: 2 files, 4 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Albums`: 2 files, 4 types, 19 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-Clean (1), Backend-State (1), Core-SongState (1).
+Its types are used from: Backend-Library (3), Backend-Albums (2), Backend-State (2), Backend-Clean (1), Core-SongState (1).
 
 ## Files
 
@@ -30,11 +30,12 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11, `Backend/State/LibraryStateShown.swift` 1, `Core/SongState/SongState.swift` 2
+Used by 5 files: `Backend/Library/LibraryAlbumIndex.swift` 16, `Backend/Library/MediaLibrary.swift` 11, `Backend/State/LibraryState.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Core/SongState/SongState.swift` 2
 
 - `static func copies(_ entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool, same: (String, String) -> Bool) -> [String: [Copy]]` (Core/Albums/VersionDuplicates.swift:17)
-- `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:37)
-- `static func candidates(_ entries: [Entry]) -> [[Entry]]` (Core/Albums/VersionDuplicates.swift:65)
+- `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:34)
+- `static func candidates(_ entries: [Entry]) -> [[Entry]]` (Core/Albums/VersionDuplicates.swift:60)
+- `static func sameRecording(_ a: Entry, _ b: Entry, release: [String: Int], same: (String, String) -> Bool) -> Bool` (Core/Albums/VersionDuplicates.swift:66)
 
 ### VersionDuplicates.Copy (struct)
 
@@ -84,8 +85,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### candidates (3 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
-- LyricsService: `Backend/Lyrics/LyricsService.swift:155`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:65`
+- LyricsService: `Backend/Lyrics/LyricsService.swift:154`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:60`
 
 ### copies (3 types)
 
@@ -142,7 +143,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:77`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:37`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:34`
 
 ### sourceID (4 types)
 

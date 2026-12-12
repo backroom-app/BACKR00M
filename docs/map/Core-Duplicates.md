@@ -74,10 +74,12 @@ Used by 1 files: `Views/QueueTab/DuplicatesView.swift` 3
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### archive (2 types)
+### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:178`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- LibraryFiles: `Backend/State/LibraryState.swift:706`
+- LibraryState: `Backend/State/LibraryState.swift:735`
 
 ### archiveCount (2 types)
 
@@ -172,7 +174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### keep (5 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -186,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:241`
+- LibraryState: `Backend/State/LibraryState.swift:245`
 
 ### next (6 types)
 
