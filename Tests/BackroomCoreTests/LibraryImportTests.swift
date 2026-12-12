@@ -37,6 +37,9 @@ struct LibraryImportTests {
         #expect(LibraryImportFile.spotifyPlaylistID("spotify:playlist:abc123") == "abc123", "a Spotify URI works")
         #expect(LibraryImportFile.spotifyPlaylistID("https://evil.com/playlist/abc") == nil, "only Spotify links are read")
         #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com.evil.example/playlist/abc") == nil, "a host that only starts with spotify.com is not Spotify")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://notspotify.com/playlist/abc") == nil, "a host that only ends in the letters spotify.com is not Spotify")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://spotify.com/playlist/abc123") == "abc123", "spotify.com itself is Spotify")
+        #expect(LibraryImportFile.spotifyPlaylistID("https://OPEN.Spotify.COM/playlist/abc123") == "abc123", "the host is compared ignoring case")
         #expect(LibraryImportFile.spotifyPlaylistID("https://open.spotify.com/playlist/../me") == nil, "an id is letters and numbers only")
 
         let song = ImportedSong(title: "Bohemian Rhapsody - Remastered 2011", artist: "Queen")

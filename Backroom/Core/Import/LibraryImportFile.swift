@@ -79,7 +79,7 @@ enum LibraryImportFile {
     static func spotifyPlaylistID(_ link: String) -> String? {
         let text = link.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.hasPrefix("spotify:playlist:") { return validID(String(text.dropFirst("spotify:playlist:".count))) }
-        guard let url = URL(string: text), let host = url.host, host.hasSuffix("spotify.com") else { return nil }
+        guard let url = URL(string: text), let host = url.host?.lowercased(), host == "spotify.com" || host.hasSuffix(".spotify.com") else { return nil }
         let parts = url.pathComponents.filter { $0 != "/" }
         guard let index = parts.firstIndex(of: "playlist"), index + 1 < parts.count else { return nil }
         return validID(parts[index + 1])
