@@ -25,7 +25,7 @@ enum SessionArtists {
         return totals.values.sorted {
             if $0.seconds != $1.seconds { return $0.seconds > $1.seconds }
             let left = $0.name.lowercased(), right = $1.name.lowercased()
-            return left != right ? left < right : $0.name < $1.name
+            return left < right
         }
     }
 
