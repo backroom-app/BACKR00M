@@ -792,6 +792,7 @@ struct LibraryFiles: Sendable {
     let emptyArchive: @MainActor @Sendable () -> Void
     let removeEmptiedFolder: @MainActor @Sendable (EmptiedFolder) -> Void
     let importItem: @Sendable (URL) async throws -> Int
+    let search: @MainActor @Sendable (String) -> [LibraryHit<LocalAlbum>]
 }
 
 struct LibraryDuplicatePairs {
@@ -883,5 +884,9 @@ extension LibraryState {
     func albumsOnceLoaded() async -> [LocalAlbum] {
         await writer.files.loaded()
         return albumIDs.compactMap { albums[$0] }
+    }
+
+    func search(_ text: String) -> [LibraryHit<LocalAlbum>] {
+        writer.files.search(text)
     }
 }
