@@ -16,11 +16,11 @@ Green to the end (Gate, IPA, Release, Screens; Mutations where Core moved):
 In CI or queued at the time of writing (each gated locally with 0 failures; read the runs to the end before going on):
 - b742f3df (S5: UserPlaylist, PlaylistBook, ImportPlaylist in Core with suites and 22 mutation rows).
 - eb99f92e (S6 writer defaults and one-state pins; S7 records; build label steps 1-2, which UNTRACK Backroom.xcodeproj: tell the main chat when it is pushed, the bug chat must hear it before its next merge; DispatchSemaphore shadow and Work.Latch; Spotify link fix with W14's L2/L3 rows).
-- the T round (f8b8ce74 LibraryShelf and the non-copyable token, T1-T4; 86322f9d scoreboard counts scripts/tests/lib; 16aa8719 the IPA job's Mac list gets AMR_STEP_SECONDS=1800 for the new probe build; 0ca6b05d records for T5, T7, T8, T10, T11; 715a47ce's successor commit, this hand-off).
+- the T round (f8b8ce74 LibraryShelf and the non-copyable token, T1-T4; 86322f9d scoreboard counts scripts/tests/lib; 16aa8719 the IPA job's Mac list gets AMR_STEP_SECONDS=1800 for the new probe build; 0ca6b05d records for T5, T7, T8, T10, T11; 3e229b45, this hand-off).
 Check `git log origin/claude/back-room-history-versioning-2phpu7` for which of these reached origin, and the runs on the newest.
 
 ## Watch on the T round's first IPA run
-- `scripts/library-write-probes.sh` (Mac list) has never run: it builds the whole app with `LIBRARY_WRITE_PROBES` and expects 12 named errors from `Backroom/Debug/LibraryWriteProbes.swift`. A wrong expected message turns the IPA red; fix the expectation, not the probe.
+- `scripts/library-write-probes.sh` (Mac list) has never run: it builds the whole app with `LIBRARY_WRITE_PROBES` and expects 12 named errors from `Backroom/Debug/LibraryWriteProbes.swift`. Each changed expectation names the cause of the new message, so a probe is never accepted while it fails for another reason.
 - `LibraryWrite` is `~Copyable` and passed `borrowing`, also across `await` in `applyHistory`; the IPA Build is the first compiler to see that in the real app.
 - The build label: the IPA Build step now prints the label and fails on `+dirty`.
 
