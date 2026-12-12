@@ -166,7 +166,7 @@ Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result 
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
 Backroom/Core/Shared/RectEdge.swift	if edge & 8 != 0	if edge & 8 == 0	RectEdgeTests	trailing turned on when it is not asked for
 Backroom/Core/History/SessionPlaceSteps.swift	if access == .allowed { return waiting.isEmpty ? [] : [.locate] }	if access == .allowed { return [] }	SessionPlaceStepsTests	review: the session that asks loses its start place
-Backroom/Core/History/SessionPlaceSteps.swift	guard access != .refused else { return [] }	guard access == .allowed else { return [] }	SessionPlaceStepsTests	review: the first session never asks for location
+Backroom/Core/History/SessionPlaceSteps.swift	access != .refused else { return [] }	access == .allowed else { return [] }	SessionPlaceStepsTests	review: the first session never asks for location
 Backroom/Core/History/SessionPlaceSteps.swift	return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]	return [.refuseLoudly]	SessionPlaceStepsTests	review: a no to the app's own prompt shows a notice
 Backroom/Core/History/SessionPlaceSteps.swift	now.timeIntervalSince(last.at) < Self.endRefresh	now.timeIntervalSince(last.at) <= Self.endRefresh	SessionPlaceStepsTests	review: end place held past two minutes
 Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))	self.init(rawValue: name.uppercased())	ModuleHashTests	a module asking for "sha-256" gets no hash
@@ -360,3 +360,5 @@ Backroom/Core/Shared/BarMotion.swift	guard points.count == 4, points.allSatisfy	
 Backroom/Core/Shared/BarMotion.swift	x2: curve.x2, y2: curve.y2, seconds: found.seconds)	x2: curve.x1, y2: curve.y2, seconds: found.seconds)	BarWatchTests	review M1 (b5): the bar's curve is copied with its first x in place of its second
 Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: key, spring: spring, curve: curve(points: points), seconds: 0)	BarWatchTests	review M1 (v2): the bar's move is read with no length, so the row snaps
 Backroom/Core/Create/DropUpload.swift	return failed == 1 ? first :	return failed <= 2 ? first :	DropUploadTests	review M2 (u1): two failures read as one, so the second is never mentioned
+Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, access	guard open, access	SessionPlaceStepsTests	review M4: a session started with Name Sessions by Place off still asks for location
+Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, access	guard on, access	SessionPlaceStepsTests	review M4: a session that ended with the app off screen asks for location in the background
