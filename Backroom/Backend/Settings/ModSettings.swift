@@ -132,7 +132,7 @@ final class ModSettings: ObservableObject {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
-        sessionPlaces = defaults.bool(forKey: Key.byPlace)
+        sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent
