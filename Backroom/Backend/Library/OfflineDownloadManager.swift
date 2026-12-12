@@ -29,6 +29,7 @@ final class OfflineDownloadManager: ObservableObject {
         var isCompleted: Bool
         var localURL: URL?
         var error: String?
+        var failure: DownloadFailure?
     }
 
     @Published private(set) var jobs: [String: JobProgress] = [:]
@@ -678,7 +679,8 @@ final class OfflineDownloadManager: ObservableObject {
             if Self.isRemovedFromLibrary(item.id) || error.isCancellation {
                 clearJobs([item.id])
             } else {
-                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription))
+                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription,
+                                                failure: Self.failureKind(error)))
             }
             return nil
         }
@@ -871,27 +873,33 @@ final class OfflineDownloadManager: ObservableObject {
         var completed = 0
         var succeeded = 0
         var failedIDs: Set<String> = []
+        var failures: [DownloadFailure] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
-        await withTaskGroup(of: (id: String, ok: Bool).self) { group in
+        await withTaskGroup(of: (id: String, failure: DownloadFailure?).self) { group in
             var upcoming = items.makeIterator()
             for _ in 0..<Self.downloadConcurrency {
                 guard let item = upcoming.next() else { break }
-                group.addTask { (id: item.id, ok: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
+                group.addTask { (id: item.id, failure: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
             }
             for await result in group {
                 if Task.isCancelled { group.cancelAll(); break }
-                if result.ok { succeeded += 1 } else { failedIDs.insert(result.id) }
+                if let failure = result.failure {
+                    failedIDs.insert(result.id)
+                    failures.append(failure)
+                } else {
+                    succeeded += 1
+                }
                 completed += 1
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
-                    group.addTask { (id: next.id, ok: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
+                    group.addTask { (id: next.id, failure: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
                 }
             }
         }
         batchStatus.set(nil, for: batchID)
         if !Task.isCancelled {
             Self.finishPendingBatch(batchID, failedIDs: failedIDs)
-            Self.tellMissed(failedIDs.count, automatic: automatic)
+            Self.tellMissed(failures, automatic: automatic)
         }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
@@ -988,20 +996,34 @@ final class OfflineDownloadManager: ObservableObject {
         return entries
     }
 
-    private static func tellMissed(_ failed: Int, automatic: Bool) {
+    private nonisolated static func failureKind(_ error: any Error) -> DownloadFailure {
+        let raised = error as NSError
+        let kind = DownloadFailure.of(domain: raised.domain, code: raised.code)
+        guard kind == .notFound, let under = raised.userInfo[NSUnderlyingErrorKey] as? NSError else { return kind }
+        return DownloadFailure.of(domain: under.domain, code: under.code)
+    }
+
+    private static func tellMissed(_ failures: [DownloadFailure], automatic: Bool) {
         let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
-        guard let text = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming, automatic: automatic) else { return }
+        let outOfSpace = failures.filter { $0 == .outOfSpace }.count
+        guard let text = DownloadPlan.notice(failed: failures.count, outOfSpace: outOfSpace,
+                                             hasStreamingSource: streaming, automatic: automatic) else { return }
+        guard DownloadPlan.offersModules(outOfSpace: outOfSpace) else {
+            Toast.show(text)
+            return
+        }
         Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
-    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {
+    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> DownloadFailure? {
         let hint: URL?
         if case .catalogTrack(_, let trackID, _) = item.source {
             hint = resolvedURLs[trackID] ?? resolvedURLs[item.id]
         } else {
             hint = resolvedURLs[item.id]
         }
-        return await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) != nil
+        guard await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) == nil else { return nil }
+        return state(for: item.id)?.failure ?? .notFound
     }
 
     private func updateProgress(id: String, fraction: Double) {
