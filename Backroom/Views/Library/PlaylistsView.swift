@@ -163,7 +163,7 @@ struct PlaylistDetailView: View {
                             }
                         },
                         onReorderSongs: { ids in
-                            store.reorder(id: playlistID, orderedItemIDs: ids)
+                            state.apply(.playlistReordered(id: playlistID, itemIDs: ids))
                         },
                         // Playlists are ordered lists, not tagged albums: rows
                         // never carry the duplicate warning or its archive
