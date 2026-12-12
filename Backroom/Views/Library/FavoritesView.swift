@@ -27,7 +27,7 @@ struct FavoritesView: View {
                      artists: "Mixed",
                      metadata: "\(songs.count) \(label), \(totalMinutes) minutes",
                      songs: songs,
-                     artworkURL: items.first?.artworkURL)
+                     artworkURL: SongCover.listCover(items))
     }
 
     var body: some View {
