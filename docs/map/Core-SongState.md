@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:476`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:478`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 

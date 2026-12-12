@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Support`: 10 files, 25 types, 153 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (7), Backend-Create (4), Backend-Work (4), Backend-Library (3), Core-Search (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Store (7), Backend-Create (4), Backend-Library (3), Backend-Work (3), Core-Search (1), Core-Store (1), Debug (1).
 
 Its types are used from: Backend-Store (8), App (3), Backend-Library (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
 
@@ -242,7 +242,7 @@ Declared: `Backend/Support/Lantern.swift:8`; extended: `Backend/Support/Lantern+
 
 Used by 4 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Create/CreateService.swift` 3
 
-Uses: CreateService, CreateService.APIError, KeychainStore, TouchLog, Work
+Uses: CreateService, CreateService.APIError, KeychainStore, TouchLog
 
 - `static let leftoverAccounts` (Backend/Support/Lantern+Device.swift:14)
 - `static let askGap: TimeInterval` (Backend/Support/Lantern+Device.swift:16)
@@ -298,7 +298,7 @@ Declared: `Backend/Support/Lantern+Device.swift:24`
 
 Used by 2 files: `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Support/Lantern+Store.swift` 1
 
-Uses: CreateService, CreateService.APIError, KeychainStore, Lantern.Feature, Lantern.Mark, TouchLog, Work
+Uses: CreateService, CreateService.APIError, KeychainStore, Lantern.Feature, Lantern.Mark, TouchLog
 
 - `let nonce` (Backend/Support/Lantern+Device.swift:25)
 - `let sent` (Backend/Support/Lantern+Device.swift:26)
