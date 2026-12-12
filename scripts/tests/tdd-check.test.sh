@@ -2,6 +2,7 @@
 here=${0:A:h}/..
 t=$(mktemp -d); trap 'rm -rf $t' EXIT
 fail=0
+export AMR_TDD_ASK=false
 g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/dev/null 2>&1 }
 lists=scripts/gate/portable.txt
 green=
@@ -92,6 +93,14 @@ print later > $t/src/later.txt
 g add -A && g commit -qm "later change on top of f"
 out=$(check); expect fail "every commit after the green head is checked, not only the newest" $? "$out" "scripts/tests/f.test.sh"
 green=
+print -r -- "print AMR_TDD_GREEN=$base" > $t/.git/ask-green.sh
+print -r -- 'print -u2 "ci-last-green: GitHub did not list the green Gate runs"; exit 1' > $t/.git/ask-refused.sh
+rm -f $t/.tdd/checked
+out=$(check); expect pass "the local gate with no answer from GitHub records where it starts" $? "$out" "only the commits since the last local pass"
+out=$(AMR_TDD_ASK="zsh $t/.git/ask-green.sh" check); expect fail "the local gate asks GitHub for CI's range and checks every commit after the green runs, also those before its own marker" $? "$out" "scripts/tests/f.test.sh"
+[[ $out == *"checked CI's range"* && $(cat $t/.tdd/range) == "CI's range"* ]] || { print -r -- "FAIL: the local gate does not say it checked CI's range: $out"; fail=1 }
+out=$(AMR_TDD_ASK="zsh $t/.git/ask-refused.sh" check); expect pass "when GitHub cannot be asked the local gate checks only its own range" $? "$out" "GitHub did not list the green Gate runs"
+[[ $(cat $t/.tdd/range) == "only the commits since the last local pass"* ]] || { print -r -- "FAIL: the range note does not say only the local range was checked"; fail=1 }
 
 g reset -q --hard $base
 print -r -- '#!/bin/zsh

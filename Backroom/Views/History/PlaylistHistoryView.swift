@@ -180,7 +180,6 @@ struct RevisionDetailView: View {
     let label: String?
     private let history = HistoryStore.shared
     private let playlists = LibraryState.shared
-    private let store = PlaylistStore.shared
     @State private var state: PlaylistState?
     @State private var previous: PlaylistState?
     @State private var change: PlaylistDiff?
@@ -355,9 +354,8 @@ struct RevisionDetailView: View {
     private func addBack(_ id: String) -> HistorySongAction? {
         guard comingBack.contains(id), !isCurrent, let item = items[id], let playlistID = header?.playlistID,
               playlistExists else { return nil }
-        let store = store
         return HistorySongAction(title: "Add Back to Playlist", short: "Add Back", icon: "text.badge.plus",
-                                 tone: Palette.success) { store.add([item], to: playlistID) }
+                                 tone: Palette.success) { playlists.apply(.playlistItemsAdded([item], playlistID: playlistID)) }
     }
 
     private func load() async {

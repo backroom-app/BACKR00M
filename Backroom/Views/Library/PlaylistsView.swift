@@ -111,7 +111,6 @@ struct PlaylistsView: View {
 struct PlaylistDetailView: View {
     let playlistID: UUID
     private let state = LibraryState.shared
-    private let store = PlaylistStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
@@ -159,11 +158,11 @@ struct PlaylistDetailView: View {
                         },
                         onDeleteSong: { song in
                             if let sourceID = song.sourceID {
-                                store.remove(itemID: sourceID, from: playlistID)
+                                state.apply(.playlistItemRemoved(itemID: sourceID, playlistID: playlistID), reported: false)
                             }
                         },
                         onReorderSongs: { ids in
-                            store.reorder(id: playlistID, orderedItemIDs: ids)
+                            state.apply(.playlistReordered(id: playlistID, itemIDs: ids))
                         },
                         // Playlists are ordered lists, not tagged albums: rows
                         // never carry the duplicate warning or its archive
@@ -182,7 +181,7 @@ struct PlaylistDetailView: View {
         .alert("Rename Playlist", isPresented: $renaming) {
             TextField("Name", text: $draftName)
             Button("Rename") {
-                store.rename(id: playlistID, name: draftName)
+                state.apply(.playlistRenamed(id: playlistID, name: draftName))
                 draftName = ""
             }
             Button("Cancel", role: .cancel) { draftName = "" }
@@ -190,7 +189,7 @@ struct PlaylistDetailView: View {
         .alert("Delete Playlist?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) {
                 LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
-                store.delete(id: playlistID)
+                state.apply(.playlistDeleted(id: playlistID))
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
@@ -244,12 +243,12 @@ enum AddToPlaylist {
     }
 
     private static func make(_ name: String, with items: [MediaItem], moveFrom: UUID?) {
-        let store = PlaylistStore.shared
-        let playlist = store.create(name: name)
+        let id = UUID()
+        LibraryState.shared.apply(.playlistCreated(id: id, name: name))
         if let moveFrom {
-            store.move(itemIDs: items.map(\.id), from: moveFrom, to: playlist.id)
+            LibraryState.shared.apply(.playlistItemsMoved(itemIDs: items.map(\.id), from: moveFrom, to: id))
         } else if !items.isEmpty {
-            store.add(items, to: playlist.id)
+            LibraryState.shared.apply(.playlistItemsAdded(items, playlistID: id))
         }
     }
 }
@@ -324,7 +323,6 @@ struct AddToPlaylistSheet: View {
     let moveFrom: UUID?
     @Environment(\.dismiss) private var dismiss
     private let state = LibraryState.shared
-    private let store = PlaylistStore.shared
     @State private var query = ""
 
     init(items: [MediaItem], moveFrom: UUID? = nil) {
@@ -437,9 +435,9 @@ struct AddToPlaylistSheet: View {
 
     private func add(to id: UUID) {
         if let moveFrom {
-            store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
+            state.apply(.playlistItemsMoved(itemIDs: items.map(\.id), from: moveFrom, to: id))
         } else {
-            store.add(items, to: id)
+            state.apply(.playlistItemsAdded(items, playlistID: id))
         }
         dismiss()
     }

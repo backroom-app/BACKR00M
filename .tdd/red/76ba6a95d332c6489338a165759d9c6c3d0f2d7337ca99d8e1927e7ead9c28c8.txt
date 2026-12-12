@@ -1,0 +1,6 @@
+test: scripts/tests/stubs-fresh.test.sh
+time: 2026-12-12T08:48:53Z
+head: 277d232051ccd14fadbb74509aed0f11a89c3790
+exit: 1
+failure:
+FAIL: a committed stub the generator no longer makes passed
