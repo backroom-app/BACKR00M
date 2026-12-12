@@ -349,9 +349,11 @@ Backroom/Core/Library/PlaylistBook.swift	next.removeAll { $0.id == id }	next.rem
 Backroom/Core/Library/PlaylistBook.swift	var after = before ?? UserPlaylist(	var after = Optional<UserPlaylist>.none ?? UserPlaylist(	PlaylistBookTests	a restored playlist forgets when it was made
 Backroom/Core/Library/PlaylistBook.swift	playlist.updatedAt = now	_ = now	PlaylistBookTests	an edit keeps the old update time
 Backroom/Core/Import/ImportPlaylist.swift	if let id { return (id, false) }	if let id { _ = id }	ImportPlaylistTests	Continue makes a second playlist for the same list
-Backroom/Core/Import/ImportPlaylist.swift	create(made, name)	create(make(), name)	ImportPlaylistTests	the importer creates with one id and adds to another
-Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return }	guard let id else { return }	ImportPlaylistTests	an empty find adds nothing
+Backroom/Core/Import/ImportPlaylist.swift	return (made, true)	return (UUID(), true)	ImportPlaylistTests	the importer creates with one id and adds to another
+Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return nil }	guard let id else { return nil }	ImportPlaylistTests	an empty find adds nothing
 Backroom/Core/Import/ImportPlaylist.swift	found.removeAll()	_ = found	ImportPlaylistTests	songs saved once are saved again
+Backroom/Core/Import/ImportPlaylist.swift	found = []	_ = found	ImportPlaylistTests	reset keeps the songs found before it
+Backroom/Core/Import/ImportPlaylist.swift	return (items, id)	return (Array(items.prefix(1)), id)	ImportPlaylistTests	save hands back only the first song found
 Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(in: .whitespacesAndNewlines)	let text = link	LibraryImportTests	review W14 L2: a pasted link with a newline loses its id
 Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
 Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
@@ -422,6 +424,27 @@ Backroom/Core/Shared/ClipHold.swift	        weak var view: View?	        var vie
 Backroom/Core/Shared/ClipHold.swift	        putBack()	        _ = held	ClipReleaseTests	review M7 (v11): a row that leaves the window keeps its cell unclipped, so a reused cell keeps square corners
 Backroom/Core/Shared/ClipHold.swift	guard inWindow else { return [] }	guard true else { return [] }	ClipReleaseTests	review M7: a row leaving the window unclips its old cell again
 Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: "position", spring: spring, curve: curve(points: points), seconds: seconds)	BarWatchTests	review N2: every move read from the layer is taken as a position move, so a newer fade is followed as if it moved the bar
+Backroom/Core/History/PlaylistHistoryModel.swift	revisions.first { !$0.isDeleted }?.name ?? lastLive?.name	revisions.first?.name ?? lastLive?.name	PlaylistHistoryModelTests	playlist history names a deleted playlist with no name
+Backroom/Core/History/PlaylistHistoryModel.swift	revisions.first?.isDeleted == true	revisions.contains { $0.isDeleted }	PlaylistHistoryModelTests	an older deleted version marks the playlist deleted
+Backroom/Core/History/PlaylistHistoryModel.swift	!versionsLoaded && !revisions.isEmpty	!versionsLoaded	PlaylistHistoryModelTests	an empty history shows a loading row
+Backroom/Core/History/PlaylistHistoryModel.swift	[HistoryText.stamp(at), count].filter { !$0.isEmpty }.joined	[HistoryText.stamp(at), count].joined	PlaylistHistoryModelTests	a named version with no header ends in a dangling dot
+Backroom/Core/History/PlaylistHistoryModel.swift	delta: parentCount.map { revision.count - $0 } ?? revision.count	delta: parentCount.map { revision.count - $0 } ?? 0	PlaylistHistoryModelTests	a first version shows no added songs
+Backroom/Core/History/PlaylistHistoryModel.swift	line: [isCurrent ? action : when,	line: [isCurrent ? when : action,	PlaylistHistoryModelTests	current and older version lines swap time and action
+Backroom/Core/History/PlaylistHistoryModel.swift	if !playlistExists { return .deleted }	if !playlistExists && isSame == nil { return .deleted }	PlaylistHistoryModelTests	a deleted playlist compares as if it were live
+Backroom/Core/History/PlaylistHistoryModel.swift	comingBack.contains(id) && !isCurrent && playlistExists	comingBack.contains(id) && !isCurrent	PlaylistHistoryModelTests	add back offered on a deleted playlist
+Backroom/Core/History/PlaylistHistoryModel.swift	comingBack.contains(id) && !isCurrent ? notInPlaylist : nil	comingBack.contains(id) ? notInPlaylist : nil	PlaylistHistoryModelTests	the current version marks songs not in the playlist
+Backroom/Core/History/PlaylistHistoryModel.swift	ids.compactMap { items[$0] }.filter { available.contains($0.id) }	ids.compactMap { items[$0] }	PlaylistHistoryModelTests	playing a version queues unavailable songs
+Backroom/Core/History/PlaylistHistoryModel.swift	ids.count(where: { !available.contains($0) })	Set(ids).count(where: { !available.contains($0) })	PlaylistHistoryModelTests	a repeated missing song counts once
+Backroom/Core/History/PlaylistHistoryModel.swift	previous != now ? previous : nil	previous != now ? now : nil	PlaylistHistoryModelTests	Renamed From shows the new name
+Backroom/Core/History/HistoryPreview.swift	count > preview	count >= preview	PlaylistHistoryModelTests	Show All under a list exactly the preview long
+Backroom/Core/History/HistoryPreview.swift	expanded ? lines : Array(lines.prefix(preview))	Array(lines.prefix(preview))	PlaylistHistoryModelTests	Show All never shows the rest
+Backroom/Core/Library/LibraryLists.swift	if l != r { return l > r }	if l != r { return l < r }	LibraryListsTests	split: Library Songs Recently Added newest first
+Backroom/Core/Library/LibraryLists.swift	if $0.count != $1.count { return $0.count > $1.count }	if $0.count != $1.count { return $0.count < $1.count }	LibraryListsTests	split: Library Artists most songs first
+Backroom/Core/Library/LibraryLists.swift	for track in tracks where place[track] == nil { place[track] = index }	for track in tracks { place[track] = index }	LibraryListsTests	split: a song in two albums keeps its first album's place
+Backroom/Core/Library/LibraryLists.swift	self = LibrarySongSort(rawValue: raw) ?? .recent	self = LibrarySongSort(rawValue: raw) ?? .title	LibraryListsTests	split: unknown saved Songs sort opens on Recently Added
+Backroom/Core/Library/LibraryLists.swift	if artist != .orderedSame { return artist == .orderedAscending }	if artist != .orderedSame { return artist == .orderedDescending }	LibraryListsTests	split: Songs by artist A to Z
+Backroom/Core/Library/LibraryLists.swift	if title != .orderedSame { return title == .orderedAscending }	if title != .orderedSame { return title == .orderedDescending }	LibraryListsTests	split: Songs by album title A to Z
+Backroom/Core/Library/LibraryLists.swift	albumIDs.flatMap { id in tracks(id) ?? [] }	albumIDs.reversed().flatMap { id in tracks(id) ?? [] }	LibraryListsTests	split: library songs follow album order
 Backroom/Core/Artwork/ArtworkLimits.swift	guard othersServeMotion || servedMotion == nil else {	guard othersServeMotion else {	MotionCoverTests	uninstalling an artwork module that failed to load wipes every motion cover
 Backroom/Core/Artwork/ArtworkLimits.swift	guard servedMotion == true else {	guard servedMotion != false else {	MotionCoverTests	uninstalling a module that failed to load removes covers saved before owners were recorded
 Backroom/Core/Artwork/ArtworkLimits.swift	guard let album, knownAlbumID == albumID else { return false }	guard let album else { return false }	MotionCoverTests	a song whose lookup found another album takes the shown moving cover
@@ -451,6 +474,23 @@ Backroom/Core/Import/LibraryImportFile.swift	credits.first { wanted.matches($0.1
 Backroom/Core/Search/CatalogIdentity.swift	return lead.isEmpty ? raw.trimmingCharacters(in: .whitespaces) : lead	return raw	ArtistCreditTests	the lead artist is the whole credit
 Backroom/Core/Search/CatalogIdentity.swift	if credit.matches(ArtistCredit(candidate.artist)) { return true }	if !credit.isEmpty { return true }	RecordingPickTests	Drake's song plays Drake Bell's stream
 Backroom/Core/Search/CatalogIdentity.swift	score += (credited ? queryArtist.count : queryArtist.intersection(candidateArtist.union(candidateTitle)).count) * 2	score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2	RecordingPickTests	Kanye West's song misses the stream credited to Ye
+Backroom/Core/Library/AlbumLookup.swift	return (current, find(current) ?? last)	return (id, find(id) ?? last)	AlbumLookupTests	an open album page stays on the old id after a rename or merge
+Backroom/Core/Library/AlbumLookup.swift	for id in present { next[id] = nil }	for _ in present {}	AlbumLookupTests	an id back in the library keeps pointing at another album
+Backroom/Core/Library/FileTags.swift	out.discNumber = MediaItem.discNumber(out.discNumber)	out.discNumber = discNumber	FileTagsTests	a cleared edit shows a disc 0 as no disc, as a reload reads it
+Backroom/Core/Library/FileTags.swift	return out.withCappedTags()	return out	FileTagsTests	a cleared edit cuts tags at the cap, as a reload does
+Backroom/Core/Library/SongKey.swift	return id.hasPrefix(local) ? canonicalPath(String(id.dropFirst(local.count))) : id	return id	SongKeyTests	an edit for a song id the state does not hold is saved under its file's key
+Backroom/Core/Library/SongShown.swift	download: download,	download: .notDownloaded,	SongShownTests	songshown: the download answer is not shown as the downloads owner gives it
+Backroom/Core/Library/SongShown.swift	isFavorite: state.favorites.contains(key),	isFavorite: state.favorites.contains(item.id),	SongShownTests	songshown: favorite by raw id misses another path spelling
+Backroom/Core/Library/SongShown.swift	if audioGone { return .gone }	if false { return .gone }	SongShownTests	songshown: a file deleted outside the app shows as on the phone
+Backroom/Core/Library/SongShown.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
+Backroom/Core/Library/SongShown.swift	guard item.source.isLocalFile else { return savedOnPhone ? .saved : .online }	guard item.source.isLocalFile else { return .online }	SongShownTests	songshown: a saved stream shows as online only
+Backroom/Core/Library/SongShown.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
+Backroom/Core/Library/SongShown.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
+Backroom/Core/Library/SongShown.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
+Backroom/Core/Library/SongShown.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
+Backroom/Core/Library/SongShown.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
+Backroom/Core/Library/SongShown.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
+Backroom/Core/Library/SongShown.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
 Backroom/Core/Artwork/SongCover.swift	if let chosen = present(facts.chosen,	if let chosen = present(nil,	SongCoverTests	cover rule: the user's chosen cover is ignored
 Backroom/Core/Artwork/SongCover.swift	if let apple = present(facts.savedApple,	if let apple = present(nil,	SongCoverTests	cover rule: the saved Apple cover is ignored
 Backroom/Core/Artwork/SongCover.swift	return .file(own, waiting: !exists(own))	return .file(own, waiting: false)	SongCoverTests	cover rule: a cover not written yet is never looked for again

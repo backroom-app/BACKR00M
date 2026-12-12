@@ -36,4 +36,21 @@ mkdir -p $t/repo/Backroom.xcodeproj/xcshareddata/xcschemes
 print -r -- '// regenerated' > $t/repo/Backroom.xcodeproj/project.pbxproj
 print -r -- '<Scheme/>' > $t/repo/Backroom.xcodeproj/xcshareddata/xcschemes/Backroom.xcscheme
 expect $short "xcodegen writing the project from project.yml leaves the label clean (the project is made at build time, not a source)"
+fresh
+mkdir -p $t/repo/docs/legal
+print -r -- terms > $t/repo/docs/legal/TERMS.md
+expect "$short+dirty" "a legal page that git does not have marks the label dirty"
+fresh
+print -r -- 'let x = 3' > $t/repo/Backroom/App.swift
+g add Backroom/App.swift
+expect "$short+dirty" "a change that is staged but not committed marks the label dirty"
+fresh
+rm $t/repo/Backroom/App.swift
+expect "$short+dirty" "a tracked file deleted from the copy marks the label dirty"
+fresh
+print -r -- finder > $t/repo/Backroom/.DS_Store
+expect $short "a file git ignores under Backroom leaves the label clean"
+fresh
+g mv $t/repo/Backroom/App.swift $t/repo/Backroom/Main.swift
+expect "$short+dirty" "a tracked file renamed with git mv marks the label dirty"
 exit $fail

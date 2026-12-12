@@ -87,31 +87,16 @@ struct TrackInfoPopoverView: View {
         isEditing = true
     }
 
-    /// Metadata edits write a `TagOverride` (non-destructive, keyed by file
-    /// path or item id) and refresh the library, so local rows regroup
-    /// immediately and streamed rows keep their corrections too.
     private func saveEdits() {
-        // Capture the field values now — the write + regroup run off-main
-        // so Save lands instantly instead of hitching on them.
-        let title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
-        let artist = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
-        let album = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
-        let genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
-        let year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
         let track = tracks[page]
-        tracks[page] = DatabaseStore.applyingFields(DatabaseStore.TagOverride(title: title, artistName: artist, albumTitle: album, genre: genre, year: year), to: track)
-        Work.later(.userInitiated) {
-            var ov = DatabaseStore.tagOverride(for: track) ?? DatabaseStore.TagOverride()
-            ov.title = title
-            ov.artistName = artist
-            ov.albumTitle = album
-            ov.genre = genre
-            ov.year = year
-            let edited = ov
-            await MainActor.run { LibraryState.shared.apply(.tags([track.id: edited])) }
-            await LibraryWriter.settled()
-            await MediaLibrary.shared.refreshAfterTagEdit()
-        }
+        var ov = LibraryState.shared.override(for: track) ?? DatabaseStore.TagOverride()
+        ov.title = editTitle.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.artistName = editArtist.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.albumTitle = editAlbum.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.genre = editGenre.trimmingCharacters(in: .whitespacesAndNewlines)
+        ov.year = Int(editYear.trimmingCharacters(in: .whitespacesAndNewlines))
+        LibraryState.shared.apply(.tags([track.id: ov]))
+        tracks[page] = LibraryState.shared.song(track.id) ?? track
     }
 
     static func inspect(_ track: MediaItem) async -> AudioSpecs {

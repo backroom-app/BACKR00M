@@ -10,57 +10,117 @@ struct ImportPlaylistTests {
 
     @Test func songsAreAddedToThePlaylistThatWasCreated() {
         var target = ImportPlaylist()
-        var created: [(UUID, String)] = []
-        var added: [([String], UUID)] = []
-        var minted: [UUID] = []
-        let first = target.open("Road", making: { let id = UUID(); minted.append(id); return id },
-                                create: { created.append(($0, $1)) })
+        let first = target.open()
         target.keep(song("a"))
         target.keep(song("b"))
-        target.save { added.append(($0.map(\.id), $1)) }
-        #expect(first.created && minted.count == 1 && first.id == minted.first)
-        #expect(created.count == 1 && created.first?.0 == first.id && created.first?.1 == "Road")
-        #expect(added.count == 1 && added.first?.0 == ["a", "b"] && added.first?.1 == created.first?.0,
+        let saved = target.save()
+        #expect(first.created)
+        #expect(saved?.items.map(\.id) == ["a", "b"] && saved?.id == first.id,
                 "the songs go to the id the playlist was created with")
-        #expect(target.found.isEmpty)
+        #expect(target.save() == nil, "songs saved once are handed back once")
     }
 
     @Test func openingAgainKeepsThePlaylistAfterAStop() {
         var target = ImportPlaylist()
-        var creates = 0
-        let made = UUID()
-        _ = target.open("Road", making: { made }, create: { _, _ in creates += 1 })
+        let made = target.open()
         target.keep(song("a"))
-        target.save { _, _ in }
-        let again = target.open("Road", making: { UUID() }, create: { _, _ in creates += 1 })
+        _ = target.save()
+        let again = target.open()
         target.keep(song("b"))
-        var added: [UUID] = []
-        target.save { added.append($1) }
-        #expect(creates == 1 && !again.created && again.id == made)
-        #expect(added == [made], "songs found after Continue join the same playlist")
+        let saved = target.save()
+        #expect(made.created && !again.created && again.id == made.id)
+        #expect(saved?.id == made.id && saved?.items.map(\.id) == ["b"], "songs found after Continue join the same playlist")
     }
 
     @Test func savingWithNothingFoundOrNoPlaylistAddsNothing() {
         var target = ImportPlaylist()
-        var adds = 0
         target.keep(song("a"))
-        target.save { _, _ in adds += 1 }
-        #expect(adds == 0 && target.found.map(\.id) == ["a"], "songs found before a playlist exists wait for it")
-        _ = target.open("Road", create: { _, _ in })
-        target.save { _, _ in adds += 1 }
-        target.save { _, _ in adds += 1 }
-        #expect(adds == 1, "an empty find adds nothing")
+        #expect(target.save() == nil, "songs found before a playlist exists wait for it")
+        let opened = target.open()
+        let waited = target.save()
+        #expect(waited?.id == opened.id && waited?.items.map(\.id) == ["a"])
+        #expect(target.save() == nil, "an empty find adds nothing")
     }
 
     @Test func closingMakesTheNextListANewPlaylist() {
         var target = ImportPlaylist()
-        var ids: [UUID] = []
-        _ = target.open("Road", create: { id, _ in ids.append(id) })
+        let road = target.open()
         target.close()
-        _ = target.open("Night", create: { id, _ in ids.append(id) })
-        #expect(ids.count == 2 && ids[0] != ids[1])
+        let night = target.open()
+        #expect(road.created && night.created && road.id != night.id)
         target.keep(song("a"))
         target.reset()
-        #expect(target.id == nil && target.found.isEmpty)
+        let after = target.open()
+        target.keep(song("b"))
+        #expect(after.created && after.id != night.id)
+        #expect(target.save()?.items.map(\.id) == ["b"], "reset forgets the songs found before it")
+    }
+
+    private enum Step { case open(String), keep(String), save, close, reset }
+
+    private enum Sent: Equatable {
+        case created(Int, String)
+        case added([String], Int)
+    }
+
+    private struct ClosureShape {
+        var id: UUID?
+        var found: [MediaItem] = []
+
+        mutating func open(_ name: String, create: (UUID, String) -> Void) -> (id: UUID, created: Bool) {
+            if let id { return (id, false) }
+            let made = UUID()
+            create(made, name)
+            id = made
+            return (made, true)
+        }
+
+        mutating func save(_ add: ([MediaItem], UUID) -> Void) {
+            guard let id, !found.isEmpty else { return }
+            add(found, id)
+            found.removeAll()
+        }
+    }
+
+    private func numbered(_ sent: [(String, [String], UUID)]) -> [Sent] {
+        var seen: [UUID] = []
+        return sent.map { kind, values, id in
+            if !seen.contains(id) { seen.append(id) }
+            let n = seen.firstIndex(of: id) ?? -1
+            return kind == "create" ? .created(n, values.first ?? "") : .added(values, n)
+        }
+    }
+
+    @Test func sendsWhatTheClosureShapeSent() {
+        let steps: [Step] = [.keep("x"), .open("Road"), .keep("a"), .keep("b"), .save, .open("Road"), .keep("c"),
+                             .save, .save, .close, .open("Night"), .save, .keep("d"), .close, .save, .open("Day"),
+                             .save, .reset, .keep("e"), .open("Late"), .keep("f"), .save]
+        var old = ClosureShape()
+        var oldSent: [(String, [String], UUID)] = []
+        var target = ImportPlaylist()
+        var newSent: [(String, [String], UUID)] = []
+        for step in steps {
+            switch step {
+            case .open(let name):
+                _ = old.open(name) { oldSent.append(("create", [$1], $0)) }
+                let opened = target.open()
+                if opened.created { newSent.append(("create", [name], opened.id)) }
+            case .keep(let id):
+                old.found.append(song(id))
+                target.keep(song(id))
+            case .save:
+                old.save { oldSent.append(("add", $0.map(\.id), $1)) }
+                if let saved = target.save() { newSent.append(("add", saved.items.map(\.id), saved.id)) }
+            case .close:
+                old.id = nil
+                target.close()
+            case .reset:
+                old.id = nil
+                old.found = []
+                target.reset()
+            }
+        }
+        #expect(numbered(newSent) == numbered(oldSent), "the importer sends the same changes in the same order")
+        #expect(numbered(newSent).count == 8)
     }
 }

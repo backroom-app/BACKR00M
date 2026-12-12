@@ -17,10 +17,17 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Bug fix (third writer): `AnimatedArtworkService.knownAppleAlbumID` and `AlbumLinkKey(storeID:)` / `(album:artist:)` (a Store peek).
 - Bug fix (third writer): `AlbumDownloads.saved` / `isSaved` / `savedFile(for:)` are `nonisolated static` in a `@MainActor` enum and are read from PlaybackCoordinator, AutoLibraryDownloader, CleanJobs, CleanPipeline, AlbumPresentation, OnlineAlbumView; `AlbumDownloadIcon` reads `AlbumDownloads.phase` / `.fraction`.
 - The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
+- PlaylistHistoryModel / HistoryPreview move (Core): PlaylistHistoryView.swift call sites (name, isDeleted, deleted row line, loading row, snapshot line, version row, unavailable count, comparison switch, restore effect, version line, Renamed From, addBack guard, play queue) and HistorySongSection.swift (hasMore, shown).
+- LibraryLists move (Core): LibraryListsView.swift uses LibrarySongSort, LibraryArtistRow and LibraryLists.songIDs / artistRows / ordered in place of its private Sort, ArtistRow, albumPlace and albumOrder.
+- X1: LibraryImporter.swift applies .playlistCreated and .playlistItemsAdded after ImportPlaylist.open / save return (7 lines, parse and lint only).
+- Album page follows its album (AlbumLookup, Core): LocalAlbumView.swift's page model builds from LibraryState (albums, renamed, version) and watches LibraryState.Signal.album(id); TrackDestination.swift:33 calls LibraryState.shared.holdingAlbum(of:); new Backend/State/LibraryStateAlbums.swift; MediaLibrary.loadedAlbum and album(containing:) deleted.
+- Edits own their reload (FileTags, Core): LibraryState.apply(.tags/.merge/.unmerge) with LibraryWriter.reload and mergeRecords; DatabaseStore typealias OwnTags = FileTags, unmergeEdits, fileTags(of:); call sites in TagEditorPopoverView, AlbumEditPanel, LibraryAlbumOrdering, AlbumMergerView, TrackInfoPopoverView lose their settled/refresh lines.
+- Favorites read from LibraryState: QueueListView, NowPlayingView, AlbumRowDownloads, BackroomAccessories, LocalArtistCatalogView, PlaybackMenuContent, AlbumDetailView call LibraryState.shared.isFavorite; FavoritesStore.isFavorite deleted, set(_:_:favorite:) added; CreateService.swift:393 reads LibraryState.shared.favoriteSongs.
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
 - R13 (e), not built: the stand-alone program that runs copy-and-assign against Apple's Combine.
+- R23: `scripts/must-not-compile-ios.sh` skips the new `core` rows of Tests/MustNotCompile (Notice cases need Core, which that script does not compile); the Mac list's next run proves the skip and the changed count line.
 
 ## Owed by the Screens and App tests jobs (the Mac writer's lane)
 - The first pictures of the five named screens (C0 to C6); which leg made them and where they are.

@@ -16,4 +16,9 @@ enum SongKey {
         guard id.hasPrefix(prefix) else { return id }
         return prefix + canonicalPath(String(id.dropFirst(prefix.count)))
     }
+
+    static func overrideKey(songID id: String) -> String {
+        let local = "local."
+        return id.hasPrefix(local) ? canonicalPath(String(id.dropFirst(local.count))) : id
+    }
 }

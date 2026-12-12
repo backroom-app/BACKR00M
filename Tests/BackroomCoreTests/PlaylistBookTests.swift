@@ -87,8 +87,10 @@ struct PlaylistBookTests {
         let r8 = book.reorder(id: road.id, orderedItemIDs: ["b", "c"], at: now)
         #expect(r8 == nil, "the same order changes nothing")
         let edit = book.reorder(id: road.id, orderedItemIDs: ["c"], at: now)
-        #expect(book.playlists.first?.items.map(\.id) == ["c", "b"])
         #expect(edit?.id == road.id)
+        #expect(edit?.before?.items.map(\.id) == ["b", "c"] && edit?.after?.items.map(\.id) == ["c", "b"])
+        #expect(edit?.after?.updatedAt == now && edit?.after == book.playlist(road.id))
+        #expect(book.playlist(night.id)?.items.map(\.id) == ["a"], "reorder leaves the other playlist alone")
     }
 
     @Test func moveTakesSongsFromOneAndAddsOnlyNewOnesToTheOther() {
@@ -152,6 +154,12 @@ struct PlaylistBookTests {
         let r14 = book.restore([(road.id, PlaylistState(name: "Road", items: ["a", "z"]))], known: book.knownItems, at: now)
         #expect(r14 == nil)
         #expect(book.playlists == [road])
-        #expect(PlaylistBook.wanted([(road.id, PlaylistState(name: "Road", items: ["a", "z"])), (UUID(), nil)]) == ["a", "z"])
+        let other = book.restore([(road.id, PlaylistState(name: "Road", items: ["a"])),
+                                  (UUID(), PlaylistState(name: "Night", items: ["z"]))], known: book.knownItems, at: now)
+        #expect(other == nil, "an unknown song in any of the playlists stops the whole restore")
+        #expect(book.playlists == [road])
+        let gone = UUID()
+        let dropped = book.restore([(road.id, PlaylistState(name: "Road", items: ["a"])), (gone, nil)], known: book.knownItems, at: now)
+        #expect(dropped?.map(\.id) == [road.id, gone], "a playlist taken away asks for no songs")
     }
 }

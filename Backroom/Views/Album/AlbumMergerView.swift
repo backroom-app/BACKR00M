@@ -21,7 +21,7 @@ struct AlbumMergerView: View {
     @State private var suggestedMerge: [LocalAlbum]?
     /// Undo target, same confirm pattern. Reloaded on open + after every
     /// merge/unmerge so the list never lies.
-    @State private var mergeRecords: [DatabaseStore.MergeRecord] = []
+    private var mergeRecords: [DatabaseStore.MergeRecord] { LibraryState.shared.mergeRecords }
     @State private var unmergingRecord: DatabaseStore.MergeRecord?
 
     /// Fuzzy groups from the same title-fold the Settings row counts.
@@ -128,12 +128,7 @@ struct AlbumMergerView: View {
                     Button("Merge") {
                         let chosen = library.albums.filter { selectedAlbumIDs.contains($0.id) }
                         LibraryState.shared.apply(.merge(albumIDs: chosen.map(\.id), title: targetTitle, artist: targetArtist))
-                        Task {
-                            await LibraryWriter.settled()
-                            mergeRecords = DatabaseStore.loadMergeRecords()
-                            await library.refresh()
-                            if dismissAfterMerge { dismiss() }
-                        }
+                        if dismissAfterMerge { dismiss() }
                     }
                     .disabled(selectedAlbumIDs.count < 2 || targetTitle.trimmingCharacters(in: .whitespaces).isEmpty || library.isScanning)
                 }
@@ -144,7 +139,6 @@ struct AlbumMergerView: View {
                     targetTitle = sourceAlbum.title
                     targetArtist = sourceAlbum.artistName
                 }
-                mergeRecords = DatabaseStore.loadMergeRecords()
             }
             .alert("Are you sure?", isPresented: Binding(
                 get: { suggestedMerge != nil },
@@ -154,11 +148,6 @@ struct AlbumMergerView: View {
                     guard let group = suggestedMerge else { return }
                     suggestedMerge = nil
                     LibraryState.shared.apply(.merge(albumIDs: group.map(\.id), title: group[0].title, artist: group[0].artistName))
-                    Task {
-                        await LibraryWriter.settled()
-                        mergeRecords = DatabaseStore.loadMergeRecords()
-                        await library.refresh()
-                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
@@ -172,11 +161,6 @@ struct AlbumMergerView: View {
                     guard let record = unmergingRecord else { return }
                     unmergingRecord = nil
                     LibraryState.shared.apply(.unmerge(recordID: record.id))
-                    Task {
-                        await LibraryWriter.settled()
-                        mergeRecords = DatabaseStore.loadMergeRecords()
-                        await library.refresh()
-                    }
                 }
                 Button("Cancel", role: .cancel) {}
             } message: {
