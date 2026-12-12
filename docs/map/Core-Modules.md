@@ -218,7 +218,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### ordered (2 types)
 
-- LibraryLists: `Core/Library/LibraryLists.swift:40`
+- LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
 ### plan (3 types)
