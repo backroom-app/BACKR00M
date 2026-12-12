@@ -1312,7 +1312,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:303`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -1333,7 +1333,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -1416,7 +1416,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### colors (4 types)
 
-- ImageStore: `Backend/Artwork/ImageStore.swift:297`
+- ImageStore: `Backend/Artwork/ImageStore.swift:302`, `Backend/Artwork/ImageStore.swift:306`
 - SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
@@ -1486,7 +1486,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### draft (2 types)
 
-- AlbumEditPanel: `Views/Album/AlbumEditPanel.swift:192`
+- AlbumEditPanel: `Views/Album/AlbumEditPanel.swift:184`
 - SocialComposer: `Views/Social/SocialChatPage.swift:121`
 
 ### face (2 types)
@@ -1548,8 +1548,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:22`
 - Covers: `Backend/Artwork/Covers.swift:35`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Artwork/ImageStore.swift:59`
-- ImageStore: `Backend/Artwork/ImageStore.swift:180`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:60`
+- ImageStore: `Backend/Artwork/ImageStore.swift:185`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -1610,7 +1610,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Artwork/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:14`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
@@ -1715,7 +1715,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
-- ScreenSettle: `Core/Support/NamedScreen.swift:152`
+- ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
 
@@ -1734,7 +1734,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onTap (3 types)
 
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:370`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:362`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:138`
 - SocialNotesRow: `Views/Social/SocialView.swift:230`
 
@@ -1757,7 +1757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -1837,7 +1837,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rank (5 types)
 
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
-- SearchService: `Backend/Search/SearchService.swift:774`
+- SearchService: `Backend/Search/SearchService.swift:775`
 - SocialChartRow: `Views/Social/SocialProfile.swift:689`
 - SocialRank: `Views/Social/SocialProfile.swift:679`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
@@ -1856,7 +1856,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Artwork/ImageStore.swift:176`
+- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -1878,7 +1878,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -1890,7 +1890,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### send (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:107`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - SocialComposer: `Views/Social/SocialChatPage.swift:122`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
@@ -1906,7 +1906,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
-- LRUCache: `Backend/Store/LRUCache.swift:28`
+- LRUCache: `Core/Shared/LRUCache.swift:38`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
 - Locked: `Backend/Work/Locked.swift:18`
@@ -1932,7 +1932,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
@@ -1940,7 +1940,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -2009,7 +2009,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -2042,7 +2042,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2077,12 +2077,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:540`
+- ContentView: `App/ContentView.swift:546`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
-- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:101`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
@@ -2121,7 +2121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracks (16 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:664`
-- AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
@@ -2133,7 +2133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:264`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:365`
+- SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
@@ -2154,8 +2154,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warm (4 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:879`
-- CoverColors: `Backend/Library/CoverColors.swift:23`
+- ArtistPageLink: `Backend/Search/SearchService.swift:882`
+- CoverColors: `Backend/Library/CoverColors.swift:22`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

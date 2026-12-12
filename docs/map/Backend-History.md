@@ -353,7 +353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:210`, `Backend/SavedData/AppDataRegistry.swift:287`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
@@ -385,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### find (3 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:874`
+- ArtistPageLink: `Backend/Search/SearchService.swift:877`
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
@@ -407,7 +407,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### forget (6 types)
 
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
@@ -483,7 +483,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:242`
+- ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -564,20 +564,21 @@ Names declared here that other types declare too. Check whether one of them alre
 ### origin (6 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:24`
-- ImageResult: `Backend/Artwork/ImageStore.swift:80`
+- ImageResult: `Backend/Artwork/ImageStore.swift:81`
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:140`
 
-### peek (7 types)
+### peek (8 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
-- LRUCache: `Backend/Store/LRUCache.swift:24`
+- LRUCache: `Core/Shared/LRUCache.swift:34`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Store: `Backend/Store/Cache.swift:99`
+- Shelf: `Backend/Store/Cache.swift:299`
+- Store: `Backend/Store/Cache.swift:101`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### place (9 types)
@@ -606,11 +607,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
-### remove (13 types)
+### remove (14 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:227`
+- ImageStore: `Backend/Artwork/ImageStore.swift:232`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -619,6 +620,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
+- Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -668,11 +670,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:140`
+- Store: `Backend/Store/Cache.swift:142`
 
 ### restoring (2 types)
 
-- Store: `Backend/Store/Cache.swift:144`
+- Store: `Backend/Store/Cache.swift:146`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
 
 ### revert (2 types)
@@ -696,7 +698,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -710,7 +712,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:218`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:203`
 
 ### sessions (4 types)
 
@@ -744,7 +746,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -782,11 +784,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### undo (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:89`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:81`
 - HistoryStore: `Backend/History/HistoryStore.swift:389`
 - UndoLink: `Core/History/HistoryModels.swift:121`
 
-### update (2 types)
+### update (3 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- Shelf: `Backend/Store/Cache.swift:307`
