@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-549 values, 1447 uses.
+549 values, 1442 uses.
 
 ## Shared values
 
@@ -41,15 +41,15 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Space.xxs` | 2 | 67 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.xxs` | 2 | 66 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
-| `Design.Space.s` | 6 | 60 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 41 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.l` | 12 | 101 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.l` | 12 | 100 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 26 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
-| `Design.Space.xxl` | 20 | 4 | Artist, Social |
-| `Design.Space.xxxl` | 24 | 20 | Create, Library, NowPlaying, Onboarding, Shared, Social |
+| `Design.Space.xxl` | 20 | 3 | Artist, Social |
+| `Design.Space.xxxl` | 24 | 19 | Create, Library, NowPlaying, Onboarding, Shared, Social |
 
 ### Corner
 
@@ -1777,22 +1777,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 117)
-- spacing 12: `Design.Space.l` (line 120)
-- spacing 2: `Design.Space.xxs` (line 123)
-- padding 8: `Design.Space.m` (line 137)
-
-**SocialReactionSheet** (`Social/SocialInbox.swift`)
-
-- spacing 20: `Design.Space.xxl` (line 42)
-- other 200: `Design.Social.reactionSheetCover` (line 44)
-- font 68: `Design.Social.reactionSheetStamp` (line 46)
-- spacing 2: `Design.Space.xxs` (line 50)
-- padding 12: `Design.Space.l` (line 56)
+- constant 58: `Design.Social.reactionCover` (line 154)
+- spacing 12: `Design.Space.l` (line 157)
+- spacing 2: `Design.Space.xxs` (line 160)
+- padding 8: `Design.Space.m` (line 174)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 109)
+- padding 6: `Design.Space.s` (line 146)
+
+**SocialReplySheet** (`Social/SocialInbox.swift`)
+
+- spacing 16: `Design.Space.xl` (line 40)
+- spacing 18: `Design.Social.sectionGap` (line 60)
+- other 200: `Design.Social.reactionSheetCover` (line 62)
+- font 68: `Design.Social.reactionSheetStamp` (line 65)
+- spacing 2: `Design.Space.xxs` (line 70)
+- spacing 16: `Design.Space.xl` (line 74)
+- font 48: `Design.Social.replyStamp` (line 77)
+- padding 12: `Design.Space.l` (line 87)
+- padding 10: `Design.Space.ml` (line 92)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
@@ -1979,18 +1983,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - corner 2: `Design.Space.xxs` (line 244)
 - padding 4: `Design.Space.xs` (line 246)
 - padding 8: `Design.Space.m` (line 268)
-
-**SocialReplySheet** (`Social/SocialView.swift`)
-
-- spacing 16: `Design.Space.xl` (line 327)
-- spacing 18: `Design.Social.sectionGap` (line 346)
-- spacing 6: `Design.Space.s` (line 347)
-- spacing 12: `Design.Space.l` (line 353)
-- spacing 2: `Design.Space.xxs` (line 355)
-- spacing 16: `Design.Space.xl` (line 372)
-- font 48: `Design.Social.replyStamp` (line 375)
-- padding 24: `Design.Space.xxxl` (line 385)
-- padding 10: `Design.Space.ml` (line 389)
 
 **View** (`Social/SocialView.swift`)
 
