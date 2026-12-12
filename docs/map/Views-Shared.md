@@ -2238,7 +2238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:472`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:439`
-- LibraryState: `Backend/State/LibraryState.swift:342`
+- LibraryState: `Backend/State/LibraryState.swift:338`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2527,7 +2527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:134`
+- LibraryWriter: `Backend/State/LibraryState.swift:131`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shape (3 types)
@@ -2622,7 +2622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:481`
-- LibraryState: `Backend/State/LibraryState.swift:300`
+- LibraryState: `Backend/State/LibraryState.swift:296`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
