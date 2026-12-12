@@ -16,7 +16,6 @@ enum StoreLookup<Value> {
 struct CacheMisses: Sendable {
     enum Growth: Sendable {
         case doubling
-        case linear
         case flat
     }
 
@@ -87,7 +86,6 @@ struct CacheMisses: Sendable {
         let grown: TimeInterval
         switch growth {
         case .doubling: grown = firstWait * pow(2, Double(min(counted - 1, 16)))
-        case .linear: grown = firstWait * Double(counted)
         case .flat: grown = firstWait
         }
         return min(grown, longestWait)

@@ -18,10 +18,10 @@ Every cache in the app goes through `Store<Key, Value>` in `Backroom/Backend/Sto
 - `put(value, for:)`, `invalidate(key)` (memory now, disk in order), `invalidateAll()` (every key, memory now, disk in order), `flush()` (waits for queued writes).
 
 ## Memory only, any thread: `Shelf`
-`Shelf<Key, Value>` (Backend/Store/Shelf.swift) holds values that are not Codable (pictures, frames, decoded sound) or are read off the main thread, in memory only, behind one lock: `value`, `peek`, `put(_:for:cost:)`, `value(_:orMake:)`, `remove`, `removeAll`, `removeAll(where:)`. Size, cost and eviction (`.leastRecent`, `.oldestAdded`, `.everything`) come from the shared `LRUCache`; each shelf shows in Settings › Debug's cache rows.
+`Shelf<Key, Value>` (Backend/Store/Cache.swift) holds values that are not Codable (pictures, frames, decoded sound) or are read off the main thread, in memory only, behind one lock: `value`, `peek`, `put(_:for:cost:)`, `value(_:orMake:)`, `remove`, `removeAll`, `removeAll(where:)`. Size, cost and eviction (`.leastRecent`, `.oldestAdded`, `.everything`) come from the shared `LRUCache`; each shelf shows in Settings › Debug's cache rows.
 
 ## Not found: `CacheMisses`
-`CacheMisses` (Core/Shared/StoreLookup.swift) is the one "already tried" rule: `mayTry`, `missed`, `found`, `forgetAll` (for "try again when the app comes back" or "when the library changes"). Its wait doubles from 30 s to 15 min by default; `growth: .linear` / `.flat`, `freeMisses` (misses that wait nothing), `startsOverAfterWait` (a served bench starts the count again), `limit` (a full list forgets everything), `CacheMisses.flat(_:after:startsOver:limit:)` and `CacheMisses.untilForgotten` cover the other rules.
+`CacheMisses` (Core/Shared/StoreLookup.swift) is the one "already tried" rule: `mayTry`, `missed`, `found`, `forgetAll` (for "try again when the app comes back" or "when the library changes"). Its wait doubles from 30 s to 15 min by default; `growth: .flat`, `freeMisses` (misses that wait nothing), `startsOverAfterWait` (a served bench starts the count again), `limit` (a full list forgets everything), `CacheMisses.flat(_:after:startsOver:limit:)` and `CacheMisses.untilForgotten` cover the other rules.
 
 ## A screen using it
 ```swift
