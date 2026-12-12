@@ -125,6 +125,71 @@ PY
 else
   print -r -- "FAIL: the symbol graph of the real stores could not be made:"; grep -m5 'error' $tmpdir/build.log $tmpdir/graph.log; fail=1
 fi
+if [[ -f $tmpdir/graph/Harness.symbols.json ]]; then
+  python3 - $tmpdir/graph/Harness.symbols.json <<'PY'
+import json, sys
+roots = {"LibraryShelf", "SavedRead", "PlaylistStore", "FavoritesStore", "LibraryState"}
+seen, bad = 0, []
+for symbol in json.load(open(sys.argv[1]))["symbols"]:
+    path = symbol["pathComponents"]
+    if len(path) < 2 or path[0] not in roots:
+        continue
+    seen += 1
+    declaration = "".join(f["spelling"] for f in symbol.get("declarationFragments", []))
+    if "Published" in declaration:
+        bad.append(".".join(path) + ": " + declaration)
+for line in bad:
+    print("FAIL: a member hands out a Published value, a write handle through assign(to:) on a copy: " + line)
+print(f"ok: {seen} members of the library types checked; none hands out a Published value" if not bad and seen else "FAIL: no member checked for a Published value" if not seen else "")
+sys.exit(1 if bad or not seen else 0)
+PY
+  (( $? == 0 )) || fail=1
+fi
+mkdir -p $tmpdir/watch
+cat > $tmpdir/watch/main.swift <<'SWIFT'
+import Combine
+import Foundation
+MainActor.assumeIsolated {
+    var log: [String] = []
+    let favorites = FavoritesStore.shared
+    let c1 = LibraryShelf.watch(favorites.songIDShelf, and: favorites.storedItemShelf) { log.append("favorites \($0.sorted()) \($1.map(\.id))") }
+    let c2 = PlaylistStore.shared.shelf.watchChanges { log.append("kick \($0.map(\.name))") }
+    func song(_ id: String) -> MediaItem {
+        MediaItem(id: id, title: id, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+    }
+    let road = UUID()
+    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
+    LibraryState.shared.apply(.playlistCreated(id: road, name: "Road"))
+    LibraryState.shared.apply(.favoriteToggled(song("m.b")))
+    LibraryState.shared.apply(.playlistRenamed(id: road, name: "Road 2"))
+    LibraryState.shared.apply(.favoriteToggled(song("m.a")))
+    LibraryState.shared.apply(.playlistDeleted(id: road))
+    _ = (c1, c2)
+    print(log.joined(separator: "\n"))
+}
+SWIFT
+cat > $tmpdir/watch/expected <<'TEXT'
+favorites [] []
+favorites ["m.a"] []
+favorites ["m.a"] ["m.a"]
+kick ["Road"]
+favorites ["m.a", "m.b"] ["m.a"]
+favorites ["m.a", "m.b"] ["m.b", "m.a"]
+kick ["Road 2"]
+favorites ["m.b"] ["m.b", "m.a"]
+favorites ["m.b"] ["m.b"]
+kick []
+TEXT
+if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/watch/main.swift -o $tmpdir/watch/run >$tmpdir/build.log 2>&1; then
+  if $tmpdir/watch/run | diff $tmpdir/watch/expected - >$tmpdir/watch/diff; then
+    print -r -- "ok: the favorites feed and the playlist kicks see the same values in the same order as with Combine's combineLatest and dropFirst"
+  else
+    print -r -- "FAIL: the shelf watchers' sequence differs from the one recorded with Combine's operators:"; cat $tmpdir/watch/diff; fail=1
+  fi
+else
+  print -r -- "FAIL: the watch sequence program does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
+fi
 untokened() {
   local file=$1 kind=$2; shift 2
   perl -0777 -ne '
