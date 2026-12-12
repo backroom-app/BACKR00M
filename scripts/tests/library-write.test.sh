@@ -90,6 +90,41 @@ if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/main.swift -o
 else
   print -r -- "FAIL: the Mirror probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
 fi
+mkdir -p $tmpdir/graph $tmpdir/paths
+if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/graph/Harness.swiftmodule $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
+  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph ${harness_flags[1,2]} -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
+    -minimum-access-level internal -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
+  python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
+import json, sys
+roots = {"LibraryShelf": "LibraryShelf<[UserPlaylist]>", "SavedRead": "SavedRead<[UserPlaylist]>",
+         "PlaylistStore": "PlaylistStore", "FavoritesStore": "FavoritesStore"}
+print("import Foundation")
+print("func probe<Root, Value>(_ name: String, _ path: KeyPath<Root, Value>) {")
+print('    print(path is ReferenceWritableKeyPath<Root, Value> || path is WritableKeyPath<Root, Value> ? "FAIL: a writable key path to \\(name) forms from another file" : "ok: \\(name) reads through a key path that cannot write")')
+print("}")
+print("MainActor.assumeIsolated {")
+seen = 0
+for symbol in json.load(open(sys.argv[1]))["symbols"]:
+    path, kind = symbol["pathComponents"], symbol["kind"]["identifier"]
+    if len(path) != 2 or path[0] not in roots or kind not in ("swift.property", "swift.type.property"):
+        continue
+    root = roots[path[0]] + (".Type" if kind == "swift.type.property" else "")
+    print(f'    probe("{path[0]}.{path[1]}", \\{root}.{path[1]})')
+    seen += 1
+print("}")
+print(f'print("key path probes: {seen}")')
+PY
+  if swiftc -swift-version 6 $harness_flags $harness_sources $tmpdir/paths/main.swift -o $tmpdir/paths/run >$tmpdir/build.log 2>&1; then
+    $tmpdir/paths/run > $tmpdir/paths.out 2>&1
+    grep -v '^ok' $tmpdir/paths.out
+    grep -q '^FAIL' $tmpdir/paths.out && fail=1
+    grep -q '^key path probes: [1-9]' $tmpdir/paths.out || { print -r -- "FAIL: the key path probe found no property"; fail=1 }
+  else
+    print -r -- "FAIL: the key path probe does not build:"; grep -m5 'error:' $tmpdir/build.log; fail=1
+  fi
+else
+  print -r -- "FAIL: the symbol graph of the real stores could not be made:"; grep -m5 'error' $tmpdir/build.log $tmpdir/graph.log; fail=1
+fi
 untokened() {
   local file=$1 kind=$2; shift 2
   perl -0777 -ne '
