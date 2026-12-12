@@ -18,6 +18,12 @@ custom_rules:
     match_kinds: [identifier]
     message: "Writing the module name gets around a name the compiler stops (Core/Shared/Unavailable.swift). Use the approved wrapper: Locked, Store, Work, debugLog."
     severity: error
+  np_host_fence:
+    excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
+    name: "Now Playing host switch read twice"
+    regex: "AMR_NP_HOST|AMR_NATIVE_NP|AMRNowPlayingHost"
+    message: "Read the Now Playing host switch only through NowPlayingHost.current."
+    severity: error
   no_delayed_call:
     excluded: "Views/(Settings/Chroma|MCUI)/"
     name: "Delayed call"

@@ -4,7 +4,6 @@ scripts/mcui-address-comments.sh
 scripts/mcui-no-raw-memory.sh
 scripts/mcui-unread-stops.sh
 scripts/tests/mcui-port-guards.test.sh
-scripts/np-host-fence.sh
 scripts/no-quality-in-dialogs.sh
 scripts/download-menu-symbol.sh
 scripts/tests/tap-zone.test.sh
