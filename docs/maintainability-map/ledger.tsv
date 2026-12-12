@@ -47,7 +47,7 @@ guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavai
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/one-keychain.sh	old	47224973	
+guard	scripts/one-keychain.sh	narrowed	K1	baseline 0: the module HMAC moved to Core (ModuleHash in Hashing.swift); SecItem and sealing names next, Darwin-only rung 3
 guard	scripts/lantern-one-path.sh	old	47224973	
 guard	scripts/release-strip.sh	old	47224973	
 guard	scripts/one-search-paint.sh	old	47224973	
@@ -467,4 +467,4 @@ test	scripts/tests/scoreboard.test.sh	new	c3413437
 guard	scripts/must-not-compile.sh	new	7557e15e	tool: snippets in Tests/MustNotCompile must fail to build against Core with their named error
 test	scripts/tests/must-not-compile.test.sh	new	7557e15e	
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
-lint	no_qualified_system_name	new	C3	closes the module-qualified door around the rung-3 shadows
+lint	no_qualified_system_name	new	c1e61b36	closes the module-qualified door around the rung-3 shadows
