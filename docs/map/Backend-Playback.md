@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Playback`: 19 files, 28 types, 175 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (11), Core-Playback (10), Core-Models (8), Backend-Artwork (7), Backend-Library (7), Backend-Work (6), Core-Artwork (5), Backend-Settings (4), Core-Search (4), Backend-Downloads (3), Backend-Search (3), Backend-State (3), Core-Shared (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Core-Library (2), App (1), Backend-History (1), Backend-Support (1), Core-Work (1), Views-Album (1), Views-NowPlaying (1).
+Uses types from: Core-Playback (10), Backend-Work (9), Backend-Store (8), Core-Models (8), Backend-Artwork (7), Backend-Library (7), Core-Artwork (5), Backend-Settings (4), Core-Search (4), Backend-Downloads (3), Backend-Search (3), Backend-State (3), Core-Shared (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Core-Library (2), App (1), Backend-History (1), Backend-Support (1), Core-Work (1), Views-Album (1), Views-NowPlaying (1).
 
 Its types are used from: Views-NowPlaying (24), Views-Album (12), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Backend-Search (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-Clean (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
@@ -607,7 +607,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -997,7 +997,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`

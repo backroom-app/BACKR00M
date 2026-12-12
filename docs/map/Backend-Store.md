@@ -1,10 +1,10 @@
 # Backend-Store
 
-Folder `Backroom/Backend/Store`: 10 files, 32 types, 154 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Store`: 9 files, 31 types, 150 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Support (8), Backend-Work (5), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1), Core-Search (1).
+Uses types from: Backend-Work (9), Backend-Support (8), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1).
 
-Its types are used from: Backend-Library (21), Backend-Search (20), Backend-Artwork (17), Backend-Playback (11), Backend-Support (9), Backend-Lyrics (7), Views-Artist (7), Backend-History (6), Views-Album (6), Backend-Albums (4), Debug (4), Views-NowPlaying (4), Views-Shared (4), Backend-Settings (3), Backend-Create (2), Backend-Modules (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Work (1), Views-Library (1).
+Its types are used from: Backend-Search (20), Backend-Library (18), Backend-Artwork (13), Backend-Playback (8), Backend-Lyrics (7), Backend-Support (7), Views-Artist (7), Backend-History (6), Views-Album (6), Backend-Albums (4), Views-Shared (4), Backend-Settings (3), Views-NowPlaying (3), Backend-Create (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1).
 
 ## Files
 
@@ -13,7 +13,6 @@ Its types are used from: Backend-Library (21), Backend-Search (20), Backend-Artw
 - `Backend/Store/ImageStore.swift`: ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageStore (extension), ImageVariant
 - `Backend/Store/LRUCache.swift`: LRUCache
 - `Backend/Store/LibraryFirstScreen.swift`: LibraryFirstScreen, LibraryFirstScreen.Tile
-- `Backend/Store/Locked.swift`: Locked
 - `Backend/Store/SavedFile.swift`: SavedFile, SavedFile (extension), SavedFileFormat, SavedFileFormat (extension), SavedFileUnreadable, SavedFiles, SavedMoveLog
 - `Backend/Store/SavedFolder.swift`: SavedFolder, SavedFolder.Read
 - `Backend/Store/Store.swift`: Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
@@ -251,19 +250,6 @@ Uses: LocalAlbum, MediaLibrary, SavedFile, Work
 - `let artist: String` (Backend/Store/LibraryFirstScreen.swift:9)
 - `let artwork: String?` (Backend/Store/LibraryFirstScreen.swift:10)
 - `let year: Int?` (Backend/Store/LibraryFirstScreen.swift:11)
-
-### Locked (class)
-
-Declared: `Backend/Store/Locked.swift:3`
-
-Used by 22 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ArtworkDownload.swift` 2, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/ImageStore.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Store/SavedFolder.swift` 1, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
-
-Uses: RecordingPick.Result
-
-- `init(_ value: Value)` (Backend/Store/Locked.swift:6)
-- `func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result` (Backend/Store/Locked.swift:10)
-- `var current: Value` (Backend/Store/Locked.swift:14)
-- `func set(_ newValue: Value)` (Backend/Store/Locked.swift:18)
 
 ### SavedFile (class)
 
@@ -586,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -939,7 +925,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
