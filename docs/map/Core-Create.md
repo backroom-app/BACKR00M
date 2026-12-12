@@ -127,7 +127,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Store/ImageStore.swift:169`
+- ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:92`
 
@@ -222,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (4 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Store/ImageStore.swift:222`
+- ImageStore: `Backend/Artwork/ImageStore.swift:222`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:158`
 
@@ -309,7 +309,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### source (5 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:16`
-- ImageKey: `Backend/Store/ImageStore.swift:40`
+- ImageKey: `Backend/Artwork/ImageStore.swift:40`
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`

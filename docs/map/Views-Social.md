@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Social`: 9 files, 101 types, 344 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (60), Core-Shared (33), Backend-Create (18), Backend-Settings (5), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Backend-Duplicates (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
+Uses types from: Views-Shared (60), Core-Shared (33), Backend-Create (18), Backend-Settings (5), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
 
 Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings (1), Views-Shared (1).
 
@@ -80,7 +80,7 @@ Declared: `Views/Social/SocialProfile.swift:5`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `static func icon(_ state: SocialFriends.State) -> String` (Views/Social/SocialProfile.swift:6)
 - `static func label(_ state: SocialFriends.State) -> String` (Views/Social/SocialProfile.swift:14)
@@ -113,7 +113,7 @@ Declared: `Views/Social/SocialProfile.swift:688`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let rank: Int` (Views/Social/SocialProfile.swift:689)
 - `let row: SocialChartSong` (Views/Social/SocialProfile.swift:690)
@@ -179,7 +179,7 @@ Declared: `Views/Social/SocialProfile.swift:861`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let songs: [SocialSong]` (Views/Social/SocialProfile.swift:862)
 - `var body: some View` (Views/Social/SocialProfile.swift:864)
@@ -227,7 +227,7 @@ Declared: `Views/Social/SocialProfile.swift:608`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let people: [SocialPerson]` (Views/Social/SocialProfile.swift:609)
 - `let side: CGFloat` (Views/Social/SocialProfile.swift:610)
@@ -260,7 +260,7 @@ Declared: `Views/Social/SocialProfile.swift:75`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:78)
 
@@ -270,7 +270,7 @@ Declared: `Views/Social/SocialProfile.swift:105`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:127)
 
@@ -280,7 +280,7 @@ Declared: `Views/Social/SocialProfile.swift:880`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let spacing: CGFloat` (Views/Social/SocialProfile.swift:881)
 - `func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize` (Views/Social/SocialProfile.swift:883)
@@ -292,7 +292,7 @@ Declared: `Views/Social/SocialProfile.swift:49`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let state: SocialFriends.State` (Views/Social/SocialProfile.swift:50)
 - `let action: () -> Void` (Views/Social/SocialProfile.swift:51)
@@ -317,7 +317,7 @@ Declared: `Views/Social/SocialProfile.swift:272`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 Cases: off, hour, day, twoDays, untilOff
 
@@ -332,7 +332,7 @@ Declared: `Views/Social/SocialProfile.swift:24`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let icon: String` (Views/Social/SocialProfile.swift:25)
 - `var body: some View` (Views/Social/SocialProfile.swift:27)
@@ -343,7 +343,7 @@ Declared: `Views/Social/SocialProfile.swift:37`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let icon: String` (Views/Social/SocialProfile.swift:38)
 - `let label: String` (Views/Social/SocialProfile.swift:39)
@@ -441,7 +441,7 @@ Declared: `Views/Social/SocialProfile.swift:814`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let artist: SocialSchoolArtist` (Views/Social/SocialProfile.swift:815)
 - `var body: some View` (Views/Social/SocialProfile.swift:817)
@@ -452,7 +452,7 @@ Declared: `Views/Social/SocialProfile.swift:304`
 
 Used by 1 files: `App/BackroomApp.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `static func start()` (Views/Social/SocialProfile.swift:308)
 - `static func signedIn(_ me: String)` (Views/Social/SocialProfile.swift:326)
@@ -465,7 +465,7 @@ Declared: `Views/Social/SocialProfile.swift:558`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Social/SocialProfile.swift:559)
 - `let person: SocialPerson` (Views/Social/SocialProfile.swift:560)
@@ -478,7 +478,7 @@ Declared: `Views/Social/SocialProfile.swift:535`
 
 Used by 1 files: `Views/Social/SocialView.swift` 2
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let person: SocialFriends.Person` (Views/Social/SocialProfile.swift:536)
 - `var body: some View` (Views/Social/SocialProfile.swift:539)
@@ -489,7 +489,7 @@ Declared: `Views/Social/SocialProfile.swift:92`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:97)
 
@@ -526,7 +526,7 @@ Declared: `Views/Social/SocialProfile.swift:545`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let person: SocialPerson` (Views/Social/SocialProfile.swift:546)
 - `let fromChat: Bool` (Views/Social/SocialProfile.swift:547)
@@ -567,7 +567,7 @@ Declared: `Views/Social/SocialProfile.swift:731`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `func makeBody(configuration: Configuration) -> some View` (Views/Social/SocialProfile.swift:732)
 
@@ -577,7 +577,7 @@ Declared: `Views/Social/SocialProfile.swift:391`
 
 Used by 2 files: `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialView.swift` 2
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:405)
 
@@ -640,7 +640,7 @@ Declared: `Views/Social/SocialProfile.swift:652`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let title: String` (Views/Social/SocialProfile.swift:653)
 - `let subtitle: String` (Views/Social/SocialProfile.swift:654)
@@ -652,7 +652,7 @@ Declared: `Views/Social/SocialSample.swift:9`; extended: `Views/Social/SocialPro
 
 Used by 5 files: `Views/Social/SocialChatPage.swift` 6, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfileCode.swift` 5, `Views/Social/SocialView.swift` 5, `Views/Social/SongShareSheet.swift` 6
 
-Uses: ArtistPhotoView, AvatarImage, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, ImportedSong, InitialPicture, LibrarySectionHeader, MediaItem, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, PictureFit, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChatSummary, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialNote, SocialPageHost, SocialPageTitle, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SocialTop50Page, SocialTopArtistsPage, StartPlayback, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, AvatarImage, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, ImportedSong, InitialPicture, LibrarySectionHeader, MediaItem, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, PictureFit, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChatSummary, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialNote, SocialPageHost, SocialPageTitle, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SocialTop50Page, SocialTopArtistsPage, StartPlayback, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `static func myself(photo: String?) -> SocialPerson` (Views/Social/SocialProfile.swift:85)
 - `let name: String` (Views/Social/SocialSample.swift:10)
@@ -737,7 +737,7 @@ Declared: `Views/Social/SocialProfile.swift:58`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let person: SocialPerson` (Views/Social/SocialProfile.swift:59)
 - `let info: () -> Info` (Views/Social/SocialProfile.swift:60)
@@ -750,7 +750,7 @@ Declared: `Views/Social/SocialProfile.swift:438`
 
 Used by 2 files: `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let profile: SocialProfile` (Views/Social/SocialProfile.swift:439)
 - `var fromChat` (Views/Social/SocialProfile.swift:440)
@@ -786,7 +786,7 @@ Declared: `Views/Social/SocialProfile.swift:678`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let rank: Int` (Views/Social/SocialProfile.swift:679)
 - `var body: some View` (Views/Social/SocialProfile.swift:681)
@@ -1055,7 +1055,7 @@ Declared: `Views/Social/SocialProfile.swift:740`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `let rank: Int` (Views/Social/SocialProfile.swift:741)
 - `let artist: SocialSchoolArtist` (Views/Social/SocialProfile.swift:742)
@@ -1067,7 +1067,7 @@ Declared: `Views/Social/SocialProfile.swift:674`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `static let shown` (Views/Social/SocialProfile.swift:675)
 
@@ -1077,7 +1077,7 @@ Declared: `Views/Social/SocialProfile.swift:633`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:634)
 
@@ -1209,7 +1209,7 @@ Declared: `Views/Social/SocialProfile.swift:783`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTopArtistsPage, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:784)
 
@@ -1219,7 +1219,7 @@ Declared: `Views/Social/SocialProfile.swift:799`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, DuplicateLibrary.Info, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, LibrarySectionHeader, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageHost, SocialPageTitle, SocialPerson, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSong, SocialTop50Page, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialProfile.swift:800)
 
@@ -1340,7 +1340,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
@@ -1358,8 +1358,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (13 types)
 
-- Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1731`
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1722`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1416,14 +1416,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### colors (4 types)
 
-- ImageStore: `Backend/Store/ImageStore.swift:297`
+- ImageStore: `Backend/Artwork/ImageStore.swift:297`
 - SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
 
-### copy (3 types)
+### copy (2 types)
 
-- FavoriteMove: `Core/Library/FavoriteMove.swift:29`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:184`
 - SongShown: `Core/SongState/SongState.swift:46`
 
@@ -1497,7 +1496,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:246`
+- LibraryState: `Backend/State/LibraryState.swift:239`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -1548,8 +1547,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:24`
 - Covers: `Backend/Artwork/Covers.swift:29`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
-- ImagePayload: `Backend/Store/ImageStore.swift:59`
-- ImageStore: `Backend/Store/ImageStore.swift:180`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:59`
+- ImageStore: `Backend/Artwork/ImageStore.swift:180`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -1576,23 +1575,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:116`
 - SongComment: `Views/NowPlaying/SongComments.swift:6`
 
-### item (20 types)
+### item (19 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:670`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1609,12 +1607,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Store/ImageStore.swift:13`
+- ImageSource: `Backend/Artwork/ImageStore.swift:13`
 - LibrarySongSort: `Core/Library/LibraryLists.swift:6`
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -1656,7 +1654,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### live (3 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:17`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:17`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:12`
 
@@ -1854,7 +1852,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Store/ImageStore.swift:176`
+- ImageStore: `Backend/Artwork/ImageStore.swift:176`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -1880,7 +1878,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:70`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
@@ -1902,7 +1900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
@@ -1927,7 +1925,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:105`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### shown (22 types)
+### shown (19 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1938,17 +1936,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Store/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -1966,10 +1961,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
-- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:481`
-- LibraryState: `Backend/State/LibraryState.swift:280`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:480`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -1989,9 +1984,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (22 types)
 
-- Album: `Backend/Models/Models.swift:81`
+- Album: `Backend/Models/Models.swift:80`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
@@ -2001,7 +1996,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:240`
+- LibraryState: `Backend/State/LibraryState.swift:233`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -2038,7 +2033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Store/ImageStore.swift:250`
+- ImageStore: `Backend/Artwork/ImageStore.swift:250`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2060,7 +2055,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:457`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:451`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -2109,7 +2104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### toggle (4 types)
 
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:106`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:101`
 - SessionFolds: `Core/History/PlaySessions.swift:162`
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`

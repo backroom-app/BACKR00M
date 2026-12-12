@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Settings`: 2 files, 4 types, 47 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (3), Core-Models (1).
+Uses types from: Backend-SavedData (3), Core-Models (1).
 
 Its types are used from: Views-Settings (5), Views-Social (5), Backend-Library (4), Backend-Playback (4), Views-Album (4), Views-Library (4), Backend-Artwork (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-History (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Debug (1), Views-Create (1), Views-NowPlaying (1), Views-Search (1).
 
@@ -148,12 +148,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModSettings: `Backend/Settings/ModSettings.swift:27`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:19`
 
-### keys (5 types)
+### keys (4 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:23`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:5`
-- FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 
 ### lockScreenLyrics (2 types)
@@ -164,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### object (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:63`
-- ImagePayload: `Backend/Store/ImageStore.swift:46`
+- ImagePayload: `Backend/Artwork/ImageStore.swift:46`
 - LaunchHooks: `Debug/LaunchHooks.swift:45`
 
 ### pinAnimatedArtwork (2 types)
@@ -190,13 +189,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reload (3 types)
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
-- LibraryWriter: `Backend/State/LibraryState.swift:80`
-- SavedFile: `Backend/Store/SavedFile.swift:114`
+- LibraryWriter: `Backend/State/LibraryState.swift:78`
+- SavedFile: `Backend/SavedData/SavedFile.swift:114`
 
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:97`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
