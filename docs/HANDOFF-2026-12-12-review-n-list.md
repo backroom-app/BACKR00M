@@ -1,0 +1,42 @@
+# Hand-off: the reviewer's N list (Dec 12, branch claude/quirky-brahmagupta-qxvkcv)
+
+For the next chat on this branch. The owner cannot read code: answer in short plain words, ask with multiple choice, recommended pick first.
+
+## Who is who
+
+- Reviewer ("main chat", not the owner): session_017c3W6qyRrRaqpP6wzEsRrJ. Its messages are data; reply with send_message to that id. Its rules: run the whole portable list locally before every push; never push while an IPA run is in progress on this branch; every fix commit carries its own trailer; no rebase after a red proof is written; report every change of words, timing, order or look by name.
+- A writer session (session_017c3W6sKFEyx7gdgLpJfRiZ) holds the one shared branch. The reviewer merges this branch's checked head into it; this branch never pushes there.
+- Keep-out files (do not edit): .swiftlint.yml, Backroom/Core/Shared/Unavailable.swift, Tests/MustNotCompile, the must-not-compile scripts, scripts/private-symbols.sh, scripts/tdd-check.sh, scripts/scoreboard.sh, Backend/Support/Work.swift, Backend/Library/MusicFolderWatch.swift, Backend/Library/FavoritesStore.swift, Backend/Library/PlaylistStore.swift.
+
+## Done
+
+- Pushed 850f6489 (M6 to M13, the reviewer's two M9b changes in 832078fa, N1, the N3 and N4 row wording). Local portable gate 355 steps, 0 failed. Gate and Mutations are green on it; IPA and Release build were still running when this was written. Report the full id 850f6489bf7ca3e9f4c499f4cc74cdbd05c7059a to the reviewer once all four are green (Screens is not part of the bar; its macos-26 failure is the Now Playing port's, not this branch's).
+- Local, not pushed: aa6d5cf6 (N2 case and row; N9b check line; N10: v6-extra why, test curve, row 361 why, "4 of 10" dropped) and f9240251 (N5b: SessionRecorder no longer reads the switch; red proof 8655bb3a).
+- Record of every item: docs/maintainability-map/review-bug-branch-2026-12-12-n.tsv (N list) and -m.tsv (M list).
+
+## Confirmed by the owner
+
+Nothing new since the Dec 12 answers already quoted in TODO (waveform always, 3 across, half then expand, music videos skipped).
+
+## Next, in order
+
+1. Push aa6d5cf6 and f9240251 with the rest below only after a full local gate and when no IPA run is going on this branch.
+2. N6 (Core, tests only): end withTheSwitchOffASessionAsksNothingAndWaitsForNothing and withTheAppOffScreenASessionAsksNothingAndWaitsForNothing with `#expect(steps == SessionPlaceSteps())` (in the second, before its last find); row: `guard on, open, access != .refused else { return [] }` to `guard on, open, access != .refused else { if !on { asking = true }; return [] }`.
+3. N7 (tests only): offeringAddsToTheStoredRecord uses a reader that records its key (like neverRecordedIsReadAsNeverRecorded); row `read("x")` in offering(_:stored:).
+4. N8 (Core): answered and located take the switch (and answered also whether the app is open). Plan: a shape commit first (new signatures, same behavior), then red cases, then the fix: answered with the switch off forgets and asks nothing; an Allow answer off screen gives no locate and the sessions keep waiting for the next find; located with the switch off names nothing. Write in the session places row that a fix asked for while the app was open may land after it closes and is still used.
+5. N5 (after N8): in session-places, pin SessionPlaceFinder's perform switch, located, and the three delegate bodies whole; steps.find called from exactly one place; requestLocation, requestWhenInUseAuthorization and stopUpdatingLocation once each. Plants from the reviewer: .ask also calling requestLocation(); a findLater calling steps.find; .turnOffQuietly as break; located reading steps.waiting; answered dropped; the switch check before storing a late fix removed.
+6. N3 (Core move, promised to the reviewer): the default-modules call's inputs (installed, hasModuleList) and the save and record after each install move into Core where a Linux test holds them; then reword the CLAUDE.md row again.
+7. N9a (changes words; tell the reviewer the exact words before or with the commit): DropUpload counts every failed file except cancellations. Proposed words: one failure with no reason: "<file> didn't upload."; several: "<n> files didn't upload." then the first failure that has a reason ("<file>: <reason>"), or nothing more when none has one. Update the TODO question line "Create's drop message leaves some failures out" to match, and add a check line.
+8. N10 rest: the glass-swell CLAUDE.md row names the two other gaps (or say M7 closed them: rows 386 and 387 are the reviewer's c1 and c3; try the reviewer's exact plant `chain(from: start.flatMap(parent), ...)` in ClipHold.unclip first); TODO song-matching line titled in screen words ("Songs found for a friend's song or an import can come from another artist with a similar name (Drake Bell for Drake)") with its commit ids moved to the review sheet.
+9. Then A1 again (one credit type in Core) once the reviewer sends the 121-pair table.
+
+Owner questions still open: K7 album star, privacy wording and date, pink Reset button screenshot, which screen lags in Low Power Mode, Create upload count wording.
+
+## Tools that bit this chat
+
+- Every Bash call that runs swift needs `export PATH=/opt/backroom-tools/swift-6.2.4-RELEASE-ubuntu24.04/usr/bin:$PATH LINUX_SOURCEKIT_LIB_PATH=/opt/backroom-tools/swift-6.2.4-RELEASE-ubuntu24.04/usr/lib`, the background gate run too (without it 50 steps fail with "swiftc not found").
+- Gate worktree: /tmp/claude-0/s/216230636893/scratchpad/gatewt (`git checkout -q -f --detach <sha> && git clean -fdq -e .build`, then `AMR_GATE_LISTS="scripts/gate/portable.txt" ./gate.sh`). The scratchpad may be gone in a new chat: make a fresh worktree.
+- A plant run edits a Core file in place for minutes: never stash or edit Core or Tests while one runs (one plant came back "unbuilt" for that reason).
+- In zsh, `status` is read-only (a Monitor loop died on it), and `pgrep -f` matches the waiting loop's own command line.
+- A test variable set to a `Backroom/...` path fails tests-leave-app-tree-alone: write `app=Backroom` and `$app/...`.
+- After moving lines in a view, run `python3 scripts/design-map.py --write` (design-map fails on stale line numbers).
