@@ -24,11 +24,11 @@ struct SongShownTests {
         DownloadJobSnapshot(progress: progress, isCompleted: done, error: error)
     }
 
-    private func shown(_ item: MediaItem, job: DownloadJobSnapshot? = nil, saved: Bool = false,
+    private func shown(_ item: MediaItem, job: DownloadJobSnapshot? = nil, saved: Bool = false, gone: Bool = false,
                        _ state: SongShown.State = .init()) -> SongShown {
-        let status = TrackDownloadStatus.make(isOffline: !item.source.isStream,
+        let status = TrackDownloadStatus.make(isOffline: !item.source.isStream || saved,
                                               job: job, skipped: DownloadPlan.isPreviewOnly(item))
-        return SongShown.make(item, download: status, savedOnPhone: saved, in: state)
+        return SongShown.make(item, download: status, savedOnPhone: saved, audioGone: gone, in: state)
     }
 
     @Test func halfDownloadedAlbumIsAnsweredSongBySong() {
@@ -55,14 +55,16 @@ struct SongShownTests {
     }
 
     @Test func aFileOnThePhoneWinsOverAFailedJob() {
-        let song = SongShown.make(catalog("1"), download: .notDownloaded, savedOnPhone: true, in: .init())
+        let song = shown(catalog("1"), job: job(0.6, error: "link expired"), saved: true)
         #expect(song.download == .offline, "a song saved on the phone shows downloaded even when its job failed")
+        #expect(song.place == .saved, "and it is saved")
     }
 
     @Test func fileDeletedOutsideTheApp() {
         let item = file("/var/mobile/Music/a.m4a")
-        let state = SongShown.State(library: [SongKey.stable(item.id)], goneFiles: [SongKey.stable(item.id)])
-        let song = shown(item, saved: true, state)
+        let state = SongShown.State(library: [SongKey.stable(item.id)])
+        let song = shown(item, saved: true, gone: true, state)
+        #expect(shown(item, saved: true, state).place == .onPhone, "the same song with its file there is on the phone")
         #expect(song.place == .gone, "a library song whose file was deleted outside the app is gone")
         #expect(song.download == .offline, "a gone file keeps the local download answer until the next scan drops it")
     }
@@ -89,8 +91,8 @@ struct SongShownTests {
 
     @Test func regularEditionSavedThroughItsDeluxeTwin() {
         let regular = catalog("regular-1", trackID: "1001", album: "BULLY")
-        let albumCheck = TrackDownloadStatus.make(isOffline: false, job: nil)
-        let song = SongShown.make(regular, download: albumCheck, savedOnPhone: true, in: .init())
+        let playbackRule = TrackDownloadStatus.make(isOffline: true, job: nil)
+        let song = SongShown.make(regular, download: playbackRule, savedOnPhone: true, in: .init())
         #expect(song.download == .offline, "a regular song whose deluxe twin is saved shows downloaded, as playback plays it from the phone")
         #expect(song.place == .saved, "the twin's file counts as saved")
     }
@@ -110,7 +112,7 @@ struct SongShownTests {
         let kept = file("/private/var/mobile/Music/Old/a.m4a")
         #expect(shown(kept, saved: true).place == .historyOnly, "a file no longer in the library is history only")
         let deleted = file("/private/var/mobile/Music/Old/b.m4a")
-        #expect(shown(deleted, saved: true, .init(goneFiles: [deleted.id])).place == .gone, "a history song whose file is gone is gone")
+        #expect(shown(deleted, saved: true, gone: true).place == .gone, "a history song whose file is gone is gone")
         #expect(shown(catalog("9")).place == .online, "a streamed song from history stays online")
     }
 
@@ -125,6 +127,14 @@ struct SongShownTests {
         let song = shown(catalog("1"), job: nil, saved: false)
         #expect(song.download == .notDownloaded, "a job lost with the app and no file shows the arrow until the batch resumes")
         #expect(song.place == .online, "nothing half written counts as saved")
+    }
+
+    @Test func downloadIsShownAsGiven() {
+        let statuses: [TrackDownloadStatus] = [.offline, .downloading(0.3), .notDownloaded, .skipped]
+        for status in statuses {
+            #expect(SongShown.make(catalog("1"), download: status, savedOnPhone: false, in: .init()).download == status,
+                    "the download answer is shown as the downloads owner gives it")
+        }
     }
 
     @Test func previewOnlyVideoIsSkipped() {
