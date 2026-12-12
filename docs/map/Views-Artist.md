@@ -405,9 +405,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
-### libraryArtist (2 types)
+### libraryArtist (3 types)
 
 - ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:88`
+- LibraryState: `Backend/State/LibraryStateFiles.swift:4`
 - MediaItem: `Backend/Library/MediaLibrary.swift:64`
 
 ### load (16 types)

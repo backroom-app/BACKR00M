@@ -29,9 +29,6 @@ struct TrimManagerView: View {
             return max(r.headCut, r.tailCut) >= 1.0
         }
     }
-    /// Write-through result cache (file path → entry). Saved on disappear
-    /// and whenever scanning settles, so closing the view never loses work.
-    @State private var diskCache = LibraryState.SilenceMarks()
 
     enum TrimRowState: Equatable {
         case analyzing
@@ -159,7 +156,7 @@ struct TrimManagerView: View {
         .hidesToolbarBackground()
         .searchableWhen(scope == nil, text: $query)
         .task { startScan() }
-        .onDisappear { scanTask?.cancel(); scanTask = nil; LibraryState.shared.save(diskCache) }
+        .onDisappear { scanTask?.cancel(); scanTask = nil }
         .alert(trimMinCut >= 1.0 ? "Trim \(bigGapSongs.count) songs?" : "Trim \(silenceSongs.count) songs?", isPresented: $confirmTrimAll) {
             Button("Trim", role: .destructive) { trimAll() }
             Button("Cancel", role: .cancel) {}
@@ -185,12 +182,12 @@ struct TrimManagerView: View {
         snapshot = (scope == nil
                     ? local.sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
                     : local).map(\.id)
-        diskCache = LibraryState.shared.silenceMarks()
+        let saved = SilenceTrimmer.silenceResults(for: songs.compactMap(\.localFileURL))
         scannedCount = 0
         var queue: [MediaItem] = []
         for song in songs {
             if let url = song.localFileURL,
-               let result = validatedCache(for: url) {
+               let result = saved[url] {
                 states[song.id] = .ready(result)
                 scannedCount += 1
             } else {
@@ -218,7 +215,7 @@ struct TrimManagerView: View {
                         states[id] = .ready(result)
                         if let song = state.song(id),
                            let url = song.localFileURL {
-                            diskCache.record(result, for: url)
+                            SilenceTrimmer.recordSilence(result, for: url)
                         }
                     } else {
                         states[id] = .failed("Couldn't read audio")
@@ -233,13 +230,8 @@ struct TrimManagerView: View {
                     }
                 }
             }
-            LibraryState.shared.save(diskCache)
             scanTask = nil
         }
-    }
-
-    private func validatedCache(for url: URL) -> SilenceTrimmer.TrimResult? {
-        diskCache.result(for: url)
     }
 
     private func trimRow(_ song: MediaItem, place: BoxRowPlace) -> some View {
@@ -322,7 +314,7 @@ struct TrimManagerView: View {
                 return
             }
             states[song.id] = .ready(result)
-            diskCache.record(result, for: url)
+            SilenceTrimmer.recordSilence(result, for: url)
         }
     }
 
@@ -342,31 +334,30 @@ struct TrimManagerView: View {
                 guard let url = song.localFileURL,
                       case .ready(let result) = states[song.id],
                       result.cutsAnything else { continue }
-                guard validatedCache(for: url) == result else { analyze(song); continue }
+                guard SilenceTrimmer.silenceResult(for: url) == result else { analyze(song); continue }
                 states[song.id] = .trimming
                 do {
                     try await SilenceTrimmer.trimInPlace(song, result: result)
-                    diskCache.forget(url)
+                    SilenceTrimmer.forgetSilence(url)
                     states[song.id] = .trimmed
                 } catch {
                     states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
                 }
             }
             await LibraryState.shared.rescan()
-            LibraryState.shared.save(diskCache)
             trimmingAll = false
         }
     }
 
     private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult) {
         guard let url = song.localFileURL else { return }
-        guard validatedCache(for: url) == result else { analyze(song); return }
+        guard SilenceTrimmer.silenceResult(for: url) == result else { analyze(song); return }
         states[song.id] = .trimming
         Task {
             do {
                 try await SilenceTrimmer.trimInPlace(song, result: result)
                 await LibraryState.shared.rescan()
-                diskCache.forget(url)
+                SilenceTrimmer.forgetSilence(url)
                 states[song.id] = .trimmed
             } catch {
                 states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
