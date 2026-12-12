@@ -408,7 +408,7 @@ final class HistoryStore {
         guard !targets.isEmpty else {
             return conflicts.first.map { .failed("Can't undo: \($0)") } ?? .nothing("Nothing left to undo.")
         }
-        let applied = await PlaylistStore.shared.applyHistory(targets, kind: .undo, undoes: operationID)
+        let applied = await LibraryState.shared.applyHistory(.init(targets: targets, kind: .undo, undoes: operationID))
         guard applied else { return .failed("Some songs in this change are no longer known, so it was left as is.") }
         if undoOffer?.id == operationID { undoOffer = nil }
         return .done("Undone")
@@ -425,9 +425,9 @@ final class HistoryStore {
             if state(of: PlaylistStore.shared.playlist(header.playlistID)) == target {
                 return .nothing("This is already the current version.")
             }
-            let applied = await PlaylistStore.shared.applyHistory([(header.playlistID, target)], kind: .restore,
-                                                                  restoredFrom: revisionID,
-                                                                  label: label ?? header.at.formatted(date: .abbreviated, time: .shortened))
+            let applied = await LibraryState.shared.applyHistory(.init(
+                targets: [(header.playlistID, target)], kind: .restore, restoredFrom: revisionID,
+                label: label ?? header.at.formatted(date: .abbreviated, time: .shortened)))
             return applied ? .done("Restored") : .failed("Some songs in this version are no longer known.")
         }
     }
