@@ -5,7 +5,12 @@ enum DownloadFailure: String, Codable, Sendable, Equatable {
     case outOfSpace
 
     static func of(domain: String, code: Int) -> DownloadFailure {
-        .notFound
+        switch (domain, code) {
+        case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue), (NSPOSIXErrorDomain, Int(ENOSPC)):
+            .outOfSpace
+        default:
+            .notFound
+        }
     }
 }
 
@@ -30,12 +35,13 @@ enum DownloadPlan {
     }
 
     static func offersModules(outOfSpace: Int) -> Bool {
-        true
+        outOfSpace == 0
     }
 
     static func notice(failed: Int, outOfSpace: Int = 0, hasStreamingSource: Bool, automatic: Bool) -> Notice? {
         guard failed > 0, !automatic else { return nil }
         let songs: Notice = failed == 1 ? "1 song" : "\(failed) songs"
+        if outOfSpace > 0 { return "\(songs) didn't download: your iPhone is out of space." }
         return hasStreamingSource
             ? "\(songs) couldn't be found to download. Tap to open Modules."
             : "No streaming source for \(songs). Tap to open Modules."
