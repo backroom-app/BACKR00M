@@ -374,3 +374,5 @@ Backroom/Core/Playback/PlainReason.swift	case .cannotFindHost, .cannotConnectToH
 Backroom/Core/Playback/PlainReason.swift	.internationalRoamingOff].contains(code)	].contains(code)	PlainReasonTests	review M6: roaming switched off is not read as offline
 Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.dropFirst()[...cell].filter(\.clips).map(\.id)	ClipReleaseTests	review M7 (c1): the view the row sits in is skipped, so it still cuts off the swell
 Backroom/Core/Shared/ClipRelease.swift	        weak var view: View?	        var view: View?	ClipReleaseTests	review M7 (c3): the hold keeps a row's list cells alive after the list let them go
+Backroom/Core/Shared/ClipRelease.swift	        putBack()	        _ = held	ClipReleaseTests	review M7 (v11): a row that leaves the window keeps its cell unclipped, so a reused cell keeps square corners
+Backroom/Core/Shared/ClipRelease.swift	guard inWindow else { return [] }	guard true else { return [] }	ClipReleaseTests	review M7: a row leaving the window unclips its old cell again
