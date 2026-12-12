@@ -143,7 +143,7 @@ struct ArchiveView: View {
         }
         selection.subtract(ids)
         reload()
-        Task { await MediaLibrary.shared.refresh(forceScan: true) }
+        Task { await LibraryState.shared.rescan() }
     }
 
     private func delete(_ ids: Set<String>) {
