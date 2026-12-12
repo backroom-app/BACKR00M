@@ -11,40 +11,47 @@ guard() {
 import os, re, sys
 
 TAKES_TOUCHES = {
-    "AirPlayRoutePicker": "the system AirPlay button",
-    "DotMenuButton": "a menu button",
-    "TapMenuButton": "a menu button",
-    "NativeDotsMenu": "a menu button",
-    "SkipSwipeAnchor": "holds the Now Playing skip swipe",
-    "TrackTitleLabel": "a UILabel, which takes no touches itself",
-    "AppleBackdropView": "the Metal backdrop drawn behind Now Playing",
-    "LoopingVideoView": "a moving cover's player",
+    "AirPlayRoutePicker": ("Views/NowPlaying/AirPlayRoutePicker.swift", "the system AirPlay button"),
+    "DotMenuButton": ("Views/NowPlaying/PlaybackMenuContent.swift", "a menu button"),
+    "TapMenuButton": ("Views/NowPlaying/PlaybackMenuContent.swift", "a menu button"),
+    "NativeDotsMenu": ("Views/Shared/NativeDotsMenu.swift", "a menu button"),
+    "SkipSwipeAnchor": ("Views/NowPlaying/LNPopupSkipInstaller.swift", "holds the Now Playing skip swipe"),
+    "TrackTitleLabel": ("Views/Album/AlbumSongRow.swift", "a UILabel, which takes no touches itself"),
+    "AppleBackdropView": ("Views/NowPlaying/AppleBackdropView.swift", "the Metal backdrop drawn behind Now Playing"),
+    "LoopingVideoView": ("Views/Shared/AnimatedCover.swift", "a moving cover's player"),
 }
 
 HOLDS_CONTROLLER = {
-    "MiniPlayerSlot": "holds the Now Playing mini player, which takes touches",
-    "AlbumZoomProbe": "its controller's view is a TouchlessView (ProbeController.loadView)",
+    "MiniPlayerSlot": ("Views/NowPlaying/NativeNowPlaying.swift", "holds the Now Playing mini player, which takes touches"),
 }
-TOUCHLESS_CONTROLLER = {"AlbumZoomProbe"}
 
+BASES = {
+    "TouchlessRepresentable": "UIViewRepresentable",
+    "TouchlessControllerRepresentable": "UIViewControllerRepresentable",
+}
+BASE_FILE = "Views/Shared/TouchlessView.swift"
+EXEMPT = ("Views/MCUI/", "Views/Settings/Chroma/")
+
+root = sys.argv[1]
+if not os.path.isdir(root):
+    print(f"{root}: no such folder, so no probe was read")
+    sys.exit(1)
 files = []
-for root in sys.argv[1:]:
-    if os.path.isfile(root):
-        files.append(root)
-        continue
-    for d, _, names in os.walk(root):
-        for n in names:
-            path = os.path.join(d, n)
-            if n.endswith(".swift") and "/Views/MCUI/" not in path and "/Chroma/" not in path:
-                files.append(path)
+for d, _, names in os.walk(root):
+    for n in names:
+        path = os.path.join(d, n)
+        rel = os.path.relpath(path, root)
+        if n.endswith(".swift") and not rel.startswith(EXEMPT):
+            files.append((path, rel))
+if not files:
+    print(f"{root}: no Swift files, so no probe was read")
+    sys.exit(1)
 
 DECL = re.compile(r"\b(struct|class|enum|actor|extension|protocol)\s+([\w.]+)\s*(?:<[^>{]*>)?\s*:\s*([^{]*)\{")
-PLAIN = re.compile(r"\b(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
-CONTROLLER = re.compile(r"\b(?:SwiftUI\s*\.\s*)?UIViewControllerRepresentable\b")
-TOUCHLESS_ROOT = re.compile(r"\bview\s*=\s*TouchlessView\(\)")
-ANY = re.compile(r"\b(?:UIViewRepresentable|UIViewControllerRepresentable|TouchlessRepresentable)\b")
-ALIAS = re.compile(r"\btypealias\s+(\w+)\s*=\s*(?:SwiftUI\s*\.\s*)?UIViewRepresentable\b")
+WORD = re.compile(r"\b(UIViewRepresentable|UIViewControllerRepresentable)\b")
 HAND = re.compile(r"isUserInteractionEnabled\s*=\s*false")
+LISTED = {**{n: ("view", f, why) for n, (f, why) in TAKES_TOUCHES.items()},
+          **{n: ("controller", f, why) for n, (f, why) in HOLDS_CONTROLLER.items()}}
 
 def body(t, start):
     depth = 0
@@ -57,38 +64,52 @@ def body(t, start):
                 return i
     return len(t)
 
+def known(rel, m, words):
+    kind, name, kinds = m.group(1), m.group(2), m.group(3)
+    found = WORD.findall(kinds)
+    if len(found) != 1 or words != found:
+        return False
+    if kind == "protocol":
+        return rel == BASE_FILE and BASES.get(name) == found[0]
+    if kind != "struct" or name not in LISTED:
+        return False
+    what, place, _ = LISTED[name]
+    plain = "UIViewRepresentable" if what == "view" else "UIViewControllerRepresentable"
+    return rel == place and found[0] == plain and re.fullmatch(r"\s*(SwiftUI\s*\.\s*)?" + plain + r"\s*", kinds) is not None
+
 bad = []
-for f in files:
+declared = {}
+for f, rel in files:
     t = open(f).read()
-    for m in ALIAS.finditer(t):
-        line = t.count("\n", 0, m.start()) + 1
-        bad.append(f"{f}:{line}: {m.group(1)} renames UIViewRepresentable, so a probe could take touches without being named here")
+    allowed = set()
     for m in DECL.finditer(t):
-        kind, name, kinds = m.group(1), m.group(2).split(".")[-1], m.group(3)
-        if not ANY.search(kinds):
-            continue
         line = t.count("\n", 0, m.start()) + 1
-        if kind == "protocol":
-            if not (name == "TouchlessRepresentable" and f.endswith("Views/Shared/TouchlessView.swift")):
-                bad.append(f"{f}:{line}: {name} is a second kind of representable; probes are TouchlessRepresentable")
+        name = m.group(2).split(".")[-1]
+        if m.group(1) == "struct" and name in LISTED:
+            declared.setdefault(name, []).append(f"{f}:{line}")
+        words = WORD.findall(m.group(3))
+        if words and known(rel, m, words):
+            allowed.add(m.start(3) + m.group(3).find(words[0]))
+        if words or re.search(r"\bTouchless(Controller)?Representable\b", m.group(3)):
+            text = t[m.start():body(t, m.end() - 1)]
+            if HAND.search(text):
+                bad.append(f"{f}:{line}: {name} turns touches off by hand; build its view on TouchlessView")
+    for w in WORD.finditer(t):
+        if w.start() in allowed:
             continue
-        text = t[m.start():body(t, m.end() - 1)]
-        if HAND.search(text):
-            bad.append(f"{f}:{line}: {name} turns touches off by hand; build its view on TouchlessView")
-        if CONTROLLER.search(kinds):
-            if name not in HOLDS_CONTROLLER:
-                bad.append(f"{f}:{line}: {name} is a UIViewControllerRepresentable, so its controller's view can take touches; give it a TouchlessView root (loadView) and list it, or list why it takes touches (review c, rootcause-4)")
-            elif name in TOUCHLESS_CONTROLLER and not TOUCHLESS_ROOT.search(text):
-                bad.append(f"{f}:{line}: {name} is listed as touchless, but its controller's loadView does not set view = TouchlessView()")
-        if PLAIN.search(kinds) and name not in TAKES_TOUCHES:
-            bad.append(f"{f}:{line}: {name} is a UIViewRepresentable, so its view can take touches; make it a TouchlessRepresentable (the compiler then needs a TouchlessView) or list why it takes touches")
+        line = t.count("\n", 0, w.start()) + 1
+        bad.append(f"{f}:{line}: names {w.group(1)} outside a listed declaration (an alias, a composition, an extension or a type not listed), so its view or its controller's view can take touches; make it a TouchlessRepresentable or TouchlessControllerRepresentable (the compiler then needs a TouchlessView or a TouchlessController), or list why it takes touches with its file (review c, rootcause-4, M9)")
+for name, places in declared.items():
+    if len(places) > 1:
+        bad.append(f"{', '.join(places)}: {name} is declared more than once; a listed name stands for one view in one file")
 for b in bad:
     print(b)
 sys.exit(1 if bad else 0)
 PY
 }
 
-cat > $tmpdir/Bad.swift <<'SWIFT'
+mkdir -p $tmpdir/bad/Views/Shared $tmpdir/bad/Views/NowPlaying $tmpdir/bad/Views/MCUIOther $tmpdir/bad/Views/Other/Chroma
+cat > $tmpdir/bad/Views/Shared/Bad.swift <<'SWIFT'
 import SwiftUI
 
 struct FinderProbe: UIViewRepresentable {
@@ -135,12 +156,76 @@ extension LaterHost: SwiftUI.UIViewControllerRepresentable {
 struct AlbumZoomProbe: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> ProbeController { ProbeController() }
     func updateUIViewController(_ probe: ProbeController, context: Context) {}
-    final class ProbeController: UIViewController {}
+    final class ProbeController: UIViewController {
+        override func loadView() {
+            view = TouchlessView()
+        }
+    }
 }
 
 typealias Representable = UIViewRepresentable
+typealias Host = UIViewControllerRepresentable
+typealias Both = View & UIViewControllerRepresentable
+
+enum Kinds {
+    typealias Nested = SwiftUI.UIViewControllerRepresentable
+}
+
+struct AliasHost: Host {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+struct MiniPlayerSlot: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+struct TwoKinds: UIViewRepresentable, Equatable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+}
 SWIFT
-cat > $tmpdir/Good.swift <<'SWIFT'
+cat > $tmpdir/bad/Views/NowPlaying/AirPlayRoutePicker.swift <<'SWIFT'
+import SwiftUI
+
+struct AirPlayRoutePicker: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView { UIView() }
+    func updateUIView(_ uiView: UIView, context: Context) {}
+}
+
+extension AirPlayRoutePicker {
+    typealias Again = UIViewRepresentable
+}
+SWIFT
+cat > $tmpdir/bad/Views/NowPlaying/NativeNowPlaying.swift <<'SWIFT'
+import SwiftUI
+
+struct MiniPlayerSlot: UIViewControllerRepresentable {
+    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+    func updateUIViewController(_ controller: UIViewController, context: Context) {}
+}
+
+enum Elsewhere {
+    struct MiniPlayerSlot: UIViewControllerRepresentable {
+        func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+        func updateUIViewController(_ controller: UIViewController, context: Context) {}
+    }
+}
+SWIFT
+cat > $tmpdir/bad/Views/MCUIOther/Slipped.swift <<'SWIFT'
+struct SlippedProbe: UIViewRepresentable {}
+SWIFT
+cat > $tmpdir/bad/Views/Other/Chroma/Slipped.swift <<'SWIFT'
+struct ChromaNamedProbe: UIViewRepresentable {}
+SWIFT
+
+mkdir -p $tmpdir/good/Views/Shared $tmpdir/good/Views/NowPlaying $tmpdir/good/Views/Album $tmpdir/good/Views/MCUI $tmpdir/good/Views/Settings/Chroma
+cat > $tmpdir/good/Views/Shared/TouchlessView.swift <<'SWIFT'
+protocol TouchlessRepresentable: UIViewRepresentable where UIViewType: TouchlessView {}
+protocol TouchlessControllerRepresentable: UIViewControllerRepresentable where UIViewControllerType: TouchlessController {}
+SWIFT
+cat > $tmpdir/good/Views/Shared/Probes.swift <<'SWIFT'
 import SwiftUI
 
 struct FinderProbe: TouchlessRepresentable {
@@ -153,45 +238,65 @@ struct ZoomSource<Content: View>: TouchlessRepresentable {
     func makeUIView(context: Context) -> TouchlessView { TouchlessView() }
     func updateUIView(_ uiView: TouchlessView, context: Context) {}
 }
+SWIFT
+cat > $tmpdir/good/Views/NowPlaying/AirPlayRoutePicker.swift <<'SWIFT'
+import SwiftUI
 
 struct AirPlayRoutePicker: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView { UIView() }
+    func makeUIView(context: UIViewRepresentableContext<Self>) -> UIView { UIView() }
     func updateUIView(_ uiView: UIView, context: Context) {}
 }
+SWIFT
+cat > $tmpdir/good/Views/NowPlaying/NativeNowPlaying.swift <<'SWIFT'
+import SwiftUI
 
-struct MiniPlayerSlot: UIViewControllerRepresentable {
-    func makeUIViewController(context: Context) -> UIViewController { UIViewController() }
+struct MiniPlayerSlot: SwiftUI.UIViewControllerRepresentable {
+    func makeUIViewController(context: UIViewControllerRepresentableContext<Self>) -> UIViewController { UIViewController() }
     func updateUIViewController(_ controller: UIViewController, context: Context) {}
 }
+SWIFT
+cat > $tmpdir/good/Views/Album/AlbumZoomPush.swift <<'SWIFT'
+import SwiftUI
 
-private struct AlbumZoomProbe: UIViewControllerRepresentable {
+private struct AlbumZoomProbe: TouchlessControllerRepresentable {
     func makeUIViewController(context: Context) -> ProbeController { ProbeController() }
     func updateUIViewController(_ probe: ProbeController, context: Context) {}
-    final class ProbeController: UIViewController {
-        override func loadView() {
-            view = TouchlessView()
-        }
-    }
+    final class ProbeController: TouchlessController {}
 }
 SWIFT
+cat > $tmpdir/good/Views/MCUI/Port.swift <<'SWIFT'
+struct PortHost: UIViewControllerRepresentable {}
+SWIFT
+cat > $tmpdir/good/Views/Settings/Chroma/Port.swift <<'SWIFT'
+struct ChromaView: UIViewRepresentable {}
+SWIFT
 
-out=$(guard $tmpdir/Bad.swift)
-for want in 'FinderProbe is a UIViewRepresentable' 'LaterProbe is a UIViewRepresentable' 'SpelledProbe is a UIViewRepresentable' \
-    'HandProbe turns touches off by hand' 'QuietRepresentable is a second kind' 'Representable renames UIViewRepresentable'; do
-  [[ $out == *$want* ]] || { print -r -- "the check misses: $want"; fail=1 }
+out=$(guard $tmpdir/bad)
+for want in 'Bad.swift:3: names UIViewRepresentable' 'Bad.swift:11: names UIViewRepresentable' 'Bad.swift:16: names UIViewRepresentable' \
+    'HandProbe turns touches off by hand' 'Bad.swift:30: names UIViewRepresentable' 'Bad.swift:54: names UIViewRepresentable' \
+    'Bad.swift:72: names UIViewRepresentable'; do
+  [[ $out == *$want* ]] || { print -r -- "FAIL the check misses: $want"; fail=1 }
 done
-for want in 'HostProbe is a UIViewControllerRepresentable' 'LaterHost is a UIViewControllerRepresentable' \
-    'AlbumZoomProbe is listed as touchless, but'; do
-  [[ $out == *$want* ]] || { print -r -- "the check misses: $want"; fail=1 }
+for want in 'Bad.swift:32: names UIViewControllerRepresentable' 'Bad.swift:39: names UIViewControllerRepresentable' \
+    'Bad.swift:44: names UIViewControllerRepresentable' 'Bad.swift:55: names UIViewControllerRepresentable' \
+    'Bad.swift:56: names UIViewControllerRepresentable' 'Bad.swift:59: names UIViewControllerRepresentable' \
+    'Bad.swift:67: names UIViewControllerRepresentable' 'AirPlayRoutePicker.swift:9: names UIViewRepresentable' \
+    'Slipped.swift:1: names UIViewRepresentable' 'MiniPlayerSlot is declared more than once'; do
+  [[ $out == *$want* ]] || { print -r -- "FAIL the check misses: $want"; fail=1 }
 done
-out=$(guard $tmpdir/Good.swift) || { print -r -- "the check flags probes that are TouchlessRepresentable, or a listed view:"; print -r -- "$out"; fail=1 }
+[[ $(print -r -- "$out" | grep -c 'Slipped.swift:1: names') == 2 ]] || { print -r -- "FAIL the check skips a folder named like MCUI or Chroma that is not the port"; fail=1 }
+out=$(guard $tmpdir/good) || { print -r -- "FAIL the check flags probes that are TouchlessRepresentable or TouchlessControllerRepresentable, a listed view in its file, or the ports:"; print -r -- "$out"; fail=1 }
+out=$(guard $tmpdir/none 2>&1) && { print -r -- "FAIL the check passes a folder that is not there"; fail=1 }
+mkdir -p $tmpdir/empty
+out=$(guard $tmpdir/empty 2>&1) && { print -r -- "FAIL the check passes a folder with no Swift files"; fail=1 }
 
 if [[ ! -f $touchless ]]; then
-  print "No TouchlessView: probes (views that only find or mark something) need one base that can't take touches (review K1)"
+  print "FAIL no TouchlessView: probes (views that only find or mark something) need one base that can't take touches (review K1)"
   exit 1
 fi
+grep -qE '^class TouchlessController: UIViewController' $touchless || { print -r -- "FAIL no TouchlessController: a controller probe needs a base whose view is always a TouchlessView, checked by the compiler (review M9)"; fail=1 }
 others=$(grep -E '^import ' $touchless | grep -vxE 'import (UIKit|SwiftUI)')
-[[ -z $others ]] || { print -r -- "TouchlessView imports more than UIKit and SwiftUI, so the stand-in can't build it: $others"; fail=1 }
+[[ -z $others ]] || { print -r -- "FAIL TouchlessView imports more than UIKit and SwiftUI, so the stand-in can't build it: $others"; fail=1 }
 sed -E 's/^import (UIKit|SwiftUI)$/import Foundation/' $touchless > $tmpdir/TouchlessView.swift
 
 if swiftc -suppress-warnings -o $tmpdir/touchless $stand/StandIn.swift $tmpdir/TouchlessView.swift $stand/main.swift >$tmpdir/build.log 2>&1; then
@@ -214,6 +319,12 @@ refused "a view built on TouchlessView turns touches back on" \
   'final class Open: TouchlessView { override var isUserInteractionEnabled: Bool { get { true } set {} } }' "overrides a 'final'"
 refused "a TouchlessRepresentable makes a view that can take touches" \
   'struct Plain: TouchlessRepresentable { func makeUIView(context: Context) -> UIView { UIView(frame: .zero) }; func updateUIView(_ uiView: UIView, context: Context) {} }' "inherit from 'TouchlessView'"
+refused "a controller built on TouchlessController loads another view" \
+  'final class Open: TouchlessController { override func loadView() { super.loadView() } }' "overrides a 'final'"
+refused "a controller built on TouchlessController swaps its view" \
+  'final class Open: TouchlessController { override var view: UIView! { get { UIView(frame: .zero) } set {} } }' "overrides a 'final'"
+refused "a TouchlessControllerRepresentable holds a controller whose view can take touches" \
+  'struct Plain: TouchlessControllerRepresentable { func makeUIViewController(context: Context) -> UIViewController { UIViewController() }; func updateUIViewController(_ controller: UIViewController, context: Context) {} }' "inherit from 'TouchlessController'"
 
-out=$(guard Backroom) || { print "Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1, review2-4):"; print -r -- "$out"; fail=1 }
+out=$(guard $app) || { print "Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1, review2-4, M9):"; print -r -- "$out"; fail=1 }
 exit $fail
