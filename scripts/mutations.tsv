@@ -354,3 +354,8 @@ Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(
 Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
 Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
 Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify
+Backroom/Core/Shared/BarMotion.swift	let inner = pairs.dropFirst().dropLast()	let inner = pairs.dropLast()	BarWatchTests	review M1 (v1): the curve starts from the timing function's fixed first point instead of its first control point
+Backroom/Core/Shared/BarMotion.swift	x2: end.x, y2: end.y)	x2: end.y, y2: end.x)	BarWatchTests	review M1 (v4): the second control point's x and y are swapped
+Backroom/Core/Shared/BarMotion.swift	guard points.count == 4, points.allSatisfy	guard points.count >= 3, points.allSatisfy	BarWatchTests	review M1: a curve read with a point missing is copied as a curve
+Backroom/Core/Shared/BarMotion.swift	x2: curve.x2, y2: curve.y2, seconds: found.seconds)	x2: curve.x1, y2: curve.y2, seconds: found.seconds)	BarWatchTests	review M1 (b5): the bar's curve is copied with its first x in place of its second
+Backroom/Core/Shared/BarMotion.swift	Move(key: key, spring: spring, curve: curve(points: points), seconds: seconds)	Move(key: key, spring: spring, curve: curve(points: points), seconds: 0)	BarWatchTests	review M1 (v2): the bar's move is read with no length, so the row snaps
