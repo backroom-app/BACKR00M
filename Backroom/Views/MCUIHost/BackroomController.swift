@@ -120,7 +120,7 @@ struct MCUIArtworkTile: View {
     @ObservedObject var player: PlaybackCoordinator
     let trackID: MediaItem.ID?
 
-    private var cover: SongCover.Shown {
+    private var cover: Covers.Shown {
         guard let trackID, let track = player.currentTrack, track.id == trackID else { return .none }
         return player.displayCover(for: track)
     }

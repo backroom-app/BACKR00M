@@ -44,17 +44,13 @@ struct OnlineArtistView: View {
     /// gates this any more; a miss keeps the plain name (the feature spec's
     /// fallback). Cached on disk per artist ID.
     @State private var logoFile: URL?
-    @State private var logoImage: UIImage?
+    @State private var logoImage: CoverPicture?
     @ObservedObject private var shelves = ArtistSectionStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
     @State private var library: LocalArtistSections?
     @State private var editingSections = false
     @State private var showsAll = false
     private let state = LibraryState.shared
-
-    private static func logoKey(_ file: URL) -> ImageKey {
-        ImageKey(source: ImageSource(file), pixels: 0, variant: .plain)
-    }
 
     init(artist: OnlineArtist) {
         self.artist = artist
@@ -73,7 +69,7 @@ struct OnlineArtistView: View {
         _page = State(initialValue: content.page)
         let cachedLogo = ArtistLogo.cachedFile(artistID: artist.artistID)
         _logoFile = State(initialValue: cachedLogo)
-        _logoImage = State(initialValue: cachedLogo.flatMap { ImageStore.shared.image(Self.logoKey($0)) })
+        _logoImage = State(initialValue: cachedLogo.flatMap { Covers.image($0, pixels: 1200) })
         _isLoading = State(initialValue: false)
     }
 
@@ -267,13 +263,13 @@ struct OnlineArtistView: View {
                 // Always on (owner decision): the artist's own lettering is
                 // not a feature you can switch off, so the only condition
                 // left is whether we HAVE a logo file.
-                if let logoImage {
+                if let logo = logoImage?.uiImage {
                     // The artist's own lettering (same asset the reference app
                     // shows). Cap the visual width at the trace text slot so
                     // a wide wordmark never collides with the play FAB; the
                     // lettering itself keeps its true aspect. Crossfades in —
                     // the plain name below never disappears first.
-                    Image(uiImage: logoImage)
+                    Image(uiImage: logo)
                         .resizable()
                         .scaledToFit()
                         .frame(height: Design.Artist.logoHeight)
@@ -300,7 +296,7 @@ struct OnlineArtistView: View {
             }
         }
         // Logo arrival crossfade (downloads land after the page paints).
-        .animation(.easeInOut(duration: 0.3), value: logoImage)
+        .animation(.easeInOut(duration: 0.3), value: logoImage?.uiImage)
         .frame(height: Design.Artist.heroHeight)
         .clipped()
         .ignoresSafeArea(edges: .top)
@@ -1068,17 +1064,13 @@ struct OnlineArtistView: View {
             logoImage = nil
             return
         }
-        let key = Self.logoKey(file)
-        if let hit = ImageStore.shared.image(key) {
+        if Covers.has(file, pixels: 1200), let hit = Covers.image(file, pixels: 1200) {
             logoImage = hit
             return
         }
-        let payload = await ImageStore.shared.load(key) {
-            guard let image = ImageStore.decodeFile(atPath: file.path, maxPixel: 1200) else { return nil }
-            return ImageResult(ImagePayload(image), from: .disk)
-        }
+        let loaded = await Covers.load(file, pixels: 1200)
         guard !Task.isCancelled else { return }
-        logoImage = payload?.image
+        logoImage = loaded
     }
 
     private func play(_ song: MediaItem) {
