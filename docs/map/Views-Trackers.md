@@ -246,22 +246,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:783`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### item (19 types)
+### item (20 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:120`
+- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:684`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
+- Song: `Backend/Models/Models.swift:64`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -319,7 +320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
-- Song: `Backend/Models/Models.swift:65`
+- Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
@@ -352,7 +353,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:251`
+- LibraryState: `Backend/State/LibraryState.swift:258`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`

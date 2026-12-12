@@ -19,7 +19,8 @@ struct FavoritesView: View {
                  durationSeconds: SongLength.whole(track.duration),
                  backendIndex: index,
                  sourceID: track.id,
-                 discNumber: nil)
+                 discNumber: nil,
+                 item: track)
         }
         let totalMinutes = Int(items.map(\.duration).compactMap(SongLength.usable).reduce(0, +) / 60)
         let label = songs.count == 1 ? "song" : "songs"

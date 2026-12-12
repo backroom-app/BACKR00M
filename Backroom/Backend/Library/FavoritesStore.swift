@@ -26,7 +26,8 @@ final class FavoritesStore: ObservableObject {
     var songIDs: Set<String> { songIDShelf.value }
     var storedItems: [MediaItem] { storedItemShelf.value }
 
-    init(_ write: borrowing LibraryWrite) {
+    init(_ write: borrowing LibraryWrite,
+         libraryCopy: (MediaItem) -> URL? = { OfflineDownloadManager.libraryURL(forRemoteID: $0.id) }) {
         let ids: Set<String>
         let movedIDs: Bool
         if let keys = Self.savedIDs.value {
@@ -51,6 +52,10 @@ final class FavoritesStore: ObservableObject {
         shownShelf = LibraryShelf(write, [:], saved: nil)
         forwarding = [songIDShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() },
                       storedItemShelf.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }]
+        for item in storedItems where item.source.isStream {
+            guard let file = libraryCopy(item) else { continue }
+            moveDownloaded(write, streamIDs: [item.id], to: FavoriteMove.copy(of: item, at: file))
+        }
         LibraryMirrors.watch(self)
     }
 
@@ -109,6 +114,15 @@ final class FavoritesStore: ObservableObject {
         }
         songIDShelf.set(write, ids)
         storedItemShelf.set(write, items)
+    }
+
+    func moveDownloaded(_ write: borrowing LibraryWrite, streamIDs: [String], to copy: MediaItem) {
+        let now = FavoriteMove.Favorites(keys: songIDs, order: storedItems.map(\.id))
+        let next = FavoriteMove.downloaded(now, streamIDs: streamIDs, as: copy.id)
+        guard next != now else { return }
+        let byID = Dictionary(storedItems.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        songIDShelf.set(write, next.keys)
+        storedItemShelf.set(write, next.order.compactMap { $0 == copy.id ? copy : byID[$0] })
     }
 
     func remember(_ write: borrowing LibraryWrite, _ items: [MediaItem]) {
