@@ -5,7 +5,7 @@ struct LoadingRingView: View {
 
     var body: some View {
         TimelineView(.animation) { timeline in
-            let shape = LoadingRing.transform(at: timeline.date.timeIntervalSinceReferenceDate, side: side)
+            let shape = LoadingRing.transform(on: timeline.date, side: side)
             GlassRing(band: side * Design.Shared.loadingRingBand)
                 .frame(width: side, height: side)
                 .transformEffect(CGAffineTransform(a: shape.a, b: shape.b, c: shape.c, d: shape.d, tx: shape.tx, ty: shape.ty))

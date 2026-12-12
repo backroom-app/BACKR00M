@@ -55,6 +55,10 @@ enum LoadingRing {
         transform(pose(at: time), side: side)
     }
 
+    static func transform(on date: Date, side: Double) -> Transform {
+        transform(at: date.timeIntervalSinceReferenceDate, side: side)
+    }
+
     static func transform(_ pose: Pose, side: Double) -> Transform {
         let spinCos = cos(pose.spin), spinSin = sin(pose.spin)
         let lean = cos(pose.tip)
