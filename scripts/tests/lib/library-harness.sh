@@ -35,9 +35,9 @@ library_harness() {
       "$app/Backend/State/LibraryShelf.swift" "$app/Backend/Library/PlaylistStore.swift" "$app/Backend/Library/FavoritesStore.swift"
       $lib/real-stores-stubs.swift)
     mkdir -p $dir/combine
-    swiftc -swift-version 6 -parse-as-library -emit-module -module-name Combine -emit-module-path $dir/combine/Combine.swiftmodule \
-      $lib/combine-stand-in.swift >$dir/combine/build.log 2>&1 || { print -r -- "FAIL: the Combine stand-in does not build"; cat $dir/combine/build.log; return 1 }
-    harness_flags=(-I $dir/combine)
+    swiftc -swift-version 6 -parse-as-library -emit-library -static -emit-module -module-name Combine -emit-module-path $dir/combine/Combine.swiftmodule \
+      -o $dir/combine/libCombine.a $lib/combine-stand-in.swift >$dir/combine/build.log 2>&1 || { print -r -- "FAIL: the Combine stand-in does not build"; cat $dir/combine/build.log; return 1 }
+    harness_flags=(-I $dir/combine -L $dir/combine -lCombine)
     harness_probes=$app/Debug/LibraryWriteProbes.swift
   fi
 }
