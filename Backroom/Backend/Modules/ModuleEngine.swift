@@ -88,7 +88,7 @@ final class ModuleEngine {
         let nativeFetch: @convention(block) (String, String, JSValue) -> Void = { [weak namespace] urlString, optsJSON, callback in
             let callbackBox = JSValueBox(callback)
             guard let url = Self.webURL(urlString) else {
-                DispatchQueue.main.async {
+                Work.onMain {
                     callbackBox.value.call(withArguments: [
                         "fetch: only http(s) URLs are allowed" as NSString, NSNull(),
                     ])
@@ -96,7 +96,7 @@ final class ModuleEngine {
                 return
             }
             guard namespace?.isStopped == false else {
-                DispatchQueue.main.async {
+                Work.onMain {
                     callbackBox.value.call(withArguments: [
                         "fetch: the module was removed" as NSString, NSNull(),
                     ])
@@ -105,7 +105,7 @@ final class ModuleEngine {
             }
             let opts = (try? JSONSerialization.jsonObject(with: Data(optsJSON.utf8))) as? [String: Any] ?? [:]
             Self.startFetch(url: url, options: opts, session: session) { answer in
-                DispatchQueue.main.async {
+                Work.onMain {
                     switch answer {
                     case .success(let reply):
                         callbackBox.value.call(withArguments: [NSNull(), reply.meta as NSString, reply.body as NSString])
@@ -121,7 +121,7 @@ final class ModuleEngine {
         func storage(_ key: String, _ callback: JSValue, _ work: (String) -> [Any]) {
             let callbackBox = JSValueBox(callback)
             guard let prefix = namespace.prefix, !namespace.isStopped else {
-                DispatchQueue.main.async {
+                Work.onMain {
                     callbackBox.value.call(withArguments: ["AsyncStorage: module not loaded yet" as NSString, NSNull()])
                 }
                 return
@@ -129,7 +129,7 @@ final class ModuleEngine {
             let answer: [Any] = self.sealPlainStorage()
                 ? work(ModuleOrigin.stored(key, in: prefix))
                 : [Self.storageLocked as NSString, NSNull()]
-            DispatchQueue.main.async { callbackBox.value.call(withArguments: answer) }
+            Work.onMain { callbackBox.value.call(withArguments: answer) }
         }
         let nativeGet: @convention(block) (String, JSValue) -> Void = { key, callback in
             storage(key, callback) { full in [NSNull(), KeychainStore.fileValue(account: full).map { $0 as Any } ?? NSNull()] }
