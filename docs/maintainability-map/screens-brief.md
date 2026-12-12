@@ -4,7 +4,7 @@ Code facts below were read at commit 6dd9b6ce. Check each line number again befo
 
 0. FILES TO KNOW BEFORE YOU EDIT
 - CLAUDE.md (the rules table) and TODO.md.
-- .github/workflows/screens.yml. Today it builds Debug for the simulator, installs, launches once and takes ONE `simctl io screenshot` in the step "Launch and take one picture" (lines 76-88). That picture shows the terms screen. The matrix has macos-15 with Xcode 26.3 (the baseline) and macos-26 with the newest Xcode (`early: true`, continue-on-error), lines 15-24. The job's own limit is 75 minutes (:25).
+- .github/workflows/screens.yml. Today it builds Debug for the simulator, installs, launches once and takes ONE `simctl io screenshot` in the step "Launch and take one picture" (lines 76-88). That picture shows the terms screen. The matrix has macos-15-intel with Xcode 26.3 (the baseline; the arm macos-15 image often gave no runner) and macos-26 with the newest Xcode (`early: true`, continue-on-error), lines 15-24. The job's own limit is 75 minutes (:25).
 - Backroom/Debug/LaunchHooks.swift:52-81 (`argument`, `homePage`, `tab`).
 - Backroom/Views/Onboarding/OnboardingView.swift:377-412 (FirstLaunchView and TermsGate).
 - Backroom/App/BackroomApp.swift:1-30 (init), 86-92 (the stderr pattern) and 198-242 (the root view).
@@ -163,7 +163,7 @@ Every line is written with `FileHandle.standardError.write(Data((line + "\n").ut
 - Comparison cost. Every compare (shot to shot, and pass 1 to pass 2) first compares the two PNG files byte for byte; with the status bar override working this is the common path and costs nothing. Only when the bytes differ is a shot decoded, and each shot is decoded at most once: its decode gives the SHA-256 of its rows below the mask, kept with the shot, and every later compare uses those hashes. A full decode in pure Python takes about 6 s for one 1206×2622 picture (measured on Linux), so at most 7 decodes per screen per pass in the worst case. index.txt records, per screen, how many shots took the slow path.
 - Proof on every run. Pass 2 repeats the whole list from fresh installs. The job fails and names every screen whose pass 2 picture differs from pass 1 outside the mask, and uploads both copies. Equality is exact: a difference is a finding to fix at its cause, never a tolerance.
 - screens/index.txt. Its head, written before the first screen: the real commit, device name, runtime, `ImageOS` and `ImageVersion` of the runner, the simulator's locale and region (`simctl spawn <udid> defaults read -g AppleLocale`, "unknown" if that fails) and the time zone (`simctl spawn <udid> date +%Z`, "unknown" if that fails). Then one line per screen and pass, appended as soon as that screen ends: name, pass, result (ready, or the fail reason), SHA-256 of the PNG file, matched shot index, slow-path count, network probe result. After pass 2, one line per screen: pass-2 equal yes/no.
-- The two matrix legs are never compared with each other. macos-15 with Xcode 26.3 is the baseline. macos-26 stays continue-on-error.
+- The two matrix legs are never compared with each other. macos-15-intel with Xcode 26.3 is the baseline. macos-26 stays continue-on-error.
 - Step 3 (before and after pictures) is not part of this unit, but nothing here may block its shape: both commits are built and pictured in ONE job, on one device and one runtime, and compared there with the same compare routine. Hashes from different runs or image versions are never compared.
 
 8. THE HOST DRIVER: scripts/screens/take.py
@@ -247,7 +247,7 @@ Not part of this unit, for the writer's queue: every CI build stamps `<hash>+dir
 7. Run core-package.sh and screen-marks.test.sh on Linux; push and read the Screens job: its picture exists and pass 2 equals pass 1.
 
 13. WHERE THE OWNER LOOKS
-- The Screens run's artifact `screens-macos-15`, folder `pass1`, one PNG per name that `take.py names` prints.
+- The Screens run's artifact `screens-macos-15-intel`, folder `pass1`, one PNG per name that `take.py names` prints.
 - The main chat downloads it and shows the owner the pictures. The writer tells the main chat the run id as soon as the first real pictures exist.
 - index.txt in the same artifact says, per screen, whether pass 2 matched.
 
