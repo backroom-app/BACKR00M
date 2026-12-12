@@ -113,8 +113,9 @@ enum ArtworkLimits {
         var changes: Bool { everything || keptForOthers != nil || !names.isEmpty }
     }
 
-    static func motionLeft(forgetting moduleID: String, servedMotion: Bool, owners: [String: String], albums: [String: String],
+    static func motionLeft(forgetting moduleID: String, servedMotion: Bool?, owners: [String: String], albums: [String: String],
                            othersServeMotion: Bool) -> MotionLeft {
+        let servedMotion = servedMotion ?? true
         let names = Set(owners.filter { $0.value == moduleID }.keys)
         guard servedMotion || !names.isEmpty else {
             return MotionLeft(everything: false, names: [], keptForOthers: nil, owners: owners, albums: albums)
