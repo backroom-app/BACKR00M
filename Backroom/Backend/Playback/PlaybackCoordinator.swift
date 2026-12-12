@@ -177,10 +177,9 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reportPlayFailure(_ error: Error, for track: MediaItem) {
-        let online = NetworkPath.isOnline
-        guard let notice = PlainReason.playFailure(error, provider: sourceName(for: track), online: online) else { return }
-        if online == false || PlainReason.isOffline(error) { waitingForNetwork = true }
-        Toast.show(notice)
+        guard let report = PlainReason.report(error, provider: sourceName(for: track), online: NetworkPath.isOnline) else { return }
+        if report.waitsForNetwork { waitingForNetwork = true }
+        Toast.show(report.notice)
     }
 
     private func sourceName(for track: MediaItem) -> String? {

@@ -313,6 +313,7 @@ scripts/tests/artist-photo-sources.test.sh
 python3 scripts/selection-border-only.py
 scripts/tests/selection-border-only.test.sh
 scripts/tests/reaction-sheet.test.sh
+scripts/tests/play-failure-toast.test.sh
 scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
 scripts/tests/history-sessions.test.sh
