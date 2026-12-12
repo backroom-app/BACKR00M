@@ -15,9 +15,14 @@ enum Activity {
 }
 
 enum Work {
-    final class Lane: Sendable {
-        func write(_ body: @escaping @Sendable () -> Void) { body() }
-        func flush() async {}
+    final class Lane: @unchecked Sendable {
+        private var pending: [@Sendable () -> Void] = []
+        func write(_ body: @escaping @Sendable () -> Void) { pending.append(body) }
+        func flush() async {
+            let queued = pending
+            pending = []
+            queued.forEach { $0() }
+        }
     }
     static let io = Lane()
 }
