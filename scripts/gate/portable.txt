@@ -223,6 +223,7 @@ scripts/website-asset-version.sh
 zsh scripts/tests/website-asset-version.test.sh
 scripts/tests/song-preview.test.sh
 scripts/tests/project-files-in-git.test.sh
+scripts/project-files-in-git.sh
 scripts/lnpopup-no-new-uses.sh
 scripts/tests/home-page-by-name.test.sh
 scripts/tests/settings-push.test.sh
