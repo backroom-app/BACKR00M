@@ -1814,7 +1814,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/Library/SongShown.swift:34`
+- SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -1828,7 +1828,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:319`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -1859,7 +1859,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -2100,7 +2100,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
+- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -2159,6 +2159,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:57`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:111`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:209`
+
+### filePath (2 types)
+
+- SongKey: `Core/Library/SongKey.swift:24`
+- TrackInfoPopoverView.AudioSpecs: `Views/NowPlaying/TrackInfoPopoverView.swift:25`
 
 ### filter (2 types)
 
@@ -2415,7 +2420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
-- SongShown: `Core/Library/SongShown.swift:48`
+- SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:24`
 
 ### makeBody (7 types)
@@ -2571,13 +2576,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:56`
 - SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:400`
 
-### path (8 types)
+### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
+- SongKey.Place: `Core/Library/SongKey.swift:37`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
@@ -2759,7 +2765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongRow: `Views/Album/AlbumSongRow.swift:22`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:229`
 
-### shown (17 types)
+### shown (18 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -2770,6 +2776,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Store/ImageStore.swift:69`
+- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
@@ -2927,7 +2934,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:379`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:370`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
@@ -2944,7 +2951,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:57`
 
-### version (14 types)
+### version (15 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -2956,6 +2963,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
 - StorePolicy: `Backend/Store/Store.swift:13`
@@ -2991,7 +2999,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:420`
+- LibraryState: `Backend/State/LibraryState.swift:424`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
 
