@@ -87,4 +87,20 @@ struct DefaultModulesTests {
         #expect(DefaultModules.offering(youTube, to: []) == [youTube])
         #expect(DefaultModules.offering(youTube, to: [youTube]) == [youTube], "recorded once")
     }
+
+    @Test func neverRecordedIsReadAsNeverRecorded() {
+        var asked: [String] = []
+        let plan = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, stored: { key in asked.append(key); return nil }, busy: false)
+        #expect(ids(plan).isEmpty, "a phone that had modules and no record gets none: a missing record is not an empty one (review c, guards-6)")
+        #expect(plan.offered == [youTube, web])
+        #expect(asked == [DefaultModules.offeredKey])
+        let recorded = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, stored: { _ in [] }, busy: false)
+        #expect(ids(recorded) == [youTube, web], "an empty record this build wrote still installs both")
+    }
+
+    @Test func offeringAddsToTheStoredRecord() {
+        #expect(DefaultModules.offering(web, stored: { _ in [youTube] }) == [youTube, web])
+        #expect(DefaultModules.offering(youTube, stored: { _ in nil }) == [youTube], "no record yet starts one")
+        #expect(DefaultModules.offeredKey == "AMRDefaultModulesOffered.v1", "the record keeps its name, so phones keep what they were offered")
+    }
 }
