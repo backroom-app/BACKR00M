@@ -43,7 +43,7 @@ guard	scripts/sheet-heights.sh	old	47224973
 guard	scripts/one-playlist-diff.sh	old	482bd536	scope widened to Backroom/Core; planted probe caught
 guard	node --test supabase/workers/weekly-recap/index.test.mjs	old	47224973	
 guard	scripts/artwork-download-one-path.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
-guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift); deleted with its test and baseline
+guard	scripts/release-nslog.sh	compiler	7557e15e	rung 3: NSLog and NSLogv unavailable (Core/Shared/Unavailable.swift), proven on iOS by must-not-compile-ios in IPA run 48928893888; deleted with its test and baseline
 guard	scripts/sealed-store-not-in-documents.sh	old	47224973	
 guard	scripts/no-secret-in-settings.sh	old	47224973	
 guard	scripts/create-own-session.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
@@ -107,7 +107,7 @@ lint	no_raw_font_size	old	c50467b5	nested numbers caught; 6 stale baseline entri
 lint	no_fixed_nonce	old	47224973	
 lint	one_mediaitem_copy	old	47224973	
 lint	one_stream_check	old	47224973	
-lint	one_cover_artist	final	A6	baseline 8 -> 0 (seven sites call coverArtist, one entry was stale); stays a lint: hiding albumArtistName would touch every reader
+lint	one_cover_artist	final	5fa601cd	baseline 8 -> 0 (seven sites call coverArtist, one entry was stale); stays a lint: hiding albumArtistName would touch every reader
 lint	no_task_sleep	old	47224973	
 lint	settings_in_settings_file	old	47224973	
 lint	no_inline_regex_compile	old	47224973	
