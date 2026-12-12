@@ -103,9 +103,11 @@ need "$album" 'ArtworkLimits.motionMissKeys(albumID: albumID, album: albumTitle,
 print -r -- "$album" | grep -A1 -F 'guard let albumID else {' | grep -qF 'if Task.isCancelled { return nil }' || { print -r -- "FAIL an album page or Now Playing lookup cancelled while the Apple album is looked up is remembered as a 15-minute miss"; fail=1 }
 remembered=$(body remember $motion)
 need "$remembered" 'refusals.put(true, for: key)' "a motion cover refused for its size is remembered only in memory, so every launch downloads it again"
-need "$remembered" 'noMotion[key] = Date()' "a motion cover that could not be fetched is not remembered"
+need "$remembered" 'noMotion.missed(key, now: Date())' "a motion cover that could not be fetched is not remembered"
 missed=$(body recentlyMissed $motion)
-need "$missed" 'ArtworkLimits.motionMissSeconds' "a missing motion cover is remembered for no set time"
+need "$missed" 'if !noMotion.mayTry(key, now: now) { return true }' "a missing motion cover is not checked before the module is asked"
+need "$(body freshMisses $motion)" 'CacheMisses(firstWait: ArtworkLimits.motionMissSeconds, longestWait: ArtworkLimits.motionMissSeconds)' "a missing motion cover is remembered for no set time"
+need "$(cat $motion)" 'private var noMotion = AnimatedArtworkService.freshMisses()' "a missing motion cover is remembered for no set time"
 need "$missed" 'if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }' "a refusal saved in an earlier launch is not read back, or a lookup with no refusal in memory reads the disk again for the same key every time"
 never "$missed" 'await refusals.restore(key)' "a lookup with no refusal in memory reads the disk again for the same key every time"
 need "$remembered" 'notRefused.remove(key)' "a refusal recorded after its key was read from disk is not read back once memory drops it"
@@ -172,7 +174,7 @@ served=$(print -r -- "$uninstall" | grep -nF 'let servedMotion = installed.first
 forget=$(body forget $motion)
 misses=$(body forgetMisses $motion)
 need "$misses" 'refusals.invalidateAll()' "a motion cover refused under one module stays refused for a week after another module that could serve it is installed"
-need "$misses" 'noMotion = [:]' "a motion cover missed under one module is not asked for from the module installed next"
+need "$misses" 'noMotion = Self.freshMisses()' "a motion cover missed under one module is not asked for from the module installed next"
 cleared=$(print -r -- "$forget" | grep -nF 'if servedMotion != false || left.changes { forgetMisses() }' | head -1 | cut -d: -f1)
 early=$(print -r -- "$forget" | grep -nF 'guard left.changes else { return }' | head -1 | cut -d: -f1)
 [[ -n $cleared && -n $early && $cleared -lt $early ]] || { print -r -- "FAIL uninstalling the motion cover module keeps its refusals for a week"; fail=1 }
