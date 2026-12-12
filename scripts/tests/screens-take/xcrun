@@ -1,0 +1,134 @@
+#!/usr/bin/env python3
+import json
+import os
+import signal
+import struct
+import sys
+import zlib
+
+state = os.environ["FAKE_STATE"]
+scenario = json.load(open(os.path.join(state, "scenario.json")))
+args = sys.argv[1:]
+
+
+def log(line):
+    with open(os.path.join(state, "calls.log"), "a") as f:
+        f.write(line + "\n")
+
+
+def read(name, default=""):
+    try:
+        return open(os.path.join(state, name)).read()
+    except OSError:
+        return default
+
+
+def keep(name, value):
+    with open(os.path.join(state, name), "w") as f:
+        f.write(value)
+
+
+def plan(name, number):
+    return scenario.get("screens", {}).get(name, {}).get(str(number), {})
+
+
+def chunk(kind, data):
+    return struct.pack(">I", len(data)) + kind + data + struct.pack(">I", zlib.crc32(kind + data) & 0xFFFFFFFF)
+
+
+def paeth(a, b, c):
+    p = a + b - c
+    pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+    return a if pa <= pb and pa <= pc else b if pb <= pc else c
+
+
+def png(spec):
+    width, height = 4, 6
+    rows = [bytearray([40, 80, 120] * width) for _ in range(height)]
+    for x, y, rgb in spec.get("px", []):
+        rows[y][x * 3:x * 3 + 3] = bytes(rgb)
+    out = bytearray()
+    prior = bytearray(width * 3)
+    for y, row in enumerate(rows):
+        kind = y % 5 if spec.get("filters") == "mixed" else 0
+        line = bytearray()
+        for i, v in enumerate(row):
+            a = row[i - 3] if i >= 3 else 0
+            b = prior[i]
+            c = prior[i - 3] if i >= 3 else 0
+            base = [0, a, b, (a + b) >> 1, paeth(a, b, c)][kind]
+            line.append((v - base) & 255)
+        out += bytes([kind]) + line
+        prior = row
+    data = b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0))
+    if spec.get("meta"):
+        data += chunk(b"tEXt", b"Comment\x00" + spec["meta"].encode())
+    return data + chunk(b"IDAT", zlib.compress(bytes(out))) + chunk(b"IEND", b"")
+
+
+def wait_forever():
+    while True:
+        signal.pause()
+
+
+if args[:1] == ["simctl"]:
+    sub = args[1:]
+    if sub[:1] == ["bootstatus"]:
+        log("bootstatus")
+    elif sub[:1] == ["status_bar"]:
+        log("status_bar " + " ".join(sub[2:]))
+    elif sub[:2] == ["list", "devices"]:
+        print(json.dumps({"devices": {"com.apple.CoreSimulator.SimRuntime.iOS-26-3": [{"udid": os.environ["FAKE_UDID"], "name": "iPhone Fake"}]}}))
+    elif sub[:1] == ["spawn"]:
+        print("en_US" if "defaults" in sub else "UTC")
+    elif sub[:1] == ["uninstall"]:
+        lines = read(os.path.join(os.environ["FAKE_OUT"], "index.txt")).count("\n")
+        log("uninstall index=%d" % lines)
+    elif sub[:1] == ["keychain"] and sub[2:] == ["reset"]:
+        log("keychain reset")
+        if scenario.get("keychain_fails"):
+            print("keychain reset is not supported", file=sys.stderr)
+            sys.exit(1)
+    elif sub[:1] == ["install"]:
+        log("install")
+    elif sub[:1] == ["launch"]:
+        name = sub[-1]
+        number = int(read("launches-" + name, "0")) + 1
+        keep("launches-" + name, str(number))
+        keep("current", "%s %d" % (name, number))
+        keep("pid", str(os.getpid()))
+        log("launch %s %s" % (name, " ".join(sub[1:4])))
+        step = plan(name, number)
+        if step.get("ignores_terminate"):
+            signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        writes = step.get("writes", [])
+        first = "%s: %d\n" % (sub[-3], os.getpid())
+        writes = [first + writes[0]] + writes[1:] if writes else [first]
+        for w in writes:
+            os.write(1, w.encode())
+        if step.get("ends"):
+            sys.exit(0)
+        wait_forever()
+    elif sub[:1] == ["io"] and sub[2:3] == ["screenshot"]:
+        name, number = read("current").split()
+        count = int(read("shots-%s-%s" % (name, number), "0")) + 1
+        keep("shots-%s-%s" % (name, number), str(count))
+        log("screenshot %s %d" % (name, count))
+        shots = plan(name, number).get("shots", [{}])
+        spec = shots[min(count, len(shots)) - 1]
+        if spec == "hang":
+            wait_forever()
+        with open(sub[3], "wb") as f:
+            f.write(png(spec))
+    elif sub[:1] == ["terminate"]:
+        log("terminate")
+        try:
+            os.kill(int(read("pid")), signal.SIGTERM)
+        except (ValueError, OSError):
+            pass
+    else:
+        log("unknown " + " ".join(sub))
+        sys.exit(3)
+else:
+    log("unknown " + " ".join(args))
+    sys.exit(3)
