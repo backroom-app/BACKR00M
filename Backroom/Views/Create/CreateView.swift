@@ -388,7 +388,7 @@ private struct CreateDropsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 0) {
+            LazyVGrid(columns: columns, spacing: Design.Create.dropTileBottom) {
                 newDropTile
                 ForEach(drops) { drop in
                     NavigationLink(value: drop) { dropCell(drop) }
@@ -472,7 +472,6 @@ private struct CreateDropsView: View {
                 Text(" ").font(.system(size: Design.TextSize.footnote)).padding(.top, Design.Space.xxs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, Design.Create.dropTileBottom)
         }
         .buttonStyle(.plain)
     }
@@ -492,7 +491,6 @@ private struct CreateDropsView: View {
                 .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, Design.Create.dropTileBottom)
     }
 
     private func load() async {
