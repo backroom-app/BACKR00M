@@ -281,3 +281,11 @@ Backroom/Core/Support/NamedScreen.swift	} else if let changed = tick.changed {	}
 Backroom/Core/Support/NamedScreen.swift	case .settings: true	case .settings: false	NamedScreenTests	the settings screen never pushes Settings
 Backroom/Core/Support/NamedScreen.swift	case .social: .social	case .social: .library	NamedScreenTests	the social screen starts on the Library page
 Backroom/Core/Support/NamedScreen.swift	case .inbox: .via(start: .social, action: .openInbox, mark: .inbox)	case .inbox: .direct(.inbox)	NamedScreenTests	the inbox screen waits for an inbox nothing opens
+Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https" ||	url.scheme == "https" ||	LibraryImportTests	review Z6: a link whose https scheme is in capitals (HTTPS://) is refused
+Backroom/Core/Import/LibraryImportFile.swift	|| url.scheme?.lowercased() == "http",	|| url.scheme == "http",	LibraryImportTests	review Z5: a link whose http scheme is in capitals (HTTP://) is refused
+Backroom/Core/Import/LibraryImportFile.swift	raw.count <= 64	true	LibraryImportTests	review Z6: a playlist id of any length (65 letters and more) is read
+Backroom/Core/Import/LibraryImportFile.swift	($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber || $0 == "-")	LibraryImportTests	review Z6: a playlist id with a dash is read
+Backroom/Core/Import/LibraryImportFile.swift	let ok = !raw.isEmpty && raw.count	let ok = raw.count	LibraryImportTests	review Z6: spotify:playlist: with no id gives an empty id
+Backroom/Core/Import/LibraryImportFile.swift	parts.firstIndex(of: "playlist")	parts.lastIndex(of: "playlist")	LibraryImportTests	review Z6: the id is taken after the last playlist in the path
+Backroom/Core/Import/LibraryImportFile.swift	|| url.scheme?.lowercased() == "http",	,	LibraryImportTests	review Z5: an http Spotify link is refused
+Backroom/Core/Import/LibraryImportFile.swift	|| url.scheme?.lowercased() == "http",	|| url.scheme?.lowercased().hasPrefix("http") == true,	LibraryImportTests	review Z5: a scheme that only starts with http (httpx) is read
