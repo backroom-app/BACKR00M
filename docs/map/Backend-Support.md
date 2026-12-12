@@ -437,14 +437,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -912,7 +912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1148`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -972,11 +972,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### status (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
-- AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:283`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### subject (2 types)
@@ -1031,4 +1031,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
 - LibraryState: `Backend/State/LibraryState.swift:433`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
+- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

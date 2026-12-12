@@ -394,14 +394,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:81`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:77`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -682,7 +682,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### symbol (3 types)
 
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:92`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:88`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
 - TourStep: `Views/Onboarding/Tour.swift:32`
 

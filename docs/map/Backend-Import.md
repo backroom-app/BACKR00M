@@ -108,11 +108,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### phase (9 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:51`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:75`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:100`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`

@@ -179,10 +179,10 @@ struct NowPlayingScreen: View {
             // fresh random per reader). Repeat-one has no next card
             // (it replays); previous wraps to the tail under repeat-all.
             let swipePrevious = player.previewPrevious().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), rating: LibraryState.shared.shown($0).rating)
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), shown: LibraryState.shared.shown($0))
             }
             let swipeNext = player.previewNext().map {
-                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), rating: LibraryState.shared.shown($0).rating)
+                SwipePreview(title: $0.title, artists: ContentView.subtitle(for: $0), shown: LibraryState.shared.shown($0))
             }
             NowPlayingView(
                 song: missingSong ? Song(number: song.number, title: "Now Playing", durationSeconds: song.durationSeconds, backendIndex: song.backendIndex, sourceID: song.sourceID, discNumber: song.discNumber, unnumbered: song.unnumbered) : song,

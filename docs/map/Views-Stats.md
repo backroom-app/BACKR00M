@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Stats`: 4 files, 11 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (10), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
+Uses types from: Views-Shared (25), Core-Shared (15), Backend-Library (9), Core-Library (3), Debug (3), Views-Artist (3), Views-History (3), Views-Library (3), Views-Onboarding (3), Backend-History (1), Backend-LastFM (1), Backend-Playback (1), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Stats (1), Core-Support (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
 Its types are used from: Views-Album (2), App (1), Views-Shared (1).
 
@@ -72,9 +72,9 @@ Declared: `Views/Stats/RadioView.swift:56`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsChromeState, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsChromeState, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
-- `var body: some View` (Views/Stats/RadioView.swift:172)
+- `var body: some View` (Views/Stats/RadioView.swift:171)
 
 ### StatsChromeState (class)
 
@@ -82,7 +82,7 @@ Declared: `Views/Stats/RadioView.swift:9`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, MediaLibrary, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, RadioView, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, ArtistPageView, ArtistPhotoView, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow, RadioView, SafeLog, ShareKit, ShareText, SlidingPageTitle, StartPlayback, StatNumberRow, StatsDaily, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSwipeTip, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Stats/RadioView.swift:10)
 - `private(set) var hidden` (Views/Stats/RadioView.swift:11)
@@ -358,12 +358,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (22 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:54`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:78`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:103`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
