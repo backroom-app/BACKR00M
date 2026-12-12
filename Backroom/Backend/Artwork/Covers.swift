@@ -130,15 +130,7 @@ extension Covers {
     @discardableResult
     static func motion(for song: MediaItem) async -> URL? {
         await AnimatedArtworkService.shared.prepare(for: song)
-        return motionNow(for: song)
-    }
-
-    static func motionNow(for song: MediaItem) -> URL? {
-        AnimatedArtworkService.shared.motionAssetURL(for: song)
-    }
-
-    static func lockScreenMotion(for song: MediaItem) -> MPMediaItemAnimatedArtwork? {
-        AnimatedArtworkService.shared.cachedArtwork(for: song)
+        return AnimatedArtworkService.shared.motionAssetURL(for: song)
     }
 
     static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL? {
@@ -269,13 +261,13 @@ extension Covers {
     static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool,
                                  at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork? {
         let slot = LockScreenSlot.resolve(
-            motionReady: motionNow(for: song) != nil,
+            motionReady: AnimatedArtworkService.shared.motionAssetURL(for: song) != nil,
             lyricsOwn: LyricVideoStore.shared.ownsAnimatedSlot(lyrics: lyrics),
             lyricsPending: lyricsPending,
             lyricVideo: {
                 LyricVideoStore.shared.slotArtwork(for: song, at: time, lyrics: lyrics, playing: playing)
             },
-            cover: { lockScreenMotion(for: song) })
+            cover: { AnimatedArtworkService.shared.cachedArtwork(for: song) })
         switch slot {
         case .lyricVideo(let video):
             noteMoving("video \(song.id)")
@@ -306,7 +298,7 @@ extension Covers {
 
     static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval) {
         LyricVideoStore.shared.renderUnlessReady(track: song, lyrics: lyrics, duration: duration, motion: nil)
-        if let motion = motionNow(for: song) {
+        if let motion = AnimatedArtworkService.shared.motionAssetURL(for: song) {
             LyricVideoStore.shared.renderUnlessReady(track: song, lyrics: lyrics, duration: duration, motion: motion)
         }
     }
