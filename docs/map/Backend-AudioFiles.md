@@ -1,8 +1,8 @@
 # Backend-AudioFiles
 
-Folder `Backroom/Backend/AudioFiles`: 3 files, 5 types, 35 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/AudioFiles`: 3 files, 5 types, 39 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (2), Core-AudioFiles (2), Core-Models (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-State (1), Backend-Work (1).
+Uses types from: Backend-Library (2), Backend-Store (2), Core-AudioFiles (2), Core-Models (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-State (1), Backend-Work (1).
 
 Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplicates (1), Backend-Library (1), Views-NowPlaying (1).
 
@@ -10,7 +10,7 @@ Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplica
 
 - `Backend/AudioFiles/AudioFileFormat.swift`: AudioFileFormat, AudioFileFormat (extension)
 - `Backend/AudioFiles/AudioSpecs.swift`: AudioSpecs
-- `Backend/AudioFiles/SilenceTrimmer.swift`: SilenceTrimmer, SilenceTrimmer.TrimError, SilenceTrimmer.TrimResult
+- `Backend/AudioFiles/SilenceTrimmer.swift`: SilenceTrimmer, SilenceTrimmer (extension), SilenceTrimmer.TrimError, SilenceTrimmer.TrimResult
 
 ## Types
 
@@ -57,17 +57,21 @@ Uses: AudioEnvelope, MediaItem, SameRecording, Store, StorePolicy
 
 ### SilenceTrimmer (enum)
 
-Declared: `Backend/AudioFiles/SilenceTrimmer.swift:5`
+Declared: `Backend/AudioFiles/SilenceTrimmer.swift:5`; extended: `Backend/AudioFiles/SilenceTrimmer.swift:250`
 
-Used by 2 files: `Backend/Library/DatabaseStore.swift` 2, `Views/Settings/TrimManagerView.swift` 11
+Used by 2 files: `Backend/Library/DatabaseStore.swift` 2, `Views/Settings/TrimManagerView.swift` 15
 
-Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, Work
+Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, Work
 
 - `static let rulesVersion` (Backend/AudioFiles/SilenceTrimmer.swift:6)
 - `static func analyze(url: URL) async -> TrimResult?` (Backend/AudioFiles/SilenceTrimmer.swift:22)
 - `static func trim(url: URL, headCut: Double, tailCut: Double) async throws -> URL` (Backend/AudioFiles/SilenceTrimmer.swift:188)
 - `static func trimInPlace(_ song: MediaItem, result: TrimResult) async throws` (Backend/AudioFiles/SilenceTrimmer.swift:222)
 - `static func lyricOffset(was offset: TimeInterval, afterHeadCut headCut: Double) -> TimeInterval` (Backend/AudioFiles/SilenceTrimmer.swift:231)
+- `static func silenceResult(for url: URL) -> TrimResult?` (Backend/AudioFiles/SilenceTrimmer.swift:251)
+- `static func silenceResults(for urls: [URL]) -> [URL: TrimResult]` (Backend/AudioFiles/SilenceTrimmer.swift:255)
+- `static func recordSilence(_ result: TrimResult, for url: URL)` (Backend/AudioFiles/SilenceTrimmer.swift:267)
+- `static func forgetSilence(_ url: URL)` (Backend/AudioFiles/SilenceTrimmer.swift:276)
 
 ### SilenceTrimmer.TrimError (enum)
 
@@ -75,7 +79,7 @@ Declared: `Backend/AudioFiles/SilenceTrimmer.swift:235`
 
 Used by: no other file.
 
-Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimResult, Work
+Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimResult, Work
 
 Cases: unsupportedFormat, nothingToKeep, exportFailed
 
@@ -85,9 +89,9 @@ Cases: unsupportedFormat, nothingToKeep, exportFailed
 
 Declared: `Backend/AudioFiles/SilenceTrimmer.swift:11`
 
-Used by 1 files: `Views/Settings/TrimManagerView.swift` 6
+Used by 1 files: `Views/Settings/TrimManagerView.swift` 3
 
-Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimError, Work
+Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimError, Work
 
 - `let headCut: Double` (Backend/AudioFiles/SilenceTrimmer.swift:12)
 - `let tailCut: Double` (Backend/AudioFiles/SilenceTrimmer.swift:13)
@@ -148,7 +152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
-- SearchError: `Backend/Search/SearchProvider.swift:173`
+- SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### fileExtension (2 types)
@@ -173,9 +177,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### load (16 types)
+### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`

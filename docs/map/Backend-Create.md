@@ -464,7 +464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:195`
+- HomeUnread: `Views/Library/LibraryView.swift:184`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -497,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
-- SearchError: `Backend/Search/SearchProvider.swift:173`
+- SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### expiry (2 types)
@@ -511,18 +511,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
-### failed (5 types)
+### failed (6 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
+- LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
 ### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:272`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
@@ -575,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:819`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:266`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 
 ### message (21 types)
 
@@ -642,7 +643,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
-- LibraryWriter: `Backend/State/LibraryState.swift:71`
+- LibraryWriter: `Backend/State/LibraryState.swift:74`
 
 ### remove (14 types)
 
@@ -685,7 +686,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:203`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:205`
 
 ### signOut (2 types)
 
@@ -742,7 +743,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:664`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:661`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
@@ -753,7 +754,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:264`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`

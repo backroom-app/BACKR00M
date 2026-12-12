@@ -1,14 +1,100 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 1 files, 1 types, 5 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 2 files, 11 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Stats (1).
+Uses types from: Core-Models (1).
+
+Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5).
 
 ## Files
 
+- `Core/Stats/PlayStats.swift`: AlbumStats, ArtistStats, PlayStats, PlayedStats, PlayedStats (extension), SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 - `Core/Stats/StatsGraphHold.swift`: StatsGraphHold
 
 ## Types
+
+### AlbumStats (struct)
+
+Declared: `Core/Stats/PlayStats.swift:67`
+
+Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 4
+
+Uses: ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `let id: String` (Core/Stats/PlayStats.swift:68)
+- `let albumTitle: String` (Core/Stats/PlayStats.swift:69)
+- `let artistName: String` (Core/Stats/PlayStats.swift:70)
+- `let artworkURL: URL?` (Core/Stats/PlayStats.swift:71)
+- `let playCount: Int` (Core/Stats/PlayStats.swift:72)
+- `let seconds: TimeInterval` (Core/Stats/PlayStats.swift:73)
+
+### ArtistStats (struct)
+
+Declared: `Core/Stats/PlayStats.swift:52`
+
+Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 2
+
+Uses: AlbumStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `var id: String` (Core/Stats/PlayStats.swift:53)
+- `let artistName: String` (Core/Stats/PlayStats.swift:54)
+- `let artworkURL: URL?` (Core/Stats/PlayStats.swift:55)
+- `let playCount: Int` (Core/Stats/PlayStats.swift:56)
+- `let seconds: TimeInterval` (Core/Stats/PlayStats.swift:57)
+
+### PlayStats (struct)
+
+Declared: `Core/Stats/PlayStats.swift:113`
+
+Used by 1 files: `Backend/History/PlayHistory.swift` 2
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `let summary: StatsSummary` (Core/Stats/PlayStats.swift:114)
+- `let days: [StatsDay]` (Core/Stats/PlayStats.swift:115)
+- `static let empty` (Core/Stats/PlayStats.swift:117)
+
+### PlayedStats (protocol)
+
+Declared: `Core/Stats/PlayStats.swift:3`; extended: `Core/Stats/PlayStats.swift:8`
+
+Used by 1 files: `Backend/Library/PlayHistoryStore.swift` 1
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `var playCount: Int` (Core/Stats/PlayStats.swift:4)
+- `var seconds: TimeInterval` (Core/Stats/PlayStats.swift:5)
+- `var minutes: Int` (Core/Stats/PlayStats.swift:9)
+
+### SongStats (struct)
+
+Declared: `Core/Stats/PlayStats.swift:60`
+
+Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 2
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `var id: String` (Core/Stats/PlayStats.swift:61)
+- `let track: MediaItem` (Core/Stats/PlayStats.swift:62)
+- `let playCount: Int` (Core/Stats/PlayStats.swift:63)
+- `let seconds: TimeInterval` (Core/Stats/PlayStats.swift:64)
+
+### StatsDay (struct)
+
+Declared: `Core/Stats/PlayStats.swift:99`
+
+Used by 3 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 6
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
+
+- `let id: Int` (Core/Stats/PlayStats.swift:100)
+- `let start: Date` (Core/Stats/PlayStats.swift:101)
+- `let end: Date` (Core/Stats/PlayStats.swift:102)
+- `let seconds: Double` (Core/Stats/PlayStats.swift:103)
+- `let artists: [StatsRanked]` (Core/Stats/PlayStats.swift:104)
+- `let albums: [StatsRanked]` (Core/Stats/PlayStats.swift:105)
+- `let songs: [StatsRanked]` (Core/Stats/PlayStats.swift:106)
+- `var range: DateInterval` (Core/Stats/PlayStats.swift:108)
 
 ### StatsGraphHold (enum)
 
@@ -22,9 +108,127 @@ Used by 1 files: `Views/Stats/StatsGraph.swift` 5
 - `static func center(of bar: Int, width: CGFloat, count: Int) -> CGFloat` (Core/Stats/StatsGraphHold.swift:12)
 - `static func cardLeft(center: CGFloat, width: CGFloat, card: CGFloat, overhang: CGFloat) -> CGFloat` (Core/Stats/StatsGraphHold.swift:16)
 
+### StatsRanked (struct)
+
+Declared: `Core/Stats/PlayStats.swift:93`
+
+Used by 2 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/StatsGraph.swift` 1
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsSortMetric, StatsSummary, StatsWindow
+
+- `let name: String` (Core/Stats/PlayStats.swift:94)
+- `let plays: Int` (Core/Stats/PlayStats.swift:95)
+- `let artworkURL: URL?` (Core/Stats/PlayStats.swift:96)
+
+### StatsSortMetric (enum)
+
+Declared: `Core/Stats/PlayStats.swift:45`
+
+Used by 1 files: `Backend/Library/PlayHistoryStore.swift` 1
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSummary, StatsWindow
+
+Cases: minutes, streams
+
+- `var id: String` (Core/Stats/PlayStats.swift:49)
+
+### StatsSummary (struct)
+
+Declared: `Core/Stats/PlayStats.swift:76`
+
+Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 2, `Views/Stats/RadioView.swift` 8
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsWindow
+
+- `let totalMinutes: Int` (Core/Stats/PlayStats.swift:77)
+- `let totalSeconds: TimeInterval` (Core/Stats/PlayStats.swift:78)
+- `let totalStreams: Int` (Core/Stats/PlayStats.swift:79)
+- `let uniqueSongs: Int` (Core/Stats/PlayStats.swift:80)
+- `let uniqueArtists: Int` (Core/Stats/PlayStats.swift:81)
+- `let uniqueAlbums: Int` (Core/Stats/PlayStats.swift:82)
+- `let streakDays: Int` (Core/Stats/PlayStats.swift:83)
+- `let topArtists: [ArtistStats]` (Core/Stats/PlayStats.swift:84)
+- `let topSongs: [SongStats]` (Core/Stats/PlayStats.swift:85)
+- `let topAlbums: [AlbumStats]` (Core/Stats/PlayStats.swift:86)
+- `static let empty` (Core/Stats/PlayStats.swift:88)
+
+### StatsWindow (enum)
+
+Declared: `Core/Stats/PlayStats.swift:12`
+
+Used by 5 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/StatsDaily.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 4, `Views/Stats/StatsGraph.swift` 1
+
+Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary
+
+Cases: days7, months1, months3, months6, months12, lifetime
+
+- `var id: String` (Core/Stats/PlayStats.swift:20)
+- `var shortLabel: String` (Core/Stats/PlayStats.swift:22)
+- `func cutoff(from now: Date) -> Date?` (Core/Stats/PlayStats.swift:33)
+
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### albumTitle (9 types)
+
+- AlbumDetailView.SongDuplicate: `Views/Album/AlbumDetailView.swift:67`
+- AlbumStats: `Core/Stats/PlayStats.swift:69`
+- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
+- FileTags: `Core/Library/FileTags.swift:6`
+- MediaItem: `Core/Models/MusicModels.swift:26`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:667`
+- ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
+- VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
+- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
+
+### albums (12 types)
+
+- ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
+- ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
+- LibraryState: `Backend/State/LibraryState.swift:265`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
+- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
+- SearchService: `Backend/Search/SearchService.swift:25`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
+- StatsDay: `Core/Stats/PlayStats.swift:105`
+
+### artistName (13 types)
+
+- AlbumStats: `Core/Stats/PlayStats.swift:70`
+- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- ArtistStats: `Core/Stats/PlayStats.swift:54`
+- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
+- FileTags: `Core/Library/FileTags.swift:5`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
+- LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
+- MediaItem: `Core/Models/MusicModels.swift:25`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:757`
+- ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
+- SearchLead: `Core/Search/SearchLead.swift:44`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
+
+### artists (14 types)
+
+- Album: `Backend/Models/Models.swift:79`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
+- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
+- SessionArtists: `Core/History/SessionArtists.swift:16`
+- SocialRecap: `Views/Social/SocialSample.swift:79`
+- SocialSample: `Views/Social/SocialSample.swift:198`
+- Song: `Backend/Models/Models.swift:51`
+- StatsDay: `Core/Stats/PlayStats.swift:104`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
+- UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 
 ### bar (2 types)
 
@@ -36,3 +240,152 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
 - WheelCart: `Views/Album/AlbumActionRow.swift:206`
+
+### days (4 types)
+
+- PlayStats: `Core/Stats/PlayStats.swift:115`
+- SocialRecap: `Views/Social/SocialSample.swift:74`
+- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:8`
+
+### empty (3 types)
+
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:11`
+- PlayStats: `Core/Stats/PlayStats.swift:117`
+- StatsSummary: `Core/Stats/PlayStats.swift:88`
+
+### end (12 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:124`
+- CleanFade: `Core/Clean/CleanPlan.swift:19`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:275`
+- HeardWord: `Core/Clean/CleanPlan.swift:6`
+- LyricWord: `Core/Models/MusicModels.swift:157`
+- PlaySession: `Core/History/PlaySessions.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
+- SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1040`
+- SongComment: `Views/NowPlaying/SongComments.swift:13`
+- StatsDay: `Core/Stats/PlayStats.swift:102`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
+
+### minutes (2 types)
+
+- HistoryText: `Core/History/HistoryText.swift:30`
+- PlayedStats: `Core/Stats/PlayStats.swift:9`
+
+### playCount (4 types)
+
+- AlbumStats: `Core/Stats/PlayStats.swift:72`
+- ArtistStats: `Core/Stats/PlayStats.swift:56`
+- PlayedStats: `Core/Stats/PlayStats.swift:4`
+- SongStats: `Core/Stats/PlayStats.swift:63`
+
+### plays (10 types)
+
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
+- ListeningSession: `Core/History/ListeningSession.swift:41`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
+- PlaySession: `Core/History/PlaySessions.swift:6`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:23`
+- SocialChartSong: `Views/Social/SocialSample.swift:145`
+- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialRecap: `Views/Social/SocialSample.swift:76`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:59`
+- StatsRanked: `Core/Stats/PlayStats.swift:95`
+
+### range (2 types)
+
+- HistoryJump: `Views/History/HistorySessionPlays.swift:5`
+- StatsDay: `Core/Stats/PlayStats.swift:108`
+
+### seconds (10 types)
+
+- AlbumStats: `Core/Stats/PlayStats.swift:73`
+- ArtistStats: `Core/Stats/PlayStats.swift:57`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
+- PlayedStats: `Core/Stats/PlayStats.swift:5`
+- SongStats: `Core/Stats/PlayStats.swift:64`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:242`
+- SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:11`
+- StatsDay: `Core/Stats/PlayStats.swift:103`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:12`
+- TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+
+### songs (23 types)
+
+- Album: `Backend/Models/Models.swift:81`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumSection: `Backend/Models/Models.swift:134`
+- ArchivePick: `Core/Library/ArchivePick.swift:4`
+- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
+- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
+- ImportedList: `Core/Import/LibraryImportFile.swift:12`
+- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
+- LibraryState: `Backend/State/LibraryState.swift:266`
+- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
+- OperationText: `Core/History/OperationText.swift:4`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
+- SessionHeader: `Core/History/ListeningSession.swift:59`
+- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialListener: `Views/Social/SocialSample.swift:153`
+- StatsDay: `Core/Stats/PlayStats.swift:106`
+- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+
+### start (24 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
+- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
+- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
+- CleanFade: `Core/Clean/CleanPlan.swift:18`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
+- HeardWord: `Core/Clean/CleanPlan.swift:5`
+- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
+- LyricWord: `Core/Models/MusicModels.swift:156`
+- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
+- PlaySession: `Core/History/PlaySessions.swift:7`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
+- ScreenPictures: `Debug/ScreenPictures.swift:23`
+- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
+- SocialListening: `Views/Social/SocialProfile.swift:308`
+- StatsDay: `Core/Stats/PlayStats.swift:101`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:106`
+
+### summary (4 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:307`
+- LibraryOperation: `Core/History/HistoryModels.swift:97`
+- PlayStats: `Core/Stats/PlayStats.swift:114`
+- ScreenFacts: `Debug/ScreenFacts.swift:13`
+
+### track (15 types)
+
+- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:74`
+- AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
+- CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
+- DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
+- DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:349`
+- LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
+- LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
+- MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
+- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:206`
+- ReportSheet: `Views/Create/ReportSheet.swift:5`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
+- ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SongStats: `Core/Stats/PlayStats.swift:62`
+- VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`

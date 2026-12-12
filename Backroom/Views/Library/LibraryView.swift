@@ -110,17 +110,6 @@ private struct LibraryTitleScrollFade: ViewModifier {
     }
 }
 
-@MainActor
-final class LibraryAlbumsFeed: ObservableObject {
-    private var subscription: AnyCancellable?
-
-    init(library: MediaLibrary = .shared) {
-        subscription = library.$albums
-            .dropFirst()
-            .sink { [weak self] _ in self?.objectWillChange.send() }
-    }
-}
-
 private struct LibraryTrailingToolbar: ToolbarContent {
     let page: Int
     @ObservedObject var chrome: LibraryChromeState
@@ -182,10 +171,10 @@ private struct HomeTopBarButtons: View {
 }
 
 private struct LibraryImportToasts: View {
-    @ObservedObject private var library = MediaLibrary.shared
+    @Binding var notice: Notice?
 
     var body: some View {
-        Color.clear.toast($library.lastImportError)
+        Color.clear.toast($notice)
     }
 }
 
@@ -222,11 +211,10 @@ struct LibraryView: View {
     /// here subscribes LibraryView to every fade flip, which is the stall.
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
+    @State private var importNotice: Notice?
     private let fadeTriggerPts: CGFloat = 4
     private let fadeSeconds = 0.15
     private let pullSearchDistance: CGFloat = 60
-    private let library = MediaLibrary.shared
-    @StateObject private var albumsFeed = LibraryAlbumsFeed()
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pinEdit = PinEditMode.shared
     @State private var zoomGrid = AlbumZoomGrid()
@@ -252,7 +240,7 @@ struct LibraryView: View {
             .onAppear { atRoot = true }
             .onDisappear { atRoot = false }
             .modifier(AudioImportPicker(isPresented: $importing))
-            .background(LibraryImportToasts())
+            .background(LibraryImportToasts(notice: $importNotice))
             .background(LibraryToastBar(chrome: chrome))
             .background(Color.black)
             .onChange(of: libraryPage, initial: true) {
@@ -278,8 +266,7 @@ struct LibraryView: View {
             .onOpenURL { url in
                 guard url.isFileURL else { return }
                 Task {
-                    await library.importFiles(at: [url])
-                    await library.refresh()
+                    importNotice = await LibraryState.shared.importFiles([url]).failureNotice
                 }
             }
             .navigationBarTitleDisplayMode(.inline)
@@ -299,7 +286,6 @@ struct LibraryView: View {
             .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
-            .task { if !library.hasScannedOnce { await library.refresh() } }
         }
         .tint(nil)
     }
@@ -335,7 +321,7 @@ struct LibraryView: View {
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if library.albums.isEmpty, library.isFullyLoaded {
+                if LibraryState.shared.albumIDs.isEmpty, LibraryState.shared.isLoaded {
                     emptyAlbumsHint
                 } else {
                     LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },

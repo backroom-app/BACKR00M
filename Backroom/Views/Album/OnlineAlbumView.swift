@@ -70,25 +70,10 @@ struct OnlineAlbumView: View {
     }
 
     private func refreshInLibrary() {
-        guard !tracks.isEmpty else {
-            inLibrary = false
-            libraryAlbum = nil
-            return
-        }
-        let rows = DatabaseStore.loadEntries()
-        let downloaded = tracks.reduce(into: [String: String]()) { found, track in
-            if let url = AlbumDownloads.savedFile(for: track) {
-                found[track.id] = DatabaseStore.localID(url)
-            }
-        }
-        inLibrary = tracks.allSatisfy { rows[$0.id] != nil || downloaded[$0.id] != nil }
-        guard inLibrary else {
-            libraryAlbum = nil
-            return
-        }
-        let ids = Set(tracks.map(\.id) + Array(downloaded.values))
-        let state = LibraryState.shared
-        libraryAlbum = state.albumIDs.lazy.compactMap { state.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } }
+        let held = LibraryState.shared.libraryAlbum(holding: tracks)
+        inLibrary = held.inLibrary
+        libraryAlbum = held.album
+        guard held.inLibrary else { return }
         TouchLog.log("online album \(album.title) in library, library page found=\(libraryAlbum != nil)")
     }
 

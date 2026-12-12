@@ -30,6 +30,9 @@ enum LibraryChange: Sendable {
     case refreshed
     case downloadBatchFinished
     case albumIndexChanged
+    case archiveRestored([URL])
+    case archiveDeleted([URL])
+    case archiveEmptied
 }
 
 struct LibraryMirror: Sendable {
@@ -437,6 +440,15 @@ final class LibraryState {
             fields.downloadBatches += 1
         case .albumIndexChanged:
             fields.albumIndexes += 1
+        case .archiveRestored(let files):
+            guard !files.isEmpty else { return }
+            writer.files.restoreArchived(files)
+            rescanLater()
+        case .archiveDeleted(let files):
+            guard !files.isEmpty else { return }
+            writer.files.deleteArchived(files)
+        case .archiveEmptied:
+            writer.files.emptyArchive()
         }
     }
 
@@ -469,7 +481,8 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
+        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded,
+             .archiveRestored, .archiveDeleted, .archiveEmptied:
             break
         }
     }
@@ -772,6 +785,18 @@ struct LibraryFiles: Sendable {
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
     let catalogCover: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
+    let archived: @Sendable () async -> [ArchivedSong]
+    let archivedInfo: @Sendable (URL) async -> MediaItem?
+    let restoreArchived: @MainActor @Sendable ([URL]) -> Void
+    let deleteArchived: @MainActor @Sendable ([URL]) -> Void
+    let emptyArchive: @MainActor @Sendable () -> Void
+    let removeEmptiedFolder: @MainActor @Sendable (EmptiedFolder) -> Void
+    let importItem: @Sendable (URL) async throws -> Int
+    let search: @MainActor @Sendable (String) -> [LibraryHit<LocalAlbum>]
+    let versions: @MainActor @Sendable (LocalAlbum) -> [LocalAlbum]
+    let related: @MainActor @Sendable (LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum])
+    let checkSounds: @MainActor @Sendable ([MediaItem]) async -> Bool
+    let savedID: @MainActor @Sendable (MediaItem) -> String?
 }
 
 struct LibraryDuplicatePairs {
@@ -816,6 +841,33 @@ extension LibraryState {
         return archived
     }
 
+    func removeEmptiedFolder(_ folder: EmptiedFolder) {
+        writer.files.removeEmptiedFolder(folder)
+    }
+
+    func archivedFiles() async -> [ArchivedSong] {
+        await writer.files.archived()
+    }
+
+    func archivedInfo(_ url: URL) async -> MediaItem? {
+        await writer.files.archivedInfo(url)
+    }
+
+    @discardableResult
+    func importFiles(_ urls: [URL]) async -> LibraryImport {
+        var run = LibraryImport(total: urls.count)
+        guard !urls.isEmpty else { return run }
+        for url in urls {
+            do {
+                run.imported += try await writer.files.importItem(url)
+            } catch {
+                run.failed += 1
+            }
+        }
+        await writer.files.rescan()
+        return run
+    }
+
     func replaceAudio(of song: MediaItem, with file: URL) throws {
         guard let original = song.localFileURL else { throw CocoaError(.fileNoSuchFile) }
         try writer.files.replaceAudio(original, file)
@@ -829,5 +881,44 @@ extension LibraryState {
             next[id] = left.isEmpty ? nil : album.replacing(tracks: left)
         }
         commit(next, order: albumIDs.filter { next[$0] != nil })
+    }
+}
+
+extension LibraryState {
+    func albumsOnceLoaded() async -> [LocalAlbum] {
+        await writer.files.loaded()
+        return albumIDs.compactMap { albums[$0] }
+    }
+
+    func search(_ text: String) -> [LibraryHit<LocalAlbum>] {
+        writer.files.search(text)
+    }
+}
+
+extension LibraryState {
+    func albumVersions(of album: LocalAlbum) -> [LocalAlbum] {
+        writer.files.versions(album)
+    }
+
+    func relatedAlbums(of album: LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum]) {
+        writer.files.related(album)
+    }
+
+    func listenForSameRecordings(of songs: [MediaItem]) async {
+        guard await writer.files.checkSounds(songs) else { return }
+        fields.contentVersion += 1
+        apply(.albumIndexChanged, reported: false)
+    }
+
+    func libraryAlbum(holding songs: [MediaItem]) -> (inLibrary: Bool, album: LocalAlbum?) {
+        guard !songs.isEmpty else { return (false, nil) }
+        var ids: Set<String> = []
+        for song in songs {
+            let saved = writer.files.savedID(song)
+            guard holds(key: SongKey.stable(song.id)) || saved != nil else { return (false, nil) }
+            ids.insert(song.id)
+            if let saved { ids.insert(saved) }
+        }
+        return (true, albumIDs.lazy.compactMap { self.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } })
     }
 }

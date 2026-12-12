@@ -42,7 +42,7 @@ enum TrackDestination: Identifiable, Hashable {
     }
 
     @MainActor static func artist(for track: MediaItem) async -> TrackDestination? {
-        if let local = MediaLibrary.shared.artistName(for: track) { return .localArtist(local) }
+        if let local = LibraryState.shared.libraryArtist(of: track) { return .localArtist(local) }
         let name = track.artistName.trimmingCharacters(in: .whitespacesAndNewlines)
         guard let id = await appleSong(track)?["artistId"].map({ "\($0)" }) else { return nil }
         return .onlineArtist(OnlineArtist(provider: .itunes, artistID: id, name: name,

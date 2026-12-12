@@ -48,10 +48,9 @@ struct SearchView: View {
     /// the tab bar + mini-player stack, so Search uses the reference app's top
     /// pattern instead.
     @FocusState private var searchFocused: Bool
-    @ObservedObject private var index = LocalSearchIndex.shared
     @ObservedObject private var modules = ModuleRegistry.shared
     @ObservedObject private var catalog = SearchService.shared
-    @State private var libraryHits: [LocalSearchIndex.Hit] = []
+    @State private var libraryHits: [LibraryHit<LocalAlbum>] = []
     @State private var moduleSections: [ModuleSearchSection] = SearchSession.moduleSections
     @State private var moduleSearching = false
     @State private var moduleQuery: String?
@@ -164,7 +163,11 @@ struct SearchView: View {
             FrameHitchMeter.shared.note("keyboard did hide")
         }
         #endif
-        .onChange(of: LibraryState.shared.contentVersion) { lyricIndex = nil; lyricBuild += 1 }
+        .onChange(of: LibraryState.shared.contentVersion) {
+            lyricIndex = nil
+            lyricBuild += 1
+            if scope == .library { libraryHits = LibraryState.shared.search(query) }
+        }
         .task(id: "\(scope.rawValue) \(lyricIndex == nil) \(lyricBuild)") {
             guard scope == .lyrics, lyricIndex == nil else { return }
             let built = await LyricsService.libraryLyricsIndex()
@@ -263,7 +266,7 @@ struct SearchView: View {
     }
 
     private func apply(_ text: String) {
-        if scope == .library { libraryHits = index.ranked(text) }
+        if scope == .library { libraryHits = LibraryState.shared.search(text) }
 
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
 
@@ -583,7 +586,7 @@ struct SearchView: View {
             switchingScope = false
             if pickedScope != scope {
                 shownPhase = .bar
-                if pickedScope == .library { libraryHits = index.ranked(query) }
+                if pickedScope == .library { libraryHits = LibraryState.shared.search(query) }
                 scope = pickedScope
             }
             morph(toward: glassPhase, using: SearchGlassModel.scopeGrow)
