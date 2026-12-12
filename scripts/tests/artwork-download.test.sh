@@ -16,7 +16,7 @@ need() {
 never() {
   print -r -- "$1" | grep -qF -- "$2" && { print -r -- "FAIL $3"; fail=1 }
 }
-images=$app/Backend/Store/ImageStore.swift
+images=$app/Backend/Artwork/ImageStore.swift
 store=$app/Backend/Artwork/ArtworkStore.swift
 motion=$app/Backend/Artwork/AnimatedArtworkService.swift
 remote=$(body fetchRemote $images)
@@ -43,7 +43,7 @@ need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode
 shown=$(body loadLogoImage $app/Views/Artist/OnlineArtistView.swift)
 need "$shown" 'ImageStore.decodeFile(atPath: file.path, maxPixel: 1200)' "the saved artist logo decodes at full size"
 never "$shown" 'UIImage(contentsOfFile:' "the saved artist logo decodes at full size"
-lock=$(body build $app/Backend/Playback/NowPlayingArtwork.swift)
+lock=$(body build $app/Backend/Artwork/NowPlayingArtwork.swift)
 need "$lock" 'ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel)' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
 never "$lock" 'Data(contentsOf:' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
 vitrine=$(body loadCover $app/Vitrine/VitrineNowPlayingAdapter.swift)

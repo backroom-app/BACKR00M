@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Core-Artwork (1), Views-Create (1), Views-Social (1).
+Uses types from: Core-Shared (31), Views-Shared (30), Backend-Library (12), Backend-Search (11), Views-Album (6), Backend-Artwork (5), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Core-Import (3), Core-Models (3), Debug (3), Backend-AudioFiles (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-State (2), Backend-Work (2), Core-Library (2), App (1), Backend-History (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
 
@@ -181,7 +181,7 @@ Declared: `Views/Settings/SettingRow.swift:102`
 
 Used by 2 files: `Views/QueueTab/QueueFileRows.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, SettingRow, SettingsArtRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, SettingRow, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/SettingRow.swift:103)
 
@@ -191,7 +191,7 @@ Declared: `Views/Settings/SettingRow.swift:3`
 
 Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 10
 
-Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
 - `var title: String?` (Views/Settings/SettingRow.swift:5)
 - `var content: Content` (Views/Settings/SettingRow.swift:6)
@@ -203,7 +203,7 @@ Declared: `Views/Settings/SettingRow.swift:51`; extended: `Views/Settings/Settin
 
 Used by: no other file.
 
-Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsSongRow, SongCover.Art, TrailingSwipeMarker.View
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsSongRow, TrailingSwipeMarker.View
 
 - `static var artSide: CGFloat` (Views/Settings/SettingRow.swift:52)
 - `let title: String` (Views/Settings/SettingRow.swift:53)
@@ -221,7 +221,7 @@ Declared: `Views/Settings/SettingRow.swift:20`; extended: `Views/Settings/Settin
 
 Used by 5 files: `Debug/CornersView.swift` 2, `Views/Album/AlbumEditPanel.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/TrimManagerView.swift` 1
 
-Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsArtRow, SongCover.Art, TrailingSwipeMarker.View
+Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingRow, SettingsArtRow, TrailingSwipeMarker.View
 
 - `let artwork: URL?` (Views/Settings/SettingRow.swift:21)
 - `let title: String` (Views/Settings/SettingRow.swift:22)
@@ -292,10 +292,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
-- NowPlayingArtwork: `Backend/Playback/NowPlayingArtwork.swift:20`
-- NowPlayingArtworkStore: `Backend/Playback/NowPlayingArtwork.swift:92`
+- NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:20`
+- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:92`
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
