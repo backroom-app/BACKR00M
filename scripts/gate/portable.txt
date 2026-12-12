@@ -352,3 +352,4 @@ scripts/tests/library-write.test.sh
 scripts/tests/build-label.test.sh
 scripts/tests/screens-take.test.sh
 scripts/tests/stamp-build.test.sh
+scripts/tests/screen-marks.test.sh

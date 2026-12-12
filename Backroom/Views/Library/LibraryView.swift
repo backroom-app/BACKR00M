@@ -230,7 +230,7 @@ struct LibraryView: View {
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pinEdit = PinEditMode.shared
     @State private var zoomGrid = AlbumZoomGrid()
-    @State private var showSettings = false
+    @State private var showSettings = LaunchHooks.screen?.pushesSettings ?? false
     #if DEBUG
     @ObservedObject private var socialInbox = SocialInboxState.shared
     #endif
@@ -349,6 +349,7 @@ struct LibraryView: View {
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
         .modifier(fadesTitle)
+        .screenMark(.libraryHome)
     }
 
     private var fadesTitle: LibraryTitleScrollFade {
