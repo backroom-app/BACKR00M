@@ -1,6 +1,5 @@
 import SwiftUI
 
-/// The Modules screen as a sheet (from Search). Same screen as Settings > Modules.
 struct ModulesView: View {
     var body: some View {
         NavigationStack {

@@ -1,0 +1,33 @@
+test: Tests/BackroomCoreTests/DownloadPlanTests.swift
+time: 2026-12-12T03:45:58Z
+head: bd524e50345dece09a6b26c8662f30ff77b71bc9
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 03:45:58.437
+Test Suite 'Selected tests' passed at 2026-12-12 03:45:58.438
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadPlanTests started.
+◇ Test previewOnlyVideosAreLeftOut() started.
+◇ Test trackerVideosStay() started.
+◇ Test noticeSaysWhy() started.
+✔ Test trackerVideosStay() passed after 0.001 seconds.
+✘ Test noticeSaysWhy() recorded an issue at DownloadPlanTests.swift:28:9: Expectation failed: (none?.text → nil) == "No streaming source for 3 songs. Tap to open Modules."
+↳ without a streaming module the toast says so
+✘ Test previewOnlyVideosAreLeftOut() recorded an issue at DownloadPlanTests.swift:16:9: Expectation failed: (plan.songs.map(\.id) → ["video", "song", "video"]) == ["song"]
+± inserted ["video", "video"]
+↳ a catalog music video is only Apple's 30-second preview, so an album download skips it
+✘ Test noticeSaysWhy() recorded an issue at DownloadPlanTests.swift:29:9: Expectation failed: (none?.opensModules → nil) == true
+↳ the toast opens Modules
+✘ Test previewOnlyVideosAreLeftOut() recorded an issue at DownloadPlanTests.swift:17:9: Expectation failed: (plan.previews.count → 0) == 2
+↳ every skipped preview is counted
+✘ Test noticeSaysWhy() recorded an issue at DownloadPlanTests.swift:31:9: Expectation failed: (missed?.text → nil) == "1 song couldn't be found to download. Tap to open Modules."
+↳ with a module, one missed song is named in the singular
+✘ Test previewOnlyVideosAreLeftOut() failed after 0.001 seconds with 2 issues.
+✘ Test noticeSaysWhy() recorded an issue at DownloadPlanTests.swift:32:9: Expectation failed: (missed?.opensModules → nil) == true
+↳ a miss still offers Modules, to add another source
+✘ Test noticeSaysWhy() failed after 0.001 seconds with 4 issues.
+✘ Suite DownloadPlanTests failed after 0.001 seconds with 6 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.001 seconds with 6 issues.
