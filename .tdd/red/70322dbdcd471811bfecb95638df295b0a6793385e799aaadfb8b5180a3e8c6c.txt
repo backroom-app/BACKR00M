@@ -1,0 +1,45 @@
+test: scripts/tests/library-apply.test.sh
+time: 2026-12-12T19:03:34Z
+tree: 209a297162e0fbe08d214733d00b261bfdf714be
+exit: 1
+failure:
+ok: a star tap on a song that is not a favorite favorites it
+ok: a star tap on a favorite unfavorites it
+ok: a star tap adds no note, as the stars and menus that send it add none today
+ok: a star tap on a file favorites it under every spelling of its path
+ok: a star tap on another spelling of a favorite file unfavorites it: [("local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3", true), ("local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3", false)]
+ok: a star tap wakes a reader of favorites and no reader of another field: ["favorites"]
+ok: a new queue wakes a reader of the queue and no reader of another field: ["queue"]
+ok: a new download list wakes a reader of downloads and no reader of another field: ["downloads"]
+ok: a new playlist wakes a reader of playlist names and no reader of another field: ["playlistNames"]
+ok: a tag edit shows the new title on the song and in the album that holds it
+FAIL: Reset to File Tags shows the file's own title at once, on the song and in its album: New Title
+ok: a tag edit to a song kept outside the library shows on that song
+ok: a merge moves the songs into an album with the merged title: Joined
+ok: a new cover shows on the album, on each of its songs in the album, and on the song itself
+FAIL: Unmerge puts the songs back in their own album at once: Joined
+ok: every new download list replaces the shown one
+ok: the queue and its position show as sent
+ok: a deleted playlist leaves the shown list, its name and its songs
+ok: a star tap on a streamed song keeps the song readable from the state
+ok: favorites list the newest star first: ["s1", "m.star"]
+ok: an unfavorited song leaves the favorites and their order: ["m.star"]
+ok: an undo calls the writer once with every playlist (a named state and a removed one) and the operation, and returns its answer
+ok: a restore passes its version and label and returns what the writer answered
+ok: undo and restore add no note, as they add none today
+ok: the disk writer makes the store calls the views made, with the same arguments, in order: ["create 7C40398A-A8F7-4F0A-8EAF-FE8AA116A5D9 Night", "add [\"m.d1\"] to 7C40398A-A8F7-4F0A-8EAF-FE8AA116A5D9", "move [\"m.d1\"] from 7C40398A-A8F7-4F0A-8EAF-FE8AA116A5D9 to 13F3E55A-B374-452F-993B-A26761D4A326", "rename 19F79E0C-6BC4-473C-9D82-2E24CB83D21A Road", "reorder 19F79E0C-6BC4-473C-9D82-2E24CB83D21A [\"b\", \"a\"]", "remove a from 19F79E0C-6BC4-473C-9D82-2E24CB83D21A", "delete 19F79E0C-6BC4-473C-9D82-2E24CB83D21A", "artwork cover.jpg [\"keep\", \"other\"]"]
+ok: undo and restore return the store's answer
+ok: the disk writer passes every target of undo and restore to the store as History sent them, names and removals kept: ["history undo [\"19F79E0C-6BC4-473C-9D82-2E24CB83D21A=Road[\\\"a\\\"]\", \"13F3E55A-B374-452F-993B-A26761D4A326=nil\"] undoes 89920E42-8053-4BA2-88F1-1EADA3031FBD from - label -", "history restore [\"13F3E55A-B374-452F-993B-A26761D4A326=[]\", \"7C40398A-A8F7-4F0A-8EAF-FE8AA116A5D9=Night[\\\"b\\\", \\\"a\\\"]\"] undoes - from 89920E42-8053-4BA2-88F1-1EADA3031FBD label Monday"]
+ok: the disk writer toggles only when the stored answer differs
+ok: two star taps toggle the store twice and leave the song as it was
+ok: star taps on two spellings of one file favorite it in the store, then unfavorite it: ["local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3", "local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3"] []
+ok: the disk writer hands the store the caller's match, which still refuses songs: ["artwork new.jpg [\"keep\"]"]
+ok: the disk writer remembers the shown songs in the favorites store
+FAIL: a tag edit writes the overrides on the caller and leaves the entry rebuild to the io lane: ["tags key.t1=New,key.t2=nil"]
+FAIL: a tag edit writes every song under its override key, a cleared one as nil and one the state does not hold under the key its id names, then rebuilds the entries: ["tags key.t1=New,key.t2=nil", "persist"]
+ok: a reported tag edit adds its note
+ok: an unreported tag edit still writes and adds no note: ["tags key.t2=Quiet", "persist"]
+ok: a downloaded file's tags are written at once under its canonical path, with no note and nothing new shown: ["tags Documents/Q/02.mp3=Fetched"]
+ok: merges and unmerges run on the io lane, not on the caller: []
+ok: a merge writes the known albums (an old id follows the regroup the tag edit made) with the title and artist, an empty title writes nothing, an unmerge passes its record: ["merge [\"album.album\"] Joined Duo", "unmerge r1"]
+ok: a reported removal names the playlist
