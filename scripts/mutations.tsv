@@ -208,3 +208,7 @@ Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(sho
 Backroom/Core/Shared/SheetFit.swift	return .fits(min(need.rounded(.up), screen.full))	return .fits(min(need.rounded(), screen.full))	SheetFitTests	review K4: a fitted list never needs to scroll
 Backroom/Core/Shared/SheetFit.swift	content.width <= container.width + 1	content.width > 0	SheetFitTests	review K4: a sideways shelf in a sheet is not its list
 Backroom/Core/Shared/SheetFit.swift	heights = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)	heights = SheetFit.heights(after: heights, need: need, list: false, screen: screen)	SheetFitTests	review K4: the sheet's list goes through the one height rule
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if named.isEmpty {	DefaultModulesTests	review A: a fresh install, with no module list yet, still gets both defaults
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, installed.isEmpty {	DefaultModulesTests	review A: an existing install with other modules gets no defaults
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, named.isEmpty, !installed.isEmpty {	DefaultModulesTests	review A: an existing install whose user removed every module gets no defaults
+Backroom/Core/Modules/DefaultModules.swift	offered: all.map(\.id))	offered: [])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either
