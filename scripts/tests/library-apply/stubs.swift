@@ -104,12 +104,16 @@ extension LibraryFiles {
     static let unused = LibraryFiles(isLoaded: { false }, isScanning: { false }, loaded: {}, rescan: {}, sameRecordings: { [] },
                                      duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
                                      archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
-                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in })
+                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in },
+                                     archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
+                                     emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
 }
 
 extension LibraryFiles {
     func rescanning(_ rescan: @escaping @MainActor @Sendable () async -> Void) -> LibraryFiles {
         LibraryFiles(isLoaded: isLoaded, isScanning: isScanning, loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
-                     archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover)
+                     archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover,
+                     archived: archived, archivedInfo: archivedInfo, restoreArchived: restoreArchived, deleteArchived: deleteArchived,
+                     emptyArchive: emptyArchive, removeEmptiedFolder: removeEmptiedFolder, importItem: importItem)
     }
 }

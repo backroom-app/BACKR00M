@@ -27,5 +27,25 @@ extension LibraryFiles {
                 throw error
             }
         },
-        catalogCover: { file, match in DatabaseStore.replaceArtwork(file: file, where: match) })
+        catalogCover: { file, match in DatabaseStore.replaceArtwork(file: file, where: match) },
+        archived: {
+            await Work.background {
+                LibraryScanner.listArchivedFiles().map {
+                    ArchivedSong(url: $0.url, filename: $0.filename, byteSize: $0.byteSize, modifiedDate: $0.modifiedDate)
+                }
+            }
+        },
+        archivedInfo: { file in
+            if let saved = LibraryScanner.archivedInfo(for: file) { return saved }
+            return try? await LibraryScanner.track(for: file, fallbackTitle: file.deletingPathExtension().lastPathComponent)
+        },
+        restoreArchived: { files in
+            for file in files { _ = try? LibraryScanner.restoreArchivedFile(file) }
+        },
+        deleteArchived: { files in
+            for file in files { try? LibraryScanner.deleteArchivedFile(file) }
+        },
+        emptyArchive: { try? LibraryScanner.emptyArchive() },
+        removeEmptiedFolder: { folder in _ = LibraryScanner.removeEmptiedFolder(folder) },
+        importItem: { file in try await LibraryScanner.importAnyItem(from: file) })
 }

@@ -487,7 +487,9 @@ final class FileCalls: @unchecked Sendable {
             if calls.replaceFails { throw CocoaError(.fileWriteUnknown) }
             calls.replaced.append(original.lastPathComponent)
         },
-        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) })
+        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) },
+        archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
+        emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
@@ -650,9 +652,88 @@ final class MissingCalls: @unchecked Sendable {
     expect(calls.rescans == 1, "a deleted album rescans after its rows go")
 }
 
+final class ArchiveCalls: @unchecked Sendable {
+    var restored: [[String]] = []
+    var deleted: [[String]] = []
+    var emptied = 0
+    var removedFolders: [String] = []
+    var imported: [String] = []
+    var rescans = 0
+    var asked: [String] = []
+}
+
+@MainActor func runArchiveDoors() async {
+    let calls = ArchiveCalls()
+    let newest = ArchivedSong(url: URL(fileURLWithPath: "/Archive/b.m4a"), filename: "b.m4a", byteSize: 2, modifiedDate: Date(timeIntervalSince1970: 2))
+    let saved = MediaItem(id: "saved", title: "Saved", artistName: "A", albumTitle: nil, albumArtistName: nil, duration: nil,
+                          artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
+    let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
+    let doors = LibraryFiles(
+        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, duplicatePairs: files.duplicatePairs,
+        archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
+        archived: { [newest] },
+        archivedInfo: { file in
+            calls.asked.append(file.lastPathComponent)
+            return file.lastPathComponent == "b.m4a" ? saved : nil
+        },
+        restoreArchived: { urls in calls.restored.append(urls.map(\.lastPathComponent)) },
+        deleteArchived: { urls in calls.deleted.append(urls.map(\.lastPathComponent)) },
+        emptyArchive: { calls.emptied += 1 },
+        removeEmptiedFolder: { folder in calls.removedFolders.append(folder.name) },
+        importItem: { file in
+            calls.imported.append(file.lastPathComponent)
+            if file.lastPathComponent == "bad.mp3" { throw CocoaError(.fileReadCorruptFile) }
+            return file.pathExtension == "zip" ? 3 : 1
+        })
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, missingSongs: { [] }, override: { _ in nil },
+                               reload: {}, moveFavorites: { _, _ in }, files: doors)
+    let state = LibraryState(writer: writer)
+    func settle() async { for _ in 0..<5 { await Task.yield() } }
+    let one = URL(fileURLWithPath: "/Archive/a.m4a")
+    let two = URL(fileURLWithPath: "/Archive/b.m4a")
+
+    expect(await state.archivedFiles() == [newest], "the archive list comes from the one disk answer")
+    expect(await state.archivedInfo(two)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+
+    Activity.notes = []
+    state.apply(.archiveRestored([one, two]))
+    expect(calls.restored == [["a.m4a", "b.m4a"]] && calls.rescans == 0,
+           "a restore moves exactly those files back at once and leaves the rescan to its own task: \(calls.restored) \(calls.rescans)")
+    await settle()
+    expect(calls.rescans == 1, "a restore rescans the music folder once: \(calls.rescans)")
+    state.apply(.archiveRestored([]))
+    await settle()
+    expect(calls.restored.count == 1 && calls.rescans == 1, "restoring nothing moves nothing and does not rescan: \(calls.rescans)")
+
+    state.apply(.archiveDeleted([two]))
+    state.apply(.archiveDeleted([]))
+    await settle()
+    expect(calls.deleted == [["b.m4a"]], "a delete removes exactly those files, and deleting nothing calls nothing: \(calls.deleted)")
+    expect(calls.rescans == 1, "deleting archived files does not rescan, as it does not today: \(calls.rescans)")
+    state.apply(.archiveEmptied)
+    await settle()
+    expect(calls.emptied == 1 && calls.rescans == 1, "emptying the archive empties it once and does not rescan")
+    expect(Activity.notes.isEmpty, "archive changes add no note, as they add none today")
+
+    state.removeEmptiedFolder(EmptiedFolder(url: URL(fileURLWithPath: "/Documents/Queen"), contents: []))
+    expect(calls.removedFolders == ["Queen"], "an emptied folder is handed to the disk once: \(calls.removedFolders)")
+
+    let none = await state.importFiles([])
+    expect(none == LibraryImport(total: 0) && calls.imported.isEmpty && calls.rescans == 1, "importing nothing reads nothing and does not rescan")
+    let run = await state.importFiles([URL(fileURLWithPath: "/In/a.m4a"), URL(fileURLWithPath: "/In/bad.mp3"), URL(fileURLWithPath: "/In/box.zip")])
+    expect(calls.imported == ["a.m4a", "bad.mp3", "box.zip"], "every picked item is imported once, in order: \(calls.imported)")
+    expect(run == LibraryImport(total: 3, imported: 4, failed: 1), "an import counts the files brought in and the items that failed: \(run)")
+    expect(calls.rescans == 2, "an import ends with one rescan, already done when it returns: \(calls.rescans)")
+}
+
 runObservation()
 runState()
 await runMissing()
+await runArchiveDoors()
 await runDownloadRemoval()
 await runReload()
 await runHistory()
