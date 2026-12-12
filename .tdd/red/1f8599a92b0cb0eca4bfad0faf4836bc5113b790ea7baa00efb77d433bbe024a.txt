@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-12T11:39:45Z
+head: 82d91409dfbe0427cc147083c03a5c760bc808b0
+exit: 1
+failure:
+◇ Test aLateFixSkipsSessionsThatWaitedTooLong() started.
+◇ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() started.
+◇ Test sayingNoAfterTurningTheSwitchOnSaysWhy() started.
+◇ Test aPassingFailureTriesAgainAndKeepsTheSessions() started.
+◇ Test allowedSessionsTakeOneFixEach() started.
+◇ Test theSessionThatAsksKeepsItsStartPlace() started.
+◇ Test turningTheSwitchOffStopsTheRetries() started.
+◇ Test oneAskForSessionsWaitingOnIt() started.
+◇ Test switchingOnWhileRefusedForgetsTheWaitingSessions() started.
+◇ Test answersNobodyAskedForChangeNothing() started.
+✔ Test passingFailuresGiveUpAfterTwoTries() passed after 0.001 seconds.
+✔ Test aFixAFewMinutesOldStillCounts() passed after 0.001 seconds.
+✔ Test aFixTriesAgainFromTheStart() passed after 0.001 seconds.
+✔ Test aFailedFixForgetsTheWaitingSessions() passed after 0.001 seconds.
+✔ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() passed after 0.001 seconds.
+✔ Test aPassingFailureWithNothingWaitingAsksNothing() passed after 0.001 seconds.
+✔ Test aLateFixSkipsSessionsThatWaitedTooLong() passed after 0.001 seconds.
+✔ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() passed after 0.001 seconds.
+✔ Test sayingNoAfterTurningTheSwitchOnSaysWhy() passed after 0.001 seconds.
+✔ Test allowedSessionsTakeOneFixEach() passed after 0.001 seconds.
+✔ Test aPassingFailureTriesAgainAndKeepsTheSessions() passed after 0.001 seconds.
+✔ Test theSessionThatAsksKeepsItsStartPlace() passed after 0.001 seconds.
+✔ Test oneAskForSessionsWaitingOnIt() passed after 0.001 seconds.
+✔ Test switchingOnWhileRefusedForgetsTheWaitingSessions() passed after 0.001 seconds.
+✘ Test aPassingFailureWithTheSwitchOffAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:143:9: Expectation failed: (steps.failed(.passing, on: false, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ the switch is off: no second location ask (review B3)
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.001 seconds.
+✘ Test aPassingFailureAfterLeavingTheAppAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:150:9: Expectation failed: (steps.failed(.passing, on: true, open: false) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ location is asked for only while the app is open (review B3)
+✘ Test turningTheSwitchOffStopsTheRetries() recorded an issue at SessionPlaceStepsTests.swift:136:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: D7F0805C-1DE9-42B5-A010-5116A0B64116, end: false)]).isEmpty → false
+↳ turning Name Sessions by Place off forgets the sessions waiting for a place (review B3)
+✘ Test aPassingFailureWithTheSwitchOffAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:144:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: 26775A2D-8AEC-47A4-9CF2-D89FB1809566, end: false)]).isEmpty → false
+✘ Test aPassingFailureAfterLeavingTheAppAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:151:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: C0D17390-4CC7-4798-8909-4B5EF42E7C13, end: false)]).isEmpty → false
+✘ Test turningTheSwitchOffStopsTheRetries() recorded an issue at SessionPlaceStepsTests.swift:137:9: Expectation failed: (steps.failed(.passing, on: true, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ no location ask after the switch went off
+✘ Test aPassingFailureWithTheSwitchOffAsksNothing() failed after 0.001 seconds with 2 issues.
+✘ Test turningTheSwitchOffStopsTheRetries() failed after 0.001 seconds with 2 issues.
+✘ Test aPassingFailureAfterLeavingTheAppAsksNothing() failed after 0.001 seconds with 2 issues.
+✘ Suite SessionPlaceStepsTests failed after 0.002 seconds with 6 issues.
+✘ Test run with 18 tests in 1 suite failed after 0.002 seconds with 6 issues.

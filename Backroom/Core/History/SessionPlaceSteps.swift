@@ -68,7 +68,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
-    mutating func turnedOff() {}
+    mutating func turnedOff() { forget() }
 
     mutating func located(at fix: Date) -> [Wait] {
         defer { forget() }
@@ -76,7 +76,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
     }
 
     mutating func failed(_ failure: Failure, on: Bool, open: Bool) -> [Step] {
-        guard failure == .passing, tries < Self.retries, !queue.isEmpty else {
+        guard on, open, failure == .passing, tries < Self.retries, !queue.isEmpty else {
             forget()
             return []
         }
