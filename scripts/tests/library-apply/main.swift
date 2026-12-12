@@ -220,7 +220,7 @@ final class Calls: @unchecked Sendable {
 
     Activity.notes = []
     Activity.subjects = []
-    state.apply(.playlists([UserPlaylist(id: list, name: "Road", items: [])]))
+    state.apply(.playlists([UserPlaylist(id: list, name: "Road", items: [], createdAt: Date(), updatedAt: Date())]))
     Activity.notes = []
     Activity.subjects = []
     state.apply(.playlistItemRemoved(itemID: "a", playlistID: list))
