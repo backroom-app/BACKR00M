@@ -878,3 +878,10 @@ extension LibraryState {
         commit(next, order: albumIDs.filter { next[$0] != nil })
     }
 }
+
+extension LibraryState {
+    func albumsOnceLoaded() async -> [LocalAlbum] {
+        await writer.files.loaded()
+        return albumIDs.compactMap { albums[$0] }
+    }
+}
