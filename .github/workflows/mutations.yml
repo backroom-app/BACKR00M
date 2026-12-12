@@ -18,15 +18,66 @@ concurrency:
   group: mutations-${{ github.ref }}
   cancel-in-progress: false
 jobs:
-  mutations:
+  shard:
     runs-on: ubuntu-24.04
     container: swift:6.2.4-noble
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
     steps:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
       - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/ci-tools.sh
+      - name: Plant shard ${{ matrix.shard }} of 3
+        shell: bash
+        run: |
+          set -o pipefail
+          MUTATIONS_SHARD=${{ matrix.shard }}/3 zsh scripts/mutations.sh 2>&1 | tee mutations-${{ matrix.shard }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: mutations-${{ matrix.shard }}
+          path: mutations-${{ matrix.shard }}.log
+          if-no-files-found: error
+  fan-in:
+    needs: shard
+    if: always()
+    runs-on: ubuntu-24.04
+    container: swift:6.2.4-noble
+    timeout-minutes: 15
+    steps:
+      - name: Every shard passed
+        shell: bash
+        run: |
+          [ "${{ needs.shard.result }}" = success ] || { echo "mutations: a shard did not pass (${{ needs.shard.result }})"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
+      - run: scripts/ci-tools.sh
       - run: sh scripts/mutations-rows.sh
-      - run: zsh scripts/mutations.sh
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: mutations-*
+          path: shard-logs
+          merge-multiple: true
+      - name: The shards planted every row once
+        shell: bash
+        run: |
+          rows=$(awk -F '\t' 'NF && $1 != "" && $1 != "file"' scripts/mutations.tsv | wc -l)
+          total=0
+          for i in 0 1 2; do
+            log=shard-logs/mutations-$i.log
+            line=$(grep -E "^mutations: shard $i/3 planted [0-9]+ of [0-9]+ rows$" "$log" | tail -1)
+            [ -n "$line" ] || { echo "mutations: shard $i/3 printed no count line"; exit 1; }
+            k=$(echo "$line" | awk '{print $5}')
+            r=$(echo "$line" | awk '{print $7}')
+            [ "$r" -eq "$rows" ] || { echo "mutations: shard $i/3 saw $r rows, scripts/mutations.tsv has $rows"; exit 1; }
+            total=$((total + k))
+          done
+          [ "$total" -eq "$rows" ] || { echo "mutations: the shards planted $total of $rows rows"; exit 1; }
+          echo "mutations: 3 shards planted $total of $rows rows"
