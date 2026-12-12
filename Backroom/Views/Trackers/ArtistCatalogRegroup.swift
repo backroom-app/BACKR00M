@@ -133,7 +133,7 @@ final class CatalogRegroupModel: ObservableObject {
         coalesced += 1
         guard !drainScheduled else { return }
         drainScheduled = true
-        Task { @MainActor [weak self] in self?.drain() }
+        Work.onMain { [weak self] in self?.drain() }
     }
 
     private func drain() {

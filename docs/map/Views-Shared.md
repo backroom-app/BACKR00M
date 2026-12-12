@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Shared`: 28 files, 113 types, 451 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (58), Backend-Artwork (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Work (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (58), Backend-Artwork (4), Backend-Settings (3), Backend-Work (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Album (64), Views-Social (60), Views-Library (52), Views-NowPlaying (42), Views-Settings (30), Views-Stats (25), Views-History (24), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (14), Views-Lyrics (9), Views-MCUIHost (9), Views-Trackers (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -159,7 +159,7 @@ Declared: `Views/Shared/AnimatedCover.swift:140`
 
 Used by: no other file.
 
-Uses: Covers, FrameVideoSource, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: Covers, FrameVideoSource, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View, Work
 
 - `static var times: [URL: CMTime]` (Views/Shared/AnimatedCover.swift:141)
 - `static func save(_ player: AVPlayer, for url: URL)` (Views/Shared/AnimatedCover.swift:142)
@@ -263,7 +263,7 @@ Declared: `Views/Shared/AnimatedCover.swift:193`
 
 Used by 2 files: `Views/NowPlaying/FlightVideo.swift` 7, `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: CoverPlayhead, Covers, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoView, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View, Work
 
 - `static var latestFrames: [URL: CGImage]` (Views/Shared/AnimatedCover.swift:195)
 - `static func storeFrame(_ frame: CGImage, for url: URL)` (Views/Shared/AnimatedCover.swift:200)
@@ -280,7 +280,7 @@ Declared: `Views/Shared/AnimatedCover.swift:301`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
 
-Uses: CoverPlayhead, Covers, FrameVideoSource, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, LoopingVideoView, LoopingVideoView.PlayerView, PictureFit, TrailingSwipeMarker.View, Work
 
 - `let paused: Bool` (Views/Shared/AnimatedCover.swift:304)
 - `let nowPlaying: Bool` (Views/Shared/AnimatedCover.swift:305)
@@ -481,7 +481,7 @@ Declared: `Views/Shared/AnimatedCover.swift:152`
 
 Used by 1 files: `Vitrine/VitrineFullscreenPlayer.swift` 1
 
-Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View, Work
 
 - `let url: URL` (Views/Shared/AnimatedCover.swift:153)
 - `func makeUIView(context: Context) -> PlayerView` (Views/Shared/AnimatedCover.swift:166)
@@ -494,7 +494,7 @@ Declared: `Views/Shared/AnimatedCover.swift:155`
 
 Used by: no other file.
 
-Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View
+Uses: CoverPlayhead, Covers, FrameVideoSource, FrameVideoView, PictureFit, TrailingSwipeMarker.View, Work
 
 - `override class var layerClass: AnyClass` (Views/Shared/AnimatedCover.swift:156)
 - `var looper: AVPlayerLooper?` (Views/Shared/AnimatedCover.swift:157)
@@ -1267,7 +1267,7 @@ Declared: `Views/Shared/Toast.swift:5`
 
 Used by 6 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Views/History/HistoryPieces.swift` 3, `Views/Settings/ImportLibraryView.swift` 3
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Shared/Toast.swift:6)
 - `nonisolated static let warning` (Views/Shared/Toast.swift:7)
@@ -1289,7 +1289,7 @@ Declared: `Views/Shared/Toast.swift:12`
 
 Used by 2 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Views/History/HistoryPieces.swift` 1
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let title: String` (Views/Shared/Toast.swift:13)
 - `let run: () -> Void` (Views/Shared/Toast.swift:14)
@@ -1300,7 +1300,7 @@ Declared: `Views/Shared/Toast.swift:17`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let id` (Views/Shared/Toast.swift:18)
 - `let text: String` (Views/Shared/Toast.swift:19)
@@ -1315,7 +1315,7 @@ Declared: `Views/Shared/Toast.swift:103`
 
 Used by: no other file.
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/Shared/Toast.swift:106)
 
@@ -1325,7 +1325,7 @@ Declared: `Views/Shared/Toast.swift:160`
 
 Used by: no other file.
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static func mark(_ view: UIView)` (Views/Shared/Toast.swift:164)
 - `static func mark(hiding view: ToastTopBarHiding.MarkView)` (Views/Shared/Toast.swift:168)
@@ -1337,7 +1337,7 @@ Declared: `Views/Shared/Toast.swift:223`
 
 Used by: no other file.
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let hidden: Bool` (Views/Shared/Toast.swift:224)
 - `func makeUIView(context: Context) -> MarkView` (Views/Shared/Toast.swift:226)
@@ -1349,7 +1349,7 @@ Declared: `Views/Shared/Toast.swift:238`
 
 Used by: no other file.
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var barHidden` (Views/Shared/Toast.swift:239)
 - `override func didMoveToWindow()` (Views/Shared/Toast.swift:241)
@@ -1361,7 +1361,7 @@ Declared: `Views/Shared/Toast.swift:89`
 
 Used by: no other file.
 
-Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast, Toast.Action, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var touchArea: CGRect` (Views/Shared/Toast.swift:90)
 - `override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView?` (Views/Shared/Toast.swift:92)
@@ -1729,7 +1729,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Work/Work.swift:71`, `Backend/Work/Work.swift:80`
+- Work: `Backend/Work/Work.swift:72`, `Backend/Work/Work.swift:81`
 
 ### barHeight (2 types)
 
@@ -1960,7 +1960,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:45`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### frame (2 types)
@@ -2058,7 +2058,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -2080,7 +2080,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:691`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:705`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -2089,14 +2089,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 
-### label (24 types)
+### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:668`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Artwork/ImageStore.swift:13`
@@ -2104,7 +2105,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:704`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -2237,7 +2238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:472`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:439`
-- LibraryState: `Backend/State/LibraryState.swift:326`
+- LibraryState: `Backend/State/LibraryState.swift:342`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2270,7 +2271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:60`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:113`
 - LibraryHome: `Views/Library/LibraryHome.swift:90`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:349`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:254`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
 - PinnedTile: `Views/Library/LibraryHome.swift:330`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
@@ -2363,7 +2364,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pending (4 types)
 
-- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:285`
+- EmptiedFolderPrompt: `Views/Album/AlbumActionMenu.swift:190`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:92`
 - PageSwipeState: `Views/Shared/SwipePager.swift:191`
 - Song: `Backend/Models/Models.swift:43`
@@ -2526,7 +2527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:123`
+- LibraryWriter: `Backend/State/LibraryState.swift:134`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shape (3 types)
@@ -2621,7 +2622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:481`
-- LibraryState: `Backend/State/LibraryState.swift:284`
+- LibraryState: `Backend/State/LibraryState.swift:300`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:247`
@@ -2809,7 +2810,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Work/Work.swift:113`
+- Work: `Backend/Work/Work.swift:114`
 
 ### velocity (3 types)
 

@@ -96,6 +96,8 @@ enum LibraryScanner {
         return LibraryArchive(moved: moved, emptiedFolders: emptiedFolders)
     }
 
+    typealias EmptiedFolder = Backroom.EmptiedFolder
+
     struct ArchiveResult {
         let archivedURL: URL
         let emptiedFolder: EmptiedFolder?
