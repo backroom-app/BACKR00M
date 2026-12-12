@@ -9,10 +9,10 @@ play=$(awk '/^enum SocialPlay/ {on=1} on {print} on && /^}/ {exit}' $app/Views/S
 body=$(print -r -- "$play" | awk '/static func play\(_ song: SocialSong\)/ {on=1} on {print} on && /^    }/ {exit}')
 [[ $body == *'SocialSongFinder.ready('* && $body == *'StartPlayback.song('* ]] || { print "FAIL a friend's song that is already found starts at once (SocialSongFinder.ready, then StartPlayback.song), with no lookup first"; fail=1 }
 warm=$(print -r -- "$play" | awk '/static func warm\(/ {on=1} on {print} on && /^    }/ {exit}')
-[[ $warm == *'async'* && $warm == *'await SocialSongFinder.warm('* ]] || { print "FAIL SocialPlay.warm is async and awaits SocialSongFinder.warm, so leaving the profile stops the lookups"; fail=1 }
+[[ $warm == *'async'* && $warm == *'await SocialSongFinder.warm('* ]] || { print "FAIL SocialPlay.warm is async and awaits SocialSongFinder.warm, so leaving the profile stops the warm-up after the lookup in flight"; fail=1 }
 [[ $warm == *'Task {'* || $warm == *'Task.detached'* ]] && { print "FAIL SocialPlay.warm starts a task of its own, which leaving the profile does not stop"; fail=1 }
 page=$(awk '/^struct SocialProfilePage/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Social/SocialProfile.swift)
-[[ $page == *'.task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }'* ]] || { print "FAIL a profile looks its favorites up as it opens and stops when it closes (.task awaiting SocialPlay.warm)"; fail=1 }
+[[ $page == *'.task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }'* ]] || { print "FAIL a profile looks its favorites up as it opens and stops after the lookup in flight when it closes (.task awaiting SocialPlay.warm)"; fail=1 }
 if [[ -f $finder ]]; then
   found=$(cat $finder)
   for rule in 'SocialSongFind.ready(' 'SocialSongFind.item(' 'SocialSongFind.chosen(' 'SocialSongFind.warming(' 'limit: SocialSongFind.searchSize' 'drop: { found.invalidate('; do
