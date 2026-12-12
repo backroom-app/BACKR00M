@@ -62,7 +62,7 @@ struct MCUIFrame: Equatable {
             id: item.id,
             title: player.displayTitle(for: item),
             subtitle: artist.isEmpty ? nil : artist,
-            artworkURL: player.displayArtworkURL(for: item)
+            artworkURL: player.displayCover(for: item).url
         )
     }
 
