@@ -29,6 +29,7 @@ final class OfflineDownloadManager: ObservableObject {
         var isCompleted: Bool
         var localURL: URL?
         var error: String?
+        var failure: DownloadFailure?
     }
 
     @Published private(set) var jobs: [String: JobProgress] = [:]
@@ -675,7 +676,8 @@ final class OfflineDownloadManager: ObservableObject {
             if Self.isRemovedFromLibrary(item.id) || error.isCancellation {
                 clearJobs([item.id])
             } else {
-                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription))
+                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription,
+                                                failure: Self.failureKind(error)))
             }
             return nil
         }
@@ -702,6 +704,7 @@ final class OfflineDownloadManager: ObservableObject {
         let items: [MediaItem]
         var automatic: Bool? = nil
         var attempts: Int? = nil
+        var favorites: Bool? = nil
     }
 
     private nonisolated static let triesPerBatch = 3
@@ -710,7 +713,8 @@ final class OfflineDownloadManager: ObservableObject {
         let tries = (saved.attempts ?? 0) + (online ? 1 : 0)
         let failed = saved.items.filter { failedIDs.contains($0.id) }
         guard !failed.isEmpty, tries < triesPerBatch else { return nil }
-        return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries)
+        return PendingBatch(id: saved.id, label: saved.label, items: failed, automatic: saved.automatic, attempts: tries,
+                            favorites: saved.favorites)
     }
     private nonisolated static let pendingBatchesKey = "amr.pendingDownloadBatches.v1"
 
@@ -738,8 +742,8 @@ final class OfflineDownloadManager: ObservableObject {
         pendingBatchesFile.save(batches)
     }
 
-    private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool) -> UUID {
-        let batch = PendingBatch(id: UUID(), label: label, items: items, automatic: automatic)
+    private static func savePendingBatch(label: String, items: [MediaItem], automatic: Bool, favorites: Bool = false) -> UUID {
+        let batch = PendingBatch(id: UUID(), label: label, items: items, automatic: automatic, favorites: favorites ? true : nil)
         storePendingBatches(pendingBatches() + [batch])
         return batch.id
     }
@@ -782,7 +786,8 @@ final class OfflineDownloadManager: ObservableObject {
         withRemoved { $0.formUnion(ids) }
         storePendingBatches(pendingBatches().compactMap { batch in
             let kept = batch.items.filter { !ids.contains($0.id) }
-            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
+            return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic,
+                                                     attempts: batch.attempts, favorites: batch.favorites)
         })
         Work.onMain { shared.clearJobs(ids) }
     }
@@ -807,7 +812,7 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch] {
-        batches.filter { $0.automatic != true }
+        batches.filter { DownloadPlan.resumeRoute(automatic: $0.automatic, favorites: $0.favorites) != .drop }
     }
 
     private var resumeWhenOnline: AnyCancellable?
@@ -825,7 +830,14 @@ final class OfflineDownloadManager: ObservableObject {
         let run = Self.resumable(saved)
         for batch in saved where !run.contains(where: { $0.id == batch.id }) { Self.removePendingBatch(batch.id) }
         for batch in run {
-            await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+            switch DownloadPlan.resumeRoute(automatic: batch.automatic, favorites: batch.favorites) {
+            case .favoritesSong:
+                for item in batch.items {
+                    await downloadSong(item, to: .favorites, resuming: batch.id)
+                }
+            case .batch, .drop:
+                await downloadBatch(batch.items, label: batch.label, keepLatestOnly: false, resuming: batch.id)
+            }
         }
     }
 
@@ -836,6 +848,26 @@ final class OfflineDownloadManager: ObservableObject {
     func isDownloading(_ id: String) -> Bool {
         guard let job = state(for: id) else { return false }
         return !job.isCompleted && job.error == nil
+    }
+
+    @discardableResult
+    func downloadSong(_ item: MediaItem,
+                      to destination: DownloadDestination = .library,
+                      resolvedStreamURL: URL? = nil,
+                      resuming resumeID: UUID? = nil) async -> URL? {
+        let fresh = !DownloadPlan.starting([item.id], running: Set(running.keys)).isEmpty
+        guard fresh, !DownloadPlan.songs([item]).isEmpty else {
+            return await download(item, to: destination, resolvedStreamURL: resolvedStreamURL)
+        }
+        let batchID = resumeID ?? Self.savePendingBatch(label: item.title, items: [item], automatic: false,
+                                                        favorites: destination == .favorites)
+        batchStatus.set("Downloading \(item.title) (0/1)…", for: batchID)
+        let saved = await download(item, to: destination, resolvedStreamURL: resolvedStreamURL)
+        batchStatus.set(nil, for: batchID)
+        if !Task.isCancelled {
+            Self.finishPendingBatch(batchID, failedIDs: saved == nil ? [item.id] : [])
+        }
+        return saved
     }
 
     func downloadBatch(_ items: [MediaItem],
@@ -868,27 +900,33 @@ final class OfflineDownloadManager: ObservableObject {
         var completed = 0
         var succeeded = 0
         var failedIDs: Set<String> = []
+        var failures: [DownloadFailure] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
-        await withTaskGroup(of: (id: String, ok: Bool).self) { group in
+        await withTaskGroup(of: (id: String, failure: DownloadFailure?).self) { group in
             var upcoming = items.makeIterator()
             for _ in 0..<Self.downloadConcurrency {
                 guard let item = upcoming.next() else { break }
-                group.addTask { (id: item.id, ok: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
+                group.addTask { (id: item.id, failure: await self.downloadOne(item, resolvedURLs: resolvedURLs, writes: writes)) }
             }
             for await result in group {
                 if Task.isCancelled { group.cancelAll(); break }
-                if result.ok { succeeded += 1 } else { failedIDs.insert(result.id) }
+                if let failure = result.failure {
+                    failedIDs.insert(result.id)
+                    failures.append(failure)
+                } else {
+                    succeeded += 1
+                }
                 completed += 1
                 batchStatus.set("Downloading \(label) (\(completed)/\(items.count))…", for: batchID)
                 if let next = upcoming.next() {
-                    group.addTask { (id: next.id, ok: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
+                    group.addTask { (id: next.id, failure: await self.downloadOne(next, resolvedURLs: resolvedURLs, writes: writes)) }
                 }
             }
         }
         batchStatus.set(nil, for: batchID)
         if !Task.isCancelled {
             Self.finishPendingBatch(batchID, failedIDs: failedIDs)
-            Self.tellMissed(failedIDs.count, automatic: automatic)
+            Self.tellMissed(failures, automatic: automatic)
         }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
@@ -985,20 +1023,34 @@ final class OfflineDownloadManager: ObservableObject {
         return entries
     }
 
-    private static func tellMissed(_ failed: Int, automatic: Bool) {
+    private nonisolated static func failureKind(_ error: any Error) -> DownloadFailure {
+        let raised = error as NSError
+        let kind = DownloadFailure.of(domain: raised.domain, code: raised.code)
+        guard kind == .notFound, let under = raised.userInfo[NSUnderlyingErrorKey] as? NSError else { return kind }
+        return DownloadFailure.of(domain: under.domain, code: under.code)
+    }
+
+    private static func tellMissed(_ failures: [DownloadFailure], automatic: Bool) {
         let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
-        guard let text = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming, automatic: automatic) else { return }
+        let outOfSpace = failures.filter { $0 == .outOfSpace }.count
+        guard let text = DownloadPlan.notice(failed: failures.count, outOfSpace: outOfSpace,
+                                             hasStreamingSource: streaming, automatic: automatic) else { return }
+        guard DownloadPlan.offersModules(outOfSpace: outOfSpace) else {
+            Toast.show(text)
+            return
+        }
         Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
-    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {
+    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> DownloadFailure? {
         let hint: URL?
         if case .catalogTrack(_, let trackID, _) = item.source {
             hint = resolvedURLs[trackID] ?? resolvedURLs[item.id]
         } else {
             hint = resolvedURLs[item.id]
         }
-        return await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) != nil
+        guard await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) == nil else { return nil }
+        return state(for: item.id)?.failure ?? .notFound
     }
 
     private func updateProgress(id: String, fraction: Double) {
