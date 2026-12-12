@@ -10,7 +10,7 @@ struct DownloadPhaseTests {
     @Test func trackStatus() {
         #expect(TrackDownloadStatus.make(isOffline: false, job: failedJob) == .notDownloaded, "a failed download is not downloading")
         #expect(TrackDownloadStatus.make(isOffline: false, job: runningJob) == .downloading(0.5), "a running download is downloading")
-        #expect(TrackDownloadStatus.make(isOffline: false, job: doneJob) == .offline, "a finished download is offline")
+        #expect(TrackDownloadStatus.make(isOffline: false, job: doneJob) == .notDownloaded, "a song whose downloaded file was deleted outside the app still shows as downloaded while its finished job is remembered")
         #expect(TrackDownloadStatus.make(isOffline: true, job: nil) == .offline, "a file on disk is offline")
         #expect(TrackDownloadStatus.make(isOffline: false, job: nil, skipped: true) == .skipped, "skipped stays skipped")
     }
@@ -60,5 +60,14 @@ struct DownloadPhaseTests {
         #expect(TrackDownloadStatus.of(id: "other", isLocal: false, job: { _ in runningJob }, saved: onPhone) == .downloading(0.5), "a running download is seen by id")
         #expect(TrackDownloadStatus.of(id: nil, isLocal: true, job: nobody, saved: onPhone) == .offline, "a library file is downloaded")
         #expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone) == .skipped, "a row still loading is skipped")
+    }
+
+    @Test func statusByEveryID() {
+        let nobody: (String) -> DownloadJobSnapshot? = { _ in nil }
+        let song = MediaItem(id: "search.1", title: "t", artistName: "a", albumTitle: nil, albumArtistName: nil, duration: nil, artworkURL: nil,
+                             source: .catalogTrack(provider: "apple", trackID: "track.1", streamURL: URL(string: "https://e.com/s")!))
+        #expect(TrackDownloadStatus.of(item: song, job: nobody, saved: { $0 == "track.1" }) == .offline, "a catalog song saved under its track id shows as not downloaded where the same song has another id, though it plays from the phone")
+        #expect(TrackDownloadStatus.of(item: song, job: nobody, saved: { $0 == "search.1" }) == .offline, "a catalog song saved under its own id shows as not downloaded")
+        #expect(TrackDownloadStatus.of(item: song, job: nobody, saved: { $0 == "other" }) == .notDownloaded, "a catalog song shows as downloaded from another song's file")
     }
 }

@@ -551,7 +551,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func isCacheable(_ track: MediaItem) -> Bool {
         guard !track.source.isLocalFile, !track.isMusicVideo, !isTrackMissing(track),
-              OfflineDownloadManager.localURL(forRemoteID: track.id) == nil else { return false }
+              !AlbumDownloads.isSaved(track) else { return false }
         if let job = OfflineDownloadManager.shared.state(for: track.id), !job.isCompleted, job.error == nil {
             return false
         }
@@ -615,7 +615,7 @@ final class PlaybackCoordinator: ObservableObject {
         if ModSettings.shared.preloadWindow == 0 { ordered = []; keptThisSession = [] }
         cacheWanted = ordered.filter(isCacheable)
         let keepIDs = Set(cacheWanted.map(\.id)).union(keptThisSession)
-            .filter { OfflineDownloadManager.localURL(forRemoteID: $0) == nil }
+            .filter { !AlbumDownloads.saved($0) }
         let wanted = Set(cacheWanted.map(\.id))
         for (id, task) in cacheTasks where !wanted.contains(id) {
             task.cancel()
