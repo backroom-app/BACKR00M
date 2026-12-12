@@ -1,0 +1,22 @@
+name: Mac wait
+description: Writes in the job summary how long this job waited for its Mac, from the job's creation to its start
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/attempts/$GITHUB_RUN_ATTEMPT/jobs?per_page=100" > "$RUNNER_TEMP/jobs.json" 2>/dev/null || { echo "Wait for a Mac: unknown (the jobs list could not be read)" | tee -a "$GITHUB_STEP_SUMMARY"; exit 0; }
+        python3 -I - "$RUNNER_TEMP/jobs.json" "$RUNNER_NAME" <<'PY' | tee -a "$GITHUB_STEP_SUMMARY"
+        import json, sys
+        from datetime import datetime
+        jobs, runner = json.load(open(sys.argv[1]))["jobs"], sys.argv[2]
+        mine = [j for j in jobs if j.get("runner_name") == runner and j.get("status") == "in_progress"]
+        if not mine:
+            print("Wait for a Mac: unknown (this job is not in the jobs list)")
+        for j in mine:
+            stamp = lambda s: datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ")
+            waited = int((stamp(j["started_at"]) - stamp(j["created_at"])).total_seconds())
+            print(f"Wait for a Mac: {j['name']} waited {waited} s (created {j['created_at']}, started {j['started_at']}, runner {runner})")
+        PY
