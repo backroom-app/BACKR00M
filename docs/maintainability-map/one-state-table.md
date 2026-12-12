@@ -34,7 +34,7 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 | `setTagOverrides(_:)` | DatabaseStore.mergeAlbums:313, unmergeAlbums:369 (inside the store) | stays inside the store (called by the merge writes, which go through apply) | unchanged |
 | `mergeAlbums(...)` | LibraryState (writer.merge) | `.merge` (exists) | unchanged |
 | `unmergeAlbums(recordID:)` | LibraryState (writer.unmerge) | `.unmerge` (exists) | unchanged |
-| `replaceArtwork(file:where:)` | AlbumFactsStore.swift:152 | not a library-data write in the guard's list today (album artwork file swap); left out of the token unless the main chat adds it | none |
+| `replaceArtwork(file:where:)` | AlbumFactsStore.swift:152 | not a library-data write in the guard's list today (album artwork file swap); outside the token by the main chat's decision (moves with the cover writes) | none |
 
 ## Open for the main chat
 1. `applyHistory` is async and returns what it applied; apply is Void and synchronous (condition 2). Options above.
