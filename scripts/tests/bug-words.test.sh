@@ -36,6 +36,10 @@ if w.pattern(w.OLD).pattern != dec12:
     print("OLD is not the Dec 12 hook's word list word for word, so a report it counted may not count now")
 if w.SHAPES[:len(w.OLD)] != w.OLD:
     print("the hook does not count every word of OLD")
+old_speed = [r"lag\w*", r"slow\w*", r"stutter\w*", r"hitch\w*", r"freez\w*", r"froze\w*", r"smooth\w*", r"jank\w*", "choppy"]
+for shape in old_speed:
+    if shape not in w.SPEED:
+        print("SPEED leaves out %r, a speed word the Dec 12 hook counted (review M8)" % shape)
 lines = [l.rstrip("\n") for l in open(sys.argv[2]) if l.strip() and not l.startswith("#")]
 for shape in w.SPEED:
     rest = [s for s in w.SHAPES if s != shape]
