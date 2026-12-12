@@ -1,3 +1,4 @@
+import Dispatch
 import Foundation
 
 @available(*, unavailable, message: "NSLog writes public text to the phone's log in Release builds: use debugLog (Debug builds only) or Logger with privacy: .private")
@@ -23,6 +24,9 @@ typealias NSConditionLock = Foundation.NSConditionLock
 
 @available(*, unavailable, message: "background work goes through Work.background / Work.later (Backend/Support/Work.swift)")
 typealias OperationQueue = Foundation.OperationQueue
+
+@available(*, unavailable, message: "waiting goes through Work: Work.value(of:within:) for a task, Work.Latch for a signal (Backend/Support/Work.swift)")
+typealias DispatchSemaphore = Dispatch.DispatchSemaphore
 
 #if canImport(Security)
 import Security
