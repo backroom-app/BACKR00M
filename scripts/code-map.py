@@ -298,83 +298,109 @@ def collect(root):
     return files, types, file_words
 
 
-API_LINE = re.compile(r"^- (.+?): `([^`]+)` (?:—|--|-) (.+)$")
+JOB_LINE = re.compile(r"^- (.+?): `([^`]+)` (?:—|--) folders: ((?:`[^`]+`(?:, )?)+) (?:—|--) (.+)$")
 
 
-def read_apis(root):
+def strip_source(path):
+    return path[len(SOURCE) + 1:] if path.startswith(SOURCE + "/") else path
+
+
+def read_jobs(root):
     path = os.path.join(root, API_DOC)
+    jobs, parked, heading = [], [], ""
     if not os.path.exists(path):
-        return []
-    apis = []
+        return jobs, parked
     for line in open(path, encoding="utf-8"):
-        m = API_LINE.match(line.rstrip("\n"))
+        line = line.rstrip("\n")
+        if line.startswith("## "):
+            heading = line[3:].strip()
+            continue
+        m = JOB_LINE.match(line)
         if m:
-            rel = m.group(2).strip()
-            rel = rel[len(SOURCE) + 1:] if rel.startswith(SOURCE + "/") else rel
-            apis.append({"name": m.group(1).strip(), "path": m.group(2).strip(), "file": rel, "says": m.group(3).strip()})
-    return apis
+            folders = [strip_source(f) for f in re.findall(r"`([^`]+)`", m.group(3))]
+            jobs.append({"name": m.group(1).strip(), "door": m.group(2).strip(), "file": strip_source(m.group(2).strip()),
+                         "folders": folders, "says": m.group(4).strip()})
+        elif heading.lower() == "parked" and line.strip():
+            parked.append(line.strip())
+    return jobs, parked
 
 
-def api_view(apis, files, types, file_words):
+def in_folders(rel, folders):
+    return any(rel == f or rel.startswith(f.rstrip("/") + "/") for f in folders)
+
+
+def job_view(jobs, files, types, file_words):
     present = set(files)
-    for api in apis:
-        api["built"] = api["file"] in present
-        api["types"] = sorted(n for n, t in types.items() if any(d["file"] == api["file"] and d["kind"] != "extension" for d in t["decls"]))
+    for job in jobs:
+        job["built"] = job["file"] in present
+        door_types = sorted(n for n, t in types.items() if any(d["file"] == job["file"] and d["kind"] != "extension" for d in t["decls"]))
+        job["doorTypes"] = door_types
         users = set()
-        for n in api["types"]:
-            users |= set(types[n]["usedBy"])
+        for n in door_types:
+            if types[n]["traced"]:
+                simple = types[n]["simple"]
+                users |= {f for f, w in file_words.items() if w.get(simple) and f != job["file"]}
         members = []
         for n, t in sorted(types.items()):
             for mb in t["members"]:
-                if mb["file"] == api["file"]:
-                    callers = sorted(f for f in users if f != api["file"] and mb["name"] and file_words[f].get(mb["name"]))
+                if mb["file"] == job["file"]:
+                    callers = sorted(f for f in users if mb["name"] and file_words[f].get(mb["name"]))
                     members.append({"type": n, "sig": mb["sig"], "line": mb["line"], "callers": callers})
-        members.sort(key=lambda m: m["line"])
-        api["members"] = members
-        api["users"] = sorted(users - {api["file"]})
-    api_files = {a["file"] for a in apis}
-    loose = defaultdict(list)
-    for n, t in sorted(types.items()):
-        if not t["traced"] or not (t["category"] or "").startswith("Backend"):
-            continue
-        home = {d["file"] for d in t["decls"] if d["kind"] != "extension"}
-        if home & api_files:
-            continue
-        for f in t["usedBy"]:
-            if f.startswith("Views/"):
-                loose[f].append(n)
-    loose = {f: sorted(ns) for f, ns in sorted(loose.items())}
-    return apis, loose
+        members.sort(key=lambda m: (m["line"], m["sig"]))
+        job["members"] = members
+        job["users"] = sorted(users)
+        inside = sorted(n for n, t in types.items()
+                        if t["traced"] and n not in door_types
+                        and any(d["kind"] != "extension" and in_folders(d["file"], job["folders"]) for d in t["decls"]))
+        loose = defaultdict(list)
+        for n in inside:
+            simple = types[n]["simple"]
+            for f, w in file_words.items():
+                if w.get(simple) and not in_folders(f, job["folders"]):
+                    loose[f].append(n)
+        job["inside"] = inside
+        job["loose"] = {f: sorted(ns) for f, ns in sorted(loose.items())}
+        job["count"] = sum(len(v) for v in loose.values())
+        job["screens"] = sum(len(v) for f, v in loose.items() if f.startswith("Views/"))
+    return jobs
 
 
-def loose_count(loose):
-    return sum(len(v) for v in loose.values())
+def loose_line(jobs):
+    total = sum(j["count"] for j in jobs)
+    return "Loose ends: " + " · ".join(f"{j['name']} {j['count']}" for j in jobs) + f" (total {total})"
 
 
-def apis_markdown(apis, loose):
-    out = [f"# APIs and loose ends", "",
-           f"The APIs listed in `{API_DOC}`, each with its functions and properties and the files that call them, then the loose "
-           f"ends. Written from the code by `{REWRITE}`.", "",
-           f"Loose ends: {loose_count(loose)} (a screen file under `{SOURCE}/Views` naming a type from `{SOURCE}/Backend` that no "
-           f"API file declares; {len(loose)} screen files have one or more).", "",
-           "## APIs", ""]
-    if not apis:
-        out += [f"No API is listed in `{API_DOC}` yet.", ""]
-    for api in apis:
-        out += [f"### {api['name']}", "", f"`{api['path']}`: {api['says']}", ""]
-        if not api["built"]:
+def jobs_markdown(jobs, parked):
+    out = ["# Jobs and loose ends", "",
+           f"The jobs listed in `{API_DOC}`: each one's front door (its non-private functions and properties and the files that "
+           f"call them) and its loose ends. Written from the code by `{REWRITE}`.", "",
+           loose_line(jobs), "",
+           "A loose end is a file outside a job's folders that names a type declared in those folders, other than the types "
+           "of the front door file. Each file and type pair counts once.", ""]
+    if not jobs:
+        out += [f"No job is listed in `{API_DOC}` yet.", ""]
+    for job in jobs:
+        out += [f"## {job['name']}", "",
+                f"Front door `{job['door']}`; folders " + ", ".join(f"`{SOURCE}/{f}`" for f in job["folders"]) + f": {job['says']}.", "",
+                f"Loose ends: {job['count']} ({job['screens']} of them in screen files, {len(job['loose'])} files).", "",
+                "### Front door", ""]
+        if not job["built"]:
             out += ["Not built: the file is not there yet.", ""]
-            continue
-        out += ["Types: " + (", ".join(api["types"]) or "none"), "",
-                f"Used by {len(api['users'])} files: " + (", ".join(f"`{f}`" for f in api["users"]) or "none"), ""]
-        for mb in api["members"]:
-            who = ", ".join(f"`{f}`" for f in mb["callers"]) or "no caller found"
-            out.append(f"- {mb['type']}: `{mb['sig']}` (line {mb['line']}); called from {who}")
+        else:
+            out += ["Types: " + (", ".join(job["doorTypes"]) or "none"), "",
+                    f"Used by {len(job['users'])} files: " + (", ".join(f"`{f}`" for f in job["users"]) or "none"), ""]
+            for mb in job["members"]:
+                who = ", ".join(f"`{f}`" for f in mb["callers"]) or "no caller found"
+                out.append(f"- {mb['type']}: `{mb['sig']}` (line {mb['line']}); called from {who}")
+            out.append("")
+        out += ["### Loose ends", ""]
+        if not job["loose"]:
+            out += ["None.", ""]
+        for f, ns in job["loose"].items():
+            out.append(f"- `{f}` ({len(ns)}): " + ", ".join(ns))
         out.append("")
-    out += ["## Loose ends", "",
-            "Each screen file, and the backend types it names that are not declared in an API file.", ""]
-    for f, ns in loose.items():
-        out.append(f"- `{f}` ({len(ns)}): " + ", ".join(ns))
+    if parked:
+        out += ["## Parked", "", "Not counted:", ""] + [f"- {p}" for p in parked]
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -530,12 +556,11 @@ def ranked_dups(dups, funcs=None):
     return sorted(items, key=lambda kv: (-len(kv[1]), kv[0]))
 
 
-def index_markdown(cats, types, dups, edges, apis=(), loose=None):
-    loose = loose or {}
-    built = sum(1 for a in apis if a["built"])
-    out = [f"Loose ends: {loose_count(loose)}", "", "# Code map", "",
-           f"Loose ends are screen files naming a backend type that no API declares ({len(loose)} screen files). "
-           f"APIs listed in `{API_DOC}`: {len(apis)}, {built} built. Both are on [APIs.md](APIs.md).", "",
+def index_markdown(cats, types, dups, edges, jobs=(), parked=()):
+    built = sum(1 for j in jobs if j["built"])
+    out = [loose_line(jobs), "", "# Code map", "",
+           f"Loose ends per job, from the jobs in `{API_DOC}` ({len(jobs)} jobs, {built} front doors built"
+           + (f"; parked, not counted: {'; '.join(parked)}" if parked else "") + "). Each job's front door and loose ends are on [Jobs.md](Jobs.md).", "",
            f"Every type and every non-private function and property in `{SOURCE}/`, by folder, with who uses what. "
            f"Written from the code by `{REWRITE}`; `python3 scripts/code-map.py --check` fails when it is out of date. "
            "Read the folder's page before writing something new: what you need may already exist under another name. "
@@ -559,11 +584,12 @@ def index_markdown(cats, types, dups, edges, apis=(), loose=None):
             "- Same name in several places: a function or property name declared by two or more different types. Not listed: "
             "`override`s, operators, the names " + ", ".join(f"`{c}`" for c in sorted(COMMON)) +
             f", and any name declared by more than {MAX_TYPES} types.",
-            f"- APIs: the lines of `{API_DOC}` written as ``- <Name>: `<path/to/File.swift>` — <one plain line>``; a listed file "
-            "that is not there is shown as not built. An API's functions and properties are the members declared in its file; "
-            "a member's callers are the files that name one of the file's types and the member's name. Loose ends: a file under "
-            f"`{SOURCE}/Views` naming a traced type declared under `{SOURCE}/Backend` outside every API file; each file and type "
-            "pair counts once.", "",
+            f"- Jobs: the lines of `{API_DOC}` written as ``- <Name>: `<front door>` — folders: `<f1>`, `<f2>` — <one plain line>``; "
+            "a front door that is not there is shown as not built. The front door's functions and properties are the members "
+            "declared in its file; a member's callers are the files that name one of the file's types and the member's name. "
+            "A job's loose ends: each file outside its folders (screens included) that names a traced type declared in its "
+            "folders, other than the front door file's types; each file and type pair counts once. The lines under `## Parked` "
+            "are shown as a note and counted nowhere.", "",
             "## Folders", "", "| Page | Folder | Files | Types | Members | Main types |", "|---|---|---|---|---|---|"]
     for cat, files in cats.items():
         mine = [t for t in types.values() if t["category"] == cat]
@@ -584,7 +610,7 @@ def index_markdown(cats, types, dups, edges, apis=(), loose=None):
     return "\n".join(out).rstrip("\n") + "\n"
 
 
-def as_json(cats, types, dups, edges, apis=(), loose=None):
+def as_json(cats, types, dups, edges, jobs=(), parked=()):
     tj = {}
     for name, t in sorted(types.items()):
         tj[name] = {
@@ -603,18 +629,16 @@ def as_json(cats, types, dups, edges, apis=(), loose=None):
     lines += block("categories", [(c, {"folder": folder_of(c), "files": fs}) for c, fs in cats.items()])
     lines += block("duplicates", [(n, {"functionTypes": len(FUNCS.get(n, ())), "places": dups[n]}) for n in sorted(dups)])
     lines += [f'"edges":{one([{"from": a, "to": b, "weight": w} for (a, b), w in edges.items()])},']
-    lines += block("apis", [(a["name"], {k: a[k] for k in ("path", "says", "built", "types", "users", "members")}) for a in apis])
-    lines += [f'"looseEndCount":{loose_count(loose or {})},']
-    lines += block("looseEnds", list((loose or {}).items()))
+    lines += [f'"jobOrder":{one([j["name"] for j in jobs])},', f'"parked":{one(list(parked))},']
+    lines += block("jobs", [(j["name"], {k: j[k] for k in ("door", "folders", "says", "built", "doorTypes", "users", "members", "inside", "loose", "count", "screens")}) for j in jobs])
     lines += block("types", sorted(tj.items()), last=True)
     return "\n".join(lines + ["}"]) + "\n"
 
 
-def html_data(cats, types, dups, edges, apis=(), loose=None):
-    loose = loose or {}
-    out = {"cats": [], "edges": [[a, b, w] for (a, b), w in edges.items()], "loose": [[f, ns] for f, ns in loose.items()],
-           "looseCount": loose_count(loose),
-           "apis": [[a["name"], a["path"], a["says"], a["built"], len(a["members"]), len(a["users"])] for a in apis]}
+def html_data(cats, types, dups, edges, jobs=(), parked=()):
+    out = {"cats": [], "edges": [[a, b, w] for (a, b), w in edges.items()], "parked": list(parked),
+           "jobs": [{"name": j["name"], "door": j["door"], "says": j["says"], "built": j["built"], "count": j["count"],
+                     "folders": j["folders"], "loose": [[f, ns] for f, ns in j["loose"].items()]} for j in jobs]}
     for cat, files in cats.items():
         mine = sorted((t for t in types.values() if t["category"] == cat), key=lambda t: (-len(t["usedBy"]), t["name"]))
         names = sorted(n for n, by_type in dups.items()
@@ -644,9 +668,12 @@ h1{font-size:24px;margin:0 0 6px}
 p{margin:0 0 10px;color:var(--soft)}
 #map{position:relative;padding:0 16px 16px}
 svg{position:absolute;left:0;top:0;pointer-events:none;overflow:visible;z-index:0}
-#loose{display:block;width:calc(100% - 32px);margin:4px 16px 16px;padding:16px;border:0;border-radius:18px;background:var(--warn);color:#fff;font:inherit;text-align:left;cursor:pointer}
-#loose b{display:block;font-size:44px;line-height:1.1}
-#loose span{font-size:15px}
+#loose{margin:4px 16px 16px;padding:16px;border-radius:18px;background:var(--warn);color:#fff}
+#loose b{display:block;font-size:40px;line-height:1.1}
+#loose p{color:#fff;font-size:15px;margin:6px 0 12px}
+#jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#jobs button{min-height:64px;border:0;border-radius:14px;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:600;text-align:left;padding:10px;cursor:pointer}
+#jobs button b{font-size:28px;display:block}
 section{position:relative;border:2px solid var(--band);border-radius:18px;padding:12px;margin:0 0 14px}
 section h2{font-size:15px;margin:0 0 10px;color:var(--soft);font-weight:600}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
@@ -672,7 +699,7 @@ code{font-size:13px}
 <header>
 <h1>Code map</h1>
 </header>
-<button id="loose"><b></b><span></span></button>
+<div id="loose"><b></b><p></p><div id="jobs"></div></div>
 <header>
 <p>Each box is one folder of the app. Lines join folders whose code uses each other; thicker means more. The orange number is how many names in that folder are also used by other parts of the app for something with the same name: places where the same thing may have been written twice.</p>
 <p>Tap a box to see what is in it.</p>
@@ -687,10 +714,16 @@ const map = document.getElementById("map"), svg = document.getElementById("lines
 const boxes = {};
 let picked = null;
 const groupOf = c => { const r = c.name.split("-")[0]; return ["Views","Backend","Core"].includes(r) ? r : "Other"; };
-const lb = document.getElementById("loose");
-lb.querySelector("b").textContent = "Loose ends: " + DATA.looseCount;
-lb.querySelector("span").textContent = `Screen files that reach into the backend without going through an API (${DATA.loose.length} files). The goal is zero. Tap to see them and the APIs.`;
-lb.onclick = showLoose;
+const total = DATA.jobs.reduce((n, j) => n + j.count, 0);
+document.querySelector("#loose b").textContent = "Loose ends: " + total;
+document.querySelector("#loose p").textContent = "Places outside a job's folders that reach past its front door. The goal is zero for every job. Tap a job to see them." + (DATA.parked.length ? " Parked, not counted: " + DATA.parked.join(" ") : "");
+for (const j of DATA.jobs) {
+  const b = document.createElement("button");
+  const n = document.createElement("b"); n.textContent = j.count; b.appendChild(n);
+  b.appendChild(document.createTextNode(j.name));
+  b.onclick = () => showJob(j);
+  document.getElementById("jobs").appendChild(b);
+}
 for (const [g, title] of GROUPS) {
   const cs = DATA.cats.filter(c => groupOf(c) === g);
   if (!cs.length) continue;
@@ -765,19 +798,15 @@ function pick(name) {
   panel.classList.add("open"); panel.scrollTop = 0;
   document.getElementById("space").style.height = panel.offsetHeight + "px";
 }
-function showLoose() {
+function showJob(j) {
   pick(null);
   panel.innerHTML = "";
   const close = document.createElement("button"); close.id = "close"; close.textContent = "Close"; close.onclick = () => pick(null); panel.appendChild(close);
-  const h = document.createElement("h3"); h.textContent = "Loose ends: " + DATA.looseCount; panel.appendChild(h);
-  const p = document.createElement("p"); p.textContent = "A loose end is a screen file naming a backend type that is not part of an API. Each one drops off when that type moves into an API file or the screen stops using it."; panel.appendChild(p);
-  const t1 = document.createElement("h4"); t1.textContent = `APIs (${DATA.apis.length})`; panel.appendChild(t1);
-  const u1 = document.createElement("ul"); panel.appendChild(u1);
-  if (!DATA.apis.length) li(u1, "None listed yet.");
-  for (const [n, path, says, built, mem, users] of DATA.apis) li(u1, `${n}: ${says}. ` + (built ? `${mem} functions and properties, used by ${users} files.` : "Not built yet."));
-  const t2 = document.createElement("h4"); t2.textContent = "Screen files with loose ends"; panel.appendChild(t2);
-  const u2 = document.createElement("ul"); panel.appendChild(u2);
-  for (const [f, ns] of DATA.loose) li(u2, `${f} (${ns.length}): ${ns.join(", ")}`);
+  const h = document.createElement("h3"); h.textContent = `${j.name}: ${j.count} loose ends`; panel.appendChild(h);
+  const p = document.createElement("p"); p.textContent = `${j.says}. Front door: ${j.door}` + (j.built ? "." : " (not built yet).") + ` Its folders: ${j.folders.join(", ")}. Each line below is a file outside those folders and the job's inner types it names; each drops off when the file goes through the front door instead.`; panel.appendChild(p);
+  const u = document.createElement("ul"); panel.appendChild(u);
+  if (!j.loose.length) li(u, "None.");
+  for (const [f, ns] of j.loose) li(u, `${f} (${ns.length}): ${ns.join(", ")}`);
   panel.classList.add("open"); panel.scrollTop = 0;
   document.getElementById("space").style.height = panel.offsetHeight + "px";
 }
@@ -795,11 +824,12 @@ def outputs(root):
     cats = categories_of(files)
     dups = duplicates(types)
     edges = edges_between(types)
-    apis, loose = api_view(read_apis(root), files, types, file_words)
-    out = {"INDEX.md": index_markdown(cats, types, dups, edges, apis, loose),
-           "APIs.md": apis_markdown(apis, loose),
-           "map.json": as_json(cats, types, dups, edges, apis, loose),
-           "network.html": PAGE.replace("__DATA__", html_data(cats, types, dups, edges, apis, loose))}
+    jobs, parked = read_jobs(root)
+    jobs = job_view(jobs, files, types, file_words)
+    out = {"INDEX.md": index_markdown(cats, types, dups, edges, jobs, parked),
+           "Jobs.md": jobs_markdown(jobs, parked),
+           "map.json": as_json(cats, types, dups, edges, jobs, parked),
+           "network.html": PAGE.replace("__DATA__", html_data(cats, types, dups, edges, jobs, parked))}
     for cat, fs in cats.items():
         out[f"{cat}.md"] = category_markdown(cat, fs, types, dups, edges, cats)
     return out
