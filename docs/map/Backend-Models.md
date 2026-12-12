@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRow: `Core/Search/CatalogRow.swift:9`
 - Song: `Backend/Models/Models.swift:8`
-- SongShown: `Core/Library/SongShown.swift:37`
+- SongShown: `Core/SongState/SongState.swift:37`
 
 ### pending (4 types)
 

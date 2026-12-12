@@ -1,0 +1,40 @@
+test: Tests/BackroomCoreTests/ScanDiffTests.swift
+time: 2026-12-12T19:12:19Z
+tree: 22a868080f029d5521e37d445a2fd45135f77339
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 19:12:00.339
+Test Suite 'Selected tests' passed at 2026-12-12 19:12:00.342
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite ScanDiffTests started.
+◇ Test unchangedFileIsNotParsedAgain() started.
+◇ Test reinstallKeepsOneRow() started.
+◇ Test removedFileIsRemoved() started.
+◇ Test twoSpellingsOfOneFileAreOneRow() started.
+◇ Test applyingKeepsWhatStillExists() started.
+◇ Test savedRowFromAnEarlierRebaseGetsTheLiveID() started.
+◇ Test changedOrNewFileIsParsed() started.
+✘ Test reinstallKeepsOneRow() recorded an issue at ScanDiffTests.swift:68:9: Expectation failed: (moved?.id → "local./private/var/mobile/Containers/Data/Application/OLD/Documents/Music/a.mp3") == (SongKey.localID(path: found) → "local./private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3")
+↳ a row from the old install takes the id a scan of the new folder gives
+✘ Test reinstallKeepsOneRow() recorded an issue at ScanDiffTests.swift:71:9: Expectation failed: (out.count == 1 → false) && (out.values.first == "saved" → <not evaluated>)
+↳ after a reinstall the song is one row, kept as saved
+✘ Test twoSpellingsOfOneFileAreOneRow() recorded an issue at ScanDiffTests.swift:56:9: Expectation failed: (SongKey.rowKey(path: short) → "/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3") == (SongKey.rowKey(path: full) → "/private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3")
+↳ /var and /private/var name one row
+✘ Test twoSpellingsOfOneFileAreOneRow() recorded an issue at ScanDiffTests.swift:58:9: Expectation failed: (p → Plan(toParse: ["/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3"], removed: ["/private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3"])) == (ScanDiff.Plan(toParse: [], removed: []) → Plan(toParse: [], removed: []))
+↳ a file found under /var is the row saved under /private/var: nothing removed, nothing read again
+✘ Test twoSpellingsOfOneFileAreOneRow() recorded an issue at ScanDiffTests.swift:60:9: Expectation failed: (out → ["/private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3": "saved", "/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3": "read /var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3"]) == ([SongKey.rowKey(path: full): "saved"] → ["/private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3": "saved"])
+↳ the library keeps one row for the file, not two
+✘ Test savedRowFromAnEarlierRebaseGetsTheLiveID() recorded an issue at ScanDiffTests.swift:78:9: Expectation failed: (SongKey.rebased(path: live, id: oldID, documents: docs) → nil) == (SongKey.Place(path: live, id: SongKey.localID(path: live)) → Place(path: "/private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3", id: "local./private/var/mobile/Containers/Data/Application/NEW/Documents/Music/a.mp3"))
+↳ a row already moved to the new folder but still carrying the old install's id gets the live id
+✔ Test unchangedFileIsNotParsedAgain() passed after 0.002 seconds.
+✘ Test reinstallKeepsOneRow() failed after 0.002 seconds with 2 issues.
+✔ Test removedFileIsRemoved() passed after 0.002 seconds.
+✘ Test twoSpellingsOfOneFileAreOneRow() failed after 0.002 seconds with 3 issues.
+✔ Test applyingKeepsWhatStillExists() passed after 0.002 seconds.
+✘ Test savedRowFromAnEarlierRebaseGetsTheLiveID() failed after 0.002 seconds with 1 issue.
+✔ Test changedOrNewFileIsParsed() passed after 0.002 seconds.
+✘ Suite ScanDiffTests failed after 0.003 seconds with 6 issues.
+✘ Test run with 7 tests in 1 suite failed after 0.008 seconds with 6 issues.

@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Wr
 
 Uses types from: Core-Clean (19), Backend-Support (3), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-Settings (1), Backend-Store (1), Core-Albums (1), Core-Search (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (5), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -114,7 +114,7 @@ Uses: AlbumDownloads, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanP
 
 Declared: `Backend/Clean/CleanLibrary.swift:16`
 
-Used by 7 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
+Used by 8 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1
 
 Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
 
@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Playback/NowPlayingArtwork.swift:64`
-- SongShown: `Core/Library/SongShown.swift:48`
+- SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
 ### message (21 types)
