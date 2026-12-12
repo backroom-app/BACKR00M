@@ -15,10 +15,18 @@ More app, less checking: no new checks unless one replaces an old one; each writ
 - BackroomTests sorted: docs/maintainability-map/backroomtests-sort.tsv. Moves parked (queue.md last lines); LRCParser moved to Core (7 cases on Linux).
 
 ## In flight when this was written
-- Helper commits not yet merged (worktrees under .claude/worktrees/): PlaybackRules to Core, ApplePlaylist + LockScreenSlot to Core, Resolver/ModuleRegistry tests, artist page shelves computed once (search models to Core). Take only what is finished; each brings mutation rows in its report.
+- Merged: LRCParser and PlaybackRules moved to Core (24 cases on Linux). Stopped and not merged, since the new folder split gives Search and Modules to another writer: the ApplePlaylist / LockScreenSlot move, the Resolver / ModuleRegistry tests and the artist shelves helper (their worktrees under .claude/worktrees/ can be deleted). PageSwipeDrag's move is parked in queue.md.
 - No Screens picture yet. CI-W10 try 1 is in the IPA run of the push after 6a7b72ab; if the simulator build or launch still fails on Intel, stop (cap: two tries) and leave pictures to the owner's Mac.
 
-## Leads for cache and threads (not started)
+## The aim now (main chat, 18:49; replaces the artist and cache-by-screen aims)
+The owner: "Fixes don't stick", "Changes don't carry over", "Backend is a tornado". Untangle Backroom/Backend by folder. This writer's folders: Backend/Store, Support, Artwork, Lyrics, LastFM, Tracker and their Core counterparts (caches, threads, pictures and what is fetched for them). session_017c3W6pai5idm3uDsWkoQBG: Library, State, Albums, Models, History, Duplicates, Import, AudioFiles, Settings. session_017c3W6qMjG3xpSj1WVqdSyT: Playback, Downloads, Clean, Create, Search, Modules. Ask the owner of any other file first.
+1. Map (an hour at most, in your notes): for each job the folders do (get a cover for an album, keep a fetched answer, run something off the main thread, drop a late answer), every path that does it today.
+2. A job with more than one path, its own cache or thread handling beside Store / SavedFile / Work, or a private copy of the same data: one type owns it, every caller moves to it, the other paths are deleted in the same batch.
+3. Foundation-only logic to Backroom/Core with Linux tests. Most duplicate paths first; Artwork is the biggest folder. Views change only at call sites; nothing looks or behaves differently except that things stop disagreeing.
+4. A guard or baseline made pointless by the removal is deleted in the same batch (say so in line 2). Screens comes second now.
+Report line 1 (owner words): what is now one thing instead of several, and which kind of bug can no longer come back; line 2: commit, gate, checks removed or loosened.
+
+## Older leads (keep only what fits the aim)
 - Many hand-rolled generation counters (HomeExploreView, ArtistCatalogRegroup, PullDownToOpen, SearchView scopeSwitch, HistoryStore, PlaybackCoordinator playGeneration); LyricTurn (Backend/Lyrics/LyricLookup.swift) is the one shared shape. A Core "newest answer wins" type with Linux tests, then one screen per batch.
 - `Store.cached` reads memory only: after a relaunch ArtistPageView shows black until `ArtistPageLink.find` reads disk.
 - Module scripts on the main thread (`@MainActor ModuleEngine`); Settings › Debug hang (cause not proven; its two sections load off the main thread, so look at ScreenPictures capture on page appear).
