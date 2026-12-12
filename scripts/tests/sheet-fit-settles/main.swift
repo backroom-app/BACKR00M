@@ -61,7 +61,7 @@ let sheets = [
 let orders: [[Callback]] = [[.own, .room, .list], [.own, .list, .room], [.room, .own, .list],
                             [.room, .list, .own], [.list, .own, .room], [.list, .room, .own]]
 for sheet in sheets {
-    let want: CGFloat? = sheet.rows.map { $0 + bar }.map { $0 > full ? medium : $0 } ?? sheet.shown
+    let want: CGFloat? = sheet.rows.map { $0 + bar }.map { $0 > full / 2 + 1 ? medium : $0 } ?? sheet.shown
     for order in orders {
         for each in [false, true] {
             let run = open(sheet, order, resizeEachCallback: each)
