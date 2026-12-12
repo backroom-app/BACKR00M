@@ -9,13 +9,16 @@ Read with: docs/HANDOFF-2026-12-12-cache-writer-2.md (orders), docs/API.md, docs
 - Own caches: list + recount command in docs/maintainability-map/own-caches.md: 36 -> 35 (AlbumSongRow is a layout memo).
 
 ## State at hand-off
-- Pushed: b72acbce. Local head e9ee24ef (unpushed): Covers door slice 3 and every caller batch, BoundedFetch, cache batch 1, library cover callers, maps. Last full local gate: 38174428 (run "f", scratchpad gate-f.log); if it was 0 failed, gate e9ee24ef the same way, fetch/merge, push. Covers 39 -> 7; own caches (docs/maintainability-map/own-caches.md command) 36 -> 26.
-- GitHub on b72acbce: IPA red on LibraryScanner.swift:274 (library writer's ScanDiff, Int? version) and dead-link.test.sh (DeadLinkRecovery needs Work.swift; threads writer's 3139a6c6); both handed to the main chat. Song state + library writer is now session_017c3W6rNQDywWBjJzJvEVfs. Report IPA and Release build too in line 2.
-- Behavior notes to name in the next report's line 1: logo retries on failure only, cover writes off the main thread (DatabaseStore, OfflineDownloadManager), artist logo decoded at 1400 px (never softer), one diary line gone; prefetch no longer skips addresses another prefetch claimed; album version extras: a failed sound check retries when the page reappears.
+- Pushed: b72acbce, fbec208b (Gate and Mutations: one concurrency group per commit). Local head 11de14b0: a2dbfc2f (gated as run "i", scratchpad gate-i.log; pushed if it ended 0 failed) plus c1a3c189 (Store late-answer check through NewestByKey; asks.forget on put/invalidate, a fresh NewestByKey on invalidateAll) and its map commit: gate and push those two first.
+- Counts: Covers 39 -> 7; own caches 36 -> 26 (own-caches.md command); code map now also skips `## Not counted` lines in docs/API.md (Library 182 -> 96 by rule, not work; OfflineDownloadManager counts under Downloads).
+- Mutations was red on PictureAddressTests (pixels(_:for:) max survived): the new test pixelsNeverPassTheAddressSize kills it; check the Mutations run of the push that carries it.
+- GitHub IPA on b72acbce red on others' code (LibraryScanner:274 ScanDiff Int?, dead-link test needs Work.swift); read IPA and Release build for every push and put them in report line 2.
+- Writers now: song state + library session_017c3W6rNQDywWBjJzJvEVfs; threads + downloads session_017c3W6rdzq8eyWyxCVKbWZP.
+- Report line 1 must name: logo and flat-photo fetch retried on failure only, cover writes off the main thread (DatabaseStore, OfflineDownloadManager), artist logo decoded at 1400 px, one diary line gone, prefetch no longer skips addresses another prefetch claimed, album version extras retry a failed sound check when the page reappears.
 
 ## Next
 1. Covers loose ends left (7): LibraryScanner reconcile step (agreed to stay), CoverColors (decodes at 48, draws 24: rgba would change colors; give rgba a decode-size argument or leave), AlbumEditPanel paste (ImageStore.canDecode, ArtworkLimits.canDecode, pastedPicture; paste must stay JPEG 0.9), AppleBackdropView textures (after an iPhone build), AlbumFactsStore artworkFolder (coverMissing/savedCover). ArtworkLimits.coverFetchesAtOnce is now unused (DatabaseStore keeps its own 4): remove it and move its Core range test (mutation row) onto DatabaseStore's value or drop both with a Test-edit.
-2. Threads writer's NewestByKey patch for Cache.swift (`asks.next/holds/forget` replacing `loads[key]?.load === run`): make the edit yourself once their commit lands.
+2. Done: Cache.swift uses NewestByKey (c1a3c189).
 3. Own caches left (26): the "not this batch" items need a Store/CacheMisses change first (off-main, non-Codable, other tried rules, failed disk restores); ModuleStreamLinks (Core, retire by value) and LibraryImporter.byStoreID (AppleStoreLookup answers differ) stay until decided.
 4. When ArtworkCache/ImageStore have no caller outside Backend/Artwork, tighten access; delete one-store.sh only when the last own cache is gone.
 
