@@ -1,8 +1,8 @@
-Loose ends: 429
+Loose ends: Song state 0 · Library 233 · Covers 72 · Cache 135 · Threads 37 · Downloads 26 (total 503)
 
 # Code map
 
-Loose ends are screen files naming a backend type that no API declares (106 screen files). APIs listed in `docs/API.md`: 6, 2 built. Both are on [APIs.md](APIs.md).
+Loose ends per job, from the jobs in `docs/API.md` (6 jobs, 2 front doors built; parked, not counted: Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.). Each job's front door and loose ends are on [Jobs.md](Jobs.md).
 
 Every type and every non-private function and property in `Backroom/`, by folder, with who uses what. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read the folder's page before writing something new: what you need may already exist under another name. `network.html` draws the folders and the lines between them; `map.json` holds the same data.
 
@@ -15,7 +15,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 - Members: `func`, `var`, `let`, `init` and `subscript` declared directly in a type or an extension, not `private` or `fileprivate` (`private(set)` counts); private types, private extensions and types inside functions are left out. Enum cases are listed on one line. Signatures are the declaration as written, attributes dropped, cut at `{` (and at `=` for properties). Read by patterns, not a compiler: a declaration packed after another on one line can be missed.
 - Used by: the files, other than the type's own, that name the type as a whole word, with the count. A type whose name is shared by another type (nested types like `Coordinator`) is not traced. Uses: the traced types its own files name.
 - Same name in several places: a function or property name declared by two or more different types. Not listed: `override`s, operators, the names `body`, `debugDescription`, `decode`, `deinit`, `description`, `encode`, `hash`, `hashValue`, `id`, `init`, `makeCoordinator`, `makeUIView`, `makeUIViewController`, `shared`, `subscript`, `updateUIView`, `updateUIViewController`, and any name declared by more than 25 types.
-- APIs: the lines of `docs/API.md` written as ``- <Name>: `<path/to/File.swift>` — <one plain line>``; a listed file that is not there is shown as not built. An API's functions and properties are the members declared in its file; a member's callers are the files that name one of the file's types and the member's name. Loose ends: a file under `Backroom/Views` naming a traced type declared under `Backroom/Backend` outside every API file; each file and type pair counts once.
+- Jobs: the lines of `docs/API.md` written as ``- <Name>: `<front door>` — folders: `<f1>`, `<f2>` — <one plain line>``; a front door that is not there is shown as not built. The front door's functions and properties are the members declared in its file; a member's callers are the files that name one of the file's types and the member's name. A job's loose ends: each file outside its folders (screens included) that names a traced type declared in its folders, other than the front door file's types; each file and type pair counts once. The lines under `## Parked` are shown as a note and counted nowhere.
 
 ## Folders
 
