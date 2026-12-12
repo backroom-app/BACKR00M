@@ -244,7 +244,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Album sort (Nov 29): tap the picked option again to flip it (chevron), Most Listened, Color (black, gray, white, rainbow). Owner to check on phone.
 - [ ] A Queen song from Stats history won't play. Needs the play history from the phone (with the combined build).
 - [ ] (?) Freeze after turning the phone to landscape on Library and back (1:57am hang, build 1:39am): likely fixed, not confirmed on the phone. The bottom row no longer takes the music bar position left over from the other orientation (the log shows it right at the freeze; the test covers the placement, not the freeze itself). Owner to rotate on Settings and Library after the next install.
-- [ ] Yellow warnings and "deleted" songs after a fresh install.
+- [ ] (?) Yellow warnings and "deleted" songs after a fresh install: one cause found and fixed (Dec 12): after a reinstall or restore one file could get two library rows (its /var and /private/var spellings, or the old install's id), so the album showed it twice with the yellow duplicate mark. Now one file is one row and one id (SongKey.rowKey, ScanDiff in Core, tested on Linux); doubled libraries collapse at the next load. Owner to check after the next build; the "deleted" mark still needs a screen picture if it shows.
 - [ ] (?) Disc album title shows the disc folder name: your library data has the right titles (checked Nov 24); which screen shows it?
 - [ ] (?) Album edit draft (Nov 24): owner to review the Edit panel (half/full/dot, Album Info + Trim tabs, reorder, move songs, undo/redo, Save) and the Artwork cover mode (blur + Choose Photo / Paste Image). Not yet: per-disc artwork.
 - [ ] Later: Merge albums moves to Library (owner, Nov 24); the wheel's Merge goes away then (the Edit panel's Merge went on Dec 12; Merge Albums stays on its own button).
@@ -259,11 +259,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Album download circle (owner, Nov 28, Bully deluxe): the album page now shows saved songs as downloaded (80bca4f7); not proven to be the reported cause. Owner to check a fresh download and again after reopening the app.
 - [ ] Ye's artist page: Donda 2 opened with Bully deluxe's title and cover but its own songs (owner, Nov 28). Cause not found; build 11:49pm pins the album a page opened with and logs "online album tracks landed". Owner to retry.
 - [x] Album view icons too opaque (shuffle, check, download, explicit, 3-dot, plus): they now brighten the album color like Apple Music (7ee66538).
-- [ ] (?) Tag edits, merges and covers only refresh after restart: many fixes landed Nov 26 (instant regroup, cover shows at once). Owner to check on phone.
+- [ ] (?) Tag edits, merges and covers only refresh after restart: Dec 12, LibraryState.apply now does the whole edit (memory, disk, its own reload), so Reset to File Tags, Unmerge, merges and Track Info edits show at once on every screen, and an open album page follows its album through a rename or merge (it read a frozen copy before). The edit sheets and the merger now close at once instead of after the disk write. Owner to check on phone.
 - [ ] (?) Tighter audio rows in Files: now the album view's row pitch (60.67, was 63). Owner to say if it needs to be tighter still (smaller covers?).
 - [ ] (?) Now Playing artwork / mini bar skip swipe has its own rule (Now Playing chat owns it).
 - [ ] After the next install (rides with the other chats' build): pull the phone touch log, rerun the Stats swipe replay, and look for "page swipe lost" lines (sideways swipes that never started).
-- [ ] (?) Confirm on phone: double songs in album view, duplicate favorites, animated covers too bright, swipe-delete still white.
+- [ ] (?) Confirm on phone: double songs in album view (one cause fixed Dec 12: one file is one row), duplicate favorites (still open: a song starred while streamed keeps the stream's key after it is downloaded), animated covers too bright, swipe-delete still white.
 - [ ] (?) Artist with no solo songs shows as one combined row: what should it show?
 - [ ] (?) Album download circle on your own albums: hide it, or go straight to delete?
 - [x] Toolbar spacing differs by screen: every top bar uses the shared top-bar buttons with system spacing; gate stops hand-spaced rows (7ee66538).
