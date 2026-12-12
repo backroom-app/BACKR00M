@@ -26,7 +26,9 @@ enum SheetFit {
         private var own: CGFloat = 0
         private var room: CGFloat = 0
         private var list: CGFloat?
+        private var footer: CGFloat = 0
 
+        mutating func footer(_ height: CGFloat, full: CGFloat) { footer = height; refit(full) }
         mutating func own(_ height: CGFloat, full: CGFloat) { own = height; refit(full) }
         mutating func room(_ height: CGFloat, full: CGFloat) { room = height; refit(full) }
         mutating func list(_ need: CGFloat?, full: CGFloat) {
