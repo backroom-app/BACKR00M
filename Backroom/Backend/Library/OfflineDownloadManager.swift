@@ -822,7 +822,7 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
-        let filtered = DownloadPlan.split(keepLatestOnly ? Self.filterLatestVersions(items) : items).songs
+        let filtered = DownloadPlan.songs(keepLatestOnly ? Self.filterLatestVersions(items) : items)
         if resumeID == nil, !automatic {
             Self.userAskedFor(ids: filtered.map(\.id))
         }
@@ -862,7 +862,7 @@ final class OfflineDownloadManager: ObservableObject {
         batchStatus.set(nil, for: batchID)
         if !Task.isCancelled {
             Self.finishPendingBatch(batchID, failedIDs: failedIDs)
-            Self.tellMissed(failedIDs.count)
+            Self.tellMissed(failedIDs.count, automatic: automatic)
         }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
@@ -959,12 +959,10 @@ final class OfflineDownloadManager: ObservableObject {
         return entries
     }
 
-    private static func tellMissed(_ failed: Int) {
+    private static func tellMissed(_ failed: Int, automatic: Bool) {
         let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
-        guard let notice = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming) else { return }
-        Toast.show(notice.text, action: notice.opensModules
-            ? Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) }
-            : nil)
+        guard let text = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming, automatic: automatic) else { return }
+        Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
     private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {
