@@ -38,7 +38,7 @@ Suggested order: Album header file info (`AlbumQuality`), lyrics (`LyricsService
 
 # Saved user data: `SavedFile`
 
-Caches can be thrown away; the owner's library extras, playlists, history, favorites and settings cannot. They live in Documents (the Music folder in Files) and go through `SavedFile<Value>` in `Backend/Store/SavedFile.swift`. Gate: `scripts/one-file-store.sh`.
+Caches can be thrown away; the owner's library extras, playlists, history, favorites and settings cannot. They live in Documents (the Music folder in Files) and go through `SavedFile<Value>` in `Backend/SavedData/SavedFile.swift`. Gate: `scripts/one-file-store.sh`.
 
 ## Shape
 - One file per `SavedFile`, same name and JSON as before, so an update loads existing data unchanged. `SavedFileFormat` says how the value turns into bytes: `.json` (plain `JSONEncoder`), `.json(as:save:load:)` (stored shape differs from the in-memory one, e.g. a list on disk, a dictionary in memory), or custom closures (`FavoritesFile.format`, settings.json).
