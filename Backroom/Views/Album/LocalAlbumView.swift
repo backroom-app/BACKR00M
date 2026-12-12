@@ -177,9 +177,10 @@ final class LocalAlbumPageModel: ObservableObject {
     private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary) -> Parts {
         let index = library.albumIndex
         let found = timed("lookup") {
-            (library.albumIndexIsCurrent ? index.album(id: album.id) : nil)
-                ?? library.albums.first(where: { $0.id == album.id })
-                ?? album
+            AlbumLookup.page(album.id, renamed: [:], last: album) { id in
+                (library.albumIndexIsCurrent ? index.album(id: id) : nil)
+                    ?? library.albums.first(where: { $0.id == id })
+            }.album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
