@@ -13,19 +13,6 @@ enum LyricOutcome: Equatable, Sendable {
 }
 
 @MainActor
-final class LyricTurn {
-    private var turn = 0
-
-    func next() { turn += 1 }
-
-    func ask<Value>(_ work: @MainActor () async -> Value) async -> Value? {
-        let mine = turn
-        let value = await work()
-        return mine == turn ? value : nil
-    }
-}
-
-@MainActor
 enum LyricLookup {
     static func policy(nothingKeptFor: TimeInterval = 30 * 60) -> StorePolicy<Lyrics?> {
         StorePolicy(

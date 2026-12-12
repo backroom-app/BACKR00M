@@ -232,6 +232,8 @@ final class SearchService: ObservableObject {
             let albums = await albumHits
             guard !Task.isCancelled else { return }
             full.albums = albums ?? full.albums
+            full.ranked = await Self.leading(full, shelf: appleSnapshot.shelf, query: query)
+            guard !Task.isCancelled else { return }
             self.publish(full, query: query, roundFinished: true, liveIsEmpty: fresh.isEmpty, usedSaved: usedSaved)
 
             let spotify = await spotifyOrder
@@ -253,6 +255,39 @@ final class SearchService: ObservableObject {
 
             await strip
         }
+    }
+
+    private static func leading(_ snapshot: SearchSnapshot,
+                                shelf: [AppleSearchRanking.CatalogItem],
+                                query: String) async -> [AppleSearchRanking.CatalogItem] {
+        let ranked = snapshot.ranked
+        let songs = snapshot.results.values.flatMap { $0 }
+        let albums = snapshot.albums ?? []
+        var artist: AppleSearchRanking.CatalogItem?
+        if !ranked.contains(where: { $0.kind == "artist" }),
+           let name = SearchLead.artistName(songArtists: songs.map(\.artistName), query: query),
+           let id = await ArtistPageLink.id(name), !id.isEmpty {
+            artist = AppleSearchRanking.CatalogItem(kind: "artist", id: id, title: name, subtitle: "Artist",
+                                                    artworkURL: nil, url: nil,
+                                                    key: CatalogMerge.matchKey(title: name, artist: "Artist"),
+                                                    isExplicit: false)
+        }
+        var candidates = shelf + albums.map(rankedItem)
+        let titles = ranked.filter { $0.kind == "album" }.map(\.title) + candidates.map(\.title)
+        if SearchLead.needsAlbum(titles: titles, query: query),
+           let name = SearchLead.albumArtist(songs: songs.map { ($0.artistName, $0.albumTitle ?? "") }, query: query),
+           let id = await ArtistPageLink.id(name), !id.isEmpty,
+           let found = try? await Work.deadline(.seconds(8), { try await ITunesProvider().artistAlbums(id) }) {
+            candidates += found.map(rankedItem)
+        }
+        return SearchLead.lead(ranked, artist: artist, albums: candidates, query: query,
+                               kind: \.kind, title: \.title, id: \.id)
+    }
+
+    private static func rankedItem(_ album: OnlineAlbum) -> AppleSearchRanking.CatalogItem {
+        AppleSearchRanking.CatalogItem(kind: "album", id: album.albumID, title: album.title,
+                                       subtitle: "Album · \(album.artistName)", artworkURL: album.artworkURL,
+                                       url: nil, key: CatalogMerge.matchKey(album), isExplicit: album.isExplicit)
     }
 
     private func showSuggestions(for query: String) async {

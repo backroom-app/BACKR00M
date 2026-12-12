@@ -24,14 +24,14 @@ final class AutoLibraryDownloader {
             .dropFirst()
             // @Published emits in willSet: hop a runloop so the setting already
             // reads its new value (and any off-main post lands on main).
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] on in
                 guard let self else { return }
                 if on { self.retryAll() } else { self.stop() }
             }
             .store(in: &bag)
         PlaylistStore.shared.shelf.watchChanges { [weak self] _ in
-            DispatchQueue.main.async { [weak self] in MainActor.assumeIsolated { self?.kick() } }
+            Work.onMain { [weak self] in self?.kick() }
         }
         .store(in: &bag)
         LibraryState.shared.watch(.refreshed) { [weak self] in

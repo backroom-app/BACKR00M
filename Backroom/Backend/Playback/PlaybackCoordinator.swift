@@ -56,10 +56,10 @@ final class PlaybackCoordinator: ObservableObject {
     private static let sleepFadeLength: TimeInterval = 5
 
     private var listen = ListenClock()
-    private var playGeneration = 0
-    private var resolvingPlayGeneration: Int?
+    private var plays = Newest()
+    private var resolvingPlay: Newest.Ticket?
     private var endHeldDuringResolve: AVPlayerItem?
-    private var overlapGeneration = 0
+    private var overlaps = Newest()
     private var overlapResolving = false
     private var currentPlayerItem: AVPlayerItem?
     private struct OverlapState {
@@ -148,18 +148,18 @@ final class PlaybackCoordinator: ObservableObject {
         if UIApplication.shared.applicationState == .active { startVolumeWatch() }
         NetworkPath.start()
         ModSettings.shared.$preloadWindow.dropFirst()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] _ in self?.schedulePreload() }
             .store(in: &settingsBag)
         ModSettings.shared.$preloadWifiOnly.dropFirst()
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] _ in self?.pumpCache() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: .AMRNetworkPathChanged)
             .sink { [weak self] _ in self?.networkChanged() }
             .store(in: &settingsBag)
         NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .sink { [weak self] note in self?.handleInterruption(note) }
             .store(in: &settingsBag)
     }
@@ -229,7 +229,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reset() {
-        playGeneration += 1
+        plays.next()
         deadLinks.stop()
         cancelOverlap()
         pause()
@@ -317,10 +317,9 @@ final class PlaybackCoordinator: ObservableObject {
         defer { LaunchProbe.signposter.endInterval("Play start", signpost) }
         var track = AlbumFactsStore.resolved(track)
         let newQueue = newQueue.map(AlbumFactsStore.resolved)
-        playGeneration += 1
-        overlapGeneration += 1
-        let myGen = playGeneration
-        resolvingPlayGeneration = myGen
+        let myGen = plays.next()
+        overlaps.next()
+        resolvingPlay = myGen
         cancelOverlap()
         defer { finishResolving(myGen) }
         loadingWatch = nil
@@ -329,7 +328,7 @@ final class PlaybackCoordinator: ObservableObject {
         isPlaying = true
         var engineStarted = false
         defer {
-            if !engineStarted, myGen == playGeneration {
+            if !engineStarted, plays.holds(myGen) {
                 endLoading()
                 isPlaying = avPlayer?.timeControlStatus == .playing
             }
@@ -347,7 +346,7 @@ final class PlaybackCoordinator: ObservableObject {
         if case .localFile(let url) = track.source,
            !FileManager.default.fileExists(atPath: url.path) {
             await MediaLibrary.shared.ready()
-            guard myGen == playGeneration else { return }
+            guard plays.holds(myGen) else { return }
             if let twin = Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs) {
                 queue = queue.map { $0.id == track.id ? twin : $0 }
                 listOrder = listOrder.map { $0.id == track.id ? twin : $0 }
@@ -360,13 +359,13 @@ final class PlaybackCoordinator: ObservableObject {
         let tapAt = CFAbsoluteTimeGetCurrent()
         let url = try await playbackURL(for: track)
         amrTimingLog("\"\(track.title)\" url in \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms (local=\(url.isFileURL ? 1 : 0))")
-        guard myGen == playGeneration else { return }
+        guard plays.holds(myGen) else { return }
         cancelOverlap()
         try await startEngine(for: track, url: url, startAt: startAt)
         engineStarted = true
         amrTimingLog("\"\(track.title)\" engine started at \(Int((CFAbsoluteTimeGetCurrent() - tapAt) * 1000))ms")
         timingTapAt = tapAt
-        guard myGen == playGeneration else { return }
+        guard plays.holds(myGen) else { return }
         schedulePreload()
         wireRemoteCommandsIfNeeded()
         startTicker()
@@ -401,9 +400,9 @@ final class PlaybackCoordinator: ObservableObject {
         persistSession()
     }
 
-    private func finishResolving(_ gen: Int) {
-        guard resolvingPlayGeneration == gen else { return }
-        resolvingPlayGeneration = nil
+    private func finishResolving(_ gen: Newest.Ticket) {
+        guard resolvingPlay == gen else { return }
+        resolvingPlay = nil
         guard let held = endHeldDuringResolve else { return }
         endHeldDuringResolve = nil
         guard held === currentPlayerItem else { return }
@@ -437,7 +436,7 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     private func cancelOverlap() {
-        overlapGeneration += 1
+        overlaps.next()
         guard let st = overlap else { return }
         overlap = nil
         overlapEndObserver = nil
@@ -496,7 +495,7 @@ final class PlaybackCoordinator: ObservableObject {
             if t >= 1.0 { completeOverlap() }
             return
         }
-        guard resolvingPlayGeneration == nil,
+        guard resolvingPlay == nil,
               isCrossfadeEnabled, isPlaying, repeatMode != .one,
               sleepTimerMode != .endOfCurrentTrack, sleepFadeStartedAt == nil,
               let track = currentTrack, duration > 0,
@@ -507,14 +506,13 @@ final class PlaybackCoordinator: ObservableObject {
         guard remaining <= window, remaining > 0.3 else { return }
         guard !overlapResolving else { return }
         let target = queue[idx]
-        overlapGeneration += 1
-        let gen = overlapGeneration
+        let gen = overlaps.next()
         overlapResolving = true
         Task {
             defer { overlapResolving = false }
             do {
                 let url = try await playbackURL(for: target)
-                guard gen == overlapGeneration, overlap == nil, avPlayer != nil else { return }
+                guard overlaps.holds(gen), overlap == nil, avPlayer != nil else { return }
                 try beginOverlap(track: target, index: idx, url: url, window: window)
             } catch {
                 overlapExhaustedTrackID = track.id
@@ -552,10 +550,7 @@ final class PlaybackCoordinator: ObservableObject {
     private func isCacheable(_ track: MediaItem) -> Bool {
         guard !track.source.isLocalFile, !track.isMusicVideo, !isTrackMissing(track),
               !AlbumDownloads.isSaved(track) else { return false }
-        if let job = OfflineDownloadManager.shared.state(for: track.id), !job.isCompleted, job.error == nil {
-            return false
-        }
-        return true
+        return !AlbumDownloads.status(id: track.id, isLocal: false).isDownloading
     }
 
     func warmPreloads() {
@@ -669,7 +664,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard !url.isFileURL else { return }
         bufferWatch = item.publisher(for: \.isPlaybackLikelyToKeepUp)
             .combineLatest(item.publisher(for: \.status))
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .first { keepsUp, status in keepsUp || status == .failed }
             .sink { [weak self, weak item] _ in
                 guard let self, let item, self.bufferingItem === item else { return }
@@ -831,7 +826,7 @@ final class PlaybackCoordinator: ObservableObject {
         guard loadingTrackID != nil else { return }
         loadingWatch = player.publisher(for: \.timeControlStatus)
             .combineLatest(item.publisher(for: \.status))
-            .receive(on: DispatchQueue.main)
+            .receive(on: Work.main)
             .first { control, status in
                 (control == .playing && status == .readyToPlay) || (status == .failed && url.isFileURL)
             }
@@ -866,11 +861,11 @@ final class PlaybackCoordinator: ObservableObject {
     private func watchLink(_ item: AVPlayerItem, track: MediaItem, url: URL) {
         guard !url.isFileURL else { return deadLinks.stop() }
         var link = url
-        var generation = playGeneration
+        var generation = plays.latest
         deadLinks.follow(item,
                          freshLink: { [weak self] in
                              guard let self else { return nil }
-                             generation = self.playGeneration
+                             generation = self.plays.latest
                              self.preloaded = self.preloaded.filter { $0.value.url != url }
                              let fresh = try await self.renewedLink(for: track, replacing: url)
                              link = fresh ?? url
@@ -878,7 +873,7 @@ final class PlaybackCoordinator: ObservableObject {
                          },
                          play: { [weak self] fresh in
                              guard let self else { return nil }
-                             guard generation == self.playGeneration else {
+                             guard self.plays.holds(generation) else {
                                  self.dropEngine()
                                  return nil
                              }
@@ -890,7 +885,7 @@ final class PlaybackCoordinator: ObservableObject {
                              ModuleRegistry.shared.streamLinkFailed(link)
                              self.streamGaveUp?(track)
                              self.preloaded = self.preloaded.filter { $0.value.url != link }
-                             let superseded = generation != self.playGeneration
+                             let superseded = !self.plays.holds(generation)
                              self.dropEngine()
                              if !superseded { self.reportPlayFailure(error, for: track) }
                          })
@@ -944,7 +939,7 @@ final class PlaybackCoordinator: ObservableObject {
         forgetLiveScrub()
         pausedByUser = false
         isPlaying = true
-        guard resolvingPlayGeneration == nil else { return }
+        guard resolvingPlay == nil else { return }
         guard let player = avPlayer else {
             resumeRestoredTrack()
             return
@@ -1258,7 +1253,7 @@ final class PlaybackCoordinator: ObservableObject {
             return
         }
         if let item, let current = currentPlayerItem, item !== current { return }
-        if resolvingPlayGeneration != nil {
+        if resolvingPlay != nil {
             Self.log.info("Track end held: a new song is still loading")
             endHeldDuringResolve = currentPlayerItem
             return
@@ -1324,7 +1319,7 @@ final class PlaybackCoordinator: ObservableObject {
         @unknown default: engine = .paused
         }
         let playing = PlaybackRules.showsPlaying(engine: engine,
-                                                 starting: resolvingPlayGeneration != nil || loadingTrackID != nil,
+                                                 starting: resolvingPlay != nil || loadingTrackID != nil,
                                                  pausedByUser: pausedByUser)
         if playing != isPlaying { isPlaying = playing }
         if let tapAt = timingTapAt, player.timeControlStatus != .playing {

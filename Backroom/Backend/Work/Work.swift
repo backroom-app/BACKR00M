@@ -1,6 +1,8 @@
 import Dispatch
 import Foundation
 
+typealias Newest = NewestAnswer
+
 enum Work {
     static let io = Lane("backroom.io")
 
@@ -82,6 +84,12 @@ enum Work {
         try await Task.detached(priority: priority) {
             try await body()
         }.value
+    }
+
+    static var main: DispatchQueue { .main }
+
+    static func onMain(_ body: @escaping @MainActor @Sendable () -> Void) {
+        DispatchQueue.main.async { MainActor.assumeIsolated(body) }
     }
 
     struct DeadlinePassed: Error {}
