@@ -22,6 +22,7 @@ struct TrackerTextTests {
         #expect(TrackerRules.seconds("3:") == nil, "missing seconds is no length")
         #expect(TrackerRules.isLongEnough("0:19") == false, "a snippet is not a recording")
         #expect(TrackerRules.isLongEnough("0:20"), "twenty seconds is a recording")
+        #expect(TrackerRules.isLongEnough("0:19.9") == false, "a snippet just under twenty seconds is not a recording")
         #expect(TrackerRules.isLongEnough(nil), "an unknown length keeps the row")
         #expect(TrackerRules.isLongEnough("3:??"), "unknown seconds keeps the row")
         #expect(TrackerRules.isDeadMarking("Not Available"), "dead marking")

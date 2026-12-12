@@ -28,4 +28,18 @@ struct SavedJsonNumbersTests {
         #expect(ours == stockBytes, "normal values are written exactly as before")
         #expect((try? StableJSON.decoder().decode(Row.self, from: ours)) == plain, "normal values read back")
     }
+
+    @Test func keysComeOutSorted() throws {
+        let names = ["zebra", "apple", "mango", "kiwi", "banana", "cherry", "date", "fig", "grape", "lemon"]
+        var forward: [String: Int] = [:]
+        for (index, name) in names.enumerated() { forward[name] = index }
+        var backward: [String: Int] = [:]
+        for (index, name) in names.enumerated().reversed() { backward[name] = index }
+        let first = try StableJSON.encoder().encode(forward)
+        let second = try StableJSON.encoder().encode(backward)
+        #expect(first == second, "the same saved values written twice give the same bytes, whatever order they were added in")
+        let text = String(decoding: first, as: UTF8.self)
+        let expected = "{" + names.sorted().map { "\"\($0)\":\(names.firstIndex(of: $0) ?? -1)" }.joined(separator: ",") + "}"
+        #expect(text == expected, "a saved file lists its keys in alphabetical order: \(text)")
+    }
 }

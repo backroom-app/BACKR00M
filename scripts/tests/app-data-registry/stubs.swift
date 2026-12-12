@@ -18,10 +18,10 @@ final class Locked<Value>: @unchecked Sendable {
 
 let hashes = Locked(0)
 
-enum SHA256 {
-    static func hash(data: Data) -> [UInt8] {
+enum Hashing {
+    static func sha256Hex(_ data: Data) -> String {
         hashes.withLock { $0 += 1 }
-        return digest(data)
+        return digest(data).hex
     }
 
     static func digest(_ data: Data) -> [UInt8] {

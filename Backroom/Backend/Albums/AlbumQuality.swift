@@ -1,5 +1,4 @@
 import AVFoundation
-import CryptoKit
 import Foundation
 
 struct AlbumQuality: Codable, Equatable, Sendable {
@@ -117,7 +116,7 @@ enum AlbumQualityScanner {
 
     nonisolated private static func digest(_ lines: [String]) -> String {
         let text = lines.sorted().joined(separator: "\n")
-        return SHA256.hash(data: Data(text.utf8)).map { String(format: "%02x", $0) }.joined()
+        return Hashing.sha256Hex(text)
     }
 
     nonisolated private static func stamp(_ url: URL) -> String {

@@ -10,12 +10,26 @@ if [[ -n "$nonlit" ]]; then
   print -r -- "privateSymbol takes a written-out name so this check can verify it:"; print -r -- "$nonlit"; fail=1
 fi
 names=(${(f)"$(grep -rhoE 'privateSymbol\("[^"]+"' Backroom --include='*.swift' | sed -E 's/privateSymbol\("//; s/"$//' | sort -u)"})
+work=$(mktemp -d)
+typeset -A binfile
+trap 'rm -rf $work' EXIT
+table=$work/table.tsv
+: > $table
 if [[ -n $PRIVATE_SYMBOL_EXPORTS ]]; then
-  exports=$(<$PRIVATE_SYMBOL_EXPORTS)
+  awk 'NF { print "fixture\texported\t" $NF "\t" }' $PRIVATE_SYMBOL_EXPORTS >> $table
+  [[ -n $PRIVATE_SYMBOL_TABLE ]] && cat $PRIVATE_SYMBOL_TABLE >> $table
   source=$PRIVATE_SYMBOL_EXPORTS
 else
   command -v xcrun >/dev/null 2>&1 || { print -r -- "private-symbols: needs a Mac with Xcode (xcrun)"; exit 1 }
-  runtime=$(xcrun simctl list runtimes -j 2>/dev/null | python3 -c '
+  runtimes=$(xcrun simctl list runtimes -j 2>/dev/null)
+  print -r -- "private-symbols: iOS runtimes on this Mac:"
+  print -r -- "$runtimes" | python3 -I -c '
+import json, sys
+for r in json.load(sys.stdin).get("runtimes", []):
+    if r.get("platform") == "iOS":
+        print("  " + r.get("name", "?") + " (" + r.get("buildversion", "?") + ")" + ("" if r.get("isAvailable") else " unavailable"))
+'
+  runtime=$(print -r -- "$runtimes" | python3 -I -c '
 import json, sys
 rows = [r for r in json.load(sys.stdin).get("runtimes", []) if r.get("platform") == "iOS" and r.get("isAvailable")]
 rows.sort(key=lambda r: [int(p) for p in r.get("version", "0").split(".")])
@@ -24,13 +38,20 @@ if rows:
     print(r.get("runtimeRoot", ""), r.get("name", "?"), "(" + r.get("buildversion", "?") + ")", sep="\t")
 ')
   root=${runtime%%$'\t'*}
+  older=$(print -r -- "$runtimes" | python3 -I -c '
+import json, sys
+rows = [r for r in json.load(sys.stdin).get("runtimes", []) if r.get("platform") == "iOS" and r.get("isAvailable")]
+rows.sort(key=lambda r: [int(p) for p in r.get("version", "0").split(".")])
+for r in rows[:-1]:
+    if [int(p) for p in r.get("version", "0").split(".")] >= [26, 0]:
+        print(r.get("runtimeRoot", ""), r.get("name", "?") + " (" + r.get("buildversion", "?") + ")", sep="\t")
+')
+  newest=${${runtime#*$'\t'}//$'\t'/ }
   if [[ -z $runtime || ! -d $root ]]; then
     print -r -- "private-symbols: no iOS Simulator runtime on this Mac, so the hidden names cannot be checked. Install one: xcodebuild -downloadPlatform iOS"
     exit 1
   fi
   source="${${runtime#*$'\t'}//$'\t'/ } at $root"
-  exports=
-  locals=
   for binary in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI \
       Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore; do
     file=$root/System/Library/$binary
@@ -41,23 +62,84 @@ if rows:
       fail=1; continue
     fi
     started=$SECONDS
-    table=$(nm -a $file 2>/dev/null)
-    read_names=$(print -r -- "$table" | awk 'NF >= 3 && $(NF-1) ~ /^[A-Z]$/ && $(NF-1) != "U" { print $NF }')
-    print -r -- "private-symbols: ${binary:t} gave ${#${(f)read_names}} exported names in $(( SECONDS - started )) s"
-    exports+=$'\n'$read_names
-    locals+=$'\n'$(print -r -- "$table" | awk -v bin=${binary:t} 'NF >= 3 && $(NF-1) ~ /^[a-z]$/ { print bin, $NF }')
+    nm -a $file 2>/dev/null | awk -v bin=${binary:t} 'NF >= 3 {
+      k = $(NF-1)
+      if (k == "U") next
+      print bin "\t" (k ~ /^[A-Z]$/ ? "exported" : "local") "\t" $NF "\t" }' >> $table
+    if [[ $binary != *UIKitCore* ]]; then
+      nm -m -u $file 2>/dev/null | awk -v bin=${binary:t} '/external/ {
+        lib = "?"
+        if (match($0, /\(from [^)]+\)/)) lib = substr($0, RSTART + 6, RLENGTH - 7)
+        for (i = 1; i <= NF; i++) if ($i == "external") name = $(i+1)
+        print bin "\tundefined\t" name "\t" lib }' >> $table
+    fi
+    print -r -- "private-symbols: ${binary:t} read in $(( SECONDS - started )) s"
   done
   (( fail )) && exit 1
 fi
 print -r -- "private-symbols: names checked against $source"
-wanted=$(mktemp)
-print -rl -- ${names/#/_} > $wanted
-found=(${(f)"$(print -r -- "$exports" | awk '{ print $NF }' | grep -xF -f $wanted | sort -u)"})
-rm -f $wanted
-for n in $names; do
-  (( ${found[(Ie)_$n]} )) && continue
-  print -r -- "No hidden symbol named \"$n\" in $source (C names drop one leading underscore): fix the name."; fail=1
-  local_hit=$(print -r -- "$locals" | awk -v want="_$n" '$NF == want { print $1 }' | sort -u)
-  [[ -n $local_hit ]] && print -r -- "  ${(j:, :)${(f)local_hit}} has it only as a local symbol, so the lookup at run time finds nothing"
-done
+print -rl -- $names > $work/names
+python3 -I - $table $work/names "$source" <<'PY' || fail=1
+import re, sys
+table, names_file, source = sys.argv[1:4]
+rows = [line.rstrip("\n").split("\t") for line in open(table) if line.count("\t") >= 3]
+exported = {r[2] for r in rows if r[1] == "exported"}
+bad = 0
+for name in [n for n in open(names_file).read().split("\n") if n]:
+    want = "_" + name
+    if want in exported:
+        continue
+    bad = 1
+    print(f'No hidden symbol named "{name}" in {source} (C names drop one leading underscore): fix the name.')
+    local = sorted({r[0] for r in rows if r[1] == "local" and r[2] == want})
+    if local:
+        print(f"  {', '.join(local)} has it only as a local symbol, so the lookup at run time finds nothing")
+        with open(table + ".local", "a") as out:
+            out.write("".join(f"{binary}\t{want}\n" for binary in local))
+    else:
+        with open(table + ".gone", "a") as out:
+            out.write(want + "\n")
+    words = [w for w in re.findall(r"[A-Z][a-z0-9]+|[A-Z]+(?![a-z])", name) if w != "UI"]
+    pairs = [(a + b).lower() for a, b in zip(words, words[1:])] or [w.lower() for w in words]
+    near = sorted({(r[0], r[1], r[2], r[3]) for r in rows if r[2] != want and any(p in r[2].lower() for p in pairs)})
+    if not near:
+        print(f"  no near miss for {', '.join(pairs)} among the exported, local and imported names read")
+    for binary, kind, symbol, lib in near[:25]:
+        print(f"  near miss: {binary} {kind} {symbol}" + (f" from {lib}" if kind == "undefined" else ""))
+    if len(near) > 25:
+        print(f"  ... {len(near) - 25} more near misses")
+sys.exit(bad)
+PY
+if [[ -n ${root:-} ]]; then
+  lib=$root/System/Library
+  for binary in UIKitCore MediaCoreUI SwiftUI SwiftUICore; do
+    file=(${lib}/*Frameworks/$binary.framework/$binary(N))
+    [[ -n $file ]] && binfile[$binary]=$file[1]
+  done
+  while IFS=$'\t' read -r binary want; do
+    file=${binfile[$binary]}
+    arch=()
+    lipo -archs $file 2>/dev/null | grep -qw arm64 && arch=(-arch arm64)
+    print -r -- "  first instructions of $want in $binary ($newest):"
+    otool $arch -tV -p $want $file 2>/dev/null | head -60 | sed 's/^/    /'
+  done < <(cat $table.local 2>/dev/null)
+  while read -r want; do
+    while IFS=$'\t' read -r old label; do
+      [[ -d $old ]] || continue
+      media=$old/System/Library/PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI
+      uikit=$old/System/Library/PrivateFrameworks/UIKitCore.framework/UIKitCore
+      imported=$(nm -m -u $media 2>/dev/null | grep -F " $want " | sed -n 's/.*(from \([^)]*\)).*/\1/p' | head -1)
+      if grep -qaF -- "$want" $uikit 2>/dev/null; then
+        print -r -- "  $want exists in $label${imported:+ (MediaCoreUI imports it from $imported)}, gone in $newest"
+      else
+        print -r -- "  $want is not in $label either${imported:+ (though MediaCoreUI imports it from $imported)}"
+      fi
+    done <<< "$older"
+    words=$(print -r -- ${want#_} | sed -E 's/^_?UI//; s/([a-z])([A-Z])/\1 \2/g' | tr ' ' '\n' | grep -vxE 'Enabled|Disabled|From|With|Is|To' | awk 'length >= 5' | paste -sd'|' -)
+    for binary in MediaCoreUI UIKitCore; do
+      print -r -- "  strings in $binary ($newest) holding ${words//|/ or } (first 40):"
+      strings -a ${binfile[$binary]} 2>/dev/null | grep -iE -- "$words" | head -40 | sed 's/^/    /'
+    done
+  done < <(cat $table.gone 2>/dev/null)
+fi
 exit $fail

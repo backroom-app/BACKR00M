@@ -42,6 +42,7 @@ struct FloatingCircleTests {
 
         #expect(HomePage.badgeText(7) == "7" && HomePage.badgeText(99) == "99", "a small notification count shows as is on the Library tab")
         #expect(HomePage.badgeText(1500) == "99+", "a big notification count shows 99+")
+        #expect(HomePage.badgeText(100) == "99+", "a hundred notifications show 99+")
         #expect(HomePage.badgeText(0) == nil, "no notifications, no badge")
     }
 }

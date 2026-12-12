@@ -39,4 +39,4 @@ Damaged files: a month file that does not decode is moved to `<name>.unreadable`
 
 ## Tests
 
-`scripts/tests/history-core.test.sh` (in the gate) compiles the Foundation parts with `swiftc` and runs `scripts/tests/history-core/main.swift`. It needs CryptoKit, so on Linux set `HISTORY_TEST_FLAGS` to point at a CryptoKit stand-in.
+`scripts/tests/history-core.test.sh` (in the gate, every machine) builds the Foundation parts and runs `scripts/tests/history-core/main.swift`; hashing goes through `Hashing` (Core/Shared), which is CryptoKit on Apple systems and swift-crypto on Linux (`scripts/tests/lib/swift-crypto-build.sh`).

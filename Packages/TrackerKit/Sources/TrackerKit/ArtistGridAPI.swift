@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(FoundationNetworking)
+import FoundationNetworking
+#endif
 
 /// Image formats offered by the Tracker asset CDN.
 public enum AssetFormat: String, Sendable, CaseIterable {
