@@ -22,7 +22,7 @@ mkdir -p "$tmpdir/pkg/Backroom/Core/MustNotCompile"
 for f in "$cases"/*.swift; do
   name=$(basename "$f")
   grep -q "^$name	" "$cases/expected.tsv" || { echo "must-not-compile: $name has no row in expected.tsv"; exit 1; }
-  grep -q "^$name	.*	darwin$" "$cases/expected.tsv" && continue
+  grep -qE "^$name	.*	(darwin|release)$" "$cases/expected.tsv" && continue
   cp "$f" "$tmpdir/pkg/Backroom/Core/MustNotCompile/$name"
 done
 cd "$tmpdir/pkg" || exit 1
@@ -40,7 +40,7 @@ fi
 linux=0
 while IFS='	' read -r name want platform; do
   [ -n "$name" ] || continue
-  [ "$platform" = darwin ] && continue
+  [ "$platform" = darwin ] || [ "$platform" = release ] && continue
   linux=$((linux + 1))
   [ -f "$OLDPWD/$cases/$name" ] || { echo "must-not-compile: expected.tsv names $name, which is missing"; bad=1; continue; }
   grep -F "/MustNotCompile/$name:" "$tmpdir/build.log" | grep -F "error: $want" >/dev/null || {
