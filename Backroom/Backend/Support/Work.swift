@@ -144,7 +144,9 @@ enum Work {
     }
 }
 
+#if canImport(ObjectiveC)
 @MainActor
 class MainQueueFilePresenter: NSObject {
-    nonisolated var presentedItemOperationQueue: Foundation.OperationQueue { .main }
+    @objc nonisolated var presentedItemOperationQueue: Foundation.OperationQueue { .main }
 }
+#endif

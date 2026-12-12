@@ -13,3 +13,6 @@ AES.swift	'AES' is unavailable: sealing happens only in KeychainStore and Creden
 NSConditionLock.swift	'NSConditionLock' is unavailable: locks live in Backend/Store/
 SecItemUpdate.swift	'SecItemUpdate' is unavailable: Keychain items are read and written only by KeychainStore	darwin
 SecItemCopyMatching.swift	'SecItemCopyMatching' is unavailable: Keychain items are read and written only by KeychainStore	darwin
+ReleaseOnlyNSLog.swift	'NSLog' is unavailable	release
+HMAC.swift	'HMAC' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
+ChaChaPoly.swift	'ChaChaPoly' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
