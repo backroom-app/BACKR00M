@@ -21,7 +21,7 @@ final class LibraryImporter: ObservableObject {
 
     @Published private(set) var phase = Phase.idle
 
-    private let store = PlaylistStore.shared
+    private let state = LibraryState.shared
     private var pending: [ImportedList] = []
     private var playlistID: UUID?
     private var found: [MediaItem] = []
@@ -68,7 +68,9 @@ final class LibraryImporter: ObservableObject {
     private func work() async {
         while var list = pending.first {
             if playlistID == nil {
-                playlistID = store.create(name: list.name).id
+                let id = UUID()
+                state.apply(.playlistCreated(id: id, name: list.name))
+                playlistID = id
                 summary.lists += 1
             }
             if let reason = await lookUpStoreIDs(list.songs) {
@@ -105,7 +107,7 @@ final class LibraryImporter: ObservableObject {
 
     private func saveFound() {
         guard let playlistID, !found.isEmpty else { return }
-        store.add(found, to: playlistID)
+        state.apply(.playlistItemsAdded(found, playlistID: playlistID))
         found = []
     }
 
