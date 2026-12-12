@@ -331,6 +331,7 @@ scripts/tests-listed.sh
 scripts/tests/tests-listed.test.sh
 scripts/stubs-pair.sh
 scripts/tests/stubs-pair.test.sh
+scripts/tests/stubs-fresh.test.sh
 scripts/tests/lint-probes.test.sh
 scripts/no-lint-switch.sh
 scripts/tests/no-lint-switch.test.sh
