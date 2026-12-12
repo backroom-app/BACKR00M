@@ -157,4 +157,17 @@ struct SessionPlaceStepsTests {
         #expect(steps.failed(.passing, on: true, open: false).isEmpty, "location is asked for only while the app is open (review B3)")
         #expect(steps.waiting.isEmpty)
     }
+
+    @Test func onlyLocationUnknownFromCoreLocationPasses() {
+        #expect(SessionPlaceSteps.Failure.of(domain: "kCLErrorDomain", code: 0) == .passing, "Core Location's location unknown (kCLErrorDomain 0) passes")
+        #expect(SessionPlaceSteps.Failure.of(domain: "kCLErrorDomain", code: 1) == .lasting, "Core Location's denied lasts")
+        #expect(SessionPlaceSteps.Failure.of(domain: "NSCocoaErrorDomain", code: 0) == .lasting, "another domain's code 0 is not location unknown")
+    }
+
+    @Test func aRawLocationUnknownTriesAgain() {
+        var steps = SessionPlaceSteps()
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "the raw error is read by the steps (review c, guards-6)")
+        #expect(steps.failed(domain: "kCLErrorDomain", code: 1, on: true, open: true).isEmpty)
+    }
 }
