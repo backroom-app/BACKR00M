@@ -1,0 +1,6 @@
+test: scripts/tests/reaction-sheet.test.sh
+time: 2026-12-12T10:13:07Z
+head: c9dfe4fc998e9f97dd52dc5f9b8d9eba8d09fc0c
+exit: 1
+failure:
+The reply bar sits in SheetBottomStack, which already pads its footer: no second padding on the message bar (one bottom spacing; review2-8)

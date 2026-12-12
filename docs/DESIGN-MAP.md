@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-553 values, 1444 uses.
+553 values, 1443 uses.
 
 ## Shared values
 
@@ -45,7 +45,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.ml` | 10 | 41 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 100 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 26 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
@@ -1779,14 +1779,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 154)
-- spacing 12: `Design.Space.l` (line 157)
-- spacing 2: `Design.Space.xxs` (line 160)
-- padding 8: `Design.Space.m` (line 174)
+- constant 58: `Design.Social.reactionCover` (line 153)
+- spacing 12: `Design.Space.l` (line 156)
+- spacing 2: `Design.Space.xxs` (line 159)
+- padding 8: `Design.Space.m` (line 173)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 146)
+- padding 6: `Design.Space.s` (line 145)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
@@ -1798,7 +1798,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 16: `Design.Space.xl` (line 74)
 - font 48: `Design.Social.replyStamp` (line 77)
 - padding 12: `Design.Space.l` (line 87)
-- padding 10: `Design.Space.ml` (line 92)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
