@@ -177,7 +177,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:496`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
-- SavedFiles: `Backend/Store/SavedFile.swift:45`
+- SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
 ### shows (4 types)
 

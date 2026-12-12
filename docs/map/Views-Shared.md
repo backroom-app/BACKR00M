@@ -2171,7 +2171,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -2499,8 +2499,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/Store/SavedFile.swift:94`
-- SavedFolder: `Backend/Store/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:94`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
 ### scale (2 types)
 
@@ -2793,8 +2793,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/Store/SavedFile.swift:90`
-- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:90`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`

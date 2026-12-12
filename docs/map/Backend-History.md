@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 8 files, 17 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (45), Backend-Store (6), Core-Shared (5), Backend-Library (3), Backend-Work (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (45), Backend-SavedData (6), Core-Shared (5), Backend-Library (3), Backend-Work (3), Backend-Playback (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Backend-State (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-History (12), Backend-Library (1), Backend-Playback (1), Views-Settings (1), Views-Stats (1).
 
@@ -352,7 +352,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### changes (4 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:210`, `Backend/Store/AppDataRegistry.swift:287`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:210`, `Backend/SavedData/AppDataRegistry.swift:287`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
@@ -392,7 +392,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -639,8 +639,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/Store/SavedFile.swift:123`
-- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -699,7 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### revert (2 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:257`, `Backend/Store/AppDataRegistry.swift:291`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:257`, `Backend/SavedData/AppDataRegistry.swift:291`
 - PlaylistMerge: `Backend/History/PlaylistMerge.swift:31`
 
 ### revision (3 types)
@@ -810,4 +810,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### update (2 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
-- SavedFile: `Backend/Store/SavedFile.swift:103`
+- SavedFile: `Backend/SavedData/SavedFile.swift:103`

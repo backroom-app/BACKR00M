@@ -1654,7 +1654,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### live (3 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:17`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:17`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:12`
 

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Shared`: 23 files, 67 types, 715 members (not private). Wr
 
 Uses types from: Views-Shared (3).
 
-Its types are used from: Views-Shared (60), Views-Album (53), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-Artwork (5), Backend-History (5), Backend-Search (5), Core-Library (5), Backend-Playback (4), Backend-Store (4), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Models (2), Backend-Modules (2), Core-Create (2), Core-History (2), Debug (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Tracker (1), Core-Album (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (60), Views-Album (53), Views-NowPlaying (49), Views-Library (43), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-Artwork (5), Backend-History (5), Backend-Search (5), Core-Library (5), Backend-Playback (4), Backend-Create (3), Backend-Library (3), Backend-Store (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Models (2), Backend-Modules (2), Core-Create (2), Core-History (2), Debug (2), Backend-Albums (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Tracker (1), Core-Album (1), Core-Downloads (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -1042,7 +1042,7 @@ Used by 10 files: `Core/Library/HomePage.swift` 1, `Views/Album/AlbumDetailView.
 
 Declared: `Core/Shared/Hashing.swift:8`
 
-Used by 9 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/Store/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Backend/Store/ImageStore.swift` 1
+Used by 9 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/HistoryHash.swift` 2, `Backend/LastFM/LastFMClient.swift` 1, `Backend/Playback/PreloadStore.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/Store/Cache.swift` 1, `Backend/Store/ImageStore.swift` 1
 
 Uses: ModuleHash
 
@@ -1910,8 +1910,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/Store/SavedFile.swift:90`
-- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:90`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`

@@ -27,6 +27,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
+Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers
 - Off the main thread: `Work.background` (awaited), `Work.later` (fire and forget), `Work.io` (one serial lane for disk writes). A time limit: `Work.deadline`, or `Work.value(of:within:)` for a task that cannot be cancelled. A wait for a signal: `Work.Latch`.
