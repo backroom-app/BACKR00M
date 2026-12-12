@@ -199,9 +199,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayCount: `Core/Library/PlayHistoryList.swift:17`
 - SearchGenres: `Views/Search/SearchGenres.swift:22`
 
-### load (16 types)
+### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`

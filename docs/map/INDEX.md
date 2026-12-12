@@ -38,7 +38,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-Modules](Backend-Modules.md) | `Backroom/Backend/Modules` | 7 | 15 | 105 | ModuleRegistry, ModuleInfo, ModuleRoles, ModuleEngine, ModuleTrack, ModuleSetting |
 | [Backend-Playback](Backend-Playback.md) | `Backroom/Backend/Playback` | 18 | 25 | 168 | MusicBackend, StartPlayback, PlaybackCoordinator, PlaybackClock, AudioEnvelope, PreloadStore |
 | [Backend-SavedData](Backend-SavedData.md) | `Backroom/Backend/SavedData` | 4 | 12 | 58 | SavedFile, SavedFileFormat, AppDataRegistry, SavedFiles, SavedMoveLog, SavedFolder |
-| [Backend-Search](Backend-Search.md) | `Backroom/Backend/Search` | 18 | 47 | 300 | OnlineAlbum, ITunesProvider, SearchService, AppleSearchSuggestions, AlbumFactsStore, AppleSearchRanking |
+| [Backend-Search](Backend-Search.md) | `Backroom/Backend/Search` | 18 | 47 | 301 | OnlineAlbum, ITunesProvider, SearchService, AppleSearchSuggestions, AlbumFactsStore, AppleSearchRanking |
 | [Backend-Settings](Backend-Settings.md) | `Backroom/Backend/Settings` | 2 | 4 | 47 | ModSettings, FileDefaults, FileStorage |
 | [Backend-State](Backend-State.md) | `Backroom/Backend/State` | 5 | 11 | 109 | LibraryState, LibraryMirrors, LibraryShelf, LibraryWrite, SavedRead, LibraryChange |
 | [Backend-Store](Backend-Store.md) | `Backroom/Backend/Store` | 2 | 10 | 39 | Store, StorePolicy, StoreKey, StoreDisk, StoreGone, StoreLoad |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-445 files, 1355 types, 7329 members, 755 names declared in several places.
+445 files, 1355 types, 7330 members, 755 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -98,7 +98,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 
 ### Functions: two or more types declare a function of that name (only those types are listed)
 
-- `load` (16): AlbumBackdropBlur (`Views/Album/AlbumBackdrop.swift:154`), AudioEnvelope (`Backend/Playback/AudioEnvelope.swift:29`), AudioSpecs (`Backend/AudioFiles/AudioSpecs.swift:42`), AvatarPicture (`Views/Shared/AvatarImage.swift:57`), Covers (`Backend/Artwork/Covers.swift:50`), HistoryChunks (`Backend/History/HistoryChunks.swift:18` +1), ImageStore (`Backend/Artwork/ImageStore.swift:247`), ImportAppIcons (`Backend/Import/ImportAppIcons.swift:24`), LocalArtistSectionsCache (`Views/Artist/LocalArtistSections.swift:200`), PlaybackSessionStore (`Backend/Playback/PlaybackSessionStore.swift:65`), SavedFolder (`Backend/SavedData/SavedFolder.swift:70`), SearchGenres (`Views/Search/SearchGenres.swift:16`), SongComments (`Views/NowPlaying/SongComments.swift:119`), SoundMatch (`Backend/Albums/SoundMatch.swift:247`), VitrineMotionLoader (`Vitrine/VitrineFullscreenPlayer.swift:56`), VitrineNowPlayingAdapter (`Vitrine/VitrineNowPlayingAdapter.swift:20`)
+- `load` (17): AlbumBackdropBlur (`Views/Album/AlbumBackdrop.swift:154`), ArtistLogo (`Backend/Search/SearchProvider.swift:132`), AudioEnvelope (`Backend/Playback/AudioEnvelope.swift:29`), AudioSpecs (`Backend/AudioFiles/AudioSpecs.swift:42`), AvatarPicture (`Views/Shared/AvatarImage.swift:57`), Covers (`Backend/Artwork/Covers.swift:50`), HistoryChunks (`Backend/History/HistoryChunks.swift:18` +1), ImageStore (`Backend/Artwork/ImageStore.swift:247`), ImportAppIcons (`Backend/Import/ImportAppIcons.swift:24`), LocalArtistSectionsCache (`Views/Artist/LocalArtistSections.swift:200`), PlaybackSessionStore (`Backend/Playback/PlaybackSessionStore.swift:65`), SavedFolder (`Backend/SavedData/SavedFolder.swift:70`), SearchGenres (`Views/Search/SearchGenres.swift:16`), SongComments (`Views/NowPlaying/SongComments.swift:119`), SoundMatch (`Backend/Albums/SoundMatch.swift:247`), VitrineMotionLoader (`Vitrine/VitrineFullscreenPlayer.swift:56`), VitrineNowPlayingAdapter (`Vitrine/VitrineNowPlayingAdapter.swift:20`)
 - `start` (16): AlbumDockPath (`Core/Album/AlbumDockPath.swift:4`), AlbumLandingMeter (`Views/Album/AlbumDrawClock.swift:105`), AutoLibraryDownloader (`Backend/Downloads/AutoLibraryDownloader.swift:20`), BoundedIntake (`Core/Shared/BoundedIntake.swift:16`), CleanJobs (`Backend/Clean/CleanJobs.swift:22`), CleanRun (`Core/Clean/CleanRun.swift:130`), FrameHitchMeter (`Debug/FrameHitchMeter.swift:40`), ImageStore (`Backend/Artwork/ImageStore.swift:255`), Lantern (`Backend/Support/Lantern+Device.swift:59`), LibraryImporter (`Backend/Import/LibraryImporter.swift:40`), LibraryMirrors (`Backend/State/LibraryMirrors.swift:8`), NetworkPath (`Backend/Playback/NetworkPath.swift:51`), ScreenLaunch (`Debug/ScreenLaunch.swift:54`), ScreenPictures (`Debug/ScreenPictures.swift:23`), SocialListening (`Views/Social/SocialProfile.swift:308`), TourController (`Views/Onboarding/Tour.swift:106`)
 - `follow` (14): AlbumPageDismissAction (`Views/Album/AlbumPageLink.swift:35`), AlbumPageRetirement (`Views/Album/AlbumPageHost.swift:33`), BottomStack (`Core/Shared/BottomStack.swift:94`), CleanRun (`Core/Clean/CleanRun.swift:118`), DeadLinkRecovery (`Backend/Playback/DeadLinkRecovery.swift:9`), LocalAlbumPageModel (`Views/Album/LocalAlbumView.swift:84`), LyricLockScreenService (`Backend/Lyrics/LyricLockScreenService.swift:20`), MusicVideoScreen (`Views/NowPlaying/NowPlayingView.swift:1625`), PageTitleSwipe (`Views/Shared/SwipePager.swift:417`), ScrubSnap (`Core/NowPlaying/ScrubSnap.swift:23`), SongLoudness (`Backend/Playback/SongLoudness.swift:48`), Toast (`Views/Shared/Toast.swift:67`), ToastTopBarHiding.MarkView (`Views/Shared/Toast.swift:247`), ZoomCoverHost (`Views/Album/ZoomCoverHost.swift:46`)
 - `remove` (14): ArtistCustomGroups (`Views/Library/LocalArtistCatalogView.swift:89`), HistoryChunks (`Backend/History/HistoryChunks.swift:64`), ImageStore (`Backend/Artwork/ImageStore.swift:232`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:454`), OwnAvatar (`Backend/Create/OwnAvatar.swift:49`), OwnCopies (`Backend/Downloads/OwnCopies.swift:26`), PlaylistBook (`Core/Library/PlaylistBook.swift:54`), PlaylistStore (`Backend/Library/PlaylistStore.swift:72`), PreloadStore (`Backend/Playback/PreloadStore.swift:59`), SavedFile (`Backend/SavedData/SavedFile.swift:123`), SavedFolder (`Backend/SavedData/SavedFolder.swift:149`), Shelf (`Backend/Store/Cache.swift:318`), StoreDisk (`Backend/Store/StoreDisk.swift:53`), UserPlaylist (`Core/Library/UserPlaylist.swift:28`)
@@ -147,7 +147,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `put` (5): BackdropTextures (`Views/NowPlaying/AppleBackdropView.swift:18`), ImageStore (`Backend/Artwork/ImageStore.swift:227`), Shelf (`Backend/Store/Cache.swift:303`), SocialSongFind.Shelf (`Core/Create/SocialSongFind.swift:15`), Store (`Backend/Store/Cache.swift:163`)
 - `release` (5): AlbumPageDismissAction (`Views/Album/AlbumPageLink.swift:37`), ClipRelease (`Core/Shared/ClipRelease.swift:12` +1), KeyboardPeek (`Views/Search/PullDownToOpen.swift:219`), PageSwipeState (`Views/Shared/SwipePager.swift:216`), ZoomCoverHost (`Views/Album/ZoomCoverHost.swift:50`)
 - `saved` (5): AlbumDownloads (`Backend/Downloads/Downloads.swift:24`), ArtistSectionOrder (`Core/Artist/ArtistSectionOrder.swift:44`), FreezeLog (`Debug/FreezeLog.swift:66`), LibraryFirstScreen (`Backend/Library/LibraryFirstScreen.swift:70`), SongLoudness (`Backend/Playback/SongLoudness.swift:59`)
-- `search` (5): ITunesProvider (`Backend/Search/CatalogProviders.swift:53`), LocalSearchIndex (`Backend/Library/LocalSearchIndex.swift:35`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:310`), SearchProvider (`Backend/Search/SearchProvider.swift:154`), SearchService (`Backend/Search/SearchService.swift:125`)
+- `search` (5): ITunesProvider (`Backend/Search/CatalogProviders.swift:53`), LocalSearchIndex (`Backend/Library/LocalSearchIndex.swift:35`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:310`), SearchProvider (`Backend/Search/SearchProvider.swift:156`), SearchService (`Backend/Search/SearchService.swift:125`)
 - `state` (5): CleanRun (`Core/Clean/CleanRun.swift:116`), FavoriteSymbol (`Core/Shared/FavoriteSymbol.swift:2`), HistoryStore (`Backend/History/HistoryStore.swift:198`), OfflineDownloadManager (`Backend/Library/OfflineDownloadManager.swift:457`), SocialFriends (`Backend/Create/SocialFriends.swift:211`)
 - `tracks` (5): ApplePlaylistStore (`Backend/Search/ApplePlaylist.swift:53`), CreateService (`Backend/Create/CreateService.swift:508`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:306`), OnlineAlbumVersionsPage (`Views/Album/OnlineAlbumView.swift:264`), SearchService (`Backend/Search/SearchService.swift:366`)
 - `attach` (4): AppleBackdropView.Coordinator (`Views/NowPlaying/AppleBackdropView.swift:168`), BottomChromeTop (`Views/Album/AlbumEditPanel.swift:328`), MCUISession (`Views/MCUIHost/MCUIMount.swift:14`), PopupTransitionProgress (`Views/NowPlaying/PopupTransition.swift:733`)
@@ -217,7 +217,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `action` (2): FavoriteSymbol (`Core/Shared/FavoriteSymbol.swift:3`), OperationText (`Core/History/OperationText.swift:46`)
 - `addSnapshot` (2): HistoryStore (`Backend/History/HistoryStore.swift:453`), LibraryLedger (`Backend/History/LibraryLedger.swift:327`)
 - `albumKey` (2): ArtworkStore (`Backend/Artwork/ArtworkStore.swift:169` +2), Covers (`Backend/Artwork/Covers.swift:230` +2)
-- `albumTracks` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:111`), SearchProvider (`Backend/Search/SearchProvider.swift:158`)
+- `albumTracks` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:111`), SearchProvider (`Backend/Search/SearchProvider.swift:160`)
 - `albumViewDiscs` (2): ArtworkStore (`Backend/Artwork/ArtworkStore.swift:365`), Covers (`Backend/Artwork/Covers.swift:242`)
 - `allows` (2): Lantern (`Backend/Support/Lantern+Device.swift:40`), SearchTapGuard (`Core/Search/SearchSwipeModel.swift:67`)
 - `animationController` (2): NativeNowPlayingPresenter (`Views/NowPlaying/NativeNowPlaying.swift:486` +1), SheetSpike (`Debug/LaunchHooks.swift:481` +1)
@@ -228,11 +228,11 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `archive` (2): DuplicateLibrary (`Backend/Duplicates/DuplicateLibrary.swift:176`), LibraryState (`Backend/State/LibraryState.swift:811`)
 - `arrange` (2): AlbumOrder (`Core/Library/AlbumOrder.swift:127` +2), UserPlaylist (`Core/Library/UserPlaylist.swift:30`)
 - `artist` (2): AppleSearchRanking (`Backend/Search/AppleSearchRanking.swift:251`), TrackDestination (`Views/NowPlaying/TrackDestination.swift:44`)
-- `artistAlbums` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:129`), SearchProvider (`Backend/Search/SearchProvider.swift:162`)
+- `artistAlbums` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:129`), SearchProvider (`Backend/Search/SearchProvider.swift:164`)
 - `artistID` (2): CatalogMerge (`Core/Search/CatalogIdentity.swift:24`), ITunesProvider (`Backend/Search/CatalogProviders.swift:29`)
 - `artistName` (2): MediaLibrary (`Backend/Library/MediaLibrary.swift:755`), SearchLead (`Core/Search/SearchLead.swift:44`)
-- `artistSongs` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:122`), SearchProvider (`Backend/Search/SearchProvider.swift:160`)
-- `artistVideos` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:152`), SearchProvider (`Backend/Search/SearchProvider.swift:164`)
+- `artistSongs` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:122`), SearchProvider (`Backend/Search/SearchProvider.swift:162`)
+- `artistVideos` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:152`), SearchProvider (`Backend/Search/SearchProvider.swift:166`)
 - `artists` (2): LibraryListsMemo (`Views/Library/LibraryListsView.swift:56`), SessionArtists (`Core/History/SessionArtists.swift:16`)
 - `at` (2): Lantern.Mark (`Backend/Support/Lantern.swift:53`), PagerArrows (`Core/Album/AlbumShelf.swift:26`)
 - `backupURL` (2): AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:86` +1), SealedPlace (`Core/Store/SealedPlace.swift:14`)
@@ -265,7 +265,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `failed` (2): CleanBook (`Core/Clean/CleanRun.swift:79`), SessionPlaceSteps (`Core/History/SessionPlaceSteps.swift:93`)
 - `failure` (2): AlbumDownloadSummary (`Core/Downloads/AlbumDownloadSummary.swift:84`), AlbumDownloads (`Backend/Downloads/Downloads.swift:41`)
 - `fileName` (2): CleanLibrary (`Backend/Clean/CleanLibrary.swift:31`), ScreenPictureBook (`Debug/ScreenPictureBook.swift:55`)
-- `filled` (2): AppleArtistPageFetch (`Backend/Search/CatalogProviders.swift:295`), SearchHTTP (`Backend/Search/SearchProvider.swift:225`)
+- `filled` (2): AppleArtistPageFetch (`Backend/Search/CatalogProviders.swift:295`), SearchHTTP (`Backend/Search/SearchProvider.swift:227`)
 - `fingerprint` (2): LyricClipRenderer (`Backend/Artwork/LyricClipRenderer.swift:64`), MediaLibrary (`Backend/Library/MediaLibrary.swift:389`)
 - `finished` (2): AlbumOpenClock (`Views/Album/AlbumZoomPush.swift:42`), SearchRepeat (`Core/Search/SearchRepeat.swift:12`)
 - `fits` (2): ArtworkLimits (`Core/Artwork/ArtworkLimits.swift:159`), BoundedIntake (`Core/Shared/BoundedIntake.swift:75`)
@@ -329,7 +329,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `retire` (2): AlbumPageRetirement (`Views/Album/AlbumPageHost.swift:46`), ModuleStreamLinks (`Core/Modules/ModuleMoves.swift:171`)
 - `revert` (2): AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:257` +1), PlaylistMerge (`Backend/History/PlaylistMerge.swift:31`)
 - `same` (2): PictureAddress (`Core/Artwork/PictureAddress.swift:4`), SearchLead (`Core/Search/SearchLead.swift:13`)
-- `searchAlbums` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:105`), SearchProvider (`Backend/Search/SearchProvider.swift:156`)
+- `searchAlbums` (2): ITunesProvider (`Backend/Search/CatalogProviders.swift:105`), SearchProvider (`Backend/Search/SearchProvider.swift:158`)
 - `searched` (2): LocalArtistSections (`Views/Artist/LocalArtistSections.swift:47`), LocalArtistSectionsCache (`Views/Artist/LocalArtistSections.swift:218`)
 - `seconds` (2): SoundMatch (`Backend/Albums/SoundMatch.swift:242`), TrackerRules (`Core/Tracker/TrackerRules+Text.swift:20`)
 - `setAlbumViewDisc` (2): ArtworkStore (`Backend/Artwork/ArtworkStore.swift:369`), Covers (`Backend/Artwork/Covers.swift:251`)
@@ -383,7 +383,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `isPlaying` (9): AnimatedArtworkBackground (`Views/NowPlaying/AnimatedArtworkBackground.swift:20`), AppleBackdropView (`Views/NowPlaying/AppleBackdropView.swift:30`), ChoreographedBackdrop (`Views/NowPlaying/ChoreographedBackdrop.swift:16`), MCUIFrame (`Views/MCUIHost/MCUIFrame.swift:52`), NowPlayingView (`Views/NowPlaying/NowPlayingView.swift:23`), PlaybackBarRow (`Views/NowPlaying/NowPlayingProgressBars.swift:182`), PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator.swift:22`), PlayerSnapshot (`Core/History/ListeningSession.swift:94`), SongRow (`Views/Album/AlbumSongRow.swift:17`)
 - `limit` (9): Activity (`Backend/Support/WorkActivity.swift:65`), ArtworkLimits.MotionReads (`Core/Artwork/ArtworkLimits.swift:87`), BoundedIntake (`Core/Shared/BoundedIntake.swift:4`), CacheMisses (`Core/Shared/StoreLookup.swift:30`), FreezeLog (`Debug/FreezeLog.swift:8`), LibraryPinList (`Core/Library/LibraryPinList.swift:36`), PlayHistoryList (`Core/Library/PlayHistoryList.swift:23` +1), RecentSearches (`Backend/Search/RecentSearches.swift:7`), ScreenSettle (`Core/Support/NamedScreen.swift:133`)
 - `enabled` (8): AppleSignInFlag (`Views/Create/CreateView.swift:21`), DotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:58`), LaunchHooks (`Debug/LaunchHooks.swift:17`), MiniBarTipAnchor (`Views/Onboarding/Tips.swift:388`), NativeMiniPlayerAccessory (`Views/NowPlaying/NativeNowPlaying.swift:106`), SongComments (`Views/NowPlaying/SongComments.swift:70` +1), SwipePager (`Views/Shared/SwipePager.swift:22`), TransitionFrameCapture (`Views/NowPlaying/TransitionFrameCapture.swift:17`)
-- `errorDescription` (8): CreateService.APIError (`Backend/Create/CreateService.swift:42`), FramedAudioCut.Unreadable (`Core/AudioFiles/FramedAudioCut.swift:6`), LastFMClient.LastFMError (`Backend/LastFM/LastFMClient.swift:18`), ModuleError (`Backend/Modules/ModuleEngine.swift:772`), PlaybackCoordinator.PlaybackError (`Backend/Playback/PlaybackCoordinator.swift:16`), PlaybackResolver.ResolveError (`Backend/Search/PlaybackResolver.swift:44`), SearchError (`Backend/Search/SearchProvider.swift:173`), SilenceTrimmer.TrimError (`Backend/AudioFiles/SilenceTrimmer.swift:240`)
+- `errorDescription` (8): CreateService.APIError (`Backend/Create/CreateService.swift:42`), FramedAudioCut.Unreadable (`Core/AudioFiles/FramedAudioCut.swift:6`), LastFMClient.LastFMError (`Backend/LastFM/LastFMClient.swift:18`), ModuleError (`Backend/Modules/ModuleEngine.swift:772`), PlaybackCoordinator.PlaybackError (`Backend/Playback/PlaybackCoordinator.swift:16`), PlaybackResolver.ResolveError (`Backend/Search/PlaybackResolver.swift:44`), SearchError (`Backend/Search/SearchProvider.swift:175`), SilenceTrimmer.TrimError (`Backend/AudioFiles/SilenceTrimmer.swift:240`)
 - `folder` (8): ActivityScan (`Backend/Support/WorkActivity.swift:53`), AppDataRegistry (`Backend/SavedData/AppDataRegistry.swift:73`), CleanLibrary (`Backend/Clean/CleanLibrary.swift:19`), DatabaseStore (`Backend/Library/DatabaseStore.swift:6`), HistoryChunks (`Backend/History/HistoryChunks.swift:5`), PreloadStore (`Backend/Playback/PreloadStore.swift:4`), ScreenPictures (`Debug/ScreenPictures.swift:7`), SealedPlace (`Core/Store/SealedPlace.swift:4`)
 - `isExplicit` (8): ApplePageCard (`Core/Search/ArtistPage.swift:8`), AppleSearchRanking.CatalogItem (`Backend/Search/AppleSearchRanking.swift:95`), MediaItem (`Core/Models/MusicModels.swift:36`), OnlineAlbum (`Backend/Search/SearchProvider.swift:63`), OnlinePlaylist (`Backend/Search/ApplePlaylist.swift:12`), SearchLead.ShelfAlbum (`Core/Search/SearchLead.swift:9`), Song (`Backend/Models/Models.swift:46`), WorkSafeWords (`Core/Clean/WorkSafeWords.swift:88`)
 - `link` (8): BackroomCodeCard (`Views/Social/SocialProfileCode.swift:31`), BackroomCodeSheetBody (`Views/Social/SocialProfileCode.swift:98`), LegalDoc (`Views/Settings/LegalView.swift:18`), ModuleStreamLinks (`Core/Modules/ModuleMoves.swift:150`), SheetSpike (`Debug/LaunchHooks.swift:403`), SocialLinkBar (`Views/Social/SocialProfileCode.swift:182`), SocialProfileCodeCard (`Views/Social/SocialProfileCode.swift:71`), SongCodeCard (`Views/Social/SongShareSheet.swift:216`)
@@ -521,7 +521,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `made` (3): CleanRecord (`Backend/Clean/CleanLibrary.swift:11`), CoverPicture (`Backend/Artwork/Covers.swift:17`), Covers (`Backend/Artwork/Covers.swift:80`)
 - `managesPins` (3): ArtistMenu (`Views/Library/LibraryPins.swift:174`), LocalAlbumMenu (`Views/Album/AlbumActionMenu.swift:256`), PlaylistMenu (`Views/Library/LibraryPins.swift:138`)
 - `meaning` (3): LyricLine (`Core/Models/MusicModels.swift:167`), LyricsService.GeniusMeanings.Referent (`Backend/Lyrics/LyricsService.swift:525`), MeaningContent (`Views/Lyrics/LyricsPopovers.swift:79`)
-- `metadataPriority` (3): MediaItem (`Backend/Search/SearchProvider.swift:335`), OnlineAlbum (`Backend/Search/SearchProvider.swift:70`), SearchProviderID (`Backend/Search/SearchProvider.swift:21`)
+- `metadataPriority` (3): MediaItem (`Backend/Search/SearchProvider.swift:337`), OnlineAlbum (`Backend/Search/SearchProvider.swift:70`), SearchProviderID (`Backend/Search/SearchProvider.swift:21`)
 - `morph` (3): NativeMiniPlayer (`Views/NowPlaying/NativeNowPlaying.swift:39`), NativeNowPlayingPresenter (`Views/NowPlaying/NativeNowPlaying.swift:298`), NowPlayingAnimationController (`Views/NowPlaying/NativeNowPlaying.swift:245`)
 - `navRows` (3): DotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:67`), DotMenuButton.Coordinator (`Views/NowPlaying/PlaybackMenuContent.swift:116`), PlayerDotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:212`)
 - `none` (3): PagerArrows (`Core/Album/AlbumShelf.swift:24`), PlaylistDiff (`Backend/History/PlaylistDiff.swift:9`), SongCover.Shown (`Core/Artwork/SongCover.swift:14`)
@@ -545,7 +545,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `sampleRate` (3): AudioFileFormat (`Backend/AudioFiles/AudioFileFormat.swift:9`), SoundMatch (`Backend/Albums/SoundMatch.swift:6`), StereoAudio (`Backend/Clean/CleanAudio.swift:9`)
 - `scan` (3): Activity.Snapshot (`Backend/Support/WorkActivity.swift:71`), ActivityFeed (`Backend/Support/WorkActivity.swift:245`), AlbumQualityScanner (`Backend/Albums/AlbumQuality.swift:54`)
 - `sections` (3): Album (`Backend/Models/Models.swift:107`), LocalArtistSections (`Views/Artist/LocalArtistSections.swift:26`), SearchService (`Backend/Search/SearchService.swift:17`)
-- `session` (3): CreateService (`Backend/Create/CreateService.swift:93`), HistoryStore (`Backend/History/HistoryStore.swift:563`), SearchHTTP (`Backend/Search/SearchProvider.swift:203`)
+- `session` (3): CreateService (`Backend/Create/CreateService.swift:93`), HistoryStore (`Backend/History/HistoryStore.swift:563`), SearchHTTP (`Backend/Search/SearchProvider.swift:205`)
 - `shape` (3): PictureCardBackground (`Views/Shared/ArtworkView.swift:54`), PlayerGlass (`Views/NowPlaying/PressStyles.swift:45`), SolidGlassButtonStyle (`Views/Shared/UniversalButton.swift:10`)
 - `sheet` (3): LyricOutcome (`Backend/Lyrics/LyricLookup.swift:10`), LyricsService (`Backend/Lyrics/LyricsService.swift:474`), TagLyrics (`Backend/Lyrics/LyricFileRead.swift:44`)
 - `shuffled` (3): ListeningSession (`Core/History/ListeningSession.swift:39`), PlayerSnapshot (`Core/History/ListeningSession.swift:92`), SavedPlaybackSession (`Backend/Playback/PlaybackSessionStore.swift:9`)
@@ -608,7 +608,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `byteCount` (2): ArtworkStore.ArtworkCandidate (`Backend/Artwork/ArtworkStore.swift:19`), ArtworkStore.ArtworkOption (`Backend/Artwork/ArtworkStore.swift:384`)
 - `canPin` (2): LibraryPinList (`Core/Library/LibraryPinList.swift:45`), LibraryPins (`Views/Library/LibraryPins.swift:19`)
 - `capabilities` (2): ModuleInfo (`Backend/Modules/ModuleModels.swift:40`), ModuleRole (`Backend/Modules/ModuleRoles.swift:16`)
-- `catalog` (2): MediaItem (`Backend/Search/SearchProvider.swift:252`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:48` +1)
+- `catalog` (2): MediaItem (`Backend/Search/SearchProvider.swift:254`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:48` +1)
 - `catching` (2): HorizontalPageSwipe (`Views/Stats/HorizontalPageSwipe.swift:22`), HorizontalPageSwipe.Coordinator (`Views/Stats/HorizontalPageSwipe.swift:77`)
 - `category` (2): StorageBreakdown (`Backend/Support/StorageBreakdown.swift:61`), StorageBreakdown.Row (`Backend/Support/StorageBreakdown.swift:28`)
 - `changed` (2): PageSwipeDrag (`Views/Shared/PageSwipeLanding.swift:113`), ScreenSettle.Tick (`Core/Support/NamedScreen.swift:112`)
@@ -799,7 +799,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `saturation` (2): BackdropTuning (`Views/NowPlaying/BackdropTuning.swift:93`), PanacheField (`Views/NowPlaying/PanacheDirect.swift:40`)
 - `scale` (2): PageCard (`Views/Shared/SwipePager.swift:285`), PanacheField (`Views/NowPlaying/PanacheDirect.swift:43`)
 - `scanFinished` (2): Activity.Snapshot (`Backend/Support/WorkActivity.swift:72`), ActivityFeed (`Backend/Support/WorkActivity.swift:246`)
-- `score` (2): SearchRelevance (`Backend/Search/SearchProvider.swift:350`), SongComment (`Views/NowPlaying/SongComments.swift:20`)
+- `score` (2): SearchRelevance (`Backend/Search/SearchProvider.swift:352`), SongComment (`Views/NowPlaying/SongComments.swift:20`)
 - `screen` (2): LaunchHooks (`Debug/LaunchHooks.swift:60`), TipArea (`Views/Onboarding/Tips.swift:138`)
 - `scroller` (2): DragEdgeScroller.Probe (`Views/Library/LibraryAlbumOrdering.swift:318`), DragEdgeScroller.ProbeView (`Views/Library/LibraryAlbumOrdering.swift:330`)
 - `searchLimit` (2): SocialFriends (`Backend/Create/SocialFriends.swift:123`), SpotifyClient (`Backend/Search/SpotifyClient.swift:49`)
@@ -818,7 +818,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `songID` (2): BackroomLink (`Core/Create/BackroomLink.swift:31`), NowPlayingView (`Views/NowPlaying/NowPlayingView.swift:40`)
 - `sort` (2): AlbumSortChoice (`Core/Library/AlbumOrder.swift:32`), SongComments (`Views/NowPlaying/SongComments.swift:84`)
 - `sourceAlbum` (2): AlbumMergerSheet (`Views/Album/AlbumMergerView.swift:233`), AlbumMergerView (`Views/Album/AlbumMergerView.swift:8`)
-- `sourceLabel` (2): MediaItem (`Backend/Search/SearchProvider.swift:321`), QueueHeaderOverlay (`Views/NowPlaying/QueueListView.swift:52`)
+- `sourceLabel` (2): MediaItem (`Backend/Search/SearchProvider.swift:323`), QueueHeaderOverlay (`Views/NowPlaying/QueueListView.swift:52`)
 - `span` (2): ActionWheel (`Views/Album/AlbumActionRow.swift:231`), HistoryText (`Core/History/HistoryText.swift:43`)
 - `spotlight` (2): TourController (`Views/Onboarding/Tour.swift:88`), TourStep (`Views/Onboarding/Tour.swift:36`)
 - `stampedAt` (2): MCUIFrame.Time (`Views/MCUIHost/MCUIFrame.swift:16`), PlaybackClock (`Backend/Playback/PlaybackClock.swift:8`)
