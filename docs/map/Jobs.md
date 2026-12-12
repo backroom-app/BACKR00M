@@ -2,9 +2,9 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 182 · Covers 7 · Cache 0 · Threads 23 · Downloads 10 (total 222)
+Loose ends: Song state 0 · Library 96 · Covers 7 · Cache 0 · Threads 23 · Downloads 37 (total 163)
 
-A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
+A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
 ## Song state
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 182 (119 of them in screen files, 81 files).
+Loose ends: 96 (73 of them in screen files, 44 files).
 
 ### Front door
 
@@ -107,86 +107,53 @@ Used by 53 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 ### Loose ends
 
 - `App/BackroomApp.swift` (1): LibraryMirrors
-- `App/ContentView.swift` (3): HomePage, LocalSearchIndex, OfflineDownloadManager
-- `Backend/Albums/AlbumMergeSuggestions.swift` (1): ArtistCredits
-- `Backend/Albums/AlbumQuality.swift` (1): DatabaseStore
-- `Backend/Albums/AlbumVersions.swift` (2): AlbumEditionKey, LibraryAlbumIndex
-- `Backend/Artwork/ArtworkStore.swift` (5): ArtistCredits, DatabaseStore, DatabaseStore.StoredEntry, LibraryScanner, MediaLibrary
-- `Backend/Artwork/BakeSelfTest.swift` (1): DatabaseStore
+- `App/ContentView.swift` (1): LocalSearchIndex
+- `Backend/Artwork/ArtworkStore.swift` (4): DatabaseStore, DatabaseStore.StoredEntry, LibraryScanner, MediaLibrary
 - `Backend/AudioFiles/SilenceTrimmer.swift` (1): LibraryScanner
-- `Backend/Clean/CleanPipeline.swift` (2): DatabaseStore, OfflineDownloadManager
-- `Backend/Create/CreateService.swift` (2): OfflineDownloadManager, PlayHistoryStore
-- `Backend/Downloads/AutoLibraryDownloader.swift` (2): MediaLibrary, OfflineDownloadManager
-- `Backend/Downloads/Downloads.swift` (1): OfflineDownloadManager
-- `Backend/Duplicates/DuplicateLibrary.swift` (3): DatabaseStore, LibraryScanner, MediaLibrary
+- `Backend/Downloads/AutoLibraryDownloader.swift` (1): MediaLibrary
+- `Backend/Duplicates/DuplicateLibrary.swift` (2): LibraryScanner, MediaLibrary
 - `Backend/Duplicates/SongCopies.swift` (1): MediaLibrary
-- `Backend/History/HistoryStore.swift` (3): DatabaseStore, PlayHistoryEntry, UserPlaylist
-- `Backend/History/SessionRecorder.swift` (1): UserPlaylist
-- `Backend/Lyrics/LyricsService.swift` (2): DatabaseStore, MediaLibrary
-- `Backend/Models/SourceState.swift` (2): DatabaseStore, OfflineDownloadManager
+- `Backend/Lyrics/LyricsService.swift` (1): MediaLibrary
 - `Backend/Playback/MusicBackend.swift` (2): LibraryMirrors, LibraryScanner
-- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (2): AlbumEditionKey, OfflineDownloadManager
-- `Backend/Playback/PlaybackCoordinator+StreamURL.swift` (1): OfflineDownloadManager
-- `Backend/Playback/PlaybackCoordinator.swift` (3): MediaLibrary, PlayCount, PlayHistoryStore
-- `Backend/Playback/PlaybackSessionStore.swift` (1): DatabaseStore
-- `Backend/SavedData/AppDataRegistry.swift` (2): DatabaseStore, FavoritesFile
-- `Backend/SavedData/SavedFile.swift` (1): DatabaseStore
+- `Backend/Playback/PlaybackCoordinator.swift` (1): MediaLibrary
+- `Backend/SavedData/AppDataRegistry.swift` (1): FavoritesFile
 - `Backend/Search/AlbumFactsStore.swift` (1): DatabaseStore
-- `Backend/Search/ArtistAlbumIndex.swift` (1): AlbumEditionKey
-- `Backend/Search/SearchProvider.swift` (2): AlbumEditionKey, LibraryAlbumIndex
-- `Backend/Support/DebugSnapshot.swift` (1): DatabaseStore
-- `Backend/Support/KeychainStore.swift` (1): DatabaseStore
 - `Backend/Support/StorageBreakdown.swift` (1): LibraryScanner
-- `Backend/Tracker/TrackerRules.swift` (1): OfflineDownloadManager
-- `Core/SongState/SongState.swift` (1): SongKey
-- `Core/Support/NamedScreen.swift` (1): HomePage
-- `Debug/FreezeLog.swift` (1): DatabaseStore
 - `Debug/LaunchHooks.swift` (1): MediaLibrary
-- `Debug/LibraryWriteProbes.swift` (4): FavoritesFile, LibraryShelf, SavedRead, UserPlaylist
+- `Debug/LibraryWriteProbes.swift` (3): FavoritesFile, LibraryShelf, SavedRead
 - `Debug/ScreenLaunch.swift` (1): MediaLibrary
-- `Views/Album/AlbumActionMenu.swift` (6): DatabaseStore, LibraryPin, LibraryScanner, LibraryScanner.EmptiedFolder, MediaLibrary, OfflineDownloadManager
-- `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager
-- `Views/Album/AlbumDetailView.swift` (3): ArtistCredits, LibraryPin, OfflineDownloadManager
+- `Views/Album/AlbumActionMenu.swift` (5): DatabaseStore, LibraryPin, LibraryScanner, LibraryScanner.EmptiedFolder, MediaLibrary
+- `Views/Album/AlbumDetailView.swift` (1): LibraryPin
 - `Views/Album/AlbumMergerView.swift` (1): MediaLibrary
-- `Views/Album/AlbumRowDownloads.swift` (1): OfflineDownloadManager
-- `Views/Album/LocalAlbumView.swift` (6): AlbumLookup, LibraryPin, LibraryScanner, MediaLibrary, MediaLibrary.DuplicateCopy, OfflineDownloadManager
-- `Views/Album/OnlineAlbumView.swift` (4): ArtistCredits, DatabaseStore, MediaLibrary, OfflineDownloadManager
-- `Views/Artist/LocalArtistSections.swift` (1): ArtistCredits
-- `Views/History/HistorySessionPlays.swift` (2): PlayHistoryEntry, PlayHistoryStore
-- `Views/History/SessionDetailView.swift` (2): PlayCount, PlayHistoryStore
-- `Views/Library/LibraryAlbumOrdering.swift` (9): AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, PlayHistoryStore
+- `Views/Album/LocalAlbumView.swift` (5): AlbumLookup, LibraryPin, LibraryScanner, MediaLibrary, MediaLibrary.DuplicateCopy
+- `Views/Album/OnlineAlbumView.swift` (2): DatabaseStore, MediaLibrary
+- `Views/Library/LibraryAlbumOrdering.swift` (7): AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverColors
 - `Views/Library/LibraryHome.swift` (5): LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPin, LibraryPinList, MediaLibrary
-- `Views/Library/LibraryListsView.swift` (11): AlbumOrder, AlbumSort, AlbumSortChoice, CoverColors, LibraryArtistRow, LibraryLists, LibrarySongSort, MediaLibrary, OfflineDownloadManager, PlayHistoryStore, VersionedMemo
+- `Views/Library/LibraryListsView.swift` (9): AlbumOrder, AlbumSort, AlbumSortChoice, CoverColors, LibraryArtistRow, LibraryLists, LibrarySongSort, MediaLibrary, VersionedMemo
 - `Views/Library/LibraryPins.swift` (3): LibraryPin, LibraryPinList, MediaLibrary
-- `Views/Library/LibraryView.swift` (4): HomePage, HomePage.TopButton, MediaLibrary, MusicFolderWatch
-- `Views/Library/LocalArtistCatalogView.swift` (2): ArtistCredits, OfflineDownloadManager
-- `Views/Library/OnlinePlaylistView.swift` (2): DatabaseStore, OfflineDownloadManager
+- `Views/Library/LibraryView.swift` (2): MediaLibrary, MusicFolderWatch
+- `Views/Library/OnlinePlaylistView.swift` (1): DatabaseStore
 - `Views/Library/PinHistoryView.swift` (3): LibraryPin, LibraryPinList, MediaLibrary
 - `Views/Library/PlaylistsView.swift` (1): LibraryPin
-- `Views/NowPlaying/NativeNowPlaying.swift` (1): PlayHistoryStore
-- `Views/NowPlaying/NowPlayingView.swift` (1): PlayHistoryEntry
 - `Views/NowPlaying/PlaybackMenuContent.swift` (1): DatabaseStore
-- `Views/NowPlaying/QueueListView.swift` (1): PlayHistoryEntry
 - `Views/NowPlaying/TrackDestination.swift` (1): MediaLibrary
 - `Views/QueueTab/QueueFileRows.swift` (4): DatabaseStore, LibraryScanner, LibraryScanner.ArchivedAudioFile, MediaLibrary
-- `Views/QueueTab/QueueTabView.swift` (2): OfflineDownloadManager, OfflineDownloadManager.PendingBatch
 - `Views/Search/SearchGenres.swift` (1): VersionedMemo
-- `Views/Search/SearchView.swift` (5): DatabaseStore, LibrarySearch.Hit, LocalSearchIndex, MediaLibrary, OfflineDownloadManager
+- `Views/Search/SearchView.swift` (4): DatabaseStore, LibrarySearch.Hit, LocalSearchIndex, MediaLibrary
 - `Views/Settings/ArchiveView.swift` (4): ArchiveTitle, LibraryScanner, LibraryScanner.ArchivedAudioFile, MediaLibrary
 - `Views/Settings/ArtworkManagerView.swift` (1): MediaLibrary
 - `Views/Settings/BackendSettingsView.swift` (2): LibraryScanner, MediaLibrary
-- `Views/Settings/DirectoryListingView.swift` (3): DatabaseStore, LibraryScanner, SongKey
+- `Views/Settings/DirectoryListingView.swift` (2): DatabaseStore, LibraryScanner
 - `Views/Settings/TrimManagerView.swift` (3): DatabaseStore, DatabaseStore.SilenceCacheEntry, MediaLibrary
-- `Views/Shared/StatsLook.swift` (1): PlayCount
 - `Views/Shared/UniversalButton.swift` (1): PageDotsPlacement
-- `Views/Social/SocialProfile.swift` (2): HomePage, HomePage.TopButton
-- `Views/Social/SocialView.swift` (1): HomePage
-- `Views/Stats/RadioView.swift` (8): MediaLibrary, PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.AlbumStats, PlayHistoryStore.ArtistStats, PlayHistoryStore.SongStats, PlayHistoryStore.StatsSummary, PlayHistoryStore.StatsWindow
-- `Views/Stats/StatsGraph.swift` (3): PlayHistoryEntry, PlayHistoryStore, PlayHistoryStore.StatsWindow
+- `Views/Stats/RadioView.swift` (1): MediaLibrary
 - `Views/Stats/StatsPageDots.swift` (1): PageDotsPlacement
-- `Views/Trackers/ArtistCatalogRegroup.swift` (1): OfflineDownloadManager
-- `Views/Trackers/ArtistCatalogView.swift` (2): DatabaseStore, OfflineDownloadManager
-- `Views/Trackers/TrackerSongs.swift` (2): DatabaseStore, OfflineDownloadManager
+- `Views/Trackers/ArtistCatalogView.swift` (1): DatabaseStore
+- `Views/Trackers/TrackerSongs.swift` (1): DatabaseStore
+
+Not counted (from `docs/API.md`): `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments`: the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
+Not counted (from `docs/API.md`): `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey`: plain value rules every screen shares, not the library's state
+Not counted (from `docs/API.md`): `PlayHistoryStore`, `PlayHistoryEntry`: History's (parked)
 
 ## Covers
 
@@ -359,9 +326,9 @@ Used by 81 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 
 ## Downloads
 
-Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`: saving songs to the phone and whether they are saved (threads writer).
+Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 10 (4 of them in screen files, 7 files).
+Loose ends: 37 (21 of them in screen files, 29 files).
 
 ### Front door
 
@@ -382,13 +349,35 @@ Used by 12 files: `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.
 
 ### Loose ends
 
-- `Backend/Library/MediaLibrary.swift` (1): DownloadedVideos
-- `Backend/Library/OfflineDownloadManager.swift` (4): AutoLibraryDownloader, DownloadPlan, DownloadReuse, DownloadedVideos
+- `App/ContentView.swift` (1): OfflineDownloadManager
+- `Backend/Clean/CleanPipeline.swift` (1): OfflineDownloadManager
+- `Backend/Create/CreateService.swift` (1): OfflineDownloadManager
+- `Backend/Library/DatabaseStore.swift` (1): OfflineDownloadManager
+- `Backend/Library/FavoritesStore.swift` (1): OfflineDownloadManager
+- `Backend/Library/LibraryScanner.swift` (1): OfflineDownloadManager
+- `Backend/Library/MediaLibrary.swift` (2): DownloadedVideos, OfflineDownloadManager
+- `Backend/Models/SourceState.swift` (1): OfflineDownloadManager
 - `Backend/Playback/MusicBackend.swift` (1): AutoLibraryDownloader
-- `Views/Album/AlbumActionMenu.swift` (1): AutoLibraryDownloader
-- `Views/Album/AlbumDetailView.swift` (1): AlbumDownloadSummary
+- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (1): OfflineDownloadManager
+- `Backend/Playback/PlaybackCoordinator+StreamURL.swift` (1): OfflineDownloadManager
+- `Backend/State/LibraryMirrors.swift` (1): OfflineDownloadManager
+- `Backend/State/LibraryState.swift` (2): OfflineDownloadManager, OfflineDownloadManager.JobProgress
+- `Backend/Tracker/TrackerRules.swift` (1): OfflineDownloadManager
+- `Views/Album/AlbumActionMenu.swift` (2): AutoLibraryDownloader, OfflineDownloadManager
+- `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager
+- `Views/Album/AlbumDetailView.swift` (2): AlbumDownloadSummary, OfflineDownloadManager
 - `Views/Album/AlbumPresentation.swift` (1): DownloadPlan
-- `Views/Album/AlbumRowDownloads.swift` (1): AlbumDownloadSummary
+- `Views/Album/AlbumRowDownloads.swift` (3): AlbumDownloadSummary, OfflineDownloadManager, OfflineDownloadManager.JobProgress
+- `Views/Album/LocalAlbumView.swift` (1): OfflineDownloadManager
+- `Views/Album/OnlineAlbumView.swift` (1): OfflineDownloadManager
+- `Views/Library/LibraryListsView.swift` (1): OfflineDownloadManager
+- `Views/Library/LocalArtistCatalogView.swift` (1): OfflineDownloadManager
+- `Views/Library/OnlinePlaylistView.swift` (1): OfflineDownloadManager
+- `Views/QueueTab/QueueTabView.swift` (3): OfflineDownloadManager, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch
+- `Views/Search/SearchView.swift` (1): OfflineDownloadManager
+- `Views/Trackers/ArtistCatalogRegroup.swift` (1): OfflineDownloadManager
+- `Views/Trackers/ArtistCatalogView.swift` (1): OfflineDownloadManager
+- `Views/Trackers/TrackerSongs.swift` (1): OfflineDownloadManager
 
 ## Parked
 
