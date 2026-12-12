@@ -33,6 +33,7 @@ Non-view code that must react to a refresh or a new album index calls `LibrarySt
 - `MediaLibrary` is the loader: every published album list goes in as `.albums`.
 - `LibraryMirrors` copies `FavoritesStore`, `PlaylistStore`, `OfflineDownloadManager` and the player queue in as they change (the favorites and playlist feeds live in LibraryState.swift, the only file that can make a `LibraryMirror`).
 - Disk writes in `apply` (through `LibraryWriter.disk`): tags, merge, unmerge, favorites, remember, and every playlist write (create, rename, delete, add, remove, reorder, move, artwork, history). The list logic of playlists is `PlaylistBook` (Core); the store publishes, saves and records history. Cover, download and queue writes stay in their stores until their screens move.
+- Edits own their whole change: `.tags`, `.merge` and `.unmerge` change the shown songs and albums at once (a cleared edit or an unmerge rebuilds each song from its file tags, `FileTags.restored`), write to disk, then reload the library from disk and the merge list (`mergeRecords`) themselves, so no screen waits for the write or reloads after it. An edit for a song the state does not hold is still written, under the key its id names (`SongKey.overrideKey(songID:)`). Screens read a song's current edit with `LibraryState.shared.override(for:)`.
 
 ## Moving a screen
 One screen per commit. Switch its copies to ids, read from `LibraryState.shared`, send edits through `apply`, and remove its lines from `scripts/one-state.baseline`.
