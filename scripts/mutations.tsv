@@ -234,3 +234,9 @@ Backroom/Core/Shared/Notice.swift	text += name	text += "“" + name + "”"	Noti
 Backroom/Core/Shared/Notice.swift	text += String(number)	text += "#"	NoticeTests	review2-1: a number in a notice is lost
 Backroom/Core/Shared/Notice.swift	text += notice.text	text += ""	NoticeTests	review2-1: a notice inside another notice is dropped, so a play failure loses its reason
 Backroom/Core/Shared/Notice.swift	var description: String { text }	var description: String { "Notice" }	NoticeTests	review2-1: a printed notice is not its text
+Backroom/Core/Shared/BarMotion.swift	["position", "bounds", "transform"].contains { key.hasPrefix($0) }	["position", "bounds"].contains { key.hasPrefix($0) }	BarWatchTests	review2-2: a capsule that moves by transform is not followed
+Backroom/Core/Shared/BarMotion.swift	for start in [capsule, bar, tabBar].compactMap({ $0 }) {	for start in [bar, tabBar].compactMap({ $0 }) {	BarWatchTests	review2-2: the capsule the row is placed from is not watched, so it moving inside a still bar leaves the row behind
+Backroom/Core/Shared/BarMotion.swift	guard depth < partDepth else { return [] }	guard depth < partDepth + 1 else { return [] }	BarWatchTests	review2-2: the tab bar is watched deeper than its parts
+Backroom/Core/Shared/BarMotion.swift	return views.filter { seen.insert(ObjectIdentifier($0)).inserted }	return views	BarWatchTests	review2-2: a view on two chains is watched twice
+Backroom/Core/Shared/BarMotion.swift	next = parent(current)	next = nil	BarWatchTests	review2-2: the superviews that carry the bar are not watched
+Backroom/Core/Shared/BarMotion.swift	if let tabBar { views += parts(of: tabBar, depth: 0, children: children) }	if let tabBar, views.isEmpty { views += parts(of: tabBar, depth: 0, children: children) }	BarWatchTests	review2-2: the tab bar's parts are not watched
