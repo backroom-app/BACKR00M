@@ -79,4 +79,26 @@ out=$(step "$green $maingreen $sidegreen"); code=$?
 expect fail "after a merge the check runs from each nearest green ancestor" $code "$out" "test-first check from $sidegreen"
 expect fail "after a merge the lax side's check runs too" $code "$out" "test-first check from $maingreen"
 expect fail "the strict side's check stops the commit after the merge" $code "$out" "changes app code (Backroom/App.swift) with no test"
+g checkout -q -b hashorder $normal
+greens=()
+n=0
+while :; do
+  (( n++ ))
+  print -r -- "let h = $n" > $t/Backroom/Hash.swift
+  g add -A; g commit -q -m "green $n" -m "No-test: scratch"
+  greens+=($(git -C $t rev-parse HEAD))
+  (( ${#greens} >= 3 )) || continue
+  sorted=(${(o)greens})
+  [[ $greens[-1] != $sorted[1] && $greens[-1] != $sorted[-1] ]] && break
+done
+newest=$greens[-1]
+print -r -- "z" >> $t/README.md
+g add -A; g commit -q -m "after the hash-order greens" -m "No-test: scratch"
+out=$(step "${(O)greens}"); code=$?
+expect pass "with green ids whose hash order is not history order, the newest is taken" $code "$out" "test-first check from $newest"
+for old in ${greens[1,-2]}; do
+  [[ $out == *"test-first check from $old"* ]] && { print -r -- "FAIL: an older green commit $old was taken although $newest descends from it: $out"; fail=1 }
+done
+out=$(step "${(o)greens}"); code=$?
+expect pass "green ids given in hash order still take the newest" $code "$out" "test-first check from $newest"
 exit $fail
