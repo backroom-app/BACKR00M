@@ -451,3 +451,14 @@ test	scripts/tests/no-comments-lint.test.sh	new	a27bb614	a block comment in a Co
 test	scripts/tests/hashing.test.sh	new	1cc0efd2	Mac list: fixed SHA-256 and MD5 vectors through Hashing with CryptoKit
 test	Tests/BackroomCoreTests/HashingTests.swift	new	1cc0efd2	Linux: the same vectors through swift-crypto
 test	Packages/TrackerKit/Tests/TrackerKitTests/TrackDownloaderTests.swift	new	1cc0efd2	folded track-downloader-file and -size
+test	Tests/BackroomCoreTests/FLACTagsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/OperationTextTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/HistoryModelsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/SessionArtistsTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/WorkSafeStemTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/FolderTrimEvictionTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/TagFoldTests.swift	new	7dae41ba	unit 0c; reviewed in 0d
+test	Tests/BackroomCoreTests/ListenClockEdgeTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/EmailCodePasteTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ZipOverlapTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
+test	Tests/BackroomCoreTests/ListeningSessionEdgeTests.swift	deleted	0d	added in 7dae41ba, merged into the existing suite for the same type in unit 0d
