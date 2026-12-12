@@ -2,8 +2,8 @@
 
 Branch `claude/back-room-history-versioning-2phpu7`. Report to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. See also: docs/API.md (the backend as API files, owners), docs/maintainability-map/cover-map.md, docs/HANDOFF-2026-12-12-writer-4.md (tool setup: Swift 6.2.4 tarball in /opt/swift, `sh scripts/ci-tools.sh` after `dpkg --configure -a --force-confold`).
 
-## Owned
-Cache, Network, Pictures, Lyrics APIs (docs/API.md); folders Backend/Store, Artwork, Lyrics, LastFM, Tracker and their Core counterparts; .github, scripts/screens, scripts/mac-day.sh. Work.swift went to the threads writer (session_017c3W6qMjG3xpSj1WVqdSyT, a successor comes). Library writer: session_017c3W6pai5idm3uDsWkoQBG (Metadata.swift; SongCover folds into it when it says "take it").
+## Owned (plan of 19:50: a folder per job, five areas; docs/API.md)
+Jobs Covers (front door Backend/Artwork/Covers.swift, folders Backend/Artwork + Core/Artwork) and Cache (front door Backend/Store/Cache.swift = Store.swift renamed, folder Backend/Store); .github, scripts/screens, scripts/mac-day.sh, the code map. Library writer session_017c3W6pai5idm3uDsWkoQBG has song state (SongCover stays in Core/Artwork as the covers decision; SongShown takes its answer) and the library. Threads and downloads: a third writer (id from the main chat). Everything else is parked. Front doors go to the reviewer session_017c3W6teX8qQxMY4Vf6mKn3 before callers move (sent 19:55 for Covers and Cache; wait for its OK). On an IPA compile failure, tell the writer whose push it was.
 
 ## Done
 - Core/Artwork/SongCover.swift + Tests/BackroomCoreTests/SongCoverTests.swift (14 mutation rows "cover rule"): pick, rebased, latest (player copy follows the library), known, isCurrent, listCover, tag; Shown{art, dimmed}; CoverMisses (30 s doubling to 15 min).
@@ -12,12 +12,12 @@ Cache, Network, Pictures, Lyrics APIs (docs/API.md); folders Backend/Store, Artw
 - docs/API.md.
 
 ## In flight
-- Helper: Backend/Store/Cache.swift merging Store, StoreDisk, LRUCache, ImageStore (+ArtworkCache, inside #if canImport(UIKit)) and CacheBook/CacheRow; test harness paths moved. Then: rename CoverMisses into Cache as CacheMisses (keep Core tests), make old spellings unavailable, delete scripts/one-store.sh + its test + baseline + gate lines in that batch.
-- Helper: scripts/code-map.py -> docs/map/ (INDEX.md with loose-end count, per-folder files, map.json, network.html), its test; the writer adds the gate step `python3 scripts/code-map.py --check` and a CLAUDE.md row, then tells the other two writers and the main chat.
-- Cache places outside Cache.swift: start 64 files (17 build their own Store; the rest own cache/tried/failed dictionaries or sets). Recount: grep in this file's history (scratchpad list is gone with the container).
+- The one-file Cache.swift merge was stopped (plan changed); its worktree is not used.
+- Code map helper: per-job loose ends (top of docs/map/INDEX.md and network.html); after it lands, push and tell the main chat the commit.
+- Cache places outside the cache job: start 64 files (17 build their own Store; the rest keep their own cache/tried/failed dictionaries or sets).
 
 ## Next
-Network.swift, Pictures.swift (ArtworkStore, AnimatedArtworkService, LyricVideoStore covers, ArtworkView's loading), Lyrics.swift. Album identity (three keys: ArtworkStore.albumKey, AlbumFactsStore key, motion key) should become one, in Metadata.
+After the reviewer's OK: make Covers.swift (SongCover decision + ImageStore/ArtworkCache/ArtworkLoader loading behind it), move callers in batches; rename Store.swift to Cache.swift and move CoverMisses in as CacheMisses; then the 64 cache places. Album identity (three keys) belongs to song state.
 
 ## Bar
 Full gate on the exact merged tree before each push (run it in a separate worktree so edits don't race it); never on the stop hook. New Core tests: Test-edit trailer naming the test file "new with the code it tests" plus mutation rows. Warnings are errors in the Core build.
