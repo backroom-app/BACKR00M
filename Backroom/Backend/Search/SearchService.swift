@@ -109,6 +109,7 @@ final class SearchService: ObservableObject {
         persistence: .memory
     ))
     private var searchTask: Task<Void, Never>?
+    private let typing = Work.debounce(after: .milliseconds(200))
 
     private init() {}
 
@@ -125,6 +126,7 @@ final class SearchService: ObservableObject {
         let query = rawQuery.trimmingCharacters(in: .whitespacesAndNewlines)
         guard repeatGuard.begin(query) else { return }
         searchTask?.cancel()
+        typing.cancel()
         settledQuery = nil
 
         guard query.count >= SearchQuery.minimumLength else {
@@ -153,10 +155,8 @@ final class SearchService: ObservableObject {
         }
         isSearching = true
 
-        searchTask = Task { [weak self] in
+        typing.call { [weak self] in
             guard let self else { return }
-            try? await Task.sleep(nanoseconds: 200_000_000)
-            guard !Task.isCancelled else { return }
             self.settledQuery = query
 
             let appleTask = Task { await Self.appleRanked(query) }
