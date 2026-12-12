@@ -148,7 +148,7 @@ struct QueueFileRows: View {
 
     private func deleteMissing(_ ids: Set<String>) {
         guard !ids.isEmpty else { return }
-        state.apply(.albumDeleted(songIDs: ids))
+        state.apply(.forgetSongs(ids))
     }
 
     private func regenerate() {

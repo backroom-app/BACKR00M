@@ -516,6 +516,7 @@ final class RowCalls: @unchecked Sendable {
 
 final class MissingCalls: @unchecked Sendable {
     var deleted: [[String]] = []
+    var rescans = 0
 }
 
 @MainActor func runMissing() async {
@@ -535,7 +536,7 @@ final class MissingCalls: @unchecked Sendable {
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
                                playlistHistory: { _ in true }, restoreRows: { _ in },
                                deleteRows: { ids in calls.deleted.append(ids.sorted()) }, missingSongs: { found },
-                               rescan: {}, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
+                               rescan: { calls.rescans += 1 }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     let old = LocalAlbum(id: "album.old", title: "Old", artistName: "Artist", artworkURL: nil, tracks: [other])
     let new = LocalAlbum(id: "album.new", title: "New", artistName: "Artist", artworkURL: nil, tracks: [gone])
@@ -544,9 +545,17 @@ final class MissingCalls: @unchecked Sendable {
     for _ in 0..<50 where state.missingSongs.isEmpty { await Task.yield() }
     expect(state.missingSongs.map(\.id) == found.map(\.id),
            "a new album list shows the writer's missing songs as they come, rows the albums leave out included: \(state.missingSongs.map(\.id))")
-    state.apply(.albumDeleted(songIDs: [gone.id, twin.id]))
+    state.apply(.forgetSongs([gone.id, twin.id]))
     expect(calls.deleted == [[twin.id, gone.id].sorted()] && state.missingSongs.map(\.id) == [other.id],
-           "deleted songs leave the missing list at once")
+           "forgotten songs leave the missing list at once")
+    for _ in 0..<20 { await Task.yield() }
+    expect(calls.rescans == 0, "forgetting missing songs deletes their rows without a folder scan")
+    state.apply(.forgetSongs([]))
+    expect(calls.deleted.count == 1, "forgetting no songs deletes nothing")
+    state.apply(.albumDeleted(songIDs: [other.id]))
+    expect(state.missingSongs.isEmpty, "a deleted album leaves the missing list at once")
+    for _ in 0..<20 where calls.rescans == 0 { await Task.yield() }
+    expect(calls.rescans == 1, "a deleted album rescans after its rows go")
 }
 
 runObservation()
