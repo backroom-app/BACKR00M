@@ -82,6 +82,36 @@ out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: Not-a-bug did not close the report ('$(bugs)' open)"; fail=1 }
 grep -q '"not a bug"' $t/.tdd/open-bugs.json || { print "FAIL: the report is not marked as not a bug"; fail=1 }
 
+speed=("opening the album page is laggy" "scrolling the Library list stutters" "the app froze opening the Stats page" "the queue opens very slowly now" "the album swipe hitches a lot" "even on low power mode app should be smooth")
+for s in $speed; do owner 2026-01-01T00:15:30Z "$s" >> $t/tr.jsonl; done
+out=$(hook)
+[[ $(bugs) == 6 ]] || { print -r -- "FAIL: lag, stutter, freeze, slow, hitch and smooth reports are not logged ('$(bugs)' of 6 open)"; fail=1 }
+notes=(); for s in $speed; do notes+=("Not-a-bug: $s, a test message"); done
+commit $((day+950)) "Speed notes" "${(F)notes}"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: the speed reports did not close ('$(bugs)' open)"; fail=1 }
+
+owner 2026-01-01T00:16:00Z "Swiping between inbox social lags" >> $t/tr.jsonl
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: the inbox lag report was not logged ('$(bugs)' open)"; fail=1 }
+print f > $t/Backroom/Views/Inbox.swift
+commit $((day+1000)) "Inbox speed" "No-test: Swiping between inbox social lags, speed on the phone"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: No-test did not close the inbox lag report ('$(bugs)' open)"; fail=1 }
+commit $((day+1050)) "Reopen the lag report" "Reopens-bug: Swiping between inbox social lags, no numbers from the phone yet"
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: Reopens-bug did not outrank the earlier No-test ('$(bugs)' open)"; fail=1 }
+[[ $out == *"inbox social lags"* ]] || { print -r -- "FAIL: a reopened report after an app change gives no reminder: '$out'"; fail=1 }
+out=$(hook)
+[[ $(bugs) == 1 ]] || { print -r -- "FAIL: a rerun closed the reopened report again ('$(bugs)' open)"; fail=1 }
+print -r -- 'struct InboxSwipeTests {}' > $t/Tests/BackroomCoreTests/InboxSwipeTests.swift
+h=$(shasum -a 256 < $t/Tests/BackroomCoreTests/InboxSwipeTests.swift | cut -d' ' -f1)
+print proof > $t/.tdd/red/$h.txt
+commit $((day+1100)) "Inbox swipe test" "Closes-bug: Swiping between inbox social lags"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: a red-proved test did not close the reopened report ('$(bugs)' open)"; fail=1 }
+grep -q '"red test"' $t/.tdd/open-bugs.json || { print "FAIL: the reopened report is not closed by its red test"; fail=1 }
+
 other=tdo$$$RANDOM
 trap 'rm -rf $t "$tmpdir"' EXIT
 owner 2026-01-01T00:20:00Z "the ladder doesn't look real" > $t/other.jsonl
