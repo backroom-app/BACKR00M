@@ -10,22 +10,22 @@ struct SessionPlaceStepsTests {
 
     @Test func theSessionThatAsksKeepsItsStartPlace() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: false, for: first, at: now, access: .unknown) == [.ask], "the first session asks for location (owner, Dec 12)")
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask], "the first session asks for location (owner, Dec 12)")
         #expect(steps.answered(.allowed) == [.locate], "after Allow, the session that asked gets its place")
         #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)], "the start place goes to the session that asked")
     }
 
     @Test func oneAskForSessionsWaitingOnIt() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: false, for: first, at: now, access: .unknown) == [.ask])
-        #expect(steps.find(end: true, for: first, at: now, access: .unknown).isEmpty, "the prompt is shown once")
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
+        #expect(steps.find(end: true, for: first, at: now, access: .unknown, on: true, open: true).isEmpty, "the prompt is shown once")
         #expect(steps.answered(.allowed) == [.locate], "one fix for everything that waited")
         #expect(steps.located(at: now).count == 2, "start and end both get the place")
     }
 
     @Test func sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .unknown)
+        _ = steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true)
         #expect(steps.answered(.refused) == [.turnOffQuietly], "no notice for the prompt the app raised itself")
         #expect(steps.located(at: now).isEmpty, "nothing waits after a no")
     }
@@ -42,21 +42,21 @@ struct SessionPlaceStepsTests {
 
     @Test func allowedSessionsTakeOneFixEach() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: false, for: first, at: now, access: .allowed) == [.locate])
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
         #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)])
-        #expect(steps.find(end: false, for: first, at: now, access: .refused).isEmpty, "no fix without permission")
+        #expect(steps.find(end: false, for: first, at: now, access: .refused, on: true, open: true).isEmpty, "no fix without permission")
         #expect(steps.located(at: now).isEmpty)
     }
 
     @Test func anEndPlaceIsRefreshedAtMostEveryTwoMinutes() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: true, for: first, at: now, access: .allowed) == [.locate])
-        #expect(steps.find(end: true, for: first, at: now.addingTimeInterval(60), access: .allowed).isEmpty)
-        #expect(steps.find(end: true, for: second, at: now.addingTimeInterval(60), access: .allowed) == [.locate], "another session is not held back")
+        #expect(steps.find(end: true, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
+        #expect(steps.find(end: true, for: first, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true).isEmpty)
+        #expect(steps.find(end: true, for: second, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true) == [.locate], "another session is not held back")
         var again = SessionPlaceSteps()
-        _ = again.find(end: true, for: first, at: now, access: .allowed)
-        #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh - 1), access: .allowed).isEmpty)
-        #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh), access: .allowed) == [.locate],
+        _ = again.find(end: true, for: first, at: now, access: .allowed, on: true, open: true)
+        #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh - 1), access: .allowed, on: true, open: true).isEmpty)
+        #expect(again.find(end: true, for: first, at: now.addingTimeInterval(SessionPlaceSteps.endRefresh), access: .allowed, on: true, open: true) == [.locate],
                 "two minutes on, the end place is taken again")
     }
 
@@ -68,28 +68,28 @@ struct SessionPlaceStepsTests {
 
     @Test func aFailedFixForgetsTheWaitingSessions() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.lasting, on: true, open: true).isEmpty)
         #expect(steps.located(at: now).isEmpty)
     }
 
     @Test func switchingOnWhileRefusedForgetsTheWaitingSessions() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .unknown)
+        _ = steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true)
         #expect(steps.turnedOn(.refused) == [.refuseLoudly])
         #expect(steps.located(at: now).isEmpty, "a session that waited before location was refused never takes a later fix (recheck-9)")
     }
 
     @Test func aPassingFailureTriesAgainAndKeepsTheSessions() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: true, open: true) == [.locate], "Core Location's location unknown passes: ask for a fix again (recheck-7)")
         #expect(steps.located(at: now) == [SessionPlaceSteps.Wait(id: first, end: false)], "the session still takes the next fix")
     }
 
     @Test func passingFailuresGiveUpAfterTwoTries() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: true, open: true) == [.locate])
         #expect(steps.failed(.passing, on: true, open: true) == [.locate])
         #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no endless asking when the phone cannot find itself")
@@ -98,11 +98,11 @@ struct SessionPlaceStepsTests {
 
     @Test func aFixTriesAgainFromTheStart() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         _ = steps.failed(.passing, on: true, open: true)
         _ = steps.failed(.passing, on: true, open: true)
         _ = steps.located(at: now)
-        _ = steps.find(end: false, for: second, at: now, access: .allowed)
+        _ = steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: true, open: true) == [.locate], "a good fix resets the tries")
     }
 
@@ -113,8 +113,8 @@ struct SessionPlaceStepsTests {
 
     @Test func aLateFixSkipsSessionsThatWaitedTooLong() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .unknown)
-        _ = steps.find(end: false, for: second, at: now.addingTimeInterval(window), access: .unknown)
+        _ = steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true)
+        _ = steps.find(end: false, for: second, at: now.addingTimeInterval(window), access: .unknown, on: true, open: true)
         #expect(steps.answered(.allowed) == [.locate])
         let fix = now.addingTimeInterval(window + 1)
         #expect(steps.located(at: fix) == [SessionPlaceSteps.Wait(id: second, end: false)],
@@ -124,21 +124,21 @@ struct SessionPlaceStepsTests {
 
     @Test func aFixAFewMinutesOldStillCounts() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: true, for: first, at: now, access: .allowed)
+        _ = steps.find(end: true, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.located(at: now.addingTimeInterval(-window)) == [SessionPlaceSteps.Wait(id: first, end: true)],
                 "a fix Core Location kept from just before still names the place")
     }
 
     @Test func aFixFromAnHourBeforeTheSessionNamesNothing() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.located(at: now.addingTimeInterval(-60 * 60)).isEmpty,
                 "a fix Core Location kept from an hour before is not where the session started (review c, tests-5)")
     }
 
     @Test func turningTheSwitchOffStopsTheRetries() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         _ = steps.turnedOff()
         #expect(steps.waiting.isEmpty, "turning Name Sessions by Place off forgets the sessions waiting for a place (review B3)")
         #expect(steps.failed(.passing, on: true, open: true).isEmpty, "no location ask after the switch went off")
@@ -146,14 +146,14 @@ struct SessionPlaceStepsTests {
 
     @Test func aPassingFailureWithTheSwitchOffAsksNothing() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: false, open: true).isEmpty, "the switch is off: no second location ask (review B3)")
         #expect(steps.waiting.isEmpty)
     }
 
     @Test func aPassingFailureAfterLeavingTheAppAsksNothing() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: true, open: false).isEmpty, "location is asked for only while the app is open (review B3)")
         #expect(steps.waiting.isEmpty)
     }
@@ -166,14 +166,14 @@ struct SessionPlaceStepsTests {
 
     @Test func aRawLocationUnknownTriesAgain() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(domain: "kCLErrorDomain", code: 0, on: true, open: true) == [.locate], "the raw error is read by the steps (review c, guards-6)")
         #expect(steps.failed(domain: "kCLErrorDomain", code: 1, on: true, open: true).isEmpty)
     }
 
     @Test func aPromptAnsweredAfterTheSwitchWentOffChangesNothing() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: false, for: first, at: now, access: .unknown) == [.ask])
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
         _ = steps.turnedOff()
         #expect(steps.answered(.refused).isEmpty, "the switch is already off: a no to the prompt it raised changes nothing (review c, L5)")
         #expect(steps.answered(.allowed).isEmpty, "the switch is off: a yes asks no location (review c, L5)")
@@ -181,25 +181,25 @@ struct SessionPlaceStepsTests {
 
     @Test func turningTheSwitchOffStopsTheLocationAsk() {
         var steps = SessionPlaceSteps()
-        #expect(steps.find(end: false, for: first, at: now, access: .allowed) == [.locate])
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
         #expect(steps.turnedOff() == [.stop], "the fix already asked for is cancelled when the switch goes off (review c, L5)")
     }
 
     @Test func turningTheSwitchOffAndOnStartsTheTriesAgain() {
         var steps = SessionPlaceSteps()
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.failed(.passing, on: true, open: true) == [.locate])
         #expect(steps.failed(.passing, on: true, open: true) == [.locate])
         _ = steps.turnedOff()
         #expect(steps.turnedOn(.allowed).isEmpty)
-        #expect(steps.find(end: false, for: second, at: now, access: .allowed) == [.locate])
+        #expect(steps.find(end: false, for: second, at: now, access: .allowed, on: true, open: true) == [.locate])
         #expect(steps.failed(.passing, on: true, open: true) == [.locate], "off and on again gives the next session its own two tries (review c, L4)")
     }
 
     @Test func theSwitchOnAsksAndOffStops() {
         var steps = SessionPlaceSteps()
         #expect(steps.switched(on: true, access: .unknown) == [.ask], "turning the switch on asks for location while using the app")
-        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        _ = steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true)
         #expect(steps.switched(on: false, access: .allowed) == [.stop], "turning it off stops the location ask (review c, L5)")
         #expect(steps.waiting.isEmpty)
     }
