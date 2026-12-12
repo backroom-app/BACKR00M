@@ -16,6 +16,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
 - PlaylistHistoryModel / HistoryPreview move (Core): PlaylistHistoryView.swift call sites (name, isDeleted, deleted row line, loading row, snapshot line, version row, unavailable count, comparison switch, restore effect, version line, Renamed From, addBack guard, play queue) and HistorySongSection.swift (hasMore, shown).
 - LibraryLists move (Core): LibraryListsView.swift uses LibrarySongSort, LibraryArtistRow and LibraryLists.songIDs / artistRows / ordered in place of its private Sort, ArtistRow, albumPlace and albumOrder.
+- X1: LibraryImporter.swift applies .playlistCreated and .playlistItemsAdded after ImportPlaylist.open / save return (7 lines, parse and lint only).
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
