@@ -1,14 +1,13 @@
 import SwiftUI
 
 private struct FileLists: Sendable {
-    let archived: [LibraryScanner.ArchivedAudioFile]
     let artwork: [Covers.AlbumChoices]
 }
 
 struct QueueFileRows: View {
     @ObservedObject private var duplicates = DuplicateLibrary.shared
     private let state = LibraryState.shared
-    @State private var archivedFiles: [LibraryScanner.ArchivedAudioFile] = []
+    @State private var archivedFiles: [ArchivedSong] = []
     @State private var artworkAlbums: [Covers.AlbumChoices] = []
     @State private var confirmRegenerate = false
     @State private var reloadCleared = false
@@ -65,11 +64,11 @@ struct QueueFileRows: View {
         }
         .task(id: state.refreshes) {
             let read = await Work.background {
-                FileLists(archived: LibraryScanner.listArchivedFiles(),
-                          artwork: Covers.albumChoices().filter { $0.hasChoices })
+                FileLists(artwork: Covers.albumChoices().filter { $0.hasChoices })
             }
+            let archived = await state.archivedFiles()
             guard !Task.isCancelled else { return }
-            archivedFiles = read.archived
+            archivedFiles = archived
             artworkAlbums = read.artwork
         }
     }
