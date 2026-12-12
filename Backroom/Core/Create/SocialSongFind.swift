@@ -21,6 +21,35 @@ enum SocialSongFind {
         ImportMatch.best(asked, among: Array(hits.prefix(searchSize)))
     }
 
+    static func chosen(_ asked: ImportedSong, among hits: [MediaItem]) -> MediaItem? {
+        pick(asked, among: hits.map(names)).map { hits[$0] }
+    }
+
+    static func ready(_ asked: ImportedSong, onPhone: MediaItem?, kept: MediaItem?) -> MediaItem? {
+        switch source(asked, onPhone: onPhone != nil, kept: kept.map(names)) {
+        case .phone: onPhone
+        case .kept: kept
+        case .doubted, .catalog: nil
+        }
+    }
+
+    @MainActor
+    static func item(_ asked: ImportedSong, onPhone: MediaItem?, kept: MediaItem?, drop: () -> Void, search: () async -> MediaItem?) async -> MediaItem? {
+        switch source(asked, onPhone: onPhone != nil, kept: kept.map(names)) {
+        case .phone: return onPhone
+        case .kept: return kept
+        case .doubted:
+            drop()
+            return await search()
+        case .catalog:
+            return await search()
+        }
+    }
+
+    private static func names(_ item: MediaItem) -> (title: String, artist: String) {
+        (item.title, item.artistName)
+    }
+
     static func warming(_ asked: [ImportedSong], ready: (ImportedSong) -> Bool) -> [ImportedSong] {
         var seen = Set<String>()
         var picked: [ImportedSong] = []
