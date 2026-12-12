@@ -92,7 +92,7 @@ struct DirectoryListingView: View {
 
     private func track(for fileURL: URL) -> MediaItem {
         let entries = DatabaseStore.loadEntries()
-        if let cached = entries[fileURL.path]?.item {
+        if let cached = entries[SongKey.rowKey(path: fileURL.path)]?.item {
             return cached
         }
         return MediaItem(
