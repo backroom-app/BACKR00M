@@ -131,7 +131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -252,8 +252,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
-- FrameVideoSource: `Views/Shared/AnimatedCover.swift:207`
-- FrameVideoView: `Views/Shared/AnimatedCover.swift:305`
+- FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
+- FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
 - GridTile: `Views/Shared/StatsLook.swift:158`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`

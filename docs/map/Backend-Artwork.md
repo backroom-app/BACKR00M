@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 12 files, 34 types, 213 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (21), Backend-Work (10), Core-Shared (10), Core-Models (7), Backend-Library (6), Backend-Playback (5), Backend-Support (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (21), Core-Shared (11), Backend-Work (10), Core-Models (7), Backend-Library (6), Backend-Playback (5), Backend-Support (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-Store (3), Debug (3), Backend-SavedData (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Library (7), Views-Album (6), Views-NowPlaying (6), Backend-Search (4), Views-Library (4), Views-Shared (4), Backend-Playback (3), Views-Artist (3), Views-Settings (3), App (2), Backend-Create (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Support (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Social (1), Vitrine (1).
 
@@ -37,12 +37,12 @@ Uses: AddressCheck, ArtworkDownload, ArtworkLimits, ArtworkLimits.MotionLeft, Ar
 - `func cachedArtwork(for track: MediaItem) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/AnimatedArtworkService.swift:79)
 - `func motionAssetURL(for track: MediaItem) -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:88)
 - `func prepare(for track: MediaItem) async` (Backend/Artwork/AnimatedArtworkService.swift:127)
-- `func forget(moduleID: String, servedMotion: Bool?)` (Backend/Artwork/AnimatedArtworkService.swift:294)
-- `func forgetMisses()` (Backend/Artwork/AnimatedArtworkService.swift:319)
-- `func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:341)
-- `nonisolated static func checkedMotion(_ name: String) async -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:373)
-- `nonisolated static func sweepMotionFiles() async` (Backend/Artwork/AnimatedArtworkService.swift:396)
-- `func albumMotionVideo(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:422)
+- `func forget(moduleID: String, servedMotion: Bool?)` (Backend/Artwork/AnimatedArtworkService.swift:292)
+- `func forgetMisses()` (Backend/Artwork/AnimatedArtworkService.swift:317)
+- `func cachedAlbumMotionVideo(albumTitle: String, artist: String, type: String = "square") -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:339)
+- `nonisolated static func checkedMotion(_ name: String) async -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:371)
+- `nonisolated static func sweepMotionFiles() async` (Backend/Artwork/AnimatedArtworkService.swift:394)
+- `func albumMotionVideo(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL?` (Backend/Artwork/AnimatedArtworkService.swift:420)
 
 ### ArtworkCache (class)
 
@@ -502,7 +502,7 @@ Declared: `Backend/Artwork/LyricVideoStore.swift:8`
 
 Used by 1 files: `Backend/Artwork/Covers.swift` 7
 
-Uses: AddressCheck, AnimatedArtworkService, ArtworkDiary, ArtworkDownload, ArtworkLimits, Design.Line, FolderTrim, ImageStore, Locked, LyricClipRenderer, LyricVideoRenderer, LyricVideoRenderer.CancellationHandle, LyricsService, MediaItem, ModSettings, MusicBackend, SearchHTTP, SongCover, Work
+Uses: AddressCheck, AnimatedArtworkService, ArtworkDiary, ArtworkDownload, ArtworkLimits, CacheMisses, Design.Line, FolderTrim, ImageStore, Locked, LyricClipRenderer, LyricVideoRenderer, LyricVideoRenderer.CancellationHandle, LyricsService, MediaItem, ModSettings, MusicBackend, SearchHTTP, SongCover, Work
 
 - `static let shared` (Backend/Artwork/LyricVideoStore.swift:9)
 - `func artwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/LyricVideoStore.swift:24)
@@ -511,10 +511,10 @@ Uses: AddressCheck, AnimatedArtworkService, ArtworkDiary, ArtworkDownload, Artwo
 - `func slotArtwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?, playing: Bool) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/LyricVideoStore.swift:224)
 - `func ownsAnimatedSlot(lyrics: Lyrics?) -> Bool` (Backend/Artwork/LyricVideoStore.swift:231)
 - `nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL?` (Backend/Artwork/LyricVideoStore.swift:259)
-- `func stillArtwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemArtwork?` (Backend/Artwork/LyricVideoStore.swift:310)
-- `func renderUnlessReady(track: MediaItem, lyrics: Lyrics, duration: TimeInterval, motion: URL?)` (Backend/Artwork/LyricVideoStore.swift:367)
-- `func cancel(exceptTrackIDs keep: Set<String>)` (Backend/Artwork/LyricVideoStore.swift:471)
-- `func preloadNext(track: MediaItem)` (Backend/Artwork/LyricVideoStore.swift:480)
+- `func stillArtwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemArtwork?` (Backend/Artwork/LyricVideoStore.swift:309)
+- `func renderUnlessReady(track: MediaItem, lyrics: Lyrics, duration: TimeInterval, motion: URL?)` (Backend/Artwork/LyricVideoStore.swift:366)
+- `func cancel(exceptTrackIDs keep: Set<String>)` (Backend/Artwork/LyricVideoStore.swift:467)
+- `func preloadNext(track: MediaItem)` (Backend/Artwork/LyricVideoStore.swift:476)
 
 ### NowPlayingAnimatedArtwork (enum)
 
@@ -602,7 +602,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
@@ -622,7 +622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
 
 ### candidates (3 types)
@@ -705,7 +705,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### forget (6 types)
 
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
@@ -930,7 +930,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:314`
+- Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -973,7 +973,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
-- SearchService: `Backend/Search/SearchService.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
@@ -1087,7 +1087,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sweepMotionFiles (2 types)
 
-- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:396`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:394`
 - Covers: `Backend/Artwork/Covers.swift:152`
 
 ### version (15 types)
