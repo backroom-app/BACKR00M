@@ -77,7 +77,9 @@ Stage 2 starts when one IPA run on the branch head is green (GitHub's Mac runner
 10. Type fixes in the map's order, cheapest first: F (2 rules), A (22), B (24), then C, E and D. One rule per commit: the type, the migrated call sites, then delete the guard, its test, its baseline and its CLAUDE.md row.
 11. Pull logic out of mixed files into Core (the 43 tests that need a source change first), then move their tests.
 12. Burn the SwiftLint baseline down to zero (156 entries since six stale font-size entries were dropped on Dec 11: 57 fixed sleeps, 26 settings reads, 9 font sizes, 14 raw colors, 11 offsets, 9 delayed calls). Each fixed sleep is a timing patch: replace it with the event it was waiting for, with a test.
-13. Stop keeping `Backroom.xcodeproj` in git if xcodegen always regenerates it (check what reads the committed copy first).
+13. Stop keeping `Backroom.xcodeproj` in git if xcodegen always regenerates it (check what reads the committed copy first); done also needs a CI build label without "+dirty" (today `ea528e6+dirty`: xcodegen rewrites the committed project before `scripts/stamp-build.sh` reads the tree).
+
+Owner's bug-fix branch `claude/quirky-brahmagupta-qxvkcv` (main chat, Dec 12) lands through the main chat as one merge commit, its own unit. Until then no unit moves, renames or restructures Views/Social/SocialView.swift, Views/Shared/SwipePager.swift, Views/Settings/ImportLibraryView.swift, BackendSettingsView.swift, LibraryView.swift, Views/Album (AlbumDetailView, AlbumSongRow, SongVideoSwitch, OnlineAlbumView) or Design.swift without asking the main chat first.
 
 Stage 3 needs the owner's Mac:
 
