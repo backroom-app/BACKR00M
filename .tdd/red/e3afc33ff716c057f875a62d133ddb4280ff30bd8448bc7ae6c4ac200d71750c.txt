@@ -1,0 +1,10 @@
+test: scripts/tests/np-queue-header.test.sh
+time: 2026-12-12T04:26:52Z
+head: 6ee2df27d7c46fc8dcf73a36a48d9cd61c0cb044
+exit: 1
+failure:
+ok   the queue, lyrics and comments overlay ends where the measured scrubber leaves room
+ok   the queue, history and lyrics lists shrink to the room above the scrubber
+ok   the comments pane and its add-comment bar end above the scrubber
+ok   the art flies onto the header slot from its measured resting place
+FAIL tapping the artist name with lyrics or the queue open opens nothing: lay the artist menu (TapMenuButton(children: menuNavRows)) over the header's artist, like the main screen's
