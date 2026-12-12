@@ -9,10 +9,14 @@ enum ModuleRank {
     }
 
     static func ordered(_ installed: [String], saved: [String], streaming: Bool) -> [String] {
-        installed.enumerated().sorted { a, b in
-            let ia = saved.firstIndex(of: a.element) ?? (saved.count + a.offset)
-            let ib = saved.firstIndex(of: b.element) ?? (saved.count + b.offset)
-            return ia < ib
-        }.map(\.element)
+        let fresh = installed.enumerated().filter { !saved.contains($0.element) }
+        func rank(_ item: (offset: Int, element: String)) -> Int {
+            guard streaming else { return item.offset }
+            if let i = preferredPlayback.firstIndex(of: item.element) { return i }
+            return (isYouTubeShaped(item.element) ? preferredPlayback.count : preferredPlayback.count + installed.count) + item.offset
+        }
+        let freshOrder = fresh.sorted { rank($0) < rank($1) }.map(\.element)
+        let kept = saved.filter(installed.contains)
+        return kept + freshOrder
     }
 }
