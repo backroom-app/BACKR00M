@@ -136,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:706`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:703`
 
 ### error (5 types)
 
@@ -166,7 +166,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:839`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:836`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
 
 ### label (25 types)
@@ -185,7 +185,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:704`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:701`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -251,11 +251,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:16`
+- Covers: `Backend/Artwork/Covers.swift:22`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -298,7 +298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -310,7 +310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### tap (2 types)
 

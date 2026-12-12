@@ -117,9 +117,9 @@ struct ArchiveView: View {
     private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
 
     private func libraryArtwork(for item: MediaItem, stem: String) -> URL? {
-        if let key = ArtworkStore.albumKey(for: item),
+        if let key = Covers.albumKey(for: item),
            let art = libraryAlbums.first(where: { album in
-               album.tracks.contains { ArtworkStore.albumKey(for: $0) == key }
+               album.tracks.contains { Covers.albumKey(for: $0) == key }
            })?.artworkURL {
             return art
         }

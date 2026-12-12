@@ -127,7 +127,7 @@ final class PlayHistoryStore: ObservableObject {
         if let albumPlays, albumPlays.revision == statsRevision { return albumPlays.counts }
         var counts: [String: Int] = [:]
         for entry in statsEntries {
-            if let key = ArtworkStore.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
+            if let key = Covers.albumKey(for: entry.item) { counts[key, default: 0] += 1 }
         }
         albumPlays = (statsRevision, counts)
         return counts
@@ -267,7 +267,7 @@ final class PlayHistoryStore: ObservableObject {
                 artists[rawArtist.lowercased(), default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
 
-            if let albumKey = ArtworkStore.albumKey(for: entry.item) {
+            if let albumKey = Covers.albumKey(for: entry.item) {
                 albums[albumKey, default: Bucket(first: entry.item)].add(entry.item, seconds: secs)
             }
         }

@@ -31,17 +31,19 @@ never "$art" 'URLSession' "ArtworkStore.fetchRemoteArtwork downloads around the 
 download=$app/Backend/Artwork/ArtworkDownload.swift
 facts=$app/Backend/Search/AlbumFactsStore.swift
 saved=$(body downloadCover $facts)
-need "$saved" 'let data = await ArtworkStore.fetchRemoteArtwork(from: remote)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+need "$saved" 'let file = await Covers.keep(from: remote, album: Covers.albumKey(title: title, artist: artist), disc: 1)' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+covers=$app/Backend/Artwork/Covers.swift
+need "$(sed -n '/func keep(from remote: URL/,/^    }$/p' $covers)" 'guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote), !data.isEmpty else { return nil }' "AlbumFactsStore saves an album cover with its own size limit and a full-size decode check, or checks it twice"
+need "$(body fetch $covers)" 'return await ArtworkStore.fetchRemoteArtwork(from: url, request: request)' "an artist logo downloads with no size limit"
 never "$saved" 'UIImage(data:' "AlbumFactsStore checks a downloaded album cover with a full-size decode"
 never "$(cat $facts)" 'maxCoverBytes' "AlbumFactsStore keeps its own cover byte limit next to ArtworkLimits"
 logo=$(body fetchPNG $app/Backend/Search/SearchProvider.swift)
-need "$logo" 'ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)' "an artist logo downloads with no size limit"
-need "$logo" 'guard let data = ImageStore.savableCover(await ArtworkDownload.data(for: URLRequest(url: url), limit: ArtworkLimits.stillBytes)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
+need "$logo" 'guard let data = await Covers.fetch(URLRequest(url: url)) else {' "an artist logo is saved from the web without the same size and pixel check as covers"
 never "$logo" 'URLSession' "an artist logo downloads around the capped download"
 never "$logo" 'UIImage(data:' "an artist logo is checked with a full-size decode"
 need "$(body canDecode $images)" 'isWithinCeiling(source)' "ImageStore.canDecode accepts a picture over the pixel ceiling"
 shown=$(body loadLogoImage $app/Views/Artist/OnlineArtistView.swift)
-need "$shown" 'ImageStore.decodeFile(atPath: file.path, maxPixel: 1200)' "the saved artist logo decodes at full size"
+need "$shown" 'await Covers.load(file, pixels: 1200)' "the saved artist logo decodes at full size"
 never "$shown" 'UIImage(contentsOfFile:' "the saved artist logo decodes at full size"
 lock=$(body build $app/Backend/Artwork/NowPlayingArtwork.swift)
 need "$lock" 'ImageStore.decodeFile(atPath: url.path, maxPixel: NowPlayingArtwork.maxPixel)' "the lock-screen Now Playing cover reads a stored cover file whole before decoding it"
@@ -52,11 +54,11 @@ never "$vitrine" 'URLSession' "the Debug Now Playing cover downloads around the 
 never "$vitrine" 'UIImage(data:' "the Debug Now Playing cover decodes at full size"
 cache=$(body cacheLibraryArtwork $app/Backend/Library/DatabaseStore.swift)
 batches=$(body saveCovers $app/Backend/Library/DatabaseStore.swift)
-need "$batches" 'for _ in 0..<ArtworkLimits.coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
+need "$batches" 'for _ in 0..<coverFetchesAtOnce {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$batches" 'while let result = await group.next() {' "DatabaseStore.cacheLibraryArtwork does not start the next cover download as one finishes"
 never "$cache$batches" 'for remote in byURL.keys {' "DatabaseStore.cacheLibraryArtwork starts every cover download at once"
 need "$batches" 'if let (remote, file) = result { finished[remote] = file }' "DatabaseStore.cacheLibraryArtwork does not collect finished covers to plant them together"
-need "$batches" 'if results.isMultiple(of: ArtworkLimits.coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
+need "$batches" 'if results.isMultiple(of: coverFetchesAtOnce) {' "DatabaseStore.cacheLibraryArtwork does not plant its covers in small batches"
 [[ $(print -r -- "$batches" | grep -cF 'if plantCachedArtwork(finished, lost: &lost) { planted = true }') -eq 2 ]] || { print -r -- "FAIL DatabaseStore.cacheLibraryArtwork does not plant each batch and once more at the end, noting the covers deleted before their plant"; fail=1 }
 never "$cache$batches" 'plantCachedArtwork([remote: file]' "DatabaseStore.cacheLibraryArtwork rewrites the whole library once per cover"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'guard !stored.isEmpty else { return false }' "DatabaseStore reads and compares the whole library to plant no covers"

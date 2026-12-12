@@ -1,8 +1,8 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 725 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 715 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Backend-Artwork (7), Backend-State (7), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (23), Backend-State (7), Core-Models (7), Debug (7), Backend-Artwork (6), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -41,7 +41,7 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug 
 - `Views/NowPlaying/SongComments.swift`: SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments
 - `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentsPane, View (extension)
 - `Views/NowPlaying/TrackDestination.swift`: TrackDestination
-- `Views/NowPlaying/TrackInfoPopoverView.swift`: TrackInfoPopoverView, TrackInfoPopoverView.AudioSpecs
+- `Views/NowPlaying/TrackInfoPopoverView.swift`: TrackInfoPopoverView
 - `Views/NowPlaying/TransitionFrameCapture.swift`: TransitionFrameCapture
 - `Views/NowPlaying/TransitionVisibility.swift`: HiddenDuringTransition, HiddenPastDismissLanding, View (extension)
 - `Views/NowPlaying/UpNextList.swift`: UpNextList, UpNextRow, View (extension)
@@ -122,7 +122,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:26`
 
 Used by 3 files: `Views/MCUIHost/MCUIFeed.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 1
 
-Uses: ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `let artworkURL: URL?` (Views/NowPlaying/AppleBackdropView.swift:27)
 - `var fallbackName: String` (Views/NowPlaying/AppleBackdropView.swift:28)
@@ -140,7 +140,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:114`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `var renderer: BackdropRenderer?` (Views/NowPlaying/AppleBackdropView.swift:115)
 - `weak var view: MTKView?` (Views/NowPlaying/AppleBackdropView.swift:116)
@@ -272,7 +272,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:4`
 
 Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 2
 
-Uses: AppleBackdropView, ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: AppleBackdropView, ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `static func cached(_ name: String) -> [MTLTexture]?` (Views/NowPlaying/AppleBackdropView.swift:14)
 - `static func put(_ textures: [MTLTexture], for name: String)` (Views/NowPlaying/AppleBackdropView.swift:18)
@@ -1646,33 +1646,14 @@ Cases: localAlbum, onlineAlbum, localArtist, onlineArtist
 
 ### TrackInfoPopoverView (struct)
 
-Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:7`
+Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:5`
 
 Used by 3 files: `Views/Album/LocalAlbumView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 2
 
-Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
+Uses: AudioSpecs, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
 
-- `init(track: MediaItem, in list: [MediaItem] = [])` (Views/NowPlaying/TrackInfoPopoverView.swift:10)
-- `var body: some View` (Views/NowPlaying/TrackInfoPopoverView.swift:37)
-- `static func inspect(_ track: MediaItem) async -> AudioSpecs` (Views/NowPlaying/TrackInfoPopoverView.swift:102)
-
-### TrackInfoPopoverView.AudioSpecs (struct)
-
-Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:16`
-
-Used by: no other file.
-
-Uses: AudioEnvelope, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
-
-- `var formatName: String` (Views/NowPlaying/TrackInfoPopoverView.swift:17)
-- `var sampleRateHz: Double?` (Views/NowPlaying/TrackInfoPopoverView.swift:18)
-- `var bitDepth: Int?` (Views/NowPlaying/TrackInfoPopoverView.swift:19)
-- `var channels: Int?` (Views/NowPlaying/TrackInfoPopoverView.swift:20)
-- `var fileSizeBytes: Int64?` (Views/NowPlaying/TrackInfoPopoverView.swift:21)
-- `var estimatedBitrateKbps: Int?` (Views/NowPlaying/TrackInfoPopoverView.swift:22)
-- `var peakDB: Float?` (Views/NowPlaying/TrackInfoPopoverView.swift:23)
-- `var rmsDB: Float?` (Views/NowPlaying/TrackInfoPopoverView.swift:24)
-- `var filePath: String?` (Views/NowPlaying/TrackInfoPopoverView.swift:25)
+- `init(track: MediaItem, in list: [MediaItem] = [])` (Views/NowPlaying/TrackInfoPopoverView.swift:8)
+- `var body: some View` (Views/NowPlaying/TrackInfoPopoverView.swift:23)
 
 ### TrackInfoPresenter (enum)
 
@@ -1775,7 +1756,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
-- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
+- AlbumEditDot: `Views/Album/AlbumEditPanel.swift:303`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
@@ -1844,7 +1825,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -1886,7 +1867,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:341`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:336`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
@@ -1926,11 +1907,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - TouchLog: `Debug/TouchLog.swift:35`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:59`
 
-### bitDepth (2 types)
-
-- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:28`
-- TrackInfoPopoverView.AudioSpecs: `Views/NowPlaying/TrackInfoPopoverView.swift:19`
-
 ### bytes (6 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
@@ -1940,17 +1916,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
 
-### cached (9 types)
+### cached (10 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:839`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:92`
+- Store: `Backend/Store/Cache.swift:93`
 
 ### canSkipNext (3 types)
 
@@ -2164,11 +2141,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:111`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:209`
 
-### filePath (2 types)
-
-- SongKey: `Core/Library/SongKey.swift:24`
-- TrackInfoPopoverView.AudioSpecs: `Views/NowPlaying/TrackInfoPopoverView.swift:25`
-
 ### filter (2 types)
 
 - PlaySessions: `Core/History/PlaySessions.swift:88`
@@ -2176,7 +2148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (9 types)
 
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:211`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -2237,7 +2209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### install (5 types)
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:403`
+- HangStack: `App/BackroomApp.swift:401`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
@@ -2329,7 +2301,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:689`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -2358,7 +2330,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:704`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:701`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -2381,15 +2353,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
 - SongComments: `Views/NowPlaying/SongComments.swift:138`
 
-### load (15 types)
+### load (16 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:44`
+- Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:242`
-- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -2443,7 +2416,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### note (6 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
-- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:115`
+- ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -2553,7 +2526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:382`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2569,7 +2542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
@@ -2675,7 +2648,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
 - ImageStore: `Backend/Artwork/ImageStore.swift:222`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
-- Store: `Backend/Store/Cache.swift:158`
+- Store: `Backend/Store/Cache.swift:159`
 
 ### radius (2 types)
 
@@ -2697,7 +2670,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (11 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:304`
+- AMRFileListDump: `App/BackroomApp.swift:302`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
@@ -2758,11 +2731,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:16`
+- Covers: `Backend/Artwork/Covers.swift:22`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -2788,7 +2761,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1148`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -2878,7 +2851,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`

@@ -270,7 +270,7 @@ final class ActivityFeed {
         recent = Self.fold(snapshot.recent.map { Self.row($0, running: false) })
         scan = snapshot.scan
         scanFinished = snapshot.scanFinished
-        caches = (CacheBook.rows + [ImageStore.shared.row]).sorted { $0.name < $1.name }
+        caches = (CacheBook.rows + [Covers.cacheRow()]).sorted { $0.name < $1.name }
         lastPublish = Date()
     }
 
