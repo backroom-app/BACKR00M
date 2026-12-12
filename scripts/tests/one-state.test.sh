@@ -11,6 +11,20 @@ for snippet in 'func probe() { NotificationCenter.default.post(name: .AMRDatabas
   probe_run scripts/one-state.sh ZZStateProbe.swift "$snippet"
   [[ $code -ne 0 ]] || { print -r -- "one-state guard missed: $snippet"; exit 1 }
 done
+for snippet in 'func probe() { DatabaseStore.deleteFromDatabase(itemIDs: []) }' \
+  'func probe() { DatabaseStore.regenerateDatabase() }' \
+  'func probe() { _ = DatabaseStore.mutate { _ in } }'; do
+  probe_run scripts/one-state.sh ZZStateProbe.swift "$snippet"
+  [[ $code -ne 0 ]] || { print -r -- "one-state guard missed a disk-entry write: $snippet"; exit 1 }
+done
+for file in Backend/Library/OfflineDownloadManager.swift Backend/Library/DatabaseStore.swift; do
+  kept=$probe_root/kept-store
+  cp $probe_root/Backroom/$file $kept
+  print -r -- 'func zzProbe() { DatabaseStore.setTagOverrides([:]) }' >> $probe_root/Backroom/$file
+  AMR_GUARD_ROOT=$probe_root scripts/one-state.sh >/dev/null; code=$?
+  mv $kept $probe_root/Backroom/$file
+  [[ $code -ne 0 ]] || { print -r -- "one-state guard missed a new tag write in $file (only the one pinned in the baseline may stay)"; exit 1 }
+done
 probe_run scripts/one-state.sh ZZStateFine.swift 'func probe() { LibraryState.shared.apply(.favorite("x", true)) }'
 [[ $code -eq 0 ]] || { print "one-state guard flagged LibraryState.apply"; exit 1 }
 scripts/one-state.sh || exit 1
