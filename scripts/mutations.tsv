@@ -170,7 +170,7 @@ Backroom/Core/History/SessionPlaceSteps.swift	guard access != .refused else { re
 Backroom/Core/History/SessionPlaceSteps.swift	return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]	return [.refuseLoudly]	SessionPlaceStepsTests	review: a no to the app's own prompt shows a notice
 Backroom/Core/History/SessionPlaceSteps.swift	now.timeIntervalSince(last.at) < Self.endRefresh	now.timeIntervalSince(last.at) <= Self.endRefresh	SessionPlaceStepsTests	review: end place held past two minutes
 Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))	self.init(rawValue: name.uppercased())	ModuleHashTests	a module asking for "sha-256" gets no hash
-Backroom/Core/Shared/Hashing.swift	case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
+Backroom/Core/Shared/Hashing.swift	case .sha1: Data(MAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(MAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(SHA512.hash(data: data))	case .sha512: Data(SHA384.hash(data: data))	ModuleHashTests	SHA-512 digest computed with SHA-384
 Backroom/Core/Shared/Hashing.swift	        case .md5: nil	        case .md5: Data()	ModuleHashTests	MD5 gets an empty HMAC instead of none
 Backroom/Core/Shared/ErrorNotice.swift	guard !error.isCancellation else { return nil }	_ = error	ErrorNoticeTests	review P1: a cancelled request gives no notice text (CLAUDE.md: a cancelled request never becomes a notice)
