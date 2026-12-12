@@ -4,30 +4,36 @@ cd $root || exit 1
 head=$(git rev-parse HEAD 2>/dev/null) || exit 0
 mkdir -p .tdd
 lists=(${=AMR_GATE_LISTS:?run through gate.sh, which names the step lists for this machine})
-if [[ -n ${AMR_TDD_GREEN:-} ]]; then
-  note="the commits after the green ones it was given (CI's range)"
-elif [[ -z ${GITHUB_ACTIONS:-} ]]; then
+given=(${=AMR_TDD_GREEN:-})
+source="the green commits it was given"
+why="the workflow gave no green commits"
+if (( ! ${#given} )) && [[ -z ${GITHUB_ACTIONS:-} ]]; then
   repo=${GITHUB_REPOSITORY:-$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[/:]([^/]+/[^/]+)$#\1#')}
   asked=$(GITHUB_REPOSITORY=$repo GH_TOKEN=${GH_TOKEN:-$(gh auth token 2>/dev/null)} ${=AMR_TDD_ASK:-sh ${0:A:h}/ci-last-green.sh} 2>&1)
   if [[ $? -eq 0 && $asked == AMR_TDD_GREEN=* ]]; then
-    AMR_TDD_GREEN=${asked#AMR_TDD_GREEN=}
-    note="CI's range: the commits after every green Gate run GitHub listed"
+    given=(${=asked#AMR_TDD_GREEN=})
+    source="every green Gate run GitHub listed"
   else
-    note="only the commits since the last local pass, because GitHub could not be asked (${${asked//$'\n'/ }[1,200]})"
+    why="GitHub could not be asked (${${asked//$'\n'/ }[1,200]})"
   fi
 fi
-print -r -- "tdd: checked $note"
-print -r -- "$note" > .tdd/range
 green=()
-for g in ${=AMR_TDD_GREEN:-}; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
+for g in $given; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
+say() { print -r -- "tdd: checked $1"; print -r -- "$1" > .tdd/range }
 if (( ${#green} )); then
   range=($head --not $green)
+  say "CI's range: the commits after ${#green} green commits ($source)"
+elif (( ${#given} )); then
+  say "nothing checked: none of $source is a commit in this clone (${given})"
+  exit 1
 else
   marker=$(cat .tdd/checked 2>/dev/null)
   if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
-    print -r -- $head > .tdd/checked; exit 0
+    say "nothing checked: $why, and this clone has no earlier local pass under HEAD to start from (give AMR_TDD_GREEN the full id of a commit to check from)"
+    exit 1
   fi
   range=($marker..$head)
+  say "only the commits since the last local pass, because $why"
 fi
 fail=0
 typeset -A seen

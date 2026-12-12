@@ -7,7 +7,8 @@ g() { git -C $t -c user.name=t -c user.email=t@t -c commit.gpgsign=false "$@" >/
 lists=scripts/gate/portable.txt
 green=
 green=
-check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_GREEN=$green zsh $here/tdd-check.sh 2>&1 }
+actions=
+check() { AMR_TDD_ROOT=$t AMR_GATE_LISTS=$lists AMR_TDD_GREEN=$green GITHUB_ACTIONS=$actions zsh $here/tdd-check.sh 2>&1 }
 red() { AMR_TDD_ROOT=$t zsh $here/tdd-red.sh "$1" 2>&1 }
 expect() {
   local want=$1 name=$2 code=$3 out=$4 must=$5
@@ -28,8 +29,10 @@ grep -q $2 \${0:A:h}/../../src/code.txt || { echo 'code.txt lacks $2'; exit 1 }"
 g init -q
 mkdir -p $t/src && print old > $t/src/code.txt
 g add -A && g commit -qm start
-out=$(check); expect pass "first run" $? "$out"
-[[ $(cat $t/.tdd/checked 2>/dev/null) == $(git -C $t rev-parse HEAD) ]] || { print "FAIL: first run did not set the marker to HEAD"; fail=1 }
+out=$(check); expect fail "a clone with no earlier pass and no answer from GitHub checks nothing and says so" $? "$out" "nothing checked"
+[[ ! -f $t/.tdd/checked ]] || { print "FAIL: the marker moved although nothing was checked"; fail=1 }
+[[ $(cat $t/.tdd/range) == "nothing checked"* ]] || { print "FAIL: the range note does not say nothing was checked"; fail=1 }
+mkdir -p $t/.tdd && git -C $t rev-parse HEAD > $t/.tdd/checked
 
 newtest a fixed-a
 out=$(red scripts/tests/a.test.sh); expect pass "red record for a failing test" $? "$out"
@@ -85,18 +88,28 @@ newtest f fixed-f
 print fixed-a fixed-b fixed-f > $t/src/code.txt
 g add -A && g commit -qm "f without proof"
 rm -f $t/.tdd/checked
-out=$(check); expect pass "a clone with no marker only records where it starts" $? "$out"
-rm -f $t/.tdd/checked
+out=$(check); expect fail "with no marker and no green commits nothing is checked, and the gate fails" $? "$out" "nothing checked"
+actions=true
+out=$(check); expect fail "in a workflow with no green commits nothing is checked, and the gate fails" $? "$out" "nothing checked"
+actions=
+green=1111111111111111111111111111111111111111
+out=$(check); expect fail "green commits of which none is in the clone check nothing and are named" $? "$out" "1111111111111111111111111111111111111111"
+[[ ! -f $t/.tdd/checked && $(cat $t/.tdd/range) == "nothing checked"* ]] || { print "FAIL: unknown green commits moved the marker or were reported as a checked range"; fail=1 }
+actions=true
 green=$base
 out=$(check); expect fail "CI checks the commits after the last green head, with no marker" $? "$out" "scripts/tests/f.test.sh"
 print later > $t/src/later.txt
 g add -A && g commit -qm "later change on top of f"
 out=$(check); expect fail "every commit after the green head is checked, not only the newest" $? "$out" "scripts/tests/f.test.sh"
+[[ $(cat $t/.tdd/range) == "CI's range"* ]] || { print "FAIL: the range note does not name CI's range"; fail=1 }
+actions=
 green=
 print -r -- "print AMR_TDD_GREEN=$base" > $t/.git/ask-green.sh
 print -r -- 'print -u2 "ci-last-green: GitHub did not list the green Gate runs"; exit 1' > $t/.git/ask-refused.sh
 rm -f $t/.tdd/checked
-out=$(check); expect pass "the local gate with no answer from GitHub records where it starts" $? "$out" "only the commits since the last local pass"
+out=$(check); expect fail "the local gate with no answer from GitHub and no marker checks nothing" $? "$out" "nothing checked"
+git -C $t rev-parse HEAD > $t/.tdd/checked
+out=$(check); expect pass "the local gate with no answer from GitHub checks the commits after its marker" $? "$out" "only the commits since the last local pass"
 out=$(AMR_TDD_ASK="zsh $t/.git/ask-green.sh" check); expect fail "the local gate asks GitHub for CI's range and checks every commit after the green runs, also those before its own marker" $? "$out" "scripts/tests/f.test.sh"
 [[ $out == *"checked CI's range"* && $(cat $t/.tdd/range) == "CI's range"* ]] || { print -r -- "FAIL: the local gate does not say it checked CI's range: $out"; fail=1 }
 out=$(AMR_TDD_ASK="zsh $t/.git/ask-refused.sh" check); expect pass "when GitHub cannot be asked the local gate checks only its own range" $? "$out" "GitHub did not list the green Gate runs"
