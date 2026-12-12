@@ -233,3 +233,17 @@ Backroom/Core/Library/UserPlaylist.swift	return items.filter { seen.insert($0.id
 Backroom/Core/Library/UserPlaylist.swift	guard kept != items else { return false }	guard kept != items else { return true }	UserPlaylistTests	an unchanged playlist reports a change
 Backroom/Core/Library/UserPlaylist.swift	return setItems(listed + items.filter { !moved.contains($0.id) })	return setItems(items.filter { !moved.contains($0.id) } + listed)	UserPlaylistTests	reorder puts the dragged songs last
 Backroom/Core/Library/UserPlaylist.swift	setItems(items.filter { $0.id != itemID })	setItems(items.filter { $0.id == itemID })	UserPlaylistTests	removing a song keeps only that song
+Backroom/Core/Library/PlaylistBook.swift	let playlist = UserPlaylist(id: id, name:	let playlist = UserPlaylist(id: UUID(), name:	PlaylistBookTests	create ignores the id the caller made
+Backroom/Core/Library/PlaylistBook.swift	name: trimmed.isEmpty ? "New Playlist" : trimmed, items: [],	name: name, items: [],	PlaylistBookTests	a new playlist's name is not trimmed
+Backroom/Core/Library/PlaylistBook.swift	guard !trimmed.isEmpty else { return nil }	guard true else { return nil }	PlaylistBookTests	a blank rename empties the name
+Backroom/Core/Library/PlaylistBook.swift	guard playlist.name != trimmed else { return false }	guard true else { return false }	PlaylistBookTests	renaming to the same name records a change
+Backroom/Core/Library/PlaylistBook.swift	playlists.removeAll { $0.id == id }	playlists.removeAll { $0.id != id }	PlaylistBookTests	delete removes every other playlist
+Backroom/Core/Library/PlaylistBook.swift	return items.filter { !existing.contains($0.id) }	return items	PlaylistBookTests	add resolves songs already in the playlist
+Backroom/Core/Library/PlaylistBook.swift	guard source != target, let from	guard let from	PlaylistBookTests	moving onto the same playlist edits it
+Backroom/Core/Library/PlaylistBook.swift	nextFrom.setItems(from.items.filter { !moving.contains($0.id) })	nextFrom.setItems(from.items)	PlaylistBookTests	move leaves the songs in the source
+Backroom/Core/Library/PlaylistBook.swift	match($0) && $0.artworkURL != file	$0.artworkURL != file	PlaylistBookTests	artwork replaces songs the match refused
+Backroom/Core/Library/PlaylistBook.swift	guard next != playlists else { return false }	guard true else { return false }	PlaylistBookTests	unchanged artwork reports a change
+Backroom/Core/Library/PlaylistBook.swift	guard Self.wanted(targets).allSatisfy({ known[$0] != nil }) else { return nil }	guard true else { return nil }	PlaylistBookTests	restore goes ahead with unknown songs
+Backroom/Core/Library/PlaylistBook.swift	next.removeAll { $0.id == id }	next.removeAll { _ in false }	PlaylistBookTests	a nil state leaves the playlist (undoing a create keeps it)
+Backroom/Core/Library/PlaylistBook.swift	var after = before ?? UserPlaylist(	var after = Optional<UserPlaylist>.none ?? UserPlaylist(	PlaylistBookTests	a restored playlist forgets when it was made
+Backroom/Core/Library/PlaylistBook.swift	playlist.updatedAt = now	_ = now	PlaylistBookTests	an edit keeps the old update time
