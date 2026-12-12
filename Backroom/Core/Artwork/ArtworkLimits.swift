@@ -54,7 +54,9 @@ enum ArtworkLimits {
         }
 
         func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool {
-            !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID))
+            if !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID)) { return true }
+            guard let album, knownAlbumID == albumID else { return false }
+            return songs.contains { $0.hasPrefix("\(album)|") }
         }
 
         mutating func add(album: String?, address: String?, storeID: String?) {
