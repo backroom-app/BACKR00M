@@ -121,4 +121,28 @@ struct ClipReleaseTests {
         var none = newHold()
         #expect(none.unclip(from: nil).isEmpty, "a row with no parent touches nothing")
     }
+
+    @Test func theRowsOwnParentIsUnclippedWhenItClips() {
+        let tree = Tree()
+        tree.host.clips = true
+        var hold = newHold()
+        #expect(hold.unclip(from: tree.host).map(\.name) == ["host", "content", "cell"],
+                "the view the row sits in is the first that can cut off the swell (review M7, c1)")
+        hold.putBack()
+        #expect(tree.host.clips, "and it gets its clipping back")
+    }
+
+    @Test func theHoldKeepsNoViewAlive() {
+        weak var cell: Node?
+        weak var content: Node?
+        var hold = newHold()
+        do {
+            let tree = Tree()
+            cell = tree.cell
+            content = tree.content
+            _ = hold.unclip(from: tree.host)
+        }
+        #expect(cell == nil && content == nil, "a row that is gone keeps no list cell alive (review M7, c3)")
+        hold.putBack()
+    }
 }
