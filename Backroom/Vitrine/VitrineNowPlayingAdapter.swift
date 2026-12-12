@@ -61,7 +61,7 @@ final class VitrineNowPlayingAdapter: ObservableObject {
     }
 
     private static func loadCover(url: URL?) async -> UIImage? {
-        if let hit = ArtworkCache.shared.image(for: url) { return hit }
+        if let hit = Covers.image(url, pixels: 1400)?.uiImage { return hit }
         return await ArtworkLoader.uiImage(from: url)
     }
 }
