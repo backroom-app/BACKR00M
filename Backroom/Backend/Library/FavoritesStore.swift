@@ -94,7 +94,9 @@ final class FavoritesStore: ObservableObject {
         return result
     }
 
-    func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
+    func set(_ write: borrowing LibraryWrite, _ item: MediaItem, favorite on: Bool) {
+        if songIDs.contains(Self.stableKey(item.id)) != on { toggle(write, item) }
+    }
 
     func toggle(_ write: borrowing LibraryWrite, _ item: MediaItem) {
         let key = Self.stableKey(item.id)

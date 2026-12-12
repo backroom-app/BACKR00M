@@ -90,7 +90,6 @@ struct QueueHeaderOverlay: View {
     // top/bottom — the last row's artist no longer sits in a permanent fade.
     @State private var listAtTop = true
     @State private var listAtBottom = false
-    @ObservedObject private var favorites = FavoritesStore.shared
 
     private var hasUpNext: Bool { LibraryState.shared.hasUpNext }
 
@@ -114,7 +113,7 @@ struct QueueHeaderOverlay: View {
                 Spacer(minLength: 0)
 
                 HStack(spacing: Design.Space.xl) {
-                    let isFav = currentTrack.map { favorites.isFavorite(songID: $0.id) } ?? false
+                    let isFav = currentTrack.map { LibraryState.shared.isFavorite($0.id) } ?? false
                     if showsComments {
                         SongCommentCountButton(isOn: tab == .comments, action: onComments)
                             .padding(.leading, Design.Space.l)

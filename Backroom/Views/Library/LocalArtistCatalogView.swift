@@ -255,7 +255,6 @@ struct LocalArtistCatalogView: View {
 
     private let state = LibraryState.shared
     private var player: PlaybackCoordinator { MusicBackend.shared.player }
-    @ObservedObject private var favorites = FavoritesStore.shared
     @ObservedObject private var customStore = ArtistCustomGroups.shared
     @ObservedObject private var shelves = ArtistSectionStore.shared
     @State private var filter = ""
@@ -548,7 +547,7 @@ struct LocalArtistCatalogView: View {
             .buttonStyle(.plain)
 
             Menu {
-                let isFav = favorites.isFavorite(songID: track.id)
+                let isFav = LibraryState.shared.isFavorite(track.id)
                 Button {
                     LibraryState.shared.apply(.favoriteToggled(track))
                 } label: {

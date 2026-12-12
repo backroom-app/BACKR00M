@@ -59,7 +59,7 @@ struct LibraryWrite: ~Copyable, Sendable {
 }
 
 struct LibraryWriter: Sendable {
-    let tags: @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void
+    let tags: @Sendable ([String: DatabaseStore.TagOverride?]) -> Void
     let downloadTags: @Sendable (URL, DatabaseStore.TagOverride) -> Void
     let merge: @Sendable ([LocalAlbum], String, String?) -> Void
     let favorite: @MainActor @Sendable (MediaItem, Bool) -> Void
@@ -75,8 +75,9 @@ struct LibraryWriter: Sendable {
     let moveBetweenPlaylists: @MainActor @Sendable ([String], UUID, UUID) -> Void
     let playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
     let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
+    let reload: @MainActor @Sendable () async -> Void
 
-    init(tags: @escaping @Sendable ([(MediaItem, DatabaseStore.TagOverride?)]) -> Void,
+    init(tags: @escaping @Sendable ([String: DatabaseStore.TagOverride?]) -> Void,
          downloadTags: @escaping @Sendable (URL, DatabaseStore.TagOverride) -> Void,
          merge: @escaping @Sendable ([LocalAlbum], String, String?) -> Void,
          favorite: @escaping @MainActor @Sendable (MediaItem, Bool) -> Void,
@@ -91,7 +92,8 @@ struct LibraryWriter: Sendable {
          addToPlaylist: @escaping @MainActor @Sendable ([MediaItem], UUID) -> Void,
          moveBetweenPlaylists: @escaping @MainActor @Sendable ([String], UUID, UUID) -> Void,
          playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
-         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil }) {
+         override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride? = { _ in nil },
+         reload: @escaping @MainActor @Sendable () async -> Void = {}) {
         self.tags = tags
         self.downloadTags = downloadTags
         self.merge = merge
@@ -108,14 +110,13 @@ struct LibraryWriter: Sendable {
         self.moveBetweenPlaylists = moveBetweenPlaylists
         self.playlistHistory = playlistHistory
         self.override = override
+        self.reload = reload
     }
 
     static func settled() async { await Work.io.flush() }
 
     fileprivate static let disk = LibraryWriter(
-        tags: { edits in
-            var keyed: [String: DatabaseStore.TagOverride?] = [:]
-            for (item, override) in edits { keyed[DatabaseStore.overrideKey(for: item)] = .some(override) }
+        tags: { keyed in
             DatabaseStore.writeTagOverridesFile(keyed)
             Work.io.write { DatabaseStore.applyOverridesToEntriesAndPersist() }
         },
@@ -125,10 +126,7 @@ struct LibraryWriter: Sendable {
         merge: { albums, title, artist in
             Work.io.write { DatabaseStore.mergeAlbums(albums, intoTitle: title, albumArtist: artist) }
         },
-        favorite: { item, on in
-            let store = FavoritesStore.shared
-            if store.isFavorite(songID: item.id) != on { store.toggle(LibraryWrite(), item) }
-        },
+        favorite: { item, on in FavoritesStore.shared.set(LibraryWrite(), item, favorite: on) },
         remember: { items in FavoritesStore.shared.remember(LibraryWrite(), items) },
         unmerge: { recordID in
             Work.io.write { DatabaseStore.unmergeAlbums(recordID: recordID) }
@@ -161,7 +159,11 @@ struct LibraryWriter: Sendable {
             await PlaylistStore.shared.applyHistory(LibraryWrite(), change.targets, kind: change.kind, undoes: change.undoes,
                                                     restoredFrom: change.restoredFrom, label: change.label)
         },
-        override: { DatabaseStore.tagOverride(for: $0) })
+        override: { DatabaseStore.tagOverride(for: $0) },
+        reload: {
+            await LibraryWriter.settled()
+            await MediaLibrary.shared.refreshAfterTagEdit()
+        })
 }
 
 extension PlaylistStore {
@@ -198,6 +200,7 @@ fileprivate final class LibraryFields {
     var playlists: [String: [String]] = [:]
     var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
     var queue: [String] = []
+    var mergeRecords: [DatabaseStore.MergeRecord]?
     var queuePosition: Int = 0
     var refreshes: Int = 0
     var downloadBatches: Int = 0
@@ -244,6 +247,7 @@ final class LibraryState {
     var refreshes: Int { fields.refreshes }
     var downloadBatches: Int { fields.downloadBatches }
     var albumIndexes: Int { fields.albumIndexes }
+    var mergeRecords: [DatabaseStore.MergeRecord] { fields.mergeRecords ?? DatabaseStore.loadMergeRecords() }
 
     @ObservationIgnored private let fields = LibraryFields()
     @ObservationIgnored private var albumOfSong: [String: String] = [:]
@@ -259,12 +263,7 @@ final class LibraryState {
     }
 
     func resolve(_ albumID: String) -> String {
-        var id = albumID
-        var seen: Set<String> = [id]
-        while albums[id] == nil, let next = renamed[id], seen.insert(next).inserted {
-            id = next
-        }
-        return id
+        AlbumLookup.resolve(albumID, isPresent: { albums[$0] != nil }, renamed: renamed)
     }
 
     func album(_ id: String) -> LocalAlbum? {
@@ -275,8 +274,16 @@ final class LibraryState {
         songs[id] ?? kept[id]
     }
 
+    func override(for item: MediaItem) -> DatabaseStore.TagOverride? {
+        writer.override(item)
+    }
+
     func version(of albumID: String) -> Int {
         versions[resolve(albumID)] ?? 0
+    }
+
+    func holdingAlbum(ofSong songID: String) -> LocalAlbum? {
+        albumOfSong[songID].flatMap { albums[$0] }
     }
 
     func isFavorite(_ songID: String) -> Bool {
@@ -324,13 +331,14 @@ final class LibraryState {
         case .albums(let next):
             replaceAll(with: next)
         case .tags(let edits):
-            applyTags(edits)
+            if applyTags(edits) { reloadAfterEdit() }
         case .downloadTagged(let file, let override):
             writer.downloadTags(file, override)
         case .merge(let ids, let title, let artist):
-            applyMerge(ids, title: title, artist: artist)
+            if applyMerge(ids, title: title, artist: artist) { reloadAfterEdit() }
         case .unmerge(let recordID):
-            writer.unmerge(recordID)
+            applyUnmerge(recordID)
+            reloadAfterEdit()
         case .playlistItemRemoved(let itemID, let playlistID):
             writer.removePlaylistItem(itemID, playlistID)
         case .playlistArtwork(let file, let match):
@@ -407,13 +415,14 @@ final class LibraryState {
         }
     }
 
-    enum Signal: Sendable { case refreshed, albumIndexChanged }
+    enum Signal: Sendable { case refreshed, albumIndexChanged, album(String) }
 
     func watch(_ signal: Signal, _ action: @escaping @MainActor () -> Bool) {
         withObservationTracking {
             switch signal {
             case .refreshed: _ = refreshes
             case .albumIndexChanged: _ = albumIndexes
+            case .album(let id): _ = version(of: id)
             }
         } onChange: {
             Task { @MainActor in
@@ -475,21 +484,52 @@ final class LibraryState {
         if !playlistIDs.contains(id) { fields.playlistIDs.append(id) }
     }
 
-    private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) {
-        let written = edits.compactMap { id, override in song(id).map { ($0, override) } }
-        if !written.isEmpty { writer.tags(written) }
-        retag(edits.compactMapValues { $0 })
+    private func applyTags(_ edits: [String: DatabaseStore.TagOverride?]) -> Bool {
+        guard !edits.isEmpty else { return false }
+        var keyed: [String: DatabaseStore.TagOverride?] = [:]
+        for (id, override) in edits {
+            keyed[song(id).map(DatabaseStore.overrideKey(for:)) ?? SongKey.overrideKey(songID: id)] = .some(override)
+        }
+        writer.tags(keyed)
+        retag(edits)
+        return true
     }
 
-    private func applyMerge(_ ids: [String], title: String, artist: String?) {
+    private func applyMerge(_ ids: [String], title: String, artist: String?) -> Bool {
         let sources = ids.compactMap(album)
-        guard !sources.isEmpty, let fields = DatabaseStore.mergeFields(title: title, artist: artist) else { return }
+        guard !sources.isEmpty, let merged = DatabaseStore.mergeFields(title: title, artist: artist) else { return false }
         writer.merge(sources, title, artist)
-        var edits: [String: DatabaseStore.TagOverride] = [:]
+        var edits: [String: DatabaseStore.TagOverride?] = [:]
         for track in sources.flatMap(\.tracks) {
-            edits[track.id] = fields
+            var override = writer.override(track) ?? DatabaseStore.TagOverride()
+            override.albumTitle = merged.albumTitle
+            if let artist = merged.albumArtistName { override.albumArtistName = artist }
+            edits[track.id] = .some(override)
         }
         retag(edits)
+        return true
+    }
+
+    private func applyUnmerge(_ recordID: String) {
+        let byKey = DatabaseStore.unmergeEdits(recordID: recordID)
+        let left = mergeRecords.filter { $0.id != recordID }
+        writer.unmerge(recordID)
+        if fields.mergeRecords != left { fields.mergeRecords = left }
+        guard !byKey.isEmpty else { return }
+        var edits: [String: DatabaseStore.TagOverride?] = [:]
+        for (id, item) in kept.merging(songs, uniquingKeysWith: { _, inLibrary in inLibrary }) {
+            if let override = byKey[DatabaseStore.overrideKey(for: item)] { edits[id] = .some(override) }
+        }
+        retag(edits)
+    }
+
+    private func reloadAfterEdit() {
+        let writer = self.writer
+        Task { @MainActor in
+            await writer.reload()
+            let records = DatabaseStore.loadMergeRecords()
+            if self.fields.mergeRecords != records { self.fields.mergeRecords = records }
+        }
     }
 
     private func applyCover(_ id: String, _ url: URL?) {
@@ -504,11 +544,12 @@ final class LibraryState {
         commit(next, order: albumIDs)
     }
 
-    private func retag(_ edits: [String: DatabaseStore.TagOverride]) {
+    private func retag(_ edits: [String: DatabaseStore.TagOverride?]) {
         var touched: Set<String> = []
         for (songID, override) in edits {
             guard let old = songs[songID] ?? kept[songID] else { continue }
-            let new = DatabaseStore.applyingFields(override, to: DatabaseStore.applyingCustomArtwork(override, to: old))
+            let base = DatabaseStore.fileTags(of: old).map { $0.restored(onto: old) } ?? old
+            let new = override.map { DatabaseStore.applyingFields($0, to: DatabaseStore.applyingCustomArtwork($0, to: base)) } ?? base
             guard new != old else { continue }
             guard songs[songID] != nil else {
                 fields.kept[songID] = new
@@ -576,13 +617,9 @@ final class LibraryState {
         var nextKept = kept
         for (id, item) in songs where nextSongs[id] == nil { nextKept[id] = item }
         for id in nextSongs.keys { nextKept[id] = nil }
-        var nextRenamed = renamed
-        for (oldID, old) in albums where next[oldID] == nil {
-            if let target = old.tracks.lazy.compactMap({ owner[$0.id] }).first {
-                nextRenamed[oldID] = target
-            }
-        }
-        for id in next.keys { nextRenamed[id] = nil }
+        var gone: [String: [String]] = [:]
+        for (oldID, old) in albums where next[oldID] == nil { gone[oldID] = old.tracks.map(\.id) }
+        let nextRenamed = AlbumLookup.renames(renamed, gone: gone, owner: owner, present: next.keys)
         var nextVersions = versions
         var changed: [String] = []
         for (id, album) in next where albums[id] != album {

@@ -13,7 +13,6 @@ import UIKit
 // regardless of the string displayed.
 struct AlbumDetailView: View {
     let album: Album
-    @ObservedObject private var favorites = FavoritesStore.shared
     @StateObject private var rowAccessories = DownloadAccessoryIDs()
     #if DEBUG
     @State private var drawGeneration = AlbumDrawClock.generation
@@ -643,14 +642,14 @@ struct AlbumDetailView: View {
                     Label("Download", menuIcon: DownloadMenuSymbol.name)
                 }
             }
-            let favoriteItems = songs.compactMap(\.sourceID).compactMap { favorites.item(forSourceID: $0) }
+            let favoriteItems = songs.compactMap(\.sourceID).compactMap { FavoritesStore.shared.item(forSourceID: $0) }
             if !favoriteItems.isEmpty {
-                let allFavorite = favoriteItems.allSatisfy { favorites.isFavorite(songID: $0.id) }
+                let allFavorite = favoriteItems.allSatisfy { LibraryState.shared.isFavorite($0.id) }
                 Button {
                     // One tap marks (or clears) the whole album — the reference
                     // album favorite is the album, not a single row.
                     let target = !allFavorite
-                    for item in favoriteItems where favorites.isFavorite(songID: item.id) != target {
+                    for item in favoriteItems where LibraryState.shared.isFavorite(item.id) != target {
                         LibraryState.shared.apply(.favorite(item, target), reported: false)
                     }
                 } label: {
@@ -1494,8 +1493,8 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private func rowActions(for song: Song) -> some View {
         if let sourceID = song.sourceID {
-            let isFavorite = favorites.isFavorite(songID: sourceID)
-            let item = favorites.item(forSourceID: sourceID)
+            let isFavorite = LibraryState.shared.isFavorite(sourceID)
+            let item = FavoritesStore.shared.item(forSourceID: sourceID)
             Button {
                 if let item { LibraryState.shared.apply(.favoriteToggled(item)) }
             } label: {
@@ -1768,7 +1767,7 @@ struct AlbumDetailView: View {
         guard !song.pending else { return 0 }
         var w: CGFloat = 28
         if song.isOffline || tracksDownload(song) { w += 26 }
-        if let id = song.sourceID, favorites.isFavorite(songID: id) {
+        if let id = song.sourceID, LibraryState.shared.isFavorite(id) {
             w += Design.Album.downloadedDisc + Design.Space.s
         }
         if song.isDuplicate { w += 38 }

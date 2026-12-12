@@ -103,11 +103,10 @@ struct BackroomSelectLog: ViewModifier {
 
 struct BackroomFavoriteButton: View {
     @ObservedObject var player: PlaybackCoordinator
-    @ObservedObject private var favorites = FavoritesStore.shared
 
     private var favorited: Bool {
         guard let track = player.currentTrack else { return false }
-        return favorites.isFavorite(songID: track.id)
+        return LibraryState.shared.isFavorite(track.id)
     }
 
     var body: some View {
@@ -126,13 +125,12 @@ struct BackroomFavoriteButton: View {
 
 struct BackroomContextMenuButton: View {
     @ObservedObject var player: PlaybackCoordinator
-    @ObservedObject private var favorites = FavoritesStore.shared
     @State private var anchor = BackroomAnchor()
 
     var body: some View {
         let track = player.currentTrack
         DotMenuButton(
-            favorited: track.map { favorites.isFavorite(songID: $0.id) } ?? false,
+            favorited: track.map { LibraryState.shared.isFavorite($0.id) } ?? false,
             enabled: track != nil,
             onToggleFavorite: {
                 if let track {
