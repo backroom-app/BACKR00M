@@ -91,6 +91,11 @@ commit $((day+950)) "Speed notes" "${(F)notes}"
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: the speed reports did not close ('$(bugs)' open)"; fail=1 }
 
+calm=("make the title slide in smooth like Apple Music" "slow the spring down a little when the sheet opens" "add a freeze frame button to the video" "looks great, so smooth" "it went without a hitch")
+for s in $calm; do owner 2026-01-01T00:15:51Z "$s" >> $t/tr.jsonl; done
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: requests and praise that use speed words are logged as reports ('$(bugs)' open): $(python3 -c 'import json,sys; print([b["text"] for b in json.load(open(sys.argv[1])) if not b.get("closed")])' $t/.tdd/open-bugs.json)"; fail=1 }
+
 owner 2026-01-01T00:16:00Z "Swiping between inbox social lags" >> $t/tr.jsonl
 out=$(hook)
 [[ $(bugs) == 1 ]] || { print -r -- "FAIL: the inbox lag report was not logged ('$(bugs)' open)"; fail=1 }
@@ -111,6 +116,15 @@ commit $((day+1100)) "Inbox swipe test" "Closes-bug: Swiping between inbox socia
 out=$(hook)
 [[ $(bugs) == 0 ]] || { print -r -- "FAIL: a red-proved test did not close the reopened report ('$(bugs)' open)"; fail=1 }
 grep -q '"red test"' $t/.tdd/open-bugs.json || { print "FAIL: the reopened report is not closed by its red test"; fail=1 }
+
+reopened=("even on low power mode app should be smooth" "Swiping between inbox social lags" "When in a album from a artist page from search results is laggy" "Swiping to close search is laggy" "some of the text, like the name and how many times they played, is pixelated in that view too")
+for s in $reopened; do owner 2026-01-01T00:18:40Z "$s" >> $t/tr.jsonl; done
+out=$(hook)
+[[ $(bugs) == 5 ]] || { print -r -- "FAIL: the owner's five reopened reports (Dec 12) are not all logged ('$(bugs)' of 5 open)"; fail=1 }
+notes=(); for s in $reopened; do notes+=("Not-a-bug: $s, a test message"); done
+commit $((day+1130)) "Reopened notes" "${(F)notes}"
+out=$(hook)
+[[ $(bugs) == 0 ]] || { print -r -- "FAIL: the five reports did not close ('$(bugs)' open)"; fail=1 }
 
 other=tdo$$$RANDOM
 trap 'rm -rf $t "$tmpdir"' EXIT
