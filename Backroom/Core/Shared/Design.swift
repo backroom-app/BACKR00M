@@ -468,7 +468,6 @@ enum Design {
     }
 
     enum Shared {
-        static let pictureGlassRim: CGFloat = 2
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90
         static let artworkViewPadding: CGFloat = 6

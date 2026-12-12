@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-547 values, 1445 uses.
+546 values, 1444 uses.
 
 ## Shared values
 
@@ -1500,7 +1500,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-35 values of its own (`Design.Shared`).
+34 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1525,17 +1525,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 375)
-- constant 90: `Design.Shared.artworkBarPixels` (line 409)
+- constant 90: `Design.Shared.artworkBarPixels` (line 362)
+- constant 90: `Design.Shared.artworkBarPixels` (line 396)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 222)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 331)
-
-**PictureEdge** (`Shared/ArtworkView.swift`)
-
-- other 2: `Design.Shared.pictureGlassRim` (line 127)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 209)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 318)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -1548,12 +1544,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 71)
-- constant 10: `Design.Space.ml` (line 121)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.List.side` (line 126)
-- other 16: `Design.List.side` (line 126)
+- constant 10: `Design.Space.ml` (line 123)
+- other 16: `Design.Space.xl` (line 124)
+- other 16: `Design.Space.xl` (line 124)
+- other 16: `Design.Space.xl` (line 124)
+- other 16: `Design.List.side` (line 128)
+- other 16: `Design.List.side` (line 128)
 
 **DotRingLoader** (`Shared/DotRing.swift`)
 
