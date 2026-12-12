@@ -7,13 +7,38 @@ enum SongKey {
             let tail = key[r.upperBound...]
             if let slash = tail.firstIndex(of: "/") { return String(tail[tail.index(after: slash)...]) }
         }
-        if key.hasPrefix("/var/") { return "/private" + key }
-        return key
+        return filePath(key)
     }
 
     static func stable(_ id: String) -> String {
         let prefix = "local."
         guard id.hasPrefix(prefix) else { return id }
         return prefix + canonicalPath(String(id.dropFirst(prefix.count)))
+    }
+
+    static func filePath(_ path: String) -> String {
+        path.hasPrefix("/var/") ? "/private" + path : path
+    }
+
+    static func localID(path: String) -> String {
+        "local." + filePath(path)
+    }
+
+    static func rowKey(path: String) -> String {
+        path
+    }
+
+    struct Place: Equatable, Sendable {
+        let path: String
+        let id: String
+    }
+
+    static func rebased(path: String, id: String, documents: String) -> Place? {
+        guard let app = path.range(of: "/Containers/Data/Application/"),
+              let docs = path.range(of: "/Documents/", range: app.upperBound..<path.endIndex)
+        else { return nil }
+        let live = filePath(documents) + "/" + path[docs.upperBound...]
+        guard live != path else { return nil }
+        return Place(path: live, id: id == "local." + path ? "local." + live : id)
     }
 }
