@@ -1441,10 +1441,10 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **BackendSettingsView** (`Settings/BackendSettingsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 208)
-- size 29: `Design.Settings.settingsIconTile` (line 212)
-- size 29: `Design.Settings.settingsIconTile` (line 212)
-- corner 7: `Design.Settings.settingsIconCorner` (line 213)
+- spacing 12: `Design.Space.l` (line 206)
+- size 29: `Design.Settings.settingsIconTile` (line 210)
+- size 29: `Design.Settings.settingsIconTile` (line 210)
+- corner 7: `Design.Settings.settingsIconCorner` (line 211)
 
 **DirectoryListingView** (`Settings/DirectoryListingView.swift`)
 
@@ -1545,12 +1545,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 71)
-- constant 10: `Design.Space.ml` (line 125)
-- other 16: `Design.Space.xl` (line 126)
-- other 16: `Design.Space.xl` (line 126)
-- other 16: `Design.Space.xl` (line 126)
-- other 16: `Design.List.side` (line 130)
-- other 16: `Design.List.side` (line 130)
+- constant 10: `Design.Space.ml` (line 121)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.Space.xl` (line 122)
+- other 16: `Design.List.side` (line 126)
+- other 16: `Design.List.side` (line 126)
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
