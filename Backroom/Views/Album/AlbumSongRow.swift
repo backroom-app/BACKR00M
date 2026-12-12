@@ -82,7 +82,7 @@ struct SongRow: View {
                             }
                             .songLoading(song.sourceID)
                     } else if loading.shows(.id(song.sourceID)) {
-                        DotRingLoader()
+                        LoadingRingView()
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {
