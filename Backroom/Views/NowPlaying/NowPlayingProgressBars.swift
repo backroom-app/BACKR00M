@@ -208,8 +208,6 @@ struct PlaybackBarRow: View {
         scrub ?? clock.time
     }
 
-    private var usesWaveform: Bool { true }
-
     private var shownBars: [Float] {
         if let shared = loudness.waveform(for: songKey) { return shared }
         return waveformBars.isEmpty ? AudioEnvelope.syntheticBars(seed: songKey) : waveformBars
@@ -240,9 +238,9 @@ struct PlaybackBarRow: View {
                     expanded: $playExpanded,
                     width: 326,
                     expandedWidth: 342,
-                    collapsedHeight: usesWaveform ? (showsComments ? Self.commentWaveHeight : 9.5) : 7,
-                    expandedHeight: usesWaveform && showsComments ? Self.commentWaveExpandedHeight : 17,
-                    bars: usesWaveform ? shownBars : nil,
+                    collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
+                    expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
+                    bars: shownBars,
                     commit: { fraction in commitScrub(fraction: fraction) },
                     scrubActive: Binding(
                         get: { isScrubbing },
@@ -251,11 +249,7 @@ struct PlaybackBarRow: View {
                 )
             }
             .padding(.top, Self.barTop)
-            .task(id: usesWaveform ? songKey : nil) {
-                guard usesWaveform else {
-                    waveformBars = []
-                    return
-                }
+            .task(id: songKey) {
                 loudness.want()
                 var bars: [Float] = []
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
