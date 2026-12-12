@@ -500,7 +500,7 @@ private struct AlbumZoomSource<Content: View>: TouchlessRepresentable {
     }
 }
 
-private struct AlbumZoomProbe: UIViewControllerRepresentable {
+private struct AlbumZoomProbe: TouchlessControllerRepresentable {
     let grid: AlbumZoomGrid
 
     func makeUIViewController(context: Context) -> ProbeController {
@@ -513,9 +513,5 @@ private struct AlbumZoomProbe: UIViewControllerRepresentable {
         grid.probe = probe
     }
 
-    final class ProbeController: UIViewController {
-        override func loadView() {
-            view = TouchlessView()
-        }
-    }
+    final class ProbeController: TouchlessController {}
 }
