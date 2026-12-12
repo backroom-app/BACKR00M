@@ -356,16 +356,16 @@ enum ArtworkLoader {
     /// trace's 88-unit art (rx16, 1-unit centered white-5% stroke), scaled to
     /// px. If LNPopup's own clip radius eats the baked corners, shrink the
     /// baked radius — device check, one number.
-    static func barImage(from url: URL?) async -> UIImage? {
+    static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage? {
         guard let src = await uiImage(from: url) else { return nil }
-        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90")
+        return bakedBar(src: src, key: (url?.absoluteString ?? "") + ".bar90", dimmed: dimmed)
     }
 
     /// Sync bake of an already-decoded image (the fullscreen/grid cache's
     /// copy) into the 90px bar treatment. Lets the bar reuse whatever the
     /// other pipelines decoded when its own load failed.
-    static func bakedBar(src: UIImage, key: String) -> UIImage {
-        let stored = ImageKey(source: .id(key), pixels: 90, variant: .bar)
+    static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) -> UIImage {
+        let stored = ImageKey(source: .id(dimmed ? key + ".dim" : key), pixels: 90, variant: .bar)
         if let cached = ImageStore.shared.image(stored) { return cached }
         let px: CGFloat = Design.Shared.artworkBarPixels
         let radius = 16.0 / 88.0 * px
@@ -386,7 +386,8 @@ enum ArtworkLoader {
             guard s.width > 0, s.height > 0 else { return }
             let m = max(px / s.width, px / s.height)
             let w = s.width * m, h = s.height * m
-            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h))
+            src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h),
+                     blendMode: .normal, alpha: dimmed ? Design.Shared.goneCoverOpacity : 1)
             path.lineWidth = line
             UIColor.white.withAlphaComponent(0.05).setStroke()
             path.stroke()

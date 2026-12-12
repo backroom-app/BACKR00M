@@ -454,3 +454,4 @@ Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= S
 Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
 Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
+Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	shown.dimmed = false	SongCoverTests	cover rule: Now Playing, the music bar and the lock screen show a gone song's cover undimmed (owner pick, Dec 12)

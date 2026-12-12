@@ -14,6 +14,7 @@ struct NowPlayingView: View {
     let artists: String
     /// Real cover art (local file URL or catalog URL); nil = bundled asset.
     var artworkURL: URL? = nil
+    var artworkDimmed = false
     /// Local audio file of the playing track — powers the backdrop's decoded
     /// audio pulse (real band-energy envelope, sampled at the playhead).
     var audioFileURL: URL? = nil
@@ -892,7 +893,7 @@ struct NowPlayingView: View {
                     .background(Color.black)
                     .picture(Design.NowPlaying.artSlotSide)
             } else if let artworkURL {
-                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide)
+                ArtworkView(url: artworkURL, size: Design.NowPlaying.artSlotSide, dimmed: artworkDimmed)
                     // The catalog's animated cover for the playing track's exact album
                     // (title + artist must match; fetched on first sight, then saved).
                     .animatedCover(album: tallCoverURL == nil && modSettings.animatedCovers ? currentTrack?.albumTitle : nil,
