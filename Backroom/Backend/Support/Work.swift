@@ -146,5 +146,5 @@ enum Work {
 
 @MainActor
 class MainQueueFilePresenter: NSObject {
-    nonisolated var presentedItemOperationQueue: Foundation.OperationQueue { .main }
+    @objc nonisolated var presentedItemOperationQueue: Foundation.OperationQueue { .main }
 }
