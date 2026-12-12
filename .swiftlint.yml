@@ -12,18 +12,46 @@ only_rules:
   - force_cast
 custom_rules:
   no_qualified_system_name:
-    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Support/Work\\.swift|Backend/Store/|Views/(Settings/Chroma|MCUI)/"
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Support/Work\\.swift|Backend/Store/"
     name: "System name written with its module"
-    regex: "\\b(Foundation|Dispatch|os|Synchronization|Darwin)\\.[A-Za-z_]"
-    match_kinds: [identifier]
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation|Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
     message: "Writing the module name gets around a name the compiler stops (Core/Shared/Unavailable.swift). Use the approved wrapper: Locked, Store, Work, debugLog."
     severity: error
+  no_qualified_log:
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift"
+    name: "NSLog written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation)`?\\s*\\.\\s*`?(NSLog|NSLogv)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Log lines go through debugLog (Core/Shared/DebugLog.swift)."
+    severity: error
+  no_qualified_cache:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Store/"
+    name: "NSCache written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation)`?\\s*\\.\\s*`?(NSCache)\\b"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Caches go through the shared Store (Backend/Store/)."
+    severity: error
+  no_qualified_lock_or_queue:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Support/Work\\.swift|Backend/Store/"
+    name: "Lock or queue written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Foundation`?\\s*\\.\\s*`?(NSLock|NSRecursiveLock|NSCondition|NSConditionLock|OperationQueue)\\b|(Dispatch|os|Synchronization|Darwin)`?\\s*\\.\\s*`?[A-Za-z_])"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Locks live in Backend/Store/ (Locked); background work goes through Work."
+    severity: error
+  no_qualified_keychain:
+    excluded: "Core/Shared/Unavailable\\.swift|Backend/Support/KeychainStore\\.swift"
+    name: "Keychain name written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(Security)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Keychain items are read and written only by KeychainStore."
+    severity: error
   no_qualified_crypto_name:
-    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/Store/CredentialsFile\\.swift|Views/(Settings/Chroma|MCUI)/"
-    name: "Keychain or crypto name written with its module"
-    regex: "\\b(Security|CryptoKit|Crypto)\\.[A-Za-z_]"
-    match_kinds: [identifier]
-    message: "Keychain calls live in KeychainStore, sealing in KeychainStore and CredentialsFile, hashing in Hashing (Core/Shared/Unavailable.swift stops the rest)."
+    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/Store/CredentialsFile\\.swift"
+    name: "Crypto name written with its module"
+    regex: "(?<![A-Za-z0-9_.])`?(CryptoKit|Crypto)`?\\s*\\.\\s*`?[A-Za-z_]"
+    excluded_match_kinds: [comment, comment.mark, comment.url, doccomment, doccomment.field, string]
+    message: "Sealing happens only in KeychainStore and CredentialsFile, hashing in Hashing."
     severity: error
   np_host_fence:
     excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
@@ -297,6 +325,13 @@ custom_rules:
     included: "(Backend|Core)/(Search|Modules|Create|Support)/"
     excluded: "(Backend|Core)/Search/SearchProvider\\.swift"
     message: "Use SearchProviderID.allCases (declared in merge order)."
+    severity: error
+  one_timeout_race:
+    name: "Hand-built timeout race"
+    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
+    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
+    excluded: "(Backend|Core)/Support/Work\\.swift"
+    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
     severity: error
   one_module_quality:
     name: "Module quality chosen twice"

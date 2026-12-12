@@ -1,1 +1,3 @@
-func mustNotCompileV(_ list: CVaListPointer) { NSLogv("x", list) }
+import Foundation
+
+func mustNotCompileLogv(_ args: CVarArg...) { withVaList(args) { NSLogv("%@", $0) } }

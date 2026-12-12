@@ -1,1 +1,3 @@
-func mustNotCompile() { NSLog("x") }
+import Foundation
+
+func mustNotCompileLog(_ title: String) { NSLog("playing %@", title) }

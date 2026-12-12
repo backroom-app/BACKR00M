@@ -1,1 +1,3 @@
-let mustNotCompileNSRecursiveLock = NSRecursiveLock()
+import Foundation
+
+func mustNotCompileRecursiveLock() { let lock = NSRecursiveLock(); lock.lock() }
