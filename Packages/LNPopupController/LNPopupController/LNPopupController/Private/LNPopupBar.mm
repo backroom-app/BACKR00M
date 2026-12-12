@@ -1473,6 +1473,12 @@ static char LNPopupBarAMRCapsuleStrippedKey;
 	return [glass convertRect:glass.bounds toView:nil];
 }
 
+- (UIView*)ln_amrCapsuleGlassView
+{
+	UIView* glass = _contentView.effectView;
+	return glass.window == nil ? nil : glass;
+}
+
 - (void)ln_amrSetCapsuleGlassVisible:(BOOL)visible
 {
 	BOOL stripped = [(NSNumber*)objc_getAssociatedObject(self, &LNPopupBarAMRCapsuleStrippedKey) boolValue];

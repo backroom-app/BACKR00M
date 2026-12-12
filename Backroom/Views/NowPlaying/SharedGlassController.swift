@@ -1153,4 +1153,8 @@ extension UIView {
     var musicBarCapsuleInWindow: CGRect? {
         (self as? LNPopupBar)?.ln_amrCapsuleGlassFrameInWindow()
     }
+
+    var musicBarCapsule: UIView? {
+        (self as? LNPopupBar)?.ln_amrCapsuleGlassView()
+    }
 }

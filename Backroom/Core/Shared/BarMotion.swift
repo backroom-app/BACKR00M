@@ -20,13 +20,13 @@ enum BarWatch {
     static let partDepth = 4
 
     static func isMove(_ key: String) -> Bool {
-        key.hasPrefix("position") || key.hasPrefix("bounds")
+        ["position", "bounds", "transform"].contains { key.hasPrefix($0) }
     }
 
     static func views<View: AnyObject>(bar: View?, capsule: View?, tabBar: View?,
                                        parent: (View) -> View?, children: (View) -> [View]) -> [View] {
         var views: [View] = []
-        for start in [bar, tabBar].compactMap({ $0 }) {
+        for start in [capsule, bar, tabBar].compactMap({ $0 }) {
             var next: View? = start
             while let current = next {
                 views.append(current)

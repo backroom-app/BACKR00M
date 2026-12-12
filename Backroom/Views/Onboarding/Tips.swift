@@ -252,7 +252,7 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private func watch() {
-        let layers = BarWatch.views(bar: bar, capsule: nil, tabBar: tabBar,
+        let layers = BarWatch.views(bar: bar, capsule: bar?.musicBarCapsule, tabBar: tabBar,
                                     parent: { $0.superview }, children: { $0.subviews }).map(\.layer)
         let ids = layers.map(ObjectIdentifier.init)
         guard ids != watched else { return }
@@ -260,6 +260,7 @@ final class MiniBarFrame: ObservableObject {
         watches = layers.flatMap { layer in
             [layer.observe(\.position) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
              layer.observe(\.bounds) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
+             layer.observe(\.transform) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
              layer.observe(\.opacity) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) },
              layer.observe(\.isHidden) { [weak self] layer, _ in self?.moved(Self.motion(of: layer)) }]
         }

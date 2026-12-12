@@ -1,0 +1,33 @@
+test: Tests/BackroomCoreTests/BarWatchTests.swift
+time: 2026-12-12T09:22:28Z
+head: 74b47c8d7e30937943c7e51eaddc88289e56935b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 09:22:14.624
+Test Suite 'Selected tests' passed at 2026-12-12 09:22:14.625
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite BarWatchTests started.
+◇ Test aTransformIsAMove() started.
+✘ Test aTransformIsAMove() recorded an issue at BarWatchTests.swift:80:9: Expectation failed: BarWatch.isMove("transform")
+↳ a capsule that scales or slides by transform moves the row (review2-2)
+✘ Test aTransformIsAMove() recorded an issue at BarWatchTests.swift:81:9: Expectation failed: BarWatch.isMove("transform.scale.x")
+✘ Test aTransformIsAMove() failed after 0.001 seconds with 2 issues.
+◇ Test theCapsuleAndEveryViewUpToTheBarAreWatched() started.
+◇ Test withNoCapsuleTheBarAndTabBarAreStillWatched() started.
+✔ Test withNoCapsuleTheBarAndTabBarAreStillWatched() passed after 0.001 seconds.
+✘ Test theCapsuleAndEveryViewUpToTheBarAreWatched() recorded an issue at BarWatchTests.swift:47:9: Expectation failed: (watched → ["bar", "host", "window", "tabBar", "tabGlass", "tabIcon"]).contains("capsule")
+↳ the row is placed from the capsule glass, so the capsule moving inside a still bar moves the row (review2-2)
+✘ Test theCapsuleAndEveryViewUpToTheBarAreWatched() recorded an issue at BarWatchTests.swift:48:9: Expectation failed: (watched → ["bar", "host", "window", "tabBar", "tabGlass", "tabIcon"]).contains("content")
+↳ a view between the capsule and the bar can move the capsule too
+✘ Test theCapsuleAndEveryViewUpToTheBarAreWatched() failed after 0.001 seconds with 2 issues.
+◇ Test aCapsuleOutsideTheBarIsWatchedWithItsOwnChain() started.
+✘ Test aCapsuleOutsideTheBarIsWatchedWithItsOwnChain() recorded an issue at BarWatchTests.swift:59:9: Expectation failed: (watched.contains("movedCapsule") → false) && (watched.contains("pane") → <not evaluated>)
+↳ a capsule lent to the shared glass pane is still followed
+✘ Test aCapsuleOutsideTheBarIsWatchedWithItsOwnChain() failed after 0.001 seconds with 1 issue.
+◇ Test tabBarPartsStopFourDeep() started.
+✔ Test tabBarPartsStopFourDeep() passed after 0.001 seconds.
+✘ Suite BarWatchTests failed after 0.004 seconds with 5 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.004 seconds with 5 issues.
