@@ -29,7 +29,7 @@ Used by 15 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Art
 
 ### NamedScreen (enum)
 
-Declared: `Core/Support/NamedScreen.swift:3`
+Declared: `Core/Support/NamedScreen.swift:6`
 
 Used by 2 files: `Debug/LaunchHooks.swift` 2, `Debug/ScreenLaunch.swift` 4
 
@@ -37,14 +37,14 @@ Uses: HomePage, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute, ScreenSe
 
 Cases: terms, libraryEmpty, social, settings, inbox
 
-- `var homePage: HomePage?` (Core/Support/NamedScreen.swift:10)
-- `var pushesSettings: Bool` (Core/Support/NamedScreen.swift:20)
-- `var route: ScreenRoute` (Core/Support/NamedScreen.swift:30)
-- `var condition: ScreenCondition` (Core/Support/NamedScreen.swift:40)
-- `var expectsCover: Bool` (Core/Support/NamedScreen.swift:50)
-- `static func requested(in arguments: [String], flag: String) -> NamedScreen?` (Core/Support/NamedScreen.swift:60)
-- `static func readyLine(name: String, top: Double, scale: Double) -> String` (Core/Support/NamedScreen.swift:65)
-- `static func failLine(name: String, reason: String, facts: String) -> String` (Core/Support/NamedScreen.swift:69)
+- `var homePage: HomePage?` (Core/Support/NamedScreen.swift:13)
+- `var pushesSettings: Bool` (Core/Support/NamedScreen.swift:23)
+- `var route: ScreenRoute` (Core/Support/NamedScreen.swift:33)
+- `var condition: ScreenCondition` (Core/Support/NamedScreen.swift:43)
+- `var expectsCover: Bool` (Core/Support/NamedScreen.swift:53)
+- `static func requested(in arguments: [String], flag: String) -> NamedScreen?` (Core/Support/NamedScreen.swift:63)
+- `static func readyLine(name: String, top: Double, scale: Double) -> String` (Core/Support/NamedScreen.swift:68)
+- `static func failLine(name: String, reason: String, facts: String) -> String` (Core/Support/NamedScreen.swift:72)
 
 ### SafeLog (enum)
 
@@ -56,7 +56,7 @@ Used by 10 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/Module
 
 ### ScreenAction (enum)
 
-Declared: `Core/Support/NamedScreen.swift:82`
+Declared: `Core/Support/NamedScreen.swift:85`
 
 Used by 1 files: `Debug/ScreenLaunch.swift` 1
 
@@ -66,7 +66,7 @@ Cases: openInbox
 
 ### ScreenCondition (enum)
 
-Declared: `Core/Support/NamedScreen.swift:98`
+Declared: `Core/Support/NamedScreen.swift:101`
 
 Used by: no other file.
 
@@ -76,7 +76,7 @@ Cases: none, libraryEmpty
 
 ### ScreenMark (enum)
 
-Declared: `Core/Support/NamedScreen.swift:74`
+Declared: `Core/Support/NamedScreen.swift:77`
 
 Used by 2 files: `Debug/ScreenLaunch.swift` 7, `Views/Shared/ScreenMark.swift` 2
 
@@ -84,11 +84,11 @@ Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenRoute, ScreenS
 
 Cases: terms, libraryHome, social, settings, inbox
 
-- `static func isShown(frame: CGRect, in bounds: CGRect) -> Bool` (Core/Support/NamedScreen.swift:77)
+- `static func isShown(frame: CGRect, in bounds: CGRect) -> Bool` (Core/Support/NamedScreen.swift:80)
 
 ### ScreenRoute (enum)
 
-Declared: `Core/Support/NamedScreen.swift:86`
+Declared: `Core/Support/NamedScreen.swift:89`
 
 Used by: no other file.
 
@@ -96,26 +96,26 @@ Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenSe
 
 Cases: direct, via
 
-- `var target: ScreenMark` (Core/Support/NamedScreen.swift:90)
+- `var target: ScreenMark` (Core/Support/NamedScreen.swift:93)
 
 ### ScreenSettle (struct)
 
-Declared: `Core/Support/NamedScreen.swift:102`
+Declared: `Core/Support/NamedScreen.swift:105`
 
 Used by 1 files: `Debug/ScreenLaunch.swift` 3
 
 Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute
 
-- `let route: ScreenRoute` (Core/Support/NamedScreen.swift:128)
-- `let expectsCover: Bool` (Core/Support/NamedScreen.swift:129)
-- `let limit: Int` (Core/Support/NamedScreen.swift:130)
-- `init(route: ScreenRoute, expectsCover: Bool, limit: Int)` (Core/Support/NamedScreen.swift:142)
-- `init(_ screen: NamedScreen)` (Core/Support/NamedScreen.swift:148)
-- `mutating func next(_ tick: Tick) -> Answer` (Core/Support/NamedScreen.swift:152)
+- `let route: ScreenRoute` (Core/Support/NamedScreen.swift:131)
+- `let expectsCover: Bool` (Core/Support/NamedScreen.swift:132)
+- `let limit: Int` (Core/Support/NamedScreen.swift:133)
+- `init(route: ScreenRoute, expectsCover: Bool, limit: Int)` (Core/Support/NamedScreen.swift:145)
+- `init(_ screen: NamedScreen)` (Core/Support/NamedScreen.swift:151)
+- `mutating func next(_ tick: Tick) -> Answer` (Core/Support/NamedScreen.swift:155)
 
 ### ScreenSettle.Answer (enum)
 
-Declared: `Core/Support/NamedScreen.swift:121`
+Declared: `Core/Support/NamedScreen.swift:124`
 
 Used by: not traced (another type has the same name).
 
@@ -125,19 +125,19 @@ Cases: wait, act, ready, fail
 
 ### ScreenSettle.Tick (struct)
 
-Declared: `Core/Support/NamedScreen.swift:103`
+Declared: `Core/Support/NamedScreen.swift:106`
 
 Used by 1 files: `Debug/ScreenLaunch.swift` 1
 
 Uses: HomePage, NamedScreen, ScreenAction, ScreenCondition, ScreenMark, ScreenRoute
 
-- `var marks: Set<ScreenMark>` (Core/Support/NamedScreen.swift:104)
-- `var conditionMet: Bool` (Core/Support/NamedScreen.swift:105)
-- `var animating: String?` (Core/Support/NamedScreen.swift:106)
-- `var covered: String?` (Core/Support/NamedScreen.swift:107)
-- `var fingerprint: Int` (Core/Support/NamedScreen.swift:108)
-- `var changed: String?` (Core/Support/NamedScreen.swift:109)
-- `init(marks: Set<ScreenMark>, conditionMet: Bool = true, animating: String? = nil, covered: String? = nil, fingerprint: Int = 0, changed: String? = nil)` (Core/Support/NamedScreen.swift:111)
+- `var marks: Set<ScreenMark>` (Core/Support/NamedScreen.swift:107)
+- `var conditionMet: Bool` (Core/Support/NamedScreen.swift:108)
+- `var animating: String?` (Core/Support/NamedScreen.swift:109)
+- `var covered: String?` (Core/Support/NamedScreen.swift:110)
+- `var fingerprint: Int` (Core/Support/NamedScreen.swift:111)
+- `var changed: String?` (Core/Support/NamedScreen.swift:112)
+- `init(marks: Set<ScreenMark>, conditionMet: Bool = true, animating: String? = nil, covered: String? = nil, fingerprint: Int = 0, changed: String? = nil)` (Core/Support/NamedScreen.swift:114)
 
 ### TagText (enum)
 
@@ -166,7 +166,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changed (2 types)
 
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
-- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:109`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
 ### error (5 types)
 
@@ -178,37 +178,38 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### expectsCover (2 types)
 
-- NamedScreen: `Core/Support/NamedScreen.swift:50`
-- ScreenSettle: `Core/Support/NamedScreen.swift:129`
+- NamedScreen: `Core/Support/NamedScreen.swift:53`
+- ScreenSettle: `Core/Support/NamedScreen.swift:132`
 
 ### fingerprint (3 types)
 
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
-- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
+- ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
 
 ### homePage (2 types)
 
 - LaunchHooks: `Debug/LaunchHooks.swift:68`
-- NamedScreen: `Core/Support/NamedScreen.swift:10`
+- NamedScreen: `Core/Support/NamedScreen.swift:13`
 
 ### isShown (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:6`
 - AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:26`
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:40`
-- ScreenMark: `Core/Support/NamedScreen.swift:77`
+- ScreenMark: `Core/Support/NamedScreen.swift:80`
 
-### limit (8 types)
+### limit (9 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- CacheMisses: `Core/Shared/StoreLookup.swift:30`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
-- ScreenSettle: `Core/Support/NamedScreen.swift:130`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
 ### longest (4 types)
 
@@ -223,17 +224,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
-- ScreenSettle: `Core/Support/NamedScreen.swift:152`
+- ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
 
 ### route (2 types)
 
-- NamedScreen: `Core/Support/NamedScreen.swift:30`
-- ScreenSettle: `Core/Support/NamedScreen.swift:128`
+- NamedScreen: `Core/Support/NamedScreen.swift:33`
+- ScreenSettle: `Core/Support/NamedScreen.swift:131`
 
 ### target (3 types)
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:181`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
-- ScreenRoute: `Core/Support/NamedScreen.swift:90`
+- ScreenRoute: `Core/Support/NamedScreen.swift:93`

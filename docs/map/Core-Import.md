@@ -117,7 +117,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -126,7 +126,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -205,14 +205,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
-- SearchService: `Backend/Search/SearchService.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:28`
 - Song: `Backend/Models/Models.swift:66`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:103`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
@@ -242,7 +242,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`

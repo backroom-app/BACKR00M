@@ -58,10 +58,10 @@ enum AlbumFactsStore {
         file.update(default: [:]) { $0[wanted] = facts }
     }
 
-    static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, fileExists: (URL) -> Bool) -> Bool {
+    static func coverMissing(_ facts: AppleSearchSuggestions.AlbumFacts, saved: (String) -> URL?) -> Bool {
         guard facts.artworkURL != nil else { return false }
         guard let name = facts.artworkFile else { return true }
-        return !fileExists(ArtworkStore.artworkFolder.appendingPathComponent(name))
+        return saved(name) == nil
     }
 
     private static var coverMisses = CacheMisses()
@@ -69,7 +69,7 @@ enum AlbumFactsStore {
     private static func fetchCoverIfMissing(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
         let wanted = key(title: title, artist: artist)
         guard coverMisses.mayTry(wanted, now: Date()),
-              coverMissing(facts, fileExists: { FileManager.default.fileExists(atPath: $0.path) }) else { return }
+              coverMissing(facts, saved: Covers.savedCover(named:)) else { return }
         coverMisses.missed(wanted, now: Date())
         Task {
             if await downloadCover(facts, title: title, artist: artist) { coverMisses.found(wanted) }
@@ -87,13 +87,16 @@ enum AlbumFactsStore {
     }
 
     static func hasOwnCover(_ item: MediaItem) -> Bool {
-        LibraryState.shared.override(for: item)?.customArtworkPath?.isEmpty == false
+        hasOwnCover(override: LibraryState.shared.override(for: item))
+    }
+
+    static func hasOwnCover(override: DatabaseStore.TagOverride?) -> Bool {
+        override?.customArtworkPath?.isEmpty == false
     }
 
     private static func savedCover(for item: MediaItem, saved: Saved) -> URL? {
         guard let name = key(for: item).flatMap({ saved[$0]?.artworkFile }) else { return nil }
-        let file = ArtworkStore.artworkFolder.appendingPathComponent(name)
-        return FileManager.default.fileExists(atPath: file.path) ? file : nil
+        return Covers.savedCover(named: name)
     }
 
     static func resolved(_ item: MediaItem) -> MediaItem {
