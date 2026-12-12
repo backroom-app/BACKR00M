@@ -1,20 +1,20 @@
 name: Screens
 on:
   workflow_dispatch:
-    inputs:
-      runner:
-        description: Mac image to run the simulator on
-        default: macos-15
   push:
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 permissions:
   contents: read
 concurrency:
-  group: screens-${{ github.ref }}-${{ inputs.runner || 'macos-15' }}
+  group: screens-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   screens:
-    runs-on: ${{ inputs.runner || 'macos-15' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
@@ -29,6 +29,11 @@ jobs:
         run: |
           brew install xcodegen
           xcodebuild -downloadComponent MetalToolchain || true
+      - name: Stubs from Stubs/gen.sh
+        run: |
+          ./Stubs/gen.sh
+          git status --porcelain Stubs
+          git diff --stat Stubs
       - name: Simulator
         id: sim
         run: |
@@ -84,10 +89,11 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: screens-${{ inputs.runner || 'macos-15' }}
+          name: screens-${{ matrix.runner }}
           path: |
             screens/
             build.log
             launch.log
+            Stubs/*.framework/Modules/
           if-no-files-found: ignore
           retention-days: 14
