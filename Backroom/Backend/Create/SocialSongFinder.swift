@@ -1,9 +1,9 @@
 import Foundation
 
+extension Store: SocialSongFind.Shelf where Key == String, Value == MediaItem {}
+
 @MainActor
 enum SocialSongFinder {
-    private struct NotFound: Error {}
-
     private static let found = Store<String, MediaItem>(StorePolicy(
         name: "SocialSongs",
         version: 2,
@@ -12,18 +12,11 @@ enum SocialSongFinder {
     ))
 
     static func ready(_ song: ImportedSong) -> MediaItem? {
-        SocialSongFind.ready(song, onPhone: onPhone(song), kept: found.cached(key(song)).value)
+        SocialSongFind.ready(song, phone: LocalSearchIndex.shared.songs, shelf: found)
     }
 
     static func item(for song: ImportedSong) async -> MediaItem? {
-        let key = key(song)
-        return await SocialSongFind.item(song, onPhone: onPhone(song), kept: found.cached(key).value, drop: { found.invalidate(key) }) {
-            try? await found.value(key) { _ in
-                let hits = try await ITunesProvider().search("\(song.artist) \(song.title)", limit: SocialSongFind.searchSize)
-                guard let item = SocialSongFind.chosen(song, among: hits) else { throw NotFound() }
-                return item
-            }
-        }
+        await SocialSongFind.item(song, phone: LocalSearchIndex.shared.songs, shelf: found, search: ITunesProvider().search)
     }
 
     static func warm(_ songs: [ImportedSong]) async {
@@ -31,14 +24,5 @@ enum SocialSongFinder {
             guard !Task.isCancelled else { return }
             _ = await item(for: song)
         }
-    }
-
-    private static func onPhone(_ song: ImportedSong) -> MediaItem? {
-        let key = key(song)
-        return LocalSearchIndex.shared.songs.first { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }
-    }
-
-    private static func key(_ song: ImportedSong) -> String {
-        CatalogMerge.matchKey(title: song.title, artist: song.artist)
     }
 }

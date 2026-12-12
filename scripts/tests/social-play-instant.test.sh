@@ -14,16 +14,28 @@ warm=$(print -r -- "$play" | awk '/static func warm\(/ {on=1} on {print} on && /
 page=$(awk '/^struct SocialProfilePage/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Social/SocialProfile.swift)
 [[ $page == *'.task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }'* ]] || { print "FAIL a profile looks its favorites up as it opens and stops after the lookup in flight when it closes (.task awaiting SocialPlay.warm)"; fail=1 }
 if [[ -f $finder ]]; then
-  found=$(cat $finder)
-  for rule in 'SocialSongFind.ready(' 'SocialSongFind.item(' 'SocialSongFind.chosen(' 'SocialSongFind.warming(' 'limit: SocialSongFind.searchSize' 'drop: { found.invalidate('; do
-    [[ $found == *"$rule"* ]] || { print "FAIL SocialSongFinder does not follow the Core rule ($rule)"; fail=1 }
-  done
-  calls=$(print -r -- "$found" | grep -cE 'SocialSongFind\.(ready|item)\(')
-  kept=$(print -r -- "$found" | grep -cE 'SocialSongFind\.(ready|item)\(.*onPhone: onPhone\(.*kept: found\.cached\(')
-  [[ $calls -gt 0 && $kept -eq $calls ]] || { print "FAIL each SocialSongFind.ready / .item call is handed the phone's copy and the kept match (onPhone: onPhone(..), kept: found.cached(..)), so a song found once plays from its kept match"; fail=1 }
-  [[ $found == *'case .kept'* || $found == *'case .doubted'* || $found == *'SocialSongFind.source('* ]] && { print "FAIL SocialSongFinder picks between the phone, the kept match and a search itself: SocialSongFind.item decides"; fail=1 }
-  [[ $found == *'Task.isCancelled'* || $found == *'checkCancellation'* ]] || { print "FAIL SocialSongFinder.warm keeps searching after the profile closes (no cancellation check)"; fail=1 }
-  [[ $found == *'Task {'* || $found == *'Task.detached'* ]] && { print "FAIL SocialSongFinder starts a task of its own, which leaving the profile does not stop"; fail=1 }
+  wiring=$(python3 - $finder <<'EOF'
+import re, sys
+f = open(sys.argv[1]).read()
+def body(name):
+    m = re.search(r"\n    static func " + re.escape(name) + r"\(.*?\) (?:async )?-> MediaItem\? \{\n(.*?)\n    \}\n", f, re.S)
+    return m.group(1).strip() if m else None
+if "\nextension Store: SocialSongFind.Shelf where Key == String, Value == MediaItem {}\n" not in f:
+    print("the kept matches are not the shared Store itself (extension Store: SocialSongFind.Shelf ... {}, with nothing of its own)")
+if body("ready") != "SocialSongFind.ready(song, phone: LocalSearchIndex.shared.songs, shelf: found)":
+    print("SocialSongFinder.ready does not hand SocialSongFind the phone's songs and the kept matches as they are (Core reads the match under its own key)")
+if body("item") != "await SocialSongFind.item(song, phone: LocalSearchIndex.shared.songs, shelf: found, search: ITunesProvider().search)":
+    print("SocialSongFinder.item does not hand SocialSongFind the phone's songs, the kept matches and the catalog search as they are")
+if re.search(r"\bfound\.", f):
+    print("SocialSongFinder reads or writes the kept matches itself (found.<name>): SocialSongFind does, under its own key")
+warm = re.search(r"static func warm\(.*?\n    \}\n", f, re.S)
+if not warm or "SocialSongFind.warming(" not in warm.group(0) or "guard !Task.isCancelled else { return }" not in warm.group(0):
+    print("SocialSongFinder.warm does not take its songs from SocialSongFind.warming or keeps searching after the profile closes")
+if "Task {" in f or "Task.detached" in f:
+    print("SocialSongFinder starts a task of its own, which leaving the profile does not stop")
+EOF
+)
+  [[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }
 fi
 [[ $fail -eq 0 ]] && print "social-play-instant: ok"
 exit $fail
