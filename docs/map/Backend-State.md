@@ -339,10 +339,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:25`
 - LibraryWriter: `Backend/State/LibraryState.swift:68`
 
-### favorites (5 types)
+### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:262`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -566,7 +567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:10`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
