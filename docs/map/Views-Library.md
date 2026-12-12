@@ -806,7 +806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:282`
 - ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/Library/SongShown.swift:34`
+- SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
@@ -1113,8 +1113,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:411`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:471`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:438`
-- LibraryState: `Backend/State/LibraryState.swift:311`
-- SongShown.State: `Core/Library/SongShown.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:315`
+- SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### of (8 types)
 
@@ -1202,7 +1202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
-- SongShown: `Core/Library/SongShown.swift:42`
+- SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
 
 ### playlist (6 types)

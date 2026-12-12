@@ -14,7 +14,7 @@ fail=0
   echo '}'
 } > $tmpdir/map.swift
 out=$tmpdir/download-map-cache-test
-if swiftc -swift-version 6 -o "$out" $tmpdir/map.swift scripts/tests/download-map-cache/main.swift >$tmpdir/build.log 2>&1; then
+if swiftc -swift-version 6 -o "$out" $tmpdir/map.swift Backroom/Core/Library/SongKey.swift scripts/tests/download-map-cache/main.swift >$tmpdir/build.log 2>&1; then
   "$out" || fail=1
 else
   echo "FAIL the download map test does not build:"; grep -m3 'error:' $tmpdir/build.log; fail=1

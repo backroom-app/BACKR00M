@@ -120,7 +120,7 @@ enum DatabaseStore {
     }
 
     nonisolated static func canonicalLocalPath(_ path: String) -> String {
-        path.hasPrefix("/var/") ? "/private" + path : path
+        SongKey.filePath(path)
     }
 
     nonisolated static func pathComponents(of path: String, under root: String) -> [String]? {
@@ -131,19 +131,16 @@ enum DatabaseStore {
     }
 
     nonisolated static func localID(_ url: URL) -> String {
-        "local." + canonicalLocalPath(url.path)
+        SongKey.localID(path: url.path)
     }
 
     nonisolated static func rebasedToDocuments(_ item: MediaItem, documents: String) -> MediaItem {
         guard case .localFile(let url) = item.source,
-              let app = url.path.range(of: "/Containers/Data/Application/"),
-              let docs = url.path.range(of: "/Documents/", range: app.upperBound..<url.path.endIndex)
+              let moved = SongKey.rebased(path: url.path, id: item.id, documents: documents)
         else { return item }
-        let live = canonicalLocalPath(documents) + "/" + url.path[docs.upperBound...]
-        guard live != url.path else { return item }
         var out = item
-        if item.id == "local.\(url.path)" { out.id = "local.\(live)" }
-        out.source = .localFile(fileURL: URL(fileURLWithPath: live))
+        out.id = moved.id
+        if moved.path != url.path { out.source = .localFile(fileURL: URL(fileURLWithPath: moved.path)) }
         return out
     }
 
@@ -481,7 +478,7 @@ enum DatabaseStore {
     }
 
     private static func decodedKey(of item: MediaItem) -> String {
-        if case .localFile(let url) = item.source { return url.path }
+        if case .localFile(let url) = item.source { return SongKey.rowKey(path: url.path) }
         return item.id
     }
 
@@ -626,13 +623,7 @@ enum DatabaseStore {
     nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry],
                                          to fresh: [String: StoredEntry],
                                          fileExists: (String) -> Bool) -> [String: StoredEntry] {
-        var out = fresh
-        for path in removed where !fileExists(path) { out.removeValue(forKey: path) }
-        for (path, entry) in upserted {
-            let alive = path.hasPrefix("/") ? fileExists(path) : fresh[path] != nil
-            if alive { out[path] = entry }
-        }
-        return out
+        ScanDiff.applying(removed: removed, upserted: upserted, to: fresh, fileExists: fileExists)
     }
 
     static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async {
