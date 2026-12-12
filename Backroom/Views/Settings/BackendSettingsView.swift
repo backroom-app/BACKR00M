@@ -167,7 +167,7 @@ struct BackendSettingsView: View {
                 settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places are looked up in a list kept in the app (GeoNames, CC BY 4.0), so your location never leaves your iPhone.")
             }
             .onChange(of: mod.sessionPlaces) { _, on in
-                if on { SessionPlaceFinder.shared.turnedOn() }
+                if on { SessionPlaceFinder.shared.turnedOn() } else { SessionPlaceFinder.shared.turnedOff() }
             }
             #if DEBUG
             SettingRow {
