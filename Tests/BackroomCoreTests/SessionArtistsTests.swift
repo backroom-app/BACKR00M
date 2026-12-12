@@ -50,6 +50,15 @@ struct SessionArtistsTests {
         #expect(result[1].name == "ABBA" && result[1].seconds == 250, "the second artist keeps its own total")
     }
 
+    @Test func artistsWithEqualTimeSortByName() {
+        let head = header()
+        let names = ["queen", "Bach", "ABBA", "Cher", "beyoncé", "Adele", "Muse", "Drake", "Elvis", "Sade", "Toto", "Yes"]
+        let plays = names.enumerated().map { Play(listenedArtist: $1, playedAt: start.addingTimeInterval(Double($0)), heardSeconds: 60) }
+        let sorted = ["ABBA", "Adele", "Bach", "beyoncé", "Cher", "Drake", "Elvis", "Muse", "queen", "Sade", "Toto", "Yes"]
+        #expect(SessionArtists.artists(in: head, entries: plays).map(\.name) == sorted, "artists with the same time are listed A to Z, ignoring case")
+        #expect(SessionArtists.artists(in: head, entries: plays.reversed()).map(\.name) == sorted, "the order does not depend on the order the plays were recorded")
+    }
+
     @Test func namesSortByPlayCountThenByName() {
         let at = start
         let plays = [
