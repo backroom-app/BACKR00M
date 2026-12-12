@@ -1,0 +1,6 @@
+test: scripts/tests/top-bar-icons.test.sh
+time: 2026-12-12T06:40:11Z
+head: 10834f736e75859932513fe7e5cbac130f284814
+exit: 1
+failure:
+a hand-drawn image in a view a bar hosts (the music bar's buttons, owner Dec 12; review K2) is not caught:

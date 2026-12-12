@@ -41,7 +41,8 @@ struct InitialPicture<Fill: ShapeStyle>: View {
         let letter = InitialLetter.of(name ?? "")
         Group {
             if letter.isEmpty {
-                Image(icon: "person.fill").foregroundStyle(.secondary)
+                Image(drawnIcon: "person.fill", pointSize: InitialLetter.size(for: side), weight: .semibold, color: .secondaryLabel)
+                    .foregroundStyle(.secondary)
             } else {
                 Text(letter).foregroundStyle(.white)
             }
