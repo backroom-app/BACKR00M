@@ -40,6 +40,12 @@ Not done:
 
 The owner's new Mac (Apple silicon, 32 GB) arrives within days. Linux is temporary.
 
+## Xcode and CI limits (Dec 12)
+
+- The IPA job and the Screens macos-15 leg use Xcode 26.3 by name and fail with a plain message when the image no longer has it. Moving the pin is its own commit, made after the Screens macos-26 leg (newest Xcode on that image, our early warning for the owner's new Mac) builds green.
+- Xcode 26.6 could not type-check Views/MCUI/MCUIWaveform.swift:973 until it was split into two statements (Screens run 48937239510).
+- Known limit: a commit that edits `.github/` can drop the Gate's extra test-first step, and nothing in the repository stops a direct push before its checks run; only a required status check in GitHub's settings would. tdd-check lists every commit in range that touches `.github/`, `gate.sh` or `scripts/gate/`, so a reviewer sees each one.
+
 ## One writer at a time
 
 Only one session writes to the branch at any moment. The long work runs in its own cloud session, so a message from the owner in the main chat cannot stop it. The main chat reviews and talks to the owner. Before pushing, fetch and merge if the branch moved; never force-push.
