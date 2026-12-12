@@ -1,0 +1,6 @@
+test: scripts/tests/one-toast.test.sh
+time: 2026-12-12T11:45:21Z
+head: 0a1c61e1f3c23bc32b7dd65436e19d4e923768e0
+exit: 1
+failure:
+FAIL a notice held where no screen reads it (the old WarningToast) passed the guard
