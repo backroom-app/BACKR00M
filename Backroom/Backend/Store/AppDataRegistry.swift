@@ -196,7 +196,7 @@ final class AppDataRegistry: Sendable {
         if Thread.isMainThread {
             MainActor.assumeIsolated { bodies.forEach { $0() } }
         } else {
-            Task { @MainActor in bodies.forEach { $0() } }
+            Work.onMain { bodies.forEach { $0() } }
         }
     }
 
