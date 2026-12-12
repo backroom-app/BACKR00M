@@ -1,7 +1,7 @@
 #!/bin/sh
 : "${GITHUB_REPOSITORY:?}" "${GH_TOKEN:?}"
 url="${GITHUB_API_URL:-https://api.github.com}/repos/$GITHUB_REPOSITORY/actions/workflows/gate.yml/runs?status=success&per_page=100"
-if ! body=$(curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$url" 2>&1); then
+if ! body=$(curl -fsSL --max-time "${AMR_GITHUB_SECONDS:-30}" -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" "$url" 2>&1); then
   echo "ci-last-green: GitHub did not list the green Gate runs ($body), so the test-first check cannot know where to start. Re-run the job." >&2
   exit 1
 fi

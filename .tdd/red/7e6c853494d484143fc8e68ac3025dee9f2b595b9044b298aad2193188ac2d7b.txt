@@ -1,0 +1,14 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T10:32:19Z
+head: c7b9b34cf7701b35b8eedf729fa2a730bb56e409
+exit: 1
+failure:
+FAIL: a clone with no earlier pass and no answer from GitHub checks nothing and says so: expected fail, got exit 0: tdd: checked only the commits since the last local pass, because GitHub could not be asked ()
+FAIL: the marker moved although nothing was checked
+FAIL: the range note does not say nothing was checked
+FAIL: with no marker and no green commits nothing is checked, and the gate fails: expected fail, got exit 0: tdd: checked only the commits since the last local pass, because GitHub could not be asked ()
+FAIL: in a workflow with no green commits nothing is checked, and the gate fails: expected fail, got exit 0: tdd: checked 
+FAIL: green commits of which none is in the clone check nothing and are named: expected fail, got exit 0: tdd: checked the commits after the green ones it was given (CI's range)
+FAIL: unknown green commits moved the marker or were reported as a checked range
+FAIL: the range note does not name CI's range
+FAIL: the local gate with no answer from GitHub and no marker checks nothing: expected fail, got exit 0: tdd: checked only the commits since the last local pass, because GitHub could not be asked ()

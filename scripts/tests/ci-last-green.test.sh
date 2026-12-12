@@ -16,6 +16,8 @@ folder = sys.argv[1]
 class Api(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         name = self.path.split("/")[2]
+        if name == "hang":
+            import time; time.sleep(60); return
         path = os.path.join(folder, name + ".json")
         if not os.path.exists(path):
             self.send_response(500); self.end_headers(); return
@@ -44,5 +46,9 @@ out=$(ask none $known); [[ $? -eq 0 && $out == *"AMR_TDD_GREEN=$known"* ]] || { 
 out=$(ask none HEAD) && { print -r -- "FAIL: an AMR_TDD_START that is not a full commit id passed: $out"; fail=1 }
 grep -q 'AMR_TDD_START: ${{ vars.AMR_TDD_START }}' .github/workflows/gate.yml || { print "FAIL: the Gate workflow does not pass the AMR_TDD_START variable"; fail=1 }
 grep -q 'ci-last-green.sh >> "$GITHUB_ENV" ||' .github/workflows/gate.yml && { print "FAIL: the Gate workflow falls back when the green heads cannot be read"; fail=1 }
+started=$SECONDS
+out=$(AMR_GITHUB_SECONDS=2 ask hang) && { print -r -- "FAIL: a GitHub that never answers passed: $out"; fail=1 }
+(( SECONDS - started < 20 )) || { print -r -- "FAIL: a GitHub that never answers held the check for $((SECONDS - started)) s"; fail=1 }
+[[ $out == *"did not list the green Gate runs"* ]] || { print -r -- "FAIL: a GitHub that never answers does not say why: $out"; fail=1 }
 [[ $fail -eq 0 ]] && print "ci-last-green: ok"
 exit $fail
