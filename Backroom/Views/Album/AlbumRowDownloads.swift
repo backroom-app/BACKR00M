@@ -245,6 +245,7 @@ struct LazyMenuItems<Content: View>: View {
 
 struct RowDownloadAccessory: View {
     let song: Song
+    let shown: SongShown?
     let tracked: Bool
 
     var body: some View {
@@ -256,7 +257,7 @@ struct RowDownloadAccessory: View {
                         .monospacedDigit()
                         .seeThrough(Palette.trackNumber)
                 }
-                RowFavoriteMark(song: song)
+                RowFavoriteMark(shown: shown)
                 if song.isOffline {
                     DownloadedTrackDisc()
                 } else if tracked {
@@ -268,10 +269,10 @@ struct RowDownloadAccessory: View {
 }
 
 private struct RowFavoriteMark: View {
-    let song: Song
+    let shown: SongShown?
 
     var body: some View {
-        if let id = song.sourceID, LibraryState.shared.isFavorite(id) {
+        if shown?.isFavorite == true {
             Image(icon: FavoriteSymbol.state(true))
                 .resizable()
                 .scaledToFit()
