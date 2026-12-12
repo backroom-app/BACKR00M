@@ -61,6 +61,7 @@ struct Song: Identifiable, Hashable {
     var isOffline: Bool = false
     var coverInRow: Bool = false
     var rowID: String? = nil
+    var item: MediaItem? = nil
 
     static func rows(_ songs: [Song]) -> [Song] {
         let ids = ListRowIDs.distinct(songs.map(\.trackKey))
