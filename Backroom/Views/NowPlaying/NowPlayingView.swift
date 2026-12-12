@@ -802,14 +802,15 @@ struct NowPlayingView: View {
                                 VStack(alignment: .leading, spacing: Design.NowPlaying.titleColumnSpacing) {
                                     let titleWidth = Self.textWidth(next.title, size: 20, weight: .semibold).rounded(.up)
                                     let badgedWindow = Self.textWindowWidth - 21.67
+                                    let rating = next.shown?.rating ?? .plain
                                     HStack(spacing: Design.NowPlaying.titleBadgeSpacing) {
                                         MarqueeText(text: next.title, size: 20, weight: .semibold, color: .white,
                                                     restInset: 32.67,
-                                                    visibleWidth: next.rating != .plain ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
-                                                    edgeFade: next.rating != .plain && titleWidth <= badgedWindow ? 0 : 18,
+                                                    visibleWidth: rating != .plain ? min(titleWidth, badgedWindow) : Self.textWindowWidth,
+                                                    edgeFade: rating != .plain && titleWidth <= badgedWindow ? 0 : 18,
                                                     resetTrigger: isOpen)
-                                        if next.rating != .plain {
-                                            ExplicitBadge.nowPlaying(letter: next.rating == .cleaned ? "C" : "E")
+                                        if rating != .plain {
+                                            ExplicitBadge.nowPlaying(letter: rating == .cleaned ? "C" : "E")
                                         }
                                     }
                                             .frame(height: Design.NowPlaying.titleRowHeight, alignment: .top)

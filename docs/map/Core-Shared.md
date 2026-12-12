@@ -1363,14 +1363,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:159`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:57`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:308`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:81`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:77`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -1394,14 +1394,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:321`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:408`
+- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:276`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:253`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
 - SearchService: `Backend/Search/SearchService.swift:317`
@@ -1506,7 +1506,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1621`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -1798,7 +1798,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### shown (22 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
@@ -1810,16 +1810,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:482`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
+- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
@@ -1832,7 +1833,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1145`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1148`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
