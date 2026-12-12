@@ -82,16 +82,44 @@ struct SocialRecap {
 
 @MainActor
 enum SocialPlay {
+    private struct NotFound: Error {}
+
+    private static let found = Store<String, MediaItem>(StorePolicy(
+        name: "SocialSongs",
+        version: 1,
+        memoryLimit: 200,
+        isFresh: { _, _ in true }
+    ))
+
     static func play(_ song: SocialSong) {
+        if let item = local(song) ?? found.cached(key(song)).value {
+            StartPlayback.song(item)
+            return
+        }
         StartPlayback.found(title: song.title, artist: song.artist) { await item(for: song) }
     }
 
-    static func item(for song: SocialSong) async -> MediaItem? {
-        let key = CatalogMerge.matchKey(title: song.title, artist: song.artist)
-        if let local = LocalSearchIndex.shared.songs.first(where: { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }) {
-            return local
+    static func warm(_ songs: [SocialSong]) {
+        Task {
+            for song in songs { _ = await item(for: song) }
         }
-        return try? await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first
+    }
+
+    static func item(for song: SocialSong) async -> MediaItem? {
+        if let local = local(song) { return local }
+        return try? await found.value(key(song)) { _ in
+            guard let hit = try await ITunesProvider().search("\(song.artist) \(song.title)", limit: 1).first else { throw NotFound() }
+            return hit
+        }
+    }
+
+    private static func local(_ song: SocialSong) -> MediaItem? {
+        let key = key(song)
+        return LocalSearchIndex.shared.songs.first { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }
+    }
+
+    private static func key(_ song: SocialSong) -> String {
+        CatalogMerge.matchKey(title: song.title, artist: song.artist)
     }
 
     static func play(_ item: MediaItem) {
