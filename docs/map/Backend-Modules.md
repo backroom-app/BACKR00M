@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Modules`: 7 files, 15 types, 105 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-Store (1), Backend-Support (1), Core-Search (1).
+Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Search (1).
 
 Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Library (2), Backend-Playback (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Shared (1), Views-Trackers (1).
 
@@ -458,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
@@ -544,8 +544,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/Store/SavedFile.swift:123`
-- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -632,8 +632,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/Store/SavedFile.swift:90`
-- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:90`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`

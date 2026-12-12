@@ -230,7 +230,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/Store/SavedFolder.swift:153`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### retire (2 types)

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Artwork`: 10 files, 25 types, 141 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Artwork (20), Backend-Store (18), Backend-Work (9), Backend-Library (6), Core-Models (6), Backend-Playback (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
+Uses types from: Core-Artwork (20), Backend-Store (16), Backend-Work (9), Backend-Library (6), Core-Models (6), Backend-Playback (5), Core-Shared (5), Core-Support (5), Backend-Modules (4), Backend-Search (4), Backend-Settings (3), Backend-SavedData (2), Debug (2), Backend-Lyrics (1), Backend-State (1), Core-Library (1), Core-Tracker (1), Views-Shared (1).
 
 Its types are used from: Backend-Playback (8), Views-Album (6), Backend-Library (5), Views-Settings (5), Backend-Search (4), Views-Library (4), Views-NowPlaying (4), App (3), Backend-Lyrics (3), Views-Shared (3), Views-Artist (2), Views-QueueTab (2), Backend-Modules (1), Backend-Store (1), Views-Social (1), Vitrine (1).
 
@@ -497,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fileURL (4 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:94`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:94`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
@@ -588,7 +588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`

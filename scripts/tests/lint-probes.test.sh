@@ -37,7 +37,7 @@ typeset -A places=(
   debuglog Backroom/Core/Shared/DebugLog.swift
   unavailable Backroom/Core/Shared/Unavailable.swift
   keychain Backroom/Backend/Support/KeychainStore.swift
-  credentials Backroom/Backend/Store/CredentialsFile.swift
+  credentials Backroom/Backend/SavedData/CredentialsFile.swift
   hashing Backroom/Core/Shared/Hashing.swift
   nphost Backroom/Views/NowPlaying/NowPlayingHost.swift
 )

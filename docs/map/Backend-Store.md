@@ -1,98 +1,20 @@
 # Backend-Store
 
-Folder `Backroom/Backend/Store`: 9 files, 31 types, 150 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Store`: 5 files, 19 types, 92 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Work (9), Backend-Support (8), Backend-Library (4), Core-Shared (4), Core-Store (3), Debug (3), Backend-Artwork (1), Core-Artwork (1), Core-Library (1).
+Uses types from: Backend-Support (6), Backend-Work (4), Core-Shared (3), Backend-Library (2), Backend-SavedData (2), Debug (2), Backend-Artwork (1), Core-Artwork (1).
 
-Its types are used from: Backend-Search (20), Backend-Artwork (18), Backend-Library (18), Backend-Playback (8), Backend-Lyrics (7), Backend-Support (7), Views-Artist (7), Backend-History (6), Backend-Albums (4), Backend-Settings (3), Views-NowPlaying (3), Backend-Create (2), Backend-State (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Album (1), Views-Library (1), Views-Shared (1).
+Its types are used from: Backend-Search (18), Backend-Artwork (16), Views-Artist (7), Backend-Playback (6), Backend-Library (5), Backend-Albums (4), Backend-Lyrics (4), Backend-Support (3), Views-NowPlaying (3), Backend-Create (2), Views-Album (1), Views-Shared (1).
 
 ## Files
 
-- `Backend/Store/AppDataRegistry.swift`: AppDataFile, AppDataRegistry, AppDataRegistry.Change, AppDataRegistry.Kind
 - `Backend/Store/Cache.swift`: Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
-- `Backend/Store/CredentialsFile.swift`: CredentialsFile
 - `Backend/Store/ImageStore.swift`: ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, ImageStore (extension), ImageVariant
 - `Backend/Store/LRUCache.swift`: LRUCache
 - `Backend/Store/LibraryFirstScreen.swift`: LibraryFirstScreen, LibraryFirstScreen.Tile
-- `Backend/Store/SavedFile.swift`: SavedFile, SavedFile (extension), SavedFileFormat, SavedFileFormat (extension), SavedFileUnreadable, SavedFiles, SavedMoveLog
-- `Backend/Store/SavedFolder.swift`: SavedFolder, SavedFolder.Read
 - `Backend/Store/StoreDisk.swift`: StoreDisk
 
 ## Types
-
-### AppDataFile (protocol)
-
-Declared: `Backend/Store/AppDataRegistry.swift:3`
-
-Used by 2 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Store/SavedFile.swift` 1
-
-Uses: AppDataRegistry, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
-
-- `func reloadFromDisk()` (Backend/Store/AppDataRegistry.swift:4)
-
-### AppDataRegistry (class)
-
-Declared: `Backend/Store/AppDataRegistry.swift:7`
-
-Used by 6 files: `App/BackroomApp.swift` 6, `Backend/History/HistoryStore.swift` 1, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Store/SavedFile.swift` 3, `Backend/Support/KeychainStore.swift` 1
-
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
-
-- `static let tracked: [String]` (Backend/Store/AppDataRegistry.swift:8)
-- `static let live` (Backend/Store/AppDataRegistry.swift:17)
-- `let folder: URL` (Backend/Store/AppDataRegistry.swift:73)
-- `let tracked: [String]` (Backend/Store/AppDataRegistry.swift:74)
-- `init(folder: URL, outsideFiles: URL, tracked: [String] = AppDataRegistry.tracked)` (Backend/Store/AppDataRegistry.swift:78)
-- `func backupURL(_ name: String) -> URL` (Backend/Store/AppDataRegistry.swift:86)
-- `func isTracked(_ url: URL) -> Bool` (Backend/Store/AppDataRegistry.swift:90)
-- `func fileURL(_ name: String) -> URL` (Backend/Store/AppDataRegistry.swift:94)
-- `var hasManifest: Bool` (Backend/Store/AppDataRegistry.swift:96)
-- `func watch(_ file: any AppDataFile, as name: String)` (Backend/Store/AppDataRegistry.swift:203)
-- `func changes() -> [Change]` (Backend/Store/AppDataRegistry.swift:210)
-- `func snapshot()` (Backend/Store/AppDataRegistry.swift:214)
-- `func write(_ data: Data, to url: URL) throws` (Backend/Store/AppDataRegistry.swift:229)
-- `func whenAnswered(_ body: () -> Void)` (Backend/Store/AppDataRegistry.swift:246)
-- `func revert(_ name: String) -> Bool` (Backend/Store/AppDataRegistry.swift:257)
-- `static var hasManifest: Bool` (Backend/Store/AppDataRegistry.swift:284)
-- `static func backupURL(_ name: String) -> URL` (Backend/Store/AppDataRegistry.swift:285)
-- `static func isTracked(_ url: URL) -> Bool` (Backend/Store/AppDataRegistry.swift:286)
-- `static func changes() -> [Change]` (Backend/Store/AppDataRegistry.swift:287)
-- `static func snapshot()` (Backend/Store/AppDataRegistry.swift:288)
-- `static func write(_ data: Data, to url: URL) throws` (Backend/Store/AppDataRegistry.swift:289)
-- `static func revert(_ name: String) -> Bool` (Backend/Store/AppDataRegistry.swift:291)
-
-### AppDataRegistry.Change (struct)
-
-Declared: `Backend/Store/AppDataRegistry.swift:23`
-
-Used by: not traced (another type has the same name).
-
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
-
-- `let name: String` (Backend/Store/AppDataRegistry.swift:23)
-- `let kind: Kind` (Backend/Store/AppDataRegistry.swift:23)
-
-### AppDataRegistry.Kind (enum)
-
-Declared: `Backend/Store/AppDataRegistry.swift:22`
-
-Used by: not traced (another type has the same name).
-
-Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
-
-Cases: deleted, modified
-
-### CredentialsFile (enum)
-
-Declared: `Backend/Store/CredentialsFile.swift:4`
-
-Used by 1 files: `Backend/Support/KeychainStore.swift` 6
-
-Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
-
-- `static let name` (Backend/Store/CredentialsFile.swift:5)
-- `static func format(key: () throws -> CryptoKit.SymmetricKey) -> SavedFileFormat<[String: String]>` (Backend/Store/CredentialsFile.swift:7)
-- `static func format(key: () throws -> CryptoKit.SymmetricKey, nonce: CryptoKit.AES.GCM.Nonce) -> SavedFileFormat<[String: String]>` (Backend/Store/CredentialsFile.swift:12)
 
 ### ImageKey (struct)
 
@@ -250,99 +172,6 @@ Uses: LocalAlbum, MediaLibrary, SavedFile, Work
 - `let artist: String` (Backend/Store/LibraryFirstScreen.swift:9)
 - `let artwork: String?` (Backend/Store/LibraryFirstScreen.swift:10)
 - `let year: Int?` (Backend/Store/LibraryFirstScreen.swift:11)
-
-### SavedFile (class)
-
-Declared: `Backend/Store/SavedFile.swift:53`; extended: `Backend/Store/SavedFile.swift:254`
-
-Used by 16 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Store/LibraryFirstScreen.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Views/Library/LibraryPins.swift` 1
-
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
-
-- `let url: URL` (Backend/Store/SavedFile.swift:69)
-- `let backupURL: URL` (Backend/Store/SavedFile.swift:70)
-- `convenience init(_ name: String, format: SavedFileFormat<Value>)` (Backend/Store/SavedFile.swift:76)
-- `init(url: URL, backupURL: URL, format: SavedFileFormat<Value>, registry: AppDataRegistry = .live)` (Backend/Store/SavedFile.swift:81)
-- `var value: Value?` (Backend/Store/SavedFile.swift:90)
-- `func save(_ value: Value)` (Backend/Store/SavedFile.swift:94)
-- `func update(default empty: () -> Value, _ body: (inout Value) -> Void)` (Backend/Store/SavedFile.swift:103)
-- `func reload()` (Backend/Store/SavedFile.swift:114)
-- `func remove()` (Backend/Store/SavedFile.swift:123)
-- `func reloadFromDisk()` (Backend/Store/SavedFile.swift:255)
-
-### SavedFileFormat (struct)
-
-Declared: `Backend/Store/SavedFile.swift:4`; extended: `Backend/Store/SavedFile.swift:9`, `Backend/Store/SavedFile.swift:16`
-
-Used by 7 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Settings/FileDefaults.swift` 1, `Backend/State/LibraryShelf.swift` 1, `Backend/Store/CredentialsFile.swift` 4, `Backend/Store/SavedFolder.swift` 2, `Debug/LibraryWriteProbes.swift` 1
-
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
-
-- `var encode: (Value) throws -> Data` (Backend/Store/SavedFile.swift:5)
-- `var decode: (Data) throws -> Value` (Backend/Store/SavedFile.swift:6)
-- `static var json: SavedFileFormat<Value>` (Backend/Store/SavedFile.swift:10)
-- `static func json<Stored: Codable & Sendable>( as stored: Stored.Type, save: (Value) -> Stored, load: (Stored) -> Value ) -> SavedFileFormat<Value>` (Backend/Store/SavedFile.swift:17)
-
-### SavedFileUnreadable (struct)
-
-Declared: `Backend/Store/SavedFile.swift:28`
-
-Used by 3 files: `Backend/Library/FavoritesStore.swift` 1, `Backend/Settings/FileDefaults.swift` 2, `Backend/Store/CredentialsFile.swift` 2
-
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
-
-### SavedFiles (enum)
-
-Declared: `Backend/Store/SavedFile.swift:42`
-
-Used by 6 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Store/AppDataRegistry.swift` 4, `Backend/Store/SavedFolder.swift` 6, `Backend/Store/StoreDisk.swift` 1, `Backend/Support/KeychainStore.swift` 1
-
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
-
-- `static let log` (Backend/Store/SavedFile.swift:43)
-- `static func report(_ short: String, _ detail: String)` (Backend/Store/SavedFile.swift:45)
-
-### SavedFolder (class)
-
-Declared: `Backend/Store/SavedFolder.swift:3`
-
-Used by 4 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
-
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
-
-- `init(directory: URL, format: SavedFileFormat<Value> = .json)` (Backend/Store/SavedFolder.swift:24)
-- `func url(_ name: String) -> URL` (Backend/Store/SavedFolder.swift:29)
-- `func value(_ name: String) -> Value?` (Backend/Store/SavedFolder.swift:40)
-- `func read(_ name: String) -> Read` (Backend/Store/SavedFolder.swift:45)
-- `func load(_ name: String) async -> Value?` (Backend/Store/SavedFolder.swift:70)
-- `func loadRead(_ name: String) async -> Read` (Backend/Store/SavedFolder.swift:74)
-- `func revise(_ name: String, _ change: (Value?) -> Value?)` (Backend/Store/SavedFolder.swift:78)
-- `func setAsideIfUnreadable(_ name: String)` (Backend/Store/SavedFolder.swift:95)
-- `func names() -> [String]` (Backend/Store/SavedFolder.swift:119)
-- `func exists(_ name: String) -> Bool` (Backend/Store/SavedFolder.swift:136)
-- `func save(_ value: Value, as name: String)` (Backend/Store/SavedFolder.swift:145)
-- `func remove(_ name: String)` (Backend/Store/SavedFolder.swift:149)
-- `func removeAll()` (Backend/Store/SavedFolder.swift:153)
-
-### SavedFolder.Read (enum)
-
-Declared: `Backend/Store/SavedFolder.swift:33`
-
-Used by 3 files: `Backend/History/HistoryChunks.swift` 1, `Backend/History/HistoryStore.swift` 1, `Backend/Store/SavedFile.swift` 2
-
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
-
-Cases: missing, found, unreadable, unreachable
-
-### SavedMoveLog (enum)
-
-Declared: `Backend/Store/SavedFile.swift:31`
-
-Used by 5 files: `Backend/Library/FavoritesStore.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1
-
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, StableJSON, TouchLog, Work
-
-- `static func log(_ old: String, _ file: String, ok: Bool)` (Backend/Store/SavedFile.swift:34)
 
 ### Store (class)
 
@@ -509,12 +338,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
-### backupURL (3 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:86`, `Backend/Store/AppDataRegistry.swift:285`
-- SavedFile: `Backend/Store/SavedFile.swift:70`
-- SealedPlace: `Core/Store/SealedPlace.swift:14`
-
 ### cached (9 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
@@ -531,13 +354,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:14`
 - ImageStore: `Backend/Store/ImageStore.swift:330`
-
-### changes (4 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:210`, `Backend/Store/AppDataRegistry.swift:287`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
-- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
-- LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
 ### colors (4 types)
 
@@ -592,11 +408,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:4`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:370`
 
-### exists (2 types)
-
-- LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:237`
-- SavedFolder: `Backend/Store/SavedFolder.swift:136`
-
 ### file (6 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
@@ -613,24 +424,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:55`
 - StoreKey: `Backend/Store/Cache.swift:4`
 - String: `Backend/Store/Cache.swift:8`
-
-### fileURL (4 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:94`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
-- PreloadStore: `Backend/Playback/PreloadStore.swift:26`
-
-### folder (8 types)
-
-- ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:73`
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
-- HistoryChunks: `Backend/History/HistoryChunks.swift:5`
-- PreloadStore: `Backend/Playback/PreloadStore.swift:4`
-- ScreenPictures: `Debug/ScreenPictures.swift:7`
-- SealedPlace: `Core/Store/SealedPlace.swift:4`
 
 ### image (20 types)
 
@@ -672,22 +465,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:108`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
-### kind (13 types)
-
-- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/Store/AppDataRegistry.swift:23`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
-- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
-- LibraryOperation: `Core/History/HistoryModels.swift:93`
-- LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
-- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
-- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
-- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
-- SessionOrigin: `Core/History/ListeningSession.swift:6`
-- StatsGraphView: `Views/Stats/StatsGraph.swift:90`
-- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
-
 ### label (24 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
@@ -715,12 +492,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
 
-### live (3 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:17`
-- SealedPlace: `Core/Store/SealedPlace.swift:6`
-- SocialPerson: `Views/Social/SocialSample.swift:12`
-
 ### load (15 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
@@ -732,29 +503,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/Store/SavedFolder.swift:70`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
-
-### log (5 types)
-
-- FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1083`
-- SavedFiles: `Backend/Store/SavedFile.swift:43`
-- SavedMoveLog: `Backend/Store/SavedFile.swift:34`
-- TouchLog: `Debug/TouchLog.swift:49`
-
-### names (6 types)
-
-- AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:4`
-- ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
-- SavedFolder: `Backend/Store/SavedFolder.swift:119`
-- SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### object (3 types)
 
@@ -814,7 +568,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/Store/SavedFolder.swift:45`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:55`
 
@@ -823,17 +577,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:244`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:16`
-
-### reload (3 types)
-
-- FileDefaults: `Backend/Settings/FileDefaults.swift:57`
-- LibraryWriter: `Backend/State/LibraryState.swift:78`
-- SavedFile: `Backend/Store/SavedFile.swift:114`
-
-### reloadFromDisk (2 types)
-
-- AppDataFile: `Backend/Store/AppDataRegistry.swift:4`
-- SavedFile: `Backend/Store/SavedFile.swift:255`
 
 ### remove (13 types)
 
@@ -846,8 +589,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/Store/SavedFile.swift:123`
-- SavedFolder: `Backend/Store/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
@@ -855,14 +598,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/Store/SavedFolder.swift:153`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
-
-### report (3 types)
-
-- CreateService: `Backend/Create/CreateService.swift:496`
-- PlainReason: `Core/Playback/PlainReason.swift:11`
-- SavedFiles: `Backend/Store/SavedFile.swift:45`
 
 ### restore (8 types)
 
@@ -879,11 +616,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Store: `Backend/Store/Cache.swift:143`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
-
-### revert (2 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:257`, `Backend/Store/AppDataRegistry.swift:291`
-- PlaylistMerge: `Backend/History/PlaylistMerge.swift:31`
 
 ### row (6 types)
 
@@ -910,8 +642,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/Store/SavedFile.swift:94`
-- SavedFolder: `Backend/Store/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:94`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
 ### saved (10 types)
 
@@ -974,13 +706,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
-### snapshot (4 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:214`, `Backend/Store/AppDataRegistry.swift:288`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:72`, `Backend/Search/AppleSearchRanking.swift:184`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:32`
-- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:23`
-
 ### source (5 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:16`
@@ -1021,24 +746,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:31`
 - ImageSource: `Backend/Store/ImageStore.swift:21`
 
-### tracked (2 types)
-
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:8`, `Backend/Store/AppDataRegistry.swift:74`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:248`
-
-### update (2 types)
-
-- HistoryChunks: `Backend/History/HistoryChunks.swift:41`
-- SavedFile: `Backend/Store/SavedFile.swift:103`
-
 ### value (15 types)
 
 - LRUCache: `Backend/Store/LRUCache.swift:17`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/Store/SavedFile.swift:90`
-- SavedFolder: `Backend/Store/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:90`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
@@ -1067,20 +782,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### watch (8 types)
-
-- ActivityFeed: `Backend/Support/WorkActivity.swift:252`
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:203`
-- FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:42`, `Backend/State/LibraryState.swift:48`
-- LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:424`
-- PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
-- PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:236`
-
 ### write (3 types)
 
-- AppDataRegistry: `Backend/Store/AppDataRegistry.swift:229`, `Backend/Store/AppDataRegistry.swift:289`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
 - Work.Lane: `Backend/Work/Work.swift:38`
 
