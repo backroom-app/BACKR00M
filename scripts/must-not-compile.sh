@@ -4,6 +4,16 @@ cd "${AMR_GUARD_ROOT:-$here/..}" || exit 1
 command -v swift >/dev/null 2>&1 || exec "$here/skip-step.sh" "must-not-compile: no swift, skipped"
 cases=Tests/MustNotCompile
 [ -s "$cases/expected.tsv" ] || { echo "must-not-compile: $cases/expected.tsv is missing or empty"; exit 1; }
+shadows=Backroom/Core/Shared/Unavailable.swift
+if [ -f "$shadows" ]; then
+  for name in $(awk '/@available\(\*, unavailable/ { if (match($0, /\) *(func|typealias|var|let) [A-Za-z_][A-Za-z0-9_]*/)) line = substr($0, RSTART); else getline line; if (match(line, /(func|typealias|var|let) [A-Za-z_][A-Za-z0-9_]*/)) { s = substr(line, RSTART, RLENGTH); sub(/^[a-z]+ /, "", s); print s } else print "?unreadable" }' "$shadows"); do
+    grep -qE "'$name(\\(\\))?' is unavailable" "$cases/expected.tsv" || { echo "must-not-compile: $name is stopped in $shadows but no row of expected.tsv proves it"; exit 1; }
+  done
+fi
+while IFS='	' read -r name want platform; do
+  [ -n "$name" ] || continue
+  [ -f "$cases/$name" ] || { echo "must-not-compile: expected.tsv names $name, which is missing"; exit 1; }
+done < "$cases/expected.tsv"
 tmpdir=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmpdir"' EXIT
 mkdir -p "$tmpdir/pkg/Backroom" || exit 1
