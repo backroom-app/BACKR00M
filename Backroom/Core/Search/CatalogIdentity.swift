@@ -11,10 +11,8 @@ enum CatalogMerge {
     }
 
     static func leadingArtist(_ raw: String) -> String {
-        let markers = [" & ", ", ", " feat. ", " feat ", " ft. ", " ft ",
-                       " featuring ", " with ", " x "]
-        let earliest = markers.compactMap { raw.range(of: $0, options: .caseInsensitive)?.lowerBound }.min()
-        return raw[..<(earliest ?? raw.endIndex)].trimmingCharacters(in: .whitespaces)
+        let lead = ArtistCredit(raw).lead
+        return lead.isEmpty ? raw.trimmingCharacters(in: .whitespaces) : lead
     }
 
     static func guestCreditBase(of credit: String, among credits: [String]) -> String? {
@@ -359,9 +357,11 @@ enum RecordingPick {
     }
 
     private static func sharesArtist(_ song: Song, _ candidate: Song) -> Bool {
-        let leadArtist = wanted(CatalogMerge.leadingArtist(song.artist))
-        guard !leadArtist.isEmpty else { return true }
-        return leadArtist.isSubset(of: words(candidate.artist).union(words(candidate.title)))
+        let credit = ArtistCredit(song.artist)
+        guard !credit.isEmpty else { return true }
+        if credit.matches(ArtistCredit(candidate.artist)) { return true }
+        let leadArtist = wanted(credit.lead)
+        return !leadArtist.isEmpty && leadArtist.isSubset(of: words(candidate.title))
     }
 
     private static func score(_ song: Song, _ candidate: Song) -> Int {
@@ -372,7 +372,8 @@ enum RecordingPick {
 
         var score = 0
         score += queryTitle.intersection(candidateTitle).count
-        score += queryArtist.intersection(candidateArtist.union(candidateTitle)).count * 2
+        let credited = ArtistCredit(song.artist).matches(ArtistCredit(candidate.artist))
+        score += (credited ? queryArtist.count : queryArtist.intersection(candidateArtist.union(candidateTitle)).count) * 2
 
         return score - unwantedWords(song, candidate) * 3
     }

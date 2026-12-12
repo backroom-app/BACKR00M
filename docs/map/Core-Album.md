@@ -1,0 +1,165 @@
+# Core-Album
+
+Folder `Backroom/Core/Album`: 2 files, 4 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Uses types from: Core-Shared (1).
+
+Its types are used from: Views-Album (4), Views-Artist (1).
+
+## Files
+
+- `Core/Album/AlbumDockPath.swift`: AlbumDockPath
+- `Core/Album/AlbumShelf.swift`: AlbumShelf, AlbumShelfOrder, PagerArrows
+
+## Types
+
+### AlbumDockPath (enum)
+
+Declared: `Core/Album/AlbumDockPath.swift:3`
+
+Used by 1 files: `Views/Album/AlbumRowDownloads.swift` 4
+
+- `static func start(_ home: CGPoint, dock: CGRect) -> CGPoint` (Core/Album/AlbumDockPath.swift:4)
+- `static func point(from: CGPoint, to: CGPoint, progress: CGFloat) -> CGPoint` (Core/Album/AlbumDockPath.swift:8)
+- `static func glass(from start: CGSize, to end: CGSize, progress: CGFloat) -> CGSize` (Core/Album/AlbumDockPath.swift:12)
+- `static func labelShare(_ progress: CGFloat) -> CGFloat` (Core/Album/AlbumDockPath.swift:18)
+
+### AlbumShelf (struct)
+
+Declared: `Core/Album/AlbumShelf.swift:3`
+
+Used by 1 files: `Views/Album/OnlineAlbumView.swift` 5
+
+Uses: AlbumShelfOrder, PagerArrows, PagerPages
+
+- `let entries: [Entry]` (Core/Album/AlbumShelf.swift:4)
+- `let index: Int` (Core/Album/AlbumShelf.swift:5)
+- `init(_ entries: [Entry], at index: Int)` (Core/Album/AlbumShelf.swift:7)
+- `init?(_ entries: [Entry], opening id: String, by key: (Entry) -> String)` (Core/Album/AlbumShelf.swift:12)
+- `var arrows: PagerArrows` (Core/Album/AlbumShelf.swift:17)
+
+### AlbumShelfOrder (enum)
+
+Declared: `Core/Album/AlbumShelf.swift:33`
+
+Used by 2 files: `Views/Album/OnlineAlbumView.swift` 3, `Views/Artist/OnlineArtistView.swift` 2
+
+Uses: AlbumShelf, PagerArrows, PagerPages
+
+- `static func releases<Item>(_ items: [Item], id: (Item) -> String, versions: (Item) -> [Item]) -> [Item]` (Core/Album/AlbumShelf.swift:34)
+- `static func oneEach<Item>(_ items: [Item], keeping kept: Set<String>, id: (Item) -> String, name: (Item) -> String, isExplicit: (Item) -> Bool) -> [Item]` (Core/Album/AlbumShelf.swift:45)
+
+### PagerArrows (struct)
+
+Declared: `Core/Album/AlbumShelf.swift:20`
+
+Used by 1 files: `Views/Album/OnlineAlbumView.swift` 3
+
+Uses: AlbumShelf, AlbumShelfOrder, PagerPages
+
+- `var back` (Core/Album/AlbumShelf.swift:21)
+- `var forward` (Core/Album/AlbumShelf.swift:22)
+- `static let none` (Core/Album/AlbumShelf.swift:24)
+- `static func at(_ index: Int, count: Int) -> PagerArrows` (Core/Album/AlbumShelf.swift:26)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### arrows (2 types)
+
+- AlbumShelf: `Core/Album/AlbumShelf.swift:17`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:306`
+
+### at (12 types)
+
+- HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
+- Lantern.Mark: `Backend/Support/Lantern.swift:53`
+- LibraryOperation: `Core/History/HistoryModels.swift:94`
+- LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
+- NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- PagerArrows: `Core/Album/AlbumShelf.swift:26`
+- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:79`
+- RevisionHeader: `Core/History/HistoryModels.swift:65`
+- SessionPlace: `Core/History/ListeningSession.swift:25`
+- SessionPlay: `Core/History/ListeningSession.swift:17`
+- UndoLink: `Core/History/HistoryModels.swift:122`
+
+### back (2 types)
+
+- PagerArrows: `Core/Album/AlbumShelf.swift:21`
+- TourController: `Views/Onboarding/Tour.swift:121`
+
+### entries (6 types)
+
+- AlbumShelf: `Core/Album/AlbumShelf.swift:4`
+- CacheRow: `Backend/Support/WorkActivity.swift:214`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:686`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:21`
+- ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
+
+### forward (2 types)
+
+- PagerArrows: `Core/Album/AlbumShelf.swift:22`
+- RealFFT: `Backend/Clean/CleanAudio.swift:126`
+
+### glass (4 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:12`
+- BottomStack: `Core/Shared/BottomStack.swift:73`
+- LoadingRing: `Core/Shared/LoadingRing.swift:38`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:64`
+
+### index (5 types)
+
+- AlbumShelf: `Core/Album/AlbumShelf.swift:5`
+- ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
+- RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
+- StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
+- TourController: `Views/Onboarding/Tour.swift:84`
+
+### none (3 types)
+
+- PagerArrows: `Core/Album/AlbumShelf.swift:24`
+- PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:14`
+
+### point (2 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:8`
+- LoadingRing: `Core/Shared/LoadingRing.swift:76`
+
+### releases (3 types)
+
+- AlbumShelfOrder: `Core/Album/AlbumShelf.swift:34`
+- ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:47`
+- OnlineAlbum: `Views/Album/OnlineAlbumView.swift:354`
+
+### start (24 types)
+
+- AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
+- AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
+- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
+- AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- CleanFade: `Core/Clean/CleanPlan.swift:18`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:22`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
+- HeardWord: `Core/Clean/CleanPlan.swift:5`
+- ImageStore: `Backend/Store/ImageStore.swift:249`
+- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
+- LyricWord: `Core/Models/MusicModels.swift:156`
+- NetworkPath: `Backend/Playback/NetworkPath.swift:51`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
+- PlaySession: `Core/History/PlaySessions.swift:7`
+- ScreenLaunch: `Debug/ScreenLaunch.swift:54`
+- ScreenPictures: `Debug/ScreenPictures.swift:23`
+- ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
+- SocialListening: `Views/Social/SocialProfile.swift:308`
+- StatsDay: `Views/Stats/StatsGraph.swift:11`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
+- TourController: `Views/Onboarding/Tour.swift:106`

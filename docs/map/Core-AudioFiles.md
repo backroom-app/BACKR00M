@@ -1,0 +1,128 @@
+# Core-AudioFiles
+
+Folder `Backroom/Core/AudioFiles`: 2 files, 5 types, 16 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+
+Its types are used from: Backend-AudioFiles (2), Backend-Library (1).
+
+## Files
+
+- `Core/AudioFiles/FLACTags.swift`: FLACMetadata, FLACMetadata.Block, FLACTags
+- `Core/AudioFiles/FramedAudioCut.swift`: FramedAudioCut, FramedAudioCut.Unreadable
+
+## Types
+
+### FLACMetadata (enum)
+
+Declared: `Core/AudioFiles/FLACTags.swift:3`
+
+Used by 2 files: `Backend/AudioFiles/AudioFileFormat.swift` 1, `Core/AudioFiles/FramedAudioCut.swift` 2
+
+Uses: FLACTags
+
+- `static func id3v2Length<Bytes: RandomAccessCollection<UInt8>>(_ bytes: Bytes) -> Int where Bytes.Index == Int` (Core/AudioFiles/FLACTags.swift:10)
+- `static func blocks<Bytes: RandomAccessCollection<UInt8>>(_ bytes: Bytes) -> (blocks: [Block], audioStart: Int)?` (Core/AudioFiles/FLACTags.swift:18)
+- `static func bitsPerSample(_ data: Data) -> Int?` (Core/AudioFiles/FLACTags.swift:37)
+
+### FLACMetadata.Block (struct)
+
+Declared: `Core/AudioFiles/FLACTags.swift:4`
+
+Used by: no other file.
+
+Uses: FLACTags
+
+- `let type: UInt8` (Core/AudioFiles/FLACTags.swift:5)
+- `let isLast: Bool` (Core/AudioFiles/FLACTags.swift:6)
+- `let body: Range<Int>` (Core/AudioFiles/FLACTags.swift:7)
+
+### FLACTags (struct)
+
+Declared: `Core/AudioFiles/FLACTags.swift:45`
+
+Used by 1 files: `Backend/Library/LibraryScanner.swift` 1
+
+Uses: FLACMetadata, FLACMetadata.Block
+
+- `private(set) var fields: [String: String]` (Core/AudioFiles/FLACTags.swift:46)
+- `private(set) var picture: Data?` (Core/AudioFiles/FLACTags.swift:47)
+- `subscript(_ names: String...) -> String?` (Core/AudioFiles/FLACTags.swift:49)
+- `static func read(_ url: URL) -> FLACTags?` (Core/AudioFiles/FLACTags.swift:53)
+- `static func parse(_ data: Data) -> FLACTags?` (Core/AudioFiles/FLACTags.swift:58)
+
+### FramedAudioCut (enum)
+
+Declared: `Core/AudioFiles/FramedAudioCut.swift:3`
+
+Used by 1 files: `Backend/AudioFiles/SilenceTrimmer.swift` 1
+
+Uses: FLACMetadata
+
+- `static func cut(_ data: Data, ext: String, keepFrom start: Double, to end: Double) throws -> Data` (Core/AudioFiles/FramedAudioCut.swift:14)
+- `static func crc8(_ bytes: ArraySlice<UInt8>) -> UInt8` (Core/AudioFiles/FramedAudioCut.swift:41)
+- `static func crc16(_ bytes: ArraySlice<UInt8>) -> UInt16` (Core/AudioFiles/FramedAudioCut.swift:50)
+
+### FramedAudioCut.Unreadable (struct)
+
+Declared: `Core/AudioFiles/FramedAudioCut.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: FLACMetadata
+
+- `let why: String` (Core/AudioFiles/FramedAudioCut.swift:5)
+- `var errorDescription: String?` (Core/AudioFiles/FramedAudioCut.swift:6)
+
+## Same name in several places
+
+Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### errorDescription (8 types)
+
+- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:772`
+- PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
+- PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- SearchError: `Backend/Search/SearchProvider.swift:188`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
+
+### fields (3 types)
+
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:72`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:46`
+- SocialFriends: `Backend/Create/SocialFriends.swift:126`
+
+### parse (5 types)
+
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:188`, `Backend/Search/AppleSearchRanking.swift:192`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:58`
+- LRCParser: `Core/Lyrics/LRCParser.swift:4`
+- TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
+
+### picture (5 types)
+
+- FLACTags: `Core/AudioFiles/FLACTags.swift:47`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:46`
+- PictureNest: `Core/Shared/Picture.swift:13`
+- SongCover.Shown: `Core/Artwork/SongCover.swift:25`
+- View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
+
+### read (10 types)
+
+- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- CleanAudio: `Backend/Clean/CleanAudio.swift:26`
+- CoverColors: `Backend/Library/CoverColors.swift:48`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:53`
+- KeychainStore: `Backend/Support/KeychainStore.swift:114`
+- LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
+- SavedFolder: `Backend/Store/SavedFolder.swift:45`
+- StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- Work.Lane: `Backend/Support/Work.swift:53`
+
+### type (2 types)
+
+- FLACMetadata.Block: `Core/AudioFiles/FLACTags.swift:5`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:27`
