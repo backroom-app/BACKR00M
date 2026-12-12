@@ -778,7 +778,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (6 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -821,7 +821,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
 - LibraryState: `Backend/State/LibraryState.swift:255`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
@@ -1006,7 +1006,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### gap (7 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:332`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:324`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
@@ -1256,7 +1256,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:227`
+- ImageStore: `Backend/Artwork/ImageStore.swift:228`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -1288,7 +1288,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:369`
+- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
@@ -1296,7 +1296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:70`
+- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
@@ -1381,7 +1381,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
