@@ -20,3 +20,32 @@ typealias NSCondition = Foundation.NSCondition
 
 @available(*, unavailable, message: "background work goes through Work.background / Work.later (Backend/Support/Work.swift)")
 typealias OperationQueue = Foundation.OperationQueue
+
+#if canImport(Security)
+import Security
+
+@available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
+func SecItemAdd(_ attributes: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus { errSecUnimplemented }
+
+@available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
+func SecItemUpdate(_ query: CFDictionary, _ attributesToUpdate: CFDictionary) -> OSStatus { errSecUnimplemented }
+
+@available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
+func SecItemCopyMatching(_ query: CFDictionary, _ result: UnsafeMutablePointer<CFTypeRef?>?) -> OSStatus { errSecUnimplemented }
+
+@available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
+func SecItemDelete(_ query: CFDictionary) -> OSStatus { errSecUnimplemented }
+
+@available(*, unavailable, message: "Keychain items are read and written only by KeychainStore (Backend/Support/KeychainStore.swift)")
+let kSecClass: CFString = Security.kSecClass
+#endif
+
+#if canImport(CryptoKit)
+import CryptoKit
+
+@available(*, unavailable, message: "sealing happens only in KeychainStore and CredentialsFile; hashing goes through Hashing")
+typealias SymmetricKey = CryptoKit.SymmetricKey
+
+@available(*, unavailable, message: "sealing happens only in KeychainStore and CredentialsFile; hashing goes through Hashing")
+typealias AES = CryptoKit.AES
+#endif

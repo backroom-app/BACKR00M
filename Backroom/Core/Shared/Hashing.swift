@@ -41,7 +41,11 @@ enum ModuleHash: String {
     }
 
     func hmac(_ data: Data, key: Data) -> Data? {
+        #if canImport(CryptoKit)
+        let key = CryptoKit.SymmetricKey(data: key)
+        #else
         let key = SymmetricKey(data: key)
+        #endif
         return switch self {
         case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))
         case .sha256: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))
