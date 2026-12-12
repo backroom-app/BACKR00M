@@ -69,6 +69,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var memory: LRUCache<Key, Entry>
     private var loads: [Key: Running] = [:]
     private var asks = NewestByKey<Key>()
+    private var notSaved: Set<Key> = []
+    private var writes = 0
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
@@ -142,8 +144,9 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func restoring(_ key: Key) async -> StoreRestore<Value> {
+        let written = writes
         var read = false
-        if policy.persistence == .disk, memory.peek(key) == nil {
+        if policy.persistence == .disk, memory.peek(key) == nil, !notSaved.contains(key) {
             let disk = disk
             let before = clears
             let saved = await Work.io.read({ disk.read(key) })
@@ -153,6 +156,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             }
         }
         if let value = memory.peek(key)?.value { return .found(value) }
+        if !read, policy.persistence == .disk, writes == written { notSaved.insert(key) }
         return read ? .dropped : .notSaved
     }
 
@@ -163,6 +167,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     private func keep(_ value: Value, for key: Key) {
+        writes += 1
+        notSaved.remove(key)
         let now = Date()
         memory.set(Entry(value: value, stamped: now), for: key)
         guard policy.persistence == .disk, policy.shouldSave(value) else { return }
@@ -172,6 +178,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     func invalidate(_ key: Key) {
         clears += 1
+        writes += 1
+        notSaved.remove(key)
         loads[key] = nil
         asks.forget(key)
         memory.removeValue(forKey: key)
@@ -182,6 +190,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     func invalidateAll() {
         clears += 1
+        writes += 1
+        notSaved = []
         loads = [:]
         asks = NewestByKey<Key>()
         memory = LRUCache(limit: policy.memoryLimit)
