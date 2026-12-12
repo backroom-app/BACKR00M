@@ -16,7 +16,7 @@ enum DefaultModules {
         Module(id: "web-catalog", url: ModuleMoves.webCatalog),
     ]
 
-    static func plan(installed: [String], offered: [String], busy: Bool) -> Plan {
+    static func plan(installed: [String], hasModuleList: Bool, offered: [String], busy: Bool) -> Plan {
         let named = offered.map { entry in all.first { $0.url == entry }?.id ?? entry }
         let onPhone = all.map(\.id).filter(installed.contains)
         let nowOffered = (named + onPhone).reduce(into: [String]()) { list, id in

@@ -64,6 +64,7 @@ final class ModuleRegistry: ObservableObject {
     func warmUp() {
         guard !isLoaded else { return }
         isLoaded = true
+        let hasModuleList = [Self.recordsFile.url, Self.recordsFile.backupURL].contains { FileManager.default.fileExists(atPath: $0.path) }
         let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
             if let script = scriptURL(id: record.moduleID) { try? FileManager.default.removeItem(at: script) }
@@ -108,7 +109,7 @@ final class ModuleRegistry: ObservableObject {
         failedToLoad = failed
         applyTracker()
         #if DEBUG
-        installDefaults(installed: records.map(\.moduleID))
+        installDefaults(installed: records.map(\.moduleID), hasModuleList: hasModuleList)
         #endif
     }
 
@@ -116,8 +117,8 @@ final class ModuleRegistry: ObservableObject {
     private static let offeredKey = "AMRDefaultModulesOffered.v1"
     private var installingDefaults = false
 
-    private func installDefaults(installed: [String]) {
-        let plan = DefaultModules.plan(installed: installed,
+    private func installDefaults(installed: [String], hasModuleList: Bool) {
+        let plan = DefaultModules.plan(installed: installed, hasModuleList: hasModuleList,
                                        offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? [],
                                        busy: installingDefaults)
         FileDefaults.shared.set(plan.offered, forKey: Self.offeredKey)
