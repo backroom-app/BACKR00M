@@ -92,12 +92,3 @@ enum MediaLibrary {
         }
     }
 }
-
-struct PlaylistState: Equatable, Sendable {
-    var name: String
-    var items: [String]
-}
-
-struct LibraryOperation {
-    enum Kind: Sendable { case undo, restore }
-}
