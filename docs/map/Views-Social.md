@@ -1757,7 +1757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -1837,7 +1837,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rank (5 types)
 
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
-- SearchService: `Backend/Search/SearchService.swift:774`
+- SearchService: `Backend/Search/SearchService.swift:775`
 - SocialChartRow: `Views/Social/SocialProfile.swift:689`
 - SocialRank: `Views/Social/SocialProfile.swift:679`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
@@ -2009,7 +2009,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -2077,12 +2077,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:540`
+- ContentView: `App/ContentView.swift:546`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:87`
-- OnlineArtist: `Backend/Search/SearchProvider.swift:116`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineArtist: `Backend/Search/SearchProvider.swift:101`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:8`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
@@ -2121,7 +2121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracks (16 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:667`
-- AlbumTrackList: `Backend/Search/SearchProvider.swift:107`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
@@ -2133,7 +2133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:264`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:365`
+- SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
@@ -2154,8 +2154,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warm (4 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:879`
-- CoverColors: `Backend/Library/CoverColors.swift:23`
+- ArtistPageLink: `Backend/Search/SearchService.swift:882`
+- CoverColors: `Backend/Library/CoverColors.swift:22`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

@@ -251,12 +251,12 @@ Uses: AudioEnvelope, BackdropBlurMask, BackdropTextures, BackdropTuning, Backdro
 
 - `init?(device: MTLDevice, pixelFormat: MTLPixelFormat, displayScale: Float)` (Views/NowPlaying/BackdropEngine.swift:191)
 - `func prepareArtwork(key: String, image: UIImage?)` (Views/NowPlaying/BackdropEngine.swift:355)
-- `func setAudioEnvelope(_ e: AudioEnvelope?)` (Views/NowPlaying/BackdropEngine.swift:416)
-- `func syncPlayback(playing: Bool, time: Double? = nil)` (Views/NowPlaying/BackdropEngine.swift:427)
-- `func setPinchTarget(_ v: Float)` (Views/NowPlaying/BackdropEngine.swift:437)
-- `func finishCrossfade()` (Views/NowPlaying/BackdropEngine.swift:443)
-- `func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize)` (Views/NowPlaying/BackdropEngine.swift:753)
-- `func draw(in view: MTKView)` (Views/NowPlaying/BackdropEngine.swift:1385)
+- `func setAudioEnvelope(_ e: AudioEnvelope?)` (Views/NowPlaying/BackdropEngine.swift:414)
+- `func syncPlayback(playing: Bool, time: Double? = nil)` (Views/NowPlaying/BackdropEngine.swift:425)
+- `func setPinchTarget(_ v: Float)` (Views/NowPlaying/BackdropEngine.swift:435)
+- `func finishCrossfade()` (Views/NowPlaying/BackdropEngine.swift:441)
+- `func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize)` (Views/NowPlaying/BackdropEngine.swift:747)
+- `func draw(in view: MTKView)` (Views/NowPlaying/BackdropEngine.swift:1379)
 - `nonisolated static func rgbToHSV(_ c: SIMD4<Float>) -> (x: Double, y: Double, z: Double)` (Views/NowPlaying/BackdropRenderer+Analysis.swift:27)
 - `nonisolated static func hsvToRGB(h: Double, s: Double, v: Double) -> SIMD3<Float>` (Views/NowPlaying/BackdropRenderer+Analysis.swift:42)
 - `nonisolated(unsafe) static var decodedLuma: Float` (Views/NowPlaying/BackdropRenderer+Analysis.swift:71)
@@ -1796,7 +1796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:317`
+- SearchService: `Backend/Search/SearchService.swift:318`
 - ShareText: `Core/Shared/ShareText.swift:6`
 - SongShown: `Core/SongState/SongState.swift:34`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:6`
@@ -1921,7 +1921,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
-- ArtistPageLink: `Backend/Search/SearchService.swift:858`
+- ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
@@ -2018,7 +2018,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:326`
+- Shelf: `Backend/Store/Cache.swift:330`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -2528,7 +2528,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
 - SocialPage: `Views/Social/SocialView.swift:66`
 - SocialPageHost: `Views/Social/SocialView.swift:133`
@@ -2662,7 +2662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:48`
+- CoverColors: `Backend/Library/CoverColors.swift:45`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -2697,7 +2697,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### score (2 types)
 
-- SearchRelevance: `Backend/Search/SearchProvider.swift:365`
+- SearchRelevance: `Backend/Search/SearchProvider.swift:350`
 - SongComment: `Views/NowPlaying/SongComments.swift:20`
 
 ### set (11 types)
@@ -2837,7 +2837,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceLabel (2 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:336`
+- MediaItem: `Backend/Search/SearchProvider.swift:321`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
 
 ### state (8 types)
@@ -2950,7 +2950,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:258`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 
 ### videoPlayer (2 types)
