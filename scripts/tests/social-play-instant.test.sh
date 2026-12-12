@@ -1,13 +1,26 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-app=Backroom
+app=$PWD/Backroom
 fail=0
+finder=$app/Backend/Create/SocialSongFinder.swift
 play=$(awk '/^enum SocialPlay/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Social/SocialSample.swift)
-[[ $play == *'Store<String, MediaItem>'* ]] || { print "FAIL a friend's song found once is kept (a Store of found songs), so tapping it again never searches Apple's catalog again"; fail=1 }
+[[ -f $finder ]] || { print "FAIL a friend's song is found by one Backend type, SocialSongFinder ($finder), not inside a view file"; fail=1 }
+[[ $play == *'Store<'* || $play == *'ITunesProvider'* || $play == *'LocalSearchIndex'* ]] && { print "FAIL SocialPlay keeps or searches songs itself: the order lives in SocialSongFinder, decided by SocialSongFind (Core)"; fail=1 }
 body=$(print -r -- "$play" | awk '/static func play\(_ song: SocialSong\)/ {on=1} on {print} on && /^    }/ {exit}')
-[[ $body == *'StartPlayback.song('* && $body == *'.cached('* ]] || { print "FAIL a friend's song that is already found starts at once (StartPlayback.song with the kept item), with no lookup first"; fail=1 }
-[[ $play == *'static func warm('* ]] || { print "FAIL SocialPlay.warm looks songs up before they are tapped"; fail=1 }
+[[ $body == *'SocialSongFinder.ready('* && $body == *'StartPlayback.song('* ]] || { print "FAIL a friend's song that is already found starts at once (SocialSongFinder.ready, then StartPlayback.song), with no lookup first"; fail=1 }
+warm=$(print -r -- "$play" | awk '/static func warm\(/ {on=1} on {print} on && /^    }/ {exit}')
+[[ $warm == *'async'* && $warm == *'await SocialSongFinder.warm('* ]] || { print "FAIL SocialPlay.warm is async and awaits SocialSongFinder.warm, so leaving the profile stops the lookups"; fail=1 }
+[[ $warm == *'Task {'* || $warm == *'Task.detached'* ]] && { print "FAIL SocialPlay.warm starts a task of its own, which leaving the profile does not stop"; fail=1 }
 page=$(awk '/^struct SocialProfilePage/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Social/SocialProfile.swift)
-[[ $page == *'SocialPlay.warm(profile.favorites)'* ]] || { print "FAIL a profile looks its favorites up as it opens (SocialPlay.warm(profile.favorites)), so the first tap plays at once"; fail=1 }
+[[ $page == *'.task(id: profile.favorites.map(\.id)) { await SocialPlay.warm(profile.favorites) }'* ]] || { print "FAIL a profile looks its favorites up as it opens and stops when it closes (.task awaiting SocialPlay.warm)"; fail=1 }
+if [[ -f $finder ]]; then
+  found=$(cat $finder)
+  for rule in 'SocialSongFind.source(' 'SocialSongFind.pick(' 'SocialSongFind.warming(' 'limit: SocialSongFind.searchSize'; do
+    [[ $found == *"$rule"* ]] || { print "FAIL SocialSongFinder does not follow the Core rule ($rule)"; fail=1 }
+  done
+  [[ $found == *'case .doubted'*'invalidate('* ]] || { print "FAIL a doubted kept match is not dropped before the next search (case .doubted, then invalidate)"; fail=1 }
+  [[ $found == *'Task.isCancelled'* || $found == *'checkCancellation'* ]] || { print "FAIL SocialSongFinder.warm keeps searching after the profile closes (no cancellation check)"; fail=1 }
+  [[ $found == *'Task {'* || $found == *'Task.detached'* ]] && { print "FAIL SocialSongFinder starts a task of its own, which leaving the profile does not stop"; fail=1 }
+fi
 [[ $fail -eq 0 ]] && print "social-play-instant: ok"
 exit $fail
