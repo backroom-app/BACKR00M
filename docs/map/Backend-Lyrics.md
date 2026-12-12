@@ -244,8 +244,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### outcome (4 types)
 
-- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:14`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:5`
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 

@@ -277,7 +277,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### photo (3 types)
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:138`, `Core/Search/ArtistPhotoRules.swift:143`, `Core/Search/ArtistPhotoRules.swift:148`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:29`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:30`
 - TrackerArtistPhotos: `Views/Trackers/TrackerArtistPhotos.swift:6`
 
 ### playable (2 types)

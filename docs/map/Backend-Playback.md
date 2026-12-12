@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Playback`: 18 files, 25 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Library (6), Backend-Artwork (4), Backend-Settings (4), Core-Search (4), Backend-Downloads (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Core-Library (2), App (1), Backend-History (1), Backend-Support (1), Core-Artwork (1), Core-Shared (1), Core-Work (1), Views-Album (1), Views-NowPlaying (1).
+Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Library (6), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), App (1), Backend-History (1), Core-Artwork (1), Core-Shared (1), Core-Work (1), Views-Album (1), Views-NowPlaying (1).
 
 Its types are used from: Views-NowPlaying (24), Views-Album (12), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
@@ -290,7 +290,7 @@ Declared: `Backend/Playback/RangedDownload.swift:10`
 
 Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
 
-Uses: ArtworkDownload, DiskSpace, Locked, RangeTotal, SongDownload, StreamAssetLoader
+Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, SongDownload, StreamAssetLoader
 
 - `static func download(from url: URL, to dest: URL, progress: ((Double) -> Void)? = nil) async throws -> URL` (Backend/Playback/RangedDownload.swift:72)
 
@@ -300,7 +300,7 @@ Declared: `Backend/Playback/RangedDownload.swift:11`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtworkDownload, DiskSpace, Locked, RangeTotal, SongDownload, StreamAssetLoader
+Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, SongDownload, StreamAssetLoader
 
 - `let description: String` (Backend/Playback/RangedDownload.swift:12)
 
@@ -329,7 +329,7 @@ Declared: `Backend/Playback/RangedDownload.swift:128`
 
 Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 2
 
-Uses: ArtworkDownload, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLoader
+Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLoader
 
 - `static func fileExtension(for url: URL) -> String` (Backend/Playback/RangedDownload.swift:129)
 - `static func file(from url: URL, to dest: URL, progress: ((Double) -> Void)? = nil) async throws -> URL` (Backend/Playback/RangedDownload.swift:133)
@@ -989,8 +989,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
