@@ -74,8 +74,7 @@ final class PlaylistStore: ObservableObject {
         }
     }
 
-    @discardableResult
-    func create(id: UUID, name: String) -> UserPlaylist {
+    func create(_: LibraryWrite, id: UUID, name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let playlist = UserPlaylist(
             id: id,
@@ -87,10 +86,9 @@ final class PlaylistStore: ObservableObject {
         playlists.append(playlist)
         persist()
         HistoryStore.shared.record(.create, [(playlist.id, nil, playlist)])
-        return playlist
     }
 
-    func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {
+    func replaceArtwork(_: LibraryWrite, file: URL, where match: (MediaItem) -> Bool) {
         let next = playlists.map { playlist in
             var playlist = playlist
             playlist.setItems(playlist.items.map { match($0) && $0.artworkURL != file ? $0.withArtwork(file) : $0 })
@@ -101,7 +99,7 @@ final class PlaylistStore: ObservableObject {
         persist()
     }
 
-    func rename(id: UUID, name: String) {
+    func rename(_: LibraryWrite, id: UUID, name: String) {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         edit(id, .rename) { playlist in
@@ -111,29 +109,29 @@ final class PlaylistStore: ObservableObject {
         }
     }
 
-    func delete(id: UUID) {
+    func delete(_: LibraryWrite, id: UUID) {
         guard let old = playlist(id) else { return }
         playlists.removeAll { $0.id == id }
         persist()
         HistoryStore.shared.record(.delete, [(id, old, nil)])
     }
 
-    func add(_ items: [MediaItem], to id: UUID) {
+    func add(_: LibraryWrite, _ items: [MediaItem], to id: UUID) {
         guard let playlist = playlists.first(where: { $0.id == id }) else { return }
         let existing = Set(playlist.items.map(\.id))
         let resolved = AlbumFactsStore.resolved(items.filter { !existing.contains($0.id) })
         edit(id, .add) { $0.append(resolved) }
     }
 
-    func remove(itemID: String, from id: UUID) {
+    func remove(_: LibraryWrite, itemID: String, from id: UUID) {
         edit(id, .remove) { $0.remove(itemID: itemID) }
     }
 
-    func reorder(id: UUID, orderedItemIDs: [String]) {
+    func reorder(_: LibraryWrite, id: UUID, orderedItemIDs: [String]) {
         edit(id, .reorder) { $0.arrange(listedFirst: orderedItemIDs) }
     }
 
-    func move(itemIDs: [String], from source: UUID, to target: UUID) {
+    func move(_: LibraryWrite, itemIDs: [String], from source: UUID, to target: UUID) {
         guard source != target, let from = playlist(source), let to = playlist(target) else { return }
         let moving = Set(itemIDs)
         let carried = from.items.filter { moving.contains($0.id) }
@@ -151,7 +149,7 @@ final class PlaylistStore: ObservableObject {
         HistoryStore.shared.record(.move, [(source, from, nextFrom), (target, to, nextTo)])
     }
 
-    func applyHistory(_ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
+    func applyHistory(_: LibraryWrite, _ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
                       undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool {
         let wanted = targets.flatMap { $0.1?.items ?? [] }
         var known = Dictionary(playlists.flatMap(\.items).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })

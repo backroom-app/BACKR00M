@@ -21,8 +21,8 @@ need "$commit" 'if orderChanged || !removed.isEmpty' "every library change renum
   print -r -- 'final class FavoritesStore {'
   print -r -- '    static let shared = FavoritesStore()'
   print -r -- '    func isFavorite(songID: String) -> Bool { false }'
-  print -r -- '    func toggle(_ item: MediaItem) {}'
-  print -r -- '    func remember(_ items: [MediaItem]) {}'
+  print -r -- '    func toggle(_: LibraryWrite, _ item: MediaItem) {}'
+  print -r -- '    func remember(_: LibraryWrite, _ items: [MediaItem]) {}'
   awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
   print -r -- '}'
   print -r -- 'enum DatabaseStore {'

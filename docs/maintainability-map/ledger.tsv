@@ -69,7 +69,7 @@ guard	scripts/song-pages-one-path.sh	old	47224973
 guard	scripts/one-memo.sh	old	47224973	
 guard	scripts/tests-leave-app-tree-alone.sh	old	47224973	
 guard	scripts/one-work.sh	narrowed	a99bdbb2	NSLock, NSRecursiveLock, NSCondition and OperationQueue moved to rung 3; baseline 0 (MusicFolderWatch names Work.Operations); members wait for lint rules, os and pthread names for a Darwin-only snippet
-guard	scripts/one-state.sh	old	47224973	
+guard	scripts/one-state.sh	narrowed	S1	PlaylistStore and FavoritesStore writes left the regex: the LibraryWrite token (compiler) stops them in every spelling; notifications, listeners and DatabaseStore tag and merge writes stay (S6)
 guard	scripts/one-local-id.sh	old	47224973	
 guard	scripts/shared-pieces-left.sh	deleted	c3413437	folded into scripts/scoreboard.sh
 guard	scripts/no-build-wait-loops.sh	old	47224973	
@@ -371,7 +371,7 @@ test	scripts/tests/mcui-no-shell-writes.test.sh	old	47224973
 test	scripts/tests/one-work.test.sh	old	47224973	
 test	scripts/tests/one-local-id.test.sh	old	47224973	
 test	scripts/tests/shared-pieces-left.test.sh	deleted	c3413437	renamed to scoreboard.test.sh
-test	scripts/tests/one-state.test.sh	old	47224973	
+test	scripts/tests/one-state.test.sh	narrowed	S1	its PlaylistStore.delete and FavoritesStore.toggle probes moved to library-write.test.sh as compile refusals
 test	scripts/tests/np-close-window-watchers.test.sh	old	47224973	
 test	scripts/tests/np-no-touch-trackers.test.sh	old	47224973	
 test	scripts/tests/one-sliding-title.test.sh	old	47224973	
@@ -477,4 +477,5 @@ lint	no_qualified_keychain	new	0c7a0f01	per-family split (review W4)
 test	scripts/tests/lint-probes.test.sh	new	0c7a0f01	33 probes for the qualified-name rules and np_host_fence
 guard	scripts/release-only-names.sh	deleted	d322be5d	the Release build workflow is green (run 48946776189): it compiles the Release-only code the script read
 test	scripts/tests/release-only-names.test.sh	deleted	d322be5d	goes with its guard
+test	scripts/tests/library-write.test.sh	new	S1	a LibraryWrite cannot be made outside LibraryState.swift (four forms refused by the compiler with named errors); every PlaylistStore and FavoritesStore method but the listed reads takes one
 gap	W1c stopped name in a Core #if targetEnvironment(simulator) branch	open		no check in the green bar compiles that branch (Linux, device Debug and device Release all skip it; only the Screens simulator build does); 0 such branches today; closes when Screens joins the green bar or the simulator test job (unit 9) lands, whichever is first
