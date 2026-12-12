@@ -16,28 +16,34 @@ struct MediaItem: Sendable {
 struct LocalAlbum { let tracks: [MediaItem] }
 
 @MainActor
-final class MediaLibrary {
-    static let shared = MediaLibrary()
+final class LibraryState {
+    static let shared = LibraryState()
     var albums: [LocalAlbum] = []
     var scanned = false
     var indexCurrent = false
     var holdsScan = false
     var held: [CheckedContinuation<Void, Never>] = []
 
-    func ready() async {}
-
-    func refresh(forceScan: Bool = false) async {
+    func duplicatePairs() async -> LibraryDuplicatePairs {
         if holdsScan { await withCheckedContinuation { held.append($0) } }
         scanned = true
+        indexCurrent = true
+        return LibraryDuplicatePairs(versions: [], unchecked: [])
     }
 
-    func indexed() async { indexCurrent = true }
+    func song(_ id: String) -> MediaItem? { albums.flatMap(\.tracks).first { $0.id == id } }
 
-    private var usable: Bool { scanned && indexCurrent }
+    func sameRecordings() -> [[String]] { scanned && indexCurrent ? [albums.flatMap(\.tracks).map(\.id)] : [] }
 
-    func duplicateVersionPairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] { [] }
-    func uncheckedDuplicatePairs() -> [(VersionDuplicates.Entry, VersionDuplicates.Entry)] { [] }
-    func duplicateRecordings() -> [[String]] { usable ? [albums.flatMap(\.tracks).map(\.id)] : [] }
+    func archive(_ songs: [MediaItem]) -> LibraryArchive {
+        LibraryScanner.archivedIDs += songs.map(\.id)
+        return LibraryArchive(moved: songs, emptiedFolders: [])
+    }
+}
+
+struct LibraryDuplicatePairs {
+    let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
+    let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
 }
 
 enum SameRecording {
@@ -76,19 +82,15 @@ final class FileDefaults: @unchecked Sendable {
 @MainActor
 enum LibraryScanner {
     static var archivedIDs: [String] = []
-    static func archiveAlbum(tracks: [MediaItem]) -> (moved: [MediaItem], emptiedFolders: [URL]) {
-        archivedIDs += tracks.map(\.id)
-        return (tracks, [])
-    }
 }
 
 @MainActor
 final class EmptiedFolderPrompt {
     static let shared = EmptiedFolderPrompt()
-    func offer(_ folders: [URL]) {}
+    func offer(_ folders: [EmptiedFolder]) {}
 }
 
 @MainActor
 enum SongCopies {
-    static func recordings() -> [[String]] { MediaLibrary.shared.duplicateRecordings() }
+    static func recordings() -> [[String]] { LibraryState.shared.sameRecordings() }
 }

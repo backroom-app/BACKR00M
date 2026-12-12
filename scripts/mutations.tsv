@@ -44,7 +44,7 @@ Backroom/Core/Album/AlbumDockPath.swift	CGPoint(x: home.x, y: max(home.y, dock.m
 Backroom/Core/Create/PausingClock.swift	banked + max(now - (since ?? now), 0)	banked + abs(now - (since ?? now))	PausingClockTests	conversion plant: pausing-clock
 Backroom/Core/Shared/ToastTop.swift	if nowPlayingOpen { return safeTop }	if nowPlayingOpen { return barBottom ?? safeTop }	ToastTopBarTests	conversion plant: toast-top-bar
 Backroom/Core/Modules/ModuleMoves.swift	if loaded.contains(declared)	if !loaded.contains(declared)	ModuleReloadIdTests	conversion plant: module-reload-id
-Backroom/Core/Artwork/ArtworkLimits.swift	return (200..<300).contains(status)	return (200...300).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
+Backroom/Core/Shared/BoundedIntake.swift	return (200..<300).contains(status)	return (200...300).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
 Backroom/Core/History/PlaySessions.swift	calendar.dateInterval(of: .weekOfYear, for: now)	calendar.dateInterval(of: .day, for: now)	HistorySessionsTests	conversion plant: history-sessions
 Backroom/Core/Search/ArtistPhotoRules.swift	static let flatTolerance = 24	static let flatTolerance = 0	ArtistPhotoSourcesTests	rule: artist photo falls back when Apple's is blank or one flat color
 Backroom/Core/Albums/SoundMatchLimits.swift	tries < mostTries	tries <= mostTries	SoundMatchLimitsTests	conversion plant: sound-match-limits
@@ -177,10 +177,10 @@ Backroom/Core/Library/AlbumEditionKey.swift	kept.range(of: " - ", options: .back
 Backroom/Core/Library/AlbumEditionKey.swift	return words.contains(where: editionWords.contains) && !words.contains(where: separateRecordWords.contains)	return words.contains(where: editionWords.contains)	AlbumEditionKeyTests	review W14: "(Live Deluxe)" is cut as an edition
 Backroom/Core/Library/AlbumEditionKey.swift	if !namesOnlyAnEdition(inner) {	if namesOnlyAnEdition(inner) {	AlbumEditionKeyTests	edition brackets kept and record brackets dropped
 Backroom/Core/Library/AlbumEditionKey.swift	kept.tagFolded.filter { $0.isLetter || $0.isNumber }	kept.tagFolded.filter { $0.isLetter }	AlbumEditionKeyTests	numbers dropped from the key, so Vol. 1 and Vol. 2 match
-Backroom/Core/Albums/VersionDuplicates.swift	!sameRelease($0.albumID, entry.albumID, release)	true	VersionDuplicatesTests	review W14: the deluxe copy of the same song warns as a duplicate
+Backroom/Core/Albums/VersionDuplicates.swift	!sameRelease(a.albumID, b.albumID, release)	true	VersionDuplicatesTests	review W14: the deluxe copy of the same song warns as a duplicate
 Backroom/Core/Albums/VersionDuplicates.swift	if !others.isEmpty || twin { copies[entry.trackID] = others }	if !others.isEmpty { copies[entry.trackID] = others }	VersionDuplicatesTests	review W14: a song twice in one album is not marked
-Backroom/Core/Albums/VersionDuplicates.swift	.filter { same(entry.trackID, $0.trackID) }	.filter { _ in true }	VersionDuplicatesTests	review W14: names alone make a duplicate
-Backroom/Core/Albums/VersionDuplicates.swift	guard a.albumID == b.albumID || otherRelease, same(a.trackID, b.trackID) else { continue }	guard otherRelease, same(a.trackID, b.trackID) else { continue }	VersionDuplicatesTests	review W14: a song twice in one album is no recording
+Backroom/Core/Albums/VersionDuplicates.swift	return same(a.trackID, b.trackID)	return true	VersionDuplicatesTests	review W14: names alone make a duplicate
+Backroom/Core/Albums/VersionDuplicates.swift	a.albumID == b.albumID || !sameRelease(a.albumID, b.albumID, release)	a.albumID != b.albumID && !sameRelease(a.albumID, b.albumID, release)	VersionDuplicatesTests	review W14: a song twice in one album is no recording
 Backroom/Core/Albums/VersionDuplicates.swift	guard let left = release[a] else { return false }	guard let left = release[a] else { return true }	VersionDuplicatesTests	review W14: an album with no release group hides its copies
 Backroom/Core/Shared/Hashing.swift	case .sha1: Data(Insecure.SHA1.hash(data: data))	case .sha1: Data(SHA256.hash(data: data))	ModuleHashTests	review W14: SHA-1 digest computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha256: Data(SHA256.hash(data: data))	case .sha256: Data(SHA384.hash(data: data))	ModuleHashTests	review W14: SHA-256 digest computed with SHA-384
@@ -484,8 +484,8 @@ Backroom/Core/SongState/SongState.swift	if audioGone { return .gone }	if false {
 Backroom/Core/SongState/SongState.swift	return state.library.contains(key) ? .onPhone : .historyOnly	return .onPhone	SongShownTests	songshown: a history-only file shows as in the library
 Backroom/Core/SongState/SongState.swift	return state.playsClean.contains(item.id) ? .cleaned : .explicit	return .explicit	SongShownTests	songshown: a cleaned song shows E
 Backroom/Core/SongState/SongState.swift	guard item.isExplicit else { return .plain }	guard item.isExplicit || true else { return .plain }	SongShownTests	songshown: a song that is not explicit shows a badge
-Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, loading == "" { return .loading }	SongShownTests	songshown: a loading song shows playing instead of the ring
-Backroom/Core/SongState/SongState.swift	now.id == id || SongKey.stable(now.id) == key	now.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id {	if let loading = state.loadingID, loading == "" {	SongShownTests	songshown: a loading song shows playing instead of the ring
+Backroom/Core/SongState/SongState.swift	$0.id == id || SongKey.stable($0.id) == key	$0.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
 Backroom/Core/SongState/SongState.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
 Backroom/Core/SongState/SongState.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
 Backroom/Core/SongState/SongState.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
@@ -515,7 +515,7 @@ Backroom/Core/Library/ScanDiff.swift	for path in removed where !fileExists(path)
 Backroom/Core/SongState/SongState.swift	guard item.source.isLocalFile else { return .online }	guard item.source.isLocalFile || true else { return .online }	SongShownTests	songshown: a streamed song shows as a file only in history
 Backroom/Core/SongState/SongState.swift	favorites: Set(keys.filter(isFavorite)),	favorites: Set(items.map(\.id).filter(isFavorite)),	SongShownTests	songshown: a list reads favorites by raw id
 Backroom/Core/SongState/SongState.swift	audioGone: audioGone($0), in: state)	audioGone: false, in: state)	SongShownTests	songshown: a list drops the file-gone answer
-Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, SongKey.stable(loading) == key { return .loading }	SongShownTests	songshown: the ring marks the tapped row's twins too
+Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id {	if let loading = state.loadingID, SongKey.stable(loading) == key {	SongShownTests	songshown: the ring marks the tapped row's twins too
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	shown.dimmed = false	SongCoverTests	cover rule: Now Playing, the music bar and the lock screen show a gone song's cover undimmed (owner pick, Dec 12)
 Backroom/Core/Library/FavoriteMove.swift	if !placed { order.append(localID) }	order.append(localID)	FavoriteMoveTests	a doubled favorite is listed twice
 Backroom/Core/Library/FavoriteMove.swift	var keys = favorites.keys.subtracting(moving)	var keys = favorites.keys	FavoriteMoveTests	the stream id stays a favorite beside the file
@@ -534,6 +534,11 @@ Backroom/Core/Search/SearchLead.swift	for artist in order where best.map({ count
 Backroom/Core/Search/SearchLead.swift	isExplicit: item["showExplicitBadge"] as? Bool ?? false,	isExplicit: false,	SearchLeadTests	search: shelf albums keep the store E badge
 Backroom/Core/Search/SearchLead.swift	return !wanted.isEmpty && plain(name) == wanted	return !wanted.isEmpty && name == query	SearchLeadTests	search: exact match ignores case and spacing
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .createTrack = item.source { return .skipped }	if case .createTrack = item.source { _ = 0 }	DownloadPhaseTests	downloads: an upload row shows as on the phone
+Backroom/Core/Library/ArchivePick.swift	guard !path.hasPrefix(archived), exists(file) else { return false }	guard exists(file) else { return false }	ArchivePickTests	archive: a file already in Archive is moved into Archive again
+Backroom/Core/Library/ArchivePick.swift	return seen.insert(path).inserted	return true	ArchivePickTests	archive: one file listed twice is moved twice
+Backroom/Core/Library/ArchivePick.swift	let archived = SongKey.canonicalPath(archive.standardizedFileURL.path) + "/"	let archived = SongKey.canonicalPath(archive.standardizedFileURL.path)	ArchivePickTests	archive: a folder whose name starts like Archive counts as Archive
+Backroom/Core/Library/ArchivePick.swift	let path = SongKey.canonicalPath(file.standardizedFileURL.path)	let path = file.path	ArchivePickTests	archive: two spellings of one file are moved as two
+Backroom/Core/SongState/SongState.swift	.loading(showsPlaying: now?.showsPlaying ?? false)	.loading(showsPlaying: true)	SongShownTests	songshown: a song paused while it loads shows as playing
 Backroom/Core/Downloads/DownloadPlan.swift	var seen = running	var seen = Set<String>()	DownloadStartTests	found bug: a second download of a song already downloading starts a second transfer and saves a duplicate song
 Backroom/Core/Work/Newest.swift	turns[key] = nil	turns[key] = nil; turn = 0	NewestByKeyTests	threads: forget resets the one counter, so a key asked again matches its old tickets
 Backroom/Core/Work/Newest.swift	turns[key] = nil	_ = key	NewestByKeyTests	threads: a forgotten key's old answers still count

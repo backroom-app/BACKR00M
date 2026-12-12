@@ -113,8 +113,7 @@ enum LyricsService {
     }
 
     static func libraryLyricsIndex() async -> [LyricIndexEntry] {
-        await MediaLibrary.shared.ready()
-        let tracks = MediaLibrary.shared.albums.flatMap(\.tracks)
+        let tracks = await LibraryState.shared.songsOnceLoaded()
         let pinned = tracks.map { lyricOverride(for: $0).map(LyricFileRead.texts) }
         let files = lyricFiles
         let reads = await Work.background(.userInitiated) {
@@ -301,8 +300,7 @@ enum LyricsService {
             FileDefaults.shared.set(true, forKey: oldCopiesKey)
             return
         }
-        await MediaLibrary.shared.ready()
-        let songs = MediaLibrary.shared.albums.flatMap(\.tracks).compactMap { track -> (id: String, audio: URL, saved: String)? in
+        let songs = await LibraryState.shared.songsOnceLoaded().compactMap { track -> (id: String, audio: URL, saved: String)? in
             guard case .localFile(let url) = track.source else { return nil }
             return (track.id, url, lyricFileName(for: track.id))
         }
