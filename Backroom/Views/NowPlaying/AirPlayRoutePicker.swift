@@ -21,7 +21,7 @@ struct AirPlayRoutePicker: UIViewRepresentable {
         let picker = AVRoutePickerView(frame: .zero)
         // shortcut: relies on AVRoutePickerView's private inner UIButton; if a future iOS drops it,
         // the glyph just stops dimming on press (the picker still works).
-        DispatchQueue.main.async {
+        Work.onMain {
             guard let button = picker.subviews.compactMap({ $0 as? UIButton }).first else { return }
             button.addTarget(context.coordinator, action: #selector(Coordinator.down), for: .touchDown)
             button.addTarget(context.coordinator, action: #selector(Coordinator.up),
