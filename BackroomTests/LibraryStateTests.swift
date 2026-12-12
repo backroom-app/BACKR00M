@@ -47,7 +47,7 @@ final class LibraryStateTests: XCTestCase {
                                                        removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                                        renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                                        createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {}))
+                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }))
         state.apply(.albums(MediaLibrary.group(intoAlbums: tracks)))
         return state
     }
@@ -277,7 +277,7 @@ final class LibraryStateChangeTests: XCTestCase {
             },
             renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
             createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-            playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {})
+            playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in })
         let state = LibraryState(writer: writer)
         if withLibrary { state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks))) }
         return state
@@ -462,7 +462,7 @@ final class LibraryStateChangeTests: XCTestCase {
                                                        removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                                        renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                                        createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {},
+                                                       playlistHistory: { _ in false }, restoreRows: { _ in }, deleteRows: { _ in },
                                                        override: { item in log.edits.last { $0.0.id == item.id }?.1 ?? nil }))
         state.apply(.albums(MediaLibrary.group(intoAlbums: libraryTracks)))
         let outside = song("Queue Only", 1)
