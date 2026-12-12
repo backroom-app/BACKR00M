@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Playback`: 18 files, 25 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Library (4), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), Core-Shared (2), App (1), Backend-History (1), Core-Artwork (1), Views-Album (1), Views-NowPlaying (1).
+Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Library (4), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), Core-Shared (2), App (1), Backend-History (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1).
 
 Its types are used from: Views-NowPlaying (23), Views-Album (12), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
@@ -119,7 +119,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:11`; extended: `Backend/Pl
 
 Used by 19 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/History/SessionRecorder.swift` 4, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/MusicBackend.swift` 4, `Backend/Playback/PlaybackRules+RepeatMode.swift` 1, `Backend/State/LibraryMirrors.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/MCUIHost/BackroomAccessories.swift` 5, `Views/MCUIHost/BackroomController.swift` 3, `Views/MCUIHost/MCUIFeed.swift` 2, `Views/MCUIHost/MCUIFrame.swift` 3, `Views/MCUIHost/MCUIMount.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 7, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupBar.swift` 2
 
-Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, CleanLibrary, Covers, CreateService, DeadLinkRecovery, FileDefaults, LaunchProbe, LibraryState, LibraryTwin, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, OfflineDownloadManager, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongCover.Shown, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, Work
+Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, CleanLibrary, Covers, CreateService, DeadLinkRecovery, DownloadNames, FileDefaults, LaunchProbe, LibraryState, LibraryTwin, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, OfflineDownloadManager, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongCover.Shown, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, TrackerTakes, Work
 
 - `func isTrackMissing(_ track: MediaItem) -> Bool` (Backend/Playback/PlaybackCoordinator+MissingTracks.swift:11)
 - `static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem?` (Backend/Playback/PlaybackCoordinator+MissingTracks.swift:16)
@@ -601,7 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:484`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:307`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
@@ -641,7 +641,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
-- SearchError: `Backend/Search/SearchProvider.swift:173`
+- SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### file (7 types)
@@ -739,9 +739,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:89`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:10`
 
-### load (16 types)
+### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
@@ -760,7 +761,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### localURL (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:123`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:124`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:30`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:44`
 
@@ -934,7 +935,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
-- SearchProvider: `Backend/Search/SearchProvider.swift:154`
+- SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:125`
 
 ### set (11 types)

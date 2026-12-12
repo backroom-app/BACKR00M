@@ -169,7 +169,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
 
 ### count (19 types)
 
@@ -199,9 +199,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayCount: `Core/Library/PlayHistoryList.swift:17`
 - SearchGenres: `Views/Search/SearchGenres.swift:22`
 
-### load (16 types)
+### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`

@@ -547,6 +547,11 @@ Backroom/Core/Work/Newest.swift	turns[key] = turn	turns = [key: turn]	NewestByKe
 Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return ticket.turn == turn	NewestByKeyTests	threads: only the newest ask of any key counts, ignoring the ticket's key
 Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return turns[ticket.key] != nil	NewestByKeyTests	threads: a late answer to an older ask of the same key counts
 Backroom/Core/Work/Newest.swift	turns[key].map { Ticket(owner: owner, key: key, turn: $0) }	Ticket(owner: owner, key: key, turn: turn)	NewestByKeyTests	threads: latest of a key reads the newest ask of any key
+Backroom/Core/Downloads/DownloadPlan.swift	if outOfSpace > 0 { return	if outOfSpace < 0 { return	DownloadPlanTests	downloads: an out-of-space batch says songs couldn't be found
+Backroom/Core/Downloads/DownloadPlan.swift	outOfSpace == 0	true	DownloadPlanTests	downloads: an out-of-space toast offers Modules
+Backroom/Core/Downloads/DownloadPlan.swift	return favorites == true ? .favoritesSong : .batch	return .batch	DownloadResumeTests	downloads: a Favorites download resumes into the library
+Backroom/Core/Tracker/TrackerTakes.swift	return d < 60	return d <= 60	TrackerTakesTests	trackers: a one-minute take counts as a snippet
+Backroom/Core/Downloads/DownloadNames.swift	if sc.isASCII { return true }	if sc.isASCII { return false }	DownloadNamesTests	downloads: plain letters are dropped from file names
 Backroom/Core/Shared/LRUCache.swift	let order: (Entry) -> UInt64 = eviction == .leastRecent ? { $0.used } : { $0.added }	let order: (Entry) -> UInt64 = { $0.used }	LRUCacheTests	a first-in cache drops the value read longest ago
 Backroom/Core/Shared/LRUCache.swift	let added = entries[key]?.added ?? clock	let added = clock	LRUCacheTests	writing a key again makes it the newest in a first-in cache
 Backroom/Core/Shared/LRUCache.swift	if isOver { removeValue(forKey: newest) }	if false { removeValue(forKey: newest) }	LRUCacheTests	a value costing more than the whole limit is kept

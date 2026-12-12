@@ -386,8 +386,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:25`
 - View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
 
-### pixels (4 types)
+### pixels (5 types)
 
+- ArtistLogo: `Backend/Search/SearchProvider.swift:119`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:31`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
@@ -395,7 +396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rebased (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:80`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:81`
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 
@@ -419,7 +420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (22 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1140`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:154`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
