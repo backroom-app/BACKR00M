@@ -27,4 +27,19 @@ struct FileTagsTests {
         #expect(out.id == "local./tmp/b.mp3" && out.artworkURL == URL(fileURLWithPath: "/tmp/picked.jpg") && out.duration == 180,
                 "writing tags keeps the song's id, cover and length")
     }
+
+    @Test func restoredUndoesAnEdit() {
+        var edited = Self.song("Edited", album: "Merged", disc: 4)
+        edited.albumArtistName = "Someone"
+        edited.artworkURL = URL(fileURLWithPath: "/tmp/picked.jpg")
+        let out = FileTags(Self.song("From File", album: nil, disc: 2)).restored(onto: edited)
+        #expect(out.title == "From File" && out.albumTitle == nil && out.albumArtistName == "Band" && out.discNumber == 2,
+                "a cleared edit brings back every tag the file has, also an empty album: \(out)")
+        #expect(out.artworkURL == URL(fileURLWithPath: "/tmp/picked.jpg"), "a cleared edit keeps the cover the library shows until it reloads")
+        #expect(FileTags(Self.song("From File", album: "Record", disc: 0)).restored(onto: edited).discNumber == nil,
+                "a disc 0 in the file shows as no disc, as a reload reads it")
+        let long = String(repeating: "a", count: TagText.longest + 5)
+        #expect(FileTags(Self.song(long, album: "Record", disc: 1)).restored(onto: edited).title.count == TagText.longest,
+                "a file title longer than the cap is cut, as a reload cuts it")
+    }
 }
