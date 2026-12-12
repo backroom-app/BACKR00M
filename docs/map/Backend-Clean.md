@@ -304,7 +304,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:64`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 

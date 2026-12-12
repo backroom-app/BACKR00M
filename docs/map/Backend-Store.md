@@ -1,16 +1,15 @@
 # Backend-Store
 
-Folder `Backroom/Backend/Store`: 4 files, 12 types, 50 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Store`: 3 files, 10 types, 34 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Support (3), Backend-Library (2), Backend-SavedData (2), Backend-Work (2), Core-Shared (2), Debug (1).
+Uses types from: Backend-Support (3), Core-Shared (2), Backend-SavedData (1), Backend-Work (1), Debug (1).
 
-Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-Library (3), Backend-Support (2), Views-Artist (2), Backend-Create (1).
+Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-Library (2), Backend-Support (2), Views-Artist (2), Backend-Create (1).
 
 ## Files
 
 - `Backend/Store/Cache.swift`: Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
 - `Backend/Store/LRUCache.swift`: LRUCache
-- `Backend/Store/LibraryFirstScreen.swift`: LibraryFirstScreen, LibraryFirstScreen.Tile
 - `Backend/Store/StoreDisk.swift`: StoreDisk
 
 ## Types
@@ -27,40 +26,6 @@ Used by 1 files: `Backend/Store/Cache.swift` 3
 - `func peek(_ key: Key) -> Value?` (Backend/Store/LRUCache.swift:24)
 - `mutating func set(_ value: Value, for key: Key)` (Backend/Store/LRUCache.swift:28)
 - `mutating func removeValue(forKey key: Key)` (Backend/Store/LRUCache.swift:36)
-
-### LibraryFirstScreen (struct)
-
-Declared: `Backend/Store/LibraryFirstScreen.swift:3`
-
-Used by 1 files: `Backend/Library/MediaLibrary.swift` 2
-
-Uses: LocalAlbum, MediaLibrary, SavedFile, Work
-
-- `static let currentVersion` (Backend/Store/LibraryFirstScreen.swift:4)
-- `let version: Int` (Backend/Store/LibraryFirstScreen.swift:14)
-- `let tiles: [Tile]` (Backend/Store/LibraryFirstScreen.swift:15)
-- `let recent: [Int]` (Backend/Store/LibraryFirstScreen.swift:16)
-- `init(albums: [LocalAlbum], home: String = NSHomeDirectory())` (Backend/Store/LibraryFirstScreen.swift:18)
-- `func shelf(home: String = NSHomeDirectory()) -> (albums: [LocalAlbum], recent: [LocalAlbum])?` (Backend/Store/LibraryFirstScreen.swift:27)
-- `static func artworkKey(_ url: URL?, home: String) -> String?` (Backend/Store/LibraryFirstScreen.swift:37)
-- `static func artworkURL(_ key: String?, home: String) -> URL?` (Backend/Store/LibraryFirstScreen.swift:47)
-- `static let file` (Backend/Store/LibraryFirstScreen.swift:64)
-- `static func saved() -> (albums: [LocalAlbum], recent: [LocalAlbum])?` (Backend/Store/LibraryFirstScreen.swift:70)
-- `static func save(albums: [LocalAlbum], to target: SavedFile<LibraryFirstScreen> = file)` (Backend/Store/LibraryFirstScreen.swift:74)
-
-### LibraryFirstScreen.Tile (struct)
-
-Declared: `Backend/Store/LibraryFirstScreen.swift:6`
-
-Used by: no other file.
-
-Uses: LocalAlbum, MediaLibrary, SavedFile, Work
-
-- `let id: String` (Backend/Store/LibraryFirstScreen.swift:7)
-- `let title: String` (Backend/Store/LibraryFirstScreen.swift:8)
-- `let artist: String` (Backend/Store/LibraryFirstScreen.swift:9)
-- `let artwork: String?` (Backend/Store/LibraryFirstScreen.swift:10)
-- `let year: Int?` (Backend/Store/LibraryFirstScreen.swift:11)
 
 ### Store (class)
 
@@ -191,42 +156,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:18`
 - Store: `Backend/Store/Cache.swift:119`
 
-### artist (22 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:95`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
-- SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
-
-### artwork (8 types)
-
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
-- NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:20`
-- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:92`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
-- SettingsSongRow: `Views/Settings/SettingRow.swift:21`
-
 ### cached (9 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
@@ -279,20 +208,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
-
-### currentVersion (2 types)
-
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:4`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:370`
-
-### file (6 types)
-
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
-- CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
-- FreezeLog: `Debug/FreezeLog.swift:9`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:64`
-- SongCover.Shown: `Core/Artwork/SongCover.swift:15`
-- SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
 ### fileName (5 types)
 
@@ -354,12 +269,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:55`
 
-### recent (3 types)
-
-- Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
-- ActivityFeed: `Backend/Support/WorkActivity.swift:244`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:16`
-
 ### remove (13 types)
 
 - AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
@@ -399,32 +308,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:143`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
 
-### save (10 types)
-
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:116`
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
-- CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
-- DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`
-- ImportPlaylist: `Core/Import/ImportPlaylist.swift:18`
-- KeychainStore: `Backend/Support/KeychainStore.swift:127`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:74`
-- PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:94`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
-
-### saved (10 types)
-
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
-- FreezeLog: `Debug/FreezeLog.swift:66`
-- Lantern.Mark: `Backend/Support/Lantern.swift:47`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:70`
-- LibraryLedger: `Backend/History/LibraryLedger.swift:53`
-- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
-- SongLoudness: `Backend/Playback/SongLoudness.swift:59`
-
 ### set (11 types)
 
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
@@ -438,13 +321,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
-
-### shelf (4 types)
-
-- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:27`
-- PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:293`
 
 ### shouldSave (2 types)
 
@@ -475,7 +351,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
 - LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
@@ -492,16 +368,3 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
 - Work.Lane: `Backend/Work/Work.swift:38`
-
-### year (10 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:60`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:116`
-- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:6`
-- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:30`
-- FileTags: `Core/Library/FileTags.swift:11`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:11`
-- LocalAlbum: `Backend/Library/MediaLibrary.swift:22`
-- MediaItem: `Core/Models/MusicModels.swift:34`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:77`
-- OnlineVideo: `Backend/Search/SearchProvider.swift:126`

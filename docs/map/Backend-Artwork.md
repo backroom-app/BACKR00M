@@ -561,7 +561,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
-- LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:10`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
 - NowPlayingArtwork: `Backend/Artwork/NowPlayingArtwork.swift:20`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:92`
@@ -1077,7 +1077,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:14`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
 - LibraryState: `Backend/State/LibraryState.swift:281`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
