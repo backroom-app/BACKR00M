@@ -144,7 +144,7 @@ extension View {
 }
 
 extension ArtworkView {
-    init(cover: SongCover.Shown, size: CGFloat, fit: PictureFit = .alone, keepsOnDisk: Bool = false) {
+    init(cover: Covers.Shown, size: CGFloat, fit: PictureFit = .alone, keepsOnDisk: Bool = false) {
         self.init(url: cover.url, size: size, fit: fit, keepsOnDisk: keepsOnDisk, dimmed: cover.dimmed)
     }
 }
@@ -297,9 +297,9 @@ enum ArtworkLoader {
     static func bakedBar(src: UIImage, key: String, dimmed: Bool = false) async -> UIImage? {
         let px: CGFloat = Design.Shared.artworkBarPixels
         let alpha = dimmed ? Design.Shared.goneCoverOpacity : 1
-        let held = ImagePayload(src)
+        let held = CoverPicture(drawn: src)
         return await Covers.made(dimmed ? key + ".dim" : key, pixels: Int(px)) {
-            CoverPicture(drawn: held.image.map { bake($0, px: px, alpha: alpha) })
+            CoverPicture(drawn: held?.uiImage.map { bake($0, px: px, alpha: alpha) })
         }?.uiImage
     }
 

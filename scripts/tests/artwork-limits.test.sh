@@ -83,7 +83,8 @@ need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks 
 need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
 need "$(body reusableSize $app/Core/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
 edits=$app/Views/Album/AlbumEditPanel.swift
-need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
+need "$(body storeCover $edits)" 'Covers.keepPicked(album: albumTitle, disc: disc)' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
+need "$(body keepPicked $app/Backend/Artwork/Covers.swift)" 'guard let data = ImageStore.pickedCover(picked.first(where: ImageStore.canDecode)) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
 picked=$(body pickedCover $images)
 need "$picked" 'canDecode(data)' "a picked cover over the pixel ceiling is saved"
 need "$picked" 'ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count)' "a picked cover is saved whole whatever its size"
