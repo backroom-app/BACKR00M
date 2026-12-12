@@ -18,7 +18,7 @@ struct Notice: Equatable, Sendable, ExpressibleByStringInterpolation, CustomStri
     var description: String { text }
 
     static func error(_ error: any Error) -> Notice? {
-        Notice(said: error.localizedDescription)
+        ErrorNotice.text(error).map(Notice.init(said:))
     }
 
     struct StringInterpolation: StringInterpolationProtocol {

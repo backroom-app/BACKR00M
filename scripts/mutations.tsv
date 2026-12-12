@@ -229,3 +229,8 @@ Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if 
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, installed.isEmpty {	DefaultModulesTests	review A: an existing install with other modules gets no defaults
 Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, named.isEmpty, !installed.isEmpty {	DefaultModulesTests	review A: an existing install whose user removed every module gets no defaults
 Backroom/Core/Modules/DefaultModules.swift	offered: all.map(\.id))	offered: [])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either
+Backroom/Core/Shared/Notice.swift	ErrorNotice.text(error).map(Notice.init(said:))	Notice(said: error.localizedDescription)	NoticeTests	review2-1: an error's text skips ErrorNotice, so a cancelled request becomes a toast again (owner, Dec 12: a toast that just says cancelled)
+Backroom/Core/Shared/Notice.swift	text += name	text += "“" + name + "”"	NoticeTests	review2-1: a name in a notice is changed on its way in
+Backroom/Core/Shared/Notice.swift	text += String(number)	text += "#"	NoticeTests	review2-1: a number in a notice is lost
+Backroom/Core/Shared/Notice.swift	text += notice.text	text += ""	NoticeTests	review2-1: a notice inside another notice is dropped, so a play failure loses its reason
+Backroom/Core/Shared/Notice.swift	var description: String { text }	var description: String { "Notice" }	NoticeTests	review2-1: a printed notice is not its text
