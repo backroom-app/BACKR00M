@@ -92,7 +92,7 @@ else
 fi
 mkdir -p $tmpdir/graph $tmpdir/paths
 if swiftc -swift-version 6 -parse-as-library -emit-module -module-name Harness -emit-module-path $tmpdir/graph/Harness.swiftmodule $harness_flags $harness_sources >$tmpdir/build.log 2>&1 \
-  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph ${harness_flags[1,2]} -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
+  && swift-symbolgraph-extract -module-name Harness -I $tmpdir/graph -I $tmpdir/combine -target $(swiftc -print-target-info | python3 -c 'import json,sys; print(json.load(sys.stdin)["target"]["triple"])') \
     -minimum-access-level internal -output-dir $tmpdir/graph >$tmpdir/graph.log 2>&1; then
   python3 - $tmpdir/graph/Harness.symbols.json > $tmpdir/paths/main.swift <<'PY'
 import json, sys
