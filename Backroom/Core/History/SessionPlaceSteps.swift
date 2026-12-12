@@ -76,8 +76,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
     }
 
     mutating func turnedOff() -> [Step] {
-        forget()
-        asking = false
+        (queue, tries, asking) = ([], 0, false)
         return [.stop]
     }
 
