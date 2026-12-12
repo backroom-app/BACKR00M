@@ -464,7 +464,7 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
     }
 }
 
-private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
+private struct AlbumZoomSource<Content: View>: TouchlessRepresentable {
     let id: String
     let grid: AlbumZoomGrid
     let content: Content

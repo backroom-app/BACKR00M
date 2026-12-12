@@ -7,7 +7,7 @@ extension View {
     }
 }
 
-private struct PullDownProbe: UIViewRepresentable {
+private struct PullDownProbe: TouchlessRepresentable {
     let distance: CGFloat
     let onPull: () -> Void
 

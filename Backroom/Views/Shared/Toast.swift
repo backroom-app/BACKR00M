@@ -207,7 +207,7 @@ enum ToastPlacement {
     }
 }
 
-private struct ToastTopBarMark: UIViewRepresentable {
+private struct ToastTopBarMark: TouchlessRepresentable {
     func makeUIView(context: Context) -> MarkView { MarkView() }
 
     func updateUIView(_ view: MarkView, context: Context) {}
@@ -220,7 +220,7 @@ private struct ToastTopBarMark: UIViewRepresentable {
     }
 }
 
-struct ToastTopBarHiding: UIViewRepresentable {
+struct ToastTopBarHiding: TouchlessRepresentable {
     let hidden: Bool
 
     func makeUIView(context: Context) -> MarkView {
