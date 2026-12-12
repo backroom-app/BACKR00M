@@ -1,0 +1,10 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T00:11:46Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+FAIL: red refuses a test that only fails because a script is missing: expected fail, got exit 0: red: scripts/tests/missing.test.sh fails (exit 1); proof saved in .tdd/red/298bfbaccef87a3c94d09a82c48bc6d100a6ba92dc0fe53d5f1de0f5105928c2.txt. Check the failure is the bug:
+scripts/tests/missing.test.sh:2: no such file or directory: scripts/guard-not-written-yet.sh
+FAIL: red refuses a test that does not parse: expected fail, got exit 0: red: scripts/tests/unparsed.test.sh fails (exit 1); proof saved in .tdd/red/3db9e67bc88dd0e0f15d519533a5baf88f93759e74444f10a640deed0888b0c8.txt. Check the failure is the bug:
+scripts/tests/unparsed.test.sh:4: parse error near `\n'
+FAIL: a test that never reached its checks got a red record

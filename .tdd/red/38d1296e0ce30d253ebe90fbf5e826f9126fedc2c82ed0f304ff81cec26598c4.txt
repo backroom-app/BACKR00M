@@ -1,0 +1,15 @@
+test: scripts/tests/mutations-rows.test.sh
+time: 2026-12-12T02:06:42Z
+head: 1cc0efd2fd344261d661f2741c990150bbdf5e33
+exit: 1
+failure:
+FAIL: a duplicate row passed
+FAIL: a duplicate row is not named: 
+FAIL: a row that plants nothing passed
+FAIL: a row planting into a test file passed
+FAIL: a plant into a test is not named: 
+FAIL: a row with no why passed
+FAIL: a row whose suite does not test the file passed
+FAIL: an unrelated suite is not named: 
+FAIL: a row that only changes a number passed without a rule
+FAIL: a constant-only row is not named: 

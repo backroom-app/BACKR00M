@@ -20,10 +20,9 @@ jobs:
           persist-credentials: false
       - run: git config --system --add safe.directory "$GITHUB_WORKSPACE"
       - run: scripts/ci-tools.sh
-      - name: Last commit the gate passed on this branch
-        run: scripts/ci-last-green.sh >> "$GITHUB_ENV" || echo "AMR_TDD_SINCE=0000000000000000000000000000000000000000" >> "$GITHUB_ENV"
+      - name: Commits the gate passed on, on any branch
+        run: scripts/ci-last-green.sh >> "$GITHUB_ENV"
         env:
           GH_TOKEN: ${{ github.token }}
+          AMR_TDD_START: ${{ vars.AMR_TDD_START }}
       - run: ./gate.sh
-        env:
-          AMR_TDD_BRANCH: ${{ github.ref_name }}

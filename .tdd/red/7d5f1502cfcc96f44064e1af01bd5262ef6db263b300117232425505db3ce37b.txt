@@ -1,0 +1,7 @@
+test: scripts/tests/no-comments-lint.test.sh
+time: 2026-12-12T00:13:20Z
+head: 573129da339415da23cf470bf35fc9866741105d
+exit: 1
+failure:
+FAIL: a block comment in Tests/BackroomCoreTests/ProbeTests.swift passed
+FAIL: a block comment in Backroom/Backend/Support/Probe.swift passed

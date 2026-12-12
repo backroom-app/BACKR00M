@@ -8,13 +8,6 @@ green=()
 for g in ${=AMR_TDD_GREEN:-}; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
 if (( ${#green} )); then
   range=($head --not $green)
-elif [[ -n $AMR_TDD_SINCE ]]; then
-  if git merge-base --is-ancestor $AMR_TDD_SINCE $head 2>/dev/null; then
-    range=($AMR_TDD_SINCE..$head)
-  else
-    others=(${(f)"$(git for-each-ref --format='%(refname)' refs/remotes | grep -v '/HEAD$' | grep -vxF "refs/remotes/origin/${AMR_TDD_BRANCH:-}")"})
-    range=($head --not $others)
-  fi
 else
   marker=$(cat .tdd/checked 2>/dev/null)
   if [[ -z $marker ]] || ! git merge-base --is-ancestor $marker $head 2>/dev/null; then
@@ -36,6 +29,12 @@ for c in $(git rev-list --reverse --no-merges $range); do
   done
   tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift')"})
   [[ ${#tests} -eq 0 ]] && continue
+  code=$(git diff-tree --root --no-commit-id --name-only -r $c -- . ':!scripts/tests/*' ':!Tests/*' ':!Packages/*/Tests/*' ':!scripts/mutations.tsv' ':!scripts/gate/*' ':!.tdd/*' ':!docs/*' ':!*.md' | head -1)
+  if [[ -z $code ]]; then
+    print -r -- "tdd: $short changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)"
+    for p in $tests; do seen[$p]=1; done
+    continue
+  fi
   edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
   for p in $tests; do
     seen[$p]=1
