@@ -475,5 +475,6 @@ lint	no_qualified_cache	new	0c7a0f01	per-family split (review W4)
 lint	no_qualified_lock_or_queue	new	0c7a0f01	per-family split (review W4)
 lint	no_qualified_keychain	new	0c7a0f01	per-family split (review W4)
 test	scripts/tests/lint-probes.test.sh	new	0c7a0f01	33 probes for the qualified-name rules and np_host_fence
-guard	scripts/release-only-names.sh	deleted	98a99220	the Release build workflow is green (run 48946776189): it compiles the Release-only code the script read
-test	scripts/tests/release-only-names.test.sh	deleted	98a99220	goes with its guard
+guard	scripts/release-only-names.sh	deleted	d322be5d	the Release build workflow is green (run 48946776189): it compiles the Release-only code the script read
+test	scripts/tests/release-only-names.test.sh	deleted	d322be5d	goes with its guard
+gap	W1c stopped name in a Core #if targetEnvironment(simulator) branch	open		no check in the green bar compiles that branch (Linux, device Debug and device Release all skip it; only the Screens simulator build does); 0 such branches today; closes when Screens joins the green bar or the simulator test job (unit 9) lands, whichever is first
