@@ -24,7 +24,8 @@ allowed() {
   [[ $code -eq 0 ]] && return
   print -r -- "FAIL: lint stopped an allowed use in $1: $2"; print -r -- "$out" | head -3; fail=1
 }
-ordinary=Backroom/Views/Library/ZZProbe.swift
+app=Backroom
+ordinary=$app/Views/Library/ZZProbe.swift
 for form in \
   'let zz = Foundation.NSLock()' \
   'typealias ZZ = Foundation.NSLock' \
