@@ -9,6 +9,7 @@ on:
     paths-ignore: ['docs/**', '*.md', 'scripts/handdrawn/**', '.github/workflows/symbols.yml']
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: ipa-${{ github.ref }}-${{ inputs.runner || 'macos-15-intel' }}
   cancel-in-progress: false
@@ -20,6 +21,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Wait for a Mac
+        uses: ./.github/actions/mac-wait
       - name: Xcode 26.3
         run: |
           test -d /Applications/Xcode_26.3.app || { echo "Xcode 26.3 is not on this image (it has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')). Moving the pin is its own commit, made after the Screens macos-26 leg builds with the newer Xcode."; exit 1; }
@@ -68,6 +71,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Wait for a Mac
+        uses: ./.github/actions/mac-wait
       - name: Xcode 26.3
         run: |
           test -d /Applications/Xcode_26.3.app || { echo "Xcode 26.3 is not on this image (it has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' ')). Moving the pin is its own commit, made after the Screens macos-26 leg builds with the newer Xcode."; exit 1; }
@@ -103,3 +108,113 @@ jobs:
           name: mac-gate-log
           path: gate.log
           if-no-files-found: ignore
+  simulator:
+    needs: build
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
+    continue-on-error: true
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Wait for a Mac
+        uses: ./.github/actions/mac-wait
+      - name: Xcode 26.3
+        run: |
+          test -d /Applications/Xcode_26.3.app || { echo "Xcode 26.3 is not on this image (it has: $(ls -d /Applications/Xcode_*.app | tr '\n' ' '))"; exit 1; }
+          sudo xcode-select -s /Applications/Xcode_26.3.app
+          xcodebuild -version
+          uname -m
+      - name: Tools
+        uses: ./.github/actions/tools
+      - name: Simulator
+        id: sim
+        run: |
+          xcrun simctl list runtimes
+          udid=$(xcrun simctl list devices available -j | python3 -I -c '
+          import json, sys
+          rows = []
+          for runtime, devices in json.load(sys.stdin)["devices"].items():
+              if ".iOS-" not in runtime:
+                  continue
+              version = [int(p) for p in runtime.rsplit(".iOS-", 1)[1].split("-")]
+              for d in devices:
+                  if d["name"].startswith("iPhone") and d.get("isAvailable"):
+                      rows.append((version, d["name"], d["udid"]))
+          rows.sort()
+          print(rows[-1][2] if rows else "")
+          ')
+          test -n "$udid" || { echo "no available iPhone simulator"; exit 1; }
+          xcrun simctl list devices available
+          xcrun simctl list devices | grep "$udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+      - name: Build for the simulator
+        run: |
+          xcodegen generate --quiet
+          if ! xcodebuild -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
+              -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+              CODE_SIGNING_ALLOWED=NO AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens build > build.log 2>&1; then
+            grep -E "(error|fatal error|warning: ignoring file|ld: )" build.log | sed 's|^/Users/runner/work/BACKR00M/BACKR00M/||' | sort -u | head -300
+            tail -60 build.log
+            exit 1
+          fi
+          ls build/dd/Build/Products/
+      - name: Named screens
+        id: screens
+        timeout-minutes: 25
+        run: |
+          udid=${{ steps.sim.outputs.udid }}
+          app=$(ls -d build/dd/Build/Products/Debug-iphonesimulator/Backroom.app)
+          python3 -I scripts/screens/take.py run "$udid" "$app" screens
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens-macos-15-intel
+          path: |
+            screens/pass1/
+            screens/pass2/
+            screens/console-*.log
+            screens/index.txt
+            screens/*.ips
+            build.log
+          if-no-files-found: ignore
+          retention-days: 14
+      - name: Build the app tests
+        id: testbuild
+        if: ${{ !cancelled() && steps.sim.outcome == 'success' }}
+        run: |
+          if ! xcodebuild build-for-testing -project Backroom.xcodeproj -scheme Backroom -configuration Debug \
+              -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+              -only-testing:BackroomTests CODE_SIGNING_ALLOWED=NO AMR_STAMP_COMMIT=screens AMR_STAMP_BUILT_AT=screens > test-build.log 2>&1; then
+            grep -E "(error|fatal error):" test-build.log | sed 's|^/Users/runner/work/BACKR00M/BACKR00M/||' | sort -u | head -300
+            tail -40 test-build.log
+            exit 1
+          fi
+      - name: Run the app tests
+        if: ${{ !cancelled() && steps.testbuild.outcome == 'success' }}
+        timeout-minutes: 45
+        run: |
+          set +e
+          xcodebuild test-without-building -project Backroom.xcodeproj -scheme Backroom \
+            -destination "id=${{ steps.sim.outputs.udid }}" -derivedDataPath build/dd \
+            -only-testing:BackroomTests -parallel-testing-enabled NO \
+            -test-timeouts-enabled YES -default-test-execution-time-allowance 120 \
+            -resultBundlePath build/tests.xcresult > test.log 2>&1
+          code=$?
+          grep -a -E "^Test [Cc]ase .*(passed|failed)|error: -\[|Executed [0-9]+ test|\*\* TEST" test.log | tail -400
+          xcrun xcresulttool get test-results summary --path build/tests.xcresult > summary.json 2>&1 && cat summary.json
+          xcrun xcresulttool get test-results tests --path build/tests.xcresult > tests.json 2>/dev/null
+          python3 -I -c 'import json; s = json.load(open("summary.json")); print("App tests: %s passed, %s failed, %s skipped of %s" % (s.get("passedTests"), s.get("failedTests"), s.get("skippedTests"), s.get("totalTestCount")))' >> "$GITHUB_STEP_SUMMARY" || echo "App tests: no summary (xcodebuild exit $code)" >> "$GITHUB_STEP_SUMMARY"
+          echo "xcodebuild exit $code"
+          exit $code
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-tests
+          path: |
+            test-build.log
+            test.log
+            summary.json
+            tests.json
+          if-no-files-found: ignore
+          retention-days: 14
