@@ -11,6 +11,7 @@ final class Calls: @unchecked Sendable {
     var renamed: [(UUID, String)] = []
     var deleted: [UUID] = []
     var reordered: [(UUID, [String])] = []
+    var moved: [([String], UUID, UUID)] = []
     var added: [([String], UUID)] = []
     var created: [(UUID, String)] = []
 }
@@ -25,6 +26,7 @@ final class Calls: @unchecked Sendable {
                                reorderPlaylist: { id, itemIDs in calls.reordered.append((id, itemIDs)) })
     writer.createPlaylist = { id, name in calls.created.append((id, name)) }
     writer.addToPlaylist = { items, id in calls.added.append((items.map(\.id), id)) }
+    writer.moveBetweenPlaylists = { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) }
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -69,6 +71,13 @@ final class Calls: @unchecked Sendable {
     expect(calls.added.count == 1 && calls.added[0].0.isEmpty && calls.added[0].1 == list,
            "adding songs calls the writer once with the same songs and playlist")
     expect(Activity.notes.isEmpty, "adding songs adds no note, as Add to Playlist adds none today")
+
+    Activity.notes = []
+    let target = UUID()
+    state.apply(.playlistItemsMoved(itemIDs: ["a", "b"], from: list, to: target))
+    expect(calls.moved.count == 1 && calls.moved[0].0 == ["a", "b"] && calls.moved[0].1 == list && calls.moved[0].2 == target,
+           "moving songs calls the writer once with the same songs, source and target")
+    expect(Activity.notes.isEmpty, "moving songs adds no note, as Move to Playlist adds none today")
 }
 
 MainActor.assumeIsolated { run() }
