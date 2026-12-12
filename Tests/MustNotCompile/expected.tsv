@@ -1,2 +1,3 @@
 NSLog.swift	'NSLog' is unavailable
 NSLogv.swift	'NSLogv' is unavailable
+NSCache.swift	'NSCache' is unavailable: caches go through the shared Store

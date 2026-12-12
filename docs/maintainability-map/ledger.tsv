@@ -57,7 +57,7 @@ guard	scripts/search-glass-one-path.sh	old	3ac6d49c	scope widened to Backroom/Co
 guard	scripts/search-one-row.sh	old	47224973	
 guard	scripts/list-action-row.sh	old	47224973	
 guard	python3 scripts/popover-no-universal.py	old	47224973	
-guard	scripts/one-store.sh	old	47224973	
+guard	scripts/one-store.sh	narrowed	C1	NSCache moved to rung 3 (Unavailable.swift); LRUCache waits for Store in Core (Q3), JSON in Caches goes rung 5
 guard	scripts/one-design-file.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/design-map.sh	old	3ac6d49c	scope widened to Backroom/Core; planted probe caught
 guard	scripts/toolbar-button-plain.sh	old	47224973	
