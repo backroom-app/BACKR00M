@@ -1,0 +1,11 @@
+test: scripts/tests/settings-removed.test.sh
+time: 2026-12-12T04:16:51Z
+head: 72983a7184737e24ffab75f92792cb57952ef291
+exit: 1
+failure:
+Settings no longer offers "Library grid" (owner, Dec 12)
+Settings no longer offers "Waveform playback bar" (owner, Dec 12)
+Settings no longer offers "colorful context menus" (owner, Dec 12)
+Menus are always plain white: no plainContextMenus switch left (owner, Dec 12)
+Now Playing always shows the waveform (owner, Dec 12)
+The Library grid is always 3 across (owner, Dec 12)

@@ -14,7 +14,6 @@ final class ModSettings: ObservableObject {
         static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
         static let libraryGridColumns = "AMRModLibraryGridColumns"
-        static let plainContextMenus = "AMRModPlainContextMenus"
         static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
         static let preloadWindow = "AMRModPreloadWindow"
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
@@ -93,9 +92,6 @@ final class ModSettings: ObservableObject {
     @Published var preloadWifiOnly: Bool {
         didSet { defaults.set(preloadWifiOnly, forKey: Key.preloadWifiOnly) }
     }
-    @Published var plainContextMenus: Bool {
-        didSet { defaults.set(plainContextMenus, forKey: Key.plainContextMenus) }
-    }
     @Published var libraryGridColumns: Int {
         didSet {
             let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
@@ -108,7 +104,6 @@ final class ModSettings: ObservableObject {
     }
 
     private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
-    private static let plainContextMenusSeeded = "AMRModPlainContextMenusSeeded"
 
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
@@ -152,11 +147,6 @@ final class ModSettings: ObservableObject {
             defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
         }
         downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
-        if !defaults.bool(forKey: Self.plainContextMenusSeeded) {
-            defaults.set(true, forKey: Key.plainContextMenus)
-            defaults.set(true, forKey: Self.plainContextMenusSeeded)
-        }
-        plainContextMenus = defaults.bool(forKey: Key.plainContextMenus)
         let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
         libraryGridColumns = [2, 3, 4].contains(savedColumns) ? savedColumns : 2
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
