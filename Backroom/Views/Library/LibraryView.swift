@@ -296,7 +296,7 @@ struct LibraryView: View {
             }
             .navigationDestination(isPresented: $showSettings) { BackendSettingsView() }
             .navigationDestination(isPresented: $showFavorites) { FavoritesView() }
-            .navigationDestination(isPresented: $showLibraryImport) { ImportLibraryView() }
+            .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
             .task { if !library.hasScannedOnce { await library.refresh() } }
