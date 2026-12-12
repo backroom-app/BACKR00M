@@ -596,15 +596,12 @@ final class OfflineDownloadManager: ObservableObject {
             if let artURL = item.artworkURL {
                 if artURL.isFileURL {
                     localCoverPath = artURL.path
-                } else if let artData = await ArtworkStore.fetchRemoteArtwork(from: artURL),
-                          !artData.isEmpty {
-                    let albumKey = ArtworkStore.albumKey(for: item)
+                } else {
+                    let albumKey = Covers.albumKey(for: item)
                         ?? (item.albumTitle ?? albumFolder)
                         .trimmingCharacters(in: .whitespacesAndNewlines)
                         .lowercased()
-                    if let storedArt = ArtworkStore.storeSlotArtwork(data: artData,
-                                                                     key: albumKey,
-                                                                     disc: item.discNumber ?? 1) {
+                    if let storedArt = await Covers.keep(from: artURL, album: albumKey, disc: item.discNumber ?? 1) {
                         localCoverPath = storedArt.path
                     }
                 }

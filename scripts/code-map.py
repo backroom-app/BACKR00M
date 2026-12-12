@@ -31,6 +31,7 @@ MEMBER = re.compile(r"[ \t]*" + ATTRS + "(" + MODS + r")(func|var|let|init|subsc
 CASE = re.compile(r"[ \t]*(?:indirect[ \t]+)?case[ \t]+")
 WORD = re.compile(r"[A-Za-z_]\w*")
 QUALIFIED = re.compile(r"\b([A-Z]\w*)[ \t]*\.[ \t]*([A-Z]\w*)")
+ACCESS = re.compile(r"\b([A-Z]\w*)[ \t]*\.[ \t]*([a-z_]\w*)")
 GENERICS = re.compile(r"\b(?:struct|class|enum|actor|protocol|func|init|typealias)[ \t]*[A-Za-z_]*[ \t]*<([^<>(){}]*)>")
 PRIVATE = re.compile(r"\b(?:private|fileprivate)\b(?!\()")
 
@@ -248,6 +249,7 @@ def parse_file(rel, raw):
                 cases.extend((top[1], c) for c in names)
     words = Counter(WORD.findall(text))
     words.update(a + "." + b for a, b in QUALIFIED.findall(text))
+    words.update(a + "." + b for a, b in ACCESS.findall(text))
     return decls, members, cases, words
 
 
@@ -329,6 +331,10 @@ def read_jobs(root):
                          "folders": folders, "says": m.group(4).strip()})
         elif heading.lower() == "parked" and line.strip():
             parked.append(line.strip())
+        elif heading.lower() == "not counted" and (n := re.match(r"^- (.+?): ((?:`[^`]+`(?:, )?)+) (?:—|--) (.+)$", line)):
+            for job in jobs:
+                if job["name"] == n.group(1).strip():
+                    job.setdefault("shared", []).append({"names": re.findall(r"`([^`]+)`", n.group(2)), "why": n.group(3).strip()})
         elif heading.lower() == "not seen by the map" and (n := re.match(r"^- (.+?): (.+)$", line)):
             for job in jobs:
                 if job["name"] == n.group(1).strip():
@@ -340,9 +346,21 @@ def in_folders(rel, folders):
     return any(rel == f or rel.startswith(f.rstrip("/") + "/") for f in folders)
 
 
+def owner_of(rel, jobs):
+    best, size = None, -1
+    for job in jobs:
+        for f in job["folders"]:
+            if in_folders(rel, [f]) and len(f) > size:
+                best, size = job["name"], len(f)
+    return best
+
+
 def job_view(jobs, files, types, file_words):
     present = set(files)
     for job in jobs:
+        shared = [n for s in job.get("shared", []) for n in s["names"]]
+        whole = {n for n in shared if n in types}
+        through = {n for n in shared if n not in whole}
         job["built"] = job["file"] in present
         door_types = sorted(n for n, t in types.items() if any(d["file"] == job["file"] and d["kind"] != "extension" for d in t["decls"]))
         job["doorTypes"] = door_types
@@ -363,12 +381,13 @@ def job_view(jobs, files, types, file_words):
         handed = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", " ".join(m["sig"] for m in members)))
         inside = sorted(n for n, t in types.items()
                         if t["traced"] and n not in door_types and n not in handed and t["simple"] not in handed
-                        and any(d["kind"] != "extension" and in_folders(d["file"], job["folders"]) for d in t["decls"]))
+                        and not any(n == w or n.startswith(w + ".") for w in whole)
+                        and any(d["kind"] != "extension" and owner_of(d["file"], jobs) == job["name"] for d in t["decls"]))
         loose = defaultdict(list)
         for n in inside:
             simple = types[n]["simple"]
             for f, w in file_words.items():
-                own = w.get(simple, 0) - sum(c for k, c in w.items() if "." in k and k.split(".")[0] == simple and k in handed)
+                own = w.get(simple, 0) - sum(c for k, c in w.items() if "." in k and k.split(".")[0] == simple and (k in handed or k in through))
                 if own > 0 and not in_folders(f, job["folders"]):
                     loose[f].append(n)
         job["inside"] = inside
@@ -389,7 +408,10 @@ def jobs_markdown(jobs, parked):
            f"call them) and its loose ends. Written from the code by `{REWRITE}`.", "",
            loose_line(jobs), "",
            "A loose end is a file outside a job's folders that names a type declared in those folders, other than the types "
-           "of the front door file and the types its functions take or hand back. Each file and type pair counts once.", ""]
+           "of the front door file and the types its functions take or hand back. Each file and type pair counts once. "
+           "A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). "
+           f"A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `{API_DOC}` takes those names out of "
+           "that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.", ""]
     if not jobs:
         out += [f"No job is listed in `{API_DOC}` yet.", ""]
     for job in jobs:
@@ -412,6 +434,10 @@ def jobs_markdown(jobs, parked):
         for f, ns in job["loose"].items():
             out.append(f"- `{f}` ({len(ns)}): " + ", ".join(ns))
         out.append("")
+        for sh in job.get("shared", []):
+            out.append(f"Not counted (from `{API_DOC}`): " + ", ".join(f"`{n}`" for n in sh["names"]) + f": {sh['why']}")
+        if job.get("shared"):
+            out.append("")
         if job.get("notes"):
             out += [f"Not seen by the map (written by hand in `{API_DOC}`):", ""] + [f"- {n}" for n in job["notes"]] + [""]
     if parked:
@@ -603,7 +629,10 @@ def index_markdown(cats, types, dups, edges, jobs=(), parked=()):
             "a front door that is not there is shown as not built. The front door's functions and properties are the members "
             "declared in its file; a member's callers are the files that name one of the file's types and the member's name. "
             "A job's loose ends: each file outside its folders (screens included) that names a traced type declared in its "
-            "folders, other than the front door file's types and the types its functions take or hand back; each file and type pair counts once. The lines under `## Parked` "
+            "folders, other than the front door file's types and the types its functions take or hand back; each file and type pair counts once. "
+            "A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). "
+            "A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` names shared rules and door helpers: "
+            "a `Type` (with its nested types) is not counted for that job, and a file that names a type only as a listed `Type.member` is not a loose end for it. The lines under `## Parked` "
             "are shown as a note and counted nowhere.", "",
             "## Folders", "", "| Page | Folder | Files | Types | Members | Main types |", "|---|---|---|---|---|---|"]
     for cat, files in cats.items():

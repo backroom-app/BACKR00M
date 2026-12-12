@@ -19,6 +19,12 @@ struct PictureAddressTests {
                 "a Deezer cover is asked at the size shown")
     }
 
+    @Test func pixelsNeverPassTheAddressSize() {
+        #expect(PictureAddress.pixels(2000, for: apple) == 1400, "a decode is never bigger than the cover's own size")
+        #expect(PictureAddress.pixels(300, for: apple) == 300, "a smaller size asked is kept")
+        #expect(PictureAddress.pixels(300, for: URL(string: "https://example.com/a.jpg")!) == 300, "an address with no size keeps the size asked")
+    }
+
     @Test func fetchedNeverAsksBigger() {
         #expect(PictureAddress.fetched(apple, pixels: 2000) == apple, "a cover is never asked bigger than its address")
         #expect(PictureAddress.fetched(apple, pixels: 1400) == apple, "the address's own size is kept")

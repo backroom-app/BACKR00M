@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 8 files, 17 types, 129 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (45), Backend-SavedData (6), Core-Shared (5), Backend-Library (3), Backend-Work (3), Backend-Playback (2), Backend-State (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (45), Backend-SavedData (6), Core-Shared (6), Backend-Library (3), Backend-Store (3), Backend-Work (3), Backend-Playback (2), Backend-State (2), Core-Library (2), Core-Models (2), Backend-Settings (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-History (12), Backend-Library (1), Backend-Playback (1), Views-Settings (1), Views-Stats (1).
 
@@ -264,28 +264,28 @@ Declared: `Backend/History/SessionRecorder.swift:4`
 
 Used by 4 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 3, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1
 
-Uses: HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, UserPlaylist, Work
+Uses: Hashing, HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, Store, StoreKey, StorePolicy, UserPlaylist, Work
 
 - `static let shared` (Backend/History/SessionRecorder.swift:5)
-- `init(store: HistoryStore)` (Backend/History/SessionRecorder.swift:22)
-- `func checkpoint(_ player: PlaybackCoordinator)` (Backend/History/SessionRecorder.swift:37)
-- `func queueReplaced()` (Backend/History/SessionRecorder.swift:48)
-- `func place(_ place: SessionPlace, end: Bool, for id: UUID)` (Backend/History/SessionRecorder.swift:93)
-- `static func repeatMode(_ mode: PlaybackCoordinator.RepeatMode) -> SessionRepeat` (Backend/History/SessionRecorder.swift:104)
-- `static func repeatMode(_ mode: SessionRepeat) -> PlaybackCoordinator.RepeatMode` (Backend/History/SessionRecorder.swift:112)
-- `static func origin(of list: [MediaItem], playlists: [UserPlaylist]) -> SessionOrigin?` (Backend/History/SessionRecorder.swift:128)
-- `func restore(_ session: ListeningSession, player: PlaybackCoordinator) async -> Restored` (Backend/History/SessionRecorder.swift:146)
+- `init(store: HistoryStore)` (Backend/History/SessionRecorder.swift:34)
+- `func checkpoint(_ player: PlaybackCoordinator)` (Backend/History/SessionRecorder.swift:49)
+- `func queueReplaced()` (Backend/History/SessionRecorder.swift:60)
+- `func place(_ place: SessionPlace, end: Bool, for id: UUID)` (Backend/History/SessionRecorder.swift:105)
+- `static func repeatMode(_ mode: PlaybackCoordinator.RepeatMode) -> SessionRepeat` (Backend/History/SessionRecorder.swift:116)
+- `static func repeatMode(_ mode: SessionRepeat) -> PlaybackCoordinator.RepeatMode` (Backend/History/SessionRecorder.swift:124)
+- `static func origin(of list: [MediaItem], playlists: [UserPlaylist]) -> SessionOrigin?` (Backend/History/SessionRecorder.swift:140)
+- `func restore(_ session: ListeningSession, player: PlaybackCoordinator) async -> Restored` (Backend/History/SessionRecorder.swift:158)
 
 ### SessionRecorder.Restored (struct)
 
-Declared: `Backend/History/SessionRecorder.swift:141`
+Declared: `Backend/History/SessionRecorder.swift:153`
 
 Used by: no other file.
 
-Uses: HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, UserPlaylist, Work
+Uses: Hashing, HistoryStore, ListeningSession, MediaItem, Notice, OperationText, PlaybackCoordinator, PlaybackCoordinator.RepeatMode, PlayerSnapshot, PlaylistStore, SessionOrigin, SessionPlace, SessionPlaceFinder, SessionRepeat, SessionTracker, SongLength, Store, StoreKey, StorePolicy, UserPlaylist, Work
 
-- `let message: Notice?` (Backend/History/SessionRecorder.swift:142)
-- `let started: Bool` (Backend/History/SessionRecorder.swift:143)
+- `let message: Notice?` (Backend/History/SessionRecorder.swift:154)
+- `let started: Bool` (Backend/History/SessionRecorder.swift:155)
 
 ### VersionComparison (struct)
 
@@ -385,7 +385,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### find (3 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:855`
+- ArtistPageLink: `Backend/Search/SearchService.swift:874`
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:28`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:65`
 
@@ -456,7 +456,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:705`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:702`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -464,34 +464,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:306`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
-
-### key (25 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:34`
-- AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
-- AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
-- ArtistCredit: `Core/Search/ArtistCredit.swift:35`
-- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
-- ArtworkStore.AlbumArtworkOptions: `Backend/Artwork/ArtworkStore.swift:398`
-- ArtworkStore.ArtworkAlbumRecord: `Backend/Artwork/ArtworkStore.swift:29`
-- BarWatch.Move: `Core/Shared/BarMotion.swift:41`
-- DatabaseStore.MergeMember: `Backend/Library/DatabaseStore.swift:41`
-- FavoritesFile: `Core/Library/FavoritesFile.swift:18`
-- HistoryHash: `Backend/History/HistoryHash.swift:4`
-- Lantern: `Backend/Support/Lantern.swift:81`
-- LastFMClient.Session: `Backend/LastFM/LastFMClient.swift:8`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:121`
-- LibraryPin: `Core/Library/LibraryPinList.swift:17`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:109`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:25`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:32`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:22`
-- SongShown: `Core/SongState/SongState.swift:31`
-- TermsAcceptance: `Views/Onboarding/OnboardingView.swift:369`
-- VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
-- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
 
 ### lastLive (2 types)
 
@@ -503,15 +475,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenedPlay: `Core/History/SessionArtists.swift:4`
 - PlayHistoryEntry: `Backend/History/HistoryStore.swift:592`
 
-### load (15 types)
+### load (16 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:44`
+- Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:242`
-- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:10`
+- ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
@@ -551,7 +524,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:142`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -594,7 +567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:34`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:95`
 - SessionHeader: `Core/History/ListeningSession.swift:58`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:128`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:140`
 
 ### peek (7 types)
 
@@ -603,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Store: `Backend/Store/Cache.swift:98`
+- Store: `Backend/Store/Cache.swift:99`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### place (9 types)
@@ -611,7 +584,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:93`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:105`
 - SessionTracker: `Core/History/ListeningSession.swift:170`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:55`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
@@ -638,7 +611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
@@ -683,7 +656,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:40`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:104`, `Backend/History/SessionRecorder.swift:112`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:116`, `Backend/History/SessionRecorder.swift:124`
 
 ### restore (8 types)
 
@@ -692,13 +665,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:417`
 - Lantern: `Backend/Support/Lantern+Store.swift:39`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
-- SessionRecorder: `Backend/History/SessionRecorder.swift:146`
+- SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:139`
+- Store: `Backend/Store/Cache.swift:140`
 
 ### restoring (2 types)
 
-- Store: `Backend/Store/Cache.swift:143`
+- Store: `Backend/Store/Cache.swift:144`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
 
 ### revert (2 types)
@@ -722,7 +695,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -770,7 +743,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:379`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:398`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
@@ -782,7 +755,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### state (8 types)
 
@@ -808,7 +781,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### undo (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:94`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:89`
 - HistoryStore: `Backend/History/HistoryStore.swift:389`
 - UndoLink: `Core/History/HistoryModels.swift:121`
 

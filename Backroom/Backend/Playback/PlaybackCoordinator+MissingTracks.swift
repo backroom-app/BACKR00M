@@ -34,7 +34,7 @@ extension PlaybackCoordinator {
         if let albumArtist = track.albumArtistName, !albumArtist.isEmpty { return albumArtist }
         return track.albumTitle ?? ""
     }
-    func displayCover(for track: MediaItem) -> SongCover.Shown {
+    func displayCover(for track: MediaItem) -> Covers.Shown {
         let gone = track.id == currentTrack?.id ? currentTrackMissing : isTrackMissing(track)
         return Covers.shown(for: track, audioGone: gone)
     }

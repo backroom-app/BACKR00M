@@ -44,7 +44,7 @@ Backroom/Core/Album/AlbumDockPath.swift	CGPoint(x: home.x, y: max(home.y, dock.m
 Backroom/Core/Create/PausingClock.swift	banked + max(now - (since ?? now), 0)	banked + abs(now - (since ?? now))	PausingClockTests	conversion plant: pausing-clock
 Backroom/Core/Shared/ToastTop.swift	if nowPlayingOpen { return safeTop }	if nowPlayingOpen { return barBottom ?? safeTop }	ToastTopBarTests	conversion plant: toast-top-bar
 Backroom/Core/Modules/ModuleMoves.swift	if loaded.contains(declared)	if !loaded.contains(declared)	ModuleReloadIdTests	conversion plant: module-reload-id
-Backroom/Core/Artwork/ArtworkLimits.swift	return (200..<300).contains(status)	return (200...300).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
+Backroom/Core/Shared/BoundedIntake.swift	return (200..<300).contains(status)	return (200...300).contains(status)	ArtworkLimitsTests	conversion plant: artwork-limits
 Backroom/Core/History/PlaySessions.swift	calendar.dateInterval(of: .weekOfYear, for: now)	calendar.dateInterval(of: .day, for: now)	HistorySessionsTests	conversion plant: history-sessions
 Backroom/Core/Search/ArtistPhotoRules.swift	static let flatTolerance = 24	static let flatTolerance = 0	ArtistPhotoSourcesTests	rule: artist photo falls back when Apple's is blank or one flat color
 Backroom/Core/Albums/SoundMatchLimits.swift	tries < mostTries	tries <= mostTries	SoundMatchLimitsTests	conversion plant: sound-match-limits

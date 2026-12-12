@@ -8,7 +8,7 @@ final class CleanJobs {
     static let shared = CleanJobs()
 
     private(set) var book = CleanBook()
-    @ObservationIgnored private var triedAhead: Set<String> = []
+    @ObservationIgnored private var triedAhead = CacheMisses(firstWait: .infinity, longestWait: .infinity)
 
     private init() {}
 
@@ -44,8 +44,8 @@ final class CleanJobs {
 
     func cleanAhead(_ track: MediaItem?) {
         #if DEBUG
-        guard let track, !triedAhead.contains(track.id), Self.wantsAhead(track) else { return }
-        if start(track, quiet: true) { triedAhead.insert(track.id) }
+        guard let track, triedAhead.mayTry(track.id, now: Date()), Self.wantsAhead(track) else { return }
+        if start(track, quiet: true) { triedAhead.missed(track.id, now: Date()) }
         #endif
     }
 
