@@ -123,4 +123,12 @@ struct SocialSongFindTests {
         #expect(SocialSongFind.chosen(espresso, among: hits) == hits[1])
         #expect(SocialSongFind.chosen(espresso, among: [item("Espresso", "Lofi Covers")]) == nil)
     }
+
+    @Test func aFriendsSongIsNeverAnotherArtistWhoseNameHoldsTheirs() {
+        let pairs = [("Drake", "Drake Bell"), ("Ye", "Yeat"), ("Eve", "Steve Lacy"), ("Shaggy", "Shaggy 2 Dope"), ("Adele", "Adele Tribute Band")]
+        for (asked, other) in pairs {
+            #expect(SocialSongFind.pick(ImportedSong(title: "Hold On", artist: asked), among: [("Hold On", other)]) == nil, "\(asked) never plays \(other)'s song (review c, rootcause-1)")
+            #expect(SocialSongFind.source(ImportedSong(title: "Hold On", artist: asked), onPhone: false, kept: ("Hold On", other)) == .doubted)
+        }
+    }
 }
