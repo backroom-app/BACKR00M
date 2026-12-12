@@ -58,6 +58,7 @@ extension DatabaseStore {
 final class PlaylistStore {
     static let shared = PlaylistStore()
     func remove(itemID: String, from id: UUID) {}
+    func rename(id: UUID, name: String) {}
     func replaceArtwork(file: URL, where match: (MediaItem) -> Bool) {}
 }
 
