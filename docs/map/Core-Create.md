@@ -162,7 +162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -235,7 +235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### restore (8 types)

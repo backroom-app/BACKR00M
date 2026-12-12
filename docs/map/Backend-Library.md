@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Library`: 15 files, 47 types, 406 members (not private)
 
 Uses types from: Core-Library (23), Backend-SavedData (14), Backend-State (12), Backend-Work (10), Core-Models (8), Backend-Artwork (7), Backend-Albums (5), Backend-Playback (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Core-Albums (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Backend-Store (2), Core-History (2), App (1), Backend-AudioFiles (1), Backend-Downloads (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-Artwork (1), Core-AudioFiles (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (31), Views-Library (20), Backend-State (13), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Playback (7), Backend-Artwork (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Create (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), App (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Backend-SavedData (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Import (1), Backend-Tracker (1).
+Its types are used from: Views-Album (31), Views-Library (20), Backend-State (13), Views-Settings (12), Views-Stats (10), Views-QueueTab (8), Backend-Artwork (6), Backend-Playback (6), Views-NowPlaying (6), Views-Search (6), Debug (5), Views-Trackers (5), Backend-Albums (4), Backend-Downloads (4), Backend-Duplicates (4), Backend-Search (4), App (3), Backend-Create (3), Backend-History (3), Backend-Support (3), Views-History (3), Backend-Clean (2), Backend-Lyrics (2), Backend-Models (2), Backend-SavedData (2), Views-Artist (2), Backend-AudioFiles (1), Backend-Tracker (1).
 
 ## Files
 
@@ -453,7 +453,7 @@ Uses: Activity, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, A
 
 Declared: `Backend/Library/LocalSearchIndex.swift:5`
 
-Used by 5 files: `App/ContentView.swift` 1, `Backend/Create/SocialSongFinder.swift` 2, `Backend/Import/LibraryImporter.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Search/SearchView.swift` 2
+Used by 2 files: `App/ContentView.swift` 1, `Views/Search/SearchView.swift` 2
 
 Uses: CatalogRegroup.Output, LibrarySearch, LibrarySearch.Hit, LocalAlbum, MediaItem, MediaLibrary
 
@@ -1269,7 +1269,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1522,7 +1522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:14`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### rebased (3 types)
@@ -1636,7 +1636,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1202`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1203`
 
 ### rules (14 types)
 
@@ -1908,7 +1908,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:860`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:22`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### year (10 types)
 

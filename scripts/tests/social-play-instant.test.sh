@@ -22,9 +22,9 @@ def body(name):
     return m.group(1).strip() if m else None
 if "\nextension Store: SocialSongFind.Shelf where Key == String, Value == MediaItem {}\n" not in f:
     print("the kept matches are not the shared Store itself (extension Store: SocialSongFind.Shelf ... {}, with nothing of its own)")
-if body("ready") != "SocialSongFind.ready(song, phone: LocalSearchIndex.shared.songs, shelf: found)":
+if body("ready") != "SocialSongFind.ready(song, phone: phoneSongs, shelf: found)":
     print("SocialSongFinder.ready does not hand SocialSongFind the phone's songs and the kept matches as they are (Core reads the match under its own key)")
-if body("item") != "await SocialSongFind.item(song, phone: LocalSearchIndex.shared.songs, shelf: found, search: ITunesProvider().search)":
+if body("item") != "await SocialSongFind.item(song, phone: phoneSongs, shelf: found, search: ITunesProvider().search)":
     print("SocialSongFinder.item does not hand SocialSongFind the phone's songs, the kept matches and the catalog search as they are")
 if re.search(r"\bfound\.", f):
     print("SocialSongFinder reads or writes the kept matches itself (found.<name>): SocialSongFind does, under its own key")
