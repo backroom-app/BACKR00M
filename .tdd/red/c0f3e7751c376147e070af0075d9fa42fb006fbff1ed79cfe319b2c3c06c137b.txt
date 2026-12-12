@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/DownloadResumeTests.swift
+time: 2026-12-12T22:58:04Z
+tree: 8bd4916953436e17cad1f99f194b0cb78a8ff26c
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 22:57:46.145
+Test Suite 'Selected tests' passed at 2026-12-12 22:57:46.147
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadResumeTests started.
+◇ Test aBackgroundBatchIsDropped() started.
+◇ Test aUserBatchResumes() started.
+◇ Test aFavoriteSongResumesIntoFavorites() started.
+✘ Test aFavoriteSongResumesIntoFavorites() recorded an issue at DownloadResumeTests.swift:16:9: Expectation failed: (DownloadPlan.resumeRoute(automatic: false, favorites: true) → .batch) == .favoritesSong
+↳ a single song downloaded for Favorites resumes into the Favorites folder, never into the library, after the app closes mid-download
+✔ Test aBackgroundBatchIsDropped() passed after 0.001 seconds.
+✔ Test aUserBatchResumes() passed after 0.001 seconds.
+✘ Test aFavoriteSongResumesIntoFavorites() failed after 0.001 seconds with 1 issue.
+✘ Suite DownloadResumeTests failed after 0.001 seconds with 1 issue.
+✘ Test run with 3 tests in 1 suite failed after 0.001 seconds with 1 issue.
