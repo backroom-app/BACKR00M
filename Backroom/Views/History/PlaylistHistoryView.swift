@@ -13,9 +13,9 @@ struct PlaylistHistoryView: View {
     private var revisions: [RevisionHeader] { history.ledger.revisions(of: playlistID) }
     private var snapshots: [NamedSnapshot] { history.ledger.snapshots(of: playlistID) }
     private var name: String {
-        revisions.first { !$0.isDeleted }?.name ?? history.ledger.lastLive(of: playlistID)?.name ?? "Playlist"
+        PlaylistHistoryModel.name(revisions: revisions, lastLive: history.ledger.lastLive(of: playlistID))
     }
-    private var isDeleted: Bool { revisions.first?.isDeleted == true }
+    private var isDeleted: Bool { PlaylistHistoryModel.isDeleted(revisions) }
 
     var body: some View {
         List {
@@ -43,7 +43,7 @@ struct PlaylistHistoryView: View {
                     Group {
                     if revision.isDeleted {
                         VersionRow(icon: "trash", title: "Deleted",
-                                   line: "\(HistoryText.shortDay(revision.at).capitalized) at \(HistoryText.time(revision.at))", dimmed: true)
+                                   line: PlaylistHistoryModel.deletedLine(at: revision.at), dimmed: true)
                     } else {
                         NavigationLink {
                             RevisionDetailView(revisionID: revision.id, label: nil)
@@ -54,7 +54,7 @@ struct PlaylistHistoryView: View {
                     }
                     .pictureBoxRow(.versionRow, .of(offset, count: revisions.count, more: !versionsLoaded))
                 }
-                if !versionsLoaded, !revisions.isEmpty {
+                if PlaylistHistoryModel.showsLoadingRow(versionsLoaded: versionsLoaded, revisions: revisions) {
                     ProgressView()
                         .frame(maxWidth: .infinity)
                         .pictureBoxRow(.versionRow, .last)
@@ -121,20 +121,15 @@ struct PlaylistHistoryView: View {
     }
 
     private func snapshotLine(_ snapshot: NamedSnapshot) -> String {
-        let count = history.ledger.header(snapshot.revision).map { OperationText.songs($0.count) } ?? ""
-        return [HistoryText.stamp(snapshot.at), count].filter { !$0.isEmpty }.joined(separator: " · ")
+        PlaylistHistoryModel.snapshotLine(at: snapshot.at, songs: history.ledger.header(snapshot.revision)?.count)
     }
 
     private func revisionRow(_ revision: RevisionHeader, isCurrent: Bool) -> some View {
-        let change = history.ledger.operation(revision.operation)
-        let action = change.map(OperationText.action) ?? "Saved"
-        let when = HistoryText.stamp(revision.at)
         let before = revision.parent.flatMap { history.ledger.header($0) }.map(\.count)
-        return VersionRow(icon: change.map { LibraryChangesView.icon($0.kind) } ?? "music.note.list",
-                          title: isCurrent ? "Current Version" : action,
-                          line: [isCurrent ? action : when, OperationText.songs(revision.count)].joined(separator: " · "),
-                          delta: before.map { revision.count - $0 } ?? revision.count,
-                          current: isCurrent)
+        let version = PlaylistHistoryModel.version(revision, operation: history.ledger.operation(revision.operation),
+                                                   parentCount: before, isCurrent: isCurrent)
+        return VersionRow(icon: version.kind.map(LibraryChangesView.icon) ?? "music.note.list", title: version.title,
+                          line: version.line, delta: version.delta, current: isCurrent)
     }
 }
 
@@ -221,7 +216,7 @@ struct RevisionDetailView: View {
                     LabeledContent("Saved", value: header.at.formatted(date: .abbreviated, time: .shortened))
                     LabeledContent("Songs", value: "\(state.items.count)")
                     if let label { LabeledContent("Name", value: label) }
-                    let unavailable = state.items.count(where: { !available.contains($0) })
+                    let unavailable = PlaylistHistoryModel.unavailable(state.items, available: available)
                     if unavailable > 0 { LabeledContent("Unavailable", value: OperationText.songs(unavailable)) }
                     changeLines
                 }
@@ -278,24 +273,25 @@ struct RevisionDetailView: View {
     }
 
     @ViewBuilder private func comparisonSections(_ state: PlaylistState) -> some View {
-        if isCurrent {
+        switch PlaylistHistoryModel.comparison(isCurrent: isCurrent, playlistExists: playlistExists, isSame: comparison?.isSame) {
+        case .current:
             Section("Compared with Now") {
                 Label("This is your playlist as it is now.", icon: "checkmark.circle")
                     .foregroundStyle(.secondary)
             }
-        } else if !playlistExists {
+        case .deleted:
             Section("Compared with Now") {
                 Label("This playlist was deleted. Restoring brings it back with these songs.", icon: "trash")
                     .foregroundStyle(.secondary)
             }
-            restoreSection(effect: "You can undo it right after.")
-        } else if let comparison {
-            if comparison.isSame {
-                Section("Compared with Now") {
-                    Label("Same songs and order as your playlist now.", icon: "equal.circle")
-                        .foregroundStyle(.secondary)
-                }
-            } else {
+            restoreSection(effect: PlaylistHistoryModel.restoreEffect(nil))
+        case .same:
+            Section("Compared with Now") {
+                Label("Same songs and order as your playlist now.", icon: "equal.circle")
+                    .foregroundStyle(.secondary)
+            }
+        case .differs:
+            if let comparison {
                 songSection("Comes Back", lines: comparison.comesBack.map { HistorySongLine(id: $0) },
                             preview: Self.comparePreview, expanded: $showAllBack, mark: .added("Comes Back"))
                 songSection("Goes Away", lines: comparison.leaves.map { HistorySongLine(id: $0) },
@@ -310,9 +306,9 @@ struct RevisionDetailView: View {
                         }
                     }
                 }
-                restoreSection(effect: comparison.effect + " You can undo it right after.")
+                restoreSection(effect: PlaylistHistoryModel.restoreEffect(comparison.effect))
             }
-        } else {
+        case .pending:
             Section("Compared with Now") {
                 ProgressView()
                     .frame(maxWidth: .infinity)
@@ -327,7 +323,7 @@ struct RevisionDetailView: View {
     }
 
     private func versionLine(_ id: String) -> HistorySongLine {
-        HistorySongLine(id: id, detail: comingBack.contains(id) && !isCurrent ? "Not in playlist now" : nil)
+        HistorySongLine(id: id, detail: PlaylistHistoryModel.versionDetail(id, comingBack: comingBack, isCurrent: isCurrent))
     }
 
     private func restoreSection(effect: String) -> some View {
@@ -347,13 +343,15 @@ struct RevisionDetailView: View {
         if let state, let previous, let change {
             if !change.added.isEmpty { LabeledContent("Added Here", value: OperationText.songs(change.added.count)) }
             if !change.removed.isEmpty { LabeledContent("Removed Here", value: OperationText.songs(change.removed.count)) }
-            if previous.name != state.name { LabeledContent("Renamed From", value: previous.name) }
+            if let from = PlaylistHistoryModel.renamedFrom(previous: previous.name, now: state.name) {
+                LabeledContent("Renamed From", value: from)
+            }
         }
     }
 
     private func addBack(_ id: String) -> HistorySongAction? {
-        guard comingBack.contains(id), !isCurrent, let item = items[id], let playlistID = header?.playlistID,
-              playlistExists else { return nil }
+        guard PlaylistHistoryModel.addsBack(id, comingBack: comingBack, isCurrent: isCurrent, playlistExists: playlistExists),
+              let item = items[id], let playlistID = header?.playlistID else { return nil }
         return HistorySongAction(title: "Add Back to Playlist", short: "Add Back", icon: "text.badge.plus",
                                  tone: Palette.success) { playlists.apply(.playlistItemsAdded([item], playlistID: playlistID)) }
     }
@@ -398,7 +396,7 @@ struct RevisionDetailView: View {
     }
 
     private func play(_ state: PlaylistState) {
-        let queue = state.items.compactMap { items[$0] }.filter { available.contains($0.id) }
+        let queue = PlaylistHistoryModel.playQueue(state.items, items: items, available: available)
         StartPlayback.album(queue, shuffled: false)
     }
 

@@ -281,9 +281,8 @@ struct PlayerDotMenuButton: View {
         guard let track = player.currentTrack else { return nil }
         let anchor = interaction.view
         return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { _ in
-            let favorites = FavoritesStore.shared
             let menu = DotMenuButton.Coordinator(
-                favorited: favorites.isFavorite(songID: track.id),
+                favorited: LibraryState.shared.isFavorite(track.id),
                 onToggleFavorite: { LibraryState.shared.apply(.favoriteToggled(track)) },
                 onAddToPlaylist: { AddToPlaylist.present([track]) },
                 onTrackInfo: { TrackInfoPresenter.trackInfo(track, from: anchor) }
