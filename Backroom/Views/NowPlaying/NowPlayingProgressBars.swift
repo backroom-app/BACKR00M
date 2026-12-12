@@ -377,17 +377,8 @@ private struct WaveformShape: Shape {
 
     func path(in rect: CGRect) -> Path {
         Path { path in
-            guard !bars.isEmpty else { return }
-            let count = bars.count
-            let gap = Design.NowPlaying.waveBarGap
-            let barW = max(1.6, (min(restWidth, rect.width) - CGFloat(count - 1) * gap) / CGFloat(count))
-            let step = count > 1 ? (rect.width - barW) / CGFloat(count - 1) : 0
-            for i in 0..<count {
-                let amp = CGFloat(min(max(bars[i], 0.16), 1.0))
-                let barH = max(2.5, rect.height * amp)
-                let bar = CGRect(x: rect.minX + CGFloat(i) * step, y: rect.midY - barH / 2.0,
-                                 width: barW, height: barH)
-                path.addRoundedRect(in: bar, cornerSize: CGSize(width: barW / 2, height: barW / 2))
+            for bar in WaveformBars.frames(bars, in: rect, restWidth: restWidth) {
+                path.addRoundedRect(in: bar, cornerSize: CGSize(width: bar.width / 2, height: bar.width / 2))
             }
         }
     }

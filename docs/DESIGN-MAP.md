@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-549 values, 1442 uses.
+551 values, 1444 uses.
 
 ## Shared values
 
@@ -139,8 +139,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumBackdropContent** (`Album/AlbumBackdrop.swift`)
 
-- size 420: `Design.Album.backdropCanvasSide` (line 87)
-- size 420: `Design.Album.backdropCanvasSide` (line 87)
+- size 420: `Design.Album.backdropCanvasSide` (line 86)
+- size 420: `Design.Album.backdropCanvasSide` (line 86)
 
 **AlbumDescription** (`Album/AlbumDetailPieces.swift`)
 
@@ -835,7 +835,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### NowPlaying
 
-139 values of its own (`Design.NowPlaying`).
+141 values of its own (`Design.NowPlaying`).
 
 **CleanSongSheet** (`NowPlaying/CleanSongSheet.swift`)
 
@@ -868,7 +868,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **NativeBackdropView** (`NowPlaying/NativeBackdrop.swift`)
 
-- padding 40: `Design.NowPlaying.backdropEffectInset` (line 93)
+- padding 40: `Design.NowPlaying.backdropEffectInset` (line 92)
 
 **NativeMorphDriver** (`NowPlaying/NativeMorphDriver.swift`)
 
@@ -918,10 +918,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 44: `Design.Control.tap` (line 116)
 - other 26: `Design.NowPlaying.scrubCatcherReach` (line 116)
 - other 5: `Design.NowPlaying.scrubSnapReach` (line 133)
-
-**WaveformShape** (`NowPlaying/NowPlayingProgressBars.swift`)
-
-- other 2: `Design.NowPlaying.waveBarGap` (line 382)
 
 **NowPlayingView** (`NowPlaying/NowPlayingView.swift`)
 
@@ -1207,6 +1203,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 32: `Design.NowPlaying.upNextRowLead` (line 267)
 - padding 35: `Design.NowPlaying.upNextRowTrail` (line 268)
 - size 56: `Design.NowPlaying.upNextRowHeight` (line 269)
+
+**WaveformBars** (`NowPlaying/WaveformBars.swift`)
+
+- other 2: `Design.NowPlaying.waveBarGap` (line 9)
+- other 1.6: `Design.NowPlaying.waveBarMinWidth` (line 10)
+- other 2.5: `Design.NowPlaying.waveBarMinHeight` (line 13)
 
 ### Onboarding
 
@@ -1701,35 +1703,35 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassField** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Shared.glassFieldHeight` (line 197)
-- constant 8: `Design.Space.m` (line 198)
-- constant 3: `Design.Shared.listFirstBoxTop` (line 201)
+- constant 44: `Design.Shared.glassFieldHeight` (line 193)
+- constant 8: `Design.Space.m` (line 194)
+- constant 3: `Design.Shared.listFirstBoxTop` (line 197)
 
 **GlassFieldBox** (`Shared/ToolbarChrome.swift`)
 
-- padding 16: `Design.Space.xl` (line 210)
+- padding 16: `Design.Space.xl` (line 206)
 
 **GlassSwitcher** (`Shared/ToolbarChrome.swift`)
 
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 247)
-- padding 4: `Design.Space.xs` (line 259)
-- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 268)
-- padding 4: `Design.Space.xs` (line 271)
-- corner 22: `Design.Shared.glassSwitcherCorner` (line 274)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 243)
+- padding 4: `Design.Space.xs` (line 255)
+- size 36: `Design.Shared.glassSwitcherOptionHeight` (line 264)
+- padding 4: `Design.Space.xs` (line 267)
+- corner 22: `Design.Shared.glassSwitcherCorner` (line 270)
 
 **TopBarGlyph** (`Shared/ToolbarChrome.swift`)
 
-- size 22: `Design.Shared.topBarGlyphWidth` (line 169)
-- size 21: `Design.Shared.topBarGlyphHeight` (line 169)
-- size 30: `Design.Shared.topBarGlassSize` (line 171)
-- size 30: `Design.Shared.topBarGlassSize` (line 171)
-- size 30: `Design.Shared.topBarGlassSize` (line 174)
-- size 30: `Design.Shared.topBarGlassSize` (line 174)
+- size 22: `Design.Shared.topBarGlyphWidth` (line 165)
+- size 21: `Design.Shared.topBarGlyphHeight` (line 165)
+- size 30: `Design.Shared.topBarGlassSize` (line 167)
+- size 30: `Design.Shared.topBarGlassSize` (line 167)
+- size 30: `Design.Shared.topBarGlassSize` (line 170)
+- size 30: `Design.Shared.topBarGlassSize` (line 170)
 
 **TopBarSize** (`Shared/ToolbarChrome.swift`)
 
-- constant 44: `Design.Control.tap` (line 68)
-- constant 8: `Design.Space.m` (line 69)
+- constant 44: `Design.Control.tap` (line 64)
+- constant 8: `Design.Space.m` (line 65)
 
 **UniversalButton** (`Shared/UniversalButton.swift`)
 
@@ -1737,9 +1739,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **View** (`Shared/UniversalButton.swift`)
 
-- padding 6: `Design.Space.s` (line 142)
-- padding 6: `Design.Space.s` (line 142)
-- spacing 8: `Design.Space.m` (line 159)
+- padding 6: `Design.Space.s` (line 138)
+- padding 6: `Design.Space.s` (line 138)
+- spacing 8: `Design.Space.m` (line 155)
 
 ### Social
 

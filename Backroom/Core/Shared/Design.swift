@@ -387,6 +387,8 @@ enum Design {
         static let volumeRowTop: CGFloat = 61.37
         static let volumeTrailing: CGFloat = 7.33
         static let waveBarGap: CGFloat = 2
+        static let waveBarMinHeight: CGFloat = 2.5
+        static let waveBarMinWidth: CGFloat = 1.6
     }
 
     enum Onboarding {
