@@ -27,7 +27,7 @@ library_harness() {
   } > $dir/real.swift
   harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
     "$app/Backend/State/LibraryState.swift")
-  harness_flags=()
+  harness_flags=(-warnings-as-errors)
   if [[ $mode == stand-in ]]; then
     harness_sources+=($PWD/scripts/tests/library-apply/store-stand-ins.swift)
   else
@@ -37,7 +37,7 @@ library_harness() {
     mkdir -p $dir/combine
     swiftc -swift-version 6 -parse-as-library -emit-library -static -emit-module -module-name Combine -emit-module-path $dir/combine/Combine.swiftmodule \
       -o $dir/combine/libCombine.a $lib/combine-stand-in.swift >$dir/combine/build.log 2>&1 || { print -r -- "FAIL: the Combine stand-in does not build"; cat $dir/combine/build.log; return 1 }
-    harness_flags=(-I $dir/combine -L $dir/combine -lCombine)
+    harness_flags+=(-I $dir/combine -L $dir/combine -lCombine)
     harness_probes=$app/Debug/LibraryWriteProbes.swift
   fi
 }
