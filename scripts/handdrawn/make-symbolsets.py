@@ -196,4 +196,5 @@ def main():
         print(folder, len(list(root.glob("*.symbolset"))))
 
 
-main()
+if __name__ == "__main__":
+    main()
