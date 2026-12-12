@@ -1,0 +1,8 @@
+test: scripts/tests/np-placement.test.sh
+time: 2026-12-12T04:24:03Z
+head: 5533c9339c23b2fafeea2edeef6645fe4567d91e
+exit: 1
+failure:
+ok   the queue, lyrics and comments overlay ends where the measured scrubber leaves room
+ok   the queue, history and lyrics lists shrink to the room above the scrubber
+FAIL the comments pane is a fixed height, so on a shorter room its bottom and the add-comment bar are cut off above the waveform; let it fill only the room above the scrubber (maxHeight)

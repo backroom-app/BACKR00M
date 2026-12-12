@@ -320,14 +320,13 @@ final class DragEdgeScroller {
         func makeUIView(context: Context) -> ProbeView {
             let view = ProbeView()
             view.scroller = scroller
-            view.isUserInteractionEnabled = false
             return view
         }
 
         func updateUIView(_ view: ProbeView, context: Context) { view.scroller = scroller }
     }
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         weak var scroller: DragEdgeScroller?
 
         override func didMoveToWindow() {

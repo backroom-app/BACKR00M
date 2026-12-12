@@ -459,8 +459,8 @@ struct LocalAlbumView: View {
         .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .onChange(of: onlyTracks) { _, tracks in page.show(only: tracks) }
-        .task(id: album) {
-            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
+        .task(id: "\(album.id)#\(page.tracksRevision)") {
+            page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: album.id))
         }
         .task(id: page.tracksRevision) {
             if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
@@ -617,9 +617,8 @@ struct LocalAlbumView: View {
 
     /// Failure text that says what to do: stream rows without an offline
     /// copy need network or a download, not a retry.
-    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String {
-        let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-            ?? error.localizedDescription
+    private func playFailureMessage(_ error: Error, tracks: [MediaItem]) -> String? {
+        guard let reason = ErrorNotice.text(error) else { return nil }
         if hasStreamTracks(tracks) {
             return "\(reason)\n\nSome tracks here are saved streams with no offline copy — reconnect or download the album."
         }

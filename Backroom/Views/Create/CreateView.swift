@@ -388,7 +388,7 @@ private struct CreateDropsView: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: columns, spacing: 0) {
+            LazyVGrid(columns: columns, spacing: Design.Create.dropTileBottom) {
                 newDropTile
                 ForEach(drops) { drop in
                     NavigationLink(value: drop) { dropCell(drop) }
@@ -472,7 +472,6 @@ private struct CreateDropsView: View {
                 Text(" ").font(.system(size: Design.TextSize.footnote)).padding(.top, Design.Space.xxs)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.bottom, Design.Create.dropTileBottom)
         }
         .buttonStyle(.plain)
     }
@@ -492,22 +491,21 @@ private struct CreateDropsView: View {
                 .padding(.top, Design.Space.xxs)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.bottom, Design.Create.dropTileBottom)
     }
 
     private func load() async {
-        do { drops = try await service.drops(); error = nil } catch { self.error = error.localizedDescription }
+        do { drops = try await service.drops(); error = nil } catch { self.error = ErrorNotice.text(error) }
     }
 
     private func create() async {
         let title = newTitle.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return }
         do { drops.insert(try await service.createDrop(title: title), at: 0) }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = ErrorNotice.text(error) }
     }
 
     private func deleteAccount() async {
-        do { try await service.deleteAccount() } catch { self.error = error.localizedDescription }
+        do { try await service.deleteAccount() } catch { self.error = ErrorNotice.text(error) }
     }
 }
 
@@ -587,7 +585,7 @@ private struct CreateDropView: View {
 
     private func load() async {
         do { tracks = try await CreateService.shared.tracks(in: drop.id); error = nil }
-        catch { self.error = error.localizedDescription }
+        catch { self.error = ErrorNotice.text(error) }
     }
 
     private func rename() async {
@@ -597,7 +595,7 @@ private struct CreateDropView: View {
             try await CreateService.shared.renameDrop(drop.id, to: new)
             title = new
             onRename(new)
-        } catch { self.error = error.localizedDescription }
+        } catch { self.error = ErrorNotice.text(error) }
     }
 
     private func pickFiles() {

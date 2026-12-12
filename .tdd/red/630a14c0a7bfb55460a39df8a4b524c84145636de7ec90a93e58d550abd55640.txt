@@ -1,0 +1,10 @@
+test: scripts/tests/text-button.test.sh
+time: 2026-12-12T06:33:39Z
+head: 3568aab1bd1dba2ff38c04b964bb03defc322968
+exit: 1
+failure:
+a button in a hold menu written inside a view extension (contextMenu with no dot) was flagged:
+Text buttons outside toolbars, menus and popups use .buttonStyle(.universal) or .universalCompact (plain ones show blue):
+HoldMenu.swift:6: Button("Share…", icon: "square.and.arrow.up") {
+Text buttons outside toolbars, menus and popups use .buttonStyle(.universal) or .universalCompact (plain ones show blue):
+Views/Shared/VideoHoldMenu.swift:11: Button("Share…", icon: "square.and.arrow.up") {

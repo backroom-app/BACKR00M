@@ -7,15 +7,21 @@ enum AlbumDownloads {
     }
 
     static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus {
-        TrackDownloadStatus.of(id: id, isLocal: isLocal, skipped: skipped, job: { id in
-            OfflineDownloadManager.shared.state(for: id).map {
-                DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-            }
-        }, saved: { OfflineDownloadManager.localURL(forRemoteID: $0) != nil })
+        TrackDownloadStatus.of(id: id, isLocal: isLocal, skipped: skipped, job: job, saved: saved)
     }
 
     static func statuses(_ items: [MediaItem]) -> [TrackDownloadStatus] {
-        items.map { status(id: $0.id, isLocal: !isStream($0)) }
+        items.map { TrackDownloadStatus.of(item: $0, job: job, saved: saved) }
+    }
+
+    private static func job(_ id: String) -> DownloadJobSnapshot? {
+        OfflineDownloadManager.shared.state(for: id).map {
+            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
+        }
+    }
+
+    private static func saved(_ id: String) -> Bool {
+        OfflineDownloadManager.localURL(forRemoteID: id) != nil
     }
 
     static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase {

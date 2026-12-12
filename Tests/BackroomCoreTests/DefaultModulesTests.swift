@@ -1,0 +1,80 @@
+import Foundation
+import Testing
+@testable import BackroomCore
+
+struct DefaultModulesTests {
+    let youTube = "youtube-music-direct"
+    let web = "web-catalog"
+
+    func ids(_ plan: DefaultModules.Plan) -> [String] { plan.install.map(\.id) }
+
+    @Test func freshInstallGetsBoth() {
+        let plan = DefaultModules.plan(installed: [], hasModuleList: false, offered: [], busy: false)
+        #expect(ids(plan) == [youTube, web], "YouTube Music first, then the module with the trackers")
+        #expect(plan.install.map(\.url) == [ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog])
+        #expect(plan.offered.isEmpty, "a default counts as offered only once it is installed")
+    }
+
+    @Test func freshInstallSecondLaunch() {
+        let installed = DefaultModules.plan(installed: [youTube, web], hasModuleList: true, offered: [youTube, web], busy: false)
+        #expect(ids(installed).isEmpty, "after both installed, the second launch installs nothing")
+        #expect(installed.offered == [youTube, web])
+        let failed = DefaultModules.plan(installed: [], hasModuleList: false, offered: [], busy: false)
+        #expect(ids(failed) == [youTube, web], "when both installs failed, nothing was saved and the next launch tries again")
+        let half = DefaultModules.plan(installed: [youTube], hasModuleList: true, offered: [youTube], busy: false)
+        #expect(ids(half) == [web], "when only YouTube Music installed, the next launch adds the trackers module")
+    }
+
+    @Test func existingInstallWithOtherModulesGetsNone() {
+        let first = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, offered: [], busy: false)
+        #expect(ids(first).isEmpty, "a phone that had a module list before this build may have removed the defaults: nothing is installed")
+        #expect(first.offered == [youTube, web], "both defaults are recorded as offered at once")
+        let second = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, offered: first.offered, busy: false)
+        #expect(ids(second).isEmpty, "and the next launch installs nothing either")
+        #expect(second.offered == [youTube, web])
+    }
+
+    @Test func existingInstallWithNoModulesGetsNone() {
+        let first = DefaultModules.plan(installed: [], hasModuleList: true, offered: [], busy: false)
+        #expect(ids(first).isEmpty, "a phone whose user removed every module keeps an empty module list, so nothing comes back")
+        #expect(first.offered == [youTube, web])
+        let second = DefaultModules.plan(installed: [], hasModuleList: true, offered: first.offered, busy: false)
+        #expect(ids(second).isEmpty, "and the next launch installs nothing either")
+    }
+
+    @Test func existingInstallKeepsWhatItHas() {
+        let plan = DefaultModules.plan(installed: [youTube, "some-other"], hasModuleList: true, offered: [], busy: false)
+        #expect(ids(plan).isEmpty, "a YouTube Music added before this build is kept, and the trackers module is not added")
+        #expect(plan.offered == [youTube, web])
+    }
+
+    @Test func installedByIDFromAnyAddressIsOfferedAndUntouched() {
+        let plan = DefaultModules.plan(installed: [youTube, "other"], hasModuleList: true, offered: [web], busy: false)
+        #expect(ids(plan).isEmpty, "a YouTube Music the user added from another address is not installed over")
+        #expect(plan.offered == [web, youTube], "a default already on the phone is recorded as offered, so removing it later sticks")
+    }
+
+    @Test func removedAfterOfferedNeverComesBack() {
+        let first = DefaultModules.plan(installed: [youTube, web], hasModuleList: true, offered: [youTube, web], busy: false)
+        let afterRemoving = DefaultModules.plan(installed: [web], hasModuleList: true, offered: first.offered, busy: false)
+        #expect(ids(afterRemoving).isEmpty, "YouTube Music removed by the user is not added back")
+        #expect(Set(afterRemoving.offered) == [youTube, web])
+        #expect(ids(DefaultModules.plan(installed: [], hasModuleList: true, offered: [youTube, web], busy: false)).isEmpty, "both removed stay removed")
+    }
+
+    @Test func addressesSavedByOlderBuildsCount() {
+        let plan = DefaultModules.plan(installed: [], hasModuleList: true, offered: [ModuleMoves.youtubeMusicDirect], busy: false)
+        #expect(ids(plan) == [web], "an older build saved the address it installed; that default stays offered")
+        #expect(plan.offered == [youTube], "the address becomes the module's name")
+    }
+
+    @Test func oneInstallAtATime() {
+        let busy = DefaultModules.plan(installed: [], hasModuleList: false, offered: [], busy: true)
+        #expect(ids(busy).isEmpty, "nothing more is installed while an install of the defaults is still running")
+    }
+
+    @Test func offeringRecordsOnce() {
+        #expect(DefaultModules.offering(youTube, to: []) == [youTube])
+        #expect(DefaultModules.offering(youTube, to: [youTube]) == [youTube], "recorded once")
+    }
+}

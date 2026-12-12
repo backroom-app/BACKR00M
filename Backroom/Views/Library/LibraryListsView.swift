@@ -277,7 +277,6 @@ struct LibraryAlbumsView: View {
         let saved = choice.sort == .custom ? AlbumOrder.decode(albumOrderRaw) : []
         return AlbumOrder.arrange(foldedAlbums, choice: choice, saved: saved)
     }
-    @ObservedObject private var mod = ModSettings.shared
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
     /// REAL grid content width (see LibraryView): the screen is not the grid —
@@ -297,7 +296,7 @@ struct LibraryAlbumsView: View {
 
     /// Albums grid density from Settings (2, 3 or 4 columns) — the same
     /// setting Library's Recently Added grid reads. Was hardcoded 2.
-    private var gridColumnCount: Int { [2, 3, 4].contains(mod.libraryGridColumns) ? mod.libraryGridColumns : 2 }
+    private var gridColumnCount: Int { 3 }
     private var gridColumns: [GridItem] {
         Array(
             repeating: GridItem(.flexible(), spacing: MediaGrid.gap, alignment: .leading),

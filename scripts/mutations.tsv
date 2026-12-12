@@ -152,10 +152,23 @@ Backroom/Core/Shared/ShareText.swift	"\($0.offset + 1). \($0.element)"	"\($0.off
 Backroom/Core/Shared/Hashing.swift	Array(Insecure.MD5.hash(data: Data(text.utf8))).hex	Array(Insecure.SHA1.hash(data: Data(text.utf8))).hex	HashingTests	Last.fm signatures made with the wrong hash
 Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map { String($0, radix: 16) }.joined()	HashingTests	hex names lose the leading zero of small bytes, so saved file names change
 Backroom/Core/History/SessionArtists.swift	return left < right	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
+Backroom/Core/Downloads/DownloadPlan.swift	item.isMusicVideo && !item.isTrackerStream	item.isMusicVideo	DownloadPlanTests	review: tracker videos dropped
+Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed >= 0, !automatic else { return nil }	DownloadPlanTests	review: toast with nothing failed
+Backroom/Core/Modules/DefaultModules.swift	let install = busy ? [] : all.filter	let install = all.filter	DefaultModulesTests	review: two installs of the defaults at once
+Backroom/Core/Modules/DefaultModules.swift	let onPhone = all.map(\.id).filter(installed.contains)	let onPhone = [String]()	DefaultModulesTests	review: a default already on the phone is installed over and comes back after removal
+Backroom/Core/Modules/DefaultModules.swift	all.first { $0.url == entry }?.id ?? entry	entry	DefaultModulesTests	review: an address saved by an older build brings the default back
+Backroom/Core/Modules/DefaultModules.swift	offered.contains(id) ? offered : offered + [id]	offered + [id]	DefaultModulesTests	review: offered list grows a copy each launch
+Backroom/Core/Modules/ModuleRank.swift	guard streaming else { return item.offset }	guard !streaming else { return item.offset }	ModuleRankTests	review: YouTube Music not first
+Backroom/Core/Modules/ModuleRank.swift	return kept + freshOrder	return freshOrder + kept	ModuleRankTests	review: saved order ignored
+Backroom/Core/Import/LibraryImportFile.swift	Self.allCases.first(where: { $0.appStoreID == appStoreID })	Self.allCases.first(where: { $0.appStoreID != appStoreID })	ImportServiceIconTests	review: app icon matched to the wrong service
 Backroom/Core/Shared/RectEdge.swift	var result = edge & 5	var result = edge	RectEdgeTests	leading passes through as a raw bit instead of turning into left or right
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result |= left	RectEdgeTests	leading ignores right-to-left
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
 Backroom/Core/Shared/RectEdge.swift	if edge & 8 != 0	if edge & 8 == 0	RectEdgeTests	trailing turned on when it is not asked for
+Backroom/Core/History/SessionPlaceSteps.swift	if access == .allowed { return waiting.isEmpty ? [] : [.locate] }	if access == .allowed { return [] }	SessionPlaceStepsTests	review: the session that asks loses its start place
+Backroom/Core/History/SessionPlaceSteps.swift	guard access != .refused else { return [] }	guard access == .allowed else { return [] }	SessionPlaceStepsTests	review: the first session never asks for location
+Backroom/Core/History/SessionPlaceSteps.swift	return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]	return [.refuseLoudly]	SessionPlaceStepsTests	review: a no to the app's own prompt shows a notice
+Backroom/Core/History/SessionPlaceSteps.swift	now.timeIntervalSince(last.at) < Self.endRefresh	now.timeIntervalSince(last.at) <= Self.endRefresh	SessionPlaceStepsTests	review: end place held past two minutes
 Backroom/Core/Shared/Hashing.swift	self.init(rawValue: name.uppercased().replacingOccurrences(of: "-", with: ""))	self.init(rawValue: name.uppercased())	ModuleHashTests	a module asking for "sha-256" gets no hash
 Backroom/Core/Shared/Hashing.swift	case .sha1: Data(MAC<Insecure.SHA1>.authenticationCode(for: data, using: key))	case .sha1: Data(MAC<SHA256>.authenticationCode(for: data, using: key))	ModuleHashTests	HMAC-SHA1 computed with SHA-256
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(SHA512.hash(data: data))	case .sha512: Data(SHA384.hash(data: data))	ModuleHashTests	SHA-512 digest computed with SHA-384
@@ -177,3 +190,42 @@ Backroom/Core/Shared/Hashing.swift	case .sha256: Data(MAC<SHA256>.authentication
 Backroom/Core/Shared/Hashing.swift	case .sha384: Data(MAC<SHA384>.authenticationCode(for: data, using: key))	case .sha384: Data(MAC<SHA512>.authenticationCode(for: data, using: key))	ModuleHashTests	review W14: HMAC-SHA384 computed with SHA-512
 Backroom/Core/Shared/Hashing.swift	case .sha512: Data(MAC<SHA512>.authenticationCode(for: data, using: key))	case .sha512: Data(MAC<SHA384>.authenticationCode(for: data, using: key))	ModuleHashTests	review W14: HMAC-SHA512 computed with SHA-384
 Backroom/Core/Shared/Hashing.swift	Array(SHA256.hash(data: data))	Array(SHA512.hash(data: data))	HashingTests	review W14: file names hashed with SHA-512
+Backroom/Core/Shared/ErrorNotice.swift	guard !error.isCancellation else { return nil }	_ = error	ErrorNoticeTests	review P1: a cancelled request gives no notice text (CLAUDE.md: a cancelled request never becomes a notice)
+Backroom/Core/Shared/ErrorNotice.swift	return text.isEmpty ? nil : text	return text	ErrorNoticeTests	review P1: an empty description is no notice
+Backroom/Core/Shared/ErrorNotice.swift	text(error).map(wrap)	text(error)	ErrorNoticeTests	review P1: the wrapped notice keeps the screen's words
+Backroom/Core/Create/DropUpload.swift	if let text = ErrorNotice.text(error) { failure = "\(url.lastPathComponent): \(text)" }	failure = "\(url.lastPathComponent): \(error.localizedDescription)"	DropUploadTests	review P1: an upload stopped on purpose is no failure
+Backroom/Core/Shared/Cancellation.swift	return error.domain == NSURLErrorDomain && error.code == NSURLErrorCancelled	return false	ErrorNoticeTests	review P1: a cancelled request reported as a plain system error is still cancelled
+Backroom/Core/Downloads/DownloadPlan.swift	isPreviewOnly(item) ? previewText : nil	nil	DownloadPlanTests	review P2: one music video alone would save Apple's 30-second preview
+Backroom/Core/Downloads/DownloadPlan.swift	guard failed > 0, !automatic else { return nil }	guard failed > 0 else { return nil }	DownloadPlanTests	review P2: a background batch the user never started pops a toast
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	skipped: DownloadPlan.isPreviewOnly(item), 	skipped: false, 	DownloadPlanTests	review P2: an album with a music video never shows its check
+Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case .spring?: return .system	BarMotionTests	review P3: the row follows the bar's own spring, not a time picked by eye
+Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
+Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
+Backroom/Core/Shared/BarMotion.swift	return .curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: inheritedSeconds)	return .system	BarMotionTests	review P3: inside an animation block the row takes its length
+Backroom/Core/Shared/ClipRelease.swift	defer { released = [] }	defer { }	ClipReleaseTests	review P4: the clipping is put back once
+Backroom/Core/Shared/ClipRelease.swift	return released	return []	ClipReleaseTests	review P4: a row that leaves puts the clipping back
+Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.filter(\.clips).map(\.id)	ClipReleaseTests	review P4: never unclip past the list cell
+Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain[...cell].map(\.id)	ClipReleaseTests	review P4: only views that clip are touched
+Backroom/Core/Shared/ClipRelease.swift	for id in now where !released.contains(id)	for id in now	ClipReleaseTests	review P4: each view is put back once
+Backroom/Core/Modules/ModuleRank.swift	if let i = preferredPlayback.firstIndex(of: item.element) { return i }	if let i = preferredPlayback.firstIndex(of: item.element) { return i + item.offset }	ModuleRankTests	review K10: a preferred module installed late loses its place
+Backroom/Core/Modules/ModuleRank.swift	if !list.contains(id) { list.append(id) }	list.append(id)	ModuleRankTests	review K10: a module saved twice shows two rows
+Backroom/Core/NowPlaying/WaveformBars.swift	min(restWidth, rect.width)	rect.width	WaveformBarsTests	review K6: pressing the waveform makes its bars taller, never wider (owner, Dec 12)
+Backroom/Core/NowPlaying/WaveformBars.swift	(rect.width - width) / (count - 1)	rect.width / count	WaveformBarsTests	review K6: the bars reach both ends of the track
+Backroom/Core/NowPlaying/WaveformBars.swift	min(max(level, quietest), 1)	max(level, 0)	WaveformBarsTests	review K6: a silent moment keeps a short bar
+Backroom/Core/NowPlaying/WaveformBars.swift	CGFloat(min(max(level, quietest), 1))	CGFloat(max(level, quietest))	WaveformBarsTests	review K6: a loud bar stops at the track's height
+Backroom/Core/NowPlaying/WaveformBars.swift	rect.midY - height / 2	rect.minY	WaveformBarsTests	review K6: bars are centered on the track
+Backroom/Core/NowPlaying/WaveformBars.swift	max(Design.NowPlaying.waveBarMinWidth,	max(0,	WaveformBarsTests	review K6: bars never get thinner than a visible width
+Backroom/Core/Shared/SheetFit.swift	if list, need > screen.medium + 1 { return .grows }	if list, need > screen.full / 2 + 1 { return .grows }	SheetFitTests	review K4: a list opens half only when taller than the system's half height (owner, Dec 12)
+Backroom/Core/Shared/SheetFit.swift	if list, need > screen.medium + 1 { return .grows }	if need > screen.medium + 1 { return .grows }	SheetFitTests	review K4: a card with no list opens at its own height
+Backroom/Core/Shared/SheetFit.swift	if need > screen.full + 1 { return .grows }	if need > screen.full + 3 { return .grows }	SheetFitTests	rule: every sheet opens at its content's height, content taller than the screen opens half and grows to full
+Backroom/Core/Shared/SheetFit.swift	guard footer != .pending else { return }	guard footer != .none else { return }	SheetFitTests	review K4: a sheet waits for its bottom buttons, then fits in one step
+Backroom/Core/Shared/SheetFit.swift	case (.pending, _), (_, .pending): .pending	case (.pending, _), (_, .pending): .measured(0)	SheetFitTests	review K4: a bottom row not measured yet holds the sheet
+Backroom/Core/Shared/SheetFit.swift	case (.measured(let one), .measured(let other)): .measured(max(one, other))	case (.measured(let one), .measured(let other)): .measured(one + other)	SheetFitTests	review K4: one bottom row per sheet, never two added up
+Backroom/Core/Shared/SheetFit.swift	abs(shown - need) < 1 { return old }	abs(shown - need) < 0 { return old }	SheetFitTests	rule: every sheet settles in one step (SheetFit.Fitter): half a point of rounding does not move it
+Backroom/Core/Shared/SheetFit.swift	return .fits(min(need.rounded(.up), screen.full))	return .fits(min(need.rounded(), screen.full))	SheetFitTests	review K4: a fitted list never needs to scroll
+Backroom/Core/Shared/SheetFit.swift	content.width <= container.width + 1	content.width > 0	SheetFitTests	review K4: a sideways shelf in a sheet is not its list
+Backroom/Core/Shared/SheetFit.swift	heights = SheetFit.heights(after: heights, need: need, list: list != nil, screen: screen)	heights = SheetFit.heights(after: heights, need: need, list: false, screen: screen)	SheetFitTests	review K4: the sheet's list goes through the one height rule
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if named.isEmpty {	DefaultModulesTests	review A: a fresh install, with no module list yet, still gets both defaults
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, installed.isEmpty {	DefaultModulesTests	review A: an existing install with other modules gets no defaults
+Backroom/Core/Modules/DefaultModules.swift	if hasModuleList, named.isEmpty {	if hasModuleList, named.isEmpty, !installed.isEmpty {	DefaultModulesTests	review A: an existing install whose user removed every module gets no defaults
+Backroom/Core/Modules/DefaultModules.swift	offered: all.map(\.id))	offered: [])	DefaultModulesTests	review A: an existing install records both defaults as offered, so the next launch installs nothing either

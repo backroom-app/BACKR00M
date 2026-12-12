@@ -1,5 +1,5 @@
 import re,sys,os
-SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
+SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|(?<![\w.])contextMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
 BTN=re.compile(r"(?<![A-Za-z])Button\s*(\(\s*\"|\(\s*action:|\{)")
 TEXT_LABEL=re.compile(r"(\)\s*\{|label:\s*\{)\s*Text\(")
 def clean(line):

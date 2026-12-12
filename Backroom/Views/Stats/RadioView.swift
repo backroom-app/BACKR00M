@@ -163,8 +163,7 @@ struct RadioView: View {
     private func playStatsSong(_ track: MediaItem, queue: [MediaItem]) {
         playError = nil
         StartPlayback.song(track, in: queue) { error in
-            let reason = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                ?? error.localizedDescription
+            guard let reason = ErrorNotice.text(error) else { return }
             Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
             playError = reason
         }

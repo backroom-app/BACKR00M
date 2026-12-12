@@ -12,7 +12,7 @@ struct TabBarControllerProbe: UIViewRepresentable {
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         var found: (@MainActor (UITabBarController) -> Void)?
 
         private var hasReported = false

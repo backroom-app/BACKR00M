@@ -92,7 +92,7 @@ struct AlbumRowRule: UIViewRepresentable {
     func makeUIView(context: Context) -> RuleView { RuleView() }
     func updateUIView(_ view: RuleView, context: Context) {}
 
-    final class RuleView: UIView {
+    final class RuleView: TouchlessView {
         private let line = UIView()
 
         override var frame: CGRect {
@@ -105,7 +105,6 @@ struct AlbumRowRule: UIViewRepresentable {
 
         override init(frame: CGRect) {
             super.init(frame: frame)
-            isUserInteractionEnabled = false
             line.backgroundColor = UIColor(AlbumRowRule.color)
             addSubview(line)
         }
@@ -141,13 +140,12 @@ struct TransitionEndProbe: UIViewRepresentable {
     func makeUIView(context: Context) -> ProbeView { ProbeView(onEnd: onEnd) }
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         let onEnd: () -> Void
         private var fired = false
         init(onEnd: @escaping () -> Void) {
             self.onEnd = onEnd
             super.init(frame: .zero)
-            isUserInteractionEnabled = false
         }
         required init?(coder: NSCoder) { fatalError() }
 

@@ -1,0 +1,41 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-12T05:29:39Z
+head: 5a687a7bc82530c0b29ce22ca4874c102d228d2a
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 05:29:39.113
+Test Suite 'Selected tests' passed at 2026-12-12 05:29:39.114
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionPlaceStepsTests started.
+◇ Test theSessionThatAsksKeepsItsStartPlace() started.
+◇ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() started.
+◇ Test sayingNoAfterTurningTheSwitchOnSaysWhy() started.
+◇ Test answersNobodyAskedForChangeNothing() started.
+◇ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() started.
+◇ Test oneAskForSessionsWaitingOnIt() started.
+◇ Test allowedSessionsTakeOneFixEach() started.
+◇ Test aFailedFixForgetsTheWaitingSessions() started.
+✔ Test sayingNoAfterTurningTheSwitchOnSaysWhy() passed after 0.001 seconds.
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.001 seconds.
+✔ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() passed after 0.001 seconds.
+✔ Test allowedSessionsTakeOneFixEach() passed after 0.001 seconds.
+✔ Test aFailedFixForgetsTheWaitingSessions() passed after 0.001 seconds.
+✔ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() passed after 0.001 seconds.
+✘ Test theSessionThatAsksKeepsItsStartPlace() recorded an issue at SessionPlaceStepsTests.swift:13:9: Expectation failed: (steps.answered(.allowed) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ after Allow, the session that asked gets its place
+✘ Test oneAskForSessionsWaitingOnIt() recorded an issue at SessionPlaceStepsTests.swift:21:9: Expectation failed: (steps.answered(.allowed) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ one fix for everything that waited
+✘ Test oneAskForSessionsWaitingOnIt() recorded an issue at SessionPlaceStepsTests.swift:22:9: Expectation failed: (steps.located().count → 0) == 2
+↳ start and end both get the place
+✘ Test oneAskForSessionsWaitingOnIt() failed after 0.001 seconds with 2 issues.
+✘ Test theSessionThatAsksKeepsItsStartPlace() recorded an issue at SessionPlaceStepsTests.swift:14:9: Expectation failed: (steps.located() → []) == ([SessionPlaceSteps.Wait(id: first, end: false)] → [BackroomCore.SessionPlaceSteps.Wait(id: 435C8872-3ED1-4F60-B63D-5400EE1669AA, end: false)])
+± removed [BackroomCore.SessionPlaceSteps.Wait(id: 435C8872-3ED1-4F60-B63D-5400EE1669AA, end: false)]
+↳ the start place goes to the session that asked
+✘ Test theSessionThatAsksKeepsItsStartPlace() failed after 0.002 seconds with 2 issues.
+✘ Suite SessionPlaceStepsTests failed after 0.002 seconds with 4 issues.
+✘ Test run with 8 tests in 1 suite failed after 0.002 seconds with 4 issues.

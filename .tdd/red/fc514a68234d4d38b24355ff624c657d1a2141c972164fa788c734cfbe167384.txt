@@ -1,0 +1,10 @@
+test: scripts/tests/loading-ring.test.sh
+time: 2026-12-12T04:45:20Z
+head: 52334974f7d0d498f1db319a61ee38b3adc2adc3
+exit: 1
+failure:
+FAIL: the loader is not the glass ring: its spin, lean and turn should come from Backroom/Core/Shared/LoadingRing.swift (owner, Dec 12: it spins flat like a pinwheel while it turns in 3D, in glass)
+FAIL: no shared glass ring view (Backroom/Views/Shared/LoadingRingView.swift)
+FAIL: the old dot ring is still drawn:
+Backroom/Views/Album/AlbumSongRow.swift
+Backroom/Views/Shared/DotRing.swift

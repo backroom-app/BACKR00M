@@ -85,7 +85,7 @@ struct SocialRecapAlbum: View {
                 VStack(spacing: Design.Space.xxxl) {
                     Text("Your album of the week")
                         .font(.headline)
-                        .foregroundStyle(recap.song.colors.last ?? .white)
+                        .foregroundStyle(Palette.secondaryText)
                     SocialCover(song: recap.song, side: side)
                         .blur(radius: landed ? 0 : 28)
                         .scaleEffect(landed ? 1 : 0.6)
@@ -144,7 +144,7 @@ struct SocialRecapTracks: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
-            Text("Your week").font(.headline).foregroundStyle(recap.song.colors.last ?? .white)
+            Text("Your week").font(.headline).foregroundStyle(Palette.secondaryText)
             Text("Top tracks").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             ForEach(Array(recap.tracks.enumerated()), id: \.element.song.id) { index, track in
                 HStack(spacing: Design.Social.coverTextGap) {
@@ -168,7 +168,7 @@ struct SocialRecapPodium: View {
     var body: some View {
         VStack(spacing: Design.Social.podiumGap) {
             VStack(spacing: Design.Space.xxs) {
-                Text("Your week").font(.headline).foregroundStyle(SocialMedal.colors[0])
+                Text("Your week").font(.headline).foregroundStyle(Palette.secondaryText)
                 Text("Top artists").font(.largeTitle.weight(.heavy)).foregroundStyle(.white)
             }
             HStack(alignment: .top, spacing: Design.Space.s) {
@@ -211,7 +211,6 @@ struct SocialRecapPodium: View {
             ArtistPhotoView(name: artist.name, size: side)
                 .padding(Design.Space.xs)
                 .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs, .person), style: .continuous))
-                .shadow(color: medal.opacity(0.35), radius: 20)
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
                         .font(.headline.weight(.black))

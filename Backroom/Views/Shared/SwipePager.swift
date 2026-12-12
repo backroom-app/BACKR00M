@@ -526,16 +526,9 @@ private struct ShownPageScrollTracker: UIViewRepresentable {
         view.page = page
     }
 
-    final class TrackerView: UIView {
+    final class TrackerView: TouchlessView {
         var page = -1 { didSet { if page != oldValue { setNeedsLayout() } } }
         private weak var applied: UIScrollView?
-
-        override init(frame: CGRect) {
-            super.init(frame: frame)
-            isUserInteractionEnabled = false
-        }
-
-        required init?(coder: NSCoder) { nil }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()

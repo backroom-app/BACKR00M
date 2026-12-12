@@ -23,4 +23,11 @@ if [[ -n $fixed ]]; then
 else
   print "ok   the queue, history and lyrics lists shrink to the room above the scrubber"
 fi
+pane=$(awk '/^struct SongCommentsPane/ {on=1} on {print} on && /^}/ {exit}' $np/SongCommentsViews.swift)
+if print -r -- "$pane" | grep -qE '\.frame\(height: (Self\.height|Design\.NowPlaying\.commentsPaneHeight)'; then
+  print "FAIL the comments pane is a fixed height, so on a shorter room its bottom and the add-comment bar are cut off above the waveform; let it fill only the room above the scrubber (maxHeight)"
+  failed=1
+else
+  print "ok   the comments pane and its add-comment bar end above the scrubber"
+fi
 exit $failed

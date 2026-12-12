@@ -4,7 +4,7 @@ import SwiftUI
 @MainActor
 enum AlbumRowDownload {
     static func status(_ song: Song) -> TrackDownloadStatus {
-        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending)
+        AlbumDownloads.status(id: song.sourceID, isLocal: song.isOffline, skipped: song.pending || song.previewOnly)
     }
 
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
@@ -256,12 +256,29 @@ struct RowDownloadAccessory: View {
                         .monospacedDigit()
                         .seeThrough(Palette.trackNumber)
                 }
+                RowFavoriteMark(song: song)
                 if song.isOffline {
                     DownloadedTrackDisc()
                 } else if tracked {
                     RowDownloadLive(song: song)
                 }
             }
+        }
+    }
+}
+
+private struct RowFavoriteMark: View {
+    @ObservedObject private var favorites = FavoritesStore.shared
+    let song: Song
+
+    var body: some View {
+        if let id = song.sourceID, favorites.isFavorite(songID: id) {
+            Image(icon: FavoriteSymbol.state(true))
+                .resizable()
+                .scaledToFit()
+                .frame(width: Design.Album.downloadedDisc, height: Design.Album.downloadedDisc)
+                .seeThrough(Palette.trackNumber)
+                .accessibilityLabel("Favorite")
         }
     }
 }

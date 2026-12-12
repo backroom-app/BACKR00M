@@ -487,6 +487,10 @@ final class OfflineDownloadManager: ObservableObject {
             return done
         }
         let replacedFavoriteCopy = destination == .library ? anyCopy : nil
+        if let refusal = DownloadPlan.refusal(item) {
+            if writes == nil { Toast.show(refusal) }
+            return nil
+        }
 
         if writes == nil { Self.userAskedFor(ids: [item.id]) }
         guard !Self.isRemovedFromLibrary(item.id) else {
@@ -822,7 +826,7 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
-        let filtered = keepLatestOnly ? Self.filterLatestVersions(items) : items
+        let filtered = DownloadPlan.songs(keepLatestOnly ? Self.filterLatestVersions(items) : items)
         if resumeID == nil, !automatic {
             Self.userAskedFor(ids: filtered.map(\.id))
         }
@@ -860,7 +864,10 @@ final class OfflineDownloadManager: ObservableObject {
             }
         }
         batchStatus.set(nil, for: batchID)
-        if !Task.isCancelled { Self.finishPendingBatch(batchID, failedIDs: failedIDs) }
+        if !Task.isCancelled {
+            Self.finishPendingBatch(batchID, failedIDs: failedIDs)
+            Self.tellMissed(failedIDs.count, automatic: automatic)
+        }
         Self.flushBatchWrites(repairs: writes.repairs, retiredIDs: writes.retiredIDs)
         if refreshAfter {
             await MediaLibrary.shared.refresh(forceScan: true)
@@ -954,6 +961,12 @@ final class OfflineDownloadManager: ObservableObject {
                                                     ownTags: DatabaseStore.OwnTags(built.item))
         }
         return entries
+    }
+
+    private static func tellMissed(_ failed: Int, automatic: Bool) {
+        let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
+        guard let text = DownloadPlan.notice(failed: failed, hasStreamingSource: streaming, automatic: automatic) else { return }
+        Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
     private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> Bool {

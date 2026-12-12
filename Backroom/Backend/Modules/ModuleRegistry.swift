@@ -64,6 +64,7 @@ final class ModuleRegistry: ObservableObject {
     func warmUp() {
         guard !isLoaded else { return }
         isLoaded = true
+        let hasModuleList = [Self.recordsFile.url, Self.recordsFile.backupURL].contains { FileManager.default.fileExists(atPath: $0.path) }
         let stored = Self.recordsFile.value ?? []
         for record in stored where ModuleMoves.blocked(url: record.url, moduleID: record.moduleID) {
             if let script = scriptURL(id: record.moduleID) { try? FileManager.default.removeItem(at: script) }
@@ -107,7 +108,31 @@ final class ModuleRegistry: ObservableObject {
         ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
+        #if DEBUG
+        installDefaults(installed: records.map(\.moduleID), hasModuleList: hasModuleList)
+        #endif
     }
+
+    #if DEBUG
+    private static let offeredKey = "AMRDefaultModulesOffered.v1"
+    private var installingDefaults = false
+
+    private func installDefaults(installed: [String], hasModuleList: Bool) {
+        let plan = DefaultModules.plan(installed: installed, hasModuleList: hasModuleList,
+                                       offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? [],
+                                       busy: installingDefaults)
+        FileDefaults.shared.set(plan.offered, forKey: Self.offeredKey)
+        guard !plan.install.isEmpty else { return }
+        installingDefaults = true
+        Task {
+            defer { installingDefaults = false }
+            for module in plan.install where (try? await addModule(urlString: module.url)) != nil {
+                let now = FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? []
+                FileDefaults.shared.set(DefaultModules.offering(module.id, to: now), forKey: Self.offeredKey)
+            }
+        }
+    }
+    #endif
 
     func installModule(from given: URL) async throws -> ModuleInfo {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
@@ -274,29 +299,10 @@ final class ModuleRegistry: ObservableObject {
         ModuleRoles.active(.streaming, in: installed).filter { !ModuleMoves.hiddenFromSearch.contains($0.moduleID) }
     }
 
-    private static let preferredPlaybackIDs = [
-        "youtube-music-direct",
-        "youtube-music",
-        "ytm-instant",
-    ]
-
-    var playbackSource: ModuleInfo? {
-        if ModuleRoles.hasOrder(.streaming), let top = searchSources.first { return top }
-        for id in Self.preferredPlaybackIDs {
-            if let module = searchSources.first(where: { $0.moduleID == id }) { return module }
-        }
-        return searchSources.first { Self.isYouTubeShaped($0.moduleID) }
-            ?? searchSources.first
-    }
-
-    static func isYouTubeShaped(_ moduleID: String) -> Bool {
-        let id = moduleID.lowercased()
-        return id.contains("youtube") || id.contains("ytm")
-    }
+    var playbackSource: ModuleInfo? { searchSources.first }
 
     func isPlaybackSource(moduleID: String) -> Bool {
-        moduleID == playbackSource?.moduleID
-            || Self.preferredPlaybackIDs.contains(moduleID) || Self.isYouTubeShaped(moduleID)
+        moduleID == playbackSource?.moduleID || ModuleRank.isYouTubeShaped(moduleID)
     }
 
     func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack] {

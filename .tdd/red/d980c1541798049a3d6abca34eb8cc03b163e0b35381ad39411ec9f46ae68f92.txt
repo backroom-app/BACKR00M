@@ -1,0 +1,9 @@
+test: scripts/tests/recap-podium-plain.test.sh
+time: 2026-12-12T04:35:27Z
+head: b3d7c38a97cf02df22d89d338bba21f237d019ce
+exit: 1
+failure:
+No yellow or album-colored text on the recap pages or the Inbox recap card (owner, Dec 12):
+Backroom/Views/Social/SocialInbox.swift:95:                    .foregroundStyle(recap.song.colors.last ?? .white)
+Backroom/Views/Social/SocialRecapReveal.swift:88:                        .foregroundStyle(recap.song.colors.last ?? .white)
+Backroom/Views/Social/SocialRecapReveal.swift:147:            Text("Your week").font(.headline).foregroundStyle(recap.song.colors.last ?? .white)

@@ -13,6 +13,7 @@ MainActor.assumeIsolated {
             Text("H")
             Image(systemName: name)
         }
+        .padding(.trailing, 60)
         .font(.system(size: 100, weight: .regular))
         .foregroundStyle(.black)
         let renderer = ImageRenderer(content: view)

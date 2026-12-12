@@ -15,7 +15,6 @@ private struct PullDownProbe: UIViewRepresentable {
 
     func makeUIView(context: Context) -> ProbeView {
         let view = ProbeView()
-        view.isUserInteractionEnabled = false
         view.coordinator = context.coordinator
         return view
     }
@@ -25,7 +24,7 @@ private struct PullDownProbe: UIViewRepresentable {
         context.coordinator.onPull = onPull
     }
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         weak var coordinator: Coordinator?
 
         override func didMoveToWindow() {

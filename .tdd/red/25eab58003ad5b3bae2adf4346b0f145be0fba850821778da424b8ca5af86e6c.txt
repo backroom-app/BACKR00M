@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SheetFitTests.swift
+time: 2026-12-12T07:01:34Z
+head: 80262918d97b245fb18fe24f521e8fbc429b264a
+exit: 1
+failure:
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.footer], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.list]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.list], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.list]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.list], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.own]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.own], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.own, BackroomCoreTests.SheetFitTests.Callback.room], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own]: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() recorded an issue at SheetFitTests.swift:195:21: Expectation failed: (abs((run.trail.last ?? 0) - want) → 16.0) <= (1 → 1.0)
+↳ list just under half height, callbacks [BackroomCoreTests.SheetFitTests.Callback.footer, BackroomCoreTests.SheetFitTests.Callback.list, BackroomCoreTests.SheetFitTests.Callback.room, BackroomCoreTests.SheetFitTests.Callback.own], sheet resized between callbacks: opens at 410 (426 -> 426)
+✘ Test everySheetSettlesInOneStep() failed after 0.012 seconds with 108 issues.
+✘ Suite SheetFitTests failed after 0.013 seconds with 116 issues.
+✘ Test run with 13 tests in 1 suite failed after 0.013 seconds with 116 issues.

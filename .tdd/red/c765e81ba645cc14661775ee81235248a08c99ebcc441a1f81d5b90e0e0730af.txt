@@ -1,0 +1,9 @@
+test: scripts/tests/reaction-sheet.test.sh
+time: 2026-12-12T06:23:55Z
+head: 503196f4703c926b83849d3f378870ccb8b5e38e
+exit: 1
+failure:
+Inbox opens a reaction in the one reply sheet (SocialReplySheet(reaction:)) in a .sheet
+One reply screen (owner, Dec 12: there's actually 2 reply screens): no second reply or reaction sheet next to SocialReplySheet
+The reply sheet's top bar shows the friend's picture and name like a chat (SocialPersonTitle)
+No dead way into the reply sheet: it opens from a note or a reaction

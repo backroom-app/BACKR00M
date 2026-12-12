@@ -1,14 +1,15 @@
 import SwiftUI
 
-struct PictureEdge: View {
+struct PictureEdge: ViewModifier {
     let side: CGFloat
     var fit: PictureFit = .alone
 
-    var body: some View {
-        let corner = Picture.corner(side, fit)
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner))
-            .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if fit == .cell {
+            content
+        } else {
+            content.glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
+        }
     }
 }

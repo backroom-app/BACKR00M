@@ -7,7 +7,6 @@ import UIKit
 
 struct SongRow: View {
     let song: Song
-    @ObservedObject private var videoChoice = SongVideoChoice.shared
     @ObservedObject private var loading = SongLoading.shared
     var dividerStyle: DividerStyle = .indented
     /// True when this row is the currently playing song: the number
@@ -32,7 +31,7 @@ struct SongRow: View {
     private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)|\(showsVideo)" }
     private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
     private var showsExplicit: Bool { song.isExplicit }
-    private var showsVideo: Bool { !song.pending && (song.isMusicVideo || videoChoice.wantsVideo(song)) }
+    private var showsVideo: Bool { !song.pending && song.isMusicVideo }
     private var subtitle: String? { song.artists }
 
     enum DividerStyle { case indented, full }
@@ -83,7 +82,7 @@ struct SongRow: View {
                             }
                             .songLoading(song.sourceID)
                     } else if loading.shows(.id(song.sourceID)) {
-                        DotRingLoader()
+                        LoadingRingView()
                     } else if isActive {
                         EqualizerBars(playing: isPlaying)
                     } else {

@@ -1,0 +1,7 @@
+test: scripts/tests/music-bar-buttons.test.sh
+time: 2026-12-12T04:13:19Z
+head: 83de7f222e36428d204d4a7a0173b440f71b00a1
+exit: 1
+failure:
+The music bar's play/pause and forward use Image(icon:): a hand-drawn image placed straight in a bar draws blank, so the buttons vanish (owner, Dec 12). Use Image(barIcon:), drawn white like the top-bar buttons
+the music bar's play/pause and forward are drawn with Image(barIcon:)

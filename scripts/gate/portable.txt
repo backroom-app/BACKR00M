@@ -20,7 +20,6 @@ scripts/no-press-shrink.sh
 scripts/tests/no-press-shrink.test.sh
 scripts/settings-dropdown-chevron.sh
 scripts/settings-dropdown-no-animation.sh
-scripts/preview-no-divider.sh
 scripts/amr-env-debug-only.sh
 scripts/tests/amr-env-debug-only.test.sh
 scripts/create-audio-types-match.sh
@@ -232,7 +231,7 @@ scripts/tests/np-title-actions-tap.test.sh
 scripts/tests/np-placement.test.sh
 scripts/tests/np-queue-header.test.sh
 scripts/tests/comment-row-top.test.sh
-scripts/tests/dot-ring.test.sh
+scripts/tests/loading-ring.test.sh
 scripts/tests/real-playing-bars.test.sh
 scripts/tests/one-scrubber.test.sh
 scripts/tests/music-video-player.test.sh
@@ -275,6 +274,9 @@ scripts/tests/screen-pictures.test.sh
 scripts/hand-icons-one-path.sh
 scripts/tests/hand-icons-one-path.test.sh
 scripts/tests/hand-icons-even.test.sh
+scripts/tests/hand-icons-big.test.sh
+scripts/tests/no-scaled-up-text.test.sh
+scripts/tests/social-play-instant.test.sh
 scripts/social-look.sh
 scripts/tests/social-look.test.sh
 scripts/song-menu-one-path.sh
@@ -327,6 +329,13 @@ scripts/tests/mutations-rows.test.sh
 scripts/tests/no-comments-lint.test.sh
 scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
+scripts/tests/touchless-probes.test.sh
+scripts/tests/album-edit-no-merge.test.sh
+scripts/tests/button-swell-unclipped.test.sh
+scripts/tests/music-bar-buttons.test.sh
+scripts/tests/recap-podium-plain.test.sh
+scripts/tests/settings-removed.test.sh
+scripts/tests/error-notice.test.sh
 scripts/tests-listed.sh
 scripts/tests/tests-listed.test.sh
 scripts/stubs-pair.sh

@@ -285,7 +285,6 @@ enum Design {
         static let commentRowGap: CGFloat = 3
         static let commentRowVertical: CGFloat = 9
         static let commentsOpenDrop: CGFloat = 125
-        static let commentsPaneHeight: CGFloat = 481
         static let commentWaveExpandedHeight: CGFloat = 48
         static let commentWaveHeight: CGFloat = 40
         static let controlRowAirplayGap: CGFloat = 81.1
@@ -361,6 +360,8 @@ enum Design {
         static let titleTop: CGFloat = 90.33
         static let transportPlayGap: CGFloat = 69.66
         static let transportPrevGap: CGFloat = 69.67
+        static let transportPauseFont: CGFloat = 49
+        static let transportPlayFont: CGFloat = 43.3
         static let transportSkipFont: CGFloat = 29.9
         static let transportSkipHeight: CGFloat = 22.7
         static let transportSkipWidth: CGFloat = 39.7
@@ -388,7 +389,8 @@ enum Design {
         static let volumeRowTop: CGFloat = 61.37
         static let volumeTrailing: CGFloat = 7.33
         static let waveBarGap: CGFloat = 2
-        static let waveBarPressedGap: CGFloat = 0.5
+        static let waveBarMinHeight: CGFloat = 2.5
+        static let waveBarMinWidth: CGFloat = 1.6
     }
 
     enum Onboarding {
@@ -468,10 +470,10 @@ enum Design {
     }
 
     enum Shared {
-        static let pictureGlassRim: CGFloat = 2
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90
         static let artworkViewPadding: CGFloat = 6
+        static let calmIconFrom: CGFloat = 28
         static let explicitBadgeListCorner: CGFloat = 2
         static let explicitBadgeNowPlayingCorner: CGFloat = 3
         static let glassFieldHeight: CGFloat = 44
@@ -479,9 +481,11 @@ enum Design {
         static let glassSwitcherOptionHeight: CGFloat = 36
         static let initialLetterShare: CGFloat = 0.42
         static let listFirstBoxTop: CGFloat = 3
-        static let loadingDot: CGFloat = 3.5
         static let loadingRing: CGFloat = 20
+        static let loadingRingBand: CGFloat = 0.18
         static let loadingRingLargest: CGFloat = 56
+        static let loadingRingRim: CGFloat = 1
+        static let loadingRingShare: CGFloat = 0.6
         static let pageCardGap: CGFloat = 28
         static let pickListPicture: CGFloat = 44
         static let pictureCornerCap: CGFloat = 0.2237
@@ -545,8 +549,10 @@ enum Design {
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
         static let reactionSheetCover: CGFloat = 200
+        static let reactionSheetStamp: CGFloat = 68
         static let repliedArt: CGFloat = 40
         static let repliedCardGap: CGFloat = 1
+        static let replyStamp: CGFloat = 48
         static let sectionGap: CGFloat = 18
         static let sentSongArt: CGFloat = 44
         static let socialMessageRowTrailingPadding: CGFloat = 4

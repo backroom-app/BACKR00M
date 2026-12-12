@@ -1,0 +1,6 @@
+test: scripts/tests/album-edit-no-merge.test.sh
+time: 2026-12-12T04:02:45Z
+head: 642389c33204732556f901ee6a376ecdd8aeb78d
+exit: 1
+failure:
+Merge Albums lives on its own button, not in the album Edit panel (owner, Dec 12)

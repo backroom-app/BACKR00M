@@ -11,10 +11,7 @@ final class ModSettings: ObservableObject {
         static let pinAnimatedArtwork = "AMRModPinAnimatedArtwork"
         static let pinnedArtworkTrack = "AMRModPinnedArtworkTrack"
         static let accentColor = "AMRAccentColor"
-        static let waveformScrubber = "AMRModWaveformScrubber"
         static let downloadLatestVersion = "AMRModDownloadLatestVersion"
-        static let libraryGridColumns = "AMRModLibraryGridColumns"
-        static let plainContextMenus = "AMRModPlainContextMenus"
         static let autoDownloadLibrary = "AMRModAutoDownloadLibrary"
         static let preloadWindow = "AMRModPreloadWindow"
         static let preloadWifiOnly = "AMRModPreloadWifiOnly"
@@ -73,9 +70,6 @@ final class ModSettings: ObservableObject {
             for window in (scene as? UIWindowScene)?.windows ?? [] { window.tintColor = tint }
         }
     }
-    @Published var waveformScrubber: Bool {
-        didSet { defaults.set(waveformScrubber, forKey: Key.waveformScrubber) }
-    }
     @Published var downloadLatestVersion: Bool {
         didSet { defaults.set(downloadLatestVersion, forKey: Key.downloadLatestVersion) }
     }
@@ -93,22 +87,8 @@ final class ModSettings: ObservableObject {
     @Published var preloadWifiOnly: Bool {
         didSet { defaults.set(preloadWifiOnly, forKey: Key.preloadWifiOnly) }
     }
-    @Published var plainContextMenus: Bool {
-        didSet { defaults.set(plainContextMenus, forKey: Key.plainContextMenus) }
-    }
-    @Published var libraryGridColumns: Int {
-        didSet {
-            let clamped = [2, 3, 4].contains(libraryGridColumns) ? libraryGridColumns : 2
-            if clamped != libraryGridColumns {
-                libraryGridColumns = clamped
-                return
-            }
-            defaults.set(clamped, forKey: Key.libraryGridColumns)
-        }
-    }
 
     private static let downloadLatestVersionSeeded = "AMRModDownloadLatestVersionSeeded"
-    private static let plainContextMenusSeeded = "AMRModPlainContextMenusSeeded"
 
     /// "Title — Artist" for the Settings row.
     var pinnedArtworkLabel: String? {
@@ -137,12 +117,11 @@ final class ModSettings: ObservableObject {
         lockScreenLyrics = defaults.bool(forKey: Key.lockScreenLyrics)
         fetchOfflineLyrics = defaults.object(forKey: Key.fetchOfflineLyrics) as? Bool ?? true
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
-        sessionPlaces = defaults.bool(forKey: Key.byPlace)
+        sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent
         Self.applyWindowTint()
-        waveformScrubber = defaults.bool(forKey: Key.waveformScrubber)
         autoDownloadLibrary = defaults.bool(forKey: Key.autoDownloadLibrary)
         let savedWindow = defaults.object(forKey: Key.preloadWindow) as? Int ?? 5
         preloadWindow = Self.preloadChoices.contains(savedWindow) ? savedWindow : 5
@@ -152,13 +131,6 @@ final class ModSettings: ObservableObject {
             defaults.set(true, forKey: Self.downloadLatestVersionSeeded)
         }
         downloadLatestVersion = defaults.bool(forKey: Key.downloadLatestVersion)
-        if !defaults.bool(forKey: Self.plainContextMenusSeeded) {
-            defaults.set(true, forKey: Key.plainContextMenus)
-            defaults.set(true, forKey: Self.plainContextMenusSeeded)
-        }
-        plainContextMenus = defaults.bool(forKey: Key.plainContextMenus)
-        let savedColumns = defaults.integer(forKey: Key.libraryGridColumns)
-        libraryGridColumns = [2, 3, 4].contains(savedColumns) ? savedColumns : 2
         pinnedArtworkTrack = defaults.data(forKey: Key.pinnedArtworkTrack)
             .flatMap { try? JSONDecoder().decode(MediaItem.self, from: $0) }
     }

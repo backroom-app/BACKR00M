@@ -4,12 +4,8 @@ import UIKit
 @MainActor
 final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     static let shared = SessionPlaceFinder()
-    static let endRefresh: TimeInterval = 2 * 60
-
     private let manager = CLLocationManager()
-    private var waiting: [(id: UUID, end: Bool)] = []
-    private var lastEnd: (id: UUID, at: Date)?
-    private var asking = false
+    private var steps = SessionPlaceSteps()
 
     override private init() {
         super.init()
@@ -17,36 +13,42 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         manager.desiredAccuracy = kCLLocationAccuracyKilometer
     }
 
-    private var allowed: Bool {
-        [.authorizedWhenInUse, .authorizedAlways].contains(manager.authorizationStatus)
+    private static func access(_ status: CLAuthorizationStatus) -> SessionPlaceSteps.Access {
+        switch status {
+        case .authorizedWhenInUse, .authorizedAlways: .allowed
+        case .denied, .restricted: .refused
+        default: .unknown
+        }
     }
 
     func turnedOn() {
-        switch manager.authorizationStatus {
-        case .notDetermined:
-            asking = true
-            manager.requestWhenInUseAuthorization()
-        case .denied, .restricted:
-            refused()
-        default:
-            break
-        }
+        perform(steps.turnedOn(Self.access(manager.authorizationStatus)))
     }
 
     func find(end: Bool, for id: UUID) {
-        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active, allowed else { return }
-        let now = Date()
-        if end {
-            if let last = lastEnd, last.id == id, now.timeIntervalSince(last.at) < Self.endRefresh { return }
-            lastEnd = (id, now)
+        guard ModSettings.shared.sessionPlaces, UIApplication.shared.applicationState == .active else { return }
+        perform(steps.find(end: end, for: id, at: Date(), access: Self.access(manager.authorizationStatus)))
+    }
+
+    private func perform(_ wanted: [SessionPlaceSteps.Step]) {
+        for step in wanted {
+            switch step {
+            case .ask:
+                manager.requestWhenInUseAuthorization()
+            case .locate:
+                manager.requestLocation()
+            case .refuseLoudly:
+                guard ModSettings.shared.sessionPlaces else { continue }
+                ModSettings.shared.sessionPlaces = false
+                Toast.show("Allow Location for Backroom in the Settings app to name sessions by place.")
+            case .turnOffQuietly:
+                ModSettings.shared.sessionPlaces = false
+            }
         }
-        waiting.append((id, end))
-        manager.requestLocation()
     }
 
     private func located(latitude: Double, longitude: Double, at date: Date) {
-        let asked = waiting
-        waiting = []
+        let asked = steps.located()
         guard !asked.isEmpty else { return }
         Task {
             let name = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
@@ -55,19 +57,6 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
                 SessionRecorder.shared.place(SessionPlace(name: name, at: date), end: each.end, for: each.id)
             }
         }
-    }
-
-    private func answered(_ status: CLAuthorizationStatus) {
-        guard asking, status != .notDetermined else { return }
-        asking = false
-        if status == .denied || status == .restricted { refused() }
-    }
-
-    private func refused() {
-        waiting = []
-        guard ModSettings.shared.sessionPlaces else { return }
-        ModSettings.shared.sessionPlaces = false
-        Toast.show("Allow Location for Backroom in the Settings app to name sessions by place.")
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {
@@ -79,11 +68,11 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error) {
-        Task { @MainActor in self.waiting = [] }
+        Task { @MainActor in self.steps.failed() }
     }
 
     nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         let status = manager.authorizationStatus
-        Task { @MainActor in self.answered(status) }
+        Task { @MainActor in self.perform(self.steps.answered(Self.access(status))) }
     }
 }

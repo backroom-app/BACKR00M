@@ -16,14 +16,13 @@ struct NativeDotsMenu: UIViewRepresentable {
     var downloadOffline: (() -> Void)? = nil
     var shareItems: (() -> [any Sendable])? = nil
     var shareSong: MediaItem? = nil
-    @ObservedObject private var mod = ModSettings.shared
 
     func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     func makeUIView(context: Context) -> UIButton {
         let button = UIButton(type: .custom)
         button.setImage(UIImage.icon(systemName: "ellipsis"), for: .normal)
-        button.tintColor = amrPlainMenusOn() ? .white : nil
+        button.tintColor = .white
         button.showsMenuAsPrimaryAction = true
         let coordinator = context.coordinator
         button.menu = UIMenu(children: [
@@ -37,7 +36,7 @@ struct NativeDotsMenu: UIViewRepresentable {
 
     func updateUIView(_ button: UIButton, context: Context) {
         context.coordinator.parent = self
-        button.tintColor = mod.plainContextMenus ? .white : nil
+        button.tintColor = .white
     }
 
     private func makeMenu(_ coordinator: Coordinator) -> UIMenu {

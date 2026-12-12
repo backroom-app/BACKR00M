@@ -1,0 +1,28 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-12T03:46:38Z
+head: bd524e50345dece09a6b26c8662f30ff77b71bc9
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 03:46:38.405
+Test Suite 'Selected tests' passed at 2026-12-12 03:46:38.406
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DefaultModulesTests started.
+◇ Test youTubeMusicAndTrackersComeFirst() started.
+◇ Test offeredOnce() started.
+✘ Test youTubeMusicAndTrackersComeFirst() recorded an issue at DefaultModulesTests.swift:7:9: Expectation failed: (DefaultModules.urls → []).contains(ModuleMoves.youtubeMusicDirect → "https://raw.githubusercontent.com/backroom-app/streaming/main/modules/youtubeMusicDirect.js")
+↳ YouTube Music is a default module
+✘ Test offeredOnce() recorded an issue at DefaultModulesTests.swift:14:9: Expectation failed: (DefaultModules.toInstall(installed: [], offered: [yt]) → []) == ([ModuleMoves.webCatalog] → ["https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"])
+± removed ["https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"]
+↳ a default the user removed is not added back
+✘ Test youTubeMusicAndTrackersComeFirst() recorded an issue at DefaultModulesTests.swift:8:9: Expectation failed: (DefaultModules.urls → []).contains(ModuleMoves.webCatalog → "https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js")
+↳ the module with the trackers is a default module
+✘ Test offeredOnce() recorded an issue at DefaultModulesTests.swift:15:9: Expectation failed: (DefaultModules.toInstall(installed: [yt], offered: []) → []) == ([ModuleMoves.webCatalog] → ["https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"])
+± removed ["https://raw.githubusercontent.com/backroom-app/web-catalog/main/modules/web.js"]
+↳ an installed default is not installed twice
+✘ Test youTubeMusicAndTrackersComeFirst() failed after 0.001 seconds with 2 issues.
+✘ Test offeredOnce() failed after 0.001 seconds with 2 issues.
+✘ Suite DefaultModulesTests failed after 0.001 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.002 seconds with 4 issues.

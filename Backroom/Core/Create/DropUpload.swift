@@ -8,7 +8,7 @@ enum DropUpload {
             do {
                 try await upload(url)
             } catch {
-                failure = "\(url.lastPathComponent): \(error.localizedDescription)"
+                if let text = ErrorNotice.text(error) { failure = "\(url.lastPathComponent): \(text)" }
             }
             try? FileManager.default.removeItem(at: url)
         }

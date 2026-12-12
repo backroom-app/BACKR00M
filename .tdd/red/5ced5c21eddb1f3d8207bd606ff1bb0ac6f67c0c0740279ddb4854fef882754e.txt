@@ -1,0 +1,10 @@
+test: scripts/tests/hand-icons-big.test.sh
+time: 2026-12-12T04:30:46Z
+head: 4916bc66a16914c6465ab342de809c0b0a7f899d
+exit: 1
+failure:
+FAIL play.fill has no calm copy for big sizes (HandDrawnBig)
+FAIL pause.fill has no calm copy for big sizes (HandDrawnBig)
+FAIL backward.fill has no calm copy for big sizes (HandDrawnBig)
+FAIL forward.fill has no calm copy for big sizes (HandDrawnBig)
+FAIL Now Playing's back, play/pause and forward are drawn big: they use the calm copy (Image(icon:drawnAt:))

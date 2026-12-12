@@ -70,10 +70,10 @@ enum TouchLog {
 /// Logs every finger-down the window receives, without consuming anything.
 /// Attach once (`.background(TouchLogProbe())`).
 struct TouchLogProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> UIView { ProbeView() }
-    func updateUIView(_ uiView: UIView, context: Context) {}
+    func makeUIView(context: Context) -> ProbeView { ProbeView() }
+    func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    private final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         private let watcher = Watcher()
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -155,18 +155,16 @@ enum LastTouch {
     static var global: CGPoint = .zero
 
     struct Probe: UIViewRepresentable {
-        func makeUIView(context: Context) -> UIView { ProbeView() }
-        func updateUIView(_ uiView: UIView, context: Context) {}
+        func makeUIView(context: Context) -> ProbeView { ProbeView() }
+        func updateUIView(_ uiView: ProbeView, context: Context) {}
     }
 
-    private final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             guard let window, window.gestureRecognizers?.contains(where: { $0 is Watcher }) != true else { return }
             window.addGestureRecognizer(Watcher())
         }
-
-        override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? { nil }
     }
 
     private final class Watcher: UIGestureRecognizer {

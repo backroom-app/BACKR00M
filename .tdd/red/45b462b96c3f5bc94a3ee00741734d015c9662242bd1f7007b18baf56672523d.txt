@@ -1,0 +1,19 @@
+test: scripts/tests/hand-icons-even.test.sh
+time: 2026-12-12T04:37:31Z
+head: 1f59a9bc14710b8869e04ee9217c9c7f01b7fb48
+exit: 1
+failure:
+ok   HandDrawnB/list.bullet: gap 11.64 weight 2.50 lumps 0.36 bend 0.07 jitter 1.75
+ok   HandDrawnB/list.bullet.rectangle: gap 0.80 weight 1.86 lumps 0.27 bend 0.05 jitter 1.11
+ok   HandDrawnB/trash: gap -0.27 weight 1.80 lumps 0.60 bend 0.10 jitter 1.03
+ok   HandDrawnB/circle: gap 11.86 weight 2.77 lumps 0.50 bend 0.06 jitter 1.87
+ok   HandDrawnB/plus: gap 1.68 weight 3.38 lumps 0.34 bend 0.06 jitter 1.55
+ok   HandDrawnB/ellipsis: gap inf weight inf lumps 0.00 bend 0.00 jitter 1.30
+ok   HandDrawnB/magnifyingglass: gap 1.36 weight 3.07 lumps 0.33 bend 0.10 jitter 1.68
+ok   HandDrawnB/music.note.list: gap 1.43 weight 1.79 lumps 1.16 bend 0.06 jitter 1.43
+ok   HandDrawnB/chart.bar.xaxis: gap 0.00 weight 2.57 lumps 0.05 bend 0.07 jitter 0.60
+ok   HandDrawnB/person.2: gap -0.05 weight 0.66 lumps 1.44 bend 0.07 jitter 1.08
+these icons were traced from a picture narrower than their drawing, so their right side is sliced flat; render them with room (scripts/handdrawn/render-symbols.swift) and trace them again:
+calendar.badge.clock
+person.badge.clock
+person.badge.plus

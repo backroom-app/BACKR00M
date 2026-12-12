@@ -37,7 +37,7 @@ struct ProgressBarView: View {
     var body: some View {
         let w: CGFloat = expanded ? expandedWidth : width
         let h: CGFloat = expanded ? expandedHeight : collapsedHeight
-        return ScrubTrack(bars: bars, bold: expanded ? 1 : 0)
+        return ScrubTrack(bars: bars, restWidth: width)
             // Additive like the icons: the reference app's tracks add a constant 0.184 white over backgrounds
             // from 18 to 157 (IMG_0396, IMG_0404); a plain opacity drifted 0.20-0.32 across them.
             .fill(.white.opacity(0.184))
@@ -89,7 +89,7 @@ struct ProgressBarView: View {
         // the track guarantees the white fill can never render a pixel outside
         // the background bar's capsule ends (horizontal overflow only).
         .mask {
-            ScrubTrack(bars: bars, bold: expanded ? 1 : 0).frame(width: w, height: h)
+            ScrubTrack(bars: bars, restWidth: width).frame(width: w, height: h)
         }
         // FIX(vol-push): the slot a bar OCCUPIES in its row is fixed at the
         // expanded width. The state-sized slot above made the volume row's
@@ -188,7 +188,6 @@ struct PlaybackBarRow: View {
     var hidesCommentBubble = false
     var onOpenComment: (String) -> Void = { _ in }
 
-    @ObservedObject private var modSettings = ModSettings.shared
     @ObservedObject private var songComments = SongComments.shared
     @ObservedObject private var loudness = SongLoudness.shared
     @State private var scrub: TimeInterval?
@@ -208,8 +207,6 @@ struct PlaybackBarRow: View {
     private var displayTime: TimeInterval {
         scrub ?? clock.time
     }
-
-    private var usesWaveform: Bool { showsComments || modSettings.waveformScrubber }
 
     private var shownBars: [Float] {
         if let shared = loudness.waveform(for: songKey) { return shared }
@@ -241,9 +238,9 @@ struct PlaybackBarRow: View {
                     expanded: $playExpanded,
                     width: 326,
                     expandedWidth: 342,
-                    collapsedHeight: usesWaveform ? (showsComments ? Self.commentWaveHeight : 9.5) : 7,
-                    expandedHeight: usesWaveform && showsComments ? Self.commentWaveExpandedHeight : 17,
-                    bars: usesWaveform ? shownBars : nil,
+                    collapsedHeight: showsComments ? Self.commentWaveHeight : 9.5,
+                    expandedHeight: showsComments ? Self.commentWaveExpandedHeight : 17,
+                    bars: shownBars,
                     commit: { fraction in commitScrub(fraction: fraction) },
                     scrubActive: Binding(
                         get: { isScrubbing },
@@ -252,11 +249,7 @@ struct PlaybackBarRow: View {
                 )
             }
             .padding(.top, Self.barTop)
-            .task(id: usesWaveform ? songKey : nil) {
-                guard usesWaveform else {
-                    waveformBars = []
-                    return
-                }
+            .task(id: songKey) {
                 loudness.want()
                 var bars: [Float] = []
                 if let url = audioFileURL, let env = await AudioEnvelope.load(url: url) { bars = env.waveformBars }
@@ -367,16 +360,11 @@ struct PlaybackBarRow: View {
 
 private struct ScrubTrack: Shape {
     let bars: [Float]?
-    var bold: CGFloat
-
-    var animatableData: CGFloat {
-        get { bold }
-        set { bold = newValue }
-    }
+    let restWidth: CGFloat
 
     func path(in rect: CGRect) -> Path {
         guard let bars else { return Capsule().path(in: rect) }
-        return WaveformShape(bars: bars, bold: bold).path(in: rect)
+        return WaveformShape(bars: bars, restWidth: restWidth).path(in: rect)
     }
 }
 
@@ -385,21 +373,12 @@ private struct ScrubTrack: Shape {
 /// final size at once).
 private struct WaveformShape: Shape {
     let bars: [Float]
-    var bold: CGFloat = 0
+    let restWidth: CGFloat
 
     func path(in rect: CGRect) -> Path {
         Path { path in
-            guard !bars.isEmpty else { return }
-            let count = bars.count
-            let gap = Design.NowPlaying.waveBarGap + (Design.NowPlaying.waveBarPressedGap - Design.NowPlaying.waveBarGap) * bold
-            let barW = max(1.6, (rect.width - CGFloat(count - 1) * gap) / CGFloat(count))
-            let step = barW + gap
-            for i in 0..<count {
-                let amp = CGFloat(min(max(bars[i], 0.16), 1.0))
-                let barH = max(2.5, rect.height * amp)
-                let bar = CGRect(x: rect.minX + CGFloat(i) * step, y: rect.midY - barH / 2.0,
-                                 width: barW, height: barH)
-                path.addRoundedRect(in: bar, cornerSize: CGSize(width: barW / 2, height: barW / 2))
+            for bar in WaveformBars.frames(bars, in: rect, restWidth: restWidth) {
+                path.addRoundedRect(in: bar, cornerSize: CGSize(width: bar.width / 2, height: bar.width / 2))
             }
         }
     }

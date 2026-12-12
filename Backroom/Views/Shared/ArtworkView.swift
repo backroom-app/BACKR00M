@@ -116,30 +116,17 @@ extension View {
     }
 }
 
-struct PictureEdge: View {
+struct PictureEdge: ViewModifier {
     let side: CGFloat
     var fit: PictureFit = .alone
 
-    var body: some View {
-        let corner = Picture.corner(side, fit)
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: corner, style: .continuous))
-            .mask { PictureRim(corner: corner, width: Design.Shared.pictureGlassRim).fill(style: FillStyle(eoFill: true)) }
-            .allowsHitTesting(false)
-    }
-}
-
-struct PictureRim: Shape {
-    let corner: CGFloat
-    let width: CGFloat
-
-    func path(in rect: CGRect) -> Path {
-        var path = RoundedRectangle(cornerRadius: corner, style: .continuous).path(in: rect)
-        let inner = rect.insetBy(dx: width, dy: width)
-        if inner.width > 0, inner.height > 0 {
-            path.addPath(RoundedRectangle(cornerRadius: max(0, corner - width), style: .continuous).path(in: inner))
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if fit == .cell {
+            content
+        } else {
+            content.glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
         }
-        return path
     }
 }
 
@@ -152,7 +139,7 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .overlay { if fit != .cell { PictureEdge(side: side, fit: fit) } }
+            .modifier(PictureEdge(side: side, fit: fit))
     }
 }
 

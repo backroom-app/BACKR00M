@@ -14,6 +14,13 @@ Backroom ("we") runs Backroom. Contact: support@joinbackroom.app.
 Your library, play history, playlists, settings and the modules you add stay on your device; we don't
 receive them.
 
+Name Sessions by Place is on unless you turn it off: the first time you listen, the app asks to use your
+location while it is open. It names each listening session after the nearest town (and the town where it
+ended, when that is another one), found on your device in a list kept in the app (place names from
+GeoNames, CC BY 4.0). Your exact location is never stored or sent anywhere. The town's name is saved
+with each session in the app's files (the History folder), which you can see in the Files app and which
+goes into your device backups. You can turn it off in Settings or in your device's location settings.
+
 ## Why
 
 To run the Service, keep it secure, handle reports and copyright notices, and meet legal obligations.

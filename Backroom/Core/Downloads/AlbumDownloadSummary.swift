@@ -34,6 +34,10 @@ enum TrackDownloadStatus: Equatable {
                    job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
         make(isOffline: isLocal || (id.map(saved) ?? false), job: id.flatMap(job), skipped: skipped)
     }
+
+    static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
+        of(id: item.id, isLocal: !item.source.isStream, skipped: DownloadPlan.isPreviewOnly(item), job: job, saved: saved)
+    }
 }
 
 enum AlbumDownloadTap: Equatable {

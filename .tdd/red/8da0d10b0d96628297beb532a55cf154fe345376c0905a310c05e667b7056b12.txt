@@ -1,0 +1,12 @@
+test: scripts/tests/np-queue-header.test.sh
+time: 2026-12-12T06:50:32Z
+head: b7de548d0303435e4ac39ce879a4c1b98d84ef76
+exit: 1
+failure:
+ok   the queue, lyrics and comments overlay ends where the measured scrubber leaves room
+ok   the queue, history and lyrics lists shrink to the room above the scrubber
+ok   the comments pane and its add-comment bar end above the scrubber
+ok   the art flies onto the header slot from its measured resting place
+FAIL tapping the artist name with lyrics or the queue open opens nothing: the header's artist TileLabel takes the artist menu (tapMenu: menuNavRows), like the main screen's
+FAIL the artist tap area is measured with its own font, which grows past the header's capped text size (review K8): the label sizes it from its own measured text
+FAIL a TileLabel's tap menu covers the text as shown: its own measured width, never past the label (min(natural, room))

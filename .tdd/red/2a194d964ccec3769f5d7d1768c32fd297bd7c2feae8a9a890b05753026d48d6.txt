@@ -1,0 +1,9 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-12T03:51:32Z
+head: 1f22644902317f6e857f7cd0b8209ee956707b03
+exit: 1
+failure:
+FAIL good pictures were flagged:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/good/Views/Shared/ArtworkView.swift	glass warps picture	PictureEdge's glass covers the whole picture and bends it: keep the glass to the rim (.mask { PictureRim(...) })
+FAIL a glass ring laid over the picture passed: the owner's look (the Social top-bar picture, Dec 5) is the glass behind the picture, its edge lit around it
