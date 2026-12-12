@@ -18,6 +18,13 @@ final class Calls: @unchecked Sendable {
     var created: [(UUID, String)] = []
 }
 
+func spelled(_ id: String) -> MediaItem {
+    MediaItem(id: id, title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+              duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: id), trackNumber: 1)
+}
+let firstSpelling = spelled("local./var/mobile/Containers/Data/Application/A/Documents/Q/01.mp3")
+let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Application/B/Documents/Q/01.mp3")
+
 @MainActor func run() {
     let calls = Calls()
     let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in },
@@ -111,6 +118,14 @@ final class Calls: @unchecked Sendable {
     expect(calls.favorited.count == 2 && !calls.favorited[1].1 && !state.isFavorite("m.t1"),
            "a star tap on a favorite unfavorites it")
     expect(Activity.notes.isEmpty, "a star tap adds no note, as the stars and menus that send it add none today")
+
+    calls.favorited = []
+    state.apply(.favoriteToggled(firstSpelling))
+    expect(state.isFavorite(firstSpelling.id) && state.isFavorite(secondSpelling.id),
+           "a star tap on a file favorites it under every spelling of its path")
+    state.apply(.favoriteToggled(secondSpelling))
+    expect(!state.isFavorite(firstSpelling.id) && !state.isFavorite(secondSpelling.id) && calls.favorited.map(\.1) == [true, false],
+           "a star tap on another spelling of a favorite file unfavorites it: \(calls.favorited)")
 }
 
 @MainActor func runHistory() async {
@@ -187,6 +202,11 @@ final class Calls: @unchecked Sendable {
     state.apply(.favoriteToggled(song))
     expect(favorites.toggled == ["m.d1", "m.d1"] && !favorites.favorite.contains("m.d1"),
            "two star taps toggle the store twice and leave the song as it was")
+    favorites.toggled = []
+    state.apply(.favoriteToggled(firstSpelling))
+    state.apply(.favoriteToggled(secondSpelling))
+    expect(favorites.toggled == [firstSpelling.id, secondSpelling.id] && favorites.favorite.isEmpty,
+           "star taps on two spellings of one file favorite it in the store, then unfavorite it: \(favorites.toggled) \(favorites.favorite)")
 
     store.log = []
     state.apply(.playlistArtwork(file: URL(fileURLWithPath: "/tmp/new.jpg"), where: { $0.id == "keep" }))
