@@ -1,0 +1,32 @@
+test: Tests/BackroomCoreTests/DownloadPhaseTests.swift
+time: 2026-12-12T20:30:42Z
+tree: 1fb7757c83933c8f8c66c598277a4e3061a6e82b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 20:30:26.448
+Test Suite 'Selected tests' passed at 2026-12-12 20:30:26.449
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DownloadPhaseTests started.
+◇ Test statusById() started.
+◇ Test anUploadIsNeverOnThePhone() started.
+◇ Test albumPhase() started.
+◇ Test albumFailure() started.
+◇ Test statusByEveryID() started.
+◇ Test shownAndStarted() started.
+◇ Test fractionsAndTaps() started.
+◇ Test trackStatus() started.
+✘ Test anUploadIsNeverOnThePhone() recorded an issue at DownloadPhaseTests.swift:78:9: Expectation failed: (status → .offline) == .skipped
+↳ an upload plays from Create's server: no on-the-phone mark, no download arrow
+✔ Test statusById() passed after 0.001 seconds.
+✘ Test anUploadIsNeverOnThePhone() failed after 0.001 seconds with 1 issue.
+✔ Test albumPhase() passed after 0.001 seconds.
+✔ Test albumFailure() passed after 0.001 seconds.
+✔ Test statusByEveryID() passed after 0.001 seconds.
+✔ Test shownAndStarted() passed after 0.001 seconds.
+✔ Test fractionsAndTaps() passed after 0.001 seconds.
+✔ Test trackStatus() passed after 0.001 seconds.
+✘ Suite DownloadPhaseTests failed after 0.002 seconds with 1 issue.
+✘ Test run with 8 tests in 1 suite failed after 0.002 seconds with 1 issue.
