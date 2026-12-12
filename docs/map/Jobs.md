@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 182 · Covers 17 · Cache 0 · Threads 23 · Downloads 10 (total 232)
+Loose ends: Song state 0 · Library 182 · Covers 16 · Cache 0 · Threads 23 · Downloads 10 (total 231)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -191,7 +191,7 @@ Used by 52 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 
 Front door `Backroom/Backend/Artwork/Covers.swift`; folders `Backroom/Backend/Artwork`, `Backroom/Core/Artwork`: which picture a song shows and the picture itself (cache writer).
 
-Loose ends: 17 (5 of them in screen files, 11 files).
+Loose ends: 16 (4 of them in screen files, 11 files).
 
 ### Front door
 
@@ -253,13 +253,14 @@ Used by 37 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 - `Backend/Search/AlbumFactsStore.swift` (1): ArtworkStore
 - `Backend/Search/ArtistPhotos.swift` (2): ArtworkDownload, ArtworkLimits
 - `Views/Album/AlbumEditPanel.swift` (2): ArtworkLimits, ImageStore
-- `Views/NowPlaying/AppleBackdropView.swift` (3): ArtworkStore, ImageKey, ImageStore
+- `Views/NowPlaying/AppleBackdropView.swift` (2): ImageKey, ImageStore
 
 Not seen by the map (written by hand in `docs/API.md`):
 
 - the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
 - ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 - a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
+- Now Playing's backdrop textures (AppleBackdropView.BackdropTextures) still use ImageStore and ImageKey. Plan: a generation raised where BackdropEngine wipes its palette lists, key backdrop-<key>-<generation>, saved through Covers.made; do it after an iPhone build confirms the engine path (reviewer, Dec 12).
 
 ## Cache
 

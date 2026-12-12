@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Backend-Artwork (7), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Artwork (6), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Search (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -122,7 +122,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:26`
 
 Used by 3 files: `Views/MCUIHost/MCUIFeed.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 1, `Views/NowPlaying/NativeBackdrop.swift` 1
 
-Uses: ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `let artworkURL: URL?` (Views/NowPlaying/AppleBackdropView.swift:27)
 - `var fallbackName: String` (Views/NowPlaying/AppleBackdropView.swift:28)
@@ -140,7 +140,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:114`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTextures, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `var renderer: BackdropRenderer?` (Views/NowPlaying/AppleBackdropView.swift:115)
 - `weak var view: MTKView?` (Views/NowPlaying/AppleBackdropView.swift:116)
@@ -272,7 +272,7 @@ Declared: `Views/NowPlaying/AppleBackdropView.swift:4`
 
 Used by 1 files: `Views/NowPlaying/BackdropEngine.swift` 2
 
-Uses: AppleBackdropView, ArtworkLoader, ArtworkStore, AudioEnvelope, BackdropRenderer, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
+Uses: AppleBackdropView, ArtworkLoader, AudioEnvelope, BackdropRenderer, BackdropTuning, ImageKey, ImagePayload, ImageStore, Work
 
 - `static func cached(_ name: String) -> [MTLTexture]?` (Views/NowPlaying/AppleBackdropView.swift:14)
 - `static func put(_ textures: [MTLTexture], for name: String)` (Views/NowPlaying/AppleBackdropView.swift:18)
