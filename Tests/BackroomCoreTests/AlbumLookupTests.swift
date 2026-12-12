@@ -33,4 +33,17 @@ struct AlbumLookupTests {
         let gone = AlbumLookup.page("z", renamed: [:], last: last) { albums[$0] }
         #expect(gone.album.songs == ["old"] && gone.id == "z", "an album that left the library keeps showing what it showed")
     }
+
+    @Test func pageFollowsRenameAndMerge() {
+        let before = ["a": Shelf(id: "a", songs: ["s1", "s2"]), "b": Shelf(id: "b", songs: ["s3"])]
+        let renamed = ["r": Shelf(id: "r", songs: ["s1", "s2"]), "b": Shelf(id: "b", songs: ["s3"])]
+        let afterRename = AlbumLookup.renames([:], gone: ["a": ["s1", "s2"]], owner: ["s1": "r", "s2": "r", "s3": "b"], present: renamed.keys)
+        let open = AlbumLookup.page("a", renamed: afterRename, last: before["a"]!) { renamed[$0] }
+        #expect(open.id == "r" && open.album.id == "r", "an open album page follows its album to the new id after a rename")
+        let merged = ["m": Shelf(id: "m", songs: ["s1", "s2", "s3"])]
+        let afterMerge = AlbumLookup.renames(afterRename, gone: ["r": ["s1", "s2"], "b": ["s3"]],
+                                             owner: ["s1": "m", "s2": "m", "s3": "m"], present: merged.keys)
+        #expect(AlbumLookup.page("a", renamed: afterMerge, last: before["a"]!) { merged[$0] }.album.songs == ["s1", "s2", "s3"], "an album page opened before a rename and a merge shows the merged songs")
+        #expect(AlbumLookup.page("b", renamed: afterMerge, last: before["b"]!) { merged[$0] }.id == "m", "the other album of a merge follows to the merged album too")
+    }
 }
