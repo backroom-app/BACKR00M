@@ -9,6 +9,10 @@ struct SessionPlaceSteps: Equatable, Sendable {
         case ask, locate, refuseLoudly, turnOffQuietly
     }
 
+    enum Failure: Equatable, Sendable {
+        case passing, lasting
+    }
+
     struct Wait: Equatable, Sendable {
         let id: UUID
         let end: Bool
@@ -54,14 +58,15 @@ struct SessionPlaceSteps: Equatable, Sendable {
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
-    mutating func located() -> [Wait] {
+    mutating func located(at fix: Date) -> [Wait] {
         let found = waiting
         waiting = []
         return found
     }
 
-    mutating func failed() {
+    mutating func failed(_ failure: Failure) -> [Step] {
         waiting = []
+        return []
     }
 
     private mutating func ask(bySwitch: Bool) -> [Step] {
