@@ -42,11 +42,16 @@ extension DatabaseStore {
         var albumTitle: String?
         var albumArtistName: String?
     }
-    static func overrideKey(for item: MediaItem) -> String { item.id }
-    static func writeTagOverridesFile(_ updates: [String: TagOverride?]) {}
-    static func applyOverridesToEntriesAndPersist() {}
-    static func mergeAlbums(_ albums: [LocalAlbum], intoTitle: String, albumArtist: String?) {}
-    static func unmergeAlbums(recordID: String) {}
+    nonisolated(unsafe) static var log: [String] = []
+    static func overrideKey(for item: MediaItem) -> String { "key." + item.id }
+    static func writeTagOverridesFile(_ updates: [String: TagOverride?]) {
+        log.append("tags " + updates.keys.sorted().map { "\($0)=\(updates[$0]!.map { $0.title ?? "-" } ?? "nil")" }.joined(separator: ","))
+    }
+    static func applyOverridesToEntriesAndPersist() { log.append("persist") }
+    static func mergeAlbums(_ albums: [LocalAlbum], intoTitle: String, albumArtist: String?) {
+        log.append("merge \(albums.map(\.id)) \(intoTitle) \(albumArtist ?? "nil")")
+    }
+    static func unmergeAlbums(recordID: String) { log.append("unmerge \(recordID)") }
     static func tagOverride(for item: MediaItem) -> TagOverride? { nil }
     static func applyingFields(_ ov: TagOverride, to item: MediaItem) -> MediaItem {
         var out = item
@@ -72,14 +77,20 @@ final class PlaylistStore {
     func delete(_: LibraryWrite, id: UUID) { log.append("delete \(id)") }
     func applyHistory(_: LibraryWrite, _ targets: [(UUID, PlaylistState?)], kind: LibraryOperation.Kind,
                       undoes: UUID? = nil, restoredFrom: UUID? = nil, label: String? = nil) async -> Bool {
-        let shown = targets.map { "\($0.0)=\($0.1?.items ?? [])" }
+        let shown = targets.map { "\($0.0)=\($0.1.map { "\($0.name)\($0.items)" } ?? "nil")" }
         log.append("history \(kind) \(shown) undoes \(undoes?.uuidString ?? "-") from \(restoredFrom?.uuidString ?? "-") label \(label ?? "-")")
         return historyAnswer
     }
     func move(_: LibraryWrite, itemIDs: [String], from source: UUID, to target: UUID) { log.append("move \(itemIDs) from \(source) to \(target)") }
     func add(_: LibraryWrite, _ items: [MediaItem], to id: UUID) { log.append("add \(items.map(\.id)) to \(id)") }
     func create(_: LibraryWrite, id: UUID, name: String) { log.append("create \(id) \(name)") }
-    func replaceArtwork(_: LibraryWrite, file: URL, where match: (MediaItem) -> Bool) { log.append("artwork \(file.lastPathComponent)") }
+    func replaceArtwork(_: LibraryWrite, file: URL, where match: (MediaItem) -> Bool) {
+        let probes = ["keep", "other"].map {
+            MediaItem(id: $0, title: $0, artistName: "A", albumTitle: "B", albumArtistName: nil, duration: nil,
+                      artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: $0), trackNumber: 1)
+        }
+        log.append("artwork \(file.lastPathComponent) \(probes.filter(match).map(\.id))")
+    }
 }
 
 enum MediaLibrary {

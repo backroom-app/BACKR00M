@@ -12,7 +12,8 @@ library_harness() {
     print -r -- '        toggled.append(item.id)'
     print -r -- '        if favorite.contains(item.id) { favorite.remove(item.id) } else { favorite.insert(item.id) }'
     print -r -- '    }'
-    print -r -- '    func remember(_: LibraryWrite, _ items: [MediaItem]) {}'
+    print -r -- '    var remembered: [String] = []'
+    print -r -- '    func remember(_: LibraryWrite, _ items: [MediaItem]) { remembered += items.map(\.id) }'
     awk '/static func stableKey\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Backend/Library/FavoritesStore.swift
     print -r -- '}'
     print -r -- 'enum DatabaseStore {'

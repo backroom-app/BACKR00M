@@ -121,10 +121,14 @@ final class Calls: @unchecked Sendable {
     let state = LibraryState(writer: writer)
     let list = UUID(), operation = UUID()
     Activity.notes = []
-    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"]))], kind: .undo, undoes: operation))
-    expect(undone && calls.history.count == 1 && calls.history[0].targets.first?.0 == list
-           && calls.history[0].targets.first?.1?.items == ["a"] && calls.history[0].undoes == operation,
-           "an undo calls the writer once with the same playlists and operation and returns its answer")
+    let other = UUID()
+    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"])), (other, nil)],
+                                                kind: .undo, undoes: operation))
+    let sent = calls.history.first?.targets ?? []
+    expect(undone && calls.history.count == 1 && sent.count == 2
+           && sent[0].0 == list && sent[0].1 == PlaylistState(name: "Road", items: ["a"])
+           && sent[1].0 == other && sent[1].1 == nil && calls.history[0].undoes == operation,
+           "an undo calls the writer once with every playlist (a named state and a removed one) and the operation, and returns its answer")
     let restored = await state.applyHistory(.init(targets: [(list, nil)], kind: .restore, restoredFrom: operation, label: "Monday"))
     expect(!restored && calls.history.count == 2 && calls.history[1].restoredFrom == operation && calls.history[1].label == "Monday",
            "a restore passes its version and label and returns what the writer answered")
@@ -154,18 +158,20 @@ final class Calls: @unchecked Sendable {
         "reorder \(list) [\"b\", \"a\"]",
         "remove a from \(list)",
         "delete \(list)",
-        "artwork cover.jpg",
+        "artwork cover.jpg [\"keep\", \"other\"]",
     ], "the disk writer makes the store calls the views made, with the same arguments, in order: \(store.log)")
 
     store.log = []
     store.historyAnswer = false
-    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"]))], kind: .undo, undoes: operation))
-    let restored = await state.applyHistory(.init(targets: [(other, nil)], kind: .restore, restoredFrom: operation, label: "Monday"))
+    let undone = await state.applyHistory(.init(targets: [(list, PlaylistState(name: "Road", items: ["a"])), (other, nil)],
+                                                kind: .undo, undoes: operation))
+    let restored = await state.applyHistory(.init(targets: [(other, PlaylistState(name: "", items: [])), (made, PlaylistState(name: "Night", items: ["b", "a"]))],
+                                                  kind: .restore, restoredFrom: operation, label: "Monday"))
     expect(!undone && !restored, "undo and restore return the store's answer")
     expect(store.log == [
-        "history undo [\"\(list)=[\\\"a\\\"]\"] undoes \(operation.uuidString) from - label -",
-        "history restore [\"\(other)=[]\"] undoes - from \(operation.uuidString) label Monday",
-    ], "the disk writer passes undo and restore to the store as History sent them: \(store.log)")
+        "history undo [\"\(list)=Road[\\\"a\\\"]\", \"\(other)=nil\"] undoes \(operation.uuidString) from - label -",
+        "history restore [\"\(other)=[]\", \"\(made)=Night[\\\"b\\\", \\\"a\\\"]\"] undoes - from \(operation.uuidString) label Monday",
+    ], "the disk writer passes every target of undo and restore to the store as History sent them, names and removals kept: \(store.log)")
 
     let favorites = FavoritesStore.shared
     favorites.toggled = []
@@ -179,6 +185,38 @@ final class Calls: @unchecked Sendable {
     state.apply(.favoriteToggled(song))
     expect(favorites.toggled == ["m.d1", "m.d1"] && !favorites.favorite.contains("m.d1"),
            "two star taps toggle the store twice and leave the song as it was")
+
+    store.log = []
+    state.apply(.playlistArtwork(file: URL(fileURLWithPath: "/tmp/new.jpg"), where: { $0.id == "keep" }))
+    expect(store.log == ["artwork new.jpg [\"keep\"]"], "the disk writer hands the store the caller's match, which still refuses songs: \(store.log)")
+
+    favorites.remembered = []
+    state.apply(.remember([song]))
+    expect(favorites.remembered == ["m.d1"], "the disk writer remembers the shown songs in the favorites store")
+
+    let tracks = ["t1", "t2"].map {
+        MediaItem(id: $0, title: "Old \($0)", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
+                  artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: $0), trackNumber: 1)
+    }
+    state.apply(.albums([LocalAlbum(id: "album.x", title: "Album", artistName: "Artist", artworkURL: nil, tracks: tracks)]))
+    DatabaseStore.log = []
+    Activity.notes = []
+    state.apply(.tags(["t1": DatabaseStore.TagOverride(title: "New"), "t2": Optional<DatabaseStore.TagOverride>.none, "gone": DatabaseStore.TagOverride(title: "X")]))
+    expect(DatabaseStore.log == ["tags key.t1=New,key.t2=nil", "persist"],
+           "a tag edit writes every known song under its override key, a cleared one as nil, then rebuilds the entries: \(DatabaseStore.log)")
+    expect(Activity.notes == ["Editing tags for"], "a reported tag edit adds its note")
+    DatabaseStore.log = []
+    Activity.notes = []
+    state.apply(.tags(["t2": DatabaseStore.TagOverride(title: "Quiet")]), reported: false)
+    expect(DatabaseStore.log == ["tags key.t2=Quiet", "persist"] && Activity.notes.isEmpty,
+           "an unreported tag edit still writes and adds no note: \(DatabaseStore.log)")
+
+    DatabaseStore.log = []
+    state.apply(.merge(albumIDs: ["album.x", "album.none"], title: "Joined", artist: "Duo"))
+    state.apply(.merge(albumIDs: ["album.x"], title: "", artist: nil))
+    state.apply(.unmerge(recordID: "r1"))
+    expect(DatabaseStore.log == ["merge [\"album.album\"] Joined Duo", "unmerge r1"],
+           "a merge writes the known albums (an old id follows the regroup the tag edit made) with the title and artist, an empty title writes nothing, an unmerge passes its record: \(DatabaseStore.log)")
 
     Activity.notes = []
     Activity.subjects = []
