@@ -60,9 +60,20 @@ jobs:
       - name: Mac-only gate steps
         env:
           AMR_STEP_SECONDS: 1800
+          AMR_GATE_LOGS: gate-logs
         run: |
           set -o pipefail
           ./gate.sh scripts/gate/mac.txt 2>&1 | tee gate.log
+      - name: Mac-only gate steps, one line each
+        if: always()
+        run: |
+          for f in gate-logs/*.log; do if [ -f "$f" ]; then head -2 "$f" | paste -s -d ' ' - ; fi; done >> "$GITHUB_STEP_SUMMARY"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-gate-logs
+          path: gate-logs
+          if-no-files-found: ignore
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
