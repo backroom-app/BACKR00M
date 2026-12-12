@@ -190,3 +190,5 @@ Backroom/Core/Shared/ClipRelease.swift	return released	return []	ClipReleaseTest
 Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.filter(\.clips).map(\.id)	ClipReleaseTests	review P4: never unclip past the list cell
 Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain[...cell].map(\.id)	ClipReleaseTests	review P4: only views that clip are touched
 Backroom/Core/Shared/ClipRelease.swift	for id in now where !released.contains(id)	for id in now	ClipReleaseTests	review P4: each view is put back once
+Backroom/Core/Modules/ModuleRank.swift	if let i = preferredPlayback.firstIndex(of: item.element) { return i }	if let i = preferredPlayback.firstIndex(of: item.element) { return i + item.offset }	ModuleRankTests	review K10: a preferred module installed late loses its place
+Backroom/Core/Modules/ModuleRank.swift	if !list.contains(id) { list.append(id) }	list.append(id)	ModuleRankTests	review K10: a module saved twice shows two rows

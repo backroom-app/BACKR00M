@@ -22,4 +22,16 @@ struct ModuleRankTests {
         #expect(ModuleRank.ordered(installed, saved: [], streaming: false) == installed,
                 "other roles keep install order")
     }
+
+    @Test func preferredModulesKeepTheirOrderWhereverTheyWereInstalled() {
+        let installed = ["ytm-instant", "a", "b", "c", "d", "youtube-music-direct"]
+        #expect(Array(ModuleRank.ordered(installed, saved: [], streaming: true).prefix(2)) == ["youtube-music-direct", "ytm-instant"],
+                "YouTube Music leads even when it was installed last (review K10)")
+    }
+
+    @Test func aSavedOrderWithRepeatsListsEachModuleOnce() {
+        let installed = ["a", "b"]
+        #expect(ModuleRank.ordered(installed, saved: ["b", "a", "b"], streaming: true) == ["b", "a"],
+                "a module saved twice shows one row (review K10)")
+    }
 }

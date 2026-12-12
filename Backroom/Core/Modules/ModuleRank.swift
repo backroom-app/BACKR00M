@@ -16,7 +16,9 @@ enum ModuleRank {
             return (isYouTubeShaped(item.element) ? preferredPlayback.count : preferredPlayback.count + installed.count) + item.offset
         }
         let freshOrder = fresh.sorted { rank($0) < rank($1) }.map(\.element)
-        let kept = saved.filter(installed.contains)
+        let kept = saved.filter(installed.contains).reduce(into: [String]()) { list, id in
+            if !list.contains(id) { list.append(id) }
+        }
         return kept + freshOrder
     }
 }

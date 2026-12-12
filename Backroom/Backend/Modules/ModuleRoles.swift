@@ -54,8 +54,6 @@ enum ModuleRoles {
         eligible(role, in: installed).filter { isOn($0.moduleID, role) }
     }
 
-    static func hasOrder(_ role: ModuleRole) -> Bool { !(map(orderKey)[role.rawValue] ?? []).isEmpty }
-
     static func forget(_ moduleID: String) {
         for key in [offKey, orderKey] {
             let all = map(key)
