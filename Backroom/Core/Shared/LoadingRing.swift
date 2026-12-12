@@ -17,6 +17,15 @@ enum LoadingRing {
         let opacity: Double
     }
 
+    struct Transform: Equatable {
+        let a: Double
+        let b: Double
+        let c: Double
+        let d: Double
+        let tx: Double
+        let ty: Double
+    }
+
     static let spinPeriod = 1.4
     static let tipPeriod = 2.8
     static let turnPeriod = 5.6
@@ -42,11 +51,28 @@ enum LoadingRing {
                     turn: 2 * Double.pi * phase(time, turnPeriod))
     }
 
+    static func transform(at time: Double, side: Double) -> Transform {
+        transform(pose(at: time), side: side)
+    }
+
+    static func transform(_ pose: Pose, side: Double) -> Transform {
+        let spinCos = cos(pose.spin), spinSin = sin(pose.spin)
+        let lean = cos(pose.tip)
+        let turnCos = cos(pose.turn), turnSin = sin(pose.turn)
+        let a = turnCos * spinCos - turnSin * lean * spinSin
+        let b = turnSin * spinCos + turnCos * lean * spinSin
+        let c = -turnCos * spinSin - turnSin * lean * spinCos
+        let d = -turnSin * spinSin + turnCos * lean * spinCos
+        let middle = side / 2
+        return Transform(a: a, b: b, c: c, d: d,
+                         tx: middle - (a + c) * middle,
+                         ty: middle - (b + d) * middle)
+    }
+
     static func point(_ angle: Double, at pose: Pose) -> Point {
-        let along = angle + pose.spin
-        let x = cos(along), y = sin(along) * cos(pose.tip)
-        return Point(x: x * cos(pose.turn) - y * sin(pose.turn),
-                     y: x * sin(pose.turn) + y * cos(pose.turn))
+        let shape = transform(pose, side: 0)
+        let x = cos(angle), y = sin(angle)
+        return Point(x: shape.a * x + shape.c * y, y: shape.b * x + shape.d * y)
     }
 
     static func outline(at time: Double, points: Int = 72) -> [Point] {
