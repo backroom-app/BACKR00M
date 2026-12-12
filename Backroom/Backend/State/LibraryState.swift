@@ -80,7 +80,6 @@ struct LibraryWriter: Sendable {
     let playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
     let restoreRows: @Sendable ([MediaItem]) -> Void
     let deleteRows: @Sendable (Set<String>) -> Void
-    let rescan: @MainActor @Sendable () async -> Void
     let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
     let reload: @MainActor @Sendable () async -> Void
     let files: LibraryFiles
@@ -102,7 +101,6 @@ struct LibraryWriter: Sendable {
          playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
          restoreRows: @escaping @Sendable ([MediaItem]) -> Void,
          deleteRows: @escaping @Sendable (Set<String>) -> Void,
-         rescan: @escaping @MainActor @Sendable () async -> Void,
          override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride?,
          reload: @escaping @MainActor @Sendable () async -> Void,
          moveFavorites: @escaping @MainActor @Sendable ([String], MediaItem) -> Void,
@@ -125,7 +123,6 @@ struct LibraryWriter: Sendable {
         self.playlistHistory = playlistHistory
         self.restoreRows = restoreRows
         self.deleteRows = deleteRows
-        self.rescan = rescan
         self.override = override
         self.reload = reload
         self.files = files
@@ -181,7 +178,6 @@ struct LibraryWriter: Sendable {
             if !rows.isEmpty { DatabaseStore.addToLibrary(rows) }
         },
         deleteRows: { ids in DatabaseStore.deleteFromDatabase(itemIDs: ids) },
-        rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         override: { DatabaseStore.tagOverride(for: $0) },
         reload: {
             await LibraryWriter.settled()
@@ -402,10 +398,10 @@ final class LibraryState {
             if downloads != all { fields.downloads = all }
         case .downloadRemoved(let rows):
             writer.restoreRows(rows)
-            rescanAfterRows()
+            rescanLater()
         case .albumDeleted(let ids):
             writer.deleteRows(ids)
-            rescanAfterRows()
+            rescanLater()
         case .queue(let items, let position):
             keep(items)
             let ids = items.map(\.id)
@@ -581,9 +577,9 @@ final class LibraryState {
         }
     }
 
-    private func rescanAfterRows() {
-        let writer = self.writer
-        Task { @MainActor in await writer.rescan() }
+    private func rescanLater() {
+        let files = writer.files
+        Task { @MainActor in await files.rescan() }
     }
 
     private func applyCover(_ id: String, _ url: URL?) {
@@ -771,11 +767,6 @@ extension LibraryState {
         guard let original = song.localFileURL else { throw CocoaError(.fileNoSuchFile) }
         try writer.files.replaceAudio(original, file)
         rescanLater()
-    }
-
-    private func rescanLater() {
-        let files = writer.files
-        Task { @MainActor in await files.rescan() }
     }
 
     private func drop(_ ids: Set<String>) {
