@@ -377,7 +377,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:767`
 - LibraryState: `Backend/State/LibraryState.swift:788`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:137`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:138`
 
 ### kept (3 types)
 
@@ -391,8 +391,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:266`
 
-### loaded (3 types)
+### loaded (4 types)
 
+- FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
 - LibraryFiles: `Backend/State/LibraryState.swift:768`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:56`
@@ -668,8 +669,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:778`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:265`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

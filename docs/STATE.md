@@ -23,7 +23,7 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 ## Files and loading (door functions)
 - `rescan()`: the one rescan. Waits for the first load; while a scan runs, one more full pass is queued and shared by every call made meanwhile.
 - `songsOnceLoaded()`: every library song in list order, after the first load.
-- `isLoaded`, `isScanning`: the loader's own flags (the ones `songsOnceLoaded()` waits on and `rescan()` runs under), read through the door; a reader in `body` wakes on each change (the loader sends `.albumIndexChanged`, quietly at the first load).
+- `isLoaded`, `isScanning`: the loader's own flags (the ones `songsOnceLoaded()` waits on and `rescan()` runs under), read through the door; a reader in `body` wakes on each change (the loader sends `.albumIndexChanged`, quietly at the first load). The first full load starts the first file scan itself, once (`FirstScan`, Core), so no screen has to ask.
 - `sameRecordings()`: groups of song ids that are one recording ([] before the first scan and while a scan runs). The pair rule is `VersionDuplicates.sameRecording`, shared with the copy marks.
 - `duplicatePairs()`: same-name pairs, after a plain refresh and once the album index matches the shown albums.
 - `archive(_:)` returns a `LibraryArchive` (moved songs, emptied-folder offers): files go to Archive (`ArchivePick` skips streams, gone files, files already in Archive and doubles), the moved songs leave the shown albums at once, then one rescan.
