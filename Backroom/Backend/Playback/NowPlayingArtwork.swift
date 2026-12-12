@@ -17,18 +17,18 @@ import UIKit
 enum NowPlayingArtwork {
     static let maxPixel = 1200
 
-    static func artwork(for image: UIImage) -> MPMediaItemArtwork {
+    static func artwork(for image: UIImage, dimmed: Bool = false) -> MPMediaItemArtwork {
         MPMediaItemArtwork(boundsSize: image.size) { requested in
-            render(image, at: requested)
+            render(image, at: requested, dimmed: dimmed)
         }
     }
 
-    static func render(_ image: UIImage, at requested: CGSize) -> UIImage {
+    static func render(_ image: UIImage, at requested: CGSize, dimmed: Bool = false) -> UIImage {
         let width = max(1, requested.width.rounded())
         let height = max(1, requested.height.rounded())
         let natural = image.size
         guard natural.width > 0, natural.height > 0 else { return image }
-        if natural.width == width, natural.height == height { return image }
+        if natural.width == width, natural.height == height, !dimmed { return image }
 
         let scale = min(1, natural.width / width, natural.height / height)
         let target = CGSize(width: max(1, (width * scale).rounded()),
@@ -37,14 +37,17 @@ enum NowPlayingArtwork {
         let format = UIGraphicsImageRendererFormat.default()
         format.scale = 1
         format.opaque = true
-        return UIGraphicsImageRenderer(size: target, format: format).image { _ in
+        return UIGraphicsImageRenderer(size: target, format: format).image { context in
+            context.cgContext.setFillColor(gray: 0, alpha: 1)
+            context.cgContext.fill(CGRect(origin: .zero, size: target))
             let factor = max(target.width / natural.width, target.height / natural.height)
             let drawn = CGSize(width: natural.width * factor,
                                height: natural.height * factor)
             image.draw(in: CGRect(x: (target.width - drawn.width) / 2,
                                   y: (target.height - drawn.height) / 2,
                                   width: drawn.width,
-                                  height: drawn.height))
+                                  height: drawn.height),
+                       blendMode: .normal, alpha: dimmed ? Design.Shared.goneCoverOpacity : 1)
         }
     }
 }
@@ -78,18 +81,21 @@ final class NowPlayingArtworkStore {
 
     nonisolated private static let log = Logger(subsystem: "backroom", category: "NowPlayingArtwork")
 
-    private var failed: Set<String> = []
+    private var misses = CoverMisses()
 
-    private static func key(_ cover: URL) -> ImageKey {
-        ImageKey(source: ImageSource(cover), pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
+    private static func key(_ cover: SongCover.Shown) -> ImageKey? {
+        guard let url = cover.url else { return nil }
+        let source = cover.dimmed ? ImageSource.id(url.absoluteString + ".dim") : ImageSource(url)
+        return ImageKey(source: source, pixels: NowPlayingArtwork.maxPixel, variant: .lockScreen)
     }
 
     func artwork(for track: MediaItem) -> MPMediaItemArtwork? {
-        guard let cover = track.artworkURL else { return nil }
-        if let cached = ImageStore.shared.cached(Self.key(cover))?.object as? MPMediaItemArtwork {
+        let cover = MusicBackend.shared.player.displayCover(for: track)
+        guard let key = Self.key(cover) else { return nil }
+        if let cached = ImageStore.shared.cached(key)?.object as? MPMediaItemArtwork {
             return cached
         }
-        guard !failed.contains(cover.absoluteString) else { return nil }
+        guard misses.mayTry(cover.url?.absoluteString ?? "", now: Date()) else { return nil }
         Task {
             if await prepare(for: track) { MusicBackend.shared.player.republishNowPlaying() }
         }
@@ -97,16 +103,17 @@ final class NowPlayingArtworkStore {
     }
 
     func prepare(for track: MediaItem) async -> Bool {
-        guard let stored = track.artworkURL else { return false }
-        let key = Self.key(stored)
+        let cover = MusicBackend.shared.player.displayCover(for: track)
+        guard let stored = cover.url, let key = Self.key(cover) else { return false }
         guard ImageStore.shared.cached(key) == nil, !ImageStore.shared.isLoading(key) else { return false }
         let title = track.title
-        let built = await ImageStore.shared.load(key) { await Self.build(stored, title: title) }
-        if built == nil { failed.insert(stored.absoluteString) }
+        let dimmed = cover.dimmed
+        let built = await ImageStore.shared.load(key) { await Self.build(stored, dimmed: dimmed, title: title) }
+        if built == nil { misses.missed(stored.absoluteString, now: Date()) } else { misses.found(stored.absoluteString) }
         return built != nil
     }
 
-    nonisolated private static func build(_ stored: URL, title: String) async -> ImageResult? {
+    nonisolated private static func build(_ stored: URL, dimmed: Bool, title: String) async -> ImageResult? {
         let url = ArtworkStore.rebasedArtworkURL(stored) ?? stored
         let image: UIImage
         let origin: ImageOrigin
@@ -127,7 +134,7 @@ final class NowPlayingArtworkStore {
             origin = fetched.origin
         }
         log.info("cover ready for \"\(title, privacy: .private)\"")
-        return ImageResult(ImagePayload(object: NowPlayingArtwork.artwork(for: image), cost: ImagePayload.cost(of: image)),
+        return ImageResult(ImagePayload(object: NowPlayingArtwork.artwork(for: image, dimmed: dimmed), cost: ImagePayload.cost(of: image)),
                            from: origin)
     }
 }
