@@ -447,3 +447,4 @@ Backroom/Core/Artwork/SongCover.swift	return answer.isFileURL ? answer == pictur
 Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= Self.wait(after: miss.count)	return false	SongCoverTests	cover rule: a missed cover is never tried again until relaunch
 Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
 Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
+Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
