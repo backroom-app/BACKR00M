@@ -2,8 +2,6 @@ import Foundation
 
 enum Work {
     static let io = Lane("backroom.io")
-    typealias Operations = Foundation.OperationQueue
-    static var mainOperations: Operations { .main }
 
     final class Lane: Sendable {
         let queue: DispatchQueue
@@ -144,4 +142,9 @@ enum Work {
             await body()
         }
     }
+}
+
+@MainActor
+class MainQueueFilePresenter: NSObject {
+    nonisolated var presentedItemOperationQueue: Foundation.OperationQueue { .main }
 }
