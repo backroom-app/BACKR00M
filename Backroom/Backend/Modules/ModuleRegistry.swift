@@ -119,7 +119,7 @@ final class ModuleRegistry: ObservableObject {
 
     private func installDefaults(installed: [String], hasModuleList: Bool) {
         let plan = DefaultModules.plan(installed: installed, hasModuleList: hasModuleList,
-                                       offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey) ?? [],
+                                       offered: FileDefaults.shared.stringArray(forKey: Self.offeredKey),
                                        busy: installingDefaults)
         FileDefaults.shared.set(plan.offered, forKey: Self.offeredKey)
         guard !plan.install.isEmpty else { return }
