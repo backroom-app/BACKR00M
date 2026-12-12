@@ -69,6 +69,41 @@ struct SongCoverTests {
         #expect(SongCover.rebased(apple, folder: folder, exists: { _ in false }) == apple, "web addresses are kept as they are")
     }
 
+    @Test func sameAsDiskWalk() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let art = root.appendingPathComponent("Documents/Artwork").path
+        let base = root.path
+        try FileManager.default.createDirectory(atPath: art + "/Sub", withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(atPath: base + "/Old/Artwork", withIntermediateDirectories: true)
+        for file in ["/Documents/Artwork/here.jpg", "/Documents/Artwork/moved.jpg", "/Documents/Artwork/Sub/deep.jpg", "/Old/Artwork/kept.jpg"] {
+            _ = FileManager.default.createFile(atPath: base + file, contents: Data([1]))
+        }
+        let live = URL(fileURLWithPath: art, isDirectory: true)
+        let exists: (URL) -> Bool = { FileManager.default.fileExists(atPath: $0.path) }
+        func walk(_ url: URL?) -> URL? {
+            guard let url else { return nil }
+            guard url.isFileURL else { return url }
+            if exists(url) { return url }
+            let name = url.lastPathComponent
+            guard !name.isEmpty else { return nil }
+            let moved = live.appendingPathComponent(name)
+            return exists(moved) ? moved : url
+        }
+        let covers: [URL?] = [
+            nil, URL(string: "https://example.com/a.jpg"),
+            URL(fileURLWithPath: art + "/here.jpg"), URL(fileURLWithPath: art + "/gone.jpg"),
+            URL(fileURLWithPath: art + "/Sub/deep.jpg"), URL(fileURLWithPath: art + "/Sub/here.jpg"),
+            URL(fileURLWithPath: art + "/./here.jpg"), URL(fileURLWithPath: base + "/Old/Artwork/kept.jpg"),
+            URL(fileURLWithPath: base + "/Old/Artwork/moved.jpg"), URL(fileURLWithPath: base + "/Old/Artwork/missing.jpg"),
+            URL(fileURLWithPath: "/"), URL(fileURLWithPath: art),
+        ]
+        for cover in covers {
+            #expect(SongCover.rebased(cover, folder: live, exists: exists) == walk(cover),
+                    "the rule finds the same cover as checking the disk for \(String(describing: cover))")
+        }
+    }
+
     @Test func pictureIdentity() {
         let small = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/100x100bb.jpg")!
         let other = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/bb/2.jpg/100x100bb.jpg")!
