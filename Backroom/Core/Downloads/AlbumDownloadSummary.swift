@@ -25,8 +25,7 @@ enum TrackDownloadStatus: Equatable {
         if skipped { return .skipped }
         if isOffline { return .offline }
         guard let job else { return .notDownloaded }
-        if job.error != nil { return .notDownloaded }
-        if job.isCompleted { return .offline }
+        if job.error != nil || job.isCompleted { return .notDownloaded }
         return .downloading(job.progress)
     }
 
@@ -36,7 +35,8 @@ enum TrackDownloadStatus: Equatable {
     }
 
     static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus {
-        of(id: item.id, isLocal: !item.source.isStream, skipped: DownloadPlan.isPreviewOnly(item), job: job, saved: saved)
+        make(isOffline: !item.source.isStream || item.remoteIDs.contains(where: saved), job: job(item.id),
+             skipped: DownloadPlan.isPreviewOnly(item))
     }
 }
 
