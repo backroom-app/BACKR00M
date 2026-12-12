@@ -1,0 +1,8 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T02:04:35Z
+head: 1cc0efd2fd344261d661f2741c990150bbdf5e33
+exit: 1
+failure:
+FAIL: red refuses a proof while code other than the test differs from HEAD: output lacks 'differ from HEAD': 
+not red: scripts/tests/a.test.sh passes, so it doesn't catch the bug. Make it fail for the bug first.
+FAIL: a commit that only adds a test for existing behavior needs no red proof: output lacks 'changes tests and no code': 
