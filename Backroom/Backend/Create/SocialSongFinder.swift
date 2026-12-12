@@ -11,12 +11,17 @@ enum SocialSongFinder {
         isFresh: { _, _ in true }
     ))
 
+    private static var phoneSongs: [MediaItem] {
+        let state = LibraryState.shared
+        return state.albumIDs.compactMap { state.albums[$0] }.flatMap(\.tracks)
+    }
+
     static func ready(_ song: ImportedSong) -> MediaItem? {
-        SocialSongFind.ready(song, phone: LocalSearchIndex.shared.songs, shelf: found)
+        SocialSongFind.ready(song, phone: phoneSongs, shelf: found)
     }
 
     static func item(for song: ImportedSong) async -> MediaItem? {
-        await SocialSongFind.item(song, phone: LocalSearchIndex.shared.songs, shelf: found, search: ITunesProvider().search)
+        await SocialSongFind.item(song, phone: phoneSongs, shelf: found, search: ITunesProvider().search)
     }
 
     static func warm(_ songs: [ImportedSong]) async {
