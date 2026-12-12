@@ -45,3 +45,29 @@ final class MusicFolderWatch: MainQueueFilePresenter, NSFilePresenter {
         }
     }
 }
+
+extension MusicFolderWatch {
+    static func contents(of folder: URL, isRoot: Bool) -> (folders: [URL], songFiles: [URL])? {
+        guard let urls = try? FileManager.default.contentsOfDirectory(
+            at: folder,
+            includingPropertiesForKeys: [.isDirectoryKey],
+            options: [.skipsHiddenFiles]
+        ) else { return nil }
+        let systemSkip: Set<String> = ["artwork", "archive", "lyrics", "flight", "snapshots"]
+        var folders: [URL] = []
+        var files: [URL] = []
+        for url in urls {
+            let isDir = (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) ?? false
+            if isDir {
+                if isRoot && systemSkip.contains(url.lastPathComponent.lowercased()) { continue }
+                folders.append(url)
+            } else if LibraryScanner.supportedExtensions.contains(url.pathExtension.lowercased()) {
+                files.append(url)
+            }
+        }
+        let byName: (URL, URL) -> Bool = {
+            $0.lastPathComponent.localizedCaseInsensitiveCompare($1.lastPathComponent) == .orderedAscending
+        }
+        return (folders.sorted(by: byName), files.sorted(by: byName))
+    }
+}
