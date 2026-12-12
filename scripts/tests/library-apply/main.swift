@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 nonisolated(unsafe) var failures = 0
 func expect(_ ok: Bool, _ what: String) {
@@ -325,6 +326,44 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
 }
 
 run()
+final class Woke: @unchecked Sendable {
+    var names: [String] = []
+}
+
+@MainActor func runObservation() {
+    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
+                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
+                               playlistHistory: { _ in true })
+    let state = LibraryState(writer: writer)
+    var woke = Woke()
+    func watchAll() {
+        let round = Woke()
+        woke = round
+        withObservationTracking { _ = state.favorites } onChange: { round.names.append("favorites") }
+        withObservationTracking { _ = state.queue } onChange: { round.names.append("queue") }
+        withObservationTracking { _ = state.playlistNames } onChange: { round.names.append("playlistNames") }
+        withObservationTracking { _ = state.downloads } onChange: { round.names.append("downloads") }
+        withObservationTracking { _ = state.albumIDs } onChange: { round.names.append("albumIDs") }
+    }
+    let song = MediaItem(id: "m.o1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,
+                         duration: nil, artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "o1"), trackNumber: 1)
+    watchAll()
+    state.apply(.favoriteToggled(song))
+    expect(woke.names == ["favorites"], "a star tap wakes a reader of favorites and no reader of another field: \(woke.names)")
+    watchAll()
+    state.apply(.queue([song], position: 0))
+    expect(woke.names == ["queue"], "a new queue wakes a reader of the queue and no reader of another field: \(woke.names)")
+    watchAll()
+    state.apply(.downloads(["m.o1": .init(progress: 0.5)]))
+    expect(woke.names == ["downloads"], "a new download list wakes a reader of downloads and no reader of another field: \(woke.names)")
+    watchAll()
+    state.apply(.playlists([UserPlaylist(id: UUID(), name: "Road", items: [], createdAt: Date(), updatedAt: Date())]))
+    expect(woke.names.sorted() == ["playlistNames"], "a new playlist wakes a reader of playlist names and no reader of another field: \(woke.names)")
+}
+
+runObservation()
 runState()
 await runHistory()
 await runDisk()
