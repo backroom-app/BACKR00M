@@ -4,7 +4,6 @@ struct PinHistoryView: View {
     @ObservedObject private var pins = LibraryPins.shared
     @State private var full = false
     private let state = LibraryState.shared
-    private let library = MediaLibrary.shared
 
     var body: some View {
         let current = pins.current
@@ -90,7 +89,7 @@ struct PinHistoryView: View {
     }
 
     private func album(_ pin: LibraryPin) -> LocalAlbum? {
-        library.albums.first { $0.id == pin.key }
+        state.albums[pin.key]
     }
 
     @ViewBuilder
