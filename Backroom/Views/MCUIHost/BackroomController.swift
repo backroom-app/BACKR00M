@@ -120,20 +120,20 @@ struct MCUIArtworkTile: View {
     @ObservedObject var player: PlaybackCoordinator
     let trackID: MediaItem.ID?
 
-    private var url: URL? {
-        guard let trackID, let track = player.currentTrack, track.id == trackID else { return nil }
-        return player.displayArtworkURL(for: track)
+    private var cover: SongCover.Shown {
+        guard let trackID, let track = player.currentTrack, track.id == trackID else { return .none }
+        return player.displayCover(for: track)
     }
 
     var body: some View {
         GeometryReader { proxy in
-            ArtworkView(url: url, size: min(proxy.size.width, proxy.size.height))
+            ArtworkView(cover: cover, size: min(proxy.size.width, proxy.size.height))
                 .background(MCUIArtworkSwipeArea())
                 #if DEBUG
                 .onAppear {
-                    TouchLog.log("mcui art tile appear id=\(String(describing: trackID)) url=\(url != nil) size=\(proxy.size)")
+                    TouchLog.log("mcui art tile appear id=\(String(describing: trackID)) url=\(cover.url != nil) size=\(proxy.size)")
                 }
-                .onChange(of: url) { _, newURL in
+                .onChange(of: cover.url) { _, newURL in
                     TouchLog.log("mcui art tile url changed id=\(String(describing: trackID)) url=\(newURL != nil)")
                 }
                 #endif
