@@ -1,0 +1,369 @@
+From 6f66d1414ac2a1fec71981ced8c90be69d0ee893 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 23:22:47 +0000
+Subject: [PATCH 1/4] Library state opens the Archive folder, emptied folders
+ and file import
+
+archivedFiles, archivedInfo, apply(.archiveRestored / .archiveDeleted / .archiveEmptied),
+removeEmptiedFolder and importFiles go through LibraryFiles, so library-apply checks each
+write gets exactly its files, a restore and an import rescan once, and an empty list does
+nothing. ArchivedSong and LibraryImport are Core values; the import's words are Core rules
+with LibraryImportWordsTests and two mutation rows.
+
+Test-edit: library-apply.test.sh, LibraryImportWordsTests.swift (new rules: it cannot build before LibraryImport exists, so the two mutation rows are its proof), scripts/tests/library-apply/main.swift and scripts/tests/library-apply/stubs.swift, LibraryFiles gained the new disk parts, so every stand-in that builds one names them
+Mac-owed: the iPhone build compiles LibraryFiles.disk's new parts (LibraryScanner calls off the main actor, Work.background listing)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6rNQDywWBjJzJvEVfs
+---
+ Backroom/Backend/Library/LibraryDisk.swift    | 22 ++++-
+ Backroom/Backend/State/LibraryState.swift     | 49 ++++++++++-
+ Backroom/Core/Library/LibraryArchive.swift    | 14 ++++
+ .../Core/Library/LibraryImportWords.swift     | 11 +++
+ .../LibraryImportWordsTests.swift             | 20 +++++
+ docs/STATE.md                                 |  4 +
+ scripts/mutations.tsv                         |  2 +
+ scripts/tests/library-apply/main.swift        | 83 ++++++++++++++++++-
+ scripts/tests/library-apply/stubs.swift       |  8 +-
+ 9 files changed, 208 insertions(+), 5 deletions(-)
+ create mode 100644 Backroom/Core/Library/LibraryImportWords.swift
+ create mode 100644 Tests/BackroomCoreTests/LibraryImportWordsTests.swift
+
+diff --git a/Backroom/Backend/Library/LibraryDisk.swift b/Backroom/Backend/Library/LibraryDisk.swift
+index 7cd29c35..f57b65ff 100644
+--- a/Backroom/Backend/Library/LibraryDisk.swift
++++ b/Backroom/Backend/Library/LibraryDisk.swift
+@@ -25,5 +25,25 @@ extension LibraryFiles {
+                 throw error
+             }
+         },
+-        catalogCover: { file, match in DatabaseStore.replaceArtwork(file: file, where: match) })
++        catalogCover: { file, match in DatabaseStore.replaceArtwork(file: file, where: match) },
++        archived: {
++            await Work.background {
++                LibraryScanner.listArchivedFiles().map {
++                    ArchivedSong(url: $0.url, filename: $0.filename, byteSize: $0.byteSize, modifiedDate: $0.modifiedDate)
++                }
++            }
++        },
++        archivedInfo: { file in
++            if let saved = LibraryScanner.archivedInfo(for: file) { return saved }
++            return try? await LibraryScanner.track(for: file, fallbackTitle: file.deletingPathExtension().lastPathComponent)
++        },
++        restoreArchived: { files in
++            for file in files { _ = try? LibraryScanner.restoreArchivedFile(file) }
++        },
++        deleteArchived: { files in
++            for file in files { try? LibraryScanner.deleteArchivedFile(file) }
++        },
++        emptyArchive: { try? LibraryScanner.emptyArchive() },
++        removeEmptiedFolder: { folder in _ = LibraryScanner.removeEmptiedFolder(folder) },
++        importItem: { file in try await LibraryScanner.importAnyItem(from: file) })
+ }
+diff --git a/Backroom/Backend/State/LibraryState.swift b/Backroom/Backend/State/LibraryState.swift
+index 83c8c5b9..929ed441 100644
+--- a/Backroom/Backend/State/LibraryState.swift
++++ b/Backroom/Backend/State/LibraryState.swift
+@@ -28,6 +28,9 @@ enum LibraryChange: Sendable {
+     case refreshed
+     case downloadBatchFinished
+     case albumIndexChanged
++    case archiveRestored([URL])
++    case archiveDeleted([URL])
++    case archiveEmptied
+ }
+ 
+ struct LibraryMirror: Sendable {
+@@ -413,6 +416,15 @@ final class LibraryState {
+             fields.downloadBatches += 1
+         case .albumIndexChanged:
+             fields.albumIndexes += 1
++        case .archiveRestored(let files):
++            guard !files.isEmpty else { return }
++            writer.files.restoreArchived(files)
++            rescanLater()
++        case .archiveDeleted(let files):
++            guard !files.isEmpty else { return }
++            writer.files.deleteArchived(files)
++        case .archiveEmptied:
++            writer.files.emptyArchive()
+         }
+     }
+ 
+@@ -445,7 +457,8 @@ final class LibraryState {
+             note("Download batch finished", .text(""), nil)
+         case .albumIndexChanged:
+             note("Album index changed", .text(""), nil)
+-        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
++        case .downloadTagged, .downloadRemoved, .albumDeleted, .favoriteToggled, .mirrored, .remember, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded,
++             .archiveRestored, .archiveDeleted, .archiveEmptied:
+             break
+         }
+     }
+@@ -729,6 +742,13 @@ struct LibraryFiles: Sendable {
+     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
+     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
+     let catalogCover: @MainActor @Sendable (URL, @MainActor @Sendable (MediaItem) -> Bool) -> Void
++    let archived: @Sendable () async -> [ArchivedSong]
++    let archivedInfo: @Sendable (URL) async -> MediaItem?
++    let restoreArchived: @MainActor @Sendable ([URL]) -> Void
++    let deleteArchived: @MainActor @Sendable ([URL]) -> Void
++    let emptyArchive: @MainActor @Sendable () -> Void
++    let removeEmptiedFolder: @MainActor @Sendable (EmptiedFolder) -> Void
++    let importItem: @Sendable (URL) async throws -> Int
+ }
+ 
+ struct LibraryDuplicatePairs {
+@@ -763,6 +783,33 @@ extension LibraryState {
+         return archived
+     }
+ 
++    func removeEmptiedFolder(_ folder: EmptiedFolder) {
++        writer.files.removeEmptiedFolder(folder)
++    }
++
++    func archivedFiles() async -> [ArchivedSong] {
++        await writer.files.archived()
++    }
++
++    func archivedInfo(_ url: URL) async -> MediaItem? {
++        await writer.files.archivedInfo(url)
++    }
++
++    @discardableResult
++    func importFiles(_ urls: [URL]) async -> LibraryImport {
++        var run = LibraryImport(total: urls.count)
++        guard !urls.isEmpty else { return run }
++        for url in urls {
++            do {
++                run.imported += try await writer.files.importItem(url)
++            } catch {
++                run.failed += 1
++            }
++        }
++        await writer.files.rescan()
++        return run
++    }
++
+     func replaceAudio(of song: MediaItem, with file: URL) throws {
+         guard let original = song.localFileURL else { throw CocoaError(.fileNoSuchFile) }
+         try writer.files.replaceAudio(original, file)
+diff --git a/Backroom/Core/Library/LibraryArchive.swift b/Backroom/Core/Library/LibraryArchive.swift
+index 7f27515f..3ccd7a2e 100644
+--- a/Backroom/Core/Library/LibraryArchive.swift
++++ b/Backroom/Core/Library/LibraryArchive.swift
+@@ -22,3 +22,17 @@ struct EmptiedFolder: Equatable, Sendable {
+         return "Before you deleted these, this folder contained: \(contentsSummary). Would you like to delete the now empty folder?"
+     }
+ }
++
++struct ArchivedSong: Identifiable, Equatable, Sendable {
++    var id: String { url.path }
++    let url: URL
++    let filename: String
++    let byteSize: Int64
++    let modifiedDate: Date
++}
++
++struct LibraryImport: Equatable, Sendable {
++    let total: Int
++    var imported = 0
++    var failed = 0
++}
+diff --git a/Backroom/Core/Library/LibraryImportWords.swift b/Backroom/Core/Library/LibraryImportWords.swift
+new file mode 100644
+index 00000000..05e9ac20
+--- /dev/null
++++ b/Backroom/Core/Library/LibraryImportWords.swift
+@@ -0,0 +1,11 @@
++import Foundation
++
++extension LibraryImport {
++    var failureNotice: Notice? {
++        failed > 0 ? "\(failed) of \(total) item(s) could not be imported" : nil
++    }
++
++    var importedText: String {
++        "Imported \(imported) audio file\(imported == 1 ? "" : "s")."
++    }
++}
+diff --git a/Tests/BackroomCoreTests/LibraryImportWordsTests.swift b/Tests/BackroomCoreTests/LibraryImportWordsTests.swift
+new file mode 100644
+index 00000000..9fc1fc69
+--- /dev/null
++++ b/Tests/BackroomCoreTests/LibraryImportWordsTests.swift
+@@ -0,0 +1,20 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct LibraryImportWordsTests {
++    @Test func failuresSayHowManyOfAll() {
++        let run = LibraryImport(total: 3, imported: 4, failed: 2)
++        #expect(run.failureNotice?.text == "2 of 3 item(s) could not be imported")
++    }
++
++    @Test func noFailureShowsNoNotice() {
++        #expect(LibraryImport(total: 2, imported: 5, failed: 0).failureNotice == nil, "a clean import clears the notice")
++    }
++
++    @Test func importedCountsFiles() {
++        #expect(LibraryImport(total: 1, imported: 1).importedText == "Imported 1 audio file.")
++        #expect(LibraryImport(total: 1, imported: 0).importedText == "Imported 0 audio files.")
++        #expect(LibraryImport(total: 2, imported: 12).importedText == "Imported 12 audio files.")
++    }
++}
+diff --git a/docs/STATE.md b/docs/STATE.md
+index 8809aff1..45782749 100644
+--- a/docs/STATE.md
++++ b/docs/STATE.md
+@@ -27,6 +27,10 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
+ - `duplicatePairs()`: same-name pairs, after a plain refresh and once the album index matches the shown albums.
+ - `archive(_:)` returns a `LibraryArchive` (moved songs, emptied-folder offers): files go to Archive (`ArchivePick` skips streams, gone files, files already in Archive and doubles), the moved songs leave the shown albums at once, then one rescan.
+ - `replaceAudio(of:with:)`: keeps the original in Archive, puts the new file at the song's path (the original goes back if that fails), then one rescan.
++- `removeEmptiedFolder(_:)`: deletes a folder an archive emptied, only while it is still empty and inside the music folder.
++- `archivedFiles()` lists the Archive folder as `ArchivedSong`s, newest first, off the main thread; `archivedInfo(_:)` gives a file's saved details, else reads its tags.
++- `apply(.archiveRestored(urls))` moves those files back into the music folder, then one rescan; `apply(.archiveDeleted(urls))` and `apply(.archiveEmptied)` delete for good, with no rescan. An empty list does nothing.
++- `importFiles(_:)` imports each picked file, folder or ZIP, then rescans once before it returns; the `LibraryImport` it returns counts the files brought in and the items that failed (`failureNotice`, `importedText`). An empty list does nothing.
+ The disk side is `LibraryFiles.disk`; tests hand `LibraryWriter` a stand-in `LibraryFiles`.
+ 
+ ## Changes
+diff --git a/scripts/mutations.tsv b/scripts/mutations.tsv
+index 7d2193c9..7a9c39ae 100644
+--- a/scripts/mutations.tsv
++++ b/scripts/mutations.tsv
+@@ -547,3 +547,5 @@ Backroom/Core/Work/Newest.swift	turns[key] = turn	turns = [key: turn]	NewestByKe
+ Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return ticket.turn == turn	NewestByKeyTests	threads: only the newest ask of any key counts, ignoring the ticket's key
+ Backroom/Core/Work/Newest.swift	return turns[ticket.key] == ticket.turn	return turns[ticket.key] != nil	NewestByKeyTests	threads: a late answer to an older ask of the same key counts
+ Backroom/Core/Work/Newest.swift	turns[key].map { Ticket(owner: owner, key: key, turn: $0) }	Ticket(owner: owner, key: key, turn: turn)	NewestByKeyTests	threads: latest of a key reads the newest ask of any key
++Backroom/Core/Library/LibraryImportWords.swift	failed > 0 ? "\(failed) of \(total) item(s) could not be imported" : nil	total > 0 ? "\(failed) of \(total) item(s) could not be imported" : nil	LibraryImportWordsTests	import: a clean import still shows the failure notice
++Backroom/Core/Library/LibraryImportWords.swift	"Imported \(imported) audio file\(imported == 1 ? "" : "s")."	"Imported \(imported) audio file\(total == 1 ? "" : "s")."	LibraryImportWordsTests	import: the file word follows the picked items, not the files brought in
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index e67bb425..b04f441a 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -473,7 +473,9 @@ final class FileCalls: @unchecked Sendable {
+             if calls.replaceFails { throw CocoaError(.fileWriteUnknown) }
+             calls.replaced.append(original.lastPathComponent)
+         },
+-        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) })
++        catalogCover: { file, _ in calls.covers.append(file.lastPathComponent) },
++        archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
++        emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
+     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
+                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
+@@ -582,8 +584,87 @@ final class RowCalls: @unchecked Sendable {
+     expect(MediaLibrary.shared.scans == [true, true, true], "the disk writer forces a folder scan after each: \(MediaLibrary.shared.scans)")
+ }
+ 
++final class ArchiveCalls: @unchecked Sendable {
++    var restored: [[String]] = []
++    var deleted: [[String]] = []
++    var emptied = 0
++    var removedFolders: [String] = []
++    var imported: [String] = []
++    var rescans = 0
++    var asked: [String] = []
++}
++
++@MainActor func runArchiveDoors() async {
++    let calls = ArchiveCalls()
++    let newest = ArchivedSong(url: URL(fileURLWithPath: "/Archive/b.m4a"), filename: "b.m4a", byteSize: 2, modifiedDate: Date(timeIntervalSince1970: 2))
++    let saved = MediaItem(id: "saved", title: "Saved", artistName: "A", albumTitle: nil, albumArtistName: nil, duration: nil,
++                          artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
++    let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
++    let doors = LibraryFiles(
++        loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, duplicatePairs: files.duplicatePairs,
++        archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
++        archived: { [newest] },
++        archivedInfo: { file in
++            calls.asked.append(file.lastPathComponent)
++            return file.lastPathComponent == "b.m4a" ? saved : nil
++        },
++        restoreArchived: { urls in calls.restored.append(urls.map(\.lastPathComponent)) },
++        deleteArchived: { urls in calls.deleted.append(urls.map(\.lastPathComponent)) },
++        emptyArchive: { calls.emptied += 1 },
++        removeEmptiedFolder: { folder in calls.removedFolders.append(folder.name) },
++        importItem: { file in
++            calls.imported.append(file.lastPathComponent)
++            if file.lastPathComponent == "bad.mp3" { throw CocoaError(.fileReadCorruptFile) }
++            return file.pathExtension == "zip" ? 3 : 1
++        })
++    let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
++                               unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
++                               renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
++                               createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
++                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, override: { _ in nil },
++                               reload: {}, moveFavorites: { _, _ in }, files: doors)
++    let state = LibraryState(writer: writer)
++    func settle() async { for _ in 0..<5 { await Task.yield() } }
++    let one = URL(fileURLWithPath: "/Archive/a.m4a")
++    let two = URL(fileURLWithPath: "/Archive/b.m4a")
++
++    expect(await state.archivedFiles() == [newest], "the archive list comes from the one disk answer")
++    expect(await state.archivedInfo(two)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
++
++    Activity.notes = []
++    state.apply(.archiveRestored([one, two]))
++    expect(calls.restored == [["a.m4a", "b.m4a"]] && calls.rescans == 0,
++           "a restore moves exactly those files back at once and leaves the rescan to its own task: \(calls.restored) \(calls.rescans)")
++    await settle()
++    expect(calls.rescans == 1, "a restore rescans the music folder once: \(calls.rescans)")
++    state.apply(.archiveRestored([]))
++    await settle()
++    expect(calls.restored.count == 1 && calls.rescans == 1, "restoring nothing moves nothing and does not rescan: \(calls.rescans)")
++
++    state.apply(.archiveDeleted([two]))
++    state.apply(.archiveDeleted([]))
++    await settle()
++    expect(calls.deleted == [["b.m4a"]], "a delete removes exactly those files, and deleting nothing calls nothing: \(calls.deleted)")
++    expect(calls.rescans == 1, "deleting archived files does not rescan, as it does not today: \(calls.rescans)")
++    state.apply(.archiveEmptied)
++    await settle()
++    expect(calls.emptied == 1 && calls.rescans == 1, "emptying the archive empties it once and does not rescan")
++    expect(Activity.notes.isEmpty, "archive changes add no note, as they add none today")
++
++    state.removeEmptiedFolder(EmptiedFolder(url: URL(fileURLWithPath: "/Documents/Queen"), contents: []))
++    expect(calls.removedFolders == ["Queen"], "an emptied folder is handed to the disk once: \(calls.removedFolders)")
++
++    let none = await state.importFiles([])
++    expect(none == LibraryImport(total: 0) && calls.imported.isEmpty && calls.rescans == 1, "importing nothing reads nothing and does not rescan")
++    let run = await state.importFiles([URL(fileURLWithPath: "/In/a.m4a"), URL(fileURLWithPath: "/In/bad.mp3"), URL(fileURLWithPath: "/In/box.zip")])
++    expect(calls.imported == ["a.m4a", "bad.mp3", "box.zip"], "every picked item is imported once, in order: \(calls.imported)")
++    expect(run == LibraryImport(total: 3, imported: 4, failed: 1), "an import counts the files brought in and the items that failed: \(run)")
++    expect(calls.rescans == 2, "an import ends with one rescan, already done when it returns: \(calls.rescans)")
++}
++
+ runObservation()
+ runState()
++await runArchiveDoors()
+ await runDownloadRemoval()
+ await runReload()
+ await runHistory()
+diff --git a/scripts/tests/library-apply/stubs.swift b/scripts/tests/library-apply/stubs.swift
+index a45b6444..e5e52d6e 100644
+--- a/scripts/tests/library-apply/stubs.swift
++++ b/scripts/tests/library-apply/stubs.swift
+@@ -102,12 +102,16 @@ extension LibraryFiles {
+     static let unused = LibraryFiles(loaded: {}, rescan: {}, sameRecordings: { [] },
+                                      duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
+                                      archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
+-                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in })
++                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in },
++                                     archived: { [] }, archivedInfo: { _ in nil }, restoreArchived: { _ in }, deleteArchived: { _ in },
++                                     emptyArchive: {}, removeEmptiedFolder: { _ in }, importItem: { _ in 0 })
+ }
+ 
+ extension LibraryFiles {
+     func rescanning(_ rescan: @escaping @MainActor @Sendable () async -> Void) -> LibraryFiles {
+         LibraryFiles(loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
+-                     archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover)
++                     archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover,
++                     archived: archived, archivedInfo: archivedInfo, restoreArchived: restoreArchived, deleteArchived: deleteArchived,
++                     emptyArchive: emptyArchive, removeEmptiedFolder: removeEmptiedFolder, importItem: importItem)
+     }
+ }
+-- 
+2.43.0
+
