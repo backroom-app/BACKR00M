@@ -19,13 +19,13 @@ tests-core-move	S5	PlaylistHistoryChange, the playlist list logic, the importer'
 bypass-4	S6	one-state.sh exempts setTagOverrides and writeTagOverridesFile for all of DatabaseStore.swift and OfflineDownloadManager.swift with an empty baseline	done: 1f4f305b
 bypass-6	S6	the one-state table omits deleteFromDatabase, regenerateDatabase and DatabaseStore.mutate writers outside apply	done: 1f4f305b (guard and baseline; table lists them)
 bypass-7	S6	LibraryWriter's seven new closures default to doing nothing	done: 5004bb7d
-records-7	S7	one-state-table.md is out of date (toggles and importer moved, create(name:) deleted, counts wrong); same as bypass-8	done: S7 commit
-bypass-8	S7	same as records-7	done: S7 commit
-records-9	S7	docs/STATE.md:24 names cases that do not exist and omits the six new ones	done: S7 commit
-records-10	S7	CLAUDE.md's gate and test-first rows do not say what a83894ea changed	done: S7 commit
-records-11	S7	TODO.md's phone check list misses the queue star and menu, the album page's star and Favorite All, the playback menu's Favorite and an Import Library run; uses code names	done: S7 commit
+records-7	S7	one-state-table.md is out of date (toggles and importer moved, create(name:) deleted, counts wrong); same as bypass-8	done: fef740cb
+bypass-8	S7	same as records-7	done: fef740cb
+records-9	S7	docs/STATE.md:24 names cases that do not exist and omits the six new ones	done: fef740cb
+records-10	S7	CLAUDE.md's gate and test-first rows do not say what a83894ea changed	done: fef740cb
+records-11	S7	TODO.md's phone check list misses the queue star and menu, the album page's star and Favorite All, the playback menu's Favorite and an Import Library run; uses code names	done: fef740cb
 behavior-3	nit	PlaylistStore.create returns a value nobody reads	done: 52c850bf
-behavior-4	nit	Debug timing logs an outer and a nested line; note in docs/STATE.md	done: S7 commit (docs/STATE.md)
+behavior-4	nit	Debug timing logs an outer and a nested line; note in docs/STATE.md	done: fef740cb (docs/STATE.md)
 behavior-5	nit	already in the hand-off	done: in docs/HANDOFF-2026-12-12-maintainability-state.md (known limits)
 records-1	earlier worker	Gate red on c7b9b34c: tdd-check under GITHUB_ACTIONS	done: c529531b
 records-2	earlier worker	with the earlier worker	check
