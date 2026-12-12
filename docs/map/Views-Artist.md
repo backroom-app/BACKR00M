@@ -469,7 +469,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Store: `Backend/Store/Cache.swift:98`
+- Store: `Backend/Store/Cache.swift:99`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### positions (2 types)

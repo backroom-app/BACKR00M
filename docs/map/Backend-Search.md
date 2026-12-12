@@ -966,7 +966,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:92`
+- Store: `Backend/Store/Cache.swift:93`
 
 ### catalog (2 types)
 

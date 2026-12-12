@@ -195,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoading (3 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:205`
-- Store: `Backend/Store/Cache.swift:108`
+- Store: `Backend/Store/Cache.swift:109`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
 ### lines (7 types)
