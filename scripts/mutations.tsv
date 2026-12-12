@@ -429,3 +429,9 @@ Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix(
 Backroom/Core/Lyrics/LRCParser.swift	guard !content.isEmpty, !content.hasPrefix("[") else	guard !content.hasPrefix("[") else	LRCParserTests	move: empty LRC lines become blank lyric rows
 Backroom/Core/Lyrics/LRCParser.swift	for time in times {	for time in times.prefix(1) {	LRCParserTests	move: a line with several LRC time tags plays only at the first
 Backroom/Core/Lyrics/LRCParser.swift	lines.append(LyricLine(time: nil, text: content))	lines.append(LyricLine(time: 0, text: content))	LRCParserTests	move: plain lyrics with no time tags count as synced
+Backroom/Core/Playback/PlaybackRules.swift	lowData != true && !(wifiOnly && (metered ?? true))	!(wifiOnly && (metered ?? true))	NetworkPathTests	Low Data Mode always stops preloads
+Backroom/Core/Playback/PlaybackRules.swift	(metered ?? true)	(metered ?? false)	NetworkPathTests	an unknown link counts as metered
+Backroom/Core/Playback/PlaybackRules.swift	return [first] + rest.shuffled()	return rest.shuffled() + [first]	PlaybackRulesTests	a shuffled list starts with the tapped song
+Backroom/Core/Playback/PlaybackRules.swift	let order = before + addedBefore + [playing] + addedAfter + after	let order = before + addedBefore + [playing] + after + addedAfter	PlaybackRulesTests	songs added to the queue stay right after the playing song when shuffle goes off
+Backroom/Core/Playback/PlaybackRules.swift	guard let songRemaining, songRemaining <= sleepOverrun else { return .fadeNow }	guard let songRemaining, songRemaining < sleepOverrun else { return .fadeNow }	PlaybackRulesTests	the sleep timer waits for a song with exactly 5 minutes left
+Backroom/Core/Playback/PlaybackRules.swift	min((duration ?? 180) / 2, 240)	max((duration ?? 180) / 2, 240)	ListenClockTests	Last.fm counts at half the song, at most four minutes
