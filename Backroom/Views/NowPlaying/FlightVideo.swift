@@ -75,7 +75,7 @@ final class AMRFlightCover: NSObject {
     @objc static func coverFrameImage() -> UIImage? {
         MainActor.assumeIsolated {
             guard let url = flightVideoURL(),
-                  let frame = FrameVideoSource.latestFrames[url] else { return nil }
+                  let frame = FrameVideoSource.lastFrame(url) else { return nil }
             return UIImage(cgImage: frame)
         }
     }
@@ -97,7 +97,7 @@ final class AMRFlightCover: NSObject {
     /// beside the narrow art (its blurred backdrop), where ours showed the box's black.
     @objc static func flightBoxColor() -> UIColor? {
         MainActor.assumeIsolated {
-            guard let url = flightVideoURL(), let frame = FrameVideoSource.latestFrames[url] else { return nil }
+            guard let url = flightVideoURL(), let frame = FrameVideoSource.lastFrame(url) else { return nil }
             var px = [UInt8](repeating: 0, count: 4)
             guard let ctx = CGContext(data: &px, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
                                       space: CGColorSpaceCreateDeviceRGB(),
