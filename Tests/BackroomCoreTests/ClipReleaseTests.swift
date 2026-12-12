@@ -145,4 +145,17 @@ struct ClipReleaseTests {
         #expect(cell == nil && content == nil, "a row that is gone keeps no list cell alive (review M7, c3)")
         hold.putBack()
     }
+
+    @Test func leavingTheWindowPutsTheClippingBackAndJoiningOneUnclipsTheNewChain() {
+        let old = Tree()
+        var hold = newHold()
+        _ = hold.unclip(from: old.host)
+        #expect(hold.moved(inWindow: false, from: old.host).isEmpty, "a row leaving the window unclips nothing")
+        #expect(old.content.clips && old.cell.clips, "and puts the clipping back, or a reused cell keeps square corners (review P4, review M7)")
+        _ = hold.unclip(from: old.host)
+        let new = Tree()
+        #expect(hold.moved(inWindow: true, from: new.host).map(\.name) == ["content", "cell"], "a row moved into a window unclips its new cell")
+        #expect(old.content.clips && old.cell.clips, "and gives the cell it left its clipping back")
+        #expect(!new.content.clips && !new.cell.clips)
+    }
 }
