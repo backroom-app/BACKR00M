@@ -25,6 +25,9 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Favorites read from LibraryState: QueueListView, NowPlayingView, AlbumRowDownloads, BackroomAccessories, LocalArtistCatalogView, PlaybackMenuContent, AlbumDetailView call LibraryState.shared.isFavorite; FavoritesStore.isFavorite deleted, set(_:_:favorite:) added; CreateService.swift:393 reads LibraryState.shared.favoriteSongs.
 - One file, one row (SongKey.rowKey / rebased, ScanDiff, Core): DatabaseStore.swift (canonicalLocalPath, localID, rebasedToDocuments, decodedKey, applyingScan), LibraryScanner.swift (planScan, the scan's row keys, archiveFile lookup), DirectoryListingView.swift (entries[SongKey.rowKey(path:)]).
 - Song state front door: Backend/State/LibraryStateShown.swift (new; LibraryState.shown for one song or a list, audioGone(of:)) and LibraryState.holds(key:). No screen calls them yet.
+- Album rows read SongShown for the star and the E / C letter: Models.swift (Song.item), AlbumPresentation.swift and FavoritesView.swift (item: track), AlbumDetailView.swift (shownByID, row/lightRow/popularRow take shown, SongRow and RowDownloadAccessory take shown, trailingReserve), AlbumSongRow.swift (shown, ExplicitBadge.song(shown:)), AlbumRowDownloads.swift (RowFavoriteMark(shown:)), ExplicitBadge.swift (song(shown:)).
+- Favorites follow a download (FavoriteMove, Core): LibraryState.swift (.streamDownloaded, moveFavorites writer closure), FavoritesStore.swift (moveDownloaded, init's launch pass with libraryCopy), OfflineDownloadManager.swift (favoritesFollow).
+- LibraryWriter's override, reload and moveFavorites have no defaults (LibraryState.swift).
 
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
