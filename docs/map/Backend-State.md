@@ -1,6 +1,6 @@
 # Backend-State
 
-Folder `Backroom/Backend/State`: 6 files, 11 types, 124 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/State`: 6 files, 11 types, 132 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-Library (13), Core-Library (13), Core-Models (4), Backend-Playback (3), Backend-Downloads (2), Backend-SavedData (2), Backend-Support (2), Core-Albums (2), Backend-Clean (1), Backend-Work (1), Core-Artwork (1), Core-History (1), Core-SongState (1), Debug (1), Views-Trackers (1).
 
@@ -31,18 +31,18 @@ Cases: albums, tags, downloadTagged, merge, unmerge, playlistItemRemoved, playli
 
 ### LibraryDuplicatePairs (struct)
 
-Declared: `Backend/State/LibraryState.swift:798`
+Declared: `Backend/State/LibraryState.swift:802`
 
 Used by 1 files: `Backend/Library/LibraryDisk.swift` 1
 
 Uses: Activity, ActivitySubject, AlbumDownloads, AlbumLookup, AlbumOrder, ArchivedSong, DatabaseStore, DatabaseStore.MergeRecord, DatabaseStore.TagOverride, EmptiedFolder, FavoriteMove, FavoriteMove.Favorites, FavoritesStore, LibraryArchive, LibraryChange, LibraryFiles, LibraryHit, LibraryImport, LibraryLists, LibraryMirror, LibraryMirrors, LibraryShelf, LibraryState, LibraryState.Signal, LibraryWrite, LibraryWriter, LocalAlbum, MediaItem, MediaLibrary, OfflineDownloadManager, OfflineDownloadManager.JobProgress, PlaylistHistoryChange, PlaylistStore, SongCover.Shown, SongKey, TouchLog, UserPlaylist, VersionDuplicates, Work
 
-- `let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Backend/State/LibraryState.swift:799)
-- `let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Backend/State/LibraryState.swift:800)
+- `let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Backend/State/LibraryState.swift:803)
+- `let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Backend/State/LibraryState.swift:804)
 
 ### LibraryFiles (struct)
 
-Declared: `Backend/State/LibraryState.swift:778`; extended: `Backend/Library/LibraryDisk.swift:3`, `Backend/Library/LibraryDisk.swift:54`
+Declared: `Backend/State/LibraryState.swift:778`; extended: `Backend/Library/LibraryDisk.swift:3`, `Backend/Library/LibraryDisk.swift:61`
 
 Used by 1 files: `Backend/History/HistoryStore.swift` 4
 
@@ -66,6 +66,10 @@ Uses: Activity, ActivitySubject, AlbumDownloads, AlbumLookup, AlbumOrder, Archiv
 - `let removeEmptiedFolder: (EmptiedFolder) -> Void` (Backend/State/LibraryState.swift:793)
 - `let importItem: (URL) async throws -> Int` (Backend/State/LibraryState.swift:794)
 - `let search: (String) -> [LibraryHit<LocalAlbum>]` (Backend/State/LibraryState.swift:795)
+- `let versions: (LocalAlbum) -> [LocalAlbum]` (Backend/State/LibraryState.swift:796)
+- `let related: (LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum])` (Backend/State/LibraryState.swift:797)
+- `let checkSounds: ([MediaItem]) async -> Bool` (Backend/State/LibraryState.swift:798)
+- `let savedID: (MediaItem) -> String?` (Backend/State/LibraryState.swift:799)
 
 ### LibraryMirror (struct)
 
@@ -108,7 +112,7 @@ Uses: LibraryWrite, SavedFile, SavedFileFormat, SavedRead
 
 ### LibraryState (class)
 
-Declared: `Backend/State/LibraryState.swift:261`; extended: `Backend/State/LibraryState.swift:213`, `Backend/State/LibraryState.swift:803`, `Backend/State/LibraryState.swift:883`, `Backend/State/LibraryStateAlbums.swift:3`, `Backend/State/LibraryStateFiles.swift:3`, `Backend/State/LibraryStateShown.swift:3`, `Views/NowPlaying/QueueListView.swift:530`
+Declared: `Backend/State/LibraryState.swift:261`; extended: `Backend/State/LibraryState.swift:213`, `Backend/State/LibraryState.swift:807`, `Backend/State/LibraryState.swift:887`, `Backend/State/LibraryState.swift:898`, `Backend/State/LibraryStateAlbums.swift:3`, `Backend/State/LibraryStateFiles.swift:3`, `Backend/State/LibraryStateShown.swift:3`, `Views/NowPlaying/QueueListView.swift:530`
 
 Used by 62 files: `App/ContentView.swift` 6, `Backend/Artwork/Covers.swift` 2, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Create/CreateService.swift` 3, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Downloads/OwnCopies.swift` 2, `Backend/Duplicates/DuplicateLibrary.swift` 2, `Backend/Duplicates/SongCopies.swift` 1, `Backend/History/HistoryStore.swift` 3, `Backend/Import/LibraryImporter.swift` 2, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/MediaLibrary.swift` 8, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/State/LibraryMirrors.swift` 1, `Debug/CornersView.swift` 1, `Debug/LaunchHooks.swift` 6, `Debug/LibraryWriteProbes.swift` 5, `Debug/ScreenLaunch.swift` 2, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumDetailView.swift` 6, `Views/Album/AlbumEditPanel.swift` 9, `Views/Album/AlbumMergerView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/LocalAlbumView.swift` 6, `Views/Album/OnlineAlbumView.swift` 7, `Views/Album/TagEditorPopoverView.swift` 6, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/ArtistPhotoView.swift` 1, `Views/Artist/LocalArtistSections.swift` 4, `Views/Artist/OnlineArtistView.swift` 4, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryHome.swift` 4, `Views/Library/LibraryListsView.swift` 10, `Views/Library/LibraryPins.swift` 4, `Views/Library/LibraryView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PinHistoryView.swift` 1, `Views/Library/PlaylistsView.swift` 6, `Views/MCUIHost/BackroomAccessories.swift` 4, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 6, `Views/NowPlaying/PlaybackMenuContent.swift` 5, `Views/NowPlaying/TrackDestination.swift` 2, `Views/NowPlaying/TrackInfoPopoverView.swift` 3, `Views/NowPlaying/UpNextList.swift` 3, `Views/QueueTab/QueueFileRows.swift` 2, `Views/QueueTab/QueueTabView.swift` 2, `Views/Search/SearchView.swift` 15, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/TrimManagerView.swift` 3, `Views/Stats/RadioView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 1
 
@@ -153,20 +157,24 @@ Uses: Activity, ActivitySubject, AddToPlaylist, AlbumDownloads, AlbumLookup, Alb
 - `func applyHistory(_ change: PlaylistHistoryChange) async -> Bool` (Backend/State/LibraryState.swift:359)
 - `func apply(_ change: LibraryChange, reported: Bool = true)` (Backend/State/LibraryState.swift:363)
 - `func watch(_ signal: Signal, _ action: () -> Bool)` (Backend/State/LibraryState.swift:492)
-- `var isLoaded: Bool` (Backend/State/LibraryState.swift:804)
-- `var isScanning: Bool` (Backend/State/LibraryState.swift:809)
-- `func rescan() async` (Backend/State/LibraryState.swift:814)
-- `func songsOnceLoaded() async -> [MediaItem]` (Backend/State/LibraryState.swift:818)
-- `func sameRecordings() -> [[String]]` (Backend/State/LibraryState.swift:823)
-- `func duplicatePairs() async -> LibraryDuplicatePairs` (Backend/State/LibraryState.swift:827)
-- `func archive(_ songs: [MediaItem]) -> LibraryArchive` (Backend/State/LibraryState.swift:832)
-- `func removeEmptiedFolder(_ folder: EmptiedFolder)` (Backend/State/LibraryState.swift:840)
-- `func archivedFiles() async -> [ArchivedSong]` (Backend/State/LibraryState.swift:844)
-- `func archivedInfo(_ url: URL) async -> MediaItem?` (Backend/State/LibraryState.swift:848)
-- `func importFiles(_ urls: [URL]) async -> LibraryImport` (Backend/State/LibraryState.swift:853)
-- `func replaceAudio(of song: MediaItem, with file: URL) throws` (Backend/State/LibraryState.swift:867)
-- `func albumsOnceLoaded() async -> [LocalAlbum]` (Backend/State/LibraryState.swift:884)
-- `func search(_ text: String) -> [LibraryHit<LocalAlbum>]` (Backend/State/LibraryState.swift:889)
+- `var isLoaded: Bool` (Backend/State/LibraryState.swift:808)
+- `var isScanning: Bool` (Backend/State/LibraryState.swift:813)
+- `func rescan() async` (Backend/State/LibraryState.swift:818)
+- `func songsOnceLoaded() async -> [MediaItem]` (Backend/State/LibraryState.swift:822)
+- `func sameRecordings() -> [[String]]` (Backend/State/LibraryState.swift:827)
+- `func duplicatePairs() async -> LibraryDuplicatePairs` (Backend/State/LibraryState.swift:831)
+- `func archive(_ songs: [MediaItem]) -> LibraryArchive` (Backend/State/LibraryState.swift:836)
+- `func removeEmptiedFolder(_ folder: EmptiedFolder)` (Backend/State/LibraryState.swift:844)
+- `func archivedFiles() async -> [ArchivedSong]` (Backend/State/LibraryState.swift:848)
+- `func archivedInfo(_ url: URL) async -> MediaItem?` (Backend/State/LibraryState.swift:852)
+- `func importFiles(_ urls: [URL]) async -> LibraryImport` (Backend/State/LibraryState.swift:857)
+- `func replaceAudio(of song: MediaItem, with file: URL) throws` (Backend/State/LibraryState.swift:871)
+- `func albumsOnceLoaded() async -> [LocalAlbum]` (Backend/State/LibraryState.swift:888)
+- `func search(_ text: String) -> [LibraryHit<LocalAlbum>]` (Backend/State/LibraryState.swift:893)
+- `func albumVersions(of album: LocalAlbum) -> [LocalAlbum]` (Backend/State/LibraryState.swift:899)
+- `func relatedAlbums(of album: LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum])` (Backend/State/LibraryState.swift:903)
+- `func listenForSameRecordings(of songs: [MediaItem]) async` (Backend/State/LibraryState.swift:907)
+- `func libraryAlbum(holding songs: [MediaItem]) -> (inLibrary: Bool, album: LocalAlbum?)` (Backend/State/LibraryState.swift:913)
 - `func holdingAlbum(of track: MediaItem) -> LocalAlbum?` (Backend/State/LibraryStateAlbums.swift:4)
 - `func libraryArtist(of track: MediaItem) -> String?` (Backend/State/LibraryStateFiles.swift:4)
 - `func shown(_ item: MediaItem) -> SongShown` (Backend/State/LibraryStateShown.swift:4)
@@ -333,7 +341,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
 - LibraryFiles: `Backend/State/LibraryState.swift:785`
-- LibraryState: `Backend/State/LibraryState.swift:832`
+- LibraryState: `Backend/State/LibraryState.swift:836`
 
 ### archived (2 types)
 
@@ -344,7 +352,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:789`
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:508`
-- LibraryState: `Backend/State/LibraryState.swift:848`
+- LibraryState: `Backend/State/LibraryState.swift:852`
 
 ### audioGone (2 types)
 
@@ -362,7 +370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### duplicatePairs (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:784`
-- LibraryState: `Backend/State/LibraryState.swift:827`
+- LibraryState: `Backend/State/LibraryState.swift:831`
 
 ### emptyArchive (2 types)
 
@@ -395,7 +403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### importFiles (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:853`
+- LibraryState: `Backend/State/LibraryState.swift:857`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:402`
 
 ### isFavorite (2 types)
@@ -407,13 +415,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryState.swift:779`
-- LibraryState: `Backend/State/LibraryState.swift:804`
+- LibraryState: `Backend/State/LibraryState.swift:808`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isScanning (3 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:780`
-- LibraryState: `Backend/State/LibraryState.swift:809`
+- LibraryState: `Backend/State/LibraryState.swift:813`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:138`
 
 ### kept (3 types)
@@ -522,7 +530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryFiles: `Backend/State/LibraryState.swift:793`
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:55`
-- LibraryState: `Backend/State/LibraryState.swift:840`
+- LibraryState: `Backend/State/LibraryState.swift:844`
 
 ### renamed (2 types)
 
@@ -532,12 +540,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### replaceAudio (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:786`
-- LibraryState: `Backend/State/LibraryState.swift:867`
+- LibraryState: `Backend/State/LibraryState.swift:871`
 
 ### rescan (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:782`
-- LibraryState: `Backend/State/LibraryState.swift:814`
+- LibraryState: `Backend/State/LibraryState.swift:818`
 
 ### resolve (4 types)
 
@@ -549,13 +557,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sameRecordings (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:783`
-- LibraryState: `Backend/State/LibraryState.swift:823`
+- LibraryState: `Backend/State/LibraryState.swift:827`
 
 ### search (8 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:795`
-- LibraryState: `Backend/State/LibraryState.swift:889`
+- LibraryState: `Backend/State/LibraryState.swift:893`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
@@ -721,12 +729,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
-### versions (10 types)
+### versions (11 types)
 
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:799`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:803`
+- LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`

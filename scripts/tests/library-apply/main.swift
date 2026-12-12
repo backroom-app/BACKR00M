@@ -472,6 +472,7 @@ final class FileCalls: @unchecked Sendable {
     var isLoaded = false
     var isScanning = false
     var searched: [String] = []
+    var soundChecks = 0
 }
 
 @MainActor func runFiles() async {
@@ -494,7 +495,10 @@ final class FileCalls: @unchecked Sendable {
         search: { text in
             calls.searched.append(text)
             return [.album(LocalAlbum(id: "found", title: text, artistName: "Artist", artworkURL: nil, tracks: []))]
-        })
+        },
+        versions: { [$0] }, related: { _ in ([], []) },
+        checkSounds: { songs in calls.soundChecks += 1; return songs.contains { $0.id == "b" } },
+        savedID: { $0.id == "saved-stream" ? "b" : nil })
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
@@ -523,6 +527,22 @@ final class FileCalls: @unchecked Sendable {
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
+    let held = state.libraryAlbum(holding: [track("b", "Two")])
+    expect(held.inLibrary && held.album?.id == "album.two", "songs the library holds open the album that holds them")
+    let stream = MediaItem(id: "saved-stream", title: "b", artistName: "Artist", albumTitle: "Two", albumArtistName: nil, duration: nil,
+                           artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "b"))
+    let viaDownload = state.libraryAlbum(holding: [stream])
+    expect(viaDownload.inLibrary && viaDownload.album?.id == "album.two", "a song saved as a download opens the album holding the saved file")
+    let partly = state.libraryAlbum(holding: [track("b", "Two"), track("elsewhere", "Two")])
+    expect(!partly.inLibrary && partly.album == nil, "an album with a song the library lacks is not in the library")
+    expect(!state.libraryAlbum(holding: []).inLibrary, "no songs are not in the library")
+    let contentBefore = state.contentVersion
+    let indexBefore = state.albumIndexes
+    await state.listenForSameRecordings(of: [track("a", "One")])
+    expect(state.contentVersion == contentBefore && state.albumIndexes == indexBefore, "a sound check that finds nothing changes nothing")
+    await state.listenForSameRecordings(of: [track("b", "Two")])
+    expect(calls.soundChecks == 2 && state.contentVersion == contentBefore + 1 && state.albumIndexes == indexBefore + 1,
+           "a sound check that finds the same recording moves the content version and wakes the album pages")
 
     let archived = state.archive([track("a", "One"), track("stays", "One"), track("b", "Two")])
     expect(archived.moved.map(\.id) == ["a", "b"], "archive returns the songs whose files moved")
@@ -693,7 +713,8 @@ final class ArchiveCalls: @unchecked Sendable {
             if file.lastPathComponent == "bad.mp3" { throw CocoaError(.fileReadCorruptFile) }
             return file.pathExtension == "zip" ? 3 : 1
         },
-        search: { _ in [] })
+        search: { _ in [] },
+        versions: files.versions, related: files.related, checkSounds: files.checkSounds, savedID: files.savedID)
     let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },

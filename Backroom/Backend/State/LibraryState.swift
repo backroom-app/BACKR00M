@@ -793,6 +793,10 @@ struct LibraryFiles: Sendable {
     let removeEmptiedFolder: @MainActor @Sendable (EmptiedFolder) -> Void
     let importItem: @Sendable (URL) async throws -> Int
     let search: @MainActor @Sendable (String) -> [LibraryHit<LocalAlbum>]
+    let versions: @MainActor @Sendable (LocalAlbum) -> [LocalAlbum]
+    let related: @MainActor @Sendable (LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum])
+    let checkSounds: @MainActor @Sendable ([MediaItem]) async -> Bool
+    let savedID: @MainActor @Sendable (MediaItem) -> String?
 }
 
 struct LibraryDuplicatePairs {
@@ -888,5 +892,33 @@ extension LibraryState {
 
     func search(_ text: String) -> [LibraryHit<LocalAlbum>] {
         writer.files.search(text)
+    }
+}
+
+extension LibraryState {
+    func albumVersions(of album: LocalAlbum) -> [LocalAlbum] {
+        writer.files.versions(album)
+    }
+
+    func relatedAlbums(of album: LocalAlbum) -> (sameArtist: [LocalAlbum], sameTitle: [LocalAlbum]) {
+        writer.files.related(album)
+    }
+
+    func listenForSameRecordings(of songs: [MediaItem]) async {
+        guard await writer.files.checkSounds(songs) else { return }
+        fields.contentVersion += 1
+        apply(.albumIndexChanged, reported: false)
+    }
+
+    func libraryAlbum(holding songs: [MediaItem]) -> (inLibrary: Bool, album: LocalAlbum?) {
+        guard !songs.isEmpty else { return (false, nil) }
+        var ids: Set<String> = []
+        for song in songs {
+            let saved = writer.files.savedID(song)
+            guard holds(key: SongKey.stable(song.id)) || saved != nil else { return (false, nil) }
+            ids.insert(song.id)
+            if let saved { ids.insert(saved) }
+        }
+        return (true, albumIDs.lazy.compactMap { self.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } })
     }
 }
