@@ -322,7 +322,7 @@ struct OnlineAlbumMenu: View {
             }
             Button { withTracks { StartPlayback.album($0, shuffled: true) } } label: { Label("Shuffle", icon: "shuffle") }
             Divider()
-            Button { withTracks { DatabaseStore.addToLibrary($0) } } label: { Label("Add to Library", icon: "plus.square") }
+            Button { withTracks { LibraryState.shared.apply(.addedToLibrary($0)) } } label: { Label("Add to Library", icon: "plus.square") }
             Button { withTracks { AddToPlaylist.present($0) } } label: { Label("Add to Playlist…", icon: "text.badge.plus") }
             Button {
                 let title = album.title
