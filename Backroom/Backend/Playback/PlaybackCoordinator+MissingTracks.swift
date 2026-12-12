@@ -17,8 +17,8 @@ extension PlaybackCoordinator {
         let files = library.filter { $0.source.isLocalFile }
         let found = LibraryTwin.matches(OfflineDownloadManager.twinSong(track),
                                         in: files.map(OfflineDownloadManager.twinSong),
-                                        title: OfflineDownloadManager.sanitizedDownloadTitle,
-                                        version: OfflineDownloadManager.versionNumber,
+                                        title: DownloadNames.sanitizedDownloadTitle,
+                                        version: TrackerTakes.versionNumber,
                                         editionKey: AlbumEditionKey.key)
         return found.lazy.map { files[$0] }.first { candidate in
             candidate.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } == true

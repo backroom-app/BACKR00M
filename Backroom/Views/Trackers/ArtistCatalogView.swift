@@ -495,7 +495,7 @@ struct ArtistCatalogView: View {
         }
         return ArtistSectionHeader(title: text, subtitle: eraDescriptions[text]) {
             EraActionRow(items: items,
-                         downloadItems: OfflineDownloadManager.filterLatestVersions(items),
+                         downloadItems: TrackerTakes.filterLatestVersions(items, latestOnly: ModSettings.shared.downloadLatestVersion),
                          onDownload: { downloadEra(name: text, rows: rows) })
         }
     }
@@ -544,7 +544,7 @@ struct ArtistCatalogView: View {
             guard let url = resolvedURLs[r.track.stableID] else { return nil }
             return makeItem(r, url: url)
         }
-        let filtered = OfflineDownloadManager.filterLatestVersions(items)
+        let filtered = TrackerTakes.filterLatestVersions(items, latestOnly: ModSettings.shared.downloadLatestVersion)
         DatabaseStore.addToLibrary(filtered)
     }
 
