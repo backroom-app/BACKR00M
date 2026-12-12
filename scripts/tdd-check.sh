@@ -4,6 +4,20 @@ cd $root || exit 1
 head=$(git rev-parse HEAD 2>/dev/null) || exit 0
 mkdir -p .tdd
 lists=(${=AMR_GATE_LISTS:?run through gate.sh, which names the step lists for this machine})
+if [[ -n ${AMR_TDD_GREEN:-} ]]; then
+  note="the commits after the green ones it was given (CI's range)"
+elif [[ -z ${GITHUB_ACTIONS:-} ]]; then
+  repo=${GITHUB_REPOSITORY:-$(git remote get-url origin 2>/dev/null | sed -E 's#\.git$##; s#.*[/:]([^/]+/[^/]+)$#\1#')}
+  asked=$(GITHUB_REPOSITORY=$repo GH_TOKEN=${GH_TOKEN:-$(gh auth token 2>/dev/null)} ${=AMR_TDD_ASK:-sh ${0:A:h}/ci-last-green.sh} 2>&1)
+  if [[ $? -eq 0 && $asked == AMR_TDD_GREEN=* ]]; then
+    AMR_TDD_GREEN=${asked#AMR_TDD_GREEN=}
+    note="CI's range: the commits after every green Gate run GitHub listed"
+  else
+    note="only the commits since the last local pass, because GitHub could not be asked (${${asked//$'\n'/ }[1,200]})"
+  fi
+fi
+print -r -- "tdd: checked $note"
+print -r -- "$note" > .tdd/range
 green=()
 for g in ${=AMR_TDD_GREEN:-}; do git cat-file -e "$g^{commit}" 2>/dev/null && green+=($g); done
 if (( ${#green} )); then

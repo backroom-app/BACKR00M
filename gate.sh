@@ -12,6 +12,7 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 portable=scripts/gate/portable.txt
 mac=scripts/gate/mac.txt
+rm -f .tdd/range
 twice=$(cat "$portable" "$mac" | awk 'NF { print $NF }' | sort | uniq -d)
 [ -z "$twice" ] || { echo "gate: steps listed more than once:"; echo "$twice"; exit 1; }
 lists=$portable
@@ -57,6 +58,7 @@ for list in $portable $mac; do
 done
 [ "$failed" = 0 ] || echo "gate: failed steps:$names"
 [ "$skipped" = 0 ] || echo "gate: $skipped steps of the other step list were not run on this machine"
+[ -f .tdd/range ] && echo "gate: the test-first check covered $(cat .tdd/range)"
 echo "gate: $ran steps ran, $failed failed"
 [ "$failed" = 0 ] || exit 1
 [ "$explicit" = 0 ] && [ "$skipped" = 0 ] && touch .gate-passed
