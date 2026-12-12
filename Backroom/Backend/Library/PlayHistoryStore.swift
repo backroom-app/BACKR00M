@@ -5,15 +5,6 @@ extension PlayHistoryEntry {
     var heardSeconds: TimeInterval { max(5, secondsListened ?? SongLength.usable(item.duration) ?? 180) }
 }
 
-protocol PlayedStats: Identifiable where ID == String {
-    var playCount: Int { get }
-    var seconds: TimeInterval { get }
-}
-
-extension PlayedStats {
-    var minutes: Int { Int((seconds / 60).rounded()) }
-}
-
 @MainActor
 final class PlayHistoryStore: ObservableObject {
     static let shared = PlayHistoryStore()
@@ -139,70 +130,6 @@ final class PlayHistoryStore: ObservableObject {
         if list.isLoaded { file.save(list.entries) }
     }
 
-    enum StatsWindow: String, CaseIterable, Identifiable {
-        case days7 = "7 Days"
-        case months1 = "1 Month"
-        case months3 = "3 Months"
-        case months6 = "6 Months"
-        case months12 = "12 Months"
-        case lifetime = "Overall"
-
-        var id: String { rawValue }
-
-        var shortLabel: String {
-            switch self {
-            case .days7: return "7D"
-            case .months1: return "1M"
-            case .months3: return "3M"
-            case .months6: return "6M"
-            case .months12: return "12M"
-            case .lifetime: return "All"
-            }
-        }
-
-        func cutoff(from now: Date) -> Date? {
-            switch self {
-            case .days7: return now.addingTimeInterval(-7 * 86_400)
-            case .months1: return now.addingTimeInterval(-30 * 86_400)
-            case .months3: return now.addingTimeInterval(-90 * 86_400)
-            case .months6: return now.addingTimeInterval(-180 * 86_400)
-            case .months12: return now.addingTimeInterval(-365 * 86_400)
-            case .lifetime: return nil
-            }
-        }
-    }
-
-    enum StatsSortMetric: String, CaseIterable, Identifiable {
-        case minutes = "Minutes"
-        case streams = "Streams"
-
-        var id: String { rawValue }
-    }
-
-    struct ArtistStats: PlayedStats, Sendable {
-        var id: String { artistName.lowercased() }
-        let artistName: String
-        let artworkURL: URL?
-        let playCount: Int
-        let seconds: TimeInterval
-    }
-
-    struct SongStats: PlayedStats, Sendable {
-        var id: String { track.id }
-        let track: MediaItem
-        let playCount: Int
-        let seconds: TimeInterval
-    }
-
-    struct AlbumStats: PlayedStats, Sendable {
-        let id: String
-        let albumTitle: String
-        let artistName: String
-        let artworkURL: URL?
-        let playCount: Int
-        let seconds: TimeInterval
-    }
-
     private struct Bucket {
         let first: MediaItem
         var pictured: MediaItem?
@@ -217,23 +144,6 @@ final class PlayHistoryStore: ObservableObject {
             count += 1
             seconds += added
         }
-    }
-
-    struct StatsSummary: Sendable {
-        let totalMinutes: Int
-        let totalSeconds: TimeInterval
-        let totalStreams: Int
-        let uniqueSongs: Int
-        let uniqueArtists: Int
-        let uniqueAlbums: Int
-        let streakDays: Int
-        let topArtists: [ArtistStats]
-        let topSongs: [SongStats]
-        let topAlbums: [AlbumStats]
-
-        static let empty = StatsSummary(totalMinutes: 0, totalSeconds: 0, totalStreams: 0,
-                                        uniqueSongs: 0, uniqueArtists: 0, uniqueAlbums: 0,
-                                        streakDays: 0, topArtists: [], topSongs: [], topAlbums: [])
     }
 
     nonisolated static func tally(entries: [PlayHistoryEntry],

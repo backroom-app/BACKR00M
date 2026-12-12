@@ -56,7 +56,7 @@ private struct StatsToolbar: ToolbarContent {
 struct RadioView: View {
     @State private var showSettings = false
     @State private var showHistory = false
-    @ObservedObject private var history = PlayHistoryStore.shared
+    private let history = PlayHistory.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
         case overview, artists, albums, songs
@@ -71,11 +71,11 @@ struct RadioView: View {
     }
 
     @State private var page: Page = .overview
-    @State private var summary = PlayHistoryStore.StatsSummary.empty
-    @State private var talliedWindow: PlayHistoryStore.StatsWindow?
+    @State private var summary = StatsSummary.empty
+    @State private var talliedWindow: StatsWindow?
     @State private var summaryVersion = 0
     @State private var days: [StatsDay] = []
-    @State private var window: PlayHistoryStore.StatsWindow = .months1
+    @State private var window: StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
@@ -135,7 +135,7 @@ struct RadioView: View {
     }
 
     @ViewBuilder
-    private func currentPage(_ summary: PlayHistoryStore.StatsSummary, _ page: Page) -> some View {
+    private func currentPage(_ summary: StatsSummary, _ page: Page) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             switch page {
             case .overview: overviewPage(summary)
@@ -237,7 +237,7 @@ struct RadioView: View {
             .navigationDestination(isPresented: $showSettings) {
                 BackendSettingsView()
             }
-            .task(id: StatsKey(window: window, revision: history.statsRevision)) {
+            .task(id: StatsKey(window: window, revision: history.playsVersion)) {
                 await refreshSummary()
             }
         }
@@ -253,31 +253,26 @@ struct RadioView: View {
         case .songs: songsLayout
         }
         return StatsPageKey(page: shown.rawValue, layout: layout?.rawValue, window: window.rawValue,
-                            summary: summaryVersion, history: history.statsRevision,
+                            summary: summaryVersion, history: history.playsVersion,
                             library: LibraryState.shared.contentVersion,
                             linked: shown == .overview && isStatsAccountLinked)
     }
 
     private struct StatsKey: Equatable {
-        let window: PlayHistoryStore.StatsWindow
+        let window: StatsWindow
         let revision: Int
     }
 
     private func refreshSummary() async {
-        await history.loaded()
         if talliedWindow == window {
             try? await Task.sleep(nanoseconds: 600_000_000)
             guard !Task.isCancelled else { return }
         }
-        let entries = history.statsEntries
         let window = window
-        let (result, daily) = await Work.background(.userInitiated) {
-            (PlayHistoryStore.tally(entries: entries, window: window, sortBy: .streams),
-             StatsDaily.days(entries: entries, window: window))
-        }
+        let stats = await history.playStats(window)
         guard !Task.isCancelled else { return }
-        summary = result
-        days = daily
+        summary = stats.summary
+        days = stats.days
         talliedWindow = window
         summaryVersion += 1
     }
@@ -288,7 +283,7 @@ struct RadioView: View {
     private var periodMenu: some View {
         Menu {
             Picker("Period", selection: $window) {
-                ForEach(PlayHistoryStore.StatsWindow.allCases) { option in
+                ForEach(StatsWindow.allCases) { option in
                     Text(option.rawValue).tag(option)
                 }
             }
@@ -402,10 +397,10 @@ struct RadioView: View {
 
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
-    private func overviewPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+    private func overviewPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
                 overviewHeader(summary)
-                if history.plays.isEmpty {
+                if history.isEmpty {
                     emptyHint("Songs you play will show up here.")
                 } else {
                     HistorySessionPlays { recentRow($0) }
@@ -426,7 +421,7 @@ struct RadioView: View {
 
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
-    private func overviewHeader(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+    private func overviewHeader(_ summary: StatsSummary) -> some View {
         StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
                                 ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
             .padding(.horizontal, Design.Page.side)
@@ -437,7 +432,7 @@ struct RadioView: View {
     /// Page 2: artists ordered by scrobbles — the library-style grid by
     /// default, list on the switcher.
     @ViewBuilder
-    private func artistsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+    private func artistsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $artistsLayout)
                 graphBlock(.artists)
@@ -453,7 +448,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func artistsGrid(top: [PlayHistoryStore.ArtistStats]) -> some View {
+    private func artistsGrid(top: [ArtistStats]) -> some View {
         let cell = TileGrid.side()
         return TileGridView {
             ForEach(Array(top.prefix(60))) { artist in
@@ -466,7 +461,7 @@ struct RadioView: View {
         }
     }
 
-    private func artistsList(top: [PlayHistoryStore.ArtistStats]) -> some View {
+    private func artistsList(top: [ArtistStats]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
@@ -495,7 +490,7 @@ struct RadioView: View {
     }
     /// Page 3: identical treatment for albums (grid by default).
     @ViewBuilder
-    private func albumsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+    private func albumsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $albumsLayout)
                 graphBlock(.albums)
@@ -511,7 +506,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func albumsGrid(top: [PlayHistoryStore.AlbumStats]) -> some View {
+    private func albumsGrid(top: [AlbumStats]) -> some View {
         let cell = TileGrid.side()
         return TileGridView {
             ForEach(Array(top.prefix(60))) { stat in
@@ -531,11 +526,11 @@ struct RadioView: View {
         }
     }
 
-    private func albumGridTile(stat: PlayHistoryStore.AlbumStats, cell: CGFloat) -> some View {
+    private func albumGridTile(stat: AlbumStats, cell: CGFloat) -> some View {
         ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) scrobbles", side: cell)
     }
 
-    private func albumsList(top: [PlayHistoryStore.AlbumStats]) -> some View {
+    private func albumsList(top: [AlbumStats]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
@@ -555,7 +550,7 @@ struct RadioView: View {
         }
     }
 
-    private func albumListRow(stat: PlayHistoryStore.AlbumStats, linked: Bool) -> some View {
+    private func albumListRow(stat: AlbumStats, linked: Bool) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: stat.artworkURL, size: 56)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
@@ -580,7 +575,7 @@ struct RadioView: View {
 
     /// Page 4: identical treatment for songs — but the list first.
     @ViewBuilder
-    private func songsPage(_ summary: PlayHistoryStore.StatsSummary) -> some View {
+    private func songsPage(_ summary: StatsSummary) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $songsLayout)
                 graphBlock(.songs)
@@ -596,7 +591,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func songsList(top: [PlayHistoryStore.SongStats]) -> some View {
+    private func songsList(top: [SongStats]) -> some View {
         let queue = Array(top.prefix(50)).map(\.track)
         return VStack(spacing: 0) {
             ForEach(Array(top.prefix(50))) { row in
@@ -638,7 +633,7 @@ struct RadioView: View {
         }
     }
 
-    private func songsGrid(top: [PlayHistoryStore.SongStats]) -> some View {
+    private func songsGrid(top: [SongStats]) -> some View {
         let cell = TileGrid.side()
         let queue = Array(top.prefix(60)).map(\.track)
         return TileGridView {
@@ -697,7 +692,7 @@ struct RadioView: View {
             .padding(.horizontal, Design.Page.side)
     }
 
-    private func exportStatsCard(_ summary: PlayHistoryStore.StatsSummary) {
+    private func exportStatsCard(_ summary: StatsSummary) {
         let topArtistsText = summary.topArtists.prefix(5).enumerated()
             .map { "\($0.offset + 1). \($0.element.artistName) (\($0.element.minutes)m / \($0.element.playCount)x)" }
             .joined(separator: "\n")
