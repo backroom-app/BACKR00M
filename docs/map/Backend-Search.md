@@ -635,7 +635,7 @@ Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking,
 - `func setRowsForSnapshot(_ posed: [SearchRow])` (Backend/Search/SearchService.swift:42)
 - `func setSuggestionsForSnapshot(_ terms: [String])` (Backend/Search/SearchService.swift:49)
 - `static func showsSavedNote(roundFinished: Bool, liveIsEmpty: Bool, usedSaved: Bool) -> Bool` (Backend/Search/SearchService.swift:101)
-- `func search(_ rawQuery: String, limit: Int = 25)` (Backend/Search/SearchService.swift:125)
+- `func search(_ rawQuery: String, limit: Int = 25)` (Backend/Search/SearchService.swift:126)
 - `func album(for item: AppleSearchRanking.CatalogItem) -> OnlineAlbum` (Backend/Search/SearchService.swift:318)
 - `static func rankedAlbum(_ item: AppleSearchRanking.CatalogItem) -> OnlineAlbum` (Backend/Search/SearchService.swift:322)
 - `func setHiddenKindsForSnapshot(_ kinds: Set<String>)` (Backend/Search/SearchService.swift:336)
@@ -1410,7 +1410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SearchProvider: `Backend/Search/SearchProvider.swift:154`
-- SearchService: `Backend/Search/SearchService.swift:125`
+- SearchService: `Backend/Search/SearchService.swift:126`
 
 ### searchAlbums (2 types)
 
@@ -1522,7 +1522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:546`
+- ContentView: `App/ContentView.swift:543`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
