@@ -195,4 +195,12 @@ struct SessionPlaceStepsTests {
         #expect(steps.find(end: false, for: second, at: now, access: .allowed) == [.locate])
         #expect(steps.failed(.passing, on: true, open: true) == [.locate], "off and on again gives the next session its own two tries (review c, L4)")
     }
+
+    @Test func theSwitchOnAsksAndOffStops() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.switched(on: true, access: .unknown) == [.ask], "turning the switch on asks for location while using the app")
+        _ = steps.find(end: false, for: first, at: now, access: .allowed)
+        #expect(steps.switched(on: false, access: .allowed) == [.stop], "turning it off stops the location ask (review c, L5)")
+        #expect(steps.waiting.isEmpty)
+    }
 }
