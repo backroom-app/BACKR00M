@@ -247,3 +247,7 @@ Backroom/Core/Library/PlaylistBook.swift	guard Self.wanted(targets).allSatisfy({
 Backroom/Core/Library/PlaylistBook.swift	next.removeAll { $0.id == id }	next.removeAll { _ in false }	PlaylistBookTests	a nil state leaves the playlist (undoing a create keeps it)
 Backroom/Core/Library/PlaylistBook.swift	var after = before ?? UserPlaylist(	var after = Optional<UserPlaylist>.none ?? UserPlaylist(	PlaylistBookTests	a restored playlist forgets when it was made
 Backroom/Core/Library/PlaylistBook.swift	playlist.updatedAt = now	_ = now	PlaylistBookTests	an edit keeps the old update time
+Backroom/Core/Import/ImportPlaylist.swift	if let id { return (id, false) }	if let id { _ = id }	ImportPlaylistTests	Continue makes a second playlist for the same list
+Backroom/Core/Import/ImportPlaylist.swift	create(made, name)	create(make(), name)	ImportPlaylistTests	the importer creates with one id and adds to another
+Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return }	guard let id else { return }	ImportPlaylistTests	an empty find adds nothing
+Backroom/Core/Import/ImportPlaylist.swift	found.removeAll()	_ = found	ImportPlaylistTests	songs saved once are saved again
