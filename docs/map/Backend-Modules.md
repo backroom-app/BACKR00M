@@ -296,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:25`
 - FileTags: `Core/Library/FileTags.swift:6`
 - MediaItem: `Core/Models/MusicModels.swift:26`
-- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:665`
+- MediaLibrary.DuplicateCopy: `Backend/Library/MediaLibrary.swift:667`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:7`
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
@@ -311,7 +311,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:7`
 - LocalArtistCatalogView: `Views/Library/LocalArtistCatalogView.swift:254`
 - MediaItem: `Core/Models/MusicModels.swift:25`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:755`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:757`
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:6`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:59`
 - SearchLead: `Core/Search/SearchLead.swift:44`
@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:228`
+- ImageStore: `Backend/Artwork/ImageStore.swift:232`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`

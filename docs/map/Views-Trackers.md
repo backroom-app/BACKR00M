@@ -291,14 +291,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### ready (5 types)
 
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:121`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:122`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:36`, `Core/Create/SocialSongFind.swift:67`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:19`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:17`
 
 ### resolved (4 types)
 
-- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:98`, `Backend/Search/AlbumFactsStore.swift:102`
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:102`, `Backend/Search/AlbumFactsStore.swift:106`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
@@ -356,7 +356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryDuplicatePairs: `Backend/State/LibraryState.swift:798`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:128`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
