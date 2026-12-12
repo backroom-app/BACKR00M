@@ -86,7 +86,7 @@ struct SheetBottomStack<Content: View, Footer: View>: View {
             }
         }
         .ignoresSafeArea(.container, edges: .bottom)
-        .preference(key: SheetFooterHeight.self, value: footerHeight.map { SheetFit.Footer.measured($0) } ?? .pending)
+        .preference(key: SheetFooterHeight.self, value: SheetFit.Footer.of(footerHeight))
     }
 }
 
