@@ -347,7 +347,8 @@ final class PlaybackCoordinator: ObservableObject {
            !FileManager.default.fileExists(atPath: url.path) {
             await MediaLibrary.shared.ready()
             guard plays.holds(myGen) else { return }
-            if let twin = Self.libraryTwin(for: track, in: LocalSearchIndex.shared.songs) {
+            let state = LibraryState.shared
+            if let twin = Self.libraryTwin(for: track, in: state.albumIDs.compactMap { state.albums[$0] }.flatMap(\.tracks)) {
                 queue = queue.map { $0.id == track.id ? twin : $0 }
                 listOrder = listOrder.map { $0.id == track.id ? twin : $0 }
                 track = twin
