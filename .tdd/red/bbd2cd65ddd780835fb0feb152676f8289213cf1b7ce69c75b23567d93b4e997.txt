@@ -1,0 +1,11 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T09:05:08Z
+head: 0f35d40da6c1861f5529b269899bdae6c707d4c3
+exit: 1
+failure:
+FAIL: the local gate with no answer from GitHub records where it starts: output lacks 'only the commits since the last local pass': 
+FAIL: the local gate asks GitHub for CI's range and checks every commit after the green runs, also those before its own marker: expected fail, got exit 0: 
+FAIL: the local gate does not say it checked CI's range: 
+FAIL: when GitHub cannot be asked the local gate checks only its own range: output lacks 'GitHub did not list the green Gate runs': 
+cat: /tmp/tmp.QvEiEEFvFd/.tdd/range: No such file or directory
+FAIL: the range note does not say only the local range was checked
