@@ -17,6 +17,16 @@ else
 fi
 fail=0
 typeset -A seen
+required=(scripts/tdd-check.sh scripts/tests-listed.sh scripts/mutations-rows.sh)
+testpaths=('scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift' ':(glob)Packages/*/Tests/**/*.swift')
+named() {
+  local f=${1:t} e
+  for e in $edits; do
+    [[ $e == *$f* ]] && return 0
+    [[ $f == *.swift && $e == *${f%.swift}* ]] && return 0
+  done
+  return 1
+}
 for c in $(git rev-list --reverse --no-merges $range); do
   short=$(git rev-parse --short $c)
   body=$(git log -1 --format=%B $c)
@@ -27,11 +37,36 @@ for c in $(git rev-list --reverse --no-merges $range); do
       print -r -- "tdd: $short $trailer: $said"
     done
   done
-  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- 'scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift')"})
+  edits=(${(f)"$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p')"})
+  weak=()
+  if git rev-parse -q --verify "$c^" >/dev/null; then
+    git diff --name-status -M $c^ $c -- $testpaths | while IFS=$'\t' read -r st a b; do
+      case $st in
+        D*|R*) weak+=($a) ;;
+        M*) git diff $c^ $c -- $a | grep -q '^-[^-]' && weak+=($a) ;;
+      esac
+    done
+    git diff -U0 $c^ $c -- 'scripts/gate/*.txt' | grep '^-[^-]' | while IFS= read -r line; do
+      step=${${line#-}##* }
+      [[ -n $step ]] || continue
+      if (( ${required[(Ie)$step]} )); then
+        print -r -- "tdd: $short removes $step from a step list; no trailer allows that (the test-first, tests-listed and mutation-row checks always run)"
+        fail=1; continue
+      fi
+      weak+=($step)
+    done
+    git diff -U0 $c^ $c -- scripts/mutations.tsv | grep -q '^-[^-]' && weak+=(scripts/mutations.tsv)
+  fi
+  for w in $weak; do
+    if named $w; then print -r -- "tdd: $short removes or weakens $w (named by its Test-edit)"; continue; fi
+    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) deletes, renames, removes lines from or unlists $w. Say why in a 'Test-edit: <why>' trailer that names ${w:t}."
+    fail=1
+  done
+  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- $testpaths)"})
   [[ ${#tests} -eq 0 ]] && continue
   code=$(git diff-tree --root --no-commit-id --name-only -r $c -- . ':!scripts/tests/*' ':!Tests/*' ':!Packages/*/Tests/*' ':!scripts/mutations.tsv' ':!scripts/gate/*' ':!.tdd/*' ':!docs/*' ':!*.md' | head -1)
   if [[ -z $code ]]; then
-    print -r -- "tdd: $short changes tests and no code, so it needs no red proof (its rows in scripts/mutations.tsv are the proof)"
+    print -r -- "tdd: $short changes tests and no code, so what it adds needs no red proof"
     for p in $tests; do seen[$p]=1; done
     continue
   fi
@@ -48,7 +83,7 @@ for c in $(git rev-list --reverse --no-merges $range); do
 done
 for p in ${(k)seen}; do
   [[ -f $p ]] || continue
-  [[ $p == Tests/BackroomCoreTests/* ]] && continue
+  [[ $p == Tests/BackroomCoreTests/* || $p == Packages/* ]] && continue
   if ! awk -v p=$p '$NF == p { found = 1 } END { exit !found }' $lists 2>/dev/null; then
     awk -v p=$p '$NF == p { found = 1 } END { exit !found }' scripts/gate/*.txt 2>/dev/null && continue
     print -r -- "tdd: $p is in no gate step list (scripts/gate/*.txt), so it never runs. Add it to the list of the machine it runs on."
