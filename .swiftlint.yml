@@ -11,6 +11,26 @@ only_rules:
   - force_try
   - force_cast
 custom_rules:
+  no_qualified_system_name:
+    excluded: "Core/Shared/(Unavailable|DebugLog)\\.swift|Backend/Support/Work\\.swift|Backend/Store/|Views/(Settings/Chroma|MCUI)/"
+    name: "System name written with its module"
+    regex: "\\b(Foundation|Dispatch|os|Synchronization|Darwin)\\.[A-Za-z_]"
+    match_kinds: [identifier]
+    message: "Writing the module name gets around a name the compiler stops (Core/Shared/Unavailable.swift). Use the approved wrapper: Locked, Store, Work, debugLog."
+    severity: error
+  no_qualified_crypto_name:
+    excluded: "Core/Shared/(Unavailable|Hashing)\\.swift|Backend/Support/KeychainStore\\.swift|Backend/Store/CredentialsFile\\.swift|Views/(Settings/Chroma|MCUI)/"
+    name: "Keychain or crypto name written with its module"
+    regex: "\\b(Security|CryptoKit|Crypto)\\.[A-Za-z_]"
+    match_kinds: [identifier]
+    message: "Keychain calls live in KeychainStore, sealing in KeychainStore and CredentialsFile, hashing in Hashing (Core/Shared/Unavailable.swift stops the rest)."
+    severity: error
+  np_host_fence:
+    excluded: "Views/NowPlaying/NowPlayingHost\\.swift"
+    name: "Now Playing host switch read twice"
+    regex: "AMR_NP_HOST|AMR_NATIVE_NP|AMRNowPlayingHost"
+    message: "Read the Now Playing host switch only through NowPlayingHost.current."
+    severity: error
   no_delayed_call:
     excluded: "Views/(Settings/Chroma|MCUI)/"
     name: "Delayed call"
@@ -83,7 +103,7 @@ custom_rules:
   one_tracker_row_filter:
     name: "Tracker row filter paired by hand"
     excluded: "(Backend|Core)/Tracker/|^Tests/|/Tests/"
-    regex: "TrackerRules\\.(isLowQuality|isRecording)\\("
+    regex: "TrackerRules\\.isLowQuality\\("
     message: "Filter tracker rows with TrackerRules.keeps(_:)."
     severity: error
   one_feature_credit_pattern:
@@ -226,11 +246,6 @@ custom_rules:
     excluded: "ArrowPopover\\.swift|Views/MCUI/|Views/Settings/Chroma/"
     message: "Use .glassCard() so every big glass card has the same corners."
     severity: error
-  one_player_volume:
-    name: "Hand-built player volume fallback"
-    regex: "SystemVolume\\.isAvailable\\s*\\?|if SystemVolume\\.isAvailable"
-    message: "Use SystemVolume.playerVolume(for:)."
-    severity: error
   one_shuffle_order:
     name: "Second shuffle order"
     regex: "\\.shuffle\\(\\)|\\.shuffled\\(\\)|randomElement\\(\\)"
@@ -263,13 +278,6 @@ custom_rules:
     included: "(Backend|Core)/(Search|Modules|Create|Support)/"
     excluded: "(Backend|Core)/Support/DiskSpace\\.swift"
     message: "Read free space with DiskSpace.free() (Backend/Support/DiskSpace.swift)."
-    severity: error
-  one_timeout_race:
-    name: "Hand-built timeout race"
-    regex: "addTask\\s*\\{\\s*(try\\??\\s+await\\s+)?Task\\.sleep"
-    included: "(Backend|Core)/(Search|Modules|Create|Support)/"
-    excluded: "(Backend|Core)/Support/Work\\.swift"
-    message: "Use Work.deadline (Backend/Support/Work.swift) so every timeout is one tested piece."
     severity: error
   one_search_address:
     name: "Search address built without plus escaping"

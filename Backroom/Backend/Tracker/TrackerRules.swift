@@ -2,7 +2,7 @@ import TrackerKit
 import Foundation
 
 extension TrackerRules {
-    static func isRecording(_ track: V3Track) -> Bool {
+    private static func isRecording(_ track: V3Track) -> Bool {
         let markings = [track.trackLength, track.type, track.notes, track.quality].compactMap { $0 }
         if markings.contains(where: isDeadMarking) { return false }
         return isLongEnough(track.trackLength)
