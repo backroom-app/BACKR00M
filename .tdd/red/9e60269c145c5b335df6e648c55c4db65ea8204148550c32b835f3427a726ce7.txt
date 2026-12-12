@@ -1,6 +1,6 @@
 test: scripts/tests/tdd-check.test.sh
 time: 2026-12-12T11:40:32Z
-head: 5476502e2feca3592f2e2474576f67cb24b677e7
+tree: b6a24f1966c61baeaa4f1344930b202bb0b30461
 exit: 1
 failure:
 FAIL: app code with a No-test line passes: output lacks 'No-test: a rename only': tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)

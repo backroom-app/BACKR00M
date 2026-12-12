@@ -1,6 +1,6 @@
 test: scripts/tests/tdd-check.test.sh
 time: 2026-12-12T11:47:30Z
-head: 87a891758dd63be936b064ebd63a2393854fe0b5
+tree: 75bcaabe6ed9ab7c6c7108941d5bb3da67d2e459
 exit: 1
 failure:
 FAIL: a line removed from a test's fixture folder needs a Test-edit: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
