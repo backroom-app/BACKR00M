@@ -4,7 +4,7 @@ Folder `Backroom/Core/Support`: 4 files, 11 types, 32 members (not private). Wri
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Create (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Create (1), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -50,7 +50,7 @@ Cases: terms, libraryEmpty, social, settings, inbox
 
 Declared: `Core/Support/SafeLog.swift:3`
 
-Used by 10 files: `Backend/Create/CreateService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 11 files: `Backend/Create/CreateService.swift` 1, `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
 
 - `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
 

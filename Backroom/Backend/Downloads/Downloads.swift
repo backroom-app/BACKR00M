@@ -1,4 +1,5 @@
 import Foundation
+import os
 
 @MainActor
 enum AlbumDownloads {
@@ -48,5 +49,89 @@ enum AlbumDownloads {
     static func cancel(_ items: [MediaItem]) {
         let unfinished = zip(items, statuses(items)).filter { $0.1 != .offline }.map(\.0.id)
         OfflineDownloadManager.shared.cancel(ids: Set(unfinished))
+    }
+
+    enum Place {
+        case library
+        case favorites
+    }
+
+    static func download(_ items: [MediaItem], label: String) async {
+        await OfflineDownloadManager.shared.downloadBatch(items, label: label)
+    }
+
+    @discardableResult
+    static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? {
+        let destination: DownloadDestination = place == .favorites ? .favorites : .library
+        return await OfflineDownloadManager.shared.download(item, to: destination, resolvedStreamURL: streamURL)
+    }
+
+    static func file(for item: MediaItem) async -> URL? {
+        if let saved = savedFile(for: item) { return saved }
+        return await OfflineDownloadManager.shared.download(item)
+    }
+
+    static func resumeAtLaunch() async {
+        await OfflineDownloadManager.shared.resumePendingBatches()
+    }
+
+    nonisolated static func ownFile(id: String) -> URL? {
+        OfflineDownloadManager.localURL(forRemoteID: id)
+    }
+
+    nonisolated static func ownFiles() -> [String: String] {
+        OfflineDownloadManager.loadRemap()
+    }
+
+    nonisolated private static let log = Logger(subsystem: "backroom", category: "Downloads")
+
+    static func deleteOwnCopy(id: String) {
+        defer { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        guard let copy = OfflineDownloadManager.localURL(forRemoteID: id),
+              OfflineDownloadManager.isDownloadedCopy(localPath: copy.path) else { return }
+        do {
+            try FileManager.default.removeItem(at: copy)
+            OfflineDownloadManager.forgetDownload(localPath: copy.path)
+        } catch {
+            log.error("Could not delete own copy \(copy.lastPathComponent, privacy: .private): \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
+        }
+    }
+
+    nonisolated static func downloadedVideoIDs() -> Set<String> {
+        OfflineDownloadManager.downloadedMusicVideoIDs()
+    }
+
+    static func matchFromLibrary(for item: MediaItem) async -> URL? {
+        guard let local = await OfflineDownloadManager.localFallback(for: item) else { return nil }
+        if case .catalogTrack(_, let trackID, _) = item.source {
+            OfflineDownloadManager.recordFallbackMatch(remoteID: trackID, localURL: local)
+        }
+        OfflineDownloadManager.recordFallbackMatch(remoteID: item.id, localURL: local)
+        return local
+    }
+
+    nonisolated static func removedFromLibrary(ids: Set<String>) {
+        OfflineDownloadManager.cancelDownloads(ids: ids)
+        OfflineDownloadManager.forgetJobs(ids)
+    }
+
+    nonisolated static func addedToLibrary(ids: Set<String>) {
+        OfflineDownloadManager.uncancel(ids: Array(ids))
+    }
+
+    static var jobs: [String: DownloadJobSnapshot] {
+        OfflineDownloadManager.shared.jobs.mapValues {
+            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
+        }
+    }
+
+    static var batchLine: String? {
+        OfflineDownloadManager.shared.activeBatchStatus
+    }
+
+    nonisolated static func waitingBatches() -> [DownloadBatchSnapshot] {
+        OfflineDownloadManager.pendingBatches().map {
+            DownloadBatchSnapshot(id: $0.id, label: $0.label, songCount: $0.items.count, automatic: $0.automatic == true)
+        }
     }
 }

@@ -1,14 +1,15 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 3 files, 8 types, 22 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 4 files, 9 types, 26 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (4), Backend-Library (4), Core-SongState (1).
+Its types are used from: Views-Album (8), Backend-Downloads (5), Backend-Library (4), Core-SongState (1).
 
 ## Files
 
 - `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadedVideos, TrackDownloadStatus
+- `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
 - `Core/Downloads/DownloadPlan.swift`: DownloadPlan
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
 
@@ -49,11 +50,22 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadJobSnapshot, DownloadPla
 
 Cases: start, cancel, confirmRemove
 
+### DownloadBatchSnapshot (struct)
+
+Declared: `Core/Downloads/DownloadBatchSnapshot.swift:3`
+
+Used by 1 files: `Backend/Downloads/Downloads.swift` 2
+
+- `let id: UUID` (Core/Downloads/DownloadBatchSnapshot.swift:4)
+- `let label: String` (Core/Downloads/DownloadBatchSnapshot.swift:5)
+- `let songCount: Int` (Core/Downloads/DownloadBatchSnapshot.swift:6)
+- `let automatic: Bool` (Core/Downloads/DownloadBatchSnapshot.swift:7)
+
 ### DownloadJobSnapshot (struct)
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
-Used by 1 files: `Backend/Downloads/Downloads.swift` 2
+Used by 1 files: `Backend/Downloads/Downloads.swift` 4
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -119,6 +131,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanAccess: `Backend/Clean/CleanLibrary.swift:98`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
+### automatic (3 types)
+
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
+- DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:684`
+
 ### error (5 types)
 
 - DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
@@ -130,14 +148,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failure (3 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
 
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:45`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### isCompleted (2 types)
@@ -149,6 +167,34 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:817`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
+
+### label (25 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Store/ImageStore.swift:13`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:682`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
 
 ### make (6 types)
 
@@ -180,7 +226,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:55`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:79`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:104`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -221,6 +267,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
+
+### songCount (2 types)
+
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
+- OperationText: `Core/History/OperationText.swift:8`
 
 ### songs (22 types)
 
