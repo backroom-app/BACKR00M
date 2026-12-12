@@ -101,6 +101,7 @@ struct SearchView: View {
                 .onTapGesture { closeByTap() }
                 .albumZoomProbe(zoomGrid)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    guard pulling != .edge else { return }
                     availableHeight = $0.height
                     availableWidth = $0.width
                     contentTop = $0.minY
@@ -655,7 +656,7 @@ struct SearchView: View {
         .overlay { if shownPhase == .loadingCircle { ProgressView() } }
         .glassCardSurface(cornerRadius: radius)
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { glassBottom = $0 }
+        .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { if pulling != .edge { glassBottom = $0 } }
         .onChange(of: glassPhase, initial: true) { _, phase in
             TouchLog.log("search glass \(phase) room \(Int(glassRoom)) keyboard over \(Int(keyboardOverlap)) shown \(shownPhase) field \(fieldShown) morphing \(morphing) switching \(switchingScope) scope \(scope.rawValue) rows \(catalog.rows.count) suggestions \(catalog.suggestions.count) modules \(moduleSections.count)")
             morph(toward: phase)
