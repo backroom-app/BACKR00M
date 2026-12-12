@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Shared`: 28 files, 113 types, 453 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (60), Backend-Artwork (5), Core-Artwork (5), Backend-Store (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Backend-Support (1), Core-Create (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (60), Backend-Artwork (5), Core-Artwork (5), Backend-Store (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Backend-Support (2), Core-Library (2), Debug (2), Backend-Clean (1), Backend-Create (1), Backend-Modules (1), Core-Create (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Album (66), Views-Social (60), Views-Library (52), Views-NowPlaying (42), Views-Settings (30), Views-Stats (25), Views-History (24), Debug (18), Views-Artist (17), Views-QueueTab (17), Views-Search (14), Views-Lyrics (9), Views-MCUIHost (9), Views-Trackers (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Core-Shared (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -45,7 +45,7 @@ Declared: `Views/Shared/UniversalButton.swift:82`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:83)
 - `var body: some View` (Views/Shared/UniversalButton.swift:85)
@@ -175,7 +175,7 @@ Declared: `Views/Shared/UniversalButton.swift:62`
 
 Used by 7 files: `Debug/CornersView.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/TagEditorPopoverView.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 2, `Views/Settings/ModulesView.swift` 1
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `let title: String` (Views/Shared/UniversalButton.swift:63)
 - `let action: () -> Void` (Views/Shared/UniversalButton.swift:64)
@@ -321,7 +321,7 @@ Declared: `Views/Shared/UniversalButton.swift:42`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var useFullWidth` (Views/Shared/UniversalButton.swift:43)
 - `func makeBody(configuration: Configuration) -> some View` (Views/Shared/UniversalButton.swift:45)
@@ -437,7 +437,7 @@ Declared: `Views/Shared/UniversalButton.swift:98`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `static let shared` (Views/Shared/UniversalButton.swift:99)
 - `private(set) var box: CGRect` (Views/Shared/UniversalButton.swift:100)
@@ -450,7 +450,7 @@ Declared: `Views/Shared/UniversalButton.swift:109`
 
 Used by: no other file.
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `func makeUIView(context: Context) -> ProbeView` (Views/Shared/UniversalButton.swift:110)
 - `func updateUIView(_ uiView: ProbeView, context: Context)` (Views/Shared/UniversalButton.swift:112)
@@ -461,7 +461,7 @@ Declared: `Views/Shared/UniversalButton.swift:114`
 
 Used by: not traced (another type has the same name).
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, SolidGlassButtonStyle, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `override func didMoveToWindow()` (Views/Shared/UniversalButton.swift:115)
 - `override func layoutSubviews()` (Views/Shared/UniversalButton.swift:120)
@@ -1028,7 +1028,7 @@ Declared: `Views/Shared/UniversalButton.swift:7`
 
 Used by 1 files: `Views/Create/CreateView.swift` 3
 
-Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom, Design, Design.List, Design.Space, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, MiniBarFrame, ModSettings, PageDotsPlacement, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
 - `var fill: Color` (Views/Shared/UniversalButton.swift:8)
 - `var text: Color` (Views/Shared/UniversalButton.swift:9)
