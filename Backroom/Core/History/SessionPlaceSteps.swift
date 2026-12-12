@@ -61,7 +61,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
         }
     }
 
-    mutating func find(end: Bool, for id: UUID, at now: Date, access: Access) -> [Step] {
+    mutating func find(end: Bool, for id: UUID, at now: Date, access: Access, on: Bool, open: Bool) -> [Step] {
         guard access != .refused else { return [] }
         if end {
             if let last = lastEnd, last.id == id, now.timeIntervalSince(last.at) < Self.endRefresh { return [] }
