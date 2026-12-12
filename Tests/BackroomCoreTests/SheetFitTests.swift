@@ -117,6 +117,8 @@ struct SheetFitTests {
         #expect(SheetFit.Footer.combined(.none, .measured(60)) == .measured(60), "no bottom row adds nothing")
         #expect(SheetFit.Footer.combined(.measured(60), .none) == .measured(60), "no bottom row adds nothing, whichever comes first")
         #expect(SheetFit.Footer.pending.height == 0 && SheetFit.Footer.none.height == 0, "only a measured row has a height")
+        #expect(SheetFit.Footer.of(nil) == .pending, "a bottom row not measured yet holds the sheet, never counts as zero, or the sheet fits twice (review2-5)")
+        #expect(SheetFit.Footer.of(60) == .measured(60), "a measured bottom row counts its height")
     }
 
     struct ModelSheet {
