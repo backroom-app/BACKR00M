@@ -1,5 +1,5 @@
 id	severity	what	status
-bypass-1	S1	nothing stops a new direct PlaylistStore or FavoritesStore write: one-state.sh matches only the .shared. spelling, so the 22 calls spelled through a local handle never showed	done: 52c850bf (LibraryWrite token)
+bypass-1	S1	nothing stops a new direct PlaylistStore or FavoritesStore write: one-state.sh matches only the .shared. spelling, so the 22 calls spelled through a local handle never showed	done: 52c850bf, side door and text parse closed in cf4c53e2 (T1, T2)
 bypass-2	S1	move and applyHistory are not in one-state.sh's list	done: 52c850bf (move and applyHistory take the token)
 bypass-3	S1	11 of 14 bypass forms pass one-state.sh (alias, typealias, line break, method reference, protocol, forwarding extension)	done: 52c850bf (15 of 15 forms refused by the compiler)
 bypass-5	S1	the one-state baseline never shrank as callers moved, because the guard never saw them	done: 52c850bf (the store calls are no longer a guard's job)
@@ -34,3 +34,4 @@ records-4	earlier worker	ci-last-green curl had no time limit	done: c529531b
 records-5	earlier worker	with the earlier worker	check
 records-6	earlier worker	with the earlier worker	check
 records-13	earlier worker	hand-off truth, green bar wording	done: 6dd9b6ce
+T3-trailer	correction	52c850bf's Test-edit said the deleted PlaylistStore.delete and FavoritesStore.toggle probes were now compile refusals in library-write.test.sh; they were not (its four refusals were token forgeries)	corrected in cf4c53e2: library-write.test.sh refuses tokenless delete and toggle (harness) and library-write-probes.sh refuses them against the real stores (Mac list)
