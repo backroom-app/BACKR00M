@@ -558,7 +558,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SearchProvider: `Backend/Search/SearchProvider.swift:154`
-- SearchService: `Backend/Search/SearchService.swift:125`
+- SearchService: `Backend/Search/SearchService.swift:126`
 
 ### setOrder (2 types)
 
