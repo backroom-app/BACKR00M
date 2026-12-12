@@ -1135,7 +1135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1603,7 +1603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPageLink: `Backend/Search/SearchService.swift:860`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:22`
+- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### year (10 types)
 
