@@ -196,7 +196,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
 - ImageStore: `Backend/Artwork/ImageStore.swift:223`
-- Shelf: `Backend/Store/Shelf.swift:36`
+- Shelf: `Backend/Store/Cache.swift:303`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:163`
 
