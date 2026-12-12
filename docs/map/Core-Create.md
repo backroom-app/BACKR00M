@@ -130,7 +130,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:92`
+- Store: `Backend/Store/Cache.swift:93`
 
 ### chosen (2 types)
 
@@ -146,7 +146,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### invalidate (2 types)
 
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:16`
-- Store: `Backend/Store/Cache.swift:171`
+- Store: `Backend/Store/Cache.swift:173`
 
 ### item (20 types)
 
@@ -197,7 +197,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
 - ImageStore: `Backend/Artwork/ImageStore.swift:222`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
-- Store: `Backend/Store/Cache.swift:158`
+- Store: `Backend/Store/Cache.swift:159`
 
 ### query (2 types)
 
@@ -221,7 +221,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:139`
+- Store: `Backend/Store/Cache.swift:140`
 
 ### run (11 types)
 
