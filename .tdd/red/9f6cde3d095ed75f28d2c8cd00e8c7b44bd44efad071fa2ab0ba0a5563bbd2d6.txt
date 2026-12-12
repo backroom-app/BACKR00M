@@ -1,0 +1,21 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T11:47:30Z
+head: 87a891758dd63be936b064ebd63a2393854fe0b5
+exit: 1
+failure:
+FAIL: a line removed from a test's fixture folder needs a Test-edit: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: 5eaeb41 touches scripts/gate/portable.txt
+tdd: 5eaeb41 changes tests and no code, so what it adds needs no red proof
+FAIL: a Test-edit naming only the fixture's file name, not its folder, does not excuse it: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: 5eaeb41 touches scripts/gate/portable.txt
+tdd: 5eaeb41 changes tests and no code, so what it adds needs no red proof
+tdd: 31b4b96 Test-edit: expect.txt, a line it no longer needs
+FAIL: a fixture changed with code needs a red proof for its test: expected fail, got exit 0: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: 5eaeb41 touches scripts/gate/portable.txt
+tdd: 5eaeb41 changes tests and no code, so what it adds needs no red proof
+tdd: 1638755 Test-edit: p/expect.txt, a line it no longer needs
+FAIL: red records a proof while only the test and its fixture folder differ from HEAD: expected pass, got exit 2: scripts/tests/q/data.txt
+not a red proof: files other than scripts/tests/q.test.sh differ from HEAD. A proof runs the test against committed code: commit or set aside everything but the test, then run it again.
+FAIL: a proof made with the fixture folder covers the test and its folder: expected pass, got exit 1: tdd: checked CI's range: the commits after 1 green commits (the green commits it was given)
+tdd: b133f65 touches scripts/gate/portable.txt
+tdd: commit b133f65 (q fixed with its fixture) adds or changes scripts/tests/q.test.sh with no red proof for that exact version. Run scripts/tdd-red.sh scripts/tests/q.test.sh before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer that names q.test.sh if the change can't fail first.

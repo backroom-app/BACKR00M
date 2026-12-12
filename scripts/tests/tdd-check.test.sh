@@ -312,5 +312,37 @@ nw=$(git -C $t rev-parse --short HEAD)
 out=$(check); expect pass "a workflow edit passes" $? "$out" "$nw touches .github/workflows/x.yml"
 green=
 
+g reset -q --hard $base
+green=$base
+newtest p fixed-a
+mkdir -p $t/scripts/tests/p
+print -rl -- one two > $t/scripts/tests/p/expect.txt
+g add -A && g commit -qm "p with a fixture"
+print -rl -- one > $t/scripts/tests/p/expect.txt
+g add -A && g commit -qm "fixture line dropped"
+out=$(check); expect fail "a line removed from a test's fixture folder needs a Test-edit" $? "$out" "trailer that names p/expect.txt"
+g commit -q --amend -m "fixture line dropped" -m "Test-edit: expect.txt, a line it no longer needs"
+out=$(check); expect fail "a Test-edit naming only the fixture's file name, not its folder, does not excuse it" $? "$out" "p/expect.txt"
+g commit -q --amend -m "fixture line dropped" -m "Test-edit: p/expect.txt, a line it no longer needs"
+out=$(check); expect pass "a Test-edit naming the fixture's folder and file excuses it" $? "$out"
+print -rl -- one three > $t/scripts/tests/p/expect.txt
+print fixed-a fixed-b fixed-p > $t/src/code.txt
+g add -A && g commit -qm "fixture and code changed, no proof"
+out=$(check); expect fail "a fixture changed with code needs a red proof for its test" $? "$out" "scripts/tests/p.test.sh"
+
+g reset -q --hard $base
+green=$base
+newtest q fixed-q
+mkdir -p $t/scripts/tests/q
+print -r -- data > $t/scripts/tests/q/data.txt
+out=$(red scripts/tests/q.test.sh); expect pass "red records a proof while only the test and its fixture folder differ from HEAD" $? "$out"
+print fixed-a fixed-b fixed-q > $t/src/code.txt
+g add -A && g commit -qm "q fixed with its fixture"
+out=$(check); expect pass "a proof made with the fixture folder covers the test and its folder" $? "$out"
+print -r -- changed > $t/scripts/tests/q/data.txt
+g add -A && g commit -q --amend -m "q fixed, fixture edited after the proof"
+out=$(check); expect fail "a fixture edited after the red proof has no proof" $? "$out" "scripts/tests/q.test.sh"
+green=
+
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail
