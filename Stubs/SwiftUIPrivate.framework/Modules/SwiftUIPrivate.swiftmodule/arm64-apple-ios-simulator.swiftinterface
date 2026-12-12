@@ -54,8 +54,8 @@ public struct PPTTestCase {
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
 extension SwiftUICore.View {
-  public func onTest(_ name: SwiftUIPrivate.PPTTestCase.Name, handler: @escaping (SwiftUIPrivate.PPTTestCase) -> Swift.Void) -> some SwiftUICore.View
-
+  @_Concurrency.MainActor @preconcurrency public func onTest(_ name: SwiftUIPrivate.PPTTestCase.Name, handler: @escaping (SwiftUIPrivate.PPTTestCase) -> Swift.Void) -> some SwiftUICore.View
+  
 }
 @available(iOS 15.0, macOS 12.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
@@ -82,15 +82,15 @@ extension SwiftUICore.Material {
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
 extension SwiftUICore.View {
-  public func _glassEffect<S>(_ glass: SwiftUIPrivate._Glass, in shape: S) -> some SwiftUICore.View where S : SwiftUICore.Shape
-
+  @_Concurrency.MainActor @preconcurrency public func _glassEffect<S>(_ glass: SwiftUIPrivate._Glass, in shape: S) -> some SwiftUICore.View where S : SwiftUICore.Shape
+  
 }
 @available(iOS 14.0, macOS 11.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 14.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 11.0)
 extension SwiftUICore.View {
-  public func lineHeightMultiple(_ multiple: CoreGraphics.CGFloat) -> some SwiftUICore.View
-
+  @_Concurrency.MainActor @preconcurrency public func lineHeightMultiple(_ multiple: CoreFoundation.CGFloat) -> some SwiftUICore.View
+  
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
@@ -102,19 +102,23 @@ public protocol PPTTestHost {
 @_originallyDefinedIn(module: "SwiftUI", iOS 15.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 12.0)
 extension SwiftUICore.EnvironmentValues {
+  #if compiler(>=5.3) && $NonescapableTypes
   public var tintColor: SwiftUICore.Color? {
     get
     set
   }
+  #endif
 }
 @available(iOS 13.0, macOS 10.15, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 13.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 10.15)
 extension SwiftUICore.EnvironmentValues {
+  #if compiler(>=5.3) && $NonescapableTypes
   public var foregroundColor: SwiftUICore.Color? {
     get
     set
   }
+  #endif
 }
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
@@ -123,7 +127,9 @@ extension SwiftUICore.Text {
   public struct Measurements {
     public init()
     public struct Context {
+      #if compiler(>=5.3) && $NonescapableTypes
       public init(writingMode: SwiftUICore.Text.WritingMode?, textSuffix: SwiftUICore.Text.Suffix?)
+      #endif
     }
     public func size(of text: SwiftUICore.Text, in size: CoreFoundation.CGSize, context: SwiftUICore.Text.Measurements.Context) -> CoreFoundation.CGSize
   }
@@ -154,14 +160,16 @@ public struct ListAccessoryVisibility : Swift.Equatable {
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
 extension SwiftUICore.View {
-  public func listReorderControlVisibility(_ visibility: SwiftUIPrivate.ListAccessoryVisibility) -> some SwiftUICore.View
-
-  public func listPadding(_ edges: SwiftUICore.Edge.Set, _ length: CoreFoundation.CGFloat) -> some SwiftUICore.View
-
+  @_Concurrency.MainActor @preconcurrency public func listReorderControlVisibility(_ visibility: SwiftUIPrivate.ListAccessoryVisibility) -> some SwiftUICore.View
+  
+  @_Concurrency.MainActor @preconcurrency public func listPadding(_ edges: SwiftUICore.Edge.Set, _ length: CoreFoundation.CGFloat) -> some SwiftUICore.View
+  
 }
 @available(iOS 26.0, macOS 26.0, *)
 @_originallyDefinedIn(module: "SwiftUI", iOS 26.0)
 @_originallyDefinedIn(module: "SwiftUI", macOS 26.0)
 extension SwiftUI.ScrollViewProxy {
+  #if compiler(>=5.3) && $NonescapableTypes
   public func scrollTo(rect: CoreFoundation.CGRect, anchor: SwiftUICore.UnitPoint?)
+  #endif
 }
