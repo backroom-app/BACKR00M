@@ -44,12 +44,10 @@ enum AlbumQualityScanner {
         await warm(albums.filter { $0.contains { $0.source.isLocalFile } }.map { key($0) })
     }
 
-    private static var notSaved: Set<String> = []
-
     private static func warm(_ keys: [String]) async {
-        for key in keys where !notSaved.contains(key) {
+        for key in keys {
             guard case .notReady = files.peek(key) else { continue }
-            if case .notSaved = await files.restoring(key) { notSaved.insert(key) }
+            await files.restore(key)
         }
     }
 
@@ -71,7 +69,6 @@ enum AlbumQualityScanner {
         }
         Activity.end(token)
         files.put(fresh, for: key)
-        notSaved.remove(key)
         return quality(fresh, for: tracks)
     }
 

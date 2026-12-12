@@ -7,7 +7,6 @@ enum ArtworkLimits {
     static let mostPixels = 50_000_000
     static let longestSide = 12_000
     static let lockScreenPixels = 1560
-    static let coverFetchesAtOnce = 4
     static let coverTimeout: TimeInterval = 20
     static let motionVariantSide = 1200
 
