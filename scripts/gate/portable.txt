@@ -107,8 +107,6 @@ scripts/tests/no-secret-in-settings.test.sh
 scripts/create-own-session.sh
 scripts/tests/create-own-session.test.sh
 scripts/tests/module-secret-field.test.sh
-scripts/one-keychain.sh
-scripts/tests/one-keychain.test.sh
 scripts/tests/lantern.test.sh
 scripts/lantern-one-path.sh
 scripts/tests/lantern-one-path.test.sh

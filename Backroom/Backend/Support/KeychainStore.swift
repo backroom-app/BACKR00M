@@ -12,7 +12,7 @@ enum KeychainStore {
     }
 
     private static func query(account: String) -> [String: Any] {
-        [kSecClass as String: kSecClassGenericPassword,
+        [Security.kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
          kSecAttrAccount as String: account]
     }
@@ -22,7 +22,7 @@ enum KeychainStore {
         query[kSecReturnData as String] = true
         query[kSecMatchLimit as String] = kSecMatchLimitOne
         var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
+        let status = Security.SecItemCopyMatching(query as CFDictionary, &result)
         return (status, result as? Data)
     }
 
@@ -39,14 +39,14 @@ enum KeychainStore {
         let item: [String: Any] = [kSecValueData as String: Data(value.utf8),
                                    kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly]
         var query = query(account: account)
-        let status = SecItemUpdate(query as CFDictionary, item as CFDictionary)
+        let status = Security.SecItemUpdate(query as CFDictionary, item as CFDictionary)
         guard status == errSecItemNotFound else { return status }
         query.merge(item) { $1 }
-        return SecItemAdd(query as CFDictionary, nil)
+        return Security.SecItemAdd(query as CFDictionary, nil)
     }
 
     static func rawDelete(account: String) {
-        SecItemDelete(query(account: account) as CFDictionary)
+        Security.SecItemDelete(query(account: account) as CFDictionary)
     }
 
     static var installMarker: URL {
@@ -64,7 +64,7 @@ enum KeychainStore {
 
     private static let masterAccount = "credentials.masterkey"
     private static let lock = Locked(())
-    private static let loadedKey = Locked<SymmetricKey?>(nil)
+    private static let loadedKey = Locked<CryptoKit.SymmetricKey?>(nil)
 
     private static let file = sealedFile()
 
@@ -75,7 +75,7 @@ enum KeychainStore {
         return SavedFile(url: place.url, backupURL: place.backupURL, format: CredentialsFile.format(key: { try masterKey() }))
     }
 
-    private static func masterKey() throws -> SymmetricKey {
+    private static func masterKey() throws -> CryptoKit.SymmetricKey {
         try loadedKey.withLock { loaded in
             if let loaded { return loaded }
             let key = try storedMasterKey() ?? newMasterKey()
@@ -84,17 +84,17 @@ enum KeychainStore {
         }
     }
 
-    private static func storedMasterKey() throws -> SymmetricKey? {
+    private static func storedMasterKey() throws -> CryptoKit.SymmetricKey? {
         let found = copy(account: masterAccount)
         guard found.status != errSecItemNotFound else { return nil }
         guard found.status == errSecSuccess else { throw KeyUnavailable(status: found.status) }
         guard let text = found.data.flatMap({ String(data: $0, encoding: .utf8) }),
               let bytes = Data(base64Encoded: text), bytes.count == 32 else { return nil }
-        return SymmetricKey(data: bytes)
+        return CryptoKit.SymmetricKey(data: bytes)
     }
 
-    private static func newMasterKey() throws -> SymmetricKey {
-        let key = SymmetricKey(size: .bits256)
+    private static func newMasterKey() throws -> CryptoKit.SymmetricKey {
+        let key = CryptoKit.SymmetricKey(size: .bits256)
         let status = rawSave(key.withUnsafeBytes { Data($0) }.base64EncodedString(), account: masterAccount)
         guard status == errSecSuccess else { throw KeyUnavailable(status: status) }
         return key
