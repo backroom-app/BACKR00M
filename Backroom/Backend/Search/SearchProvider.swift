@@ -326,8 +326,7 @@ extension MediaItem {
     }
 
     static func moduleLabel(_ moduleID: String, names: [String: String]) -> String {
-        let lowered = moduleID.lowercased()
-        if lowered.contains("youtube") || lowered.contains("ytm") {
+        if ModuleRank.isYouTubeShaped(moduleID) {
             return SearchProviderID.youtube.displayName
         }
         return names[moduleID] ?? moduleID

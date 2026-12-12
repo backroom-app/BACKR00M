@@ -101,10 +101,11 @@ struct SearchView: View {
                 .onTapGesture { closeByTap() }
                 .albumZoomProbe(zoomGrid)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                    guard pulling != .edge else { return }
                     availableHeight = $0.height
                     availableWidth = $0.width
                     contentTop = $0.minY
-                    if pulling != .edge, !dissolving { readMiniBarTop() }
+                    if !dissolving { readMiniBarTop() }
                 }
                 .overlay(alignment: .top) {
             searchGlass
@@ -655,7 +656,7 @@ struct SearchView: View {
         .overlay { if shownPhase == .loadingCircle { ProgressView() } }
         .glassCardSurface(cornerRadius: radius)
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { glassBottom = $0 }
+        .onGeometryChange(for: Double.self) { $0.frame(in: .global).maxY } action: { if pulling != .edge { glassBottom = $0 } }
         .onChange(of: glassPhase, initial: true) { _, phase in
             TouchLog.log("search glass \(phase) room \(Int(glassRoom)) keyboard over \(Int(keyboardOverlap)) shown \(shownPhase) field \(fieldShown) morphing \(morphing) switching \(switchingScope) scope \(scope.rawValue) rows \(catalog.rows.count) suggestions \(catalog.suggestions.count) modules \(moduleSections.count)")
             morph(toward: phase)
@@ -931,8 +932,7 @@ struct SearchView: View {
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
         StartPlayback.song(song, in: queue) { error in
-            playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                ?? error.localizedDescription
+            playbackError = ErrorNotice.text(error)
         }
     }
 
@@ -940,7 +940,7 @@ struct SearchView: View {
                       errorSink: @escaping (String?) -> Void) {
         rememberSearch(query)
         StartPlayback.song(song, in: queue) { error in
-            errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription)
+            errorSink(ErrorNotice.text(error))
         }
     }
 

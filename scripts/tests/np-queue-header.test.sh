@@ -28,5 +28,20 @@ if print -r -- "$header" | grep -qE '\.offset\(y: [0-9]'; then
   print "FAIL the header's title and artist sit lower than the art: they are centered on it, no extra offset"
   failed=1
 fi
+if print -r -- "$header" | grep -q 'TileLabel(text: artists.*tapMenu: menuNavRows'; then
+  print "ok   tapping the artist in the lyrics/queue header opens the artist menu"
+else
+  print "FAIL tapping the artist name with lyrics or the queue open opens nothing: the header's artist TileLabel takes the artist menu (tapMenu: menuNavRows), like the main screen's"
+  failed=1
+fi
+if grep -qE 'preferredFont\(|size\(withAttributes:' $np/QueueListView.swift; then
+  print "FAIL the artist tap area is measured with its own font, which grows past the header's capped text size (review K8): the label sizes it from its own measured text"
+  failed=1
+fi
+label=$(awk '/^struct TileLabel/ {on=1} on {print} on && /^}/ {exit}' $app/Views/Shared/StatsLook.swift)
+if [[ $label != *'TapMenuButton(children: tapMenu)'*'.frame(width: min(natural, room))'* ]]; then
+  print "FAIL a TileLabel's tap menu covers the text as shown: its own measured width, never past the label (min(natural, room))"
+  failed=1
+fi
 [[ $failed -eq 0 ]] && print "np-queue-header: ok"
 exit $failed

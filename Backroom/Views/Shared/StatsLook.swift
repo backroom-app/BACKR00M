@@ -202,6 +202,7 @@ struct TileLabel: View {
     let font: Font
     let color: Color
     var alignment: Alignment = .leading
+    var tapMenu: (() -> [UIMenuElement])? = nil
     @State private var room: CGFloat = 0
     @State private var natural: CGFloat = 0
 
@@ -217,6 +218,12 @@ struct TileLabel: View {
             .frame(minWidth: 0, maxWidth: .infinity, alignment: overflows ? .leading : alignment)
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
             .mask { TrailingFade(width: overflows ? 16 : 0) }
+            .overlay(alignment: overflows ? .leading : alignment) {
+                if let tapMenu {
+                    TapMenuButton(children: tapMenu)
+                        .frame(width: min(natural, room))
+                }
+            }
     }
 }
 

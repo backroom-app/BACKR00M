@@ -25,52 +25,96 @@ struct SocialInbox: View {
             }
         }
         .background(Color.black)
-        .sheet(item: $opened) { SocialReactionSheet(reaction: $0) }
+        .sheet(item: $opened) { SocialReplySheet(reaction: $0) }
         .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
     }
 }
 
-struct SocialReactionSheet: View {
-    let reaction: SocialReaction
-    @State private var replying = false
+struct SocialReplySheet: View {
+    let person: SocialPerson
+    let song: SocialSong
+    let when: String
+    let received: String?
+    @State private var draft = ""
+    @Environment(\.dismiss) private var dismiss
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Design.Space.xl), count: 3)
+
+    init(note: SocialNote) {
+        person = note.person
+        song = note.song
+        when = note.time == "Now" ? "playing now" : "\(note.time) ago"
+        received = nil
+    }
+
+    init(reaction: SocialReaction) {
+        person = reaction.person
+        song = reaction.song
+        when = reaction.time
+        received = reaction.stamp
+    }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: Design.Space.xxl) {
-                    Button { SocialPlay.play(reaction.song) } label: {
-                        SocialCover(song: reaction.song, side: Design.Social.reactionSheetCover)
-                            .overlay {
-                                SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded))
-                                    .scaleEffect(2)
+            SheetBottomStack {
+                ScrollView {
+                    VStack(spacing: Design.Social.sectionGap) {
+                        Button { SocialPlay.play(song) } label: {
+                            SocialCover(song: song, side: Design.Social.reactionSheetCover)
+                                .overlay {
+                                    if let received {
+                                        SocialStampView(stamp: received, font: .system(size: Design.Social.reactionSheetStamp))
+                                    }
+                                }
+                        }
+                        .buttonStyle(.plain)
+                        VStack(spacing: Design.Space.xxs) {
+                            Text(song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
+                            Text("\(song.artist) · \(when)").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                        }
+                        LazyVGrid(columns: columns, spacing: Design.Space.xl) {
+                            ForEach(SocialStamp.picks, id: \.self) { stamp in
+                                Button { react(stamp) } label: {
+                                    SocialStampView(stamp: stamp, font: .system(size: Design.Social.replyStamp))
+                                        .frame(maxWidth: .infinity)
+                                        .aspectRatio(1, contentMode: .fit)
+                                        .contentShape(Rectangle())
+                                }
+                                .buttonStyle(.plain)
                             }
+                        }
                     }
-                    .buttonStyle(.plain)
-                    VStack(spacing: Design.Space.xxs) {
-                        Text(reaction.song.title).font(.title3.weight(.bold)).foregroundStyle(.white)
-                        Text("\(reaction.song.artist) · \(reaction.time)").font(.subheadline).foregroundStyle(Palette.secondaryText)
-                    }
-                    Button("Reply") { replying = true }
-                        .buttonStyle(.glassPill)
+                    .padding(.horizontal, TileGrid.inset)
+                    .padding(.vertical, Design.Space.l)
                 }
-                .padding(.horizontal, TileGrid.inset)
-                .padding(.vertical, Design.Space.l)
+                .scrollBounceBehavior(.basedOnSize)
+            } footer: {
+                SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
+                    .padding(Design.Space.ml)
             }
-            .scrollBounceBehavior(.basedOnSize)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    SocialPersonTitle(person: reaction.person)
-                        .opensProfile(reaction.person)
+                    SocialPersonTitle(person: person)
+                        .opensProfile(person)
                 }
             }
         }
         .tint(nil)
         .fittedSheetHeights()
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $replying) { SocialReplySheet(person: reaction.person, song: reaction.song) }
         .pushesSocialPagesFromSheet()
+    }
+
+    private func react(_ stamp: String) {
+        Haptics.success()
+        dismiss()
+    }
+
+    private func send() {
+        guard !draft.trimmingCharacters(in: .whitespaces).isEmpty else { return }
+        Haptics.success()
+        dismiss()
     }
 }
 
@@ -85,7 +129,7 @@ struct SocialRecapCard: View {
             VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
                 Text(recap.days)
                     .font(PictureCardLook.recap.detail)
-                    .foregroundStyle(recap.song.colors.last ?? .white)
+                    .foregroundStyle(Palette.secondaryText)
                 Text("Your week is ready")
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
@@ -125,7 +169,6 @@ struct SocialReactionRow: View {
             Spacer(minLength: 8)
             SocialCover(song: reaction.song, side: Self.cover)
                 .overlay { SocialStampView(stamp: reaction.stamp, font: .title) }
-                .highPriorityGesture(TapGesture().onEnded { SocialPlay.play(reaction.song) })
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.vertical, Design.Space.m)

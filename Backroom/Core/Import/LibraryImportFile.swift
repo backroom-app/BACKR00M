@@ -23,6 +23,23 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
 
     var id: String { rawValue }
 
+    var appStoreID: String {
+        switch self {
+        case .spotify: "324684580"
+        case .appleMusic: "1108187390"
+        case .youtubeMusic: "1017492454"
+        case .tidal: "913943275"
+        case .deezer: "292738169"
+        case .amazonMusic: "510855668"
+        case .soundcloud: "336353151"
+        }
+    }
+
+    init?(appStoreID: String) {
+        guard let service = Self.allCases.first(where: { $0.appStoreID == appStoreID }) else { return nil }
+        self = service
+    }
+
     var steps: [String] {
         switch self {
         case .spotify:

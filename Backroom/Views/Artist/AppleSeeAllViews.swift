@@ -92,6 +92,7 @@ struct TopSongsSeeAllView: View {
 /// Music Videos, unrolled: the rail's cards two across, each playing its video.
 struct AppleCardsSeeAllView: View {
     let title: String
+    var artist: String = ""
     let cards: [ApplePageCard]
 
     var body: some View {
@@ -123,6 +124,7 @@ struct AppleCardsSeeAllView: View {
                 cell(card)
             }
             .buttonStyle(.plain)
+            .videoHoldMenu(id: id, title: card.title, artist: artist)
         } else if let url = card.url, AddressCheck.isAppleMusicPage(url) {
             Link(destination: url) { cell(card) }
                 .buttonStyle(.plain)

@@ -33,7 +33,7 @@ final class Toast: ObservableObject {
     }
 
     func show(_ text: String, icon: String = Toast.warning, action: Action? = nil) {
-        guard let window = prepareWindow() else { return }
+        guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let window = prepareWindow() else { return }
         top = ToastPlacement.barBottom()
         if window.isHidden {
             statusBarHidden = window.windowScene?.statusBarManager?.isStatusBarHidden ?? false
@@ -207,15 +207,11 @@ enum ToastPlacement {
 }
 
 private struct ToastTopBarMark: UIViewRepresentable {
-    func makeUIView(context: Context) -> MarkView {
-        let view = MarkView()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> MarkView { MarkView() }
 
     func updateUIView(_ view: MarkView, context: Context) {}
 
-    final class MarkView: UIView {
+    final class MarkView: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             if window != nil { ToastPlacement.mark(self) }
@@ -228,7 +224,6 @@ struct ToastTopBarHiding: UIViewRepresentable {
 
     func makeUIView(context: Context) -> MarkView {
         let view = MarkView()
-        view.isUserInteractionEnabled = false
         view.barHidden = hidden
         return view
     }
@@ -239,7 +234,7 @@ struct ToastTopBarHiding: UIViewRepresentable {
         MarkView.follow()
     }
 
-    final class MarkView: UIView {
+    final class MarkView: TouchlessView {
         var barHidden = false
 
         override func didMoveToWindow() {

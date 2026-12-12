@@ -1,0 +1,33 @@
+import Foundation
+
+enum DefaultModules {
+    struct Module: Equatable, Sendable {
+        let id: String
+        let url: String
+    }
+
+    struct Plan: Equatable, Sendable {
+        let install: [Module]
+        let offered: [String]
+    }
+
+    static let all = [
+        Module(id: "youtube-music-direct", url: ModuleMoves.youtubeMusicDirect),
+        Module(id: "web-catalog", url: ModuleMoves.webCatalog),
+    ]
+
+    static func plan(installed: [String], hasModuleList: Bool, offered: [String], busy: Bool) -> Plan {
+        let named = offered.map { entry in all.first { $0.url == entry }?.id ?? entry }
+        if hasModuleList, named.isEmpty { return Plan(install: [], offered: all.map(\.id)) }
+        let onPhone = all.map(\.id).filter(installed.contains)
+        let nowOffered = (named + onPhone).reduce(into: [String]()) { list, id in
+            list = offering(id, to: list)
+        }
+        let install = busy ? [] : all.filter { !nowOffered.contains($0.id) }
+        return Plan(install: install, offered: nowOffered)
+    }
+
+    static func offering(_ id: String, to offered: [String]) -> [String] {
+        offered.contains(id) ? offered : offered + [id]
+    }
+}

@@ -212,7 +212,7 @@ struct AlbumEditPanel: View {
     let draft: AlbumEditDraft
     var onReset: () -> Void = {}
 
-    enum Tab: Hashable { case info, trim, merge }
+    enum Tab: Hashable { case info, trim }
 
     @State private var tab: Tab = .info
     private let state = LibraryState.shared
@@ -229,16 +229,12 @@ struct AlbumEditPanel: View {
                     TrimManagerView(scope: album.map { AlbumPresentation.canonicalOrder($0.tracks).map(\.id) } ?? [],
                                     title: album?.title ?? "")
                         .id(draft.albumID)
-                case .merge:
-                    AlbumMergerView(sourceAlbum: album)
-                        .id(draft.albumID)
                 }
             }
             .safeAreaInset(edge: .top, spacing: 0) {
                 Picker("Section", selection: $tab) {
                     Text("Album Info").tag(Tab.info)
                     Text("Trim Silence").tag(Tab.trim)
-                    Text("Merge").tag(Tab.merge)
                 }
                 .pickerStyle(.segmented)
                 .padding(.horizontal, Design.Space.xl)

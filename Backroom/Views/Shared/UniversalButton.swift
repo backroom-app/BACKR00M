@@ -107,15 +107,11 @@ final class ListBoxFrame: ObservableObject {
 }
 
 struct ListBoxProbe: UIViewRepresentable {
-    func makeUIView(context: Context) -> ProbeView {
-        let view = ProbeView()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> ProbeView { ProbeView() }
 
     func updateUIView(_ uiView: ProbeView, context: Context) {}
 
-    final class ProbeView: UIView {
+    final class ProbeView: TouchlessView {
         override func didMoveToWindow() {
             super.didMoveToWindow()
             report()

@@ -1,0 +1,7 @@
+test: scripts/tests/library-import.test.sh
+time: 2026-12-12T03:42:22Z
+head: c0a195c287c4d34fdf8513d75d3d520941c9f853
+exit: 1
+failure:
+FAIL the empty Library does not offer Import Library
+FAIL Settings' Import Library does not open the import page
