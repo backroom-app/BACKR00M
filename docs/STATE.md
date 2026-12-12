@@ -21,17 +21,17 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 - Queue: `queue`, `queuePosition`, `nowPlaying`
 
 ## Changes
-`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `favorites`, `remember`, `playlists`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
+`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `mirrored` (made only in LibraryState.swift), `remember`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
 
 `apply(_:reported:)`: `reported: false` keeps a change out of Queue › Recent; it stays only on Favorite All and the playlist page's swipe until the owner picks always or never. A star tap sends `.favoriteToggled`, which is quiet.
 
-Debug builds log `state apply <case> <ms>` for changes over 2 ms. A store change made inside `apply` comes back through `LibraryMirrors` as a nested `apply(.playlists)` or `apply(.favorites)`, so one tap can log an outer and a nested line.
+Debug builds log `state apply <case> <ms>` for changes over 2 ms. A store change made inside `apply` comes back through `LibraryMirrors` as a nested `apply(.mirrored(...))`, so one tap can log an outer and a nested line.
 
 Non-view code that must react to a refresh or a new album index calls `LibraryState.shared.watch(.refreshed / .albumIndexChanged) { ...; return keepWatching }`. Views read the counters in `body`.
 
 ## Who feeds it today
 - `MediaLibrary` is the loader: every published album list goes in as `.albums`.
-- `LibraryMirrors` copies `FavoritesStore`, `PlaylistStore`, `OfflineDownloadManager` and the player queue in as they change.
+- `LibraryMirrors` copies `FavoritesStore`, `PlaylistStore`, `OfflineDownloadManager` and the player queue in as they change (the favorites and playlist feeds live in LibraryState.swift, the only file that can make a `LibraryMirror`).
 - Disk writes in `apply` (through `LibraryWriter.disk`): tags, merge, unmerge, favorites, remember, and every playlist write (create, rename, delete, add, remove, reorder, move, artwork, history). The list logic of playlists is `PlaylistBook` (Core); the store publishes, saves and records history. Cover, download and queue writes stay in their stores until their screens move.
 
 ## Moving a screen

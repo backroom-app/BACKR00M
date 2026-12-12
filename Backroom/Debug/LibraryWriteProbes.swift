@@ -13,6 +13,9 @@ enum LibraryWriteProbes {
     static func shelfValueAssigned() { PlaylistStore.shared.shelf.value = [] }
     static func savedFileReached() { SavedRead<[UserPlaylist]>("Playlists.json", format: .json).file.save([]) }
     static func favoritesFormatReached() -> SavedFileFormat<Set<String>> { FavoritesFile.format }
+    static func playlistsShownWithoutStore() { LibraryState.shared.apply(LibraryChange.playlists([])) }
+    static func favoritesShownWithoutStore() { LibraryState.shared.apply(LibraryChange.favorites([], kept: [])) }
+    static func mirrorMadeOutside() { LibraryState.shared.apply(.mirrored(LibraryMirror(.playlists([])))) }
 }
 
 extension PlaylistStore {

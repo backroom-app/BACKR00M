@@ -61,6 +61,18 @@ refused "a token kept for later by a method that was handed one" \
 refused "a token copied out of a borrow" \
   "'copy' cannot be applied to noncopyable types" \
   'func probe(_ write: borrowing LibraryWrite) { let kept = copy write; _ = kept }'
+refused "a view that sets the shown playlists without the store" \
+  "type 'LibraryChange' has no member 'playlists'" \
+  '@MainActor func probe() { LibraryState.shared.apply(.playlists([])) }'
+refused "a view that sets the shown favorites without the store" \
+  "type 'LibraryChange' has no member 'favorites'" \
+  '@MainActor func probe() { LibraryState.shared.apply(.favorites([], kept: [])) }'
+refused "a mirror value made outside LibraryState.swift" \
+  "'LibraryMirror' initializer is inaccessible due to 'fileprivate' protection level" \
+  '@MainActor func probe() { LibraryState.shared.apply(.mirrored(LibraryMirror(.playlists([])))) }'
+refused "a mirror value made by an initializer added in another file" \
+  "'shown' is inaccessible due to 'fileprivate' protection level" \
+  'extension LibraryMirror { init(forged: [UserPlaylist]) { self.shown = .playlists(forged) } }'
 cat > $tmpdir/main.swift <<'SWIFT'
 import Foundation
 func report(_ name: String, _ mirror: Mirror) {
