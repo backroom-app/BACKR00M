@@ -1,0 +1,15 @@
+test: scripts/tests/hand-icons-big.test.sh
+time: 2026-12-12T06:53:19Z
+head: 8448c883a45e96a94cd2419367e811db14e59819
+exit: 1
+failure:
+FAIL every hand-drawn icon has a calm copy for big sizes (HandDrawnBig), so any icon drawn big wobbles less: 4 of 161
+FAIL make-symbolsets.py picks icons by name for a style: no per-icon settings, every icon comes from the one rule (review K9)
+FAIL no icon is drawn big through BigIcon
+Traceback (most recent call last):
+  File "/home/user/BACKR00M/scripts/tests/hand-icons-big/wobble.py", line 8, in <module>
+    spec = importlib.util.spec_from_file_location("symbols", pathlib.Path(sys.argv[4]))
+                                                                          ~~~~~~~~^^^
+IndexError: list index out of range
+FAIL Now Playing's back, play/pause and forward are drawn big through BigIcon, which sets the font and picks the calm copy from one size
+FAIL Now Playing's transport sizes come from Design.swift, once each (review K9)
