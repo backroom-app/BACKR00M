@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Downloads`: 3 files, 4 types, 35 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (10), Core-Downloads (5), Core-Models (3), Backend-Settings (2), Backend-State (2), Backend-Support (1), Backend-Work (1), Core-Support (1), Views-Album (1).
+Uses types from: Backend-Library (9), Core-Downloads (5), Core-Models (3), Backend-Settings (2), Backend-State (2), Backend-Support (1), Backend-Work (1), Core-Library (1), Core-Support (1), Views-Album (1).
 
 Its types are used from: Views-Album (6), Backend-Library (4), Backend-Playback (3), Backend-Clean (2), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
 
@@ -80,7 +80,7 @@ Declared: `Backend/Downloads/OwnCopies.swift:4`
 
 Used by 1 files: `Backend/Downloads/Downloads.swift` 4
 
-Uses: AutoLibraryDownloader, EmptiedFolderPrompt, LibraryScanner, LibraryScanner.EmptiedFolder, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager
+Uses: AutoLibraryDownloader, EmptiedFolder, EmptiedFolderPrompt, LibraryScanner, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager
 
 - `static func exist(forIDs ids: [String]) -> Bool` (Backend/Downloads/OwnCopies.swift:22)
 - `static func remove(ids: [String]) async` (Backend/Downloads/OwnCopies.swift:26)
@@ -98,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:795`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:792`
 
 ### deleteAlbum (2 types)
 
@@ -163,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
@@ -176,7 +176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### saved (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:61`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
 - Lantern.Mark: `Backend/Support/Lantern.swift:47`
@@ -190,8 +190,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
@@ -216,7 +216,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### status (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`

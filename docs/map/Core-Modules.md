@@ -180,15 +180,16 @@ Names declared here that other types declare too. Check whether one of them alre
 ### install (5 types)
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:403`
+- HangStack: `App/BackroomApp.swift:401`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
 
-### keep (5 types)
+### keep (6 types)
 
+- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:164`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`

@@ -345,10 +345,9 @@ final class PlaybackCoordinator: ObservableObject {
         }
         if case .localFile(let url) = track.source,
            !FileManager.default.fileExists(atPath: url.path) {
-            await MediaLibrary.shared.ready()
+            let songs = await LibraryState.shared.songsOnceLoaded()
             guard plays.holds(myGen) else { return }
-            let state = LibraryState.shared
-            if let twin = Self.libraryTwin(for: track, in: state.albumIDs.compactMap { state.albums[$0] }.flatMap(\.tracks)) {
+            if let twin = Self.libraryTwin(for: track, in: songs) {
                 queue = queue.map { $0.id == track.id ? twin : $0 }
                 listOrder = listOrder.map { $0.id == track.id ? twin : $0 }
                 track = twin
@@ -589,7 +588,7 @@ final class PlaybackCoordinator: ObservableObject {
         let t0 = Date()
         let name = "\"\(track.title)\""
         let art = await ArtworkLoader.uiImage(from: displayCover(for: track).url)
-        let cover = await NowPlayingArtworkStore.shared.prepare(for: track)
+        let cover = await Covers.prepareLockScreen(for: track)
         Self.log.debug("Preload \(name, privacy: .private) art=\(art != nil ? "ok" : "none") lockCover=\(cover ? "fetched" : "cached/none") +\(Int(Date().timeIntervalSince(t0) * 1000))ms")
         guard !Task.isCancelled, !isTrackMissing(track), avPlayer != nil else { return }
         await warmEnvelope(for: track)
@@ -1410,13 +1409,6 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
 
-    private var lastCoNote = ""
-    private func noteLockScreen(_ msg: String) {
-        guard msg != lastCoNote else { return }
-        lastCoNote = msg
-        ArtworkDiary.note(msg)
-    }
-
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
         updateNowPlayingInfo(rate: avPlayer?.rate ?? 0, force: true)
@@ -1442,15 +1434,9 @@ final class PlaybackCoordinator: ObservableObject {
         ]
         if let album = track.albumTitle { info[MPMediaItemPropertyAlbumTitle] = album }
         let syncedLyrics = LyricLockScreenService.shared.syncedLyrics(for: track)
-        let still = LyricVideoStore.shared.stillArtwork(for: track,
-                                                        at: currentTime,
-                                                        lyrics: syncedLyrics)
-        if let still {
-            info[MPMediaItemPropertyArtwork] = still
-        } else if let artwork = NowPlayingArtworkStore.shared.artwork(for: track) {
+        if let artwork = Covers.lockScreenStill(for: track, lyrics: syncedLyrics, at: currentTime) {
             info[MPMediaItemPropertyArtwork] = artwork
         }
-        noteLockScreen("static \(still != nil ? "still" : "store") \(track.id)")
         // iOS 26 animated artwork: the key is written on EVERY push with the
         // same memoized object per id — omitting it is what made the video
         // flash and vanish, because setting nowPlayingInfo WITHOUT the key
@@ -1462,9 +1448,6 @@ final class PlaybackCoordinator: ObservableObject {
            let animated = provider(self, track),
            let key = Self.preferredAnimatedArtworkKey {
             info[key] = animated
-            noteLockScreen("animated yes \(track.id)")
-        } else {
-            noteLockScreen("animated nil \(track.id)")
         }
         MPNowPlayingInfoCenter.default().nowPlayingInfo = info
     }

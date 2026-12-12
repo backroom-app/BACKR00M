@@ -366,6 +366,25 @@ final class SearchService: ObservableObject {
         try await trackList(for: album).tracks
     }
 
+    private let shownAlbumTracks = Store<String, [MediaItem]>(StorePolicy(
+        name: "ShownAlbumTracks",
+        version: 1,
+        memoryLimit: 500,
+        isFresh: { tracks, age in !tracks.isEmpty && age < 24 * 60 * 60 },
+        persistence: .memory
+    ))
+
+    func shownTracks(for album: OnlineAlbum) -> [MediaItem]? {
+        shownAlbumTracks.peek(album.id).value
+    }
+
+    func loadShownTracks(for album: OnlineAlbum, order: ([MediaItem]) -> [MediaItem]) async -> Bool {
+        if case .fresh = shownAlbumTracks.peek(album.id) { return false }
+        guard let tracks = try? await tracks(for: album) else { return false }
+        shownAlbumTracks.put(order(tracks), for: album.id)
+        return true
+    }
+
     func trackList(for album: OnlineAlbum) async throws -> AlbumTrackList {
         guard let provider = providers.first(where: { $0.id == album.provider }) else {
             throw SearchError.unavailable(album.provider.displayName)

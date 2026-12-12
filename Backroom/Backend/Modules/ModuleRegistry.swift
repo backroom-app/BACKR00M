@@ -161,7 +161,7 @@ final class ModuleRegistry: ObservableObject {
         if let previous = Self.recordsFile.value?.first(where: { $0.moduleID == info.moduleID }),
            previous.url != url.absoluteString {
             streamLinks.forget(moduleID: info.moduleID)
-            cappedModules.remove(info.moduleID)
+            cappedModules.invalidate(info.moduleID)
         }
         engine.activate(prepared)
         failedToLoad.removeAll { $0.moduleID == info.moduleID }
@@ -189,7 +189,7 @@ final class ModuleRegistry: ObservableObject {
         failedToLoad.removeAll { $0.moduleID == moduleID }
         ModuleRoles.forget(moduleID)
         streamLinks.forget(moduleID: moduleID)
-        cappedModules.remove(moduleID)
+        cappedModules.invalidate(moduleID)
         applyTracker()
     }
 
@@ -349,7 +349,7 @@ final class ModuleRegistry: ObservableObject {
         if let cached = streamLinks.link(moduleID: moduleID, trackID: trackID, at: Date()) {
             return cached
         }
-        if cappedModules.contains(moduleID),
+        if cappedModules.cached(moduleID).value == true,
            let download = try? await engine.downloadURL(moduleID: moduleID, trackID: trackID),
            await StreamAssetLoader.servesWholeFile(download) {
             streamLinks.keep(download, moduleID: moduleID, trackID: trackID)
@@ -384,11 +384,11 @@ final class ModuleRegistry: ObservableObject {
         }
         if await StreamAssetLoader.servesWholeFile(stream) {
             fallback.cancel()
-            cappedModules.remove(moduleID)
+            cappedModules.invalidate(moduleID)
             return (stream, true)
         }
         if let download = await fallback.value {
-            cappedModules.insert(moduleID)
+            cappedModules.put(true, for: moduleID)
             os_log(.info, "[Stream] %{private}@ capped by the CDN — falling back to the module's whole-file URL",
                    trackID)
             return (download, true)
@@ -397,7 +397,13 @@ final class ModuleRegistry: ObservableObject {
     }
 
     private var streamLinks = ModuleStreamLinks()
-    private var cappedModules: Set<String> = []
+    private let cappedModules = Store<String, Bool>(StorePolicy(
+        name: "CappedModules",
+        version: 1,
+        memoryLimit: 1000,
+        isFresh: { _, _ in true },
+        persistence: .memory
+    ))
 
     func streamLinkFailed(_ url: URL) {
         _ = streamLinks.retire(url)

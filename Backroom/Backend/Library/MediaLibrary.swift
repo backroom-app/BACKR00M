@@ -375,8 +375,8 @@ final class MediaLibrary: ObservableObject {
                                                            _ viewDiscs: [String: Int]) -> [LocalAlbum] {
         guard !viewDiscs.isEmpty else { return albums }
         return albums.map { album in
-            let disc = album.tracks.lazy.compactMap(ArtworkStore.albumKey(for:)).compactMap { viewDiscs[$0] }.first
-                ?? viewDiscs[ArtworkStore.albumKey(title: album.title)] ?? 1
+            let disc = album.tracks.lazy.compactMap(Covers.albumKey(for:)).compactMap { viewDiscs[$0] }.first
+                ?? viewDiscs[Covers.albumKey(title: album.title)] ?? 1
             guard disc > 1 else { return album }
             guard let art = album.tracks
                 .first(where: { ($0.discNumber ?? 1) == disc && $0.artworkURL != nil })?.artworkURL
@@ -387,7 +387,7 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func fingerprint(of tracks: [MediaItem]) -> Set<String> {
         var keys = Set(tracks.map { "\($0.hashValue)\0\(Self.groupingKey(for: $0))" })
-        keys.insert("viewDiscs\0\(ArtworkStore.albumViewDiscs().sorted { $0.key < $1.key })")
+        keys.insert("viewDiscs\0\(Covers.albumViewDiscs().sorted { $0.key < $1.key })")
         return keys
     }
 
@@ -434,13 +434,13 @@ final class MediaLibrary: ObservableObject {
 
     nonisolated static func groupingKey(for item: MediaItem, override: DatabaseStore.TagOverride?) -> String {
         if let ov = override, ov.albumTitle?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty == false {
-            return ArtworkStore.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
+            return Covers.albumKey(for: DatabaseStore.applyingFields(ov, to: item)) ?? ""
         }
         if let folder = folderAlbumName(for: item),
            let folderArtist = folderAlbumArtist(for: item) {
             return (folderArtist + "\0" + folder).lowercased()
         }
-        return ArtworkStore.albumKey(for: item)
+        return Covers.albumKey(for: item)
             ?? folderAlbumName(for: item)?.lowercased() ?? ""
     }
 
@@ -549,7 +549,7 @@ final class MediaLibrary: ObservableObject {
     }
 
     nonisolated static func group(intoAlbums tracks: [MediaItem],
-                                  viewDiscs: [String: Int] = ArtworkStore.albumViewDiscs()) -> [LocalAlbum] {
+                                  viewDiscs: [String: Int] = Covers.albumViewDiscs()) -> [LocalAlbum] {
         var seen = Set<String>()
         let deduped = tracks.sorted { $0.id < $1.id }.filter { seen.insert(LibraryScanner.identityKey($0)).inserted }
 

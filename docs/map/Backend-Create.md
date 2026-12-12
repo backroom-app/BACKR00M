@@ -1,6 +1,6 @@
 # Backend-Create
 
-Folder `Backroom/Backend/Create`: 4 files, 26 types, 157 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Create`: 4 files, 26 types, 156 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-Playback (3), Core-Shared (3), Backend-Library (2), Backend-State (2), Backend-Support (2), Backend-Work (2), Core-Models (2), Backend-Artwork (1), Backend-Downloads (1), Backend-Search (1), Backend-Store (1), Core-Clean (1), Core-Create (1), Core-Import (1).
 
@@ -43,11 +43,10 @@ Declared: `Backend/Create/OwnAvatar.swift:4`
 
 Used by: no other file.
 
-Uses: CreateService, ImageStore, OwnAvatar, Work
+Uses: Covers, CreateService, OwnAvatar, Work
 
 - `static let side` (Backend/Create/OwnAvatar.swift:5)
 - `static let largestBytes` (Backend/Create/OwnAvatar.swift:6)
-- `static func jpeg(from data: Data?) -> Data?` (Backend/Create/OwnAvatar.swift:8)
 
 ### CleanMapRow (struct)
 
@@ -225,19 +224,19 @@ Uses: AccountStorage, AlbumDownloads, CleanFade, CleanMapRow, CreateService.APIE
 
 ### OwnAvatar (class)
 
-Declared: `Backend/Create/OwnAvatar.swift:18`
+Declared: `Backend/Create/OwnAvatar.swift:10`
 
 Used by 3 files: `Views/Create/CreateView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Social/SocialProfile.swift` 2
 
-Uses: AvatarPhoto, CreateService, ImageStore, Work
+Uses: AvatarPhoto, Covers, CreateService, Work
 
-- `static let shared` (Backend/Create/OwnAvatar.swift:19)
-- `private(set) var path: String?` (Backend/Create/OwnAvatar.swift:21)
-- `private(set) var busy` (Backend/Create/OwnAvatar.swift:22)
-- `private(set) var failed` (Backend/Create/OwnAvatar.swift:23)
-- `func refresh() async` (Backend/Create/OwnAvatar.swift:27)
-- `func choose(_ picked: Data?) async` (Backend/Create/OwnAvatar.swift:36)
-- `func remove() async` (Backend/Create/OwnAvatar.swift:57)
+- `static let shared` (Backend/Create/OwnAvatar.swift:11)
+- `private(set) var path: String?` (Backend/Create/OwnAvatar.swift:13)
+- `private(set) var busy` (Backend/Create/OwnAvatar.swift:14)
+- `private(set) var failed` (Backend/Create/OwnAvatar.swift:15)
+- `func refresh() async` (Backend/Create/OwnAvatar.swift:19)
+- `func choose(_ picked: Data?) async` (Backend/Create/OwnAvatar.swift:28)
+- `func remove() async` (Backend/Create/OwnAvatar.swift:49)
 
 ### SocialFriends (enum)
 
@@ -424,7 +423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artist (22 types)
 
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:58`
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:53`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
 - AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
@@ -497,7 +496,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - SearchError: `Backend/Search/SearchProvider.swift:188`
-- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:246`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 
 ### expiry (2 types)
 
@@ -515,7 +514,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
 ### favorites (5 types)
@@ -528,7 +527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fields (3 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:72`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:67`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
@@ -542,7 +541,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:692`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:689`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -580,8 +579,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
+- EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
-- LibraryScanner.EmptiedFolder: `Backend/Library/LibraryScanner.swift:121`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
@@ -592,7 +591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
-- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:142`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
@@ -602,7 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### path (9 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:21`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
@@ -632,11 +631,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:295`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### remember (5 types)
 
-- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:41`
+- ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
@@ -648,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
@@ -718,7 +717,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### status (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
@@ -773,7 +772,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:112`
+- Store: `Backend/Store/Cache.swift:113`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -781,7 +780,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warm (4 types)
 
-- ArtistPageLink: `Backend/Search/SearchService.swift:860`
+- ArtistPageLink: `Backend/Search/SearchService.swift:879`
 - CoverColors: `Backend/Library/CoverColors.swift:23`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`

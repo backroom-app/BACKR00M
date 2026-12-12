@@ -726,7 +726,7 @@ struct AlbumVersionsPage: View {
     let album: LocalAlbum
     @State private var versions: [LocalAlbum]
     @State private var page: Int
-    @State private var extras: [String: Set<String>] = [:]
+    @State private var extrasArrived = 0
     @State private var neighborsReady = false
 
     init(album: LocalAlbum) {
@@ -734,15 +734,11 @@ struct AlbumVersionsPage: View {
         let found = MediaLibrary.shared.versions(of: album)
         _versions = State(initialValue: found)
         _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
-        var known: [String: Set<String>] = [:]
         if let regular = found.first {
             for version in found.dropFirst() {
-                if let kept = AlbumVersions.cachedExtras(of: version, beside: regular) {
-                    known[version.id] = Set(kept.map(\.id))
-                }
+                AlbumVersions.rememberKnownExtras(of: version, beside: regular)
             }
         }
-        _extras = State(initialValue: known)
     }
 
     var body: some View {
@@ -753,7 +749,7 @@ struct AlbumVersionsPage: View {
                        background: { AnyView(AlbumBackdrop(url: versions[$0].artworkURL)) },
                        onProgress: { if $0.neighbor != nil, !neighborsReady { neighborsReady = true } }) { index in
                 if index == page || neighborsReady {
-                    LocalAlbumView(album: versions[index], onlyTracks: index == 0 ? nil : extras[versions[index].id])
+                    LocalAlbumView(album: versions[index], onlyTracks: onlyTracks(at: index, after: extrasArrived))
                 } else {
                     Color.clear
                 }
@@ -761,12 +757,16 @@ struct AlbumVersionsPage: View {
             .background(TransitionEndProbe { neighborsReady = true })
             .task(id: versions.map(\.id)) {
                 guard let regular = versions.first else { return }
-                for version in versions.dropFirst() where extras[version.id] == nil {
-                    let kept = await AlbumVersions.extras(of: version, beside: regular)
-                    guard !Task.isCancelled else { return }
-                    extras[version.id] = Set(kept.map(\.id))
+                for version in versions.dropFirst() where !AlbumVersions.extrasSettled(of: version, beside: regular) {
+                    guard await AlbumVersions.loadExtras(of: version, beside: regular) else { return }
+                    extrasArrived += 1
                 }
             }
         }
+    }
+
+    private func onlyTracks(at index: Int, after arrivals: Int) -> Set<String>? {
+        guard index > 0, let regular = versions.first else { return nil }
+        return AlbumVersions.shownExtras(of: versions[index], beside: regular)
     }
 }

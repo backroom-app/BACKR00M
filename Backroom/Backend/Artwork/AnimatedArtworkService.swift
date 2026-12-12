@@ -209,7 +209,7 @@ final class AnimatedArtworkService {
     private static var enabled: Bool {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
-    private var noMotion: [String: Date] = [:]
+    private var noMotion = AnimatedArtworkService.freshMisses()
     private var notRefused: Set<String> = []
     private let refusals = Store<String, Bool>(StorePolicy(
         name: "MotionRefusals",
@@ -222,7 +222,7 @@ final class AnimatedArtworkService {
     private func recentlyMissed(_ keys: [String]) async -> Bool {
         let now = Date()
         for key in keys {
-            if let missedAt = noMotion[key], now.timeIntervalSince(missedAt) < ArtworkLimits.motionMissSeconds { return true }
+            if !noMotion.mayTry(key, now: now) { return true }
             if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }
             if case .fresh = refusals.peek(key) { return true }
         }
@@ -235,7 +235,7 @@ final class AnimatedArtworkService {
                 notRefused.remove(key)
                 refusals.put(true, for: key)
             } else {
-                noMotion[key] = Date()
+                noMotion.missed(key, now: Date())
             }
         }
     }
@@ -312,8 +312,12 @@ final class AnimatedArtworkService {
         Work.later(.utility) { Self.removeMotionFiles(left) }
     }
 
+    nonisolated private static func freshMisses() -> CacheMisses {
+        CacheMisses(firstWait: ArtworkLimits.motionMissSeconds, longestWait: ArtworkLimits.motionMissSeconds)
+    }
+
     func forgetMisses() {
-        noMotion = [:]
+        noMotion = Self.freshMisses()
         refusals.invalidateAll()
     }
 

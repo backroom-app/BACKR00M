@@ -5,8 +5,6 @@ import UIKit
 final class ArtworkCache {
     static let shared = ArtworkCache()
 
-    private var claimed: Set<URL> = []
-
     private init() {}
 
     nonisolated static func pixels(for points: CGFloat) -> Int {
@@ -71,10 +69,9 @@ final class ArtworkCache {
 
     func prefetch(_ urls: [URL], pixels: Int) async {
         let wanted = urls.filter {
-            !$0.isFileURL && !has($0, pixels) && !claimed.contains($0)
+            !$0.isFileURL && !has($0, pixels)
         }
         guard !wanted.isEmpty else { return }
-        claimed.formUnion(wanted)
         let start = Date()
         for chunk in stride(from: 0, to: wanted.count, by: 6) {
             if Date().timeIntervalSince(start) > Self.newChunkCutoff { break }
@@ -89,7 +86,6 @@ final class ArtworkCache {
                 }
             }
         }
-        claimed.subtract(wanted)
     }
 
     private nonisolated static func fetch(_ url: URL, pixels: Int, keepsOnDisk: Bool = false) async -> ImageResult? {

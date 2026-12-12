@@ -98,3 +98,18 @@ final class LibraryReloads {
 extension MediaLibrary {
     @MainActor static let shared = LibraryReloads()
 }
+
+extension LibraryFiles {
+    static let disk = unused.rescanning { await MediaLibrary.shared.refresh(forceScan: true) }
+    static let unused = LibraryFiles(loaded: {}, rescan: {}, sameRecordings: { [] },
+                                     duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
+                                     archive: { _ in LibraryArchive(moved: [], emptiedFolders: []) },
+                                     replaceAudio: { _, _ in }, catalogCover: { _, _ in })
+}
+
+extension LibraryFiles {
+    func rescanning(_ rescan: @escaping @MainActor @Sendable () async -> Void) -> LibraryFiles {
+        LibraryFiles(loaded: loaded, rescan: rescan, sameRecordings: sameRecordings, duplicatePairs: duplicatePairs,
+                     archive: archive, replaceAudio: replaceAudio, catalogCover: catalogCover)
+    }
+}
