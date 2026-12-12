@@ -964,7 +964,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:79`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 
