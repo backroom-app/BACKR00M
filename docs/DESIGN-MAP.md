@@ -1567,8 +1567,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **GlassRing** (`Shared/LoadingRingView.swift`)
 
-- other 1: `Design.Shared.loadingRingRim` (line 36)
-- other 1: `Design.Shared.loadingRingRim` (line 39)
+- other 1: `Design.Shared.loadingRingRim` (line 35)
+- other 1: `Design.Shared.loadingRingRim` (line 38)
 
 **LoadingRingView** (`Shared/LoadingRingView.swift`)
 
@@ -1577,8 +1577,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongLoadingMark** (`Shared/LoadingRingView.swift`)
 
-- other 0.6: `Design.Shared.loadingRingShare` (line 58)
-- other 56: `Design.Shared.loadingRingLargest` (line 58)
+- other 0.6: `Design.Shared.loadingRingShare` (line 57)
+- other 56: `Design.Shared.loadingRingLargest` (line 57)
 
 **Picture** (`Shared/Picture.swift`)
 
