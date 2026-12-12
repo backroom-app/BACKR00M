@@ -210,7 +210,6 @@ final class AnimatedArtworkService {
         PlaybackCoordinator.preferredAnimatedArtworkKey != nil
     }
     private var noMotion = AnimatedArtworkService.freshMisses()
-    private var notRefused: Set<String> = []
     private let refusals = Store<String, Bool>(StorePolicy(
         name: "MotionRefusals",
         version: 1,
@@ -223,7 +222,7 @@ final class AnimatedArtworkService {
         let now = Date()
         for key in keys {
             if !noMotion.mayTry(key, now: now) { return true }
-            if !notRefused.contains(key), case .notSaved = await refusals.restoring(key) { notRefused.insert(key) }
+            await refusals.restore(key)
             if case .fresh = refusals.peek(key) { return true }
         }
         return false
@@ -232,7 +231,6 @@ final class AnimatedArtworkService {
     private func remember(_ keys: [String], refused: Bool) {
         for key in keys {
             if refused {
-                notRefused.remove(key)
                 refusals.put(true, for: key)
             } else {
                 noMotion.missed(key, now: Date())

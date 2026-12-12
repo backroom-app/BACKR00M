@@ -69,6 +69,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var memory: LRUCache<Key, Entry>
     private var loads: [Key: Running] = [:]
     private var asks = NewestByKey<Key>()
+    private var notSaved: Set<Key> = []
+    private var restores = NewestByKey<Key>()
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
@@ -142,8 +144,9 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     func restoring(_ key: Key) async -> StoreRestore<Value> {
+        let ticket = restores.next(key)
         var read = false
-        if policy.persistence == .disk, memory.peek(key) == nil {
+        if policy.persistence == .disk, memory.peek(key) == nil, !notSaved.contains(key) {
             let disk = disk
             let before = clears
             let saved = await Work.io.read({ disk.read(key) })
@@ -153,6 +156,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
             }
         }
         if let value = memory.peek(key)?.value { return .found(value) }
+        if !read, policy.persistence == .disk, restores.holds(ticket) { notSaved.insert(key) }
         return read ? .dropped : .notSaved
     }
 
@@ -163,6 +167,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     }
 
     private func keep(_ value: Value, for key: Key) {
+        restores.forget(key)
+        notSaved.remove(key)
         let now = Date()
         memory.set(Entry(value: value, stamped: now), for: key)
         guard policy.persistence == .disk, policy.shouldSave(value) else { return }
@@ -172,6 +178,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     func invalidate(_ key: Key) {
         clears += 1
+        restores.forget(key)
+        notSaved.remove(key)
         loads[key] = nil
         asks.forget(key)
         memory.removeValue(forKey: key)
@@ -182,6 +190,8 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 
     func invalidateAll() {
         clears += 1
+        restores = NewestByKey<Key>()
+        notSaved = []
         loads = [:]
         asks = NewestByKey<Key>()
         memory = LRUCache(limit: policy.memoryLimit)
@@ -255,3 +265,73 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
 }
 
 struct StoreGone: Error {}
+
+
+final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
+    private struct Held {
+        var memory: LRUCache<Key, Value>
+        var hits = 0
+        var misses = 0
+    }
+
+    let name: String
+    private let held: Locked<Held>
+
+    init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent) {
+        self.name = name
+        held = Locked(Held(memory: LRUCache(limit: limit, costLimit: costLimit, eviction: eviction)))
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            CacheBook.add(self) { [weak self] in
+                self?.row ?? CacheRow(name: name, entries: 0, hits: 0, misses: 0)
+            }
+        }
+    }
+
+    func value(_ key: Key) -> Value? {
+        held.withLock { held in
+            let found = held.memory.value(for: key)
+            if found == nil { held.misses += 1 } else { held.hits += 1 }
+            return found
+        }
+    }
+
+    func peek(_ key: Key) -> Value? {
+        held.withLock { $0.memory.peek(key) }
+    }
+
+    func put(_ value: Value, for key: Key, cost: Int = 0) {
+        held.withLock { $0.memory.set(value, for: key, cost: cost) }
+    }
+
+    func update(_ key: Key, cost: Int = 0, _ change: (Value?) -> Value) {
+        held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) }
+    }
+
+    func value(_ key: Key, orMake make: () -> Value?) -> Value? {
+        if let found = value(key) { return found }
+        guard let made = make() else { return nil }
+        put(made, for: key)
+        return made
+    }
+
+    func remove(_ key: Key) {
+        held.withLock { $0.memory.removeValue(forKey: key) }
+    }
+
+    func removeAll() {
+        held.withLock { $0.memory.removeAll() }
+    }
+
+    func removeAll(where shouldRemove: (Key, Value) -> Bool) {
+        held.withLock { $0.memory.removeAll(where: shouldRemove) }
+    }
+
+    var count: Int {
+        held.withLock { $0.memory.count }
+    }
+
+    private var row: CacheRow {
+        held.withLock { CacheRow(name: name, entries: $0.memory.count, hits: $0.hits, misses: $0.misses) }
+    }
+}

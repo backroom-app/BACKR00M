@@ -17,7 +17,8 @@ final class SearchService: ObservableObject {
     @Published private(set) var sections: [Section] = []
     @Published private(set) var isSearching = false
     @Published private(set) var isShowingCached = false
-    private var health: [SearchProviderID: ProviderHealth] = [:]
+    private var providerStatus: [SearchProviderID: ProviderHealth] = [:]
+    private var bench = ProviderHealth.bench()
 
     @Published private(set) var alternateSources: [String: [MediaItem]] = [:]
 
@@ -581,7 +582,7 @@ final class SearchService: ObservableObject {
     }
 
     private func isBenched(_ id: SearchProviderID) -> Bool {
-        health[id]?.isBenched ?? false
+        !bench.mayTry(id.rawValue, now: Date())
     }
 
     private var activeProviders: [any SearchProvider] {
@@ -812,20 +813,22 @@ final class SearchService: ObservableObject {
     }
 
     private func record(success id: SearchProviderID) {
-        var entry = health[id] ?? .healthy
+        var entry = providerStatus[id] ?? .healthy
         entry.lastSuccess = Date()
-        entry.consecutiveFailures = 0
         entry.lastError = nil
-        entry.benchedUntil = nil
-        health[id] = entry
+        providerStatus[id] = entry
+        bench.found(id.rawValue)
     }
 
     private func record(failure id: SearchProviderID, error: String) {
-        var entry = health[id] ?? .healthy
-        entry.recordFailure(error, at: Date())
-        health[id] = entry
+        let now = Date()
+        var entry = providerStatus[id] ?? .healthy
+        entry.lastFailure = now
+        entry.lastError = error
+        providerStatus[id] = entry
+        bench.missed(id.rawValue, now: now)
         os_log(.info, "[Search] %{public}@ failed (%{public}@), failures=%d",
-               id.rawValue, error, entry.consecutiveFailures)
+               id.rawValue, error, bench.count(id.rawValue))
     }
 
     nonisolated private static func describe(_ error: Error) -> String {
