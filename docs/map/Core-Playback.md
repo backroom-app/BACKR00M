@@ -135,7 +135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem: `Backend/Support/WorkActivity.swift:34`
 - AlbumEditionKey: `Core/Library/AlbumEditionKey.swift:19`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:104`
-- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:88`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:89`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:35`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:28`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:20`
