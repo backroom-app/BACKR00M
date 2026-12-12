@@ -1,0 +1,44 @@
+test: Tests/BackroomCoreTests/DefaultModulesTests.swift
+time: 2026-12-12T09:36:10Z
+head: 2e5e520bd96813f69dc5b797a7566a2d19d21737
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 09:35:59.112
+Test Suite 'Selected tests' passed at 2026-12-12 09:35:59.114
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite DefaultModulesTests started.
+◇ Test offeringRecordsOnce() started.
+✔ Test offeringRecordsOnce() passed after 0.001 seconds.
+◇ Test existingInstallWithOtherModulesGetsNone() started.
+◇ Test existingInstallWithNoModulesGetsNone() started.
+◇ Test installedByIDFromAnyAddressIsOfferedAndUntouched() started.
+◇ Test existingInstallKeepsWhatItHas() started.
+◇ Test freshInstallSecondLaunch() started.
+◇ Test addressesSavedByOlderBuildsCount() started.
+◇ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() started.
+◇ Test removedAfterOfferedNeverComesBack() started.
+◇ Test freshInstallGetsBoth() started.
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() recorded an issue at DefaultModulesTests.swift:32:9: Expectation failed: (ids(later) → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["youtube-music-direct", "web-catalog"]
+↳ a fresh install that was offline at first and then got a module of the user's own still gets both defaults (review2-3)
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() recorded an issue at DefaultModulesTests.swift:33:9: Expectation failed: (later.offered → ["youtube-music-direct", "web-catalog"]) == []
+± inserted ["youtube-music-direct", "web-catalog"]
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() recorded an issue at DefaultModulesTests.swift:35:9: Expectation failed: (ids(empty) → []) == ([youTube, web] → ["youtube-music-direct", "web-catalog"])
+± removed ["youtube-music-direct", "web-catalog"]
+↳ an offered list this build wrote is never an old install, whatever the module list holds
+✔ Test existingInstallWithOtherModulesGetsNone() passed after 0.001 seconds.
+✔ Test existingInstallWithNoModulesGetsNone() passed after 0.001 seconds.
+✔ Test installedByIDFromAnyAddressIsOfferedAndUntouched() passed after 0.001 seconds.
+✔ Test existingInstallKeepsWhatItHas() passed after 0.001 seconds.
+✔ Test freshInstallSecondLaunch() passed after 0.001 seconds.
+✔ Test addressesSavedByOlderBuildsCount() passed after 0.001 seconds.
+✘ Test offlineFirstLaunchThenOwnModuleStillGetsBoth() failed after 0.001 seconds with 3 issues.
+✔ Test removedAfterOfferedNeverComesBack() passed after 0.001 seconds.
+✔ Test freshInstallGetsBoth() passed after 0.001 seconds.
+◇ Test oneInstallAtATime() started.
+✔ Test oneInstallAtATime() passed after 0.001 seconds.
+✘ Suite DefaultModulesTests failed after 0.003 seconds with 3 issues.
+✘ Test run with 11 tests in 1 suite failed after 0.003 seconds with 3 issues.

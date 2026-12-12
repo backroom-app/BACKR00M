@@ -9,7 +9,7 @@ struct DefaultModulesTests {
     func ids(_ plan: DefaultModules.Plan) -> [String] { plan.install.map(\.id) }
 
     @Test func freshInstallGetsBoth() {
-        let plan = DefaultModules.plan(installed: [], hasModuleList: false, offered: [], busy: false)
+        let plan = DefaultModules.plan(installed: [], hasModuleList: false, offered: nil, busy: false)
         #expect(ids(plan) == [youTube, web], "YouTube Music first, then the module with the trackers")
         #expect(plan.install.map(\.url) == [ModuleMoves.youtubeMusicDirect, ModuleMoves.webCatalog])
         #expect(plan.offered.isEmpty, "a default counts as offered only once it is installed")
@@ -25,8 +25,18 @@ struct DefaultModulesTests {
         #expect(ids(half) == [web], "when only YouTube Music installed, the next launch adds the trackers module")
     }
 
+    @Test func offlineFirstLaunchThenOwnModuleStillGetsBoth() {
+        let offline = DefaultModules.plan(installed: [], hasModuleList: false, offered: nil, busy: false)
+        #expect(offline.offered == [], "the first launch of this build writes an empty offered list, even when its installs then fail")
+        let later = DefaultModules.plan(installed: ["own-module"], hasModuleList: true, offered: offline.offered, busy: false)
+        #expect(ids(later) == [youTube, web], "a fresh install that was offline at first and then got a module of the user's own still gets both defaults (review2-3)")
+        #expect(later.offered == [])
+        let empty = DefaultModules.plan(installed: [], hasModuleList: true, offered: [], busy: false)
+        #expect(ids(empty) == [youTube, web], "an offered list this build wrote is never an old install, whatever the module list holds")
+    }
+
     @Test func existingInstallWithOtherModulesGetsNone() {
-        let first = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, offered: [], busy: false)
+        let first = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, offered: nil, busy: false)
         #expect(ids(first).isEmpty, "a phone that had a module list before this build may have removed the defaults: nothing is installed")
         #expect(first.offered == [youTube, web], "both defaults are recorded as offered at once")
         let second = DefaultModules.plan(installed: ["some-other"], hasModuleList: true, offered: first.offered, busy: false)
@@ -35,7 +45,7 @@ struct DefaultModulesTests {
     }
 
     @Test func existingInstallWithNoModulesGetsNone() {
-        let first = DefaultModules.plan(installed: [], hasModuleList: true, offered: [], busy: false)
+        let first = DefaultModules.plan(installed: [], hasModuleList: true, offered: nil, busy: false)
         #expect(ids(first).isEmpty, "a phone whose user removed every module keeps an empty module list, so nothing comes back")
         #expect(first.offered == [youTube, web])
         let second = DefaultModules.plan(installed: [], hasModuleList: true, offered: first.offered, busy: false)
@@ -43,7 +53,7 @@ struct DefaultModulesTests {
     }
 
     @Test func existingInstallKeepsWhatItHas() {
-        let plan = DefaultModules.plan(installed: [youTube, "some-other"], hasModuleList: true, offered: [], busy: false)
+        let plan = DefaultModules.plan(installed: [youTube, "some-other"], hasModuleList: true, offered: nil, busy: false)
         #expect(ids(plan).isEmpty, "a YouTube Music added before this build is kept, and the trackers module is not added")
         #expect(plan.offered == [youTube, web])
     }
