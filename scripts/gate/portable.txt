@@ -1,3 +1,5 @@
+scripts/tests/core-package.test.sh
+scripts/core-package.sh
 scripts/notes-check.sh
 scripts/no-folder-locks.sh
 scripts/mcui-address-comments.sh
@@ -316,8 +318,6 @@ scripts/toast-top-bar.sh
 scripts/tests/toast-top-bar.test.sh
 scripts/tests/history-sessions.test.sh
 scripts/tests/stats-graph-hold.test.sh
-scripts/core-package.sh
-scripts/tests/core-package.test.sh
 scripts/swift-parse.sh
 scripts/tests/swift-parse.test.sh
 scripts/tests/module-storage-sealed.test.sh
