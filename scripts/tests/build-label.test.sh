@@ -51,6 +51,6 @@ fresh
 print -r -- finder > $t/repo/Backroom/.DS_Store
 expect $short "a file git ignores under Backroom leaves the label clean"
 fresh
-g mv Backroom/App.swift Backroom/Main.swift
+g mv $t/repo/Backroom/App.swift $t/repo/Backroom/Main.swift
 expect "$short+dirty" "a tracked file renamed with git mv marks the label dirty"
 exit $fail
