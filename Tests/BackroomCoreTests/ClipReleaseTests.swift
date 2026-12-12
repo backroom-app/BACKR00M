@@ -94,4 +94,31 @@ struct ClipReleaseTests {
         release.putBack(tree.all, id: \.name, clip: { clipped.append($0.name) })
         #expect(clipped.isEmpty, "put back once")
     }
+
+    private func newHold() -> ClipHold<Node> { ClipHold(clips: \.clips, parent: \.parent, isCell: \.isCell) }
+
+    @Test func theHoldTurnsClippingOffAndBackOnFromOneKeyPath() {
+        let tree = Tree()
+        var hold = newHold()
+        #expect(hold.unclip(from: tree.host).map(\.name) == ["content", "cell"], "it unclips from the row up to the cell (review c, tests-4)")
+        #expect(!tree.content.clips && !tree.cell.clips && tree.list.clips && !tree.host.clips, "the swell shows past the cell, never past the list")
+        hold.putBack()
+        #expect(tree.content.clips && tree.cell.clips, "the row leaving puts the clipping back, or a reused cell keeps square corners")
+        #expect(!tree.host.clips, "a view that never clipped is left alone")
+    }
+
+    @Test func theHoldPutsBackOnceAndKeepsViewsHeldAcrossLayouts() {
+        let tree = Tree()
+        var hold = newHold()
+        _ = hold.unclip(from: tree.host)
+        tree.cell.clips = true
+        #expect(hold.unclip(from: tree.host).map(\.name) == ["cell"], "the list clipped the cell again: unclip it again")
+        hold.putBack()
+        #expect(tree.content.clips && tree.cell.clips, "views unclipped in an earlier layout are put back too")
+        tree.content.clips = false
+        hold.putBack()
+        #expect(!tree.content.clips, "put back once")
+        var none = newHold()
+        #expect(none.unclip(from: nil).isEmpty, "a row with no parent touches nothing")
+    }
 }
