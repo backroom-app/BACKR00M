@@ -157,7 +157,10 @@ struct SongShownTests {
         #expect(shown(item, .init(nowPlaying: .init(id: other, showsPlaying: false))).playback == .paused, "the same file under another spelling")
         #expect(shown(catalog("2"), .init(nowPlaying: .init(id: "3", showsPlaying: true))).playback == .idle, "another song is idle")
         let loading = SongShown.State(nowPlaying: .init(id: "2", showsPlaying: true), loadingID: "2")
-        #expect(shown(catalog("2"), loading).playback == .loading, "a loading song shows the ring, not playing")
+        #expect(shown(catalog("2"), loading).playback == .loading(showsPlaying: true), "a loading song shows the ring, and keeps whether it plays")
+        let pausedLoading = SongShown.State(nowPlaying: .init(id: "2", showsPlaying: false), loadingID: "2")
+        #expect(shown(catalog("2"), pausedLoading).playback == .loading(showsPlaying: false), "a song paused while it loads stays paused")
+        #expect(shown(catalog("2"), .init(nowPlaying: .init(id: "3", showsPlaying: true), loadingID: "2")).playback == .loading(showsPlaying: false), "another song playing does not make the loading one play")
         #expect(shown(catalog("4"), .init(loadingID: nil)).playback == .idle, "a looked-up song with no id loads no row")
     }
 
@@ -190,7 +193,7 @@ struct SongShownTests {
         #expect(songs.map(\.isFavorite) == [false, false, true], "favorites by stable key")
         #expect(songs.map(\.rating) == [.plain, .cleaned, .plain], "clean by id")
         #expect(songs.map(\.copy) == [.sameAlbum, .single, .single], "copies from the one list answer")
-        #expect(songs.map(\.playback) == [.paused, .loading, .idle], "playing by key, loading by id")
+        #expect(songs.map(\.playback) == [.paused, .loading(showsPlaying: false), .idle], "playing by key, loading by id")
     }
 
     @Test func passesWhatItIsThrough() {

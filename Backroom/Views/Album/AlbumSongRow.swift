@@ -31,7 +31,7 @@ struct SongRow: View {
     @MainActor private static var extraCache: [String: CGFloat] = [:]
     private var extraKey: String { "\(song.title)|\(trailingReserve)|\(showsExplicit)|\(showsVideo)" }
     private var shownExtra: CGFloat { Self.extraCache[extraKey] ?? titleExtra }
-    private var showsExplicit: Bool { song.isExplicit }
+    private var showsExplicit: Bool { shown.map { $0.rating != .plain } ?? false }
     private var showsVideo: Bool { !song.pending && song.isMusicVideo }
     private var subtitle: String? { song.artists }
 
