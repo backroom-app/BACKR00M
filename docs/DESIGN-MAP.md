@@ -1545,12 +1545,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **BottomStack** (`Shared/BottomStack.swift`)
 
 - constant 8: `Design.Space.m` (line 71)
-- constant 10: `Design.Space.ml` (line 121)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.Space.xl` (line 122)
-- other 16: `Design.List.side` (line 126)
-- other 16: `Design.List.side` (line 126)
+- constant 10: `Design.Space.ml` (line 125)
+- other 16: `Design.Space.xl` (line 126)
+- other 16: `Design.Space.xl` (line 126)
+- other 16: `Design.Space.xl` (line 126)
+- other 16: `Design.List.side` (line 130)
+- other 16: `Design.List.side` (line 130)
 
 **ExplicitBadge** (`Shared/ExplicitBadge.swift`)
 
