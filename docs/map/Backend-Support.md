@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Support`: 10 files, 25 types, 153 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (9), Backend-Create (4), Backend-Library (3), Backend-Work (1), Core-Search (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Store (7), Backend-Create (4), Backend-Library (3), Backend-Work (3), Core-Search (1), Core-Store (1), Debug (1).
 
 Its types are used from: Backend-Store (8), App (3), Backend-Library (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
 
@@ -541,7 +541,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`

@@ -6,7 +6,7 @@ baseline=${ONE_WORK_BASELINE:-$here/one-work.baseline}
 [[ "$baseline" == /* ]] || baseline=$PWD/$baseline
 cd "${AMR_GUARD_ROOT:-$here/..}"
 root=${1:-Backroom}
-current=$(find "$root" -name '*.swift' ! -path '*/Backend/Store/*' ! -path '*/Views/MCUI/*' ! -path '*/Backend/Work/Work.swift' -exec grep -HE 'Task\.detached|DispatchQueue\(label|DispatchQueue\.global|Thread\.detachNewThread|os_unfair_lock|OSAllocatedUnfairLock|pthread_mutex|(^|[^A-Za-z0-9_])Mutex[<(]' {} + \
+current=$(find "$root" -name '*.swift' ! -path '*/Backend/Store/*' ! -path '*/Views/MCUI/*' ! -path '*/Backend/Work/*' -exec grep -HE 'Task\.detached|DispatchQueue\(label|DispatchQueue\.global|Thread\.detachNewThread|os_unfair_lock|OSAllocatedUnfairLock|pthread_mutex|(^|[^A-Za-z0-9_])Mutex[<(]' {} + \
   | awk '{ i = index($0, ":"); f = substr($0, 1, i - 1); s = substr($0, i + 1); gsub(/^[ \t]+|[ \t]+$/, "", s); print f "\t" s }' | sort -u)
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
