@@ -71,6 +71,14 @@ struct DownloadPhaseTests {
         #expect(TrackDownloadStatus.of(id: "saved", isLocal: false, skipped: true, job: nobody, saved: onPhone) == .skipped, "a row still loading is skipped")
     }
 
+    @Test func anUploadIsNeverOnThePhone() {
+        let upload = MediaItem(id: "create.1", title: "t", artistName: "a", albumTitle: nil, albumArtistName: nil, duration: nil, artworkURL: nil,
+                               source: .createTrack(trackID: "c1"))
+        let status = TrackDownloadStatus.of(item: upload, job: { _ in nil }, saved: { _ in false })
+        #expect(status == .skipped, "an upload plays from Create's server: no on-the-phone mark, no download arrow")
+        #expect(AlbumDownloadSummary.phase([.offline, status]) == .downloaded, "an album is not held waiting for an upload")
+    }
+
     @Test func statusByEveryID() {
         let nobody: (String) -> DownloadJobSnapshot? = { _ in nil }
         let song = MediaItem(id: "search.1", title: "t", artistName: "a", albumTitle: nil, albumArtistName: nil, duration: nil, artworkURL: nil,
