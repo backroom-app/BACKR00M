@@ -17,6 +17,7 @@ final class Calls: @unchecked Sendable {
     var moved: [([String], UUID, UUID)] = []
     var added: [([String], UUID)] = []
     var created: [(UUID, String)] = []
+    var addedToLibrary: [[String]] = []
 }
 
 func spelled(_ id: String) -> MediaItem {
@@ -38,7 +39,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                createPlaylist: { id, name in calls.created.append((id, name)) },
                                addToPlaylist: { items, id in calls.added.append((items.map(\.id), id)) },
                                moveBetweenPlaylists: { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) },
-                               playlistHistory: { change in calls.history.append(change); return true }, restoreRows: { _ in }, deleteRows: { _ in }, rescan: {}, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
+                               playlistHistory: { change in calls.history.append(change); return true }, restoreRows: { rows in calls.addedToLibrary.append(rows.map(\.id)) }, deleteRows: { _ in }, rescan: {}, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -92,6 +93,14 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
     expect(calls.moved.count == 1 && calls.moved[0].0 == ["a", "b"] && calls.moved[0].1 == list && calls.moved[0].2 == target,
            "moving songs calls the writer once with the same songs, source and target")
     expect(Activity.notes.isEmpty, "moving songs adds no note, as Move to Playlist adds none today")
+
+    Activity.notes = []
+    state.apply(.addedToLibrary([added]))
+    expect(calls.addedToLibrary == [["m.t9"]], "adding to the library hands exactly those songs to the writer's row restore once: \(calls.addedToLibrary)")
+    expect(Activity.notes.isEmpty, "adding to the library adds no note, as Add to Library adds none today")
+    calls.addedToLibrary = []
+    state.apply(.addedToLibrary([]))
+    expect(calls.addedToLibrary.isEmpty, "adding no songs to the library calls nothing")
 
     Activity.notes = []
     let track = MediaItem(id: "m.t1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil,

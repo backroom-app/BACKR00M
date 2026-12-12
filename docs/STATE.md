@@ -21,7 +21,7 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 - Queue: `queue`, `queuePosition`, `nowPlaying`
 
 ## Changes
-`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `mirrored` (made only in LibraryState.swift), `remember`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
+`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `mirrored` (made only in LibraryState.swift), `remember`, `addedToLibrary`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
 
 `apply(_:reported:)`: `reported: false` keeps a change out of Queue › Recent; it stays only on Favorite All and the playlist page's swipe until the owner picks always or never. A star tap sends `.favoriteToggled`, which is quiet.
 
@@ -32,7 +32,7 @@ Non-view code that must react to a refresh or a new album index calls `LibrarySt
 ## Who feeds it today
 - `MediaLibrary` is the loader: every published album list goes in as `.albums`.
 - `LibraryMirrors` copies `FavoritesStore`, `PlaylistStore`, `OfflineDownloadManager` and the player queue in as they change (the favorites and playlist feeds live in LibraryState.swift, the only file that can make a `LibraryMirror`).
-- Disk writes in `apply` (through `LibraryWriter.disk`): tags, merge, unmerge, favorites, remember, and every playlist write (create, rename, delete, add, remove, reorder, move, artwork, history). The list logic of playlists is `PlaylistBook` (Core); the store publishes, saves and records history. Cover, download and queue writes stay in their stores until their screens move.
+- Disk writes in `apply` (through `LibraryWriter.disk`): tags, merge, unmerge, favorites, remember, songs added to the library (`.addedToLibrary` goes through the same `restoreRows` writer as `.downloadRemoved`, with no rescan: `DatabaseStore.addToLibrary` uncancels their downloads and reloads the library itself), and every playlist write (create, rename, delete, add, remove, reorder, move, artwork, history). The list logic of playlists is `PlaylistBook` (Core); the store publishes, saves and records history. Cover, download and queue writes stay in their stores until their screens move.
 - Edits own their whole change: `.tags`, `.merge` and `.unmerge` change the shown songs and albums at once (a cleared edit or an unmerge rebuilds each song from its file tags, `FileTags.restored`), write to disk, then reload the library from disk and the merge list (`mergeRecords`) themselves, so no screen waits for the write or reloads after it. An edit for a song the state does not hold is still written, under the key its id names (`SongKey.overrideKey(songID:)`). Screens read a song's current edit with `LibraryState.shared.override(for:)`.
 
 ## Moving a screen
