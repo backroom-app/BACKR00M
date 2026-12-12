@@ -1,4 +1,7 @@
 import Foundation
+#if canImport(CoreGraphics)
+import CoreGraphics
+#endif
 
 enum NamedScreen: String, CaseIterable, Sendable {
     case terms
