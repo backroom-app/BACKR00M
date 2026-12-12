@@ -33,7 +33,7 @@ mkdir -p .tdd/red
 {
   print -r -- "test: $test"
   print -r -- "time: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-  print -r -- "head: $(git rev-parse HEAD 2>/dev/null)"
+  print -r -- "tree: $(git rev-parse HEAD^{tree} 2>/dev/null)"
   print -r -- "exit: $code"
   print -r -- "failure:"
   print -r -- "$out" | tail -40
