@@ -11,6 +11,11 @@ struct CatalogRowTests {
         #expect(CatalogRow.number([:], "trackId") == nil)
     }
 
+    @Test func aNumberThatIsNoWholeIntIsNone() {
+        #expect(CatalogRow.number(["trackId": 284910350.5], "trackId") == nil, "a number with a fraction is no catalog number")
+        #expect(CatalogRow.number(["trackId": 9_007_199_254_740_992.0], "trackId") == 9_007_199_254_740_992, "a whole decimal that fits is read")
+    }
+
     @Test func emptyTextIsNone() {
         #expect(CatalogRow.text(["trackName": "Intro"], "trackName") == "Intro")
         #expect(CatalogRow.text(["trackName": ""], "trackName") == nil, "an empty field counts as missing")

@@ -8,7 +8,7 @@ enum CatalogRow {
 
     static func number(_ row: [String: Any], _ key: String) -> Int? {
         if let number = row[key] as? Int { return number }
-        if let number = row[key] as? Double { return Int(number) }
+        if let number = row[key] as? Double { return Int(exactly: number) }
         if let text = row[key] as? String { return Int(text) }
         return nil
     }
