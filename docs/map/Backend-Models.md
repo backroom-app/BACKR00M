@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Models`: 2 files, 4 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (2), Core-Shared (2), Backend-Albums (1).
+Uses types from: Core-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Library (1).
 
 Its types are used from: Views-Album (1).
 
@@ -86,7 +86,7 @@ Declared: `Backend/Models/SourceState.swift:3`
 
 Used by: no other file.
 
-Uses: DatabaseStore, LocalAlbum, MediaItem, OfflineDownloadManager
+Uses: AlbumDownloads, DatabaseStore, LocalAlbum, MediaItem
 
 Cases: localOnly, streamed
 
