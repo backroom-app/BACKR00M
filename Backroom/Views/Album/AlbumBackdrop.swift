@@ -38,9 +38,8 @@ final class DiscBackdropTops {
 struct AlbumBackdrop: UIViewRepresentable {
     let url: URL?
 
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let container = TouchlessView()
         let hosted = configuration(context).makeContentView()
         hosted.frame = container.bounds
         hosted.autoresizingMask = [.flexibleWidth, .flexibleHeight]
@@ -49,7 +48,7 @@ struct AlbumBackdrop: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ container: UIView, context: Context) {
+    func updateUIView(_ container: TouchlessView, context: Context) {
         guard context.coordinator.url != url else { return }
         context.coordinator.url = url
         (container.subviews.first as? UIContentView)?.configuration = configuration(context)

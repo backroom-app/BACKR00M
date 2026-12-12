@@ -42,17 +42,13 @@ extension View {
 }
 
 struct TrailingSwipeMarker: UIViewRepresentable {
-    final class View: UIView {
+    final class View: TouchlessView {
         static func isInside(_ root: UIView) -> Bool {
             root is View || root.subviews.contains { isInside($0) }
         }
     }
 
-    func makeUIView(context: Context) -> View {
-        let view = View()
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    func makeUIView(context: Context) -> View { View() }
 
     func updateUIView(_ view: View, context: Context) {}
 }

@@ -470,15 +470,14 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     let content: Content
     var fitsContent = false
 
-    func sizeThatFits(_ proposal: ProposedViewSize, uiView container: UIView, context: Context) -> CGSize? {
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView container: TouchlessView, context: Context) -> CGSize? {
         guard fitsContent, let hosted = container.subviews.first else { return nil }
         let room = CGSize(width: proposal.width ?? .greatestFiniteMagnitude, height: proposal.height ?? .greatestFiniteMagnitude)
         return hosted.sizeThatFits(room)
     }
 
-    func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let container = TouchlessView()
         container.clipsToBounds = !fitsContent
         let hosted = configuration(context).makeContentView()
         hosted.frame = container.bounds
@@ -488,7 +487,7 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
         return container
     }
 
-    func updateUIView(_ container: UIView, context: Context) {
+    func updateUIView(_ container: TouchlessView, context: Context) {
         (container.subviews.first as? UIContentView)?.configuration = configuration(context)
         grid.register(container, for: id)
     }
@@ -516,9 +515,7 @@ private struct AlbumZoomProbe: UIViewControllerRepresentable {
 
     final class ProbeController: UIViewController {
         override func loadView() {
-            let view = UIView()
-            view.isUserInteractionEnabled = false
-            self.view = view
+            view = TouchlessView()
         }
     }
 }
