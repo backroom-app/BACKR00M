@@ -21,7 +21,7 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 - Queue: `queue`, `queuePosition`, `nowPlaying`
 
 ## Changes
-`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `mirrored` (made only in LibraryState.swift), `remember`, `addedToLibrary`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
+`albums`, `tags`, `downloadTagged`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `forgetSongs`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `mirrored` (made only in LibraryState.swift), `remember`, `addedToLibrary`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
 
 `apply(_:reported:)`: `reported: false` keeps a change out of Queue › Recent; it stays only on Favorite All and the playlist page's swipe until the owner picks always or never. A star tap sends `.favoriteToggled`, which is quiet.
 
