@@ -366,5 +366,21 @@ print -r -- "head: 1111111111111111111111111111111111111111" >> $proof
 out=$(check); expect fail "a proof that names neither a tree nor a parent in this clone does not count" $? "$out" "not made against"
 green=
 
+g reset -q --hard $base
+mkdir -p $t/scripts/tests
+print -r -- '#!/bin/zsh
+print -r -- "FAIL the probe test does not build:"
+print -r -- "scripts/tests/built/main.swift:3:5: error: cannot find '"'"'later'"'"' in scope"
+exit 1' > $t/scripts/tests/built.test.sh
+out=$(red scripts/tests/built.test.sh); expect fail "red refuses a test that fails only because it does not build" $? "$out" "does not build"
+grep -l 'scripts/tests/built.test.sh' $t/.tdd/red/*.txt(N) </dev/null | grep -q . && { print "FAIL: a test that only failed to build got a red record"; fail=1 }
+rm -f $t/scripts/tests/built.test.sh
+print -r -- '#!/bin/zsh
+print -r -- "FAIL: a token made outside the file did not fail with: inaccessible"
+print -r -- "probe.swift:1:31: error: cannot find '"'"'Token'"'"' in scope"
+exit 1' > $t/scripts/tests/named.test.sh
+out=$(red scripts/tests/named.test.sh); expect pass "red accepts a named check that fails while quoting a compiler error" $? "$out"
+rm -f $t/scripts/tests/named.test.sh
+
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail
