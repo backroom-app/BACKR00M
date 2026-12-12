@@ -11,9 +11,11 @@ SKIP_DIRS = ('MCUI', 'Chroma')
 SHARED = 'ToolbarChrome.swift'
 APPLE_ONLY = {'qrcode'}
 
-START = re.compile(r'\.toolbar\s*[({]|\bToolbarItem(Group)?\s*\(|some ToolbarContent\s*\{')
+START = re.compile(r'\.toolbar\s*(\{|\((?!\s*\.(hidden|visible|automatic)\b))|\bToolbarItem(Group)?\s*\(|some ToolbarContent\s*\{')
 NESTED = re.compile(r'\.(popover|sheet|fullScreenCover|alert|confirmationDialog)\s*\(')
 MENU = re.compile(r'\bTopBarMenu\s*\(')
+STRUCT = re.compile(r'\bstruct\s+(\w+)\b[^{]*:[^{]*\b(View|ToolbarContent)\b[^{]*\{')
+NAMED = re.compile(r'\b([A-Z]\w*)\s*\(')
 SYMBOL = re.compile(r'\bTopBar(Button|Menu)\s*\(\s*systemName:\s*([^,]+),')
 
 CLOSE = 'no close X in a top bar: sheets close by swiping down'
@@ -62,16 +64,50 @@ def marks(lines, pattern):
     return on
 
 
-def scan(path):
+def load(path):
     raw = open(path).read().split('\n')
     lines = [clean(x) for x in raw]
-    bar = marks(lines, START)
-    nested = marks(lines, NESTED)
-    menu = marks(lines, MENU)
+    return {'raw': raw, 'lines': lines, 'bar': marks(lines, START),
+            'nested': marks(lines, NESTED), 'menu': marks(lines, MENU), 'hosted': [False] * len(lines)}
+
+
+def structs(files):
+    found = {}
+    for path, f in files.items():
+        for i, line in enumerate(f['lines']):
+            for m in STRUCT.finditer(line):
+                found.setdefault(m.group(1), []).append((path, i, block(f['lines'], i, m.start())))
+    return found
+
+
+def host(files):
+    found = structs(files)
+    queue = []
+    for path, f in files.items():
+        for i, line in enumerate(f['lines']):
+            if f['bar'][i] and not f['nested'][i] and not f['menu'][i]:
+                queue += NAMED.findall(line)
+    seen = set()
+    while queue:
+        name = queue.pop()
+        if name in seen or name not in found:
+            continue
+        seen.add(name)
+        for path, start, end in found[name]:
+            f = files[path]
+            for n in range(start, end + 1):
+                if f['nested'][n] or f['menu'][n]:
+                    continue
+                f['hosted'][n] = True
+                queue += NAMED.findall(f['lines'][n])
+
+
+def scan(f):
+    raw, lines, bar, nested, menu = f['raw'], f['lines'], f['bar'], f['nested'], f['menu']
     out = []
     for i, line in enumerate(lines):
         rules = list(EVERYWHERE)
-        if bar[i] and not nested[i]:
+        if (bar[i] or f['hosted'][i]) and not nested[i]:
             rules += [(r, why) for r, why in BAR_RULES if not (menu[i] and why == BLANK)]
         for rule, why in rules:
             if rule.search(line):
@@ -87,16 +123,19 @@ def scan(path):
     return out
 
 
+files = {}
+for dp, dirs, names in os.walk(root):
+    dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
+    for name in sorted(names):
+        if name.endswith('.swift') and name != SHARED:
+            path = os.path.join(dp, name)
+            files[path] = load(path)
+host(files)
 hits = []
-for dp, dirs, files in os.walk(root):
-    dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
-    for f in sorted(files):
-        if not f.endswith('.swift') or f == SHARED:
-            continue
-        path = os.path.join(dp, f)
-        rel = os.path.relpath(path, root)
-        for n, line, why in scan(path):
-            hits.append((f"{rel}: {line}", f"{rel}:{n}: {line}  ({why})"))
+for path, f in files.items():
+    rel = os.path.relpath(path, root)
+    for n, line, why in scan(f):
+        hits.append((f"{rel}: {line}", f"{rel}:{n}: {line}  ({why})"))
 known = set()
 if not args and os.path.exists(baseline_path):
     known = {l.rstrip('\n') for l in open(baseline_path) if l.strip()}

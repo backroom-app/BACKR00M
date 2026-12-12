@@ -58,6 +58,14 @@ extension Image {
         }
     }
 
+    init(drawnIcon name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight, color: UIColor) {
+        if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight), color: color) {
+            self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
+        } else {
+            self.init(systemName: name)
+        }
+    }
+
     init(menuIcon name: String, color: UIColor? = nil) {
         let config = UIImage.SymbolConfiguration(textStyle: .body, scale: .medium)
         if let drawn = HandIcons.drawn(name, config, color: color ?? .white) {
