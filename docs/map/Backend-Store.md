@@ -499,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Store/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
@@ -621,7 +621,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileName (5 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:31`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:219`
+- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:217`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:55`
 - StoreKey: `Backend/Store/Store.swift:4`
 - String: `Backend/Store/Store.swift:8`
@@ -758,9 +758,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedMoveLog: `Backend/Store/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
 
-### names (5 types)
+### names (6 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
+- ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - SavedFolder: `Backend/Store/SavedFolder.swift:119`
