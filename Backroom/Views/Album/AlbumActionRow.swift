@@ -456,8 +456,8 @@ struct RowUnclip: TouchlessRepresentable {
     }
 
     final class UnclipView: TouchlessView {
-        private var release = ClipRelease<ObjectIdentifier>()
-        private let held = NSHashTable<UIView>.weakObjects()
+        private var hold = ClipHold<UIView>(clips: \.clipsToBounds, parent: { $0.superview },
+                                            isCell: { $0 is UICollectionViewCell || $0 is UITableViewCell })
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
@@ -471,22 +471,17 @@ struct RowUnclip: TouchlessRepresentable {
         }
 
         func putBack() {
-            release.putBack(held.allObjects, id: { ObjectIdentifier($0) }, clip: { $0.clipsToBounds = true })
-            held.removeAllObjects()
+            hold.putBack()
         }
 
         private func unclip() {
-            let chain = ClipRelease<ObjectIdentifier>.chain(from: superview, parent: { $0.superview })
-            let now = release.release(up: chain, link: {
-                ClipRelease<ObjectIdentifier>.Link(id: ObjectIdentifier($0), clips: $0.clipsToBounds,
-                                                   isCell: $0 is UICollectionViewCell || $0 is UITableViewCell)
-            }, unclip: { $0.clipsToBounds = false })
-            for view in now {
-                #if DEBUG
+            #if DEBUG
+            for view in hold.unclip(from: superview) {
                 TouchLog.log("row unclip \(type(of: view)) clipped the glass swell")
-                #endif
-                held.add(view)
             }
+            #else
+            _ = hold.unclip(from: superview)
+            #endif
         }
     }
 }
