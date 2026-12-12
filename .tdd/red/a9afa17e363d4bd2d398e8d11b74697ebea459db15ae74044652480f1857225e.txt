@@ -1,0 +1,10 @@
+test: scripts/tests/build-label.test.sh
+time: 2026-12-12T12:24:23Z
+tree: fbd21cc2c1411d6a99f6e3cfad98bd60f649be4b
+exit: 1
+failure:
+ok: a clean copy is labelled with its commit
+ok: a changed tracked file marks the label dirty
+ok: a Swift file under Backroom that git does not have marks the label dirty
+ok: a stray file outside Backroom and docs/legal leaves the label clean
+FAIL: xcodegen writing the project from project.yml leaves the label clean (the project is made at build time, not a source): the label is 8cfa315+dirty, not 8cfa315

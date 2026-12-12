@@ -350,3 +350,4 @@ scripts/tests/no-lint-switch.test.sh
 scripts/core-release.sh
 scripts/tests/core-release.test.sh
 scripts/tests/library-write.test.sh
+scripts/tests/build-label.test.sh

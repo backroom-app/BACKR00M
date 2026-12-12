@@ -8,9 +8,9 @@ One main-actor `@Observable LibraryState` (Backend/State/LibraryState.swift) hol
 3. Background work (scans, regroups) runs on `Work.background` and comes back through `apply(.albums(...))`.
 4. A renamed or merged album keeps its old id working: `album(id)` and `resolve(id)` follow `renamed`, so an open page lands on the new album.
 5. Only the albums that changed get a new `version(of:)`; `listVersion` moves only when the grid order changes.
-6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply` (`scripts/one-state.sh`; `scripts/one-state.baseline` lists today's sites and only shrinks).
+6. No new library-change notifications, `albumIndexDidChange` listeners, or writes outside `apply`. Playlist and favorite data live in `LibraryShelf`s (Backend/State/LibraryShelf.swift) that are built and changed only with a `LibraryWrite`, a non-copyable token only LibraryState.swift can make and only `LibraryWriter.disk` (private to that file) hands to the stores; the compiler stops every other write (`scripts/tests/library-write.test.sh` on Linux, `scripts/library-write-probes.sh` against the real stores on the Mac). DatabaseStore's tag, merge and entry writes are held by `scripts/one-state.sh`; `scripts/one-state.baseline` pins the sites not moved yet, line by line, and only shrinks.
 
-DatabaseStore is the disk layer behind `apply`: its own tag writes for a song it just downloaded are the one allowed write outside `apply` (the gate skips exactly those).
+DatabaseStore is the disk layer behind `apply`. Writes still outside it, pinned in the baseline: OfflineDownloadManager's tag write for a song it just downloaded (inside the download pipeline, before the repair step), and the entry writes (`DatabaseStore.mutate`, `deleteFromDatabase`, `regenerateDatabase`) from the Queue tab's file rows, the album menu's Delete, the artwork pass and the download repair; they reach the state through the next reload's `.albums`. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside until the cover writes move.
 
 ## Read API
 - Albums: `albumIDs`, `album(id)`, `resolve(id)`, `version(of:)`, `listVersion`
@@ -21,14 +21,18 @@ DatabaseStore is the disk layer behind `apply`: its own tag writes for a song it
 - Queue: `queue`, `queuePosition`, `nowPlaying`
 
 ## Changes
-`albums`, `tags`, `merge`, `unmerge`, `cover`, `favorite`, `favorites`, `remember`, `playlist`, `playlistDeleted`, `playlistItemRemoved`, `playlistArtwork`, `playlists`, `download`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`.
+`albums`, `tags`, `merge`, `unmerge`, `playlistItemRemoved`, `playlistRenamed`, `playlistReordered`, `playlistDeleted`, `playlistCreated`, `playlistItemsAdded`, `playlistItemsMoved`, `playlistArtwork`, `cover`, `favorite`, `favoriteToggled`, `favorites`, `remember`, `playlists`, `downloads`, `queue`, `refreshed`, `downloadBatchFinished`, `albumIndexChanged`. History's Undo and Restore go through `applyHistory(PlaylistHistoryChange)` (async; it returns whether the store could apply it).
+
+`apply(_:reported:)`: `reported: false` keeps a change out of Queue › Recent; it stays only on Favorite All and the playlist page's swipe until the owner picks always or never. A star tap sends `.favoriteToggled`, which is quiet.
+
+Debug builds log `state apply <case> <ms>` for changes over 2 ms. A store change made inside `apply` comes back through `LibraryMirrors` as a nested `apply(.playlists)` or `apply(.favorites)`, so one tap can log an outer and a nested line.
 
 Non-view code that must react to a refresh or a new album index calls `LibraryState.shared.watch(.refreshed / .albumIndexChanged) { ...; return keepWatching }`. Views read the counters in `body`.
 
 ## Who feeds it today
 - `MediaLibrary` is the loader: every published album list goes in as `.albums`.
 - `LibraryMirrors` copies `FavoritesStore`, `PlaylistStore`, `OfflineDownloadManager` and the player queue in as they change.
-- Disk writes in `apply`: tags, merge and favorite. Cover, playlist, download and queue writes stay in their stores until their screens move.
+- Disk writes in `apply` (through `LibraryWriter.disk`): tags, merge, unmerge, favorites, remember, and every playlist write (create, rename, delete, add, remove, reorder, move, artwork, history). The list logic of playlists is `PlaylistBook` (Core); the store publishes, saves and records history. Cover, download and queue writes stay in their stores until their screens move.
 
 ## Moving a screen
 One screen per commit. Switch its copies to ids, read from `LibraryState.shared`, send edits through `apply`, and remove its lines from `scripts/one-state.baseline`.

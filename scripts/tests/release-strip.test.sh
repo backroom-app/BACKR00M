@@ -2,11 +2,14 @@
 here=${0:A:h}/..
 root=${0:A:h}/../..
 t=$(mktemp -d); trap 'rm -rf $t' EXIT
-pbx=$root/Backroom.xcodeproj/project.pbxproj
+pbx=$root/scripts/tests/release-strip/project.pbxproj
 yml=$root/project.yml
 fail=0
 
 out=$(zsh $here/release-strip.sh $pbx $yml) || { print -r -- "FAIL the app's Release build is not fully stripped:"; print -r -- "$out"; fail=1 }
+out=$(zsh $here/release-strip.sh) || { print -r -- "FAIL project.yml's Release build is not fully stripped:"; print -r -- "$out"; fail=1 }
+cp $yml $t/yml-only.yml && perl -0pi -e 's/COPY_PHASE_STRIP: YES/COPY_PHASE_STRIP: NO/' $t/yml-only.yml
+zsh $here/release-strip.sh "" $t/yml-only.yml >/dev/null && { print -r -- "FAIL not caught without a project file: project.yml Release without stripping copied frameworks"; fail=1 }
 
 caught() {
   local what=$1 file=$2 change=$3 original=$pbx

@@ -35,7 +35,7 @@ Backroom/Core/Downloads/DownloadReuse.swift	return soundSame == true	return soun
 Backroom/Core/Shared/BottomStack.swift	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap)	return Lane(minX: leading, maxX: bar.maxX, maxY: top - gap - 1)	BottomStackTests	conversion plant: bottom-stack
 Backroom/Core/History/PlaceNames.swift	let east = min(across, 360 - across) * squeeze	let east = across * squeeze	SessionPlacesTests	conversion plant: session-places
 Backroom/Core/Album/AlbumShelf.swift	if keptNames.contains(key) { continue }	if !keptNames.contains(key) { continue }	AlbumShelfTests	conversion plant: album-shelf
-Backroom/Core/Import/LibraryImportFile.swift	host == "spotify.com" || host.hasSuffix(".spotify.com")	host.hasSuffix("spotify.com")	LibraryImportTests	a look-alike host such as notspotify.com is read as Spotify
+Backroom/Core/Import/LibraryImportFile.swift	labels.suffix(2).joined(separator: ".") == "spotify.com"	host.hasSuffix("spotify.com")	LibraryImportTests	a look-alike host such as notspotify.com is read as Spotify
 Backroom/Core/Import/LibraryImportFile.swift	let host = url.host?.lowercased()	let host = url.host	LibraryImportTests	a Spotify link with capital letters in its host is refused
 Backroom/Core/Library/PageDotsPlacement.swift	if popupOpen && openProgress <= 0 { return 0 }	if popupOpen && openProgress < 0 { return 0 }	PageDotsTests	conversion plant: page-dots
 Backroom/Core/Library/MusicFolderChange.swift	scannedOnce || wasOff	scannedOnce && wasOff	FolderWatchRescanTests	conversion plant: folder-watch-rescan
@@ -328,3 +328,29 @@ Backroom/Core/Create/SocialSongFind.swift	drop: { shelf.invalidate(key) }	drop: 
 Backroom/Core/Create/SocialSongFind.swift	"\(song.artist) \(song.title)"	"\(song.title)"	SocialSongFindTests	rule: the catalog is searched for the artist and the title together (SocialSongFind.query), so another artist's song of that title does not crowd out the right one
 Backroom/Core/Create/SocialSongFind.swift	return songs.first { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) == key }	return songs.first { CatalogMerge.matchKey(title: $0.title, artist: $0.artistName) != key }	SocialSongFindTests	the phone's copy is picked by another song's key
 Backroom/Core/Shared/StoreLookup.swift	case .fresh(let value), .stale(let value): value	case .fresh(let value), .stale(let value): [value].dropFirst().first	StoreLookupTests	a value in hand reads as nothing, so every Store lookup misses
+Backroom/Core/Library/UserPlaylist.swift	return items.filter { seen.insert($0.id).inserted }	return items	UserPlaylistTests	a playlist keeps a song twice
+Backroom/Core/Library/UserPlaylist.swift	guard kept != items else { return false }	guard kept != items else { return true }	UserPlaylistTests	an unchanged playlist reports a change
+Backroom/Core/Library/UserPlaylist.swift	return setItems(listed + items.filter { !moved.contains($0.id) })	return setItems(items.filter { !moved.contains($0.id) } + listed)	UserPlaylistTests	reorder puts the dragged songs last
+Backroom/Core/Library/UserPlaylist.swift	setItems(items.filter { $0.id != itemID })	setItems(items.filter { $0.id == itemID })	UserPlaylistTests	removing a song keeps only that song
+Backroom/Core/Library/PlaylistBook.swift	let playlist = UserPlaylist(id: id, name:	let playlist = UserPlaylist(id: UUID(), name:	PlaylistBookTests	create ignores the id the caller made
+Backroom/Core/Library/PlaylistBook.swift	name: trimmed.isEmpty ? "New Playlist" : trimmed, items: [],	name: name, items: [],	PlaylistBookTests	a new playlist's name is not trimmed
+Backroom/Core/Library/PlaylistBook.swift	guard !trimmed.isEmpty else { return nil }	guard true else { return nil }	PlaylistBookTests	a blank rename empties the name
+Backroom/Core/Library/PlaylistBook.swift	guard playlist.name != trimmed else { return false }	guard true else { return false }	PlaylistBookTests	renaming to the same name records a change
+Backroom/Core/Library/PlaylistBook.swift	playlists.removeAll { $0.id == id }	playlists.removeAll { $0.id != id }	PlaylistBookTests	delete removes every other playlist
+Backroom/Core/Library/PlaylistBook.swift	return items.filter { !existing.contains($0.id) }	return items	PlaylistBookTests	add resolves songs already in the playlist
+Backroom/Core/Library/PlaylistBook.swift	guard source != target, let from	guard let from	PlaylistBookTests	moving onto the same playlist edits it
+Backroom/Core/Library/PlaylistBook.swift	nextFrom.setItems(from.items.filter { !moving.contains($0.id) })	nextFrom.setItems(from.items)	PlaylistBookTests	move leaves the songs in the source
+Backroom/Core/Library/PlaylistBook.swift	match($0) && $0.artworkURL != file	$0.artworkURL != file	PlaylistBookTests	artwork replaces songs the match refused
+Backroom/Core/Library/PlaylistBook.swift	guard next != playlists else { return false }	guard true else { return false }	PlaylistBookTests	unchanged artwork reports a change
+Backroom/Core/Library/PlaylistBook.swift	guard Self.wanted(targets).allSatisfy({ known[$0] != nil }) else { return nil }	guard true else { return nil }	PlaylistBookTests	restore goes ahead with unknown songs
+Backroom/Core/Library/PlaylistBook.swift	next.removeAll { $0.id == id }	next.removeAll { _ in false }	PlaylistBookTests	a nil state leaves the playlist (undoing a create keeps it)
+Backroom/Core/Library/PlaylistBook.swift	var after = before ?? UserPlaylist(	var after = Optional<UserPlaylist>.none ?? UserPlaylist(	PlaylistBookTests	a restored playlist forgets when it was made
+Backroom/Core/Library/PlaylistBook.swift	playlist.updatedAt = now	_ = now	PlaylistBookTests	an edit keeps the old update time
+Backroom/Core/Import/ImportPlaylist.swift	if let id { return (id, false) }	if let id { _ = id }	ImportPlaylistTests	Continue makes a second playlist for the same list
+Backroom/Core/Import/ImportPlaylist.swift	create(made, name)	create(make(), name)	ImportPlaylistTests	the importer creates with one id and adds to another
+Backroom/Core/Import/ImportPlaylist.swift	guard let id, !found.isEmpty else { return }	guard let id else { return }	ImportPlaylistTests	an empty find adds nothing
+Backroom/Core/Import/ImportPlaylist.swift	found.removeAll()	_ = found	ImportPlaylistTests	songs saved once are saved again
+Backroom/Core/Import/LibraryImportFile.swift	let text = link.trimmingCharacters(in: .whitespacesAndNewlines)	let text = link	LibraryImportTests	review W14 L2: a pasted link with a newline loses its id
+Backroom/Core/Import/LibraryImportFile.swift	$0.isASCII && ($0.isLetter || $0.isNumber)	($0.isLetter || $0.isNumber)	LibraryImportTests	review W14 L3: a non-ASCII playlist id is accepted
+Backroom/Core/Import/LibraryImportFile.swift	url.scheme?.lowercased() == "https"	url.scheme != nil	LibraryImportTests	any link scheme is read as Spotify
+Backroom/Core/Import/LibraryImportFile.swift	!labels.contains { $0.isEmpty }	true	LibraryImportTests	a host with an empty label is read as Spotify

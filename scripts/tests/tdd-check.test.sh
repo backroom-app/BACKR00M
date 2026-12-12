@@ -293,7 +293,8 @@ print -r -- 'let x = 1' > $t/Backroom/X.swift
 g add -A && g commit -qm "app code with no test and no trailer"
 out=$(check); expect fail "a commit that changes app code needs a test or a No-test line" $? "$out" "No-test"
 g commit -q --amend -m "app code with no test and no trailer" -m "No-test: a rename only"
-out=$(check); expect pass "app code with a No-test line passes" $? "$out" "a rename only"
+out=$(check); expect pass "app code with a No-test line passes" $? "$out" "No-test: a rename only"
+[[ $out == *"fixed a bug"* ]] && { print -r -- "FAIL: a No-test line is reported as a bug fixed without a test, though the commit may fix no bug: $out"; fail=1 }
 
 g reset -q --hard $base
 newtest n fixed-n
@@ -310,6 +311,76 @@ g add -A && g commit -qm "workflow edited"
 nw=$(git -C $t rev-parse --short HEAD)
 out=$(check); expect pass "a workflow edit passes" $? "$out" "$nw touches .github/workflows/x.yml"
 green=
+
+g reset -q --hard $base
+green=$base
+newtest p fixed-a
+mkdir -p $t/scripts/tests/p
+print -rl -- one two > $t/scripts/tests/p/expect.txt
+g add -A && g commit -qm "p with a fixture"
+print -rl -- one > $t/scripts/tests/p/expect.txt
+g add -A && g commit -qm "fixture line dropped"
+out=$(check); expect fail "a line removed from a test's fixture folder needs a Test-edit" $? "$out" "trailer that names p/expect.txt"
+g commit -q --amend -m "fixture line dropped" -m "Test-edit: expect.txt, a line it no longer needs"
+out=$(check); expect fail "a Test-edit naming only the fixture's file name, not its folder, does not excuse it" $? "$out" "p/expect.txt"
+g commit -q --amend -m "fixture line dropped" -m "Test-edit: p/expect.txt, a line it no longer needs"
+out=$(check); expect pass "a Test-edit naming the fixture's folder and file excuses it" $? "$out"
+print -rl -- one three > $t/scripts/tests/p/expect.txt
+print fixed-a fixed-b fixed-p > $t/src/code.txt
+g add -A && g commit -qm "fixture and code changed, no proof"
+out=$(check); expect fail "a fixture changed with code needs a red proof for its test" $? "$out" "scripts/tests/p.test.sh"
+
+g reset -q --hard $base
+green=$base
+newtest q fixed-q
+mkdir -p $t/scripts/tests/q
+print -r -- data > $t/scripts/tests/q/data.txt
+out=$(red scripts/tests/q.test.sh); expect pass "red records a proof while only the test and its fixture folder differ from HEAD" $? "$out"
+print fixed-a fixed-b fixed-q > $t/src/code.txt
+g add -A && g commit -qm "q fixed with its fixture"
+out=$(check); expect pass "a proof made with the fixture folder covers the test and its folder" $? "$out"
+print -r -- changed > $t/scripts/tests/q/data.txt
+g add -A && g commit -q --amend -m "q fixed, fixture edited after the proof"
+out=$(check); expect fail "a fixture edited after the red proof has no proof" $? "$out" "scripts/tests/q.test.sh"
+green=
+
+g reset -q --hard $base
+green=$base
+newtest r fixed-r
+out=$(red scripts/tests/r.test.sh); expect pass "red record for r" $? "$out"
+grep -q "^tree: $(git -C $t rev-parse HEAD^{tree})$" $t/.tdd/red/*.txt(N) || { print "FAIL: a red proof does not record the tree it was made against"; fail=1 }
+print -r -- other > $t/src/other.txt
+g add src/other.txt && g commit -qm "something else lands between the proof and the fix"
+print fixed-a fixed-b fixed-r > $t/src/code.txt
+g add -A && g commit -qm "r fixed on another parent than its proof"
+out=$(check); expect fail "a proof made against another tree than the fix's parent does not count" $? "$out" "not made against"
+g reset -q --hard HEAD~2
+newtest r fixed-r
+out=$(red scripts/tests/r.test.sh); expect pass "red record for r on the fix's parent" $? "$out"
+print fixed-a fixed-b fixed-r > $t/src/code.txt
+g add -A && g commit -qm "r fixed right on its proof's tree"
+out=$(check); expect pass "a proof made against the fix's parent counts" $? "$out"
+proof=$(grep -l 'scripts/tests/r.test.sh' $t/.tdd/red/*.txt(N) | head -1)
+sed -i '/^tree: /d' $proof
+print -r -- "head: 1111111111111111111111111111111111111111" >> $proof
+out=$(check); expect fail "a proof that names neither a tree nor a parent in this clone does not count" $? "$out" "not made against"
+green=
+
+g reset -q --hard $base
+mkdir -p $t/scripts/tests
+print -r -- '#!/bin/zsh
+print -r -- "FAIL the probe test does not build:"
+print -r -- "scripts/tests/built/main.swift:3:5: error: cannot find '"'"'later'"'"' in scope"
+exit 1' > $t/scripts/tests/built.test.sh
+out=$(red scripts/tests/built.test.sh); expect fail "red refuses a test that fails only because it does not build" $? "$out" "does not build"
+grep -l 'scripts/tests/built.test.sh' $t/.tdd/red/*.txt(N) </dev/null | grep -q . && { print "FAIL: a test that only failed to build got a red record"; fail=1 }
+rm -f $t/scripts/tests/built.test.sh
+print -r -- '#!/bin/zsh
+print -r -- "FAIL: a token made outside the file did not fail with: inaccessible"
+print -r -- "probe.swift:1:31: error: cannot find '"'"'Token'"'"' in scope"
+exit 1' > $t/scripts/tests/named.test.sh
+out=$(red scripts/tests/named.test.sh); expect pass "red accepts a named check that fails while quoting a compiler error" $? "$out"
+rm -f $t/scripts/tests/named.test.sh
 
 [[ $fail -eq 0 ]] && echo "tdd-check: ok"
 exit $fail

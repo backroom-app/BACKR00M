@@ -72,7 +72,13 @@ final class SavedFileTests: XCTestCase {
         let paths = scratch()
         let today = Data("[\n  \"Queen/A Night at the Opera/01 Death on Two Legs.flac\",\n  \"module.tidal:123\"\n]".utf8)
         try today.write(to: paths.url)
-        let file = SavedFile<Set<String>>(url: paths.url, backupURL: paths.backup, format: FavoritesFile.format)
+        let format = SavedFileFormat<Set<String>>(
+            encode: { try FavoritesFile.encode(keys: $0) },
+            decode: { data in
+                guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
+                return keys
+            })
+        let file = SavedFile<Set<String>>(url: paths.url, backupURL: paths.backup, format: format)
         let keys: Set<String> = ["local.Documents/Queen/A Night at the Opera/01 Death on Two Legs.flac", "module.tidal:123"]
         XCTAssertEqual(file.value, keys)
         file.save(keys)
