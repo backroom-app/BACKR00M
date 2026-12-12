@@ -1,0 +1,6 @@
+test: scripts/tests/ci-last-green.test.sh
+time: 2026-12-12T10:31:26Z
+head: c7b9b34cf7701b35b8eedf729fa2a730bb56e409
+exit: 1
+failure:
+FAIL: a GitHub that never answers held the check for 60 s
