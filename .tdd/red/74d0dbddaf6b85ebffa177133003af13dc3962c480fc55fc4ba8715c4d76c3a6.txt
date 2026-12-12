@@ -1,0 +1,10 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-12-12T10:20:56Z
+head: 8516b3ad739a7a799c2ce0334d258a73b889ca33
+exit: 1
+failure:
+FAIL: lag, stutter, freeze, slow, hitch and smooth reports are not logged ('0' of 6 open)
+FAIL: the inbox lag report was not logged ('0' open)
+FAIL: Reopens-bug did not outrank the earlier No-test ('0' open)
+FAIL: a reopened report after an app change gives no reminder: ''
+FAIL: a rerun closed the reopened report again ('0' open)

@@ -28,8 +28,8 @@ private struct CreateSignInView: View {
     @State private var email = CreateService.shared.savedEmail.isEmpty ? Self.pseudoEmail : CreateService.shared.savedEmail
     @State private var showCode = false
     @State private var busy = false
-    @State private var error: String?
-    @State private var notice: String?
+    @State private var error: Notice?
+    @State private var notice: Notice?
     @State private var usePassword = false
     @State private var password = CreateService.shared.savedPassword.isEmpty ? Self.pseudoPassword : CreateService.shared.savedPassword
     @FocusState private var emailFocused: Bool
@@ -373,7 +373,7 @@ private struct PlaceholderArt: View {
 private struct CreateDropsView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var drops: [CreateService.Drop] = []
-    @State private var error: String?
+    @State private var error: Notice?
     @State private var naming = false
     @State private var newTitle = ""
     @State private var confirmDelete = false
@@ -494,18 +494,18 @@ private struct CreateDropsView: View {
     }
 
     private func load() async {
-        do { drops = try await service.drops(); error = nil } catch { self.error = ErrorNotice.text(error) }
+        do { drops = try await service.drops(); error = nil } catch { self.error = Notice.error(error) }
     }
 
     private func create() async {
         let title = newTitle.trimmingCharacters(in: .whitespaces)
         guard !title.isEmpty else { return }
         do { drops.insert(try await service.createDrop(title: title), at: 0) }
-        catch { self.error = ErrorNotice.text(error) }
+        catch { self.error = Notice.error(error) }
     }
 
     private func deleteAccount() async {
-        do { try await service.deleteAccount() } catch { self.error = ErrorNotice.text(error) }
+        do { try await service.deleteAccount() } catch { self.error = Notice.error(error) }
     }
 }
 
@@ -521,7 +521,7 @@ private struct CreateDropView: View {
     @ObservedObject private var player = MusicBackend.shared.player
     @State private var title: String
     @State private var tracks: [CreateService.Track] = []
-    @State private var error: String?
+    @State private var error: Notice?
     @State private var uploading = 0
     @State private var renaming = false
     @State private var draftTitle = ""
@@ -585,7 +585,7 @@ private struct CreateDropView: View {
 
     private func load() async {
         do { tracks = try await CreateService.shared.tracks(in: drop.id); error = nil }
-        catch { self.error = ErrorNotice.text(error) }
+        catch { self.error = Notice.error(error) }
     }
 
     private func rename() async {
@@ -595,7 +595,7 @@ private struct CreateDropView: View {
             try await CreateService.shared.renameDrop(drop.id, to: new)
             title = new
             onRename(new)
-        } catch { self.error = ErrorNotice.text(error) }
+        } catch { self.error = Notice.error(error) }
     }
 
     private func pickFiles() {

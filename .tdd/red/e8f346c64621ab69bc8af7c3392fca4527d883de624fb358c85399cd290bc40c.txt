@@ -1,0 +1,19 @@
+test: scripts/tests/bug-words.test.sh
+time: 2026-12-12T13:05:43Z
+head: b153b4542a00c025fa890925427896f8388af621
+exit: 1
+failure:
+FAIL the bug hook does not log these speed reports (review c, L1: every sentence the hook counted on Dec 12 counts, and when unsure it counts):
+  there's a bit of delay / lag when opening the search. I think it's because of like the way the keyboard is like rendered or something.
+  online covers load slowly
+  search opens with a lag
+  album pages load slow
+  the swipe has a hitch at the start
+  there's a freeze when i rotate the phone
+  lag when swiping to settings
+  it's way slower now
+  there's lag on the stats page
+  Search opens with a lag
+  Online covers load slowly
+  there's a delay before a song starts
+  the artist page takes forever to load

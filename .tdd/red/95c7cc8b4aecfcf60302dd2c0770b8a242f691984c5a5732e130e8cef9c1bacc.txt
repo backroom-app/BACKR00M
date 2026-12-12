@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-12T16:09:58Z
+tree: 96f5a802fa43d0b90e41350fe7bb28240927ae7e
+exit: 1
+failure:
+✔ Test sayingNoAfterTurningTheSwitchOnSaysWhy() passed after 0.001 seconds.
+✔ Test aFixAFewMinutesOldStillCounts() passed after 0.001 seconds.
+✘ Test anAnswerWhileLocatingAsksForNoSecondFix() recorded an issue at SessionPlaceStepsTests.swift:91:9: Expectation failed: (steps.answered(.allowed) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ the locate already asked for serves the session
+✘ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() recorded an issue at SessionPlaceStepsTests.swift:55:9: Expectation failed: (steps.find(end: true, for: second, at: now.addingTimeInterval(60), access: .allowed, on: true, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ another session waits for the fix already asked for (review M12)
+✔ Test switchingOnWhileRefusedForgetsTheWaitingSessions() passed after 0.002 seconds.
+✔ Test aFailedFixForgetsTheWaitingSessions() passed after 0.002 seconds.
+✘ Test aFindWhileLocatingAsksForNoSecondFix() recorded an issue at SessionPlaceStepsTests.swift:69:9: Expectation failed: (steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ one fix is asked for at a time; the second session waits for it (review M12)
+✔ Test theSessionThatAsksKeepsItsStartPlace() passed after 0.002 seconds.
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.002 seconds.
+✔ Test aPassingFailureWithTheSwitchOffAsksNothing() passed after 0.002 seconds.
+✔ Test turningTheSwitchOffStopsTheLocationAsk() passed after 0.002 seconds.
+✔ Test aPromptAnsweredAfterTheSwitchWentOffChangesNothing() passed after 0.002 seconds.
+✔ Test aRawLocationUnknownTriesAgain() passed after 0.002 seconds.
+✘ Test aFailureOrTheSwitchEndsTheLocate() recorded an issue at SessionPlaceStepsTests.swift:79:9: Expectation failed: (steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ while that second try runs, nothing more is asked for
+✔ Test passingFailuresGiveUpAfterTwoTries() passed after 0.002 seconds.
+✔ Test theSwitchOnAsksAndOffStops() passed after 0.002 seconds.
+✔ Test turningTheSwitchOffAndOnStartsTheTriesAgain() passed after 0.002 seconds.
+✔ Test aPassingFailureWithNothingWaitingAsksNothing() passed after 0.002 seconds.
+✔ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() passed after 0.002 seconds.
+✔ Test sayingNoToTheFirstSessionTurnsTheSwitchOffQuietly() passed after 0.002 seconds.
+✔ Test turningTheSwitchOffStopsTheRetries() passed after 0.002 seconds.
+✔ Test aFixTriesAgainFromTheStart() passed after 0.002 seconds.
+✔ Test aFixFromAnHourBeforeTheSessionNamesNothing() passed after 0.002 seconds.
+✔ Test onlyLocationUnknownFromCoreLocationPasses() passed after 0.002 seconds.
+✔ Test aLateFixSkipsSessionsThatWaitedTooLong() passed after 0.002 seconds.
+✔ Test allowedSessionsTakeOneFixEach() passed after 0.002 seconds.
+✔ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() passed after 0.002 seconds.
+✔ Test oneAskForSessionsWaitingOnIt() passed after 0.002 seconds.
+✔ Test aPassingFailureTriesAgainAndKeepsTheSessions() passed after 0.002 seconds.
+✔ Test aPassingFailureAfterLeavingTheAppAsksNothing() passed after 0.002 seconds.
+✘ Test anAnswerWhileLocatingAsksForNoSecondFix() failed after 0.002 seconds with 1 issue.
+✘ Test aFindWhileLocatingAsksForNoSecondFix() failed after 0.002 seconds with 1 issue.
+✘ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() failed after 0.002 seconds with 1 issue.
+✘ Test aFailureOrTheSwitchEndsTheLocate() failed after 0.002 seconds with 1 issue.
+✘ Suite SessionPlaceStepsTests failed after 0.003 seconds with 4 issues.
+✘ Test run with 30 tests in 1 suite failed after 0.003 seconds with 4 issues.

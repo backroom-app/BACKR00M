@@ -34,4 +34,11 @@ struct ModuleRankTests {
         #expect(ModuleRank.ordered(installed, saved: ["b", "a", "b"], streaming: true) == ["b", "a"],
                 "a module saved twice shows one row (review K10)")
     }
+
+    @Test func aYouTubeShapedNameIsFoundInAnyLetterCase() {
+        #expect(ModuleRank.isYouTubeShaped("YouTube-Music-Plus"), "a module named with capitals is still YouTube-shaped (review2-6)")
+        #expect(ModuleRank.isYouTubeShaped("My-YTM"))
+        #expect(!ModuleRank.isYouTubeShaped("soundcloud"))
+        #expect(ModuleRank.ordered(["a", "YouTube-Music-Plus"], saved: [], streaming: true) == ["YouTube-Music-Plus", "a"], "so it leads the streaming order")
+    }
 }

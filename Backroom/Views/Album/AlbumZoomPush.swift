@@ -464,7 +464,7 @@ private struct AlbumTileTouch: UIGestureRecognizerRepresentable {
     }
 }
 
-private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
+private struct AlbumZoomSource<Content: View>: TouchlessRepresentable {
     let id: String
     let grid: AlbumZoomGrid
     let content: Content
@@ -500,22 +500,16 @@ private struct AlbumZoomSource<Content: View>: UIViewRepresentable {
     }
 }
 
-private struct AlbumZoomProbe: UIViewControllerRepresentable {
+private struct AlbumZoomProbe: TouchlessControllerRepresentable {
     let grid: AlbumZoomGrid
 
-    func makeUIViewController(context: Context) -> ProbeController {
-        let probe = ProbeController()
+    func makeUIViewController(context: Context) -> TouchlessController {
+        let probe = TouchlessController()
         grid.probe = probe
         return probe
     }
 
-    func updateUIViewController(_ probe: ProbeController, context: Context) {
+    func updateUIViewController(_ probe: TouchlessController, context: Context) {
         grid.probe = probe
-    }
-
-    final class ProbeController: UIViewController {
-        override func loadView() {
-            view = TouchlessView()
-        }
     }
 }
