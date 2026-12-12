@@ -131,7 +131,7 @@ lint	one_song_row	old	47224973
 lint	no_custom_row_chevron	old	47224973	
 lint	one_setting_row	old	47224973	
 lint	no_leak_wording	old	47224973	
-lint	one_accent_name	final	A7	restored: deleting it lost a redeclared themeRed or storedAccent; rung 5 by design (a name, not a type)
+lint	one_accent_name	final	51bf2779	restored: deleting it lost a redeclared themeRed or storedAccent; rung 5 by design (a name, not a type)
 lint	no_green_tint	old	47224973	
 lint	no_hidden_scroll_blur	old	47224973	
 lint	one_glass_presentation_background	old	47224973	
@@ -469,3 +469,4 @@ test	scripts/tests/must-not-compile.test.sh	new	7557e15e
 guard	scripts/must-not-compile-ios.sh	new	7557e15e	tool, Mac list: the same snippets against the iOS Simulator SDK
 lint	no_qualified_system_name	new	4794c999	closes the module-qualified door around the rung-3 shadows
 lint	np_host_fence	new	A4	replaces scripts/np-host-fence.sh
+lint	no_qualified_crypto_name	new	A8	split from no_qualified_system_name so each module family has exactly the old guards' allowed files
