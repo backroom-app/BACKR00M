@@ -81,6 +81,7 @@ struct LibraryWriter: Sendable {
     let playlistHistory: @MainActor @Sendable (PlaylistHistoryChange) async -> Bool
     let restoreRows: @Sendable ([MediaItem]) -> Void
     let deleteRows: @Sendable (Set<String>) -> Void
+    let missingSongs: @Sendable () -> [MediaItem]
     let rescan: @MainActor @Sendable () async -> Void
     let override: @Sendable (MediaItem) -> DatabaseStore.TagOverride?
     let reload: @MainActor @Sendable () async -> Void
@@ -102,6 +103,7 @@ struct LibraryWriter: Sendable {
          playlistHistory: @escaping @MainActor @Sendable (PlaylistHistoryChange) async -> Bool,
          restoreRows: @escaping @Sendable ([MediaItem]) -> Void,
          deleteRows: @escaping @Sendable (Set<String>) -> Void,
+         missingSongs: @escaping @Sendable () -> [MediaItem],
          rescan: @escaping @MainActor @Sendable () async -> Void,
          override: @escaping @Sendable (MediaItem) -> DatabaseStore.TagOverride?,
          reload: @escaping @MainActor @Sendable () async -> Void,
@@ -124,6 +126,7 @@ struct LibraryWriter: Sendable {
         self.playlistHistory = playlistHistory
         self.restoreRows = restoreRows
         self.deleteRows = deleteRows
+        self.missingSongs = missingSongs
         self.rescan = rescan
         self.override = override
         self.reload = reload
@@ -179,6 +182,7 @@ struct LibraryWriter: Sendable {
             if !rows.isEmpty { DatabaseStore.addToLibrary(rows) }
         },
         deleteRows: { ids in DatabaseStore.deleteFromDatabase(itemIDs: ids) },
+        missingSongs: { DatabaseStore.missingTracks() },
         rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         override: { DatabaseStore.tagOverride(for: $0) },
         reload: {
@@ -229,6 +233,7 @@ fileprivate final class LibraryFields {
     var refreshes: Int = 0
     var downloadBatches: Int = 0
     var albumIndexes: Int = 0
+    var missingSongs: [MediaItem] = []
 }
 
 extension LibraryFields: CustomReflectable {
@@ -271,6 +276,7 @@ final class LibraryState {
     var refreshes: Int { fields.refreshes }
     var downloadBatches: Int { fields.downloadBatches }
     var albumIndexes: Int { fields.albumIndexes }
+    var missingSongs: [MediaItem] { fields.missingSongs }
     var mergeRecords: [DatabaseStore.MergeRecord] { fields.mergeRecords ?? DatabaseStore.loadMergeRecords() }
 
     @ObservationIgnored private let fields = LibraryFields()
@@ -278,6 +284,7 @@ final class LibraryState {
     @ObservationIgnored private var libraryIDByKey: [String: String] = [:]
     @ObservationIgnored private var songPlace: [String: Int] = [:]
     @ObservationIgnored private let writer: LibraryWriter
+    @ObservationIgnored private var missingCheck = 0
     #if DEBUG
     @ObservationIgnored private var launchLogged = false
     #endif
@@ -316,6 +323,11 @@ final class LibraryState {
 
     func isFavorite(_ songID: String) -> Bool {
         favorites.contains(FavoritesStore.stableKey(songID))
+    }
+
+    var recentAlbums: [LocalAlbum] {
+        let list = albumIDs.compactMap { albums[$0] }
+        return LibraryLists.newestFirst(list) { $0.tracks }.map { list[$0] }
     }
 
     var favoriteSongs: [MediaItem] {
@@ -407,6 +419,7 @@ final class LibraryState {
             rescanAfterRows()
         case .albumDeleted(let ids):
             writer.deleteRows(ids)
+            dropMissing(ids)
             rescanAfterRows()
         case .queue(let items, let position):
             keep(items)
@@ -515,6 +528,22 @@ final class LibraryState {
         fields.favorites = next.keys
         fields.favoriteOrder = next.order
         writer.moveFavorites(ids, copy)
+    }
+
+    private func dropMissing(_ ids: Set<String>) {
+        let left = missingSongs.filter { !ids.contains($0.id) }
+        if left != missingSongs { fields.missingSongs = left }
+    }
+
+    private func findMissing() {
+        missingCheck += 1
+        let check = missingCheck
+        let find = writer.missingSongs
+        Task { @MainActor in
+            let missing = await Work.background { find() }
+            guard check == self.missingCheck, self.missingSongs != missing else { return }
+            self.fields.missingSongs = missing
+        }
     }
 
     private func keep(_ items: [MediaItem]) {
@@ -653,6 +682,7 @@ final class LibraryState {
             order.append(album.id)
         }
         commit(next, order: order)
+        findMissing()
         #if DEBUG
         if !launchLogged, !list.isEmpty {
             launchLogged = true
