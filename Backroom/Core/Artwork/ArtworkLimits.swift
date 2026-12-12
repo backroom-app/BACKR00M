@@ -53,7 +53,7 @@ enum ArtworkLimits {
             self.albumID = albumID
         }
 
-        func shows(album: String?, address: String?, storeID: String?) -> Bool {
+        func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool {
             !songs.isDisjoint(with: Self.marks(album: album, address: address, storeID: storeID))
         }
 
