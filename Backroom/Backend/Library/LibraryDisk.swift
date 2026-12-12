@@ -1,7 +1,7 @@
 import Foundation
 
 extension LibraryFiles {
-    static let disk = LibraryFiles(
+    static let disk = startingSearch(LibraryFiles(
         isLoaded: { MediaLibrary.shared.isFullyLoaded },
         isScanning: { MediaLibrary.shared.isScanning },
         loaded: { await MediaLibrary.shared.ready() },
@@ -47,5 +47,16 @@ extension LibraryFiles {
         },
         emptyArchive: { try? LibraryScanner.emptyArchive() },
         removeEmptiedFolder: { folder in _ = LibraryScanner.removeEmptiedFolder(folder) },
-        importItem: { file in try await LibraryScanner.importAnyItem(from: file) })
+        importItem: { file in try await LibraryScanner.importAnyItem(from: file) },
+        search: { text in LocalSearchIndex.shared.ranked(text) }))
+}
+
+extension LibraryFiles {
+    private static func startingSearch(_ files: LibraryFiles) -> LibraryFiles {
+        Task { @MainActor in
+            await files.loaded()
+            _ = LocalSearchIndex.shared
+        }
+        return files
+    }
 }
