@@ -114,7 +114,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:728`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:726`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -122,12 +122,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:353`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:276`
+- LibraryState: `Backend/State/LibraryState.swift:292`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:348`
+- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
 - LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
-- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:409`
+- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:254`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
 - ScrobbleItem: `Core/Models/MusicModels.swift:183`
@@ -197,23 +197,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - SongShown: `Core/SongState/SongState.swift:38`
 
-### download (3 types)
+### download (4 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:482`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:484`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### favorites (5 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:246`
+- LibraryState: `Backend/State/LibraryState.swift:262`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:300`
+- LibraryState: `Backend/State/LibraryState.swift:316`
 - SongShown: `Core/SongState/SongState.swift:44`
 
 ### key (25 types)
@@ -285,7 +286,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
-- LibraryState: `Backend/State/LibraryState.swift:322`
+- LibraryState: `Backend/State/LibraryState.swift:338`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)

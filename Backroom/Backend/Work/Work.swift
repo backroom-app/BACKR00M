@@ -2,6 +2,7 @@ import Dispatch
 import Foundation
 
 typealias Newest = NewestAnswer
+typealias NewestByKey<Key: Hashable & Sendable> = NewestAnswerByKey<Key>
 
 enum Work {
     static let io = Lane("backroom.io")
