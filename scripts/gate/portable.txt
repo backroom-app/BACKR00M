@@ -280,6 +280,7 @@ scripts/hand-icons-one-path.sh
 scripts/tests/hand-icons-one-path.test.sh
 scripts/tests/hand-icons-even.test.sh
 scripts/tests/hand-icons-big.test.sh
+scripts/tests/no-scaled-up-text.test.sh
 scripts/social-look.sh
 scripts/tests/social-look.test.sh
 scripts/song-menu-one-path.sh

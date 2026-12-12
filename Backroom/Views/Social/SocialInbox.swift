@@ -43,8 +43,7 @@ struct SocialReactionSheet: View {
                         Button { SocialPlay.play(reaction.song) } label: {
                             SocialCover(song: reaction.song, side: Design.Social.reactionSheetCover)
                                 .overlay {
-                                    SocialStampView(stamp: reaction.stamp, font: .system(.largeTitle).width(.expanded))
-                                        .scaleEffect(2)
+                                    SocialStampView(stamp: reaction.stamp, font: .system(size: Design.Social.reactionSheetStamp))
                                 }
                         }
                         .buttonStyle(.plain)
