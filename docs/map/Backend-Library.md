@@ -903,8 +903,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (6 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:200`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
@@ -1176,7 +1176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (9 types)
 
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:211`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`

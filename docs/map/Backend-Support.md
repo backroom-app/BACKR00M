@@ -1,13 +1,14 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 10 files, 25 types, 153 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 11 files, 27 types, 158 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Library (3), Backend-Work (3), Backend-Store (2), Backend-Artwork (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Backend-Artwork (1), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Artwork (4), App (3), Backend-Library (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-SavedData (2), Backend-Search (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: Backend-Artwork (5), App (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
+- `Backend/Support/BoundedFetch.swift`: BoundedFetch, BoundedFetch.Answer
 - `Backend/Support/DebugSnapshot.swift`: DebugSnapshot
 - `Backend/Support/DiskSpace.swift`: DiskSpace
 - `Backend/Support/KeyWindow.swift`: UIApplication (extension)
@@ -160,6 +161,29 @@ Uses: DiskSpace, LibraryScanner, StorageBreakdown, StorageCategory, Store, Store
 
 - `static var cached: StorageBreakdown?` (Backend/Support/StorageBreakdown.swift:113)
 - `static func current(remeasure: Bool = false) async -> StorageBreakdown?` (Backend/Support/StorageBreakdown.swift:117)
+
+### BoundedFetch (enum)
+
+Declared: `Backend/Support/BoundedFetch.swift:3`
+
+Used by 3 files: `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 1
+
+Uses: BoundedIntake, Locked
+
+- `static func data(for request: URLRequest, limit: Int) async -> Data?` (Backend/Support/BoundedFetch.swift:10)
+- `static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer` (Backend/Support/BoundedFetch.swift:14)
+
+### BoundedFetch.Answer (struct)
+
+Declared: `Backend/Support/BoundedFetch.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: BoundedIntake, Locked
+
+- `let outcome: BoundedIntake.Outcome` (Backend/Support/BoundedFetch.swift:5)
+- `let status: Int?` (Backend/Support/BoundedFetch.swift:6)
+- `let contentRange: String?` (Backend/Support/BoundedFetch.swift:7)
 
 ### CacheBook (enum)
 
@@ -420,8 +444,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (6 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:200`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
@@ -458,6 +482,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Lantern: `Backend/Support/Lantern+Device.swift:40`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
+
+### answer (2 types)
+
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
+- Store: `Backend/Store/Cache.swift:119`
 
 ### at (12 types)
 
@@ -497,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -553,6 +582,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
+
+### data (5 types)
+
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
+- BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
+- FileDefaults: `Backend/Settings/FileDefaults.swift:67`
+- ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
 ### delete (4 types)
 
@@ -752,8 +789,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:176`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -773,6 +810,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
+
+### outcome (4 types)
+
+- ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
+- LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 
 ### raised (2 types)
 
@@ -940,8 +984,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:188`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
@@ -974,7 +1018,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
 - AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
-- ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
+- BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`

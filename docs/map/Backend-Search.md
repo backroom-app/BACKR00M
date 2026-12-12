@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 301 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (6), Core-Shared (5), Backend-Library (4), Backend-SavedData (2), Backend-Settings (2), Backend-Support (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Artwork (1), Core-Modules (1), Views-Trackers (1).
+Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Core-Models (8), Backend-Work (7), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -311,12 +311,12 @@ Declared: `Backend/Search/ArtistPhotos.swift:4`
 
 Used by 2 files: `Views/Artist/ArtistPhotoView.swift` 3, `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, ArtworkDownload, ArtworkLimits, CatalogMerge, Covers, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, Work
+Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, BoundedFetch, CatalogMerge, Covers, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, Work
 
-- `static func cached(_ name: String) -> URL?` (Backend/Search/ArtistPhotos.swift:19)
-- `static func credit(_ name: String) -> String?` (Backend/Search/ArtistPhotos.swift:23)
-- `static func photo(_ name: String) async -> URL?` (Backend/Search/ArtistPhotos.swift:29)
-- `static func finds(of name: String) -> AsyncStream<URL>` (Backend/Search/ArtistPhotos.swift:41)
+- `static func cached(_ name: String) -> URL?` (Backend/Search/ArtistPhotos.swift:20)
+- `static func credit(_ name: String) -> String?` (Backend/Search/ArtistPhotos.swift:24)
+- `static func photo(_ name: String) async -> URL?` (Backend/Search/ArtistPhotos.swift:30)
+- `static func finds(of name: String) -> AsyncStream<URL>` (Backend/Search/ArtistPhotos.swift:42)
 
 ### AudioQuality (enum)
 
@@ -959,7 +959,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:839`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:19`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:169`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -995,7 +995,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:11`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:104`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:23`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:24`
 
 ### curator (2 types)
 
@@ -1221,8 +1221,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:176`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - FreezeLog: `Debug/FreezeLog.swift:8`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
@@ -1298,7 +1298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### photo (3 types)
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:138`, `Core/Search/ArtistPhotoRules.swift:143`, `Core/Search/ArtistPhotoRules.swift:148`
-- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:29`
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:30`
 - TrackerArtistPhotos: `Views/Trackers/TrackerArtistPhotos.swift:6`
 
 ### plain (3 types)

@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 182 · Covers 16 · Cache 0 · Threads 23 · Downloads 10 (total 231)
+Loose ends: Song state 0 · Library 182 · Covers 13 · Cache 0 · Threads 23 · Downloads 10 (total 228)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.
 
@@ -191,7 +191,7 @@ Used by 52 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 
 Front door `Backroom/Backend/Artwork/Covers.swift`; folders `Backroom/Backend/Artwork`, `Backroom/Core/Artwork`: which picture a song shows and the picture itself (cache writer).
 
-Loose ends: 16 (4 of them in screen files, 11 files).
+Loose ends: 13 (4 of them in screen files, 9 files).
 
 ### Front door
 
@@ -249,9 +249,7 @@ Used by 37 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 - `Backend/Library/MediaLibrary.swift` (1): ArtworkStore
 - `Backend/Library/OfflineDownloadManager.swift` (1): ArtworkStore
 - `Backend/Library/PlayHistoryStore.swift` (1): ArtworkStore
-- `Backend/Playback/RangedDownload.swift` (1): ArtworkDownload
 - `Backend/Search/AlbumFactsStore.swift` (1): ArtworkStore
-- `Backend/Search/ArtistPhotos.swift` (2): ArtworkDownload, ArtworkLimits
 - `Views/Album/AlbumEditPanel.swift` (2): ArtworkLimits, ImageStore
 - `Views/NowPlaying/AppleBackdropView.swift` (2): ImageKey, ImageStore
 
@@ -339,7 +337,6 @@ Used by 81 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 ### Loose ends
 
 - `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
-- `Backend/Artwork/ArtworkDownload.swift` (1): Locked
 - `Backend/Artwork/ImageStore.swift` (1): Locked
 - `Backend/Artwork/LyricVideoRenderer.swift` (1): Locked
 - `Backend/Artwork/LyricVideoStore.swift` (1): Locked
@@ -354,6 +351,7 @@ Used by 81 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 - `Backend/SavedData/AppDataRegistry.swift` (1): Locked
 - `Backend/SavedData/SavedFile.swift` (1): Locked
 - `Backend/SavedData/SavedFolder.swift` (1): Locked
+- `Backend/Support/BoundedFetch.swift` (1): Locked
 - `Backend/Support/KeychainStore.swift` (1): Locked
 - `Backend/Support/WorkActivity.swift` (1): Locked
 - `Debug/FreezeLog.swift` (1): Locked
