@@ -1289,8 +1289,13 @@ struct NowPlayingView: View {
             }
             if found == nil, tallCoverURL != nil, isOpen {
                 // Tall -> static: crossfade, then drop the video.
-                withAnimation(Self.coverSwap) { tallExiting = true }
-                try? await Task.sleep(nanoseconds: 400_000_000)
+                await withCheckedContinuation { faded in
+                    withAnimation(Self.coverSwap, completionCriteria: .removed) {
+                        tallExiting = true
+                    } completion: {
+                        faded.resume()
+                    }
+                }
                 guard !Task.isCancelled else { return }
                 tallCoverURL = nil
                 tallExiting = false
@@ -1489,8 +1494,7 @@ struct NowPlayingView: View {
                 retreating = true
                 withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) {
                     oldSlide = 0
-                }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                } completion: {
                     guard !skipGate.dragging, skipGate.dragDirection == nil else { return }
                     skipGate.lastArmedDirection = nil
                     retreating = false
