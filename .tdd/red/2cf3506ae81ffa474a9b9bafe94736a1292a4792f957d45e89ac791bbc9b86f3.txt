@@ -1,0 +1,20 @@
+test: scripts/tests/library-write.test.sh
+time: 2026-12-12T11:28:54Z
+head: 3b0a3d10ce8b2ff85575a829000a9348ba9a8701
+exit: 1
+failure:
+ok: the harness builds
+FAIL: a token made outside LibraryState.swift did not fail with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+/tmp/tmp.8eRTN3DKhW/probe.swift:1:31: error: cannot find 'LibraryWrite' in scope
+  |                               `- error: cannot find 'LibraryWrite' in scope
+FAIL: a token made by an initializer added in another file did not fail with: return from initializer without initializing all stored properties
+/tmp/tmp.8eRTN3DKhW/probe.swift:1:11: error: cannot find type 'LibraryWrite' in scope
+  |           `- error: cannot find type 'LibraryWrite' in scope
+FAIL: a token made by an initializer that sets the seal did not fail with: 'sealed' is inaccessible due to 'private' protection level
+/tmp/tmp.8eRTN3DKhW/probe.swift:1:11: error: cannot find type 'LibraryWrite' in scope
+  |           `- error: cannot find type 'LibraryWrite' in scope
+FAIL: a token kept in a global did not fail with: 'LibraryWrite' initializer is inaccessible due to 'fileprivate' protection level
+/tmp/tmp.8eRTN3DKhW/probe.swift:1:38: error: cannot find 'LibraryWrite' in scope
+  |                                      `- error: cannot find 'LibraryWrite' in scope
+FAIL: PlaylistStore methods that are not reads and take no LibraryWrite (a write takes the token; a read joins this test's list for PlaylistStore): add, applyHistory, create, delete, move, remove, rename, reorder, replaceArtwork
+FAIL: FavoritesStore methods that are not reads and take no LibraryWrite (a write takes the token; a read joins this test's list for FavoritesStore): remember, toggle
