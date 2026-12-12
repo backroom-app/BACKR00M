@@ -1,5 +1,6 @@
 import re,sys,os
-SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|(?<![\w.])(?<!func )contextMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
+SYSTEM=re.compile(r'(\.toolbar\b|ToolbarItem|\.alert\(|confirmationDialog\(|\bMenu\s*[({]|(?<![\w.])contextMenu\s*[({]|\.contextMenu|\.swipeActions|removeDownloadsDialog)')
+OWN_MENU=re.compile(r'\bfunc\s+contextMenu\b')
 BTN=re.compile(r"(?<![A-Za-z])Button\s*(\(\s*\"|\(\s*action:|\{)")
 TEXT_LABEL=re.compile(r"(\)\s*\{|label:\s*\{)\s*Text\(")
 def clean(line):
@@ -10,7 +11,7 @@ def scan(path):
     depth=0; out=[]
     for i,line in enumerate(src):
         code=clean(line)
-        sysline=bool(SYSTEM.search(code))
+        sysline=bool(SYSTEM.search(OWN_MENU.sub('func _',code)))
         insys=any(s for _,s in stack) or sysline
         m=BTN.search(code)
         if m and not insys:
