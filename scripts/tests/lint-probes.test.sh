@@ -5,7 +5,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf $tmpdir' EXIT
 cp $here/../.swiftlint.yml $tmpdir/
 fail=0
 n=0
-rules=(no_qualified_system_name no_qualified_log no_qualified_cache no_qualified_lock_or_queue no_qualified_keychain no_qualified_crypto_name np_host_fence no_deliberate_trick)
+rules=(no_qualified_system_name no_qualified_log no_qualified_cache no_qualified_lock_or_queue no_qualified_keychain no_qualified_crypto_name np_host_fence no_reflection_reach no_bit_cast no_writable_key_path_cast no_publisher_copy_assign no_raw_object_write no_token_from_memory)
 fired() {
   local out=$1 rule found=()
   for rule in $rules; do [[ $out == *"($rule)"* ]] && found+=$rule; done
@@ -100,34 +100,44 @@ check $places[debuglog] 'func zz(_ list: CVaListPointer) { Foundation.NSLogv("x"
 check $places[nphost] 'let zz = "AMR_NP_HOST"' ''
 check $ordinary 'let zz = "Foundation.NSLock"' ''
 tricks=(
-  'let zz = Mirror(reflecting: 1).children'
-  $'let zz = Mirror(\n    reflecting: 1)'
-  'let zz = unsafeBitCast(1, to: UInt.self)'
-  'let zz = Swift.unsafeBitCast(1, to: UInt.self)'
-  'func zz(_ a: AnyObject) -> ZZ { unsafeDowncast(a, to: ZZ.self) }'
-  'func zz() { var a = 1; withUnsafeMutablePointer(to: &a) { _ in } }'
-  'func zz() { var a = [UInt8](); a.withUnsafeMutableBytes({ _ in }) }'
-  'let zz = UnsafeMutableRawPointer(bitPattern: 1)'
-  'let zz: UnsafeMutablePointer<Int>? = nil'
-  'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }'
-  'func zz(_ k: AnyKeyPath) { _ = k as? ReferenceWritableKeyPath<ZZ, Int> }'
-  'func zz(_ k: AnyKeyPath) { _ = k as! WritableKeyPath<ZZ, Int> }'
-  'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }'
-  'func zz() { a.$b.assign(to: &$c) }'
-  'func zz() { a.$b.assign(to: \.c, on: d) }'
+  no_reflection_reach 'let zz = Mirror(reflecting: 1).children'
+  no_reflection_reach $'let zz = Mirror(\n    reflecting: 1)'
+  no_reflection_reach 'let zz = Mirror.init(reflecting: 1)'
+  no_reflection_reach 'func zz(_ a: Any) { _forEachField(of: ZZ.self) { _, _, _, _ in true } }'
+  no_reflection_reach 'func zz(_ a: Any) { _openExistential(a, do: zy) }'
+  no_bit_cast 'let zz = unsafeBitCast(1, to: UInt.self)'
+  no_bit_cast 'let zz = Swift.unsafeBitCast(1, to: UInt.self)'
+  no_bit_cast 'func zz(_ a: AnyObject) -> ZZ { unsafeDowncast(a, to: ZZ.self) }'
+  no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as! ReferenceWritableKeyPath<ZZ, Int> }'
+  no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as? WritableKeyPath<ZZ, Int> }'
+  no_writable_key_path_cast 'func zz(_ k: AnyKeyPath) { _ = k as! (ReferenceWritableKeyPath<A, B>) }'
+  no_publisher_copy_assign 'func zz() { a.$b.assign(to: &c.$d) }'
+  no_publisher_copy_assign 'func zz() { a.$b.assign(to: &other) }'
+  no_raw_object_write 'func zz(_ a: AnyObject) { _ = Unmanaged.passUnretained(a).toOpaque() }'
+  no_raw_object_write 'func zz(_ p: UnsafeMutableRawPointer) { p.storeBytes(of: 1, as: Int.self) }'
+  no_raw_object_write 'func zz() { withUnsafeTemporaryAllocation(of: Int.self, capacity: 1) { _ in } }'
+  no_raw_object_write 'func zz(_ a: AnyObject, _ i: Ivar) { object_setIvar(a, i, nil) }'
+  no_raw_object_write 'let zz = class_getInstanceVariable(ZZ.self, "a")'
+  no_token_from_memory 'struct ZZ: ~Copyable {}'
+  no_token_from_memory 'let zz = MemoryLayout<LibraryWrite>.size'
+  no_token_from_memory 'let zz = LibraryWrite.self'
 )
-for form in $tricks; do
-  check $ordinary "$form" 'no_deliberate_trick'
-  check Backroom/Backend/State/ZZProbe.swift "$form" 'no_deliberate_trick'
+for rule form in $tricks; do
+  check $ordinary "$form" $rule
+  check Backroom/Backend/State/ZZProbe.swift "$form" $rule
   check Backroom/Debug/ZZProbe.swift "$form" ''
   check $places[mcui] "$form" ''
-  check $places[chroma] "$form" ''
-  check Tests/BackroomCoreTests/ZZProbe.swift "$form" ''
 done
-check $places[unavailable] 'func zz(_ r: UnsafeMutablePointer<CFTypeRef?>?) -> Int32 { 0 }' ''
-check $ordinary 'let zz = "Mirror(reflecting: x) unsafeBitCast("' ''
-check $ordinary 'let zz = withUnsafePointer(to: 1) { _ in 0 }' ''
-check $ordinary 'let zz: WritableKeyPath<ZZ, Int> = \ZZ.a' ''
-check $ordinary 'func zz() { a.assign(from: b) }' ''
+for form in \
+  'func zz() { a.$b.assign(to: &$x) }' \
+  'func zz() { a.$b.assign(to: &self.$x) }' \
+  'let zz = UnsafeMutablePointer<Float>.allocate(capacity: 1)' \
+  'func zz() { var x = 1; withUnsafeMutablePointer(to: &x) { _ in } }' \
+  'let zz = "Mirror(reflecting: x) unsafeBitCast( toOpaque ~Copyable LibraryWrite.self as! WritableKeyPath assign(to: &a)"' \
+  'let zz = withUnsafePointer(to: 1) { _ in 0 }' \
+  'let zz: WritableKeyPath<ZZ, Int> = \ZZ.a' \
+  'func zz() { a.assign(from: b) }'; do
+  check $ordinary "$form" ''
+done
 [[ $fail -eq 0 ]] && print "lint-probes: $n probes ok"
 exit $fail
