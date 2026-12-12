@@ -464,7 +464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (7 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:44`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
@@ -612,7 +612,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1088`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1083`
 - SavedFiles: `Backend/Store/SavedFile.swift:43`
 - SavedMoveLog: `Backend/Store/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -678,7 +678,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -696,7 +696,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (17 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`

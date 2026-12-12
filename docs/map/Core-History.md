@@ -989,7 +989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:553`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:552`
 - PlaySessions: `Core/History/PlaySessions.swift:60`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
@@ -1196,7 +1196,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:32`, `Core/Downloads/AlbumDownloadSummary.swift:37`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
 
 ### oldName (2 types)
 
@@ -1322,7 +1322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:24`
+- Work.Lane: `Backend/Support/Work.swift:26`
 
 ### removed (6 types)
 
@@ -1375,7 +1375,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (17 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -1587,7 +1587,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:235`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:679`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:678`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:81`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

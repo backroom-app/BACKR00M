@@ -402,6 +402,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:23`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
+### failure (3 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:83`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
+- CleanRun: `Core/Clean/CleanRun.swift:106`
+
 ### finish (9 types)
 
 - ArtworkLimits.Intake: `Core/Artwork/ArtworkLimits.swift:211`
@@ -431,7 +437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1616`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1615`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -593,7 +599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:79`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 

@@ -753,7 +753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1088`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1083`
 - SavedFiles: `Backend/Store/SavedFile.swift:43`
 - SavedMoveLog: `Backend/Store/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -821,7 +821,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Support/Work.swift:55`
 
 ### recent (3 types)
 
@@ -920,7 +920,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -958,7 +958,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shown (17 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:69`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:72`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:374`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -1049,7 +1049,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Support/Work.swift:113`
 
 ### version (14 types)
 
@@ -1083,7 +1083,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:229`, `Backend/Store/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
-- Work.Lane: `Backend/Support/Work.swift:36`
+- Work.Lane: `Backend/Support/Work.swift:38`
 
 ### year (10 types)
 

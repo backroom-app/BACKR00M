@@ -1,8 +1,8 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 11 files, 30 types, 171 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 11 files, 30 types, 173 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (10), Backend-Create (4), Backend-Library (3), Debug (2), Core-Search (1), Core-Store (1).
+Uses types from: Backend-Store (10), Backend-Create (4), Backend-Library (3), Debug (2), Core-Search (1), Core-Store (1), Core-Work (1).
 
 Its types are used from: Backend-Store (13), Backend-Library (9), Backend-Search (9), Debug (8), App (6), Backend-Playback (6), Views-QueueTab (5), Backend-Artwork (4), Backend-Create (4), Views-History (4), Views-NowPlaying (4), Backend-Albums (3), Backend-Clean (3), Backend-History (3), Backend-State (3), Views-Album (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Views-Artist (2), Views-Search (2), Views-Settings (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Import (1), Views-Shared (1), Views-Stats (1), Vitrine (1).
 
@@ -351,13 +351,13 @@ Uses: Lantern.Feature, Lantern.Mark
 
 ### MainQueueFilePresenter (class)
 
-Declared: `Backend/Support/Work.swift:166`
+Declared: `Backend/Support/Work.swift:174`
 
 Used by 1 files: `Backend/Library/MusicFolderWatch.swift` 1
 
-Uses: Locked, TouchLog, Work, Work.DeadlinePassed, Work.Latch
+Uses: Locked, NewestAnswer, TouchLog, Work, Work.DeadlinePassed, Work.Latch
 
-- `nonisolated var presentedItemOperationQueue: Foundation.OperationQueue` (Backend/Support/Work.swift:167)
+- `nonisolated var presentedItemOperationQueue: Foundation.OperationQueue` (Backend/Support/Work.swift:175)
 
 ### PrivateSymbol (enum)
 
@@ -418,55 +418,57 @@ Cases: music, artwork, lyrics, caches, saved, clean, other
 
 ### Work (enum)
 
-Declared: `Backend/Support/Work.swift:4`
+Declared: `Backend/Support/Work.swift:6`
 
 Used by 70 files: `App/BackroomApp.swift` 7, `App/ContentView.swift` 1, `Backend/Albums/AlbumQuality.swift` 2, `Backend/Albums/AlbumVersions.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 5, `Backend/Artwork/ArtworkCache.swift` 1, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 8, `Backend/AudioFiles/SilenceTrimmer.swift` 2, `Backend/Clean/CleanAudio.swift` 1, `Backend/Clean/CleanPipeline.swift` 6, `Backend/Create/CreateService.swift` 1, `Backend/Create/OwnAvatar.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 1, `Backend/History/HistoryStore.swift` 5, `Backend/History/SessionPlaceFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/LibraryImporter.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 7, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/AudioEnvelope.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/PreloadStore.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/ArtistPhotos.swift` 2, `Backend/Search/SearchService.swift` 4, `Backend/State/LibraryState.swift` 4, `Backend/Store/ImageStore.swift` 1, `Backend/Store/LibraryFirstScreen.swift` 1, `Backend/Store/SavedFile.swift` 2, `Backend/Store/SavedFolder.swift` 7, `Backend/Store/Store.swift` 6, `Backend/Support/StorageBreakdown.swift` 1, `Debug/CornersView.swift` 1, `Debug/FreezeLog.swift` 1, `Debug/LaunchHooks.swift` 1, `Debug/ScreenPictureSections.swift` 2, `Debug/ScreenPictures.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 2, `Views/History/PlaylistHistoryView.swift` 3, `Views/History/SessionDetailView.swift` 2, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/NowPlaying/BackdropEngine.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/QueueTab/QueueFileRows.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Search/SearchGenres.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Settings/ArtworkManagerView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/ArtistCatalogRegroup.swift` 1, `Views/Trackers/TrackerSongs.swift` 1, `Vitrine/VitrineFullscreenPlayer.swift` 1
 
-Uses: Locked, MainQueueFilePresenter, TouchLog
+Uses: Locked, MainQueueFilePresenter, NewestAnswer, TouchLog
 
-- `static let io` (Backend/Support/Work.swift:5)
-- `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async -> T ) async -> T` (Backend/Support/Work.swift:69)
-- `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async throws -> T ) async throws -> T` (Backend/Support/Work.swift:78)
-- `static func deadline<T: Sendable>( _ limit: Duration, _ body: () async throws -> T ) async throws -> T` (Backend/Support/Work.swift:89)
-- `static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T?` (Backend/Support/Work.swift:105)
-- `static func watchMainThread( limit: TimeInterval, interval: TimeInterval, hangAfter: TimeInterval = 2, onHang: (() -> Void)? = nil, onStall: (_ lagMilliseconds: Int) -> Void )` (Backend/Support/Work.swift:126)
-- `static func later( _ priority: TaskPriority = .utility, _ body: () async -> Void ) -> Task<Void, Never>` (Backend/Support/Work.swift:154)
+- `static let io` (Backend/Support/Work.swift:7)
+- `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async -> T ) async -> T` (Backend/Support/Work.swift:71)
+- `static func background<T: Sendable>( _ priority: TaskPriority = .userInitiated, _ body: () async throws -> T ) async throws -> T` (Backend/Support/Work.swift:80)
+- `static var main: DispatchQueue` (Backend/Support/Work.swift:89)
+- `static func onMain(_ body: () -> Void)` (Backend/Support/Work.swift:91)
+- `static func deadline<T: Sendable>( _ limit: Duration, _ body: () async throws -> T ) async throws -> T` (Backend/Support/Work.swift:97)
+- `static func value<T: Sendable>(of task: Task<T, Never>, within limit: Duration) async -> T?` (Backend/Support/Work.swift:113)
+- `static func watchMainThread( limit: TimeInterval, interval: TimeInterval, hangAfter: TimeInterval = 2, onHang: (() -> Void)? = nil, onStall: (_ lagMilliseconds: Int) -> Void )` (Backend/Support/Work.swift:134)
+- `static func later( _ priority: TaskPriority = .utility, _ body: () async -> Void ) -> Task<Void, Never>` (Backend/Support/Work.swift:162)
 
 ### Work.DeadlinePassed (struct)
 
-Declared: `Backend/Support/Work.swift:87`
+Declared: `Backend/Support/Work.swift:95`
 
 Used by 1 files: `Backend/Search/SearchService.swift` 1
 
-Uses: Locked, MainQueueFilePresenter, TouchLog, Work.Latch
+Uses: Locked, MainQueueFilePresenter, NewestAnswer, TouchLog, Work.Latch
 
 ### Work.Lane (class)
 
-Declared: `Backend/Support/Work.swift:23`
+Declared: `Backend/Support/Work.swift:25`
 
 Used by: not traced (another type has the same name).
 
-Uses: Locked, MainQueueFilePresenter, TouchLog, Work.DeadlinePassed, Work.Latch
+Uses: Locked, MainQueueFilePresenter, NewestAnswer, TouchLog, Work.DeadlinePassed, Work.Latch
 
-- `let queue: DispatchQueue` (Backend/Support/Work.swift:24)
-- `init(_ label: String)` (Backend/Support/Work.swift:27)
-- `var isCurrent: Bool` (Backend/Support/Work.swift:32)
-- `func write( _ body: () -> Void, file: StaticString = #fileID, line: UInt = #line )` (Backend/Support/Work.swift:36)
-- `func read<T: Sendable>(_ body: () -> T) async -> T` (Backend/Support/Work.swift:53)
-- `func flush() async` (Backend/Support/Work.swift:59)
-- `func flushBlocking()` (Backend/Support/Work.swift:63)
+- `let queue: DispatchQueue` (Backend/Support/Work.swift:26)
+- `init(_ label: String)` (Backend/Support/Work.swift:29)
+- `var isCurrent: Bool` (Backend/Support/Work.swift:34)
+- `func write( _ body: () -> Void, file: StaticString = #fileID, line: UInt = #line )` (Backend/Support/Work.swift:38)
+- `func read<T: Sendable>(_ body: () -> T) async -> T` (Backend/Support/Work.swift:55)
+- `func flush() async` (Backend/Support/Work.swift:61)
+- `func flushBlocking()` (Backend/Support/Work.swift:65)
 
 ### Work.Latch (class)
 
-Declared: `Backend/Support/Work.swift:7`
+Declared: `Backend/Support/Work.swift:9`
 
 Used by 1 files: `App/BackroomApp.swift` 1
 
-Uses: Locked, MainQueueFilePresenter, TouchLog, Work.DeadlinePassed
+Uses: Locked, MainQueueFilePresenter, NewestAnswer, TouchLog, Work.DeadlinePassed
 
-- `func signal()` (Backend/Support/Work.swift:10)
-- `func take() -> Bool` (Backend/Support/Work.swift:14)
-- `func wait(seconds: Double) -> Bool` (Backend/Support/Work.swift:18)
+- `func signal()` (Backend/Support/Work.swift:12)
+- `func take() -> Bool` (Backend/Support/Work.swift:16)
+- `func wait(seconds: Double) -> Bool` (Backend/Support/Work.swift:20)
 
 ## Extensions here of types from elsewhere
 
@@ -541,7 +543,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:28`
 - SwipePager: `Views/Shared/SwipePager.swift:25`
-- Work: `Backend/Support/Work.swift:69`, `Backend/Support/Work.swift:78`
+- Work: `Backend/Support/Work.swift:71`, `Backend/Support/Work.swift:80`
 
 ### begin (9 types)
 
@@ -673,7 +675,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:686`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:685`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
@@ -709,7 +711,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:68`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:553`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:552`
 - PlaySessions: `Core/History/PlaySessions.swift:60`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
@@ -767,7 +769,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isCurrent (2 types)
 
 - SongCover: `Core/Artwork/SongCover.swift:87`
-- Work.Lane: `Backend/Support/Work.swift:32`
+- Work.Lane: `Backend/Support/Work.swift:34`
 
 ### keep (5 types)
 
@@ -858,7 +860,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
 - SongVideoPairs: `Core/Search/CatalogIdentity.swift:134`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:25`
-- Work.Lane: `Backend/Support/Work.swift:24`
+- Work.Lane: `Backend/Support/Work.swift:26`
 
 ### raised (2 types)
 
@@ -876,7 +878,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/Store/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Support/Work.swift:53`
+- Work.Lane: `Backend/Support/Work.swift:55`
 
 ### recent (3 types)
 
@@ -891,7 +893,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:297`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:296`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
 
 ### remember (5 types)
@@ -935,7 +937,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:116`
-- LyricLookup: `Backend/Lyrics/LyricLookup.swift:39`
+- LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:27`
 - Song: `Backend/Models/Models.swift:65`
@@ -963,7 +965,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:23`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:66`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -1052,13 +1054,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:76`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:79`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:143`
 
 ### status (7 types)
 
-- AlbumDownloads: `Backend/Downloads/AlbumDownloads.swift:9`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
 - AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:6`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
@@ -1079,7 +1081,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### take (2 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:22`
-- Work.Latch: `Backend/Support/Work.swift:14`
+- Work.Latch: `Backend/Support/Work.swift:16`
 
 ### time (18 types)
 
@@ -1130,12 +1132,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Store.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
-- Work: `Backend/Support/Work.swift:105`
+- Work: `Backend/Support/Work.swift:113`
 
 ### wait (2 types)
 
 - CoverMisses: `Core/Artwork/SongCover.swift:144`
-- Work.Latch: `Backend/Support/Work.swift:18`
+- Work.Latch: `Backend/Support/Work.swift:20`
 
 ### watch (8 types)
 
@@ -1152,4 +1154,4 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppDataRegistry: `Backend/Store/AppDataRegistry.swift:229`, `Backend/Store/AppDataRegistry.swift:289`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
-- Work.Lane: `Backend/Support/Work.swift:36`
+- Work.Lane: `Backend/Support/Work.swift:38`
