@@ -252,7 +252,8 @@ final class MiniBarFrame: ObservableObject {
     }
 
     private func watch() {
-        let layers = Self.watchedLayers(bar: bar, tabBar: tabBar)
+        let layers = BarWatch.views(bar: bar, capsule: nil, tabBar: tabBar,
+                                    parent: { $0.superview }, children: { $0.subviews }).map(\.layer)
         let ids = layers.map(ObjectIdentifier.init)
         guard ids != watched else { return }
         watched = ids
@@ -290,7 +291,7 @@ final class MiniBarFrame: ObservableObject {
     }
 
     nonisolated private static func motion(of layer: CALayer) -> BarMotion? {
-        let moves = (layer.animationKeys() ?? []).filter { $0.hasPrefix("position") || $0.hasPrefix("bounds") }
+        let moves = (layer.animationKeys() ?? []).filter(BarWatch.isMove)
         guard let move = moves.last.flatMap(layer.animation(forKey:)) else { return nil }
         if let spring = move as? CASpringAnimation {
             return .spring(mass: Double(spring.mass), stiffness: Double(spring.stiffness),
@@ -303,25 +304,6 @@ final class MiniBarFrame: ObservableObject {
         timing.getControlPoint(at: 2, values: &second)
         return .curve(x1: Double(first[0]), y1: Double(first[1]), x2: Double(second[0]), y2: Double(second[1]),
                       seconds: move.duration)
-    }
-
-    private static func watchedLayers(bar: UIView?, tabBar: UIView?) -> [CALayer] {
-        var views: [UIView] = []
-        for view in [bar, tabBar].compactMap({ $0 }) {
-            var next: UIView? = view
-            while let current = next {
-                views.append(current)
-                next = current.superview
-            }
-        }
-        if let tabBar { views += parts(of: tabBar) }
-        var seen: Set<ObjectIdentifier> = []
-        return views.filter { seen.insert(ObjectIdentifier($0)).inserted }.map(\.layer)
-    }
-
-    private static func parts(of view: UIView, depth: Int = 0) -> [UIView] {
-        guard depth < 4 else { return [] }
-        return view.subviews.flatMap { [$0] + parts(of: $0, depth: depth + 1) }
     }
 
     private var shownBar: CGRect {
