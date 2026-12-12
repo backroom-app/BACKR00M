@@ -105,7 +105,7 @@ struct SearchView: View {
                     availableHeight = $0.height
                     availableWidth = $0.width
                     contentTop = $0.minY
-                    if pulling != .edge, !dissolving { readMiniBarTop() }
+                    if !dissolving { readMiniBarTop() }
                 }
                 .overlay(alignment: .top) {
             searchGlass
