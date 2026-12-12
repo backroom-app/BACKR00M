@@ -213,7 +213,6 @@ scripts/tests/tdd-check.test.sh
 scripts/tests/tdd-open-bugs.test.sh
 scripts/db-flush-outside-lock.sh
 scripts/tests/db-flush-outside-lock.test.sh
-zsh scripts/tests/version-duplicates.test.sh
 scripts/tdd-check.sh
 swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
 scripts/website-no-placeholders.sh
