@@ -111,7 +111,6 @@ struct PlaylistsView: View {
 struct PlaylistDetailView: View {
     let playlistID: UUID
     private let state = LibraryState.shared
-    private let store = PlaylistStore.shared
     @Environment(\.dismiss) private var dismiss
     @State private var renaming = false
     @State private var draftName = ""
@@ -244,11 +243,10 @@ enum AddToPlaylist {
     }
 
     private static func make(_ name: String, with items: [MediaItem], moveFrom: UUID?) {
-        let store = PlaylistStore.shared
         let id = UUID()
         LibraryState.shared.apply(.playlistCreated(id: id, name: name))
         if let moveFrom {
-            store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
+            LibraryState.shared.apply(.playlistItemsMoved(itemIDs: items.map(\.id), from: moveFrom, to: id))
         } else if !items.isEmpty {
             LibraryState.shared.apply(.playlistItemsAdded(items, playlistID: id))
         }
@@ -325,7 +323,6 @@ struct AddToPlaylistSheet: View {
     let moveFrom: UUID?
     @Environment(\.dismiss) private var dismiss
     private let state = LibraryState.shared
-    private let store = PlaylistStore.shared
     @State private var query = ""
 
     init(items: [MediaItem], moveFrom: UUID? = nil) {
@@ -438,9 +435,9 @@ struct AddToPlaylistSheet: View {
 
     private func add(to id: UUID) {
         if let moveFrom {
-            store.move(itemIDs: items.map(\.id), from: moveFrom, to: id)
+            state.apply(.playlistItemsMoved(itemIDs: items.map(\.id), from: moveFrom, to: id))
         } else {
-            LibraryState.shared.apply(.playlistItemsAdded(items, playlistID: id))
+            state.apply(.playlistItemsAdded(items, playlistID: id))
         }
         dismiss()
     }
