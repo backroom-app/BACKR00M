@@ -15,7 +15,7 @@ check(SheetFit.heights(after: .measuring, need: 300, full: full) == .fits(300),
 check(SheetFit.heights(after: .measuring, need: 88, full: full) == .fits(88),
       "a sheet showing one thing is as short as that thing")
 check(SheetFit.heights(after: .measuring, need: 620, full: full) == .fits(620),
-      "content taller than half the screen that still fits opens at its own height, not half")
+      "a card (no list) taller than half the screen that still fits opens at its own height")
 check(SheetFit.heights(after: .measuring, need: 1400, full: full) == .grows,
       "a sheet whose content doesn't fit opens half and can grow to full screen")
 check(SheetFit.heights(after: .fits(300), need: 1400, full: full) == .grows,
@@ -38,10 +38,18 @@ check(SheetFit.Heights.grows.showsDragBar, "a sheet that can grow shows the drag
 check(!SheetFit.Heights.fits(300).showsDragBar, "a sheet that fits its content shows no drag bar and cannot be dragged taller")
 check(!SheetFit.Heights.measuring.showsDragBar, "no drag bar while measuring")
 var fitter = SheetFit.Fitter()
-fitter.list(660, full: full)
+fitter.list(360, full: full)
 fitter.own(400, full: full)
 fitter.room(400, full: full)
-check(fitter.heights == .fits(660), "a list 660 points tall with its top bar makes the sheet 660 points tall, whatever height it was measured at")
+check(fitter.heights == .fits(360), "a list 360 points tall with its top bar makes the sheet 360 points tall, whatever height it was measured at")
+var tall = SheetFit.Fitter()
+tall.list(620, full: full)
+check(tall.heights == .grows, "a list taller than half the screen that still fits opens half and can grow to full screen")
+tall.list(300, full: full)
+check(tall.heights == .fits(300), "a list filtered down below half the screen goes back to its content's height")
+var halfList = SheetFit.Fitter()
+halfList.list(full / 2, full: full)
+check(halfList.heights == .fits(full / 2), "a list exactly half the screen tall opens at its own height")
 var card = SheetFit.Fitter()
 card.own(180, full: full)
 check(card.heights == .measuring, "a sheet with no list waits for its room before fitting")
