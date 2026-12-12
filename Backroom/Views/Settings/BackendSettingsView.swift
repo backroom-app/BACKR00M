@@ -283,7 +283,7 @@ struct BackendSettingsView: View {
                 Label("Connected", icon: "checkmark.circle")
                     .foregroundStyle(.green)
             } else if let error = spotifyClient.lastError, spotify.isEnabled || spotifyBusy || spotifyTried {
-                Label(error, icon: "exclamationmark.triangle")
+                Label(error.text, icon: "exclamationmark.triangle")
                     .font(.footnote)
                     .foregroundStyle(.orange)
             }

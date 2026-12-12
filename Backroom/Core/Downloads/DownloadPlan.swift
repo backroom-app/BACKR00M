@@ -1,7 +1,7 @@
 import Foundation
 
 enum DownloadPlan {
-    static let previewText = "Music videos can't be downloaded: Apple only gives a 30-second preview."
+    static let previewText: Notice = "Music videos can't be downloaded: Apple only gives a 30-second preview."
 
     static func isPreviewOnly(_ item: MediaItem) -> Bool {
         item.isMusicVideo && !item.isTrackerStream
@@ -11,13 +11,13 @@ enum DownloadPlan {
         items.filter { !isPreviewOnly($0) }
     }
 
-    static func refusal(_ item: MediaItem) -> String? {
+    static func refusal(_ item: MediaItem) -> Notice? {
         isPreviewOnly(item) ? previewText : nil
     }
 
-    static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> String? {
+    static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> Notice? {
         guard failed > 0, !automatic else { return nil }
-        let songs = failed == 1 ? "1 song" : "\(failed) songs"
+        let songs: Notice = failed == 1 ? "1 song" : "\(failed) songs"
         return hasStreamingSource
             ? "\(songs) couldn't be found to download. Tap to open Modules."
             : "No streaming source for \(songs). Tap to open Modules."

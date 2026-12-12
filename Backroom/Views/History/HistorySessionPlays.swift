@@ -19,7 +19,7 @@ struct HistorySessionPlays<Row: View>: View {
     @State private var folds = SessionFolds()
     @State private var shown = Self.page
     @State private var opened: UUID?
-    @State private var notice: String?
+    @State private var notice: Notice?
 
     private static var page: Int { 30 }
 

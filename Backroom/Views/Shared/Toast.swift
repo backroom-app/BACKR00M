@@ -28,11 +28,12 @@ final class Toast: ObservableObject {
     private(set) var statusBarHidden = false
     private var window: ToastWindow?
 
-    static func show(_ text: String, icon: String = warning, action: Action? = nil) {
-        shared.show(text, icon: icon, action: action)
+    static func show(_ notice: Notice, icon: String = warning, action: Action? = nil) {
+        shared.show(notice, icon: icon, action: action)
     }
 
-    func show(_ text: String, icon: String = Toast.warning, action: Action? = nil) {
+    func show(_ notice: Notice, icon: String = Toast.warning, action: Action? = nil) {
+        let text = notice.text
         guard !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, let window = prepareWindow() else { return }
         top = ToastPlacement.barBottom()
         if window.isHidden {
@@ -258,10 +259,10 @@ extension View {
         background(ToastTopBarHiding(hidden: hidden))
     }
 
-    func toast(_ message: Binding<String?>, icon: String = Toast.warning) -> some View {
-        onChange(of: message.wrappedValue, initial: true) { _, text in
-            guard let text else { return }
-            Toast.show(text, icon: icon)
+    func toast(_ message: Binding<Notice?>, icon: String = Toast.warning) -> some View {
+        onChange(of: message.wrappedValue, initial: true) { _, notice in
+            guard let notice else { return }
+            Toast.show(notice, icon: icon)
             message.wrappedValue = nil
         }
     }

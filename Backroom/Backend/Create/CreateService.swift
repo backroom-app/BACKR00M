@@ -71,8 +71,9 @@ final class CreateService: ObservableObject {
 
     enum AuthAction { case signIn, signUp, reset }
 
-    static func friendlyMessage(for error: Error, action: AuthAction) -> String {
-        if let api = error as? APIError, api.status == nil { return api.message }
+    static func friendlyMessage(for error: Error, action: AuthAction) -> Notice? {
+        if error.isCancellation { return nil }
+        if let api = error as? APIError, api.status == nil { return Notice.error(api) }
         let status = (error as? APIError)?.status
         switch (error as? APIError)?.code {
         case "invalid_credentials": return "Wrong email or password."
@@ -169,10 +170,10 @@ final class CreateService: ObservableObject {
     }
 
     static let callback = "backroom://auth-callback"
-    @Published var callbackError: String?
+    @Published var callbackError: Notice?
     @Published private(set) var avatarsAvailable = true
 
-    private static let brokenLink = "That sign-in link didn't work. Send a new one."
+    private static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
     private static let linkRequestLife: TimeInterval = 3600
 
     func noteLinkRequested(for email: String, at time: Date = Date()) {

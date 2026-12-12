@@ -29,7 +29,7 @@ enum StartPlayback {
         Task {
             let item = await find()
             guard player.endLookUp(lookUp) else { return }
-            if let item { song(item) } else { WarningToast.shared.show("Couldn't find this song.") }
+            if let item { song(item) } else { Toast.show("Couldn't find this song.") }
         }
     }
 

@@ -140,7 +140,7 @@ final class MediaLibrary: ObservableObject {
             if oldValue != isScanning { LibraryState.shared.apply(.albumIndexChanged) }
         }
     }
-    @Published var lastImportError: String?
+    @Published var lastImportError: Notice?
 
     private init() {
         #if DEBUG

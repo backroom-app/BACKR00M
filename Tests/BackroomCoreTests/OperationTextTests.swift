@@ -53,7 +53,7 @@ struct OperationTextTests {
             (.edit, "a change"), (.baseline, "a change"), (nil, "a change")
         ]
         for (kind, verb) in expected {
-            #expect(OperationText.describe(.undo, summary(), undoneKind: kind) == "Undid \(verb) in “Mix”", "undo of \(String(describing: kind))")
+            #expect(OperationText.describe(.undo, summary(), undoneKind: kind).text == "Undid \(verb) in “Mix”", "undo of \(String(describing: kind))")
         }
         #expect(OperationText.describe(op(.undo, summary(), undone: .move)) == "Undid a move in “Mix”", "the operation form reads its own undone kind")
     }

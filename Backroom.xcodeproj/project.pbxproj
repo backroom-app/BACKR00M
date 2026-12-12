@@ -353,7 +353,6 @@
 		90E5C259384D8225D3AAF1E9 /* TrimManagerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 16326DB6A41028607A344C47 /* TrimManagerView.swift */; };
 		90FE4FDB52DC2A90A9B67B4C /* VitrineLyricsClip.m in Sources */ = {isa = PBXBuildFile; fileRef = 409C7A3F3B16E698CDA07FEA /* VitrineLyricsClip.m */; };
 		91B919DF9B9CB6AF55BC0E97 /* ModuleMoves.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD4C768D21656F77DEAD8F2C /* ModuleMoves.swift */; };
-		92465E06EC45DFE551B68D3F /* WarningToast.swift in Sources */ = {isa = PBXBuildFile; fileRef = 750F3BC0759B56035F26D19D /* WarningToast.swift */; };
 		92BB557B23AB6E07B9CD48AA /* MCUIControllerFieldTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DEAE1260A221667A8BFCBA6 /* MCUIControllerFieldTypes.swift */; };
 		94015E851208A787E40F3564 /* SocialSample.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67515018BC00A69645979862 /* SocialSample.swift */; };
 		9465094F96EA145CA6F1E9B3 /* ArtworkCacheTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DCBD57ACFDEE03C1A1B8EFB /* ArtworkCacheTests.swift */; };
@@ -878,7 +877,6 @@
 		924408F2A7AA51ED5E037FE3 /* InitialLetter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InitialLetter.swift; sourceTree = "<group>"; };
 		730985D2D2E894138752E449 /* AppleStoreLookupTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppleStoreLookupTests.swift; sourceTree = "<group>"; };
 		745A2F4347523D5D09F128E0 /* LockScreenSlotTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LockScreenSlotTests.swift; sourceTree = "<group>"; };
-		750F3BC0759B56035F26D19D /* WarningToast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WarningToast.swift; sourceTree = "<group>"; };
 		754B5FDAA6BC2FD529FA4D00 /* ArtistSectionHeader.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistSectionHeader.swift; sourceTree = "<group>"; };
 		757EDBFF00614C3CEDB81669 /* ArtistCatalogView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArtistCatalogView.swift; sourceTree = "<group>"; };
 		7802DD14B593737F44159122 /* SavedFolder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SavedFolder.swift; sourceTree = "<group>"; };
@@ -1931,7 +1929,6 @@
 				8B91A8526B6276B910F7CF4C /* SafeLog.swift */,
 				6FAC015132B4B554BD820223 /* StorageBreakdown.swift */,
 				848B6F7A9CF438D2B7B94A4F /* TagText.swift */,
-				750F3BC0759B56035F26D19D /* WarningToast.swift */,
 				CE67617FE548BC1009E139F5 /* Work.swift */,
 				D9969A80352B89980F569573 /* WorkActivity.swift */,
 			);
@@ -2712,7 +2709,6 @@
 				CF6A46D0110F9E3B2626A853 /* VitrineMotionStore.m in Sources */,
 				5F029B0DE1E154CE48450820 /* VitrineNowPlayingAdapter.swift in Sources */,
 				8C89805B33F73F6E67758E95 /* VitrineWordTiming.swift in Sources */,
-				92465E06EC45DFE551B68D3F /* WarningToast.swift in Sources */,
 				C06723F1D02B6BBF810B7647 /* Work.swift in Sources */,
 				50651613B80B418F8C9C7AD7 /* WorkActivity.swift in Sources */,
 			);

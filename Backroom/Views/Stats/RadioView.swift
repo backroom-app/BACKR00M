@@ -80,7 +80,7 @@ struct RadioView: View {
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
     @State private var songsLayout: PageLayout = .list
-    @State private var playError: String?
+    @State private var playError: Notice?
     private static let playLog = Logger(subsystem: "backroom", category: "stats-play")
     @State private var goToAlbum: LocalAlbum?
     @State private var showGoToAlbum = false
@@ -163,8 +163,8 @@ struct RadioView: View {
     private func playStatsSong(_ track: MediaItem, queue: [MediaItem]) {
         playError = nil
         StartPlayback.song(track, in: queue) { error in
-            guard let reason = ErrorNotice.text(error) else { return }
-            Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason, privacy: .private)")
+            guard let reason = Notice.error(error) else { return }
+            Self.playLog.error("title=\(track.title, privacy: .private) artist=\(track.artistName, privacy: .private) error=\(SafeLog.error(error), privacy: .public) reason=\(reason.text, privacy: .private)")
             playError = reason
         }
     }

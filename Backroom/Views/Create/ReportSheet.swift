@@ -7,7 +7,7 @@ struct ReportSheet: View {
     @State private var category = "Copyright"
     @State private var details = ""
     @State private var sending = false
-    @State private var error: String?
+    @State private var error: Notice?
 
     private static let categories = ["Copyright", "Explicit", "Harassment", "Other"]
 
@@ -48,6 +48,6 @@ struct ReportSheet: View {
             try await CreateService.shared.report(trackID: track.id,
                                                   reason: text.isEmpty ? category : "\(category): \(text)")
             dismiss()
-        } catch { self.error = ErrorNotice.text(error) }
+        } catch { self.error = Notice.error(error) }
     }
 }

@@ -14,7 +14,7 @@ struct SessionDetailView: View {
     @State private var showAllPlayed = false
     @State private var showAllUpNext = false
     @State private var confirmDelete = false
-    @State private var notice: String?
+    @State private var notice: Notice?
     @State private var resuming = false
 
     private static let preview = 25

@@ -177,10 +177,10 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reportPlayFailure(_ error: Error, for track: MediaItem) {
-        if error is CancellationError || (error as? URLError)?.code == .cancelled { return }
+        if error.isCancellation { return }
         let online = NetworkPath.isOnline
         if online == false || PlainReason.isOffline(error) { waitingForNetwork = true }
-        WarningToast.shared.show(PlainReason.playFailure(error, provider: sourceName(for: track), online: online))
+        Toast.show(PlainReason.playFailure(error, provider: sourceName(for: track), online: online))
     }
 
     private func sourceName(for track: MediaItem) -> String? {
