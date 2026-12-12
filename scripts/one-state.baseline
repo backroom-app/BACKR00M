@@ -2,5 +2,6 @@ Backroom/Backend/Artwork/ArtworkStore.swift	let changed = DatabaseStore.mutate {
 Backroom/Backend/Library/OfflineDownloadManager.swift	DatabaseStore.mutate { entries in
 Backroom/Backend/Library/OfflineDownloadManager.swift	DatabaseStore.writeTagOverridesFile([DatabaseStore.canonicalOverrideKey(savedURL.path): override])
 Backroom/Views/Album/AlbumActionMenu.swift	DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
+Backroom/Views/Album/AlbumActionMenu.swift	DatabaseStore.deleteFromDatabase(itemIDs: Set(album.tracks.map(\.id)))
 Backroom/Views/QueueTab/QueueFileRows.swift	DatabaseStore.deleteFromDatabase(itemIDs: ids)
 Backroom/Views/QueueTab/QueueFileRows.swift	DatabaseStore.regenerateDatabase()
