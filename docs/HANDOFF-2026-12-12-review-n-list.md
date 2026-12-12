@@ -16,6 +16,8 @@ For the next chat on this branch. The owner cannot read code: answer in short pl
 
 ## Done
 
+- Landing fix 013b9d98 (one commit on 850f6489, the reviewer's only blocker in its review of 7d86cc4c..850f6489): reaction-sheet.test.sh has its name scan back beside the route check; the CLAUDE.md row and the M9 line say what is held. Push it alone (`git push origin 013b9d98:refs/heads/claude/quirky-brahmagupta-qxvkcv`) once its local gate (gate47) passes, then send the reviewer its full id. The local branch merges it (7810828d) with the N-list commits, which go in the push after.
+
 - Pushed 850f6489 (M6 to M13, the reviewer's two M9b changes in 832078fa, N1, the N3 and N4 row wording). Local portable gate 355 steps, 0 failed. Gate and Mutations are green on it; IPA and Release build were still running when this was written. Report the full id 850f6489bf7ca3e9f4c499f4cc74cdbd05c7059a to the reviewer once all four are green (Screens is not part of the bar; its macos-26 failure is the Now Playing port's, not this branch's).
 - Local, not pushed: aa6d5cf6 (N2 case and row; N9b check line; N10: v6-extra why, test curve, row 361 why, "4 of 10" dropped) and f9240251 (N5b: SessionRecorder no longer reads the switch; red proof 8655bb3a).
 - Record of every item: docs/maintainability-map/review-bug-branch-2026-12-12-n.tsv (N list) and -m.tsv (M list).
@@ -34,7 +36,8 @@ Nothing new since the Dec 12 answers already quoted in TODO (waveform always, 3 
 6. N3 (Core move, promised to the reviewer): the default-modules call's inputs (installed, hasModuleList) and the save and record after each install move into Core where a Linux test holds them; then reword the CLAUDE.md row again.
 7. N9a (changes words; tell the reviewer the exact words before or with the commit): DropUpload counts every failed file except cancellations. Proposed words: one failure with no reason: "<file> didn't upload."; several: "<n> files didn't upload." then the first failure that has a reason ("<file>: <reason>"), or nothing more when none has one. Update the TODO question line "Create's drop message leaves some failures out" to match, and add a check line.
 8. N10 rest (optional under the new rules): the glass-swell CLAUDE.md row names the two other gaps (or say M7 closed them: rows 386 and 387 are the reviewer's c1 and c3; try the reviewer's exact plant `chain(from: start.flatMap(parent), ...)` in ClipHold.unclip first); TODO song-matching line titled in screen words ("Songs found for a friend's song or an import can come from another artist with a similar name (Drake Bell for Drake)") with its commit ids moved to the review sheet.
-9. Then A1 again (one credit type in Core) once the reviewer sends the 121-pair table.
+9. Not blocking, from the review of 850f6489 (do after the landing if at all): refreshStack is the one of the nine MiniBarFrame functions not pinned whole (one line); M10's report should say "any number CatalogRow reads (ids, lengths, track and disc numbers)"; M10 and M12 have no owner check line in TODO; M8's "three plants caught" were hand runs, not plants in the test; location-error-domain.test.sh fails instead of skipping on Linux when both lists are given.
+10. Then A1 again (one credit type in Core) once the reviewer sends the 121-pair table.
 
 Owner questions still open: K7 album star, privacy wording and date, pink Reset button screenshot, which screen lags in Low Power Mode, Create upload count wording.
 
