@@ -1,0 +1,36 @@
+id	severity	what	status
+bypass-1	S1	nothing stops a new direct PlaylistStore or FavoritesStore write: one-state.sh matches only the .shared. spelling, so the 22 calls spelled through a local handle never showed	open
+bypass-2	S1	move and applyHistory are not in one-state.sh's list	open
+bypass-3	S1	11 of 14 bypass forms pass one-state.sh (alias, typealias, line break, method reference, protocol, forwarding extension)	open
+bypass-5	S1	the one-state baseline never shrank as callers moved, because the guard never saw them	open
+records-8	S1	CLAUDE.md's state row says the guard stops writes it does not see	open
+behavior-1	S2	!favorites.isFavorite(songID:) with reported: false is written 8 times in 5 views; a dropped ! passes every check	open
+behavior-2	S2	a dropped reported: false at a favorite site passes every check	open
+tests-history-targets-blind	S3	undo and restore checks send one target and print nil like empty; four plants survive	open
+tests-core-types-copied	S3	library-apply and library-commit stubs hand-copy PlaylistState and LibraryOperation.Kind from Core/History/HistoryModels.swift	open
+tests-untested-paths-in-apply	S3	no disk-writer case for unmerge, remember, artwork with a rejecting match, tags, merge, unreported tags	open
+tests-fixture-edits-invisible-to-tdd-check	S4	tdd-check sees only scripts/tests/*.test.sh; deleting an expectation from a fixture folder passes silently	open
+tests-red-proofs-unreachable-heads	S4	a red proof hashes only the driver and names nothing that survives a rebase	open
+tests-no-test-trailer-wording	S4	tdd-check prints 'fixed a bug without a test' for every No-test, also on commits that fix no bug	open
+records-12	S4	eight No-test trailers lean on library-apply's fixture, which tdd-check does not watch	open
+tests-real-store-and-callers-uncompiled	S5	no test compiles the real PlaylistStore, LibraryImporter or HistoryStore; three bugs survive everything	open
+tests-standins-drift-silent	S5	stand-ins have drifted from the real types and nothing on Linux notices	open
+tests-core-move	S5	PlaylistHistoryChange, the playlist list logic, the importer's create-then-add, TagOverride, LocalAlbum, UserPlaylist, JobProgress and LibraryChange belong in Core with suites	open
+bypass-4	S6	one-state.sh exempts setTagOverrides and writeTagOverridesFile for all of DatabaseStore.swift and OfflineDownloadManager.swift with an empty baseline	open
+bypass-6	S6	the one-state table omits deleteFromDatabase, regenerateDatabase and DatabaseStore.mutate writers outside apply	open
+bypass-7	S6	LibraryWriter's seven new closures default to doing nothing	open
+records-7	S7	one-state-table.md is out of date (toggles and importer moved, create(name:) deleted, counts wrong); same as bypass-8	open
+bypass-8	S7	same as records-7	open
+records-9	S7	docs/STATE.md:24 names cases that do not exist and omits the six new ones	open
+records-10	S7	CLAUDE.md's gate and test-first rows do not say what a83894ea changed	open
+records-11	S7	TODO.md's phone check list misses the queue star and menu, the album page's star and Favorite All, the playback menu's Favorite and an Import Library run; uses code names	open
+behavior-3	nit	PlaylistStore.create returns a value nobody reads	open
+behavior-4	nit	Debug timing logs an outer and a nested line; note in docs/STATE.md	open
+behavior-5	nit	already in the hand-off	done: in docs/HANDOFF-2026-12-12-maintainability-state.md (known limits)
+records-1	earlier worker	Gate red on c7b9b34c: tdd-check under GITHUB_ACTIONS	done: c529531b
+records-2	earlier worker	with the earlier worker	check
+records-3	earlier worker	tests-tdd-green-typo-checks-nothing	done: c529531b (unknown green ids fail with nothing checked)
+records-4	earlier worker	ci-last-green curl had no time limit	done: c529531b
+records-5	earlier worker	with the earlier worker	check
+records-6	earlier worker	with the earlier worker	check
+records-13	earlier worker	hand-off truth, green bar wording	done: 6dd9b6ce
