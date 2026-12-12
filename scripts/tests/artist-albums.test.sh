@@ -5,7 +5,7 @@ app=$PWD/Backroom
 rules=$tmpdir/artist-albums-rules.swift
 {
   print -r -- 'import Foundation'
-  sed -n '/^enum AlbumEditionKey/,/^}/p' $app/Backend/Library/LibraryAlbumIndex.swift
+  cat $app/Core/Library/AlbumEditionKey.swift
 } > $rules
 out=$tmpdir/artist-albums-test
 if ! swiftc -swift-version 6 -O -o "$out" $app/Core/Models/MusicModels.swift $app/Core/Search/CatalogIdentity.swift \
