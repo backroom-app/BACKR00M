@@ -4,7 +4,8 @@ fail=0
 grep -qE 'fullScreenCover\(item: \$opened\)' Backroom/Views/Social/SocialInbox.swift && { print -r -- "A reaction opens as a half sheet, not full screen"; fail=1 }
 grep -qE '\.sheet\(item: \$opened\) \{ SocialReplySheet\(reaction: ' Backroom/Views/Social/SocialInbox.swift || { print -r -- "Inbox opens a reaction in the one reply sheet (SocialReplySheet(reaction:)) in a .sheet"; fail=1 }
 grep -qE '\.sheet\(item: \$replying\) \{ SocialReplySheet\(note: ' Backroom/Views/Social/SocialView.swift || { print -r -- "A note opens the same reply sheet (SocialReplySheet(note:))"; fail=1 }
-grep -rlE '^struct Social[A-Za-z]*(Reaction|Reply)[A-Za-z]*Sheet' Backroom/Views/Social | grep -qv '/SocialInbox.swift$' && { print -r -- "One reply screen (owner, Dec 12: there's actually 2 reply screens): no second reply or reaction sheet next to SocialReplySheet"; fail=1 }
+sheets=$(grep -rhE '^[[:space:]]*((private|fileprivate|internal|public|final) )*struct Social[A-Za-z]*(Reaction|Reply)[A-Za-z]*Sheet\b' Backroom/Views/Social | sed -E 's/.*struct (Social[A-Za-z]*Sheet).*/\1/' | sort | tr '\n' ' ')
+[[ $sheets == 'SocialReplySheet ' ]] || { print -r -- "One reply screen (owner, Dec 12: there's actually 2 reply screens): SocialReplySheet is the only reply or reaction sheet in Social, found: $sheets"; fail=1 }
 sheet=$(awk '/^struct SocialReplySheet/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Social/SocialInbox.swift)
 [[ -n $sheet ]] || { print -r -- "SocialReplySheet is missing from Backroom/Views/Social/SocialInbox.swift"; fail=1 }
 [[ $sheet != *'role: .close'* ]] || { print -r -- "The reply sheet has no X: it closes by swiping down"; fail=1 }
