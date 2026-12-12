@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-546 values, 1444 uses.
+546 values, 1445 uses.
 
 ## Shared values
 
@@ -106,36 +106,36 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ActionPill** (`Album/AlbumActionRow.swift`)
 
-- spacing 6: `Design.Space.s` (line 170)
-- font 17.3: `Design.Album.actionPillFont` (line 172)
+- spacing 6: `Design.Space.s` (line 172)
 - font 17.3: `Design.Album.actionPillFont` (line 174)
-- size 160: `Design.Album.actionPillWidth` (line 177)
-- size 48: `Design.Album.actionPillHeight` (line 177)
+- font 17.3: `Design.Album.actionPillFont` (line 176)
+- size 160: `Design.Album.actionPillWidth` (line 179)
+- size 48: `Design.Album.actionPillHeight` (line 179)
 
 **ActionWheel** (`Album/AlbumActionRow.swift`)
 
-- constant 48: `Design.Album.actionCircle` (line 234)
-- constant 160: `Design.Album.actionPillWidth` (line 234)
-- size 48: `Design.Album.actionWheelHeight` (line 254)
-- size 48: `Design.Album.actionWheelHeight` (line 254)
+- constant 48: `Design.Album.actionCircle` (line 236)
+- constant 160: `Design.Album.actionPillWidth` (line 236)
+- size 48: `Design.Album.actionWheelHeight` (line 256)
+- size 48: `Design.Album.actionWheelHeight` (line 256)
 
 **AlbumActionRow** (`Album/AlbumActionRow.swift`)
 
-- spacing 14.33: `Design.Album.actionRowSpacing` (line 11)
+- spacing 14.33: `Design.Album.actionRowSpacing` (line 12)
 
 **CircleActionButton** (`Album/AlbumActionRow.swift`)
 
-- font 19: `Design.Album.actionCircleGlyph` (line 144)
-- size 48: `Design.Album.actionCircle` (line 146)
-- size 48: `Design.Album.actionCircle` (line 146)
+- font 19: `Design.Album.actionCircleGlyph` (line 146)
+- size 48: `Design.Album.actionCircle` (line 148)
+- size 48: `Design.Album.actionCircle` (line 148)
 
 **ListBoxGap** (`Album/AlbumActionRow.swift`)
 
-- constant 10: `Design.List.boxGap` (line 111)
+- constant 10: `Design.List.boxGap` (line 113)
 
 **WheelSlot** (`Album/AlbumActionRow.swift`)
 
-- size 48: `Design.Album.actionCircle` (line 378)
+- size 48: `Design.Album.actionCircle` (line 380)
 
 **AlbumBackdropContent** (`Album/AlbumBackdrop.swift`)
 
@@ -248,18 +248,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumEditDot** (`Album/AlbumEditPanel.swift`)
 
-- size 66: `Design.Album.editDotSide` (line 334)
-- size 66: `Design.Album.editDotSide` (line 334)
+- size 66: `Design.Album.editDotSide` (line 330)
+- size 66: `Design.Album.editDotSide` (line 330)
 
 **AlbumEditDotLayer** (`Album/AlbumEditPanel.swift`)
 
-- padding 20: `Design.Page.side` (line 405)
-- padding 14: `Design.Album.editDotLift` (line 406)
+- padding 20: `Design.Page.side` (line 401)
+- padding 14: `Design.Album.editDotLift` (line 402)
 
 **AlbumEditPanel** (`Album/AlbumEditPanel.swift`)
 
-- padding 16: `Design.Space.xl` (line 244)
-- padding 8: `Design.Space.m` (line 245)
+- padding 16: `Design.Space.xl` (line 240)
+- padding 8: `Design.Space.m` (line 241)
 
 **CoverEditButtons** (`Album/AlbumEditPieces.swift`)
 
@@ -375,18 +375,18 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AppleCardsSeeAllView** (`Artist/AppleSeeAllViews.swift`)
 
-- spacing 20: `Design.Space.xxl` (line 99)
-- padding 20: `Design.Page.side` (line 104)
-- padding 12: `Design.Space.l` (line 105)
-- spacing 12: `Design.Space.l` (line 114)
-- spacing 4: `Design.Space.xs` (line 135)
-- other 155: `Design.Artist.cardWidth` (line 136)
-- other 155: `Design.Artist.cardWidth` (line 137)
-- other 87: `Design.Artist.videoArtHeight` (line 137)
-- font 11: `Design.TextSize.caption2` (line 141)
-- size 155: `Design.Artist.cardWidth` (line 144)
-- spacing 6: `Design.Space.s` (line 151)
-- font 12: `Design.TextSize.caption` (line 153)
+- spacing 20: `Design.Space.xxl` (line 100)
+- padding 20: `Design.Page.side` (line 105)
+- padding 12: `Design.Space.l` (line 106)
+- spacing 12: `Design.Space.l` (line 115)
+- spacing 4: `Design.Space.xs` (line 137)
+- other 155: `Design.Artist.cardWidth` (line 138)
+- other 155: `Design.Artist.cardWidth` (line 139)
+- other 87: `Design.Artist.videoArtHeight` (line 139)
+- font 11: `Design.TextSize.caption2` (line 143)
+- size 155: `Design.Artist.cardWidth` (line 146)
+- spacing 6: `Design.Space.s` (line 153)
+- font 12: `Design.TextSize.caption` (line 155)
 
 **TopSongsSeeAllView** (`Artist/AppleSeeAllViews.swift`)
 
@@ -488,35 +488,35 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 155: `Design.Artist.cardWidth` (line 810)
 - font 11: `Design.TextSize.caption2` (line 813)
 - size 155: `Design.Artist.cardWidth` (line 816)
-- spacing 4: `Design.Space.xs` (line 834)
-- other 155: `Design.Artist.cardWidth` (line 835)
-- other 155: `Design.Artist.cardWidth` (line 836)
-- other 87: `Design.Artist.videoArtHeight` (line 836)
-- font 12: `Design.TextSize.caption` (line 838)
-- size 155: `Design.Artist.cardWidth` (line 841)
-- font 11: `Design.TextSize.caption2` (line 844)
-- spacing 12: `Design.Space.l` (line 865)
-- spacing 20: `Design.Space.xxl` (line 867)
-- padding 20: `Design.Page.side` (line 872)
-- padding 12: `Design.Space.l` (line 873)
-- spacing 12: `Design.Space.l` (line 876)
-- padding 20: `Design.Page.side` (line 881)
-- padding 4: `Design.Space.xs` (line 882)
-- spacing 8: `Design.Space.m` (line 902)
-- other 99: `Design.Artist.circleCardWidth` (line 903)
-- size 99: `Design.Artist.circleCardWidth` (line 908)
-- spacing 8: `Design.Space.m` (line 924)
-- font 20: `Design.TextSize.title3` (line 928)
-- padding 20: `Design.Page.side` (line 935)
-- padding 26: `Design.Page.sectionTop` (line 936)
-- font 13: `Design.TextSize.footnote` (line 938)
-- padding 20: `Design.Page.side` (line 941)
-- size 26: `Design.Page.sectionTop` (line 945)
-- spacing 2: `Design.Space.xxs` (line 989)
-- font 12: `Design.TextSize.caption` (line 991)
-- font 16: `Design.TextSize.callout` (line 994)
-- padding 20: `Design.Page.side` (line 997)
-- padding 12: `Design.Space.l` (line 998)
+- spacing 4: `Design.Space.xs` (line 836)
+- other 155: `Design.Artist.cardWidth` (line 837)
+- other 155: `Design.Artist.cardWidth` (line 838)
+- other 87: `Design.Artist.videoArtHeight` (line 838)
+- font 12: `Design.TextSize.caption` (line 840)
+- size 155: `Design.Artist.cardWidth` (line 843)
+- font 11: `Design.TextSize.caption2` (line 846)
+- spacing 12: `Design.Space.l` (line 868)
+- spacing 20: `Design.Space.xxl` (line 870)
+- padding 20: `Design.Page.side` (line 875)
+- padding 12: `Design.Space.l` (line 876)
+- spacing 12: `Design.Space.l` (line 879)
+- padding 20: `Design.Page.side` (line 884)
+- padding 4: `Design.Space.xs` (line 885)
+- spacing 8: `Design.Space.m` (line 905)
+- other 99: `Design.Artist.circleCardWidth` (line 906)
+- size 99: `Design.Artist.circleCardWidth` (line 911)
+- spacing 8: `Design.Space.m` (line 927)
+- font 20: `Design.TextSize.title3` (line 931)
+- padding 20: `Design.Page.side` (line 938)
+- padding 26: `Design.Page.sectionTop` (line 939)
+- font 13: `Design.TextSize.footnote` (line 941)
+- padding 20: `Design.Page.side` (line 944)
+- size 26: `Design.Page.sectionTop` (line 948)
+- spacing 2: `Design.Space.xxs` (line 992)
+- font 12: `Design.TextSize.caption` (line 994)
+- font 16: `Design.TextSize.callout` (line 997)
+- padding 20: `Design.Page.side` (line 1000)
+- padding 12: `Design.Space.l` (line 1001)
 
 ### Create
 
@@ -1378,44 +1378,44 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 2: `Design.Search.searchScopeInset` (line 78)
 - padding 2: `Design.Search.searchScopeInset` (line 78)
 - padding 20: `Design.Page.side` (line 94)
-- padding 12: `Design.Search.searchBarSide` (line 111)
-- spacing 7: `Design.Search.genreGridGap` (line 326)
-- spacing 7: `Design.Search.genreGridGap` (line 326)
-- spacing 2: `Design.Space.xxs` (line 336)
-- font 13: `Design.TextSize.footnote` (line 338)
-- font 11: `Design.Search.genreCountSize` (line 342)
-- padding 8: `Design.Space.m` (line 346)
-- size 62: `Design.Search.genreCardHeight` (line 347)
-- corner 12: `Design.Corner.card` (line 350)
-- corner 12: `Design.Corner.card` (line 352)
-- spacing 9: `Design.Search.rowIconGap` (line 403)
-- padding 8: `Design.Space.m` (line 862)
-- spacing 12: `Design.Space.l` (line 893)
-- spacing 2: `Design.Space.xxs` (line 896)
-- padding 10: `Design.Space.ml` (line 906)
-- spacing 9: `Design.Search.rowIconGap` (line 1017)
-- font 17: `Design.Search.searchIconSize` (line 1019)
-- size 16.3: `Design.Search.searchIconWidth` (line 1021)
-- font 17: `Design.TextSize.body` (line 1028)
-- size 52: `Design.Search.suggestionRowHeight` (line 1034)
-- size 32: `Design.Control.small` (line 1076)
-- size 44: `Design.Control.tap` (line 1076)
-- spacing 12: `Design.Space.l` (line 1089)
-- spacing 12: `Design.Space.l` (line 1091)
-- size 32: `Design.Control.small` (line 1117)
-- size 44: `Design.Control.tap` (line 1117)
-- padding 10: `Design.Space.ml` (line 1119)
-- spacing 12: `Design.Space.l` (line 1132)
-- spacing 12: `Design.Space.l` (line 1150)
-- size 32: `Design.Control.small` (line 1215)
-- size 44: `Design.Control.tap` (line 1215)
-- font 14: `Design.Search.chevronSize` (line 1420)
-- spacing 2: `Design.Space.xxs` (line 1431)
-- spacing 7: `Design.Search.featureTitleGap` (line 1432)
-- font 15: `Design.TextSize.subheadline` (line 1433)
-- font 12.6: `Design.Search.featureSubtitleSize` (line 1436)
-- spacing 12: `Design.Space.l` (line 1453)
-- padding 10: `Design.Space.ml` (line 1470)
+- padding 12: `Design.Search.searchBarSide` (line 112)
+- spacing 7: `Design.Search.genreGridGap` (line 327)
+- spacing 7: `Design.Search.genreGridGap` (line 327)
+- spacing 2: `Design.Space.xxs` (line 337)
+- font 13: `Design.TextSize.footnote` (line 339)
+- font 11: `Design.Search.genreCountSize` (line 343)
+- padding 8: `Design.Space.m` (line 347)
+- size 62: `Design.Search.genreCardHeight` (line 348)
+- corner 12: `Design.Corner.card` (line 351)
+- corner 12: `Design.Corner.card` (line 353)
+- spacing 9: `Design.Search.rowIconGap` (line 404)
+- padding 8: `Design.Space.m` (line 863)
+- spacing 12: `Design.Space.l` (line 894)
+- spacing 2: `Design.Space.xxs` (line 897)
+- padding 10: `Design.Space.ml` (line 907)
+- spacing 9: `Design.Search.rowIconGap` (line 1018)
+- font 17: `Design.Search.searchIconSize` (line 1020)
+- size 16.3: `Design.Search.searchIconWidth` (line 1022)
+- font 17: `Design.TextSize.body` (line 1029)
+- size 52: `Design.Search.suggestionRowHeight` (line 1035)
+- size 32: `Design.Control.small` (line 1077)
+- size 44: `Design.Control.tap` (line 1077)
+- spacing 12: `Design.Space.l` (line 1090)
+- spacing 12: `Design.Space.l` (line 1092)
+- size 32: `Design.Control.small` (line 1118)
+- size 44: `Design.Control.tap` (line 1118)
+- padding 10: `Design.Space.ml` (line 1120)
+- spacing 12: `Design.Space.l` (line 1133)
+- spacing 12: `Design.Space.l` (line 1151)
+- size 32: `Design.Control.small` (line 1216)
+- size 44: `Design.Control.tap` (line 1216)
+- font 14: `Design.Search.chevronSize` (line 1421)
+- spacing 2: `Design.Space.xxs` (line 1432)
+- spacing 7: `Design.Search.featureTitleGap` (line 1433)
+- font 15: `Design.TextSize.subheadline` (line 1434)
+- font 12.6: `Design.Search.featureSubtitleSize` (line 1437)
+- spacing 12: `Design.Space.l` (line 1454)
+- padding 10: `Design.Space.ml` (line 1471)
 
 ### Settings
 
@@ -1450,13 +1450,17 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 12: `Design.Space.l` (line 28)
 - other 20: `Design.Page.side` (line 49)
 
+**ImportServiceIcon** (`Settings/ImportLibraryView.swift`)
+
+- other 29: `Design.Settings.settingsIconTile` (line 50)
+
 **ImportServiceView** (`Settings/ImportLibraryView.swift`)
 
-- spacing 8: `Design.Space.m` (line 55)
+- spacing 8: `Design.Space.m` (line 77)
 
 **ImportStatusSections** (`Settings/ImportLibraryView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 163)
+- spacing 2: `Design.Space.xxs` (line 185)
 
 **LegalDocView** (`Settings/LegalView.swift`)
 
@@ -1618,7 +1622,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 
-- padding 10: `Design.Space.ml` (line 113)
+- padding 10: `Design.Space.ml` (line 117)
 
 **SongPages** (`Shared/SongPages.swift`)
 
