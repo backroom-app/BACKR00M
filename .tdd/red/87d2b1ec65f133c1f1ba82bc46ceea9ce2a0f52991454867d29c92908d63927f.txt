@@ -1,0 +1,43 @@
+test: scripts/tests/touchless-probes.test.sh
+time: 2026-12-12T06:37:24Z
+head: b3a46cb1a458f5970e9e821ab0b6e45b1973390a
+exit: 1
+failure:
+No TouchlessView: probes (views that only find or mark something) need one base that can't take touches (review K1)
+Probes take touches, so a full-size one blocks the screen under it (owner, Dec 12: the album page couldn't be pressed after Edit closed; review K1):
+Backroom/Views/NowPlaying/NativeBackdrop.swift:54: NowPlayingGradient turns touches off by hand; build its view on TouchlessView
+Backroom/Views/NowPlaying/NativeBackdrop.swift:54: NowPlayingGradient makes a V, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/NowPlaying/NativeBackdrop.swift:373: AppleEffectOverlay turns touches off by hand; build its view on TouchlessView
+Backroom/Views/NowPlaying/NativeBackdrop.swift:373: AppleEffectOverlay makes a V, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumBackdrop.swift:38: AlbumBackdrop turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Album/AlbumBackdrop.swift:38: AlbumBackdrop makes a UIView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumActionRow.swift:447: RowUnclip turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Album/AlbumActionRow.swift:447: RowUnclip makes a UnclipView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumLight.swift:89: AlbumRowRule turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Album/AlbumLight.swift:89: AlbumRowRule makes a RuleView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumLight.swift:139: TransitionEndProbe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Album/AlbumLight.swift:139: TransitionEndProbe makes a ProbeView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumZoomPush.swift:467: AlbumZoomSource turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Album/AlbumZoomPush.swift:467: AlbumZoomSource makes a UIView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Album/AlbumZoomPush.swift:504: AlbumZoomProbe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/MCUIHost/MCUIMount.swift:376: MCUIArtworkSwipeArea makes a Marker, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/MCUIHost/BackroomAccessories.swift:157: BackroomAnchorView turns touches off by hand; build its view on TouchlessView
+Backroom/Views/MCUIHost/BackroomAccessories.swift:157: BackroomAnchorView makes a UIView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Search/PullDownToOpen.swift:10: PullDownProbe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Search/PullDownToOpen.swift:10: PullDownProbe makes a ProbeView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Library/LibraryAlbumOrdering.swift:317: Probe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Library/LibraryAlbumOrdering.swift:317: Probe makes a ProbeView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/UniversalButton.swift:109: ListBoxProbe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/UniversalButton.swift:109: ListBoxProbe makes a ProbeView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/ToolbarChrome.swift:44: TrailingSwipeMarker turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/ToolbarChrome.swift:44: TrailingSwipeMarker makes a View, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/TabBarStripBlocker.swift:4: TabBarControllerProbe turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/TabBarStripBlocker.swift:4: TabBarControllerProbe makes a ProbeView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/SwipePager.swift:520: ShownPageScrollTracker turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/SwipePager.swift:520: ShownPageScrollTracker makes a TrackerView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/Toast.swift:209: ToastTopBarMark turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/Toast.swift:209: ToastTopBarMark makes a MarkView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Views/Shared/Toast.swift:226: ToastTopBarHiding turns touches off by hand; build its view on TouchlessView
+Backroom/Views/Shared/Toast.swift:226: ToastTopBarHiding makes a MarkView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Debug/TouchLog.swift:72: TouchLogProbe makes a UIView, which can take touches; make it a TouchlessView or list why it takes touches
+Backroom/Debug/TouchLog.swift:157: Probe makes a UIView, which can take touches; make it a TouchlessView or list why it takes touches

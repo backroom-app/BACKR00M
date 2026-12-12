@@ -446,9 +446,7 @@ struct TiltedCapsule: Shape {
 
 struct RowUnclip: UIViewRepresentable {
     func makeUIView(context: Context) -> UnclipView {
-        let view = UnclipView()
-        view.isUserInteractionEnabled = false
-        return view
+        UnclipView()
     }
 
     func updateUIView(_ uiView: UnclipView, context: Context) {}
@@ -457,7 +455,7 @@ struct RowUnclip: UIViewRepresentable {
         uiView.putBack()
     }
 
-    final class UnclipView: UIView {
+    final class UnclipView: TouchlessView {
         private var release = ClipRelease<ObjectIdentifier>()
         private let held = NSHashTable<UIView>.weakObjects()
 

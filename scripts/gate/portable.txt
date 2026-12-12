@@ -330,7 +330,7 @@ scripts/tests/mutations-rows.test.sh
 scripts/tests/no-comments-lint.test.sh
 scripts/tests/trackerkit.test.sh
 scripts/tests/history-core.test.sh
-scripts/tests/probe-passes-taps.test.sh
+scripts/tests/touchless-probes.test.sh
 scripts/tests/album-edit-no-merge.test.sh
 scripts/tests/button-swell-unclipped.test.sh
 scripts/tests/music-bar-buttons.test.sh
