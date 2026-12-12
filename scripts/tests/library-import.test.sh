@@ -16,6 +16,6 @@ icons=$app/Backend/Import/ImportAppIcons.swift
 grep -nE 'row\[|as\? (Int|Double|String)' $icons && { print -r -- "FAIL ImportAppIcons reads Apple's rows by hand: the service icons go through ITunesProvider.appIcon, which uses the shared row readers"; fail=1 }
 grep -qF 'ITunesProvider.appIcon(' $icons || { print -r -- "FAIL ImportAppIcons does not read the service icons through ITunesProvider.appIcon"; fail=1 }
 reader=$(awk '/static func appIcon\(/ {on=1} on {print} on && /^    }/ {exit}' $app/Backend/Search/CatalogProviders.swift)
-[[ $reader == *'entry.int("trackId")'* ]] || { print -r -- "FAIL an app's number is read with the shared int reader (it also takes a number sent as text)"; fail=1 }
-[[ $reader == *'entry.string("artworkUrl512") ?? entry.string("artworkUrl100")'* ]] || { print -r -- "FAIL an app icon falls back to the 100-pixel art when the 512 one is missing or empty (shared string reader)"; fail=1 }
+[[ $reader == *'CatalogRow.appIcon(entry)'* ]] || { print -r -- "FAIL an app icon's number and art are picked by CatalogRow.appIcon (Core; a number sent as text, an empty 512 icon falling back to the 100 one)"; fail=1 }
+grep -qF 'func string(_ key: String) -> String? { CatalogRow.text(self, key) }' $app/Backend/Search/CatalogProviders.swift && grep -qF 'func int(_ key: String) -> Int? { CatalogRow.number(self, key) }' $app/Backend/Search/CatalogProviders.swift || { print -r -- "FAIL the catalog's row readers are CatalogRow's (Core), so every row is read one way"; fail=1 }
 exit $fail
