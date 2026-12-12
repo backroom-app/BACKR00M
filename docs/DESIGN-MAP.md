@@ -1530,15 +1530,15 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 370)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 390)
-- constant 90: `Design.Shared.artworkBarPixels` (line 405)
+- constant 90: `Design.Shared.artworkBarPixels` (line 298)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 299)
+- constant 90: `Design.Shared.artworkBarPixels` (line 338)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 216)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 246)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 326)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 167)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 182)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 261)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -2001,9 +2001,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialSentSongCard** (`Social/SongShareSheet.swift`)
 
-- size 30: `Design.Social.socialSentSongPlaySide` (line 284)
-- size 30: `Design.Social.socialSentSongPlaySide` (line 284)
-- size 260: `Design.Social.socialSentSongMaxWidth` (line 287)
+- size 30: `Design.Social.socialSentSongPlaySide` (line 271)
+- size 30: `Design.Social.socialSentSongPlaySide` (line 271)
+- size 260: `Design.Social.socialSentSongMaxWidth` (line 274)
 
 **SongSendFace** (`Social/SongShareSheet.swift`)
 

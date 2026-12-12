@@ -516,5 +516,5 @@ Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	sho
 Backroom/Core/Artwork/PictureAddress.swift	let wanted = max(100, ((pixels + 99) / 100) * 100)	let wanted = max(100, (pixels / 100) * 100)	PictureAddressTests	cover fetch: a cover is asked smaller than it is shown
 Backroom/Core/Artwork/PictureAddress.swift	let current = Int(text[wRange]), current > wanted,	let current = Int(text[wRange]), current > 0,	PictureAddressTests	cover fetch: a cover is asked bigger than its address
 Backroom/Core/Artwork/PictureAddress.swift	let scaledHeight = max(1, Int((Double(height) * Double(wanted) / Double(current)).rounded()))	let scaledHeight = wanted	PictureAddressTests	cover fetch: a wide cover is asked square
-Backroom/Core/Artwork/PictureAddress.swift	} else if host.contains("dzcdn.net") {	} else if host.contains("dzcdn.invalid") {	PictureAddressTests	cover fetch: Deezer covers are fetched at full size
+Backroom/Core/Artwork/PictureAddress.swift	} else if host.contains("dzcdn.net") {	} else if false {	PictureAddressTests	cover fetch: Deezer covers are fetched at full size
 Backroom/Core/Shared/StoreLookup.swift	self.firstWait = firstWait	self.firstWait = CacheMisses.firstWait	CacheMissesTests	cache rule: a store's own first wait is ignored
