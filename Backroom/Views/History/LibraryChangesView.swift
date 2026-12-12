@@ -255,7 +255,7 @@ struct LibraryChangeDetailView: View {
             if let operation {
                 Section {
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(OperationText.describe(operation).text)
+                        Text(OperationText.describe(operation))
                             .font(.headline)
                         Text(operation.at.formatted(date: .complete, time: .shortened))
                             .font(.subheadline)
