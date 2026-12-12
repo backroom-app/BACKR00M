@@ -1,6 +1,6 @@
 import Foundation
 
-let writer = LibraryWriter(tags: { _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
+let writer = LibraryWriter(tags: { _ in }, downloadTags: { _, _ in }, merge: { _, _, _ in }, favorite: { _, _ in }, remember: { _ in },
                            unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                            renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                            createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
