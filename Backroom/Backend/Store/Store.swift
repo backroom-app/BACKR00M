@@ -29,19 +29,6 @@ enum StorePersistence: Sendable {
     case memory
 }
 
-enum StoreLookup<Value> {
-    case fresh(Value)
-    case stale(Value)
-    case notReady
-
-    var value: Value? {
-        switch self {
-        case .fresh(let value), .stale(let value): value
-        case .notReady: nil
-        }
-    }
-}
-
 enum StoreRestore<Value: Sendable>: Sendable {
     case found(Value)
     case notSaved

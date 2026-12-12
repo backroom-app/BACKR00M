@@ -105,6 +105,12 @@ def main():
     baseline = os.environ.get("ONE_DESIGN_BASELINE", "scripts/one-design-file.baseline")
     current = Counter()
     for root in roots:
+        if not os.path.isdir(root):
+            print(f"{root}: no such folder, so no number was read")
+            return 1
+        if not any(name.endswith(".swift") for _, _, files in os.walk(root) for name in files):
+            print(f"{root}: no Swift files, so no number was read")
+            return 1
         current += scan(root)
     if write:
         with open(baseline, "w", encoding="utf-8") as out:

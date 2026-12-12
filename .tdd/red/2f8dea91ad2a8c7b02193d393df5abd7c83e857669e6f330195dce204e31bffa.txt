@@ -1,0 +1,13 @@
+test: scripts/tests/tdd-open-bugs.test.sh
+time: 2026-12-12T11:43:51Z
+head: a5f1bbbcd599a71cd73c480d7634759cdb3783aa
+exit: 1
+failure:
+FAIL: requests and praise that use speed words are logged as reports ('5' open): ['make the title slide in smooth like Apple Music', 'slow the spring down a little when the sheet opens', 'add a freeze frame button to the video', 'looks great, so smooth', 'it went without a hitch']
+FAIL: the inbox lag report was not logged ('6' open)
+FAIL: No-test did not close the inbox lag report ('5' open)
+FAIL: Reopens-bug did not outrank the earlier No-test ('6' open)
+FAIL: a rerun closed the reopened report again ('6' open)
+FAIL: a red-proved test did not close the reopened report ('5' open)
+FAIL: the owner's five reopened reports (Dec 12) are not all logged ('9' of 5 open)
+FAIL: the five reports did not close ('5' open)

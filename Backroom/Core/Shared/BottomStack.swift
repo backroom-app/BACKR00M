@@ -91,8 +91,8 @@ enum BottomStack {
         return Lane(minX: edges.minX, maxX: edges.maxX, maxY: top - edges.gap)
     }
 
-    static func followsBar(from placed: Lane?) -> Bool {
-        placed != nil
+    static func follow(_ motion: BarMotion, placed: Lane?) -> BarMotion? {
+        placed == nil ? nil : motion
     }
 
     private static func glassRest(_ glass: CGRect, screen: CGRect) -> Rest? {
