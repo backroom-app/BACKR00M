@@ -1,4 +1,3 @@
-import CryptoKit
 import ImageIO
 import UIKit
 
@@ -407,8 +406,7 @@ extension ImageStore {
     }
 
     private static func diskURL(for url: URL) -> URL {
-        let digest = SHA256.hash(data: Data(url.absoluteString.utf8))
-        return diskFolder.appendingPathComponent(digest.hex)
+        diskFolder.appendingPathComponent(Hashing.sha256Hex(url.absoluteString))
     }
 
     private static func diskData(for url: URL) -> Data? {

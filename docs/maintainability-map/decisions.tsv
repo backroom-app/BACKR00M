@@ -49,3 +49,6 @@ date	unit	decision	why	evidence
 2026-12-12	0c	A plant that does not build or crashes is counted apart and fails the run	A compile error is not a test catching the bug	mutations-tool.test.sh unbuilt case
 2026-12-12	0c	ci-last-green fails closed	Falling back to an all-zero green head checked nothing when GitHub could not be asked	ci-last-green.test.sh broken and garbage cases
 2026-12-12	0c	Generated mutants wait for unit 9c, after 9b	Main chat: the generator is designed now and built after the red proofs are replayed	hand-off unit 9c
+2026-12-12	8b	swift-crypto 3.10.0 exact, only on Linux, behind one Hashing file in Core and HTTPCache in TrackerKit	Main chat's decision; the app's package graph stays the same; sealing and signing files keep CryptoKit	hashing vectors on both sides
+2026-12-12	8b	Tests that compile Store or HistoryHash build through swift-crypto-build.sh instead of SHA-256 stand-ins	A stand-in hash proved nothing about names; the real one costs about 20 s per test on Linux	store-restore, apple-store-lookup, history-core green on Linux
+2026-12-12	8b	The root Package.resolved is not committed, like TrackerKit's	Only Linux resolves swift-crypto; the exact pin is in Package.swift	.gitignore

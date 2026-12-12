@@ -64,3 +64,4 @@ scripts/search-snapshots/results/
 .gate-passed
 .build/
 .swiftpm/
+/Package.resolved
