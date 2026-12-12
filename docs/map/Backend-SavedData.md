@@ -195,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:210`, `Backend/SavedData/AppDataRegistry.swift:287`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
@@ -252,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:242`
+- ImageStore: `Backend/Artwork/ImageStore.swift:243`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -276,7 +276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
@@ -308,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:227`
+- ImageStore: `Backend/Artwork/ImageStore.swift:228`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -340,7 +340,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### save (10 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:111`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:103`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:49`
 - CoverPlayhead: `Views/Shared/AnimatedCover.swift:142`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:17`

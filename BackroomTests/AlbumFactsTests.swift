@@ -89,20 +89,20 @@ final class AlbumFactsTests: XCTestCase {
     @MainActor
     func testCoverNeverDownloadedIsStillMissing() {
         let facts = Apple.AlbumFacts(headerLine: "Pop", notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: nil)
-        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, fileExists: { _ in true }))
+        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, saved: { URL(fileURLWithPath: "/Artwork/" + $0) }))
     }
 
     @MainActor
     func testCoverWhoseFileIsGoneIsMissing() {
         let facts = Apple.AlbumFacts(headerLine: nil, notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: "a.jpg")
-        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, fileExists: { _ in false }))
+        XCTAssertTrue(AlbumFactsStore.coverMissing(facts, saved: { _ in nil }))
     }
 
     @MainActor
     func testSavedCoverOrNoCoverIsNotMissing() {
         let saved = Apple.AlbumFacts(headerLine: nil, notes: nil, artworkURL: "https://example.com/a.jpg", artworkFile: "a.jpg")
-        XCTAssertFalse(AlbumFactsStore.coverMissing(saved, fileExists: { _ in true }))
-        XCTAssertFalse(AlbumFactsStore.coverMissing(Apple.AlbumFacts(), fileExists: { _ in false }))
+        XCTAssertFalse(AlbumFactsStore.coverMissing(saved, saved: { URL(fileURLWithPath: "/Artwork/" + $0) }))
+        XCTAssertFalse(AlbumFactsStore.coverMissing(Apple.AlbumFacts(), saved: { _ in nil }))
     }
 
     func testFactsLeaveSettingsOnlyOnceTheirFileIsSaved() {
