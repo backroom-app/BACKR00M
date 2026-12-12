@@ -185,3 +185,8 @@ Backroom/Core/Shared/BarMotion.swift	case .spring?: return found ?? .system	case
 Backroom/Core/Shared/BarMotion.swift	where seconds > 0	where seconds >= 0	BarMotionTests	review P3: a curve with no length is no move to follow
 Backroom/Core/Shared/BarMotion.swift	guard inheritedSeconds > 0 else { return .system }	guard inheritedSeconds >= 0 else { return .system }	BarMotionTests	review P3: outside any animation the row takes the system ease
 Backroom/Core/Shared/BarMotion.swift	return .curve(x1: 0.42, y1: 0, x2: 0.58, y2: 1, seconds: inheritedSeconds)	return .system	BarMotionTests	review P3: inside an animation block the row takes its length
+Backroom/Core/Shared/ClipRelease.swift	defer { released = [] }	defer { }	ClipReleaseTests	review P4: the clipping is put back once
+Backroom/Core/Shared/ClipRelease.swift	return released	return []	ClipReleaseTests	review P4: a row that leaves puts the clipping back
+Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain.filter(\.clips).map(\.id)	ClipReleaseTests	review P4: never unclip past the list cell
+Backroom/Core/Shared/ClipRelease.swift	let now = chain[...cell].filter(\.clips).map(\.id)	let now = chain[...cell].map(\.id)	ClipReleaseTests	review P4: only views that clip are touched
+Backroom/Core/Shared/ClipRelease.swift	for id in now where !released.contains(id)	for id in now	ClipReleaseTests	review P4: each view is put back once
