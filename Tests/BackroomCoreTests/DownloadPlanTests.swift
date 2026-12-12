@@ -12,23 +12,17 @@ struct DownloadPlanTests {
     @Test func previewOnlyVideosAreLeftOut() {
         let song = catalog("song", host: "audio-ssl.itunes.apple.com")
         let video = catalog("video", host: "video-ssl.itunes.apple.com")
-        let plan = DownloadPlan.split([video, song, video])
-        #expect(plan.songs.map(\.id) == ["song"], "a catalog music video is only Apple's 30-second preview, so an album download skips it")
-        #expect(plan.previews.count == 2, "every skipped preview is counted")
+        #expect(DownloadPlan.songs([video, song, video]).map(\.id) == ["song"], "a catalog music video is only Apple's 30-second preview, so an album download skips it")
     }
 
     @Test func trackerVideosStay() {
         let tracker = catalog("t", host: "video-ssl.example.com", provider: "tracker")
-        #expect(DownloadPlan.split([tracker]).songs.count == 1, "a tracker row is the full file, never a preview")
+        #expect(DownloadPlan.songs([tracker]).count == 1, "a tracker row is the full file, never a preview")
     }
 
     @Test func noticeSaysWhy() {
-        #expect(DownloadPlan.notice(failed: 0, hasStreamingSource: false) == nil, "nothing failed, no toast")
-        let none = DownloadPlan.notice(failed: 3, hasStreamingSource: false)
-        #expect(none?.text == "No streaming source for 3 songs. Tap to open Modules.", "without a streaming module the toast says so")
-        #expect(none?.opensModules == true, "the toast opens Modules")
-        let missed = DownloadPlan.notice(failed: 1, hasStreamingSource: true)
-        #expect(missed?.text == "1 song couldn't be found to download. Tap to open Modules.", "with a module, one missed song is named in the singular")
-        #expect(missed?.opensModules == true, "a miss still offers Modules, to add another source")
+        #expect(DownloadPlan.notice(failed: 0, hasStreamingSource: false, automatic: false) == nil, "nothing failed, no toast")
+        #expect(DownloadPlan.notice(failed: 3, hasStreamingSource: false, automatic: false) == "No streaming source for 3 songs. Tap to open Modules.", "without a streaming module the toast says so")
+        #expect(DownloadPlan.notice(failed: 1, hasStreamingSource: true, automatic: false) == "1 song couldn't be found to download. Tap to open Modules.", "with a module, one missed song is named in the singular")
     }
 }
