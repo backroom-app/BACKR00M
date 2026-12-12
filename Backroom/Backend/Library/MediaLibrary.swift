@@ -210,6 +210,7 @@ final class MediaLibrary: ObservableObject {
         isFullyLoaded = true
         albums = loaded
         publishedFingerprint = prints
+        LibraryState.shared.apply(.albumIndexChanged, reported: false)
         #if DEBUG
         TouchLog.log("library launch load \(Self.ms(since: started)) albums=\(loaded.count) off-main")
         #endif
