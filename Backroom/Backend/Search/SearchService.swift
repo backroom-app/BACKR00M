@@ -27,8 +27,8 @@ final class SearchService: ObservableObject {
     @Published private(set) var rows: [SearchRow] = [] {
         didSet {
             guard rows != oldValue else { return }
-            ArtworkCache.shared.loadInOrder(rows.compactMap(\.artworkURL),
-                                            pixels: ArtworkCache.pixels(for: 56))
+            let covers = rows.compactMap(\.artworkURL)
+            Task { await Covers.prefetch(covers, pixels: Covers.pixels(points: 56), inOrder: true) }
         }
     }
 
