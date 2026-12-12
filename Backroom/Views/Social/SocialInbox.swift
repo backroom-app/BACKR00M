@@ -92,7 +92,7 @@ struct SocialRecapCard: View {
             VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
                 Text(recap.days)
                     .font(PictureCardLook.recap.detail)
-                    .foregroundStyle(recap.song.colors.last ?? .white)
+                    .foregroundStyle(Palette.secondaryText)
                 Text("Your week is ready")
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
