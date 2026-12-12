@@ -597,13 +597,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:471`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:781`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:795`
 
 ### candidates (3 types)
 
@@ -676,13 +676,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:108`
 
-### forget (5 types)
+### forget (6 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:294`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
 
 ### image (20 types)
 
@@ -746,14 +747,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:8`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:18`
 
-### label (24 types)
+### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:670`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:668`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
 - FriendSymbol: `Views/Social/SocialProfile.swift:14`
 - HomePage.TopButton: `Core/Library/HomePage.swift:20`
 - ImageSource: `Backend/Artwork/ImageStore.swift:13`
@@ -761,7 +763,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:690`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:704`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -896,16 +898,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
-- LibraryWriter: `Backend/State/LibraryState.swift:67`
+- LibraryWriter: `Backend/State/LibraryState.swift:69`
 
 ### remove (13 types)
 
-- AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
@@ -924,7 +926,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
-- LibraryState: `Backend/State/LibraryState.swift:272`
+- LibraryState: `Backend/State/LibraryState.swift:288`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
 ### row (6 types)
@@ -1057,7 +1059,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### status (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:9`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
 - ArtworkDownload.Answer: `Backend/Artwork/ArtworkDownload.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
@@ -1082,7 +1084,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:288`
+- LibraryState: `Backend/State/LibraryState.swift:304`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

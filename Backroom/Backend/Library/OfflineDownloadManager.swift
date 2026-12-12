@@ -162,7 +162,7 @@ final class OfflineDownloadManager: ObservableObject {
         if Thread.isMainThread {
             MainActor.assumeIsolated { shared.dropJobs(ids) }
         } else {
-            Task { @MainActor in shared.dropJobs(ids) }
+            Work.onMain { shared.dropJobs(ids) }
         }
     }
 
@@ -478,8 +478,22 @@ final class OfflineDownloadManager: ObservableObject {
         jobsLock.withLock { _ in jobs[id] = job }
     }
 
+    private var running: [String: Task<URL?, Never>] = [:]
+
     @discardableResult
     func download(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL? {
+        guard !DownloadPlan.starting([item.id], running: Set(running.keys)).isEmpty else {
+            return await running[item.id]?.value
+        }
+        let started = Task { await self.transfer(item, to: destination, resolvedStreamURL: resolvedStreamURL, refreshAfter: refreshAfter, writes: writes) }
+        running[item.id] = started
+        defer { if running[item.id] == started { running[item.id] = nil } }
+        return await withTaskCancellationHandler {
+            await started.value
+        } onCancel: { started.cancel() }
+    }
+
+    private func transfer(_ item: MediaItem, to destination: DownloadDestination, resolvedStreamURL: URL?, refreshAfter: Bool, writes: DownloadBatchWrites?) async -> URL? {
         if case .localFile(let existing) = item.source,
            FileManager.default.fileExists(atPath: existing.path) {
             setJob(id: item.id, JobProgress(progress: 1.0, isCompleted: true, localURL: existing))
@@ -552,7 +566,7 @@ final class OfflineDownloadManager: ObservableObject {
 
             let itemID = item.id
             let onProgress: @Sendable (Double) -> Void = { fraction in
-                Task { @MainActor in
+                Work.onMain {
                     OfflineDownloadManager.shared.updateProgress(id: itemID, fraction: fraction)
                 }
             }
@@ -773,7 +787,7 @@ final class OfflineDownloadManager: ObservableObject {
             let kept = batch.items.filter { !ids.contains($0.id) }
             return kept.isEmpty ? nil : PendingBatch(id: batch.id, label: batch.label, items: kept, automatic: batch.automatic, attempts: batch.attempts)
         })
-        Task { @MainActor in shared.clearJobs(ids) }
+        Work.onMain { shared.clearJobs(ids) }
     }
 
     private var transfers: [String: Task<URL, Error>] = [:]
@@ -834,7 +848,10 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
-        let filtered = DownloadPlan.songs(keepLatestOnly ? Self.filterLatestVersions(items) : items)
+        let asked = DownloadPlan.songs(keepLatestOnly ? Self.filterLatestVersions(items) : items)
+        let starts = Set(DownloadPlan.starting(asked.map(\.id), running: Set(running.keys)))
+        var taken = Set<String>()
+        let filtered = asked.filter { starts.contains($0.id) && taken.insert($0.id).inserted }
         if resumeID == nil, !automatic {
             Self.userAskedFor(ids: filtered.map(\.id))
         }

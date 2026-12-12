@@ -413,22 +413,8 @@ final class CreateService: ObservableObject {
             }
         }
         for item in favorites {
-            removeDownloadedCopy(of: item)
+            AlbumDownloads.deleteOwnCopy(id: item.id)
             LibraryState.shared.apply(.favorite(item, false))
-        }
-    }
-
-    nonisolated private static let log = Logger(subsystem: "backroom", category: "Create")
-
-    private func removeDownloadedCopy(of item: MediaItem) {
-        defer { OfflineDownloadManager.forgetDownload(remoteID: item.id) }
-        guard let copy = OfflineDownloadManager.localURL(forRemoteID: item.id),
-              OfflineDownloadManager.isDownloadedCopy(localPath: copy.path) else { return }
-        do {
-            try FileManager.default.removeItem(at: copy)
-            OfflineDownloadManager.forgetDownload(localPath: copy.path)
-        } catch {
-            Self.log.error("Sign-out could not delete \(copy.lastPathComponent, privacy: .private): \(SafeLog.error(error), privacy: .public) \(error.localizedDescription, privacy: .private)")
         }
     }
 

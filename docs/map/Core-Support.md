@@ -4,7 +4,7 @@ Folder `Backroom/Core/Support`: 4 files, 11 types, 32 members (not private). Wri
 
 Uses types from: Core-Library (1).
 
-Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Create (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Backend-Modules (3), Backend-Playback (3), Views-Artist (2), Views-Social (2), Backend-Downloads (1), Backend-Tracker (1), Core-Search (1), Core-Tracker (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -50,7 +50,7 @@ Cases: terms, libraryEmpty, social, settings, inbox
 
 Declared: `Core/Support/SafeLog.swift:3`
 
-Used by 10 files: `Backend/Create/CreateService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
+Used by 10 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Modules/ModuleRegistry.swift` 2, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Backend/Playback/StreamAssetLoader.swift` 2, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 2, `Views/Stats/RadioView.swift` 1
 
 - `static func error(_ error: Error) -> String` (Core/Support/SafeLog.swift:4)
 
@@ -217,11 +217,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
 
-### next (6 types)
+### next (7 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
+- NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:152`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`

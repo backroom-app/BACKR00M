@@ -110,7 +110,7 @@ final class FavoritesStore: ObservableObject {
         if ids.remove(key) == nil {
             ids.insert(key)
             items.insert(item, at: 0)
-            Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
+            Task { await AlbumDownloads.downloadSong(item, into: .favorites) }
         }
         songIDShelf.set(write, ids)
         storedItemShelf.set(write, items)
