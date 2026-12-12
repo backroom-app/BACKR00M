@@ -13,7 +13,7 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 - Copy marks and same-recording groups share `VersionDuplicates.sameRecording` (Core).
 
 ## Moved
-- SilenceTrimmer (replaceAudio), DuplicateLibrary (duplicatePairs, song(id), archive), SongCopies (sameRecordings), LyricsService x2 and PlaybackCoordinator (songsOnceLoaded), AlbumFactsStore (catalogCover, override(for:)). Library loose ends 182 -> 175 (83 after merging the other writers' moves).
+- SilenceTrimmer (replaceAudio), DuplicateLibrary (duplicatePairs, song(id), archive), SongCopies (sameRecordings), LyricsService x2 and PlaybackCoordinator (songsOnceLoaded), AlbumFactsStore (catalogCover, override(for:)). Library loose ends 182 -> 175 (74 after merging the other writers' moves).
 
 ## Left, and why
 - Views that archive or rescan (LocalAlbumView, AlbumActionMenu, ArchiveView, TrimManagerView, QueueFileRows, BackendSettingsView): library writer's files; told to move them onto archive()/rescan().
@@ -23,6 +23,7 @@ Scope: library writes and reads in non-view files under Backroom/Backend, moved 
 - Play history, path and id helpers, Core value helpers, MusicBackend launch wiring: not this job (kickoff).
 
 ## Next
+- First file scan starts itself after the full load (`FirstScan`, Core, in MediaLibrary.loadInBackground); the screens writer (session_017c3W6sPzywV95nXNbH79xD) removes LibraryView's `.task` refresh (told).
 - Drop `typealias EmptiedFolder` in LibraryScanner once Downloads/OwnCopies.swift spells `EmptiedFolder`.
 - Reviewer: no public refresh(); import is one door call that ends refreshed (screens writer's importFiles); the first load stays LibraryState's job.
 

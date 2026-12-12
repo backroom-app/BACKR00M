@@ -64,10 +64,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumID (5 types)
 
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:60`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
 
 ### albumTitle (9 types)
