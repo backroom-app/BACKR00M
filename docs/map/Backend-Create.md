@@ -545,7 +545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:678`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:270`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:18`
 - Song: `Backend/Models/Models.swift:64`
@@ -647,7 +647,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOfflineCopies: `Views/Album/AlbumActionMenu.swift:229`
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Store/ImageStore.swift:226`
+- ImageStore: `Backend/Store/ImageStore.swift:227`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:57`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -668,7 +668,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Store/ImageStore.swift:175`
+- ImageStore: `Backend/Store/ImageStore.swift:176`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -773,9 +773,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Store.swift:112`
+- Store: `Backend/Store/Cache.swift:112`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
-- StoreRestore: `Backend/Store/Store.swift:37`
+- StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
 - Work: `Backend/Work/Work.swift:113`
 

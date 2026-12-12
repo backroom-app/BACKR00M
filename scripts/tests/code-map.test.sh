@@ -27,6 +27,7 @@ want Jobs.md 'Not built: the file is not there yet.'
 want Jobs.md '- `Views/Shared/Row.swift` (1): TuneDisk'
 want Jobs.md '- `Backend/Playback/Player.swift` (1): Tune'
 want Jobs.md '- Network, Lyrics: touched only where a job needs it.'
+want Jobs.md '- the row'"'"'s own retry loop'
 grep -qF -- '- `Views/Shared/Row.swift` (1): TuneCache' $tmpdir/docs/map/Jobs.md && { print -r -- "a front door type was counted as a loose end"; fail=1 }
 head -1 $tmpdir/docs/map/INDEX.md | grep -qxF 'Loose ends: Cache 1 · Later 4 (total 5)' || { print -r -- "INDEX.md does not start with the per-job loose ends"; fail=1 }
 grep -qF 'Loose ends: ' $tmpdir/docs/map/network.html || { print -r -- "network.html has no loose ends count"; fail=1 }

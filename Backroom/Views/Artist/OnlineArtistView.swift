@@ -1120,10 +1120,8 @@ struct OnlineArtistView: View {
 
         // Both buckets at once: the deadline is a single 2.5 s window, not one
         // per bucket, so a slow rail can never delay the header.
-        async let small = ArtworkCache.shared.prefetch(medium.compactMap { $0 },
-                                                       pixels: ArtworkCache.pixels(for: 200))
-        async let big = ArtworkCache.shared.prefetch(large.compactMap { $0 },
-                                                     pixels: ArtworkCache.pixels(for: 400))
+        async let small: Void = Covers.prefetch(medium.compactMap { $0 }, pixels: Covers.pixels(points: 200))
+        async let big: Void = Covers.prefetch(large.compactMap { $0 }, pixels: Covers.pixels(points: 400))
         _ = await (small, big)
     }
 

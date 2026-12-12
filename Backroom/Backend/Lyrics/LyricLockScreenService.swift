@@ -61,7 +61,7 @@ final class LyricLockScreenService {
                                                          lyrics: synced,
                                                          duration: duration,
                                                          motion: nil)
-                if let motion = AnimatedArtworkService.shared.motionAssetURL(for: track) {
+                if let motion = Covers.motionNow(for: track) {
                     LyricVideoStore.shared.renderUnlessReady(track: track,
                                                              lyrics: synced,
                                                              duration: duration,
@@ -111,7 +111,7 @@ final class LyricLockScreenService {
             LyricVideoStore.shared.renderUnlessReady(track: item,
                                                      lyrics: lyrics,
                                                      duration: duration,
-                                                     motion: AnimatedArtworkService.shared.motionAssetURL(for: item))
+                                                     motion: Covers.motionNow(for: item))
         }
         let offset = trackID.map { LyricsService.timingOffset(for: $0) } ?? 0
         let newIndex = Self.activeLineIndex(in: lyrics, at: time + offset)

@@ -84,7 +84,7 @@ final class AMRFlightCover: NSObject {
     /// else the square one. The flight draws its frames.
     @MainActor private static func flightVideoURL() -> URL? {
         guard let track = MusicBackend.shared.player.currentTrack, let album = track.albumTitle else { return nil }
-        return AnimatedArtworkService.shared.cachedAlbumMotionVideo(
+        return Covers.albumMotionNow(
             albumTitle: album, artist: track.coverArtist,
             type: FrameVideoSource.fullBleedActive ? "tall" : "square")
     }

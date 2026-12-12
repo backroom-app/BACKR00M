@@ -3,22 +3,32 @@ import Testing
 @testable import BackroomCore
 
 struct PictureAddressTests {
-    @Test func same() {
-        let row = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/aa/bb/cc/abc/196871.jpg/100x100bb.jpg")!
-        let page = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/aa/bb/cc/abc/196871.jpg/632x632bf.webp")!
-        let header = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/aa/bb/cc/abc/196871.jpg/1400x1400bb.jpg")!
-        let other = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music126/v4/dd/ee/ff/xyz/2.jpg/1400x1400bb.jpg")!
-        let elsewhere = URL(string: "https://cdn.example.com/covers/600x600bb.jpg")!
+    let apple = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/1400x1400bb.jpg")!
+    let deezer = URL(string: "https://e-cdns-images.dzcdn.net/images/cover/abc/1000x1000-000000-80-0-0.jpg")!
 
-        #expect(PictureAddress.same(row) == PictureAddress.same(header), "the small cover from a list row and the album page's big cover are one picture")
-        #expect(PictureAddress.same(page) == PictureAddress.same(header), "a cover asked for in another size or format is the same picture")
-        #expect(PictureAddress.same(other) != PictureAddress.same(header), "another album's cover is another picture")
-        #expect(PictureAddress.same(elsewhere) == elsewhere, "addresses that are not Apple's keep their own identity")
-        #expect(PictureAddress.side(row) == 100, "the small row address holds a 100 pixel cover")
-        #expect(PictureAddress.side(header) == 1400, "the header address holds a 1400 pixel cover")
-        #expect(PictureAddress.side(elsewhere) == nil, "an address without Apple's size says nothing about its size")
-        #expect(PictureAddress.pixels(1400, for: row) == 100, "a cover is never filed as bigger than its address can give")
-        #expect(PictureAddress.pixels(300, for: header) == 300, "a big address asked for small stays small")
-        #expect(PictureAddress.pixels(500, for: elsewhere) == 500, "other addresses are filed at the size asked")
+    @Test func fetchedAskForTheSizeShown() {
+        #expect(PictureAddress.fetched(apple, pixels: 144).absoluteString
+                == "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/200x200bb.jpg",
+                "an Apple cover is asked at the size shown, rounded up to a hundred")
+        #expect(PictureAddress.fetched(apple, pixels: 300).absoluteString.hasSuffix("/300x300bb.jpg"),
+                "a size already on a hundred is asked as is")
+        #expect(PictureAddress.fetched(apple, pixels: 10).absoluteString.hasSuffix("/100x100bb.jpg"),
+                "no cover is asked smaller than a hundred")
+        #expect(PictureAddress.fetched(deezer, pixels: 250).absoluteString
+                == "https://e-cdns-images.dzcdn.net/images/cover/abc/300x300-000000-80-0-0.jpg",
+                "a Deezer cover is asked at the size shown")
+    }
+
+    @Test func fetchedNeverAsksBigger() {
+        #expect(PictureAddress.fetched(apple, pixels: 2000) == apple, "a cover is never asked bigger than its address")
+        #expect(PictureAddress.fetched(apple, pixels: 1400) == apple, "the address's own size is kept")
+        let other = URL(string: "https://example.com/art/1400x1400bb.jpg")!
+        #expect(PictureAddress.fetched(other, pixels: 100) == other, "other hosts are fetched as written")
+    }
+
+    @Test func fetchedKeepsTheShape() {
+        let wide = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Video/v4/aa/1.jpg/1600x900bb.jpg")!
+        #expect(PictureAddress.fetched(wide, pixels: 400).absoluteString.hasSuffix("/400x225bb.jpg"),
+                "a wide cover keeps its shape")
     }
 }
