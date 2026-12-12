@@ -81,7 +81,7 @@ in Release the host is chosen only by the defaults keys `AMRNowPlayingHost` and
 | `-AMR-capture` | Turns on transition frame capture (`TransitionFrameCapture`). | Views/PopupTransition.swift |
 | `-AMR-slowmo` | Runs key-window animations at quarter speed. | Views/PopupTransition.swift |
 | `-AMR-crash` | Installs a crash handler that writes the backtrace into the container's tmp. | BackroomApp.swift |
-| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
+| `-AMR-screen <name>` (Debug) | Starts on one named screen of `NamedScreen` (Core/Support/NamedScreen.swift: terms, library-empty, social, settings, inbox): sets the start page, the Settings push and whether the terms show, hides tips, and writes `SCREEN-READY <name> top=<pt> scale=<x>` or `SCREEN-FAIL <name> <reason> <facts>` to stderr once the screen is still. Used by the Screens job (`scripts/screens/take.py`). | LaunchHooks.swift (`screen`), Debug/ScreenLaunch.swift |
 | `-AMR-menu-lab` | Shows `MenuLabView` instead of the app (used by MenuLabUITests). | BackroomApp.swift |
 | `-AMR-instrument YES` | Enables the backdrop's per-frame UserDefaults override channel and GPU probe. | Views/BackdropEngine.swift |
 | `-AMR-nopanache YES` | With `-AMR-instrument`: skips the Panache direct path. | Views/BackdropEngine.swift |

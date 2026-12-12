@@ -5,6 +5,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
     case libraryEmpty = "library-empty"
     case social
     case settings
+    case inbox
 
     var homePage: HomePage? {
         switch self {
@@ -12,6 +13,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
         case .libraryEmpty: .library
         case .social: .social
         case .settings: .library
+        case .inbox: .social
         }
     }
 
@@ -21,6 +23,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
         case .libraryEmpty: false
         case .social: false
         case .settings: true
+        case .inbox: false
         }
     }
 
@@ -30,6 +33,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
         case .libraryEmpty: .direct(.libraryHome)
         case .social: .direct(.social)
         case .settings: .direct(.settings)
+        case .inbox: .via(start: .social, action: .openInbox, mark: .inbox)
         }
     }
 
@@ -39,6 +43,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
         case .libraryEmpty: .libraryEmpty
         case .social: .none
         case .settings: .none
+        case .inbox: .none
         }
     }
 
@@ -48,6 +53,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
         case .libraryEmpty: false
         case .social: false
         case .settings: false
+        case .inbox: false
         }
     }
 
@@ -66,7 +72,7 @@ enum NamedScreen: String, CaseIterable, Sendable {
 }
 
 enum ScreenMark: String, CaseIterable, Sendable {
-    case terms, libraryHome, social, settings
+    case terms, libraryHome, social, settings, inbox
 
     static func isShown(frame: CGRect, in bounds: CGRect) -> Bool {
         frame.contains(CGPoint(x: bounds.midX, y: bounds.midY))
