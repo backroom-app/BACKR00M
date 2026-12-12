@@ -114,37 +114,39 @@ struct OnlineVideo: Identifiable, Hashable, Sendable, Codable {
     var id: String { "video.\(provider.rawValue):\(videoID)" }
 }
 
+@MainActor
 enum ArtistLogo {
-    private static let fallbackLogoHeight = 314
+    nonisolated static let pixels = 1200
+    nonisolated private static let fallbackLogoHeight = 314
+    private static var misses = CacheMisses()
+    private static var oldFolderGone = false
 
-    private static var cacheDir: URL {
-        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("ArtistLogos", isDirectory: true)
-    }
-
-    private static func logoFile(artistID: String) -> URL {
-        cacheDir.appendingPathComponent("\(artistID.fileName).png")
-    }
-
-    static func cachedFile(artistID: String) -> URL? {
-        let url = logoFile(artistID: artistID)
-        return (try? url.checkResourceIsReachable()) == true ? url : nil
-    }
-
-    static func fetchPNG(from template: URL,
-                         sourceHeight: Int?,
-                         artistID: String) async -> URL? {
-        guard AddressCheck.isAppleArtwork(template) else { return nil }
+    nonisolated static func address(template: URL?, sourceHeight: Int?) -> URL? {
+        guard let template, AddressCheck.isAppleArtwork(template) else { return nil }
         let height = max(1, sourceHeight ?? fallbackLogoHeight)
-        guard let url = SearchHTTP.filled(template.absoluteString, width: 1200, height: height, format: "png"),
+        guard let url = SearchHTTP.filled(template.absoluteString, width: pixels, height: height, format: "png"),
               AddressCheck.isAppleArtwork(url) else { return nil }
-        guard let data = await Covers.fetch(URLRequest(url: url)) else {
+        return url
+    }
+
+    static func load(template: URL?, sourceHeight: Int?, artistID: String) async -> URL? {
+        dropOldFolder()
+        guard let url = address(template: template, sourceHeight: sourceHeight),
+              misses.mayTry(artistID, now: Date()) else { return nil }
+        guard await Covers.load(url, pixels: pixels, keepsOnDisk: true) != nil else {
+            if !Task.isCancelled { misses.missed(artistID, now: Date()) }
             return nil
         }
-        try? FileManager.default.createDirectory(at: cacheDir, withIntermediateDirectories: true)
-        let file = logoFile(artistID: artistID)
-        guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
-        return file
+        misses.found(artistID)
+        return url
+    }
+
+    private static func dropOldFolder() {
+        guard !oldFolderGone else { return }
+        oldFolderGone = true
+        Work.later(.utility) {
+            try? FileManager.default.removeItem(at: URL.cachesDirectory.appending(path: "ArtistLogos", directoryHint: .isDirectory))
+        }
     }
 }
 
