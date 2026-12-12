@@ -257,7 +257,12 @@ final class LyricVideoStore {
     }
 
     nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL? {
-        let url = folder.appendingPathComponent("\(LyricClipRenderer.safe(trackID))-cover.jpg")
+        let stem = "\(LyricClipRenderer.safe(trackID))-cover"
+        let url = folder.appendingPathComponent("\(stem)-\(SongCover.tag(artURL)).jpg")
+        for name in (try? FileManager.default.contentsOfDirectory(atPath: folder.path)) ?? []
+        where name.hasPrefix(stem) && name.hasSuffix(".jpg") && name != url.lastPathComponent {
+            try? FileManager.default.removeItem(at: folder.appendingPathComponent(name))
+        }
         if FileManager.default.fileExists(atPath: url.path) {
             let size = ImageStore.pixelSize(atPath: url.path)
             if ArtworkLimits.isLockScreenCover(width: size?.width, height: size?.height) { return url }
