@@ -356,3 +356,4 @@ scripts/tests/screens-take.test.sh
 scripts/tests/stamp-build.test.sh
 scripts/tests/screen-marks.test.sh
 scripts/tests/push-tdd-check.test.sh
+scripts/tests/mac-day.test.sh
