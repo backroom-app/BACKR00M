@@ -151,7 +151,7 @@ Backroom/Core/Shared/ShareText.swift	static func card(_ title: String, _ artist:
 Backroom/Core/Shared/ShareText.swift	"\($0.offset + 1). \($0.element)"	"\($0.offset). \($0.element)"	ShareTextTests	a shared album numbers its songs from 0
 Backroom/Core/Shared/Hashing.swift	Array(Insecure.MD5.hash(data: Data(text.utf8))).hex	Array(Insecure.SHA1.hash(data: Data(text.utf8))).hex	HashingTests	Last.fm signatures made with the wrong hash
 Backroom/Core/Shared/Hex.swift	map { String(format: "%02x", $0) }.joined()	map { String($0, radix: 16) }.joined()	HashingTests	hex names lose the leading zero of small bytes, so saved file names change
-Backroom/Core/History/SessionArtists.swift	return left != right ? left < right : $0.name < $1.name	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
+Backroom/Core/History/SessionArtists.swift	return left < right	return false	SessionArtistsTests	artists with the same time come out in Dictionary order, different on every launch
 Backroom/Core/Shared/RectEdge.swift	var result = edge & 5	var result = edge	RectEdgeTests	leading passes through as a raw bit instead of turning into left or right
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? right : left	result |= left	RectEdgeTests	leading ignores right-to-left
 Backroom/Core/Shared/RectEdge.swift	result |= rightToLeft ? left : right	result |= rightToLeft ? right : left	RectEdgeTests	trailing swaps the wrong way
