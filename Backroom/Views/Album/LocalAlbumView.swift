@@ -459,8 +459,12 @@ struct LocalAlbumView: View {
         .onAppear { page.follow(pageActivity) }
         .onChange(of: album) { _, newAlbum in page.refresh(album: newAlbum) }
         .onChange(of: onlyTracks) { _, tracks in page.show(only: tracks) }
-        .task(id: album) {
-            page.setQuality(await AlbumQualityScanner.scan(AlbumPresentation.canonicalOrder(album.tracks), albumID: album.id))
+        // Keyed on the page's own track list, not the album handed in: songs
+        // that finish downloading while the page is open land in the page's
+        // tracks (a new revision) without the album value changing, so the
+        // quality under the year stayed on the old files (owner).
+        .task(id: "\(album.id)#\(page.tracksRevision)") {
+            page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: album.id))
         }
         .task(id: page.tracksRevision) {
             if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
