@@ -60,4 +60,23 @@ print -r -- "x" >> $t/README.md
 g add -A; g commit -q -m "after the silent check"
 out=$(step $silent); code=$?
 expect fail "a green check that prints no 'tdd: checked' line fails" $code "$out" "tdd: checked"
+
+g checkout -q -b side $normal
+print -r -- "let b = 1" > $t/Backroom/Side.swift
+g add -A; g commit -q -m "green on the side" -m "No-test: scratch"
+sidegreen=$(git -C $t rev-parse HEAD)
+g checkout -q -
+print -r -- "#!/bin/zsh
+print -r -- 'tdd: checked nothing'
+exit 0" > $t/scripts/tdd-check.sh
+print -r -- "y" >> $t/README.md
+g add -A; g commit -q -m "a lax check, green on the main line" -m "No-test: scratch"
+maingreen=$(git -C $t rev-parse HEAD)
+g merge -q --no-edit side
+print -r -- "let a = 4" > $t/Backroom/App.swift
+g add -A; g commit -q -m "app code with no test after the merge"
+out=$(step "$green $maingreen $sidegreen"); code=$?
+expect fail "after a merge the check runs from each nearest green ancestor" $code "$out" "test-first check from $sidegreen"
+expect fail "after a merge the lax side's check runs too" $code "$out" "test-first check from $maingreen"
+expect fail "the strict side's check stops the commit after the merge" $code "$out" "changes app code (Backroom/App.swift) with no test"
 exit $fail
