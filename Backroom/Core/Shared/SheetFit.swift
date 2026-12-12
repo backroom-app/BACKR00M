@@ -28,6 +28,16 @@ enum SheetFit {
             measured.map(Footer.measured) ?? .pending
         }
 
+        struct Row: Equatable {
+            private var height: CGFloat?
+
+            init() {}
+
+            var footer: Footer { Footer.of(height) }
+
+            mutating func measured(_ height: CGFloat) { self.height = height }
+        }
+
         static func combined(_ a: Footer, _ b: Footer) -> Footer {
             switch (a, b) {
             case (.pending, _), (_, .pending): .pending
