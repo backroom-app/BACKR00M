@@ -1,5 +1,14 @@
 import Foundation
 
+enum DownloadFailure: String, Codable, Sendable, Equatable {
+    case notFound
+    case outOfSpace
+
+    static func of(domain: String, code: Int) -> DownloadFailure {
+        .notFound
+    }
+}
+
 enum DownloadPlan {
     static let previewText: Notice = "Music videos can't be downloaded: Apple only gives a 30-second preview."
 
@@ -20,7 +29,11 @@ enum DownloadPlan {
         isPreviewOnly(item) ? previewText : nil
     }
 
-    static func notice(failed: Int, hasStreamingSource: Bool, automatic: Bool) -> Notice? {
+    static func offersModules(outOfSpace: Int) -> Bool {
+        true
+    }
+
+    static func notice(failed: Int, outOfSpace: Int = 0, hasStreamingSource: Bool, automatic: Bool) -> Notice? {
         guard failed > 0, !automatic else { return nil }
         let songs: Notice = failed == 1 ? "1 song" : "\(failed) songs"
         return hasStreamingSource
