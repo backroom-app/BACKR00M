@@ -1016,7 +1016,7 @@ struct OnlineArtistView: View {
             }
         } catch {
             if songs.isEmpty, albums.isEmpty, videos.isEmpty, page == nil {
-                failure = error.localizedDescription
+                failure = ErrorNotice.text(error)
             }
         }
         isLoading = false

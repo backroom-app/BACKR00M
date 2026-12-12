@@ -932,8 +932,7 @@ struct SearchView: View {
         // the queue keeps the catalog rows and every skip resolves the same
         // way this tap does.
         StartPlayback.song(song, in: queue) { error in
-            playbackError = (error as? PlaybackCoordinator.PlaybackError)?.reason
-                ?? error.localizedDescription
+            playbackError = ErrorNotice.text(error)
         }
     }
 
@@ -941,7 +940,7 @@ struct SearchView: View {
                       errorSink: @escaping (String?) -> Void) {
         rememberSearch(query)
         StartPlayback.song(song, in: queue) { error in
-            errorSink((error as? PlaybackCoordinator.PlaybackError)?.reason ?? error.localizedDescription)
+            errorSink(ErrorNotice.text(error))
         }
     }
 

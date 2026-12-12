@@ -217,7 +217,7 @@ struct OnlineAlbumView: View {
             }
         } catch {
             await MainActor.run {
-                status = .failed(error.localizedDescription)
+                if let text = ErrorNotice.text(error) { status = .failed(text) }
             }
         }
     }
