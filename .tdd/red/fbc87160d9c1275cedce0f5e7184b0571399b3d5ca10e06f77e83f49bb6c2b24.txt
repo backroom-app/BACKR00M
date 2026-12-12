@@ -1,0 +1,28 @@
+test: Tests/BackroomCoreTests/RecordingPickTests.swift
+time: 2026-12-12T19:34:15Z
+tree: fff40be0d8f4d0568aec7f322e54540d3d32a5ac
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 19:34:14.425
+Test Suite 'Selected tests' passed at 2026-12-12 19:34:14.427
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite RecordingPickTests started.
+◇ Test anotherArtistsStreamIsNeverPicked() started.
+◇ Test unknownLengthsAndAMissingAlbum() started.
+◇ Test lengthSlackEdge() started.
+✔ Test lengthSlackEdge() passed after 0.001 seconds.
+✔ Test unknownLengthsAndAMissingAlbum() passed after 0.001 seconds.
+✘ Test anotherArtistsStreamIsNeverPicked() recorded an issue at RecordingPickTests.swift:23:9: Expectation failed: (RecordingPick.pick(drake, from: [RecordingPick.Song(title: "Hold On", artist: "Drake Bell", duration: 200)]) → Result(index: 0, ownVersion: true, audios: 1)) == nil
+↳ Drake's song plays Drake Bell's stream
+✘ Test anotherArtistsStreamIsNeverPicked() recorded an issue at RecordingPickTests.swift:24:9: Expectation failed: (RecordingPick.pick(RecordingPick.Song(title: "Hold On", artist: "Adele", duration: 200),
+                                   from: [RecordingPick.Song(title: "Hold On", artist: "Adele Tribute Band", duration: 200)]) → Result(index: 0, ownVersion: true, audios: 1)) == nil
+↳ Adele's song plays a tribute band's stream
+✘ Test anotherArtistsStreamIsNeverPicked() recorded an issue at RecordingPickTests.swift:28:9: Expectation failed: (RecordingPick.pick(RecordingPick.Song(title: "Stronger", artist: "Kanye West", duration: 200),
+                                   from: [RecordingPick.Song(title: "Stronger", artist: "Ye", duration: 200)])?.index → nil) == 0
+↳ Kanye West's song misses the stream credited to Ye
+✘ Test anotherArtistsStreamIsNeverPicked() failed after 0.005 seconds with 3 issues.
+✘ Suite RecordingPickTests failed after 0.005 seconds with 3 issues.
+✘ Test run with 3 tests in 1 suite failed after 0.005 seconds with 3 issues.
