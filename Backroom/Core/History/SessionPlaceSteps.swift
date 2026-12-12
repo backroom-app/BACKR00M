@@ -18,23 +18,33 @@ struct SessionPlaceSteps: Equatable, Sendable {
         let end: Bool
     }
 
+    private struct Waiting: Equatable, Sendable {
+        let wait: Wait
+        let since: Date
+    }
+
     private struct LastEnd: Equatable, Sendable {
         let id: UUID
         let at: Date
     }
 
     static let endRefresh: TimeInterval = 2 * 60
+    static let fixWindow: TimeInterval = 5 * 60
+    static let retries = 2
 
-    private(set) var waiting: [Wait] = []
+    private var queue: [Waiting] = []
+    private var tries = 0
     private var lastEnd: LastEnd?
     private var asking = false
     private var askedBySwitch = false
+
+    var waiting: [Wait] { queue.map(\.wait) }
 
     mutating func turnedOn(_ access: Access) -> [Step] {
         switch access {
         case .unknown: return ask(bySwitch: true)
         case .refused:
-            waiting = []
+            queue = []
             return [.refuseLoudly]
         case .allowed: return []
         }
@@ -46,7 +56,7 @@ struct SessionPlaceSteps: Equatable, Sendable {
             if let last = lastEnd, last.id == id, now.timeIntervalSince(last.at) < Self.endRefresh { return [] }
             lastEnd = LastEnd(id: id, at: now)
         }
-        waiting.append(Wait(id: id, end: end))
+        queue.append(Waiting(wait: Wait(id: id, end: end), since: now))
         return access == .allowed ? [.locate] : ask(bySwitch: false)
     }
 
@@ -54,19 +64,23 @@ struct SessionPlaceSteps: Equatable, Sendable {
         guard asking, access != .unknown else { return [] }
         asking = false
         if access == .allowed { return waiting.isEmpty ? [] : [.locate] }
-        waiting = []
+        queue = []
         return askedBySwitch ? [.refuseLoudly] : [.turnOffQuietly]
     }
 
     mutating func located(at fix: Date) -> [Wait] {
-        let found = waiting
-        waiting = []
-        return found
+        defer { (queue, tries) = ([], 0) }
+        return queue.filter { abs(fix.timeIntervalSince($0.since)) <= Self.fixWindow }.map(\.wait)
     }
 
     mutating func failed(_ failure: Failure) -> [Step] {
-        waiting = []
-        return []
+        guard failure == .passing, tries < Self.retries, !queue.isEmpty else {
+            queue.removeAll()
+            tries = 0
+            return []
+        }
+        tries += 1
+        return [.locate]
     }
 
     private mutating func ask(bySwitch: Bool) -> [Step] {
