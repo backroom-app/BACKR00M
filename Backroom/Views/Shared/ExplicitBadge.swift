@@ -36,6 +36,10 @@ extension ExplicitBadge {
         ExplicitBadge(letter: CleanBadge.letter(for: id))
     }
 
+    static func song(shown: SongShown?) -> ExplicitBadge {
+        ExplicitBadge(letter: shown?.rating == .cleaned ? "C" : "E")
+    }
+
     @MainActor
     static func list(_ id: String? = nil) -> ExplicitBadge {
         ExplicitBadge(width: 12, height: 12, cornerRadius: Design.Shared.explicitBadgeListCorner, fontSize: 9.4,
