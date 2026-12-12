@@ -489,7 +489,7 @@ final class FileCalls: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { file, _ in calls.covers.append("playlists " + file.lastPathComponent) },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in }, files: files)
+                               playlistHistory: { _ in true }, restoreRows: { _ in }, deleteRows: { _ in }, missingSongs: { [] }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in }, files: files)
     let state = LibraryState(writer: writer)
     func settle() async { for _ in 0..<5 { await Task.yield() } }
     func track(_ id: String, _ album: String) -> MediaItem {
