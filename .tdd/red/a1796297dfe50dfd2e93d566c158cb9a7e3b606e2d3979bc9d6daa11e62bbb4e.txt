@@ -1,0 +1,28 @@
+test: Tests/BackroomCoreTests/LibraryImportTests.swift
+time: 2026-12-12T12:55:32Z
+tree: da6c260f59f1a8790fcde679c2ccfb3f34393e82
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-12 12:55:31.354
+Test Suite 'Selected tests' passed at 2026-12-12 12:55:31.360
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite LibraryImportTests started.
+◇ Test importFiles() started.
+◇ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() started.
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() recorded an issue at LibraryImportTests.swift:54:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("ftp://open.spotify.com/playlist/abc") → "abc") == nil
+↳ an ftp link is not a Spotify link
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() recorded an issue at LibraryImportTests.swift:55:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("javascript://open.spotify.com/playlist/abc") → "abc") == nil
+↳ a script link is not a Spotify link
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() recorded an issue at LibraryImportTests.swift:56:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("http://open.spotify.com/playlist/abc") → "abc") == nil
+↳ only https links are read
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() recorded an issue at LibraryImportTests.swift:57:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("https://.spotify.com/playlist/abc") → "abc") == nil
+↳ a host with an empty first label is refused
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() recorded an issue at LibraryImportTests.swift:58:9: Expectation failed: (LibraryImportFile.spotifyPlaylistID("https://a..spotify.com/playlist/abc") → "abc") == nil
+↳ a host with an empty label in the middle is refused
+✘ Test spotifyLinksAreReadOnlyFromHttpsSpotifyHosts() failed after 0.003 seconds with 5 issues.
+✔ Test importFiles() passed after 0.005 seconds.
+✘ Suite LibraryImportTests failed after 0.005 seconds with 5 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.006 seconds with 5 issues.

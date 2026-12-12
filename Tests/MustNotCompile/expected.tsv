@@ -16,3 +16,4 @@ SecItemCopyMatching.swift	'SecItemCopyMatching' is unavailable: Keychain items a
 ReleaseOnlyNSLog.swift	'NSLog' is unavailable	release
 HMAC.swift	'HMAC' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
 ChaChaPoly.swift	'ChaChaPoly' is unavailable: sealing happens only in KeychainStore and CredentialsFile	darwin
+DispatchSemaphore.swift	'DispatchSemaphore' is unavailable: waiting goes through Work

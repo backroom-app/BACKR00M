@@ -1,0 +1,9 @@
+test: scripts/tests/tdd-check.test.sh
+time: 2026-12-12T11:56:05Z
+tree: a5de502b625a07312f3423ee5a49160ee11b5bc9
+exit: 1
+failure:
+FAIL: red refuses a test that fails only because it does not build: expected fail, got exit 0: red: scripts/tests/built.test.sh fails (exit 1); proof saved in .tdd/red/e0ccdcf9667e0cd0a2db33649dfe8dfb8000b6241e3f30f79b9ee88b8a756ebb.txt. Check the failure is the bug:
+FAIL the probe test does not build:
+scripts/tests/built/main.swift:3:5: error: cannot find 'later' in scope
+FAIL: a test that only failed to build got a red record

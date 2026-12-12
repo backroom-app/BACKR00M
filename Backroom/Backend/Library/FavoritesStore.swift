@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 extension FavoritesFile {
-    static let format = SavedFileFormat<Set<String>>(
+    fileprivate static let format = SavedFileFormat<Set<String>>(
         encode: { try FavoritesFile.encode(keys: $0) },
         decode: { data in
             guard let keys = FavoritesFile.decode(data) else { throw SavedFileUnreadable() }
@@ -12,52 +12,66 @@ extension FavoritesFile {
 
 @MainActor
 final class FavoritesStore: ObservableObject {
-    static let shared = FavoritesStore()
-
-    @Published private(set) var songIDs: Set<String> = []
-    @Published private(set) var storedItems: [MediaItem] = []
-    private var shownItems: [String: MediaItem] = [:]
+    let songIDShelf: LibraryShelf<Set<String>>
+    let storedItemShelf: LibraryShelf<[MediaItem]>
+    private let shownShelf: LibraryShelf<[String: MediaItem]>
+    let objectWillChange: ObservableObjectPublisher
+    private let forwarding: [AnyCancellable]
 
     private static let defaultsKey = "favorites.songs.v1"
     private static let itemsKey = "favorites.items.v1"
 
-    private static let file = SavedFile<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
-    private static let itemsFile = SavedFile<[MediaItem]>("Favorite Items.json", format: .json)
+    private static let savedIDs = SavedRead<Set<String>>(FavoritesFile.name, format: FavoritesFile.format)
+    private static let savedItems = SavedRead<[MediaItem]>("Favorite Items.json", format: .json)
 
-    private init() {
-        if let keys = Self.file.value {
-            songIDs = Set(keys.map(Self.stableKey))
+    var songIDs: Set<String> { songIDShelf.value }
+    var storedItems: [MediaItem] { storedItemShelf.value }
+
+    init(_ write: borrowing LibraryWrite) {
+        let ids: Set<String>
+        let movedIDs: Bool
+        if let keys = Self.savedIDs.value {
+            ids = Set(keys.map(Self.stableKey))
+            movedIDs = false
         } else {
             let old = FileDefaults.shared.stringArray(forKey: Self.defaultsKey)
-            songIDs = Set((old ?? []).map(Self.stableKey))
-            Self.file.save(songIDs)
+            ids = Set((old ?? []).map(Self.stableKey))
+            movedIDs = true
             #if DEBUG
             SavedMoveLog.log(Self.defaultsKey, FavoritesFile.name, ok: old != nil)
             #endif
         }
+        songIDShelf = LibraryShelf(write, ids, saved: Self.savedIDs)
+        if movedIDs { songIDShelf.set(write, ids) }
         FileDefaults.shared.removeObject(forKey: Self.defaultsKey)
-        let items = Self.loadStoredItems(itemsKey: Self.itemsKey)
-        storedItems = Self.restoredItems(items)
-        if storedItems != items { Self.itemsFile.save(storedItems) }
+        let loaded = Self.loadStoredItems(itemsKey: Self.itemsKey, saved: Self.savedItems.value,
+                                          fileName: "Favorite Items.json")
+        let restored = Self.restoredItems(loaded.items)
+        storedItemShelf = LibraryShelf(write, restored, saved: Self.savedItems)
+        if loaded.moved || restored != loaded.items { storedItemShelf.set(write, restored) }
+        shownShelf = LibraryShelf(write, [:], saved: nil)
+        let change = ObservableObjectPublisher()
+        objectWillChange = change
+        forwarding = [songIDShelf.objectWillChange.sink { change.send() },
+                      storedItemShelf.objectWillChange.sink { change.send() }]
         LibraryMirrors.watch(self)
     }
 
-    static func loadStoredItems(itemsKey: String, file: SavedFile<[MediaItem]> = itemsFile,
-                                defaults: FileDefaults = .shared) -> [MediaItem] {
-        if let items = file.value { return items }
+    static func loadStoredItems(itemsKey: String, saved: [MediaItem]?, fileName: String,
+                                defaults: FileDefaults = .shared) -> (items: [MediaItem], moved: Bool) {
+        if let saved { return (saved, false) }
         guard let data = defaults.data(forKey: itemsKey),
               let items = try? JSONDecoder().decode([MediaItem].self, from: data) else {
             #if DEBUG
-            SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: false)
+            SavedMoveLog.log(itemsKey, fileName, ok: false)
             #endif
-            return []
+            return ([], false)
         }
         #if DEBUG
-        SavedMoveLog.log(itemsKey, file.url.lastPathComponent, ok: true)
+        SavedMoveLog.log(itemsKey, fileName, ok: true)
         #endif
-        file.save(items)
         defaults.removeObject(forKey: itemsKey)
-        return items
+        return (items, true)
     }
 
     nonisolated static func stableKey(_ id: String) -> String {
@@ -87,7 +101,7 @@ final class FavoritesStore: ObservableObject {
 
     func isFavorite(songID: String) -> Bool { songIDs.contains(Self.stableKey(songID)) }
 
-    func toggle(_: LibraryWrite, _ item: MediaItem) {
+    func toggle(_ write: borrowing LibraryWrite, _ item: MediaItem) {
         let key = Self.stableKey(item.id)
         var ids = songIDs
         var items = storedItems.filter { Self.stableKey($0.id) != key }
@@ -96,20 +110,20 @@ final class FavoritesStore: ObservableObject {
             items.insert(item, at: 0)
             Task { await OfflineDownloadManager.shared.download(item, to: .favorites) }
         }
-        songIDs = ids
-        storedItems = items
-        Self.file.save(ids)
-        Self.itemsFile.save(items)
+        songIDShelf.set(write, ids)
+        storedItemShelf.set(write, items)
     }
 
-    func remember(_: LibraryWrite, _ items: [MediaItem]) {
-        for item in items { shownItems[Self.stableKey(item.id)] = item }
+    func remember(_ write: borrowing LibraryWrite, _ items: [MediaItem]) {
+        var shown = shownShelf.value
+        for item in items { shown[Self.stableKey(item.id)] = item }
+        shownShelf.set(write, shown)
     }
 
     func item(forSourceID id: String) -> MediaItem? {
         let key = Self.stableKey(id)
         return LibraryState.shared.song(id)
             ?? storedItems.first { Self.stableKey($0.id) == key }
-            ?? shownItems[key]
+            ?? shownShelf.value[key]
     }
 }

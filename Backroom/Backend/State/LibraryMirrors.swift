@@ -21,11 +21,11 @@ enum LibraryMirrors {
     }
 
     static func watch(_ store: FavoritesStore) {
-        feed(store.$songIDs.combineLatest(store.$storedItems)) { .favorites($0.0, kept: $0.1) }
+        feed(store.songIDShelf.$value.combineLatest(store.storedItemShelf.$value)) { .favorites($0.0, kept: $0.1) }
     }
 
     static func watch(_ store: PlaylistStore) {
-        feed(store.$playlists) { .playlists($0) }
+        feed(store.shelf.$value) { .playlists($0) }
     }
 
     static func watch(_ manager: OfflineDownloadManager) {

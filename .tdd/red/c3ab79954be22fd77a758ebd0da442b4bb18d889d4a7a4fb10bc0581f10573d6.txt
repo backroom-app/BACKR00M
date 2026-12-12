@@ -1,0 +1,6 @@
+test: scripts/tests/one-state.test.sh
+time: 2026-12-12T12:11:53Z
+tree: 9ba8a0fcc8b74888e8a380938e78e9b9a8facc49
+exit: 1
+failure:
+one-state guard missed a disk-entry write: func probe() { DatabaseStore.deleteFromDatabase(itemIDs: []) }

@@ -34,7 +34,7 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 | `setTagOverrides(_:)` | DatabaseStore.mergeAlbums:313, unmergeAlbums:369 (inside the store) | stays inside the store (called by the merge writes, which go through apply) | unchanged |
 | `mergeAlbums(...)` | LibraryState (writer.merge) | `.merge` (exists) | unchanged |
 | `unmergeAlbums(recordID:)` | LibraryState (writer.unmerge) | `.unmerge` (exists) | unchanged |
-| `replaceArtwork(file:where:)` | AlbumFactsStore.swift:152 | not a library-data write in the guard's list today (album artwork file swap); left out of the token unless the main chat adds it | none |
+| `replaceArtwork(file:where:)` | AlbumFactsStore.swift:152 | not a library-data write in the guard's list today (album artwork file swap); outside the token by the main chat's decision (moves with the cover writes) | none |
 
 ## Open for the main chat
 1. `applyHistory` is async and returns what it applied; apply is Void and synchronous (condition 2). Options above.
@@ -47,5 +47,11 @@ Activity notes (`LibraryState.report`) show in the Queue tab's Recent section in
 - DatabaseStore.replaceArtwork (AlbumFactsStore:152) stays a known writer outside apply, to move with the cover writes.
 - Order: playlist callers that are not held, one per commit; the history entry; the three favorite sites that are not held; push alone after two reviewers. After the bug branch lands: the held callers, then the token commit alone.
 
-## Done (Dec 12, branch head before the push)
-Every caller outside held files now sends a change: playlist remove (unreported), rename, delete, reorder, create (`.playlistCreated`, the caller makes the id; `create(name:)` stays for the held importer), add (`.playlistItemsAdded`, PlaylistsView x2 and History's Add Back), move (`.playlistItemsMoved`, PlaylistsView x2); History's Undo and Restore through `LibraryState.applyHistory(PlaylistHistoryChange)`; the three unheld favorite toggles through `.favorite` with `reported: false`. Left for after the bug branch lands: LibraryImporter's create and add, the eight held favorite toggles, OfflineDownloadManager's tag write, then the token commit alone.
+## Where it stands (Dec 12, after S1 to S6 of review c)
+Every caller has moved. Nothing outside LibraryState.swift calls a PlaylistStore or FavoritesStore write: the importer's create and add (through `ImportPlaylist`, Core), all ten direct favorite toggles (nine star taps now send `.favoriteToggled`; Favorite All sends `.favorite` per song with its one target), History's Undo and Restore (`applyHistory`). `create(name:)` is deleted; `create(id:name:)` returns nothing. The nine PlaylistStore writes and FavoritesStore's toggle and remember take a `LibraryWrite` that only LibraryState.swift can make (S1), so the compiler stops a new direct call in any spelling. Their list logic is `PlaylistBook` (Core, with a suite).
+
+Left outside `apply`, pinned line by line in `scripts/one-state.baseline` (6 entries):
+1. OfflineDownloadManager's `writeTagOverridesFile` for a song it just downloaded (inside the download pipeline before the repair step): moves as its own step.
+2. DatabaseStore entry writes: `deleteFromDatabase` (QueueFileRows, AlbumActionMenu twice), `regenerateDatabase` (QueueFileRows), `mutate` (ArtworkStore's artwork pass, OfflineDownloadManager's download repair). They come back to the state through the next reload's `.albums`. DatabaseStore's writers take a token once these move.
+3. `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` (not matched by the guard; moves with the cover writes, main chat's decision).
+4. `reported: false` stays on Favorite All and the playlist page's swipe until the owner picks always or never.

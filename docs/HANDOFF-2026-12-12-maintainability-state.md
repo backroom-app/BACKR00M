@@ -1,38 +1,45 @@
-# Hand-off: maintainability work, state on Dec 12, 10:45 UTC (worker session_017c3W6qCe4yDRKWuVJ3tfPz)
+# Hand-off: maintainability work, state on Dec 12, afternoon (worker session_017c3W6rjjroSLGRW76vf86D)
 
-The plan and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md`. The queue below replaces that file's "Dec 12 update" order. Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message. Call ReadNotifications before each push, after each CI result and before picking the next item: messages land only between turns or at those calls. Owner bug reports go word for word to "Bug dump" (session_017c3W6rLdoT5771zXub1z8E). Numbers: `scripts/scoreboard.sh`.
+The plan and every unit's record live in `docs/HANDOFF-2026-12-11-maintainability.md`. Branch `claude/back-room-history-versioning-2phpu7`, one writer, reporting to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ) with send_message. Call ReadNotifications before each push, after each CI result and before picking the next item. Owner bug reports go word for word to "Bug dump" (session_017c3W6rLdoT5771zXub1z8E). Numbers: `scripts/scoreboard.sh`.
 
 ## The rule for every deletion (main chat)
 A guard or lint is deleted only when its replacement catches everything it caught; if narrower, find the type that closes the gap or keep the guard trimmed to the gap. Each deletion's commit says what the old check caught and what catches it now.
 
 ## Green bar
-A commit is green when Gate, the IPA job (Build, Package, Mac list) and the Release build are green on it, and Mutations is green on its newest run, which must be at or after the last commit that touched Core, its tests or `scripts/mutations.tsv` (Mutations runs only on such pushes). Screens is outside the bar until its macos-15 leg has been green for a day: green on every run since 5537e77a (run 48939678635, 06:05 UTC Dec 12; later red runs failed only on the macos-26 leg, which now runs with continue-on-error). Run the full Linux gate before every push. The gate's tdd-check asks GitHub for CI's range by itself; gate.sh prints which range it covered. If it says "nothing checked", give `AMR_TDD_GREEN` the full id of a commit to check from.
+A commit is green when Gate, the IPA job (Build, Package, Mac list) and the Release build are green on it, and Mutations is green on its newest run, at or after the last commit that touched Core, its tests or `scripts/mutations.tsv`. Screens is outside the bar until the main chat says it joins. Run the full Linux gate before every push, once with `GITHUB_ACTIONS=true AMR_TDD_GREEN=<full id of the last green head>` and once without when a commit touches tdd-check, gate.sh or a step list. CI also runs the test-first check as it was at the last green commit: every commit must pass both the current `scripts/tdd-check.sh` and that older one (the older one does not see fixture folders, so a commit with app code and only fixture edits needs a No-test line as well as its Test-edit).
 
-## Pushed today (ids on origin)
-- Review W list (`docs/maintainability-map/review-2026-12-12-b.tsv`): W1-W14 done except W14's LibraryImportFile part; W15 first part; N1, N2. W10 rework b609358f (lint-probes by exact rule id, 14 of 14 drop-and-widen holes caught). W1c open ledger row 07355a2e.
-- Stubs: 572a4d24 (stubs-fresh in the Mac list), 6e52591a (SwiftUIPrivate regenerated from its first patch; IPA, Release build and Screens green, launch picture unchanged but for the clock).
-- Bug branch merge fb8b5ed0 (one merge of fe38300f) and 0f35d40d (the red proof 572a4d24 lacked). The hold list is over.
-- One-state series 30c713fd..6dc44c13 (15 commits): every playlist mutator and every favorite toggle outside LibraryState.swift now goes through `LibraryState.apply` (quiet callers pass `reported: false`), History's Undo and Restore through `LibraryState.applyHistory`; library-apply runs `LibraryWriter.disk` against recording stand-ins (19 of 19 plants killed).
-- Tooling: 5e73de3e (stubs-fresh flags a committed stub gen.sh no longer makes), a83894ea (tdd-check asks GitHub for CI's range). a83894ea turned Gate run 48961316553 on c7b9b34c red (the new cases did not set GITHUB_ACTIONS themselves); c529531b fixes it and closes three more holes (the note follows the range used; unknown green ids or no start point fail with "nothing checked"; ci-last-green's curl stops after 30 s).
-- Hand-off commits: ecd8c957, c7b9b34c and the commit holding this file.
+## Pushed by this worker (ids on origin)
+Green to the end (Gate, IPA, Release, Screens; Mutations where Core moved):
+- 52c850bf (S1, the LibraryWrite token), runs 48970256882 / 48970256742 / 48970256748.
+- f3af9fed (S2 `.favoriteToggled`; S3 harness on real HistoryModels, two-target undo checks, disk-writer cases; S5.1 PlaylistHistoryChange to Core), runs 48973688174 / 48973688669 / 48973688158 / Mutations 48973688159.
+- 29803409 (S4: No-test wording, fixture folders watched, proofs record their tree, build-error reds refused; plus the proof conversion), runs 48976676961 / 48976676876 / 48976676878.
+In CI or queued at the time of writing (each gated locally with 0 failures; read the runs to the end before going on):
+- b742f3df (S5: UserPlaylist, PlaylistBook, ImportPlaylist in Core with suites and 22 mutation rows).
+- eb99f92e (S6 writer defaults and one-state pins; S7 records; build label steps 1-2, which UNTRACK Backroom.xcodeproj: tell the main chat when it is pushed, the bug chat must hear it before its next merge; DispatchSemaphore shadow and Work.Latch; Spotify link fix with W14's L2/L3 rows).
+- the T round (f8b8ce74 LibraryShelf and the non-copyable token, T1-T4; 86322f9d scoreboard counts scripts/tests/lib; 16aa8719 the IPA job's Mac list gets AMR_STEP_SECONDS=1800 for the new probe build; 0ca6b05d records for T5, T7, T8, T10, T11; 715a47ce's successor commit, this hand-off).
+Check `git log origin/claude/back-room-history-versioning-2phpu7` for which of these reached origin, and the runs on the newest.
 
-## Queue (one task per line; the main chat's order, 10:30)
-1. The main chat's review list for 6e52591a..c7b9b34c, which it sends at kickoff. Its main point: nothing stops a new direct store call yet (one-state.sh matches only the `.shared.` spelling; move and applyHistory are not in its list).
-2. The write token: a type only LibraryState.swift can make, required by every PlaylistStore mutator (create, add, remove, rename, reorder, move, delete, replaceArtwork, applyHistory) and FavoritesStore's toggle and remember. Known to trip it: OfflineDownloadManager's `DatabaseStore.writeTagOverridesFile` (about line 617, inside the download pipeline before the repair step; if DatabaseStore's writers join the token, that call moves first, as its own step), `BackroomTests/StreamedFavoriteTests.swift:19` (`FavoritesStore.shared.remember`; move it through `LibraryState(writer: .disk)`), and the stores' calls to their own methods (DatabaseStore.mergeAlbums and unmergeAlbums call setTagOverrides). `AlbumFactsStore`'s `DatabaseStore.replaceArtwork` stays outside by the main chat's decision. Then trim one-state.sh to what the token does not cover, under the deletion rule.
-3. Q2 step 2: pictures of named screens past the terms screen on the Screens job (one picture per named screen, one screen list file, no fixed waits, Debug-only hooks).
-4. W14 rest: LibraryImportFile L2/L3 survivors and spotifyPlaylistID's scheme/host check (red first).
-5. W15 part 2: duplicate-library's held-scan settle (needs an app event and its own red test; Mac list only).
-6. The DispatchSemaphore row (BackroomApp's launch stall probe).
-7. H1: one hashing path.
-8. Family A, then family B.
-9. G1: gate time.
+## Watch on the T round's first IPA run
+- `scripts/library-write-probes.sh` (Mac list) has never run: it builds the whole app with `LIBRARY_WRITE_PROBES` and expects 12 named errors from `Backroom/Debug/LibraryWriteProbes.swift`. A wrong expected message turns the IPA red; fix the expectation, not the probe.
+- `LibraryWrite` is `~Copyable` and passed `borrowing`, also across `await` in `applyHistory`; the IPA Build is the first compiler to see that in the real app.
+- The build label: the IPA Build step now prints the label and fails on `+dirty`.
+
+## Queue
+1. Finish pushing the batches above, one IPA cycle each, and report each green push to the main chat with run ids.
+2. The main chat's reviews, in its order: T1-T3 are in f8b8ce74; then V1 (the Gate workflow's "test-first check as it was at the last green commit" step runs the old script from a temp folder, so it checks nothing and exits 0; it also picks the green id by hash order and lacks tdd-hash.sh: move the step into a script with its own red-first test); then T4-T11 with U2, U5, U6, U7; then U1, U3, U4, U9, U10 (review of batch 2: one source for the star's look and tap, no view-made Bool into apply, stableKey tested with local. paths, state asserted after each apply, a queuing Work stand-in, harness with warnings as errors and real Core types, the real AlbumOrder). The full U and V texts were sent at 13:16 and 13:19 UTC on Dec 12; ask the main chat to resend them in the kickoff.
+3. The bug branch landing: one merge commit of the exact commit the main chat sends, every `scripts/mutations.tsv` row from both sides, full gate; then tdd-check prints `Reopens-bug:` like the other trailers. Two must-not-compile files and a Notice lint rule come with that message.
+4. One handle per saved file name, by type (ledger gap T5).
+5. Q2 step 2 (pictures of named screens): ask the main chat for its build brief first; do not start from the kickoff's short text.
+6. W15 part 2 (duplicate-library's held-scan settle), the toast Notice form, recheck-5 and recheck-8 (`docs/maintainability-map/review-bug-branch-2026-12-12.tsv`), OfflineDownloadManager's tag write as its own step, then H1 (the hashing rows in `review-2026-12-12.tsv`; hashing-8b-9 is settled by the untracked project), families A and B, G1.
 
 ## Known limits written down
-- tdd-red cannot prove a change to a test's fixture folder (review row quality-q5-2): such commits carry No-test quoting the red build error.
-- A commit that edits `.github/` can skip the Gate's extra test-first step; tdd-check lists every such commit.
-- Un-favoriting a song that is not in the library now adds it to `LibraryState.kept` (harmless, from the one-state review).
+- `LibraryShelf` shares a word with AlbumShelf, ArtistShelf, LibraryHomeShelf and LibraryPinList.Shelf: rename it as one pure rename after the T round is green (main chat).
+- The T round was rebuilt once to re-record two red proofs on their real parents (the tree rule caught them): commit messages written before that name cf4c53e2, 8555a94a, 289a7a3a, 2706ee41, 245d29a4; on origin they are f8b8ce74, 86322f9d, 16aa8719, 0ca6b05d and this hand-off.
+- Ledger gap rows: W1c, T5, T7, T10, T11.
+- `reported: false` stays on Favorite All and the playlist page's swipe until the owner picks always or never (TODO.md).
 
 ## Tools
-- Swift 6.2.4: on this worker's Linux container it is in /opt/swift/usr/bin; the path differs per machine. Put it on PATH before the gate (swiftlint needs its sourcekit) and run `CI= ./gate.sh` (about 20 minutes, about 350 steps). `scripts/ci-tools.sh` installs the rest.
-- A hook refuses shell commands whose text names the Now Playing port folder: edit those files with Edit or Write, and keep that folder name out of shell command text (write a Python file with Write and run it).
-- Never edit a tree while a gate runs in it; use a separate git worktree.
+- Swift 6.2.4 in /opt/swift/usr/bin on this container (path differs per machine); `scripts/ci-tools.sh` installs the rest. `CI= ./gate.sh` takes about 25 minutes on 4 cores.
+- Run the gate in a separate git worktree; to stop a gate, kill its `xargs -P` and `perl -e` step runners too, or steps keep starting.
+- A hook refuses shell commands whose text names the Now Playing port folder: edit those files with Edit or Write.
+- scripts/tdd-red.sh records `tree:`; after rewording unpushed commits, proofs stay valid (trees do not change), but a proof made before an unrelated commit landed under the fix must be made again on the real parent.

@@ -397,7 +397,7 @@ enum HangStack {
     nonisolated(unsafe) private static var main: pthread_t?
     nonisolated(unsafe) private static let frames = UnsafeMutablePointer<UnsafeMutableRawPointer?>.allocate(capacity: 128)
     nonisolated(unsafe) private static var taken: Int32 = 0
-    private static let landed = DispatchSemaphore(value: 0)
+    private static let landed = Work.Latch()
 
     static func install() {
         main = pthread_self()
@@ -411,9 +411,9 @@ enum HangStack {
 
     static func capture() -> [String] {
         guard let main else { return [] }
-        while landed.wait(timeout: .now()) == .success {}
+        while landed.take() {}
         pthread_kill(main, SIGUSR1)
-        guard landed.wait(timeout: .now() + 1) == .success else { return [] }
+        guard landed.wait(seconds: 1) else { return [] }
         let count = taken
         guard count > 0, let symbols = backtrace_symbols(frames, count) else { return [] }
         defer { free(symbols) }

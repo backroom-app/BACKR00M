@@ -171,7 +171,7 @@ final class SavedFolderTests: XCTestCase {
     func testSaveMadeRightAfterRemoveAllSurvivesAnOlderQueuedWrite() {
         let directory = scratch()
         let folder = SavedFolder<Note>(directory: directory)
-        let hold = DispatchSemaphore(value: 0)
+        let hold = Dispatch.DispatchSemaphore(value: 0)
         Work.io.write { hold.wait() }
         folder.save(Note(title: "old", number: 1), as: "a.json")
         folder.removeAll()
