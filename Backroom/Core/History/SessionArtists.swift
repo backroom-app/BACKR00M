@@ -22,7 +22,11 @@ enum SessionArtists {
             let key = name.lowercased()
             totals[key] = (totals[key]?.name ?? name, (totals[key]?.seconds ?? 0) + entry.heardSeconds)
         }
-        return totals.values.sorted { $0.seconds > $1.seconds }
+        return totals.values.sorted {
+            if $0.seconds != $1.seconds { return $0.seconds > $1.seconds }
+            let left = $0.name.lowercased(), right = $1.name.lowercased()
+            return left != right ? left < right : $0.name < $1.name
+        }
     }
 
     static func names<Play: ListenedPlay>(_ entries: [Play]) -> [String] {
