@@ -120,6 +120,12 @@ struct SheetFitTests {
         #expect(SheetFit.Footer.pending.height == 0 && SheetFit.Footer.none.height == 0, "only a measured row has a height")
         #expect(SheetFit.Footer.of(nil) == .pending, "a bottom row not measured yet holds the sheet, never counts as zero, or the sheet fits twice (review2-5)")
         #expect(SheetFit.Footer.of(60) == .measured(60), "a measured bottom row counts its height")
+        var row = SheetFit.Footer.Row()
+        #expect(row.footer == .pending, "a bottom row the sheet has not measured yet holds the sheet, never counts as zero (review c, tests-3)")
+        row.measured(60)
+        #expect(row.footer == .measured(60), "a measured bottom row counts what was measured")
+        row.measured(0)
+        #expect(row.footer == .measured(0), "a row measured at zero is measured, not pending")
     }
 
     struct ModelSheet {
