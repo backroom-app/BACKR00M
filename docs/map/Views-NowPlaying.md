@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 105 types, 726 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Backend-Work (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Backend-Store (4), Core-Clean (4), Views-Library (4), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (42), Backend-Playback (24), Core-Models (7), Debug (7), Backend-Library (6), Backend-Work (6), Views-Onboarding (6), Backend-Clean (5), Backend-State (5), Views-Album (5), Backend-Artwork (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Store (3), Core-NowPlaying (3), Views-MCUIHost (3), Core-Library (2), Core-Playback (2), Views-Artist (2), App (1), Backend-Lyrics (1), Backend-Settings (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Album (2), Views-Lyrics (2), Backend-Playback (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -2055,7 +2055,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
-- Locked: `Backend/Store/Locked.swift:14`
+- Locked: `Backend/Work/Locked.swift:14`
 - ModuleMoves: `Core/Modules/ModuleMoves.swift:39`
 - NowPlayingHost: `Views/NowPlaying/NowPlayingHost.swift:19`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:25`
@@ -2746,7 +2746,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Backend/Store/LRUCache.swift:28`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
-- Locked: `Backend/Store/Locked.swift:18`
+- Locked: `Backend/Work/Locked.swift:18`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:114`, `Views/NowPlaying/PanacheDirect.swift:124`
 - SocialInboxState: `Views/Social/SocialView.swift:14`
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`

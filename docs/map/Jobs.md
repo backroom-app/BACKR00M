@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 234 · Covers 72 · Cache 135 · Threads 2 · Downloads 16 (total 459)
+Loose ends: Song state 0 · Library 234 · Covers 72 · Cache 117 · Threads 23 · Downloads 16 (total 462)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file. Each file and type pair counts once.
 
@@ -284,7 +284,7 @@ Not built: the file is not there yet.
 
 Front door `Backroom/Backend/Store/Cache.swift`; folders `Backroom/Backend/Store`: keeps, reads, expires and throws away fetched answers, and remembers misses (cache writer).
 
-Loose ends: 135 (22 of them in screen files, 59 files).
+Loose ends: 117 (21 of them in screen files, 49 files).
 
 ### Front door
 
@@ -295,12 +295,11 @@ Not built: the file is not there yet.
 - `App/BackroomApp.swift` (1): AppDataRegistry
 - `Backend/Albums/AlbumQuality.swift` (2): Store, StorePolicy
 - `Backend/Albums/AlbumVersions.swift` (2): Store, StorePolicy
-- `Backend/Artwork/AnimatedArtworkService.swift` (4): Locked, Store, StoreKey, StorePolicy
+- `Backend/Artwork/AnimatedArtworkService.swift` (3): Store, StoreKey, StorePolicy
 - `Backend/Artwork/ArtworkCache.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
-- `Backend/Artwork/ArtworkDownload.swift` (1): Locked
 - `Backend/Artwork/ArtworkStore.swift` (3): ImageStore, SavedFile, SavedFiles
-- `Backend/Artwork/LyricVideoRenderer.swift` (2): ImageStore, Locked
-- `Backend/Artwork/LyricVideoStore.swift` (2): ImageStore, Locked
+- `Backend/Artwork/LyricVideoRenderer.swift` (1): ImageStore
+- `Backend/Artwork/LyricVideoStore.swift` (1): ImageStore
 - `Backend/Clean/CleanLibrary.swift` (1): SavedFile
 - `Backend/Create/OwnAvatar.swift` (1): ImageStore
 - `Backend/Create/SocialSongFinder.swift` (2): Store, StorePolicy
@@ -308,21 +307,17 @@ Not built: the file is not there yet.
 - `Backend/History/HistoryStore.swift` (4): AppDataRegistry, SavedFile, SavedFolder, SavedFolder.Read
 - `Backend/LastFM/ScrobbleService.swift` (1): SavedFile
 - `Backend/Library/CoverColors.swift` (3): ImageStore, Store, StorePolicy
-- `Backend/Library/DatabaseStore.swift` (5): AppDataFile, AppDataRegistry, Locked, SavedFile, SavedFileFormat
+- `Backend/Library/DatabaseStore.swift` (4): AppDataFile, AppDataRegistry, SavedFile, SavedFileFormat
 - `Backend/Library/FavoritesStore.swift` (3): SavedFileFormat, SavedFileUnreadable, SavedMoveLog
 - `Backend/Library/LibraryScanner.swift` (4): AppDataRegistry, ImageStore, SavedFiles, SavedFolder
-- `Backend/Library/MediaLibrary.swift` (2): LibraryFirstScreen, Locked
-- `Backend/Library/OfflineDownloadManager.swift` (3): Locked, SavedFile, SavedMoveLog
+- `Backend/Library/MediaLibrary.swift` (1): LibraryFirstScreen
+- `Backend/Library/OfflineDownloadManager.swift` (2): SavedFile, SavedMoveLog
 - `Backend/Library/PlayHistoryStore.swift` (1): SavedFile
 - `Backend/Lyrics/LyricLookup.swift` (2): Store, StorePolicy
 - `Backend/Lyrics/LyricsService.swift` (5): SavedFile, SavedFolder, SavedMoveLog, Store, StorePolicy
-- `Backend/Modules/ModuleEngine.swift` (1): Locked
 - `Backend/Modules/ModuleRegistry.swift` (1): SavedFile
-- `Backend/Playback/NetworkPath.swift` (1): Locked
 - `Backend/Playback/NowPlayingArtwork.swift` (6): ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore
 - `Backend/Playback/PlaybackSessionStore.swift` (2): SavedFile, SavedMoveLog
-- `Backend/Playback/RangedDownload.swift` (1): Locked
-- `Backend/Playback/StreamAssetLoader.swift` (1): Locked
 - `Backend/Search/AlbumFactsStore.swift` (2): SavedFile, SavedMoveLog
 - `Backend/Search/ApplePlaylist.swift` (2): Store, StorePolicy
 - `Backend/Search/AppleSearchRanking.swift` (2): Store, StorePolicy
@@ -335,28 +330,23 @@ Not built: the file is not there yet.
 - `Backend/Search/SearchService.swift` (3): Store, StoreLoad, StorePolicy
 - `Backend/Settings/FileDefaults.swift` (3): SavedFile, SavedFileFormat, SavedFileUnreadable
 - `Backend/State/LibraryShelf.swift` (2): SavedFile, SavedFileFormat
-- `Backend/Support/KeychainStore.swift` (5): AppDataRegistry, CredentialsFile, Locked, SavedFile, SavedFiles
+- `Backend/Support/KeychainStore.swift` (4): AppDataRegistry, CredentialsFile, SavedFile, SavedFiles
 - `Backend/Support/StorageBreakdown.swift` (2): Store, StorePolicy
-- `Backend/Support/WorkActivity.swift` (2): ImageStore, Locked
-- `Backend/Work/Work.swift` (1): Locked
-- `Debug/FreezeLog.swift` (1): Locked
+- `Backend/Support/WorkActivity.swift` (1): ImageStore
 - `Debug/LibraryWriteProbes.swift` (1): SavedFileFormat
-- `Debug/ScreenPictures.swift` (1): Locked
-- `Debug/TouchLog.swift` (1): Locked
 - `Views/Album/AlbumBackdrop.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
 - `Views/Album/AlbumEditPanel.swift` (1): ImageStore
 - `Views/Artist/LocalArtistSections.swift` (2): Store, StorePolicy
 - `Views/Artist/OnlineArtistView.swift` (5): ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore
 - `Views/Library/LibraryPins.swift` (1): SavedFile
 - `Views/NowPlaying/AppleBackdropView.swift` (3): ImageKey, ImagePayload, ImageStore
-- `Views/NowPlaying/BackdropEngine.swift` (1): Locked
 - `Views/Shared/ArtworkView.swift` (4): ImageKey, ImagePayload, ImageResult, ImageStore
 
 ## Threads
 
 Front door `Backroom/Backend/Work/Work.swift`; folders `Backroom/Backend/Work`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
 
-Loose ends: 2 (1 of them in screen files, 2 files).
+Loose ends: 23 (2 of them in screen files, 23 files).
 
 ### Front door
 
@@ -387,7 +377,28 @@ Used by 82 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 
 ### Loose ends
 
+- `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
+- `Backend/Artwork/ArtworkDownload.swift` (1): Locked
+- `Backend/Artwork/LyricVideoRenderer.swift` (1): Locked
+- `Backend/Artwork/LyricVideoStore.swift` (1): Locked
+- `Backend/Library/DatabaseStore.swift` (1): Locked
+- `Backend/Library/MediaLibrary.swift` (1): Locked
+- `Backend/Library/OfflineDownloadManager.swift` (1): Locked
+- `Backend/Modules/ModuleEngine.swift` (1): Locked
+- `Backend/Playback/NetworkPath.swift` (1): Locked
 - `Backend/Playback/PlaybackCoordinator.swift` (1): NewestAnswer.Ticket
+- `Backend/Playback/RangedDownload.swift` (1): Locked
+- `Backend/Playback/StreamAssetLoader.swift` (1): Locked
+- `Backend/Store/AppDataRegistry.swift` (1): Locked
+- `Backend/Store/ImageStore.swift` (1): Locked
+- `Backend/Store/SavedFile.swift` (1): Locked
+- `Backend/Store/SavedFolder.swift` (1): Locked
+- `Backend/Support/KeychainStore.swift` (1): Locked
+- `Backend/Support/WorkActivity.swift` (1): Locked
+- `Debug/FreezeLog.swift` (1): Locked
+- `Debug/ScreenPictures.swift` (1): Locked
+- `Debug/TouchLog.swift` (1): Locked
+- `Views/NowPlaying/BackdropEngine.swift` (1): Locked
 - `Views/Trackers/ArtistCatalogRegroup.swift` (1): NewestAnswer.Ticket
 
 ## Downloads

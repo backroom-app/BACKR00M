@@ -7,7 +7,7 @@ fail=0
 source scripts/tests/lib/swift-crypto-build.sh
 locked=()
 print -r -- 'import os' > $tmpdir/probe.swift
-swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1 && locked=($app/Backend/Store/Locked.swift)
+swiftc -typecheck $tmpdir/probe.swift >/dev/null 2>&1 && locked=($app/Backend/Work/Locked.swift)
 if swift_crypto_build "$out" 6 \
   $app/Backend/Store/Store.swift $app/Core/Shared/StoreLookup.swift $app/Core/Shared/Hashing.swift $app/Core/Shared/Hex.swift $app/Backend/Store/StoreDisk.swift $locked $app/Backend/Store/LRUCache.swift \
   $app/Backend/Work/Work.swift $app/Core/Work/Newest.swift $app/Backend/Support/WorkActivity.swift \
