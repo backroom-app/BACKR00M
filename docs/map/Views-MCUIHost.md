@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/MCUIHost`: 5 files, 24 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Core-Artwork (2), Views-Library (2), Backend-Lyrics (1), Backend-State (1), Backend-Work (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
+Uses types from: Views-Shared (9), Views-NowPlaying (7), Backend-Playback (5), Core-Models (4), Debug (4), Views-Library (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-State (1), Backend-Work (1), Core-Artwork (1), Core-Shared (1), Views-Lyrics (1), Views-Onboarding (1).
 
 Its types are used from: Views-NowPlaying (3), App (1), Views-Library (1).
 
@@ -55,7 +55,7 @@ Declared: `Views/MCUIHost/BackroomController.swift:5`
 
 Used by 1 files: `Views/MCUIHost/MCUIMount.swift` 3
 
-Uses: ArtworkView, BackroomHostedView, BackroomItem, BackroomLookup, MCUIArtworkSwipeArea, MCUIArtworkTile, MCUIFeed, MCUIFrame, MediaItem, MiniBarMenu, PlaybackCoordinator, SongCover, SongCover.Shown, TouchLog, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomHostedView, BackroomItem, BackroomLookup, Covers, MCUIArtworkSwipeArea, MCUIArtworkTile, MCUIFeed, MCUIFrame, MediaItem, MiniBarMenu, PlaybackCoordinator, SongCover.Shown, TouchLog, TrailingSwipeMarker.View
 
 - `let player: PlaybackCoordinator` (Views/MCUIHost/BackroomController.swift:9)
 - `init(player: PlaybackCoordinator, feed: MCUIFeed)` (Views/MCUIHost/BackroomController.swift:13)
@@ -190,7 +190,7 @@ Declared: `Views/MCUIHost/BackroomController.swift:119`
 
 Used by 1 files: `Views/MCUIHost/BackroomAccessories.swift` 2
 
-Uses: ArtworkView, BackroomController, BackroomHostedView, BackroomItem, BackroomLookup, MCUIArtworkSwipeArea, MCUIFeed, MCUIFrame, MediaItem, MiniBarMenu, PlaybackCoordinator, SongCover, SongCover.Shown, TouchLog, TrailingSwipeMarker.View
+Uses: ArtworkView, BackroomController, BackroomHostedView, BackroomItem, BackroomLookup, Covers, MCUIArtworkSwipeArea, MCUIFeed, MCUIFrame, MediaItem, MiniBarMenu, PlaybackCoordinator, SongCover.Shown, TouchLog, TrailingSwipeMarker.View
 
 - `var player: PlaybackCoordinator` (Views/MCUIHost/BackroomController.swift:120)
 - `let trackID: MediaItem.ID?` (Views/MCUIHost/BackroomController.swift:121)
@@ -356,7 +356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
 - LibraryState: `Backend/State/LibraryState.swift:360`
-- LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:577`
+- LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
@@ -369,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### attach (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:168`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:341`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:336`
 - MCUISession: `Views/MCUIHost/MCUIMount.swift:14`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition.swift:733`
 
@@ -451,7 +451,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### install (5 types)
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:403`
+- HangStack: `App/BackroomApp.swift:401`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
@@ -560,7 +560,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:295`
-- OwnAvatar: `Backend/Create/OwnAvatar.swift:27`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
 ### rows (19 types)
 
@@ -604,7 +604,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
-- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:350`
+- BottomChromeTop: `Views/Album/AlbumEditPanel.swift:345`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:157`
@@ -666,7 +666,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:370`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:349`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`

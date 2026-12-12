@@ -19,7 +19,7 @@ never() {
 store=$app/Backend/Artwork/LyricVideoStore.swift
 renderer=$app/Backend/Artwork/LyricVideoRenderer.swift
 images=$app/Backend/Artwork/ImageStore.swift
-download=$app/Backend/Artwork/ArtworkDownload.swift
+download=$app/Backend/Support/BoundedFetch.swift
 cover=$(body coverFile $store)
 need "$cover" 'ArtworkDownload.data(for: request, limit: ArtworkLimits.stillBytes)' "LyricVideoStore.coverFile downloads a cover with no byte limit"
 need "$cover" 'ImageStore.decodeLockScreen($0)' "LyricVideoStore.coverFile decodes a downloaded cover at full pixel size, or a wide one too small for the lock screen"
@@ -48,26 +48,26 @@ never "$(cat $images)" 'UIImage(data:' "ImageStore decodes a cover at full size 
 need "$(body decodeFile $images)" 'isWithinCeiling(source) else { return nil }' "ImageStore.decodeFile does not refuse a picture over the pixel ceiling"
 need "$(body isWithinCeiling $images)" 'ArtworkLimits.canDecode(' "ImageStore does not check a picture's size against ArtworkLimits"
 scanned=$(body fileTrack $app/Backend/Library/LibraryScanner.swift)
-need "$scanned" 'if let artworkData = ImageStore.savableCover(artworkData) {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
+need "$scanned" 'parsedItem.artworkURL = Covers.keep(artworkData, for: parsedItem, filePath: url.path)' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
 never "$scanned" 'if let artworkData {' "an imported song's embedded cover is saved into Documents/Artwork with no size or pixel limit"
 savable=$(body savableCover $images)
 need "$savable" 'data.count <= ArtworkLimits.stillBytes' "a cover is saved with no byte limit"
 need "$savable" 'canDecode(data)' "a cover is saved without checking its pixel size"
 whole=$(cat $download 2>/dev/null)
 fetch=$(body answer $download)
-need "$fetch" 'ArtworkLimits.isWebAddress(request.url)' "ArtworkDownload fetches addresses that are not http or https"
-need "$fetch" 'URLSession.shared.dataTask(with: request)' "ArtworkDownload does not keep the caller's request (timeouts, headers, cache policy)"
-need "$fetch" 'task.delegate = ' "ArtworkDownload does not read the answer in pieces through its own delegate"
-need "$fetch" 'withTaskCancellationHandler' "ArtworkDownload keeps downloading after the caller is cancelled"
-need "$fetch" 'task.cancel()' "ArtworkDownload keeps downloading after the caller is cancelled"
-need "$whole" 'intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)' "ArtworkDownload does not check the answer's status and announced length before reading"
-need "$whole" 'completionHandler(accepted ? .allow : .cancel)' "ArtworkDownload reads an answer it refused"
-need "$whole" 'intake.add(data)' "ArtworkDownload does not count the pieces it reads"
-need "$whole" 'dataTask.cancel()' "ArtworkDownload keeps downloading past the byte limit"
-need "$whole" 'didCompleteWithError' "ArtworkDownload never finishes when the download ends"
-need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)' "ArtworkDownload counts a download the caller cancelled, or one that timed out, as a failure worth another try"
-need "$whole" 'Locked(' "ArtworkDownload keeps its shared state outside Locked"
-never "$whole" 'bytes(for:' "ArtworkDownload still reads the answer one byte at a time"
+need "$fetch" 'BoundedIntake.isWebAddress(request.url)' "BoundedFetch fetches addresses that are not http or https"
+need "$fetch" 'URLSession.shared.dataTask(with: request)' "BoundedFetch does not keep the caller's request (timeouts, headers, cache policy)"
+need "$fetch" 'task.delegate = ' "BoundedFetch does not read the answer in pieces through its own delegate"
+need "$fetch" 'withTaskCancellationHandler' "BoundedFetch keeps downloading after the caller is cancelled"
+need "$fetch" 'task.cancel()' "BoundedFetch keeps downloading after the caller is cancelled"
+need "$whole" 'intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)' "BoundedFetch does not check the answer's status and announced length before reading"
+need "$whole" 'completionHandler(accepted ? .allow : .cancel)' "BoundedFetch reads an answer it refused"
+need "$whole" 'intake.add(data)' "BoundedFetch does not count the pieces it reads"
+need "$whole" 'dataTask.cancel()' "BoundedFetch keeps downloading past the byte limit"
+need "$whole" 'didCompleteWithError' "BoundedFetch never finishes when the download ends"
+need "$whole" 'state.intake.finish(failed: error != nil, cancelled: error?.isCancellation == true, timedOut: (error as? URLError)?.code == .timedOut)' "BoundedFetch counts a download the caller cancelled, or one that timed out, as a failure worth another try"
+need "$whole" 'Locked(' "BoundedFetch keeps its shared state outside Locked"
+never "$whole" 'bytes(for:' "BoundedFetch still reads the answer one byte at a time"
 never "$(cat $app/Core/Artwork/ArtworkLimits.swift)" 'func collect' "ArtworkLimits still has the one-byte-at-a-time collect"
 view=$app/Backend/Artwork/Covers.swift
 resolved=$(body fileImage $view)
@@ -83,7 +83,8 @@ need "$(body reusable $images)" 'ArtworkLimits.reusableSize(' "ImageStore picks 
 need "$(body running $images)" 'ArtworkLimits.isReusable($0.key.pixels, for: pixels)' "a file cover waits on a decode in progress more than twice its size and keeps that jagged copy"
 need "$(body reusableSize $app/Core/Artwork/ArtworkLimits.swift)" 'isReusable($0, for: pixels)' "a cached copy and a decode in progress are shared by two different size rules"
 edits=$app/Views/Album/AlbumEditPanel.swift
-need "$(body storeCover $edits)" 'guard let data = ImageStore.pickedCover(await makeData()) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
+need "$(body storeCover $edits)" 'Covers.keepPicked(album: albumTitle, disc: disc)' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
+need "$(body keepPicked $app/Backend/Artwork/Covers.swift)" 'guard let data = ImageStore.pickedCover(picked.first(where: ImageStore.canDecode)) else { return nil }' "a cover picked from Photos or pasted is saved at full size, or saved when it is over the pixel ceiling"
 picked=$(body pickedCover $images)
 need "$picked" 'canDecode(data)' "a picked cover over the pixel ceiling is saved"
 need "$picked" 'ArtworkLimits.keepsPickedCover(width: size?.width, height: size?.height, bytes: data.count)' "a picked cover is saved whole whatever its size"
