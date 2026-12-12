@@ -512,9 +512,9 @@ Uses: AddressCheck, AnimatedArtworkService, ArtworkDiary, ArtworkDownload, Artwo
 - `func ownsAnimatedSlot(lyrics: Lyrics?) -> Bool` (Backend/Artwork/LyricVideoStore.swift:231)
 - `nonisolated static func coverFile(trackID: String, artURL: URL?, in folder: URL) async -> URL?` (Backend/Artwork/LyricVideoStore.swift:259)
 - `func stillArtwork(for track: MediaItem, at time: TimeInterval, lyrics: Lyrics?) -> MPMediaItemArtwork?` (Backend/Artwork/LyricVideoStore.swift:309)
-- `func renderUnlessReady(track: MediaItem, lyrics: Lyrics, duration: TimeInterval, motion: URL?)` (Backend/Artwork/LyricVideoStore.swift:366)
-- `func cancel(exceptTrackIDs keep: Set<String>)` (Backend/Artwork/LyricVideoStore.swift:467)
-- `func preloadNext(track: MediaItem)` (Backend/Artwork/LyricVideoStore.swift:476)
+- `func renderUnlessReady(track: MediaItem, lyrics: Lyrics, duration: TimeInterval, motion: URL?)` (Backend/Artwork/LyricVideoStore.swift:367)
+- `func cancel(exceptTrackIDs keep: Set<String>)` (Backend/Artwork/LyricVideoStore.swift:468)
+- `func preloadNext(track: MediaItem)` (Backend/Artwork/LyricVideoStore.swift:477)
 
 ### NowPlayingAnimatedArtwork (enum)
 
@@ -623,7 +623,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
 
 ### candidates (3 types)
