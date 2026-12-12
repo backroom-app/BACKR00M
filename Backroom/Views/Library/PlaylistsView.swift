@@ -190,7 +190,7 @@ struct PlaylistDetailView: View {
         .alert("Delete Playlist?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) {
                 LibraryPins.shared.unpin(LibraryPin(kind: .playlist, key: playlistID.uuidString))
-                store.delete(id: playlistID)
+                state.apply(.playlistDeleted(id: playlistID))
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
