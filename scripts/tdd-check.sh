@@ -38,9 +38,15 @@ fi
 fail=0
 typeset -A seen
 required=(scripts/tdd-check.sh scripts/tests-listed.sh scripts/mutations-rows.sh)
-testpaths=('scripts/tests/*.test.sh' 'Tests/BackroomCoreTests/*.swift' ':(glob)Packages/*/Tests/**/*.swift')
+testpaths=('scripts/tests/*.test.sh' ':(glob)scripts/tests/*/**' 'Tests/BackroomCoreTests/*.swift' ':(glob)Packages/*/Tests/**/*.swift')
+source ${0:A:h}/tdd-hash.sh
+shown() {
+  [[ $1 == scripts/tests/*/* ]] && { print -r -- ${1#scripts/tests/}; return }
+  print -r -- ${1:t}
+}
 named() {
   local f=${1:t} e
+  [[ $1 == scripts/tests/*/* ]] && f=${1#scripts/tests/}
   for e in $edits; do
     [[ $e == *$f* ]] && return 0
     [[ $f == *.swift && $e == *${f%.swift}* ]] && return 0
@@ -79,13 +85,17 @@ for c in $(git rev-list --reverse --no-merges $range); do
   fi
   for w in $weak; do
     if named $w; then print -r -- "tdd: $short removes or weakens $w (named by its Test-edit)"; continue; fi
-    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) deletes, renames, removes lines from or unlists $w. Say why in a 'Test-edit: <why>' trailer that names ${w:t}."
+    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) deletes, renames, removes lines from or unlists $w. Say why in a 'Test-edit: <why>' trailer that names $(shown $w)."
     fail=1
   done
   git diff-tree --root --no-commit-id --name-only -r $c -- .github gate.sh scripts/gate | while IFS= read -r touched; do
     print -r -- "tdd: $short touches $touched"
   done
-  tests=(${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AM $c -- $testpaths)"})
+  tests=()
+  for p in ${(f)"$(git diff-tree --root --no-commit-id --name-only -r --diff-filter=AMD $c -- $testpaths)"}; do
+    p=$(tdd_driver $p)
+    [[ -n $p ]] && git cat-file -e "$c:$p" 2>/dev/null && (( ! ${tests[(Ie)$p]} )) && tests+=($p)
+  done
   if [[ ${#tests} -eq 0 ]]; then
     app=$(git diff-tree --root --no-commit-id --name-only -r $c -- Backroom | head -1)
     if [[ -n $app && -z $why ]]; then
@@ -103,11 +113,11 @@ for c in $(git rev-list --reverse --no-merges $range); do
   edit=$(print -r -- "$body" | sed -n 's/^Test-edit:[[:space:]]*//p' | head -1)
   for p in $tests; do
     seen[$p]=1
-    [[ $(git rev-parse -q --verify "$c^:$p" 2>/dev/null) == $(git rev-parse "$c:$p") ]] && continue
-    h=$(git show $c:$p | shasum -a 256 | cut -d' ' -f1)
+    h=$(tdd_hash $p $c)
+    git cat-file -e "$c^:$p" 2>/dev/null && [[ $(tdd_hash $p $c^) == $h ]] && continue
     [[ -f .tdd/red/$h.txt ]] && continue
     if named $p; then print -r -- "tdd: $short changed $p without a red proof (named by its Test-edit)"; continue; fi
-    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer that names ${p:t} if the change can't fail first."
+    print -r -- "tdd: commit $short ($(git log -1 --format=%s $c)) adds or changes $p${$(tdd_folder $p):+ or its folder} with no red proof for that exact version. Run scripts/tdd-red.sh $p before the fix (with the bug still there), commit .tdd/red/, or add a 'Test-edit: <why>' trailer that names ${p:t} if the change can't fail first."
     fail=1
   done
 done
