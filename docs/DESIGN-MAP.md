@@ -1779,25 +1779,25 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 153)
-- spacing 12: `Design.Space.l` (line 156)
-- spacing 2: `Design.Space.xxs` (line 159)
-- padding 8: `Design.Space.m` (line 173)
+- constant 58: `Design.Social.reactionCover` (line 172)
+- spacing 12: `Design.Space.l` (line 175)
+- spacing 2: `Design.Space.xxs` (line 178)
+- padding 8: `Design.Space.m` (line 192)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 145)
+- padding 6: `Design.Space.s` (line 164)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
-- spacing 16: `Design.Space.xl` (line 40)
-- spacing 18: `Design.Social.sectionGap` (line 60)
-- other 200: `Design.Social.reactionSheetCover` (line 62)
-- font 68: `Design.Social.reactionSheetStamp` (line 65)
-- spacing 2: `Design.Space.xxs` (line 70)
-- spacing 16: `Design.Space.xl` (line 74)
-- font 48: `Design.Social.replyStamp` (line 77)
-- padding 12: `Design.Space.l` (line 87)
+- spacing 16: `Design.Space.xl` (line 58)
+- spacing 18: `Design.Social.sectionGap` (line 79)
+- other 200: `Design.Social.reactionSheetCover` (line 81)
+- font 68: `Design.Social.reactionSheetStamp` (line 84)
+- spacing 2: `Design.Space.xxs` (line 89)
+- spacing 16: `Design.Space.xl` (line 93)
+- font 48: `Design.Social.replyStamp` (line 96)
+- padding 12: `Design.Space.l` (line 106)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
