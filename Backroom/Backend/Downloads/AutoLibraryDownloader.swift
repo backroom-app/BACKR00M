@@ -123,7 +123,7 @@ final class AutoLibraryDownloader {
     }
 
     private func hasLocalCopy(_ item: MediaItem) -> Bool {
-        item.remoteIDs.contains { OfflineDownloadManager.localURL(forRemoteID: $0) != nil }
+        AlbumDownloads.isSaved(item)
     }
 
     private func wantsDownload(_ item: MediaItem, optedOut: Set<String>) -> Bool {

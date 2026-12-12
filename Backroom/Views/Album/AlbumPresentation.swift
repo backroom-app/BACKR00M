@@ -34,7 +34,7 @@ enum AlbumPresentation {
             // by definition; catalog tracks are offline only once their
             // download recorded a remote->local path.
             isOffline: track.source.isLocalFile
-                || OfflineDownloadManager.localURL(forRemoteID: track.id) != nil
+                || AlbumDownloads.isSaved(track)
         )
     }
 

@@ -15,6 +15,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 - Z5/Z6 b313736b: Core only; the app compiles the same file.
 - Bug fix (third writer) 9bbe9570 and the next commit: `ModuleRegistry.uninstall` and `AnimatedArtworkService.forget` take `servedMotion: Bool?`.
 - Bug fix (third writer): `AnimatedArtworkService.knownAppleAlbumID` and `AlbumLinkKey(storeID:)` / `(album:artist:)` (a Store peek).
+- Bug fix (third writer): `AlbumDownloads.saved` / `isSaved` / `savedFile(for:)` are `nonisolated static` in a `@MainActor` enum and are read from PlaybackCoordinator, AutoLibraryDownloader, CleanJobs, CleanPipeline, AlbumPresentation, OnlineAlbumView; `AlbumDownloadIcon` reads `AlbumDownloads.phase` / `.fraction`.
 - The bug branch landing (merge of 1fa4d497): its own commits from 267189fb to f9240251 (Notice, ErrorNotice, session places, ClipHold, TouchlessControllerRepresentable, SocialSongFind, BarWatch and the rest) were green on Gate and Mutations; their IPA verdict is read with the first IPA run that finishes on or after the merge.
 
 ## Owed by the Mac list
