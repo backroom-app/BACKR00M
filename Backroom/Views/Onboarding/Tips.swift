@@ -304,15 +304,15 @@ final class MiniBarFrame: ObservableObject {
             BarWatch.Move.Spring(mass: Double($0.mass), stiffness: Double($0.stiffness),
                                  damping: Double($0.damping), velocity: Double($0.initialVelocity))
         }
-        return BarWatch.Move(key: key, spring: spring, curve: animation.timingFunction.map(curve), seconds: animation.duration)
+        return BarWatch.move(key: key, spring: spring, points: animation.timingFunction.map(points) ?? [], seconds: animation.duration)
     }
 
-    nonisolated private static func curve(_ timing: CAMediaTimingFunction) -> BarWatch.Move.Curve {
-        var first: [Float] = [0, 0]
-        var second: [Float] = [0, 0]
-        timing.getControlPoint(at: 1, values: &first)
-        timing.getControlPoint(at: 2, values: &second)
-        return BarWatch.Move.Curve(x1: Double(first[0]), y1: Double(first[1]), x2: Double(second[0]), y2: Double(second[1]))
+    nonisolated private static func points(_ timing: CAMediaTimingFunction) -> [[Double]] {
+        (0..<4).map { index in
+            var point: [Float] = [0, 0]
+            timing.getControlPoint(at: index, values: &point)
+            return point.map { Double($0) }
+        }
     }
 
     private var shownBar: CGRect {
