@@ -16,6 +16,7 @@ enum LibraryChange: Sendable {
     case playlistArtwork(file: URL, where: @MainActor @Sendable (MediaItem) -> Bool)
     case cover(albumID: String, URL?)
     case favorite(MediaItem, Bool)
+    case favoriteToggled(MediaItem)
     case favorites(Set<String>, kept: [MediaItem])
     case remember([MediaItem])
     case playlists([UserPlaylist])
@@ -239,16 +240,9 @@ final class LibraryState {
         case .cover(let id, let url):
             applyCover(resolve(id), url)
         case .favorite(let item, let on):
-            keep([item])
-            let key = FavoritesStore.stableKey(item.id)
-            favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
-            if on {
-                favorites.insert(key)
-                favoriteOrder.insert(item.id, at: 0)
-            } else {
-                favorites.remove(key)
-            }
-            writer.favorite(item, on)
+            setFavorite(item, on)
+        case .favoriteToggled(let item):
+            setFavorite(item, !isFavorite(item.id))
         case .favorites(let keys, let items):
             keep(items)
             if favorites != keys { favorites = keys }
@@ -309,7 +303,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
+        case .favoriteToggled, .favorites, .remember, .playlists, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated:
             break
         }
     }
@@ -331,6 +325,19 @@ final class LibraryState {
                 if keepWatching { self.watch(signal, action) }
             }
         }
+    }
+
+    private func setFavorite(_ item: MediaItem, _ on: Bool) {
+        keep([item])
+        let key = FavoritesStore.stableKey(item.id)
+        favoriteOrder.removeAll { FavoritesStore.stableKey($0) == key }
+        if on {
+            favorites.insert(key)
+            favoriteOrder.insert(item.id, at: 0)
+        } else {
+            favorites.remove(key)
+        }
+        writer.favorite(item, on)
     }
 
     private func keep(_ items: [MediaItem]) {

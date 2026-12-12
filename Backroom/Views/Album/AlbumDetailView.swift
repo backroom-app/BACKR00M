@@ -1497,7 +1497,7 @@ struct AlbumDetailView: View {
             let isFavorite = favorites.isFavorite(songID: sourceID)
             let item = favorites.item(forSourceID: sourceID)
             Button {
-                if let item { LibraryState.shared.apply(.favorite(item, !favorites.isFavorite(songID: item.id)), reported: false) }
+                if let item { LibraryState.shared.apply(.favoriteToggled(item)) }
             } label: {
                 Label(FavoriteSymbol.actionTitle(isFavorite),
                       icon: FavoriteSymbol.action(isFavorite))

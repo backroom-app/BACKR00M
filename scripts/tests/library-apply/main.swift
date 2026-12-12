@@ -101,6 +101,16 @@ final class Calls: @unchecked Sendable {
            "an unfavorite calls the writer with false")
     state.apply(.favorite(track, false))
     expect(Activity.notes == ["Unfavorite"], "a reported unfavorite adds the Unfavorite note")
+
+    Activity.notes = []
+    calls.favorited = []
+    state.apply(.favoriteToggled(track))
+    expect(calls.favorited.count == 1 && calls.favorited[0].0 == "m.t1" && calls.favorited[0].1 && state.isFavorite("m.t1"),
+           "a star tap on a song that is not a favorite favorites it")
+    state.apply(.favoriteToggled(track))
+    expect(calls.favorited.count == 2 && !calls.favorited[1].1 && !state.isFavorite("m.t1"),
+           "a star tap on a favorite unfavorites it")
+    expect(Activity.notes.isEmpty, "a star tap adds no note, as the stars and menus that send it add none today")
 }
 
 @MainActor func runHistory() async {
@@ -164,6 +174,11 @@ final class Calls: @unchecked Sendable {
     state.apply(.favorite(song, true), reported: false)
     state.apply(.favorite(song, false), reported: false)
     expect(favorites.toggled == ["m.d1", "m.d1"], "the disk writer toggles only when the stored answer differs")
+    favorites.toggled = []
+    state.apply(.favoriteToggled(song))
+    state.apply(.favoriteToggled(song))
+    expect(favorites.toggled == ["m.d1", "m.d1"] && !favorites.favorite.contains("m.d1"),
+           "two star taps toggle the store twice and leave the song as it was")
 
     Activity.notes = []
     Activity.subjects = []
