@@ -157,14 +157,13 @@ struct BackroomContextMenuButton: View {
 struct BackroomAnchorView: UIViewRepresentable {
     let anchor: BackroomAnchor
 
-    func makeUIView(context: Context) -> UIView {
-        let view = UIView()
-        view.isUserInteractionEnabled = false
+    func makeUIView(context: Context) -> TouchlessView {
+        let view = TouchlessView()
         anchor.view = view
         return view
     }
 
-    func updateUIView(_ view: UIView, context: Context) {
+    func updateUIView(_ view: TouchlessView, context: Context) {
         anchor.view = view
     }
 }
