@@ -41,7 +41,7 @@ need "$(body applyingCustomArtwork $db)" 'URL(fileURLWithPath: artPath, isDirect
   print -r -- '}'
 } > $tmpdir/artwork.swift
 out=$tmpdir/library-decode-test
-if ! swiftc -swift-version 6 -o "$out" "$app/Backend/Library/TagOverrideMatch.swift" $tmpdir/artwork.swift scripts/tests/library-decode/main.swift >$tmpdir/build.log 2>&1; then
+if ! swiftc -swift-version 6 -o "$out" "$app/Core/Library/SongKey.swift" "$app/Backend/Library/TagOverrideMatch.swift" $tmpdir/artwork.swift scripts/tests/library-decode/main.swift >$tmpdir/build.log 2>&1; then
   print -r -- "FAIL the library decode test does not build:"; grep -m5 'error:' $tmpdir/build.log; exit 1
 fi
 SWIFT_BACKTRACE=enable=no "$out" || fail=1

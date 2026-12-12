@@ -351,7 +351,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListenersPage: `Views/Social/SocialProfile.swift:815`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
 - SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/Library/SongShown.swift:33`
+- SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
@@ -621,7 +621,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
 - StatsDay: `Views/Stats/StatsGraph.swift:18`
 
-### removed (6 types)
+### removed (7 types)
 
 - HistorySongMark: `Views/History/HistorySongSection.swift:17`
 - ItemDelta: `Core/History/HistoryModels.swift:18`
@@ -629,6 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:82`
 - Palette: `Views/Shared/Theme.swift:6`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:5`
+- ScanDiff.Plan: `Core/Library/ScanDiff.swift:12`
 
 ### row (6 types)
 
