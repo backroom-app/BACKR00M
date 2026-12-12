@@ -621,7 +621,7 @@ final class MediaLibrary: ObservableObject {
         var titleKeys: [String: String] = [:]
         func titleKey(_ item: MediaItem) -> String {
             if let known = titleKeys[item.title] { return known }
-            let key = OfflineDownloadManager.sanitizedDownloadTitle(item.title).tagFolded
+            let key = DownloadNames.sanitizedDownloadTitle(item.title).tagFolded
             titleKeys[item.title] = key
             return key
         }
