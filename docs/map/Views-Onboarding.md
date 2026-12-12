@@ -453,7 +453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### currentVersion (2 types)
 
-- LibraryFirstScreen: `Backend/Store/LibraryFirstScreen.swift:4`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:4`
 - TermsAcceptance: `Views/Onboarding/OnboardingView.swift:370`
 
 ### enabled (8 types)
