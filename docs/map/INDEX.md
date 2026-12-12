@@ -2,7 +2,7 @@ Loose ends: 429
 
 # Code map
 
-Loose ends are screen files naming a backend type that no API declares (106 screen files). APIs listed in `docs/API.md`: 6, 3 built. Both are on [APIs.md](APIs.md).
+Loose ends are screen files naming a backend type that no API declares (106 screen files). APIs listed in `docs/API.md`: 6, 2 built. Both are on [APIs.md](APIs.md).
 
 Every type and every non-private function and property in `Backroom/`, by folder, with who uses what. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read the folder's page before writing something new: what you need may already exist under another name. `network.html` draws the folders and the lines between them; `map.json` holds the same data.
 

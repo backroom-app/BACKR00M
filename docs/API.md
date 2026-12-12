@@ -12,8 +12,8 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - A big move is "pushed" after the Linux gate and "done" only after an iPhone build of it passes (`docs/maintainability-map/mac-owed.md`).
 
 ## The five
-- Song state: `Backroom/Core/Library/SongShown.swift` — folders: `Backroom/Core/Library` — what a song is and its state, read by every screen (library writer)
-- Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
+- Song state: `Backroom/Core/SongState/SongState.swift` — folders: `Backroom/Core/SongState` — what a song is and its state, read by every screen; its feeder lives in `Backroom/Backend/State` (library writer)
+- Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
 - Covers: `Backroom/Backend/Artwork/Covers.swift` — folders: `Backroom/Backend/Artwork`, `Backroom/Core/Artwork` — which picture a song shows and the picture itself (cache writer)
 - Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses (cache writer)
 - Threads: `Backroom/Backend/Support/Work.swift` — folders: `Backroom/Backend/Support` — work off the main thread, and late answers dropped (threads writer)
