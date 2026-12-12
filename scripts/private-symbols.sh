@@ -30,6 +30,7 @@ if rows:
   fi
   source="${${runtime#*$'\t'}//$'\t'/ } at $root"
   exports=
+  files=()
   for binary in PrivateFrameworks/UIKitCore.framework/UIKitCore PrivateFrameworks/MediaCoreUI.framework/MediaCoreUI \
       Frameworks/SwiftUI.framework/SwiftUI Frameworks/SwiftUICore.framework/SwiftUICore; do
     file=$root/System/Library/$binary
@@ -39,15 +40,25 @@ if rows:
       ls -la ${file:h} 2>&1 | head -10
       fail=1; continue
     fi
-    exports+=$'\n'$(xcrun dyld_info -exports $file 2>/dev/null; nm -gU $file 2>/dev/null)
+    started=$SECONDS
+    read_names=$(xcrun dyld_info -exports $file 2>/dev/null; nm -gU $file 2>/dev/null)
+    print -r -- "private-symbols: ${binary:t} gave ${#${(f)read_names}} exported names in $(( SECONDS - started )) s"
+    exports+=$'\n'$read_names
+    files+=($file)
   done
   (( fail )) && exit 1
 fi
 print -r -- "private-symbols: names checked against $source"
-known=$(print -r -- "$exports" | awk '{ print $NF }' | sort -u)
+wanted=$(mktemp)
+print -rl -- ${names/#/_} > $wanted
+found=(${(f)"$(print -r -- "$exports" | awk '{ print $NF }' | grep -xF -f $wanted | sort -u)"})
+rm -f $wanted
 for n in $names; do
-  if ! print -r -- "$known" | grep -qxF -- "_$n"; then
-    print -r -- "No hidden symbol named \"$n\" in $source (C names drop one leading underscore): fix the name."; fail=1
-  fi
+  (( ${found[(Ie)_$n]} )) && continue
+  print -r -- "No hidden symbol named \"$n\" in $source (C names drop one leading underscore): fix the name."; fail=1
+  for file in $files; do
+    local_hit=$(nm -a $file 2>/dev/null | awk -v want="_$n" '$NF == want' | head -3)
+    [[ -n $local_hit ]] && print -r -- "  ${file:t} has it, but not exported, so the lookup finds nothing: $local_hit"
+  done
 done
 exit $fail
