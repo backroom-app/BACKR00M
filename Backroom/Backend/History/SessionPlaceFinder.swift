@@ -26,7 +26,7 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
     }
 
     func turnedOff() {
-        steps.turnedOff()
+        perform(steps.turnedOff())
     }
 
     func find(end: Bool, for id: UUID) {
@@ -41,6 +41,8 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
                 manager.requestWhenInUseAuthorization()
             case .locate:
                 manager.requestLocation()
+            case .stop:
+                manager.stopUpdatingLocation()
             case .refuseLoudly:
                 guard ModSettings.shared.sessionPlaces else { continue }
                 ModSettings.shared.sessionPlaces = false
