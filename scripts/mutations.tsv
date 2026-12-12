@@ -498,9 +498,9 @@ Backroom/Core/Artwork/SongCover.swift	guard let current = library(held.id), curr
 Backroom/Core/Artwork/SongCover.swift	songs.lazy.compactMap(\.artworkURL).first	songs.first?.artworkURL	SongCoverTests	cover rule: a list whose first song has no cover shows none
 Backroom/Core/Artwork/SongCover.swift	let identity = cover.isFileURL ? cover.lastPathComponent : PictureAddress.same(cover).absoluteString	let identity = cover.absoluteString	SongCoverTests	cover rule: one cover at two sizes saves two stills
 Backroom/Core/Artwork/SongCover.swift	return answer.isFileURL ? answer == picture : PictureAddress.same(answer) == picture	return true	SongCoverTests	cover rule: a late answer for another cover is shown
-Backroom/Core/Artwork/SongCover.swift	return now.timeIntervalSince(miss.at) >= Self.wait(after: miss.count)	return false	SongCoverTests	cover rule: a missed cover is never tried again until relaunch
-Backroom/Core/Artwork/SongCover.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	SongCoverTests	cover rule: misses in a row do not wait longer
-Backroom/Core/Artwork/SongCover.swift	misses[key] = nil	misses[key] = misses[key]	SongCoverTests	cover rule: a found cover keeps its misses
+Backroom/Core/Shared/StoreLookup.swift	return now.timeIntervalSince(miss.at) >= wait(after: miss.count)	return false	CacheMissesTests	cache rule: a missed cover is never tried again until relaunch
+Backroom/Core/Shared/StoreLookup.swift	let doubled = firstWait * pow(2, Double(min(count - 1, 16)))	let doubled = firstWait	CacheMissesTests	cache rule: misses in a row do not wait longer
+Backroom/Core/Shared/StoreLookup.swift	misses[key] = nil	misses[key] = misses[key]	CacheMissesTests	cache rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
 Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.owner == owner	NewestTests	threads: a late answer to an older ask counts
 Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.turn == turn	NewestTests	threads: another counter's ticket counts
@@ -517,6 +517,11 @@ Backroom/Core/SongState/SongState.swift	favorites: Set(keys.filter(isFavorite)),
 Backroom/Core/SongState/SongState.swift	audioGone: audioGone($0), in: state)	audioGone: false, in: state)	SongShownTests	songshown: a list drops the file-gone answer
 Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id { return .loading }	if let loading = state.loadingID, SongKey.stable(loading) == key { return .loading }	SongShownTests	songshown: the ring marks the tapped row's twins too
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = audioGone && url != nil	shown.dimmed = false	SongCoverTests	cover rule: Now Playing, the music bar and the lock screen show a gone song's cover undimmed (owner pick, Dec 12)
+Backroom/Core/Artwork/PictureAddress.swift	let wanted = max(100, ((pixels + 99) / 100) * 100)	let wanted = max(100, (pixels / 100) * 100)	PictureAddressTests	cover fetch: a cover is asked smaller than it is shown
+Backroom/Core/Artwork/PictureAddress.swift	let current = Int(text[wRange]), current > wanted,	let current = Int(text[wRange]), current > 0,	PictureAddressTests	cover fetch: a cover is asked bigger than its address
+Backroom/Core/Artwork/PictureAddress.swift	let scaledHeight = max(1, Int((Double(height) * Double(wanted) / Double(current)).rounded()))	let scaledHeight = wanted	PictureAddressTests	cover fetch: a wide cover is asked square
+Backroom/Core/Artwork/PictureAddress.swift	} else if host.contains("dzcdn.net") {	} else if false {	PictureAddressTests	cover fetch: Deezer covers are fetched at full size
+Backroom/Core/Shared/StoreLookup.swift	self.firstWait = firstWait	self.firstWait = CacheMisses.firstWait	CacheMissesTests	cache rule: a store's own first wait is ignored
 Backroom/Core/Search/SearchLead.swift	if let artist, !out.contains(where: { kind($0) == "artist" }) {	if let artist, out.isEmpty {	SearchLeadTests	search: the exact artist leads only when the list has no artist row (Kanye West)
 Backroom/Core/Search/SearchLead.swift	let place = out.firstIndex { kind($0) == "album" } ?? out.prefix { kind($0) == "artist" }.count	let place = out.count	SearchLeadTests	search: the exact album sits first among the albums (Eternal Atake)
 Backroom/Core/Search/SearchLead.swift	guard album == wanted || album.hasPrefix(wanted + " ") else { continue }	guard album.hasPrefix(wanted) else { continue }	SearchLeadTests	search: album lookup only for albums named the query or the query plus more words

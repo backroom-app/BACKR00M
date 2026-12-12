@@ -153,7 +153,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialGhost: `Views/Social/SocialProfile.swift:295`
-- StoreLoad: `Backend/Store/Store.swift:45`
+- StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
@@ -231,7 +231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/Store/SavedFolder.swift:153`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### retire (2 types)

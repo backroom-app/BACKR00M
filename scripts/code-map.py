@@ -30,6 +30,8 @@ HEADER = re.compile(r"[ \t]*" + ATTRS + MODS + r"(struct|class|enum|actor|protoc
 MEMBER = re.compile(r"[ \t]*" + ATTRS + "(" + MODS + r")(func|var|let|init|subscript)\b")
 CASE = re.compile(r"[ \t]*(?:indirect[ \t]+)?case[ \t]+")
 WORD = re.compile(r"[A-Za-z_]\w*")
+QUALIFIED = re.compile(r"\b([A-Z]\w*)[ \t]*\.[ \t]*([A-Z]\w*)")
+GENERICS = re.compile(r"\b(?:struct|class|enum|actor|protocol|func|init|typealias)[ \t]*[A-Za-z_]*[ \t]*<([^<>(){}]*)>")
 PRIVATE = re.compile(r"\b(?:private|fileprivate)\b(?!\()")
 
 
@@ -245,6 +247,7 @@ def parse_file(rel, raw):
                         part += ch
                 cases.extend((top[1], c) for c in names)
     words = Counter(WORD.findall(text))
+    words.update(a + "." + b for a, b in QUALIFIED.findall(text))
     return decls, members, cases, words
 
 
@@ -257,6 +260,10 @@ def collect(root):
     for rel in files:
         raw = open(os.path.join(base, rel), encoding="utf-8").read()
         decls, members, cases, words = parse_file(rel, raw)
+        for group in GENERICS.findall(raw):
+            for part in group.split(","):
+                if (g := re.match(r"\s*([A-Za-z_]\w*)", part)):
+                    words.pop(g.group(1), None)
         file_words[rel] = words
         for d in decls:
             t = types.setdefault(d["type"], {"name": d["type"], "kind": None, "decls": [], "members": [], "cases": []})
@@ -322,6 +329,10 @@ def read_jobs(root):
                          "folders": folders, "says": m.group(4).strip()})
         elif heading.lower() == "parked" and line.strip():
             parked.append(line.strip())
+        elif heading.lower() == "not seen by the map" and (n := re.match(r"^- (.+?): (.+)$", line)):
+            for job in jobs:
+                if job["name"] == n.group(1).strip():
+                    job.setdefault("notes", []).append(n.group(2).strip())
     return jobs, parked
 
 
@@ -349,14 +360,16 @@ def job_view(jobs, files, types, file_words):
         members.sort(key=lambda m: (m["line"], m["sig"]))
         job["members"] = members
         job["users"] = sorted(users)
+        handed = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", " ".join(m["sig"] for m in members)))
         inside = sorted(n for n, t in types.items()
-                        if t["traced"] and n not in door_types
+                        if t["traced"] and n not in door_types and n not in handed and t["simple"] not in handed
                         and any(d["kind"] != "extension" and in_folders(d["file"], job["folders"]) for d in t["decls"]))
         loose = defaultdict(list)
         for n in inside:
             simple = types[n]["simple"]
             for f, w in file_words.items():
-                if w.get(simple) and not in_folders(f, job["folders"]):
+                own = w.get(simple, 0) - sum(c for k, c in w.items() if "." in k and k.split(".")[0] == simple and k in handed)
+                if own > 0 and not in_folders(f, job["folders"]):
                     loose[f].append(n)
         job["inside"] = inside
         job["loose"] = {f: sorted(ns) for f, ns in sorted(loose.items())}
@@ -376,7 +389,7 @@ def jobs_markdown(jobs, parked):
            f"call them) and its loose ends. Written from the code by `{REWRITE}`.", "",
            loose_line(jobs), "",
            "A loose end is a file outside a job's folders that names a type declared in those folders, other than the types "
-           "of the front door file. Each file and type pair counts once.", ""]
+           "of the front door file and the types its functions take or hand back. Each file and type pair counts once.", ""]
     if not jobs:
         out += [f"No job is listed in `{API_DOC}` yet.", ""]
     for job in jobs:
@@ -399,6 +412,8 @@ def jobs_markdown(jobs, parked):
         for f, ns in job["loose"].items():
             out.append(f"- `{f}` ({len(ns)}): " + ", ".join(ns))
         out.append("")
+        if job.get("notes"):
+            out += [f"Not seen by the map (written by hand in `{API_DOC}`):", ""] + [f"- {n}" for n in job["notes"]] + [""]
     if parked:
         out += ["## Parked", "", "Not counted:", ""] + [f"- {p}" for p in parked]
     return "\n".join(out).rstrip("\n") + "\n"
@@ -588,7 +603,7 @@ def index_markdown(cats, types, dups, edges, jobs=(), parked=()):
             "a front door that is not there is shown as not built. The front door's functions and properties are the members "
             "declared in its file; a member's callers are the files that name one of the file's types and the member's name. "
             "A job's loose ends: each file outside its folders (screens included) that names a traced type declared in its "
-            "folders, other than the front door file's types; each file and type pair counts once. The lines under `## Parked` "
+            "folders, other than the front door file's types and the types its functions take or hand back; each file and type pair counts once. The lines under `## Parked` "
             "are shown as a note and counted nowhere.", "",
             "## Folders", "", "| Page | Folder | Files | Types | Members | Main types |", "|---|---|---|---|---|---|"]
     for cat, files in cats.items():

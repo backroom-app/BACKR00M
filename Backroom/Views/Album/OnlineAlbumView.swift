@@ -57,7 +57,7 @@ struct OnlineAlbumView: View {
             // may credit a per-track featured artist, and the album
             // header should name the album's artist.
             artists: album.artistName,
-            artworkURL: cachedFacts?.artworkURL.flatMap(URL.init(string:)) ?? album.artworkURL ?? SongCover.listCover(tracks),
+            artworkURL: cachedFacts?.artworkURL.flatMap(URL.init(string:)) ?? album.artworkURL ?? Covers.listCover(tracks),
             tracks: tracks,
             // While the tracklist loads, keep the row count honest
             // to what the album says it has (search payloads carry

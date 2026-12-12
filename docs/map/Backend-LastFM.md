@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/LastFM`: 3 files, 8 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (3), Backend-Support (2), Core-Shared (2), Backend-Store (1), Core-Playback (1).
+Uses types from: Core-Models (3), Backend-Support (2), Core-Shared (2), Backend-SavedData (1), Core-Playback (1).
 
 Its types are used from: Backend-Playback (2), Views-Settings (2), Views-Stats (1).
 

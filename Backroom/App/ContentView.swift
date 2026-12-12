@@ -276,9 +276,8 @@ struct ContentView: View {
                     // reuse whatever the grid/fullscreen pipeline already
                     // decoded (its pre-warm runs in the task below), baked to
                     // the bar treatment synchronously.
-                    await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 90))
-                    if let img = ArtworkCache.shared.image(for: url) {
-                        loaded = ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90", dimmed: cover.dimmed)
+                    if let img = await Covers.load(url, pixels: Covers.pixels(points: 90))?.uiImage {
+                        loaded = await ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90", dimmed: cover.dimmed)
                     }
                 }
                 if loaded != nil || url == nil { break }
@@ -421,7 +420,7 @@ struct ContentView: View {
             // placeholder square while AsyncImage resolves. Largest-wins:
             // never downgrades a bigger cached rendering.
             if let url = player.currentTrack?.artworkURL {
-                await ArtworkCache.shared.remember(url, pixels: ArtworkCache.pixels(for: 249.33))
+                _ = await Covers.load(url, pixels: Covers.pixels(points: 249.33))
             }
         }
         // Before Now Playing is mounted nothing publishes the morph's end size,
