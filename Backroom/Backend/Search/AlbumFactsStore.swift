@@ -64,7 +64,7 @@ enum AlbumFactsStore {
         return !fileExists(ArtworkStore.artworkFolder.appendingPathComponent(name))
     }
 
-    private static var coverMisses = CoverMisses()
+    private static var coverMisses = CacheMisses()
 
     private static func fetchCoverIfMissing(_ facts: AppleSearchSuggestions.AlbumFacts, title: String, artist: String) {
         let wanted = key(title: title, artist: artist)
@@ -131,7 +131,7 @@ enum AlbumFactsStore {
         return fetched
     }
 
-    private static var factsMisses = CoverMisses()
+    private static var factsMisses = CacheMisses()
 
     static func fillCover(of album: LocalAlbum) async {
         let wanted = key(title: album.title, artist: album.artistName)
