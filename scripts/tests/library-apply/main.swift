@@ -229,7 +229,7 @@ final class Calls: @unchecked Sendable {
     expect(Activity.subjects == ["Road"], "a reported removal names the playlist")
 }
 
-await run()
+run()
 await runHistory()
 await runDisk()
 exit(failures == 0 ? 0 : 1)
