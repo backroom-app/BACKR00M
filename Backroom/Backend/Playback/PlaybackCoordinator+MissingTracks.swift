@@ -36,7 +36,7 @@ extension PlaybackCoordinator {
     }
     func displayCover(for track: MediaItem) -> SongCover.Shown {
         let gone = track.id == currentTrack?.id ? currentTrackMissing : isTrackMissing(track)
-        return SongCover.known(SongCover.latest(track, in: { LibraryState.shared.song($0) }).artworkURL, audioGone: gone)
+        return Covers.shown(for: track, audioGone: gone)
     }
 
     static func pruningMissingFiles(_ items: [MediaItem]) -> [MediaItem] {

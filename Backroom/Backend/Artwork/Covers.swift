@@ -12,6 +12,15 @@ struct CoverPicture: @unchecked Sendable {
 
 @MainActor
 enum Covers {
+    static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown {
+        let gone = audioGone ?? LibraryState.shared.audioGone(of: song)
+        return SongCover.known(SongCover.latest(song, in: { LibraryState.shared.song($0) }).artworkURL, audioGone: gone)
+    }
+
+    nonisolated static func listCover(_ songs: [MediaItem]) -> URL? {
+        SongCover.listCover(songs)
+    }
+
     nonisolated static func pixels(points: CGFloat) -> Int {
         max(1, Int((points * UIScreen.main.scale).rounded()))
     }
