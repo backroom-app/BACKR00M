@@ -17,6 +17,6 @@ W15	fix	7ba487dc	scripts/tests/duplicate-library/main.swift:13-16	the looking wa
 W16	fix	c3413437	scripts/scoreboard.sh	counts only tests with grep/rg and 'Backroom/'; about 130 gated tests read app source	fix the count and its test; the hand-off says the true starting number	done: 63 -> 159 tests read app source as text
 W17	fix	c37d4be7	.github/workflows/screens.yml	launch and picture steps poll with sleep 1	wait on the real event (simctl bootstatus -b, the launch call's result)	done: bootstatus -b, the launch call, one screenshot
 N1	nit	7557e15e	Core/Shared/DebugLog.swift	debugLog's message is not an autoclosure; three call sites outside #if DEBUG build strings in Release	autoclosure	done: a message-only debugLog takes an autoclosure, so plain and interpolated messages are never built in Release
-N2	nit	6e178058	Core/History SessionArtists	the tie-break's last branch can never run		open
+N2	nit	6e178058	Core/History SessionArtists	the tie-break's last branch can never run		done: names are keyed lowercased, so the tie-break compares the lowercased names only
 N3	nit	(tools)	scripts/must-not-compile-ios.sh	checks the simulator SDK while the app builds for the device SDK; code inside #if targetEnvironment(simulator) is compiled only by Screens	note in the hand-off	open
 N4	nit	e2aaff15	history	fixed two crash points and changed an answer under one Test-edit, four rules in one commit	none (T1 covers the future)	closed
