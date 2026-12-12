@@ -38,7 +38,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                createPlaylist: { id, name in calls.created.append((id, name)) },
                                addToPlaylist: { items, id in calls.added.append((items.map(\.id), id)) },
                                moveBetweenPlaylists: { itemIDs, source, target in calls.moved.append((itemIDs, source, target)) },
-                               playlistHistory: { change in calls.history.append(change); return true })
+                               playlistHistory: { change in calls.history.append(change); return true }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     let list = UUID()
 
@@ -135,7 +135,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { change in calls.history.append(change); return change.kind == .undo })
+                               playlistHistory: { change in calls.history.append(change); return change.kind == .undo }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     let list = UUID(), operation = UUID()
     Activity.notes = []
@@ -275,7 +275,7 @@ let secondSpelling = spelled("local./private/var/mobile/Containers/Data/Applicat
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true })
+                               playlistHistory: { _ in true }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     func item(_ id: String, album: String) -> MediaItem {
         MediaItem(id: id, title: "Old \(id)", artistName: "Artist", albumTitle: album, albumArtistName: nil, duration: nil,
@@ -353,7 +353,7 @@ run()
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
                                playlistHistory: { _ in true },
-                               moveFavorites: { ids, copy in moves.favorited.append((ids.joined(separator: ",") + ">" + copy.id, true)) })
+                               override: { _ in nil }, reload: {}, moveFavorites: { ids, copy in moves.favorited.append((ids.joined(separator: ",") + ">" + copy.id, true)) })
     let state = LibraryState(writer: writer)
     let stream = spelled("module.yt:1")
     let other = spelled("catalog.9")
@@ -383,7 +383,7 @@ final class Woke: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true })
+                               playlistHistory: { _ in true }, override: { _ in nil }, reload: {}, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     var woke = Woke()
     func watchAll() {
@@ -422,7 +422,7 @@ final class Reloads: @unchecked Sendable {
                                unmerge: { _ in }, removePlaylistItem: { _, _ in }, playlistArtwork: { _, _ in },
                                renamePlaylist: { _, _ in }, deletePlaylist: { _ in }, reorderPlaylist: { _, _ in },
                                createPlaylist: { _, _ in }, addToPlaylist: { _, _ in }, moveBetweenPlaylists: { _, _, _ in },
-                               playlistHistory: { _ in true }, reload: { reloads.count += 1 })
+                               playlistHistory: { _ in true }, override: { _ in nil }, reload: { reloads.count += 1 }, moveFavorites: { _, _ in })
     let state = LibraryState(writer: writer)
     func settle() async { for _ in 0..<5 { await Task.yield() } }
     let song = MediaItem(id: "r1", title: "Song", artistName: "Artist", albumTitle: "Album", albumArtistName: nil, duration: nil,
