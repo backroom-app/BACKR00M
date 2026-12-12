@@ -199,7 +199,7 @@ preload=$(body preloadNext $app/Backend/Artwork/LyricVideoStore.swift)
 need "$preload" 'renderUnlessReady(track: track, lyrics: lyrics, duration: duration, motion: motionFor(track: track, motion: AnimatedArtworkService.shared.motionAssetURL(for: track)))' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows, and renders its first motion clip on the spot at the song change"
 never "$preload" 'motion: nil)' "the lyric video for the next song of a moving-cover album pre-renders cover clips it never shows"
 need "$(body motionAssetURL $motion)" 'showsAlbum(of: track)' "the lyric video loses the motion cover between two songs of one album"
-need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
+need "$(body showsAlbum $motion)" 'artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID,' "two songs of one album do not share the motion cover, or a song of another album with the same title and artist (a self-titled album) keeps it with no lookup"
 never "$(cat $motion)" 'artworkAlbum' "the lock screen matches a song to its moving cover by album title and artist alone, so a self-titled album keeps another's cover"
 need "$(body albumKey $motion)" 'ArtworkLimits.motionAlbumKey(album: track.albumTitle, artist: track.coverArtist, type: type)' "the lock-screen album key is spelled apart from ArtworkLimits"
 prepared=$(body prepare $motion)

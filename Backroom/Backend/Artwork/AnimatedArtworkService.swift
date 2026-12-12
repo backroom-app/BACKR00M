@@ -19,6 +19,15 @@ final class AnimatedArtworkService {
     }
     private struct AlbumLinkKey: StoreKey {
         let raw: String
+
+        init(storeID: String) {
+            raw = "id:\(storeID)"
+        }
+
+        init(album: String, artist: String) {
+            raw = "\(album) \(artist)"
+        }
+
         var fileName: String {
             Hashing.sha256Hex(raw)
         }
@@ -82,7 +91,14 @@ final class AnimatedArtworkService {
 
     private func showsAlbum(of track: MediaItem) -> Bool {
         artwork != nil
-            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID) == true
+            && artworkShown?.shows(album: Self.albumKey(for: track), address: track.artworkURL?.absoluteString, storeID: track.appleStoreID,
+                                   knownAlbumID: knownAppleAlbumID(for: track)) == true
+    }
+
+    private func knownAppleAlbumID(for track: MediaItem) -> String? {
+        if let storeID = track.appleStoreID { return appleAlbums.peek(AlbumLinkKey(storeID: storeID)).value }
+        guard let album = track.albumTitle, !album.isEmpty else { return nil }
+        return appleAlbums.peek(AlbumLinkKey(album: album, artist: track.artistName)).value
     }
 
     private func showing(_ target: MediaItem, albumID: String) {
@@ -461,7 +477,7 @@ final class AnimatedArtworkService {
     }
 
     private func resolveAppleAlbumID(storeID: String) async -> String? {
-        let key = AlbumLinkKey(raw: "id:\(storeID)")
+        let key = AlbumLinkKey(storeID: storeID)
         return try? await appleAlbums.value(key) { _ in
             let results = try await ITunesProvider.results(.lookup, ["id": storeID, "country": "us"], what: "album link")
             guard let id = results.first?["collectionId"].map({ "\($0)" }) else { throw AlbumLinkMiss() }
@@ -470,8 +486,8 @@ final class AnimatedArtworkService {
     }
 
     private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
-        let term = "\(albumTitle) \(artistName)"
-        let key = AlbumLinkKey(raw: term)
+        let key = AlbumLinkKey(album: albumTitle, artist: artistName)
+        let term = key.raw
         return try? await appleAlbums.value(key) { _ in
             let results = try await ITunesProvider.results(.search, ["term": term, "media": "music", "limit": "10", "country": "us"], what: "album link")
             guard !results.isEmpty else { throw AlbumLinkMiss() }
