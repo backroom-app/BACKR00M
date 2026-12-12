@@ -23,6 +23,12 @@ enum Hashing {
     }
 }
 
+#if canImport(CryptoKit)
+private typealias MAC<H: HashFunction> = CryptoKit.HMAC<H>
+#else
+private typealias MAC<H: HashFunction> = HMAC<H>
+#endif
+
 enum ModuleHash: String {
     case sha1 = "SHA1", sha256 = "SHA256", sha384 = "SHA384", sha512 = "SHA512", md5 = "MD5"
 
@@ -47,10 +53,10 @@ enum ModuleHash: String {
         let key = SymmetricKey(data: key)
         #endif
         return switch self {
-        case .sha1: Data(HMAC<Insecure.SHA1>.authenticationCode(for: data, using: key))
-        case .sha256: Data(HMAC<SHA256>.authenticationCode(for: data, using: key))
-        case .sha384: Data(HMAC<SHA384>.authenticationCode(for: data, using: key))
-        case .sha512: Data(HMAC<SHA512>.authenticationCode(for: data, using: key))
+        case .sha1: Data(MAC<Insecure.SHA1>.authenticationCode(for: data, using: key))
+        case .sha256: Data(MAC<SHA256>.authenticationCode(for: data, using: key))
+        case .sha384: Data(MAC<SHA384>.authenticationCode(for: data, using: key))
+        case .sha512: Data(MAC<SHA512>.authenticationCode(for: data, using: key))
         case .md5: nil
         }
     }
