@@ -700,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fingerprint (3 types)
 
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:64`
-- MediaLibrary: `Backend/Library/MediaLibrary.swift:389`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:391`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:111`
 
 ### forget (6 types)
