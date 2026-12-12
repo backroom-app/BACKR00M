@@ -502,7 +502,7 @@ enum LyricsService {
 
     private static func youtubeVideoID(_ track: MediaItem) -> String? {
         guard case .moduleTrack(let moduleID, let trackID) = track.source,
-              ModuleRegistry.isYouTubeShaped(moduleID) else { return nil }
+              ModuleRank.isYouTubeShaped(moduleID) else { return nil }
         let id = trackID.trimmingCharacters(in: .whitespaces)
         guard id.count == 11,
               id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else {
