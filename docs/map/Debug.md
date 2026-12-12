@@ -2,7 +2,7 @@
 
 Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (18), Views-Social (16), Backend-State (8), Backend-Work (8), Backend-Search (7), Core-Support (6), Backend-Library (5), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
+Uses types from: Views-Shared (18), Views-Social (16), Backend-State (9), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Backend-Library (4), Views-NowPlaying (4), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
 Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Backend-Library (5), Views-Library (5), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Backend-Artwork (3), Views-Settings (3), Views-Stats (3), Backend-Albums (2), Backend-Search (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-State (1), Backend-Store (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
 
@@ -234,7 +234,7 @@ Declared: `Debug/ScreenLaunch.swift:6`
 
 Used by 2 files: `App/BackroomApp.swift` 1, `Views/Shared/ScreenMark.swift` 3
 
-Uses: LaunchHooks, MediaLibrary, NamedScreen, ScreenAction, ScreenFacts, ScreenMark, ScreenSettle, ScreenSettle.Tick, SocialInboxState
+Uses: LaunchHooks, LibraryState, NamedScreen, ScreenAction, ScreenFacts, ScreenMark, ScreenSettle, ScreenSettle.Tick, SocialInboxState
 
 - `static func start()` (Debug/ScreenLaunch.swift:54)
 - `static func appeared(_ mark: ScreenMark)` (Debug/ScreenLaunch.swift:63)

@@ -335,7 +335,7 @@ struct LibraryView: View {
     private var libraryScroll: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if library.albums.isEmpty, library.isFullyLoaded {
+                if LibraryState.shared.albumIDs.isEmpty, LibraryState.shared.isLoaded {
                     emptyAlbumsHint
                 } else {
                     LibraryHome(editing: pinEdit.editing, zoomGrid: zoomGrid, onAddToPlaylist: { AddToPlaylist.present($0) },

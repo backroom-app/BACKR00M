@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Album`: 22 files, 97 types, 454 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (23), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (64), Core-Shared (50), Backend-Library (22), Backend-Search (16), Backend-Playback (12), Debug (12), Backend-State (8), Core-Downloads (8), Core-Models (8), Views-Library (8), Backend-Artwork (7), Backend-Downloads (6), Core-Library (6), Backend-Albums (5), Core-Search (5), Backend-Settings (4), Core-Album (4), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Artwork (1), Core-Tracker (1), Views-NowPlaying (1).
 
 Its types are used from: Views-Library (21), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Views-QueueTab (2), Views-Trackers (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
@@ -494,14 +494,14 @@ Uses: AlbumDescription, AlbumQuality, Design, Design.Space, Design.TextSize, Los
 
 ### AlbumMergerSheet (struct)
 
-Declared: `Views/Album/AlbumMergerView.swift:232`
+Declared: `Views/Album/AlbumMergerView.swift:233`
 
 Used by 1 files: `Views/Album/LocalAlbumView.swift` 1
 
-Uses: AlbumMergeSuggestions, AlbumMergerView, ArtworkView, DatabaseStore, DatabaseStore.MergeRecord, Design, Design.List, Design.Space, LibraryState, LocalAlbum, MediaLibrary, ModSettings, SearchService.Section, TrailingSwipeMarker.View
+Uses: AlbumMergeSuggestions, AlbumMergerView, ArtworkView, DatabaseStore, DatabaseStore.MergeRecord, Design, Design.List, Design.Space, LibraryState, LocalAlbum, ModSettings, SearchService.Section, TrailingSwipeMarker.View
 
-- `let sourceAlbum: LocalAlbum?` (Views/Album/AlbumMergerView.swift:233)
-- `var body: some View` (Views/Album/AlbumMergerView.swift:235)
+- `let sourceAlbum: LocalAlbum?` (Views/Album/AlbumMergerView.swift:234)
+- `var body: some View` (Views/Album/AlbumMergerView.swift:236)
 
 ### AlbumMergerView (struct)
 
@@ -509,13 +509,13 @@ Declared: `Views/Album/AlbumMergerView.swift:7`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: AlbumMergeSuggestions, AlbumMergerSheet, ArtworkView, DatabaseStore, DatabaseStore.MergeRecord, Design, Design.List, Design.Space, LibraryState, LocalAlbum, MediaLibrary, ModSettings, SearchService.Section, TrailingSwipeMarker.View
+Uses: AlbumMergeSuggestions, AlbumMergerSheet, ArtworkView, DatabaseStore, DatabaseStore.MergeRecord, Design, Design.List, Design.Space, LibraryState, LocalAlbum, ModSettings, SearchService.Section, TrailingSwipeMarker.View
 
 - `var sourceAlbum: LocalAlbum?` (Views/Album/AlbumMergerView.swift:8)
 - `var showsCancelButton` (Views/Album/AlbumMergerView.swift:9)
 - `var dismissAfterMerge` (Views/Album/AlbumMergerView.swift:10)
 - `var fitsSheet` (Views/Album/AlbumMergerView.swift:11)
-- `var body: some View` (Views/Album/AlbumMergerView.swift:100)
+- `var body: some View` (Views/Album/AlbumMergerView.swift:101)
 
 ### AlbumMoveTarget (struct)
 
@@ -2391,7 +2391,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceAlbum (2 types)
 
-- AlbumMergerSheet: `Views/Album/AlbumMergerView.swift:233`
+- AlbumMergerSheet: `Views/Album/AlbumMergerView.swift:234`
 - AlbumMergerView: `Views/Album/AlbumMergerView.swift:8`
 
 ### sourceID (4 types)

@@ -26,8 +26,8 @@ final class LibraryPins: ObservableObject {
     }
 
     private var settled: Bool {
-        let library = MediaLibrary.shared
-        return library.isFullyLoaded && !library.isScanning
+        let state = LibraryState.shared
+        return state.isLoaded && !state.isScanning
     }
 
     private func exists(_ pin: LibraryPin) -> Bool {
