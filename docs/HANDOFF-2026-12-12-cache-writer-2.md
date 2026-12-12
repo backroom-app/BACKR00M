@@ -1,6 +1,6 @@
 # Hand-off: covers and cache writer 2, Dec 12 night (session_017c3W6qSn8EUvJ42JECfHNK)
 
-Read first: docs/HANDOFF-2026-12-12-cache-writer.md (the plan and the reviewed door), docs/API.md, docs/map/Jobs.md. Report to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. Reviewer: session_017c3W6teX8qQxMY4Vf6mKn3.
+Read with it: docs/HANDOFF-2026-12-12-cache-writer.md (the plan and the reviewed door), docs/API.md, docs/map/Jobs.md. Report to the main chat (session_017c3W6qyRrRaqpP6wzEsRrJ), two lines per batch. Reviewer: session_017c3W6teX8qQxMY4Vf6mKn3.
 
 ## Landed by this writer
 - Covers door `Backend/Artwork/Covers.swift` (slice 1 reviewed with two changes, both done): CoverPicture (UIImage opener `uiImage` and maker `init?(drawn:)` beside ArtworkView, Views/Shared/ArtworkView.swift); `pixels(points:)`, `image`, `has`, `load`, `prefetch(_:pixels:inOrder:)`, `made` (async, one make per key), `madeNow`, `shown(for:audioGone:)`, `listCover`.
