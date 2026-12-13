@@ -1455,7 +1455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:280`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:410`
-- LibraryState: `Backend/State/LibraryState.swift:304`
+- LibraryState: `Backend/State/LibraryState.swift:303`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -1573,10 +1573,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:29`
 - SocialPush: `Views/Social/SocialView.swift:101`
 
-### cancel (7 types)
+### cancel (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
+- Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
@@ -1932,7 +1933,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:373`, `App/BackroomApp.swift:380`
+- LaunchProbe: `App/BackroomApp.swift:378`, `App/BackroomApp.swift:385`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### moveTargets (2 types)
@@ -2173,7 +2174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:277`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -2353,7 +2354,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
-- LibraryState: `Backend/State/LibraryState.swift:308`
+- LibraryState: `Backend/State/LibraryState.swift:307`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
@@ -2386,7 +2387,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:924`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
+- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:921`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

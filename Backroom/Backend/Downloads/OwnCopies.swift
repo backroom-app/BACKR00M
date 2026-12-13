@@ -29,21 +29,19 @@ enum OwnCopies {
         for path in paths {
             restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
         }
-        var removedPaths: [String] = []
-        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
-        for path in paths {
-            guard path.contains("/Documents/") else { continue }
-            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
-            removedPaths.append(path)
-            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
-            OfflineDownloadManager.forgetDownload(localPath: path)
-        }
+        let owned = paths.filter { $0.contains("/Documents/") }
+            .map { (path: $0, id: DatabaseStore.localID(URL(fileURLWithPath: $0))) }
+        let archived = LibraryState.shared.archive(owned.compactMap { LibraryState.shared.song($0.id) })
+        let emptiedFolders: [EmptiedFolder] = archived.emptiedFolders
         EmptiedFolderPrompt.shared.offer(emptiedFolders)
+        let moved = Set(archived.moved.map(\.id))
+        for file in owned where moved.contains(file.id) {
+            OfflineDownloadManager.forgetDownload(localPath: file.path)
+        }
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
         AutoLibraryDownloader.optOut(ids: restoreIDs)
         let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
-        guard !retired.isEmpty || !removedPaths.isEmpty else { return }
-        LibraryState.shared.apply(.downloadRemoved(restoring: retired))
+        LibraryState.shared.apply(.addedToLibrary(retired))
     }
 
     static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
@@ -53,7 +51,7 @@ enum OwnCopies {
                 ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
             }
         }
-        let archived = LibraryScanner.archiveAlbum(tracks: files)
+        let archived = LibraryState.shared.archive(files)
         EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
         guard !archived.moved.isEmpty else { return false }
         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }

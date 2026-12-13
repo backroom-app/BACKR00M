@@ -18,7 +18,7 @@ Its types are used from: Views-Album (6), Backend-Library (5), Backend-Playback 
 
 Declared: `Backend/Downloads/Downloads.swift:5`
 
-Used by 25 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 2, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryState.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 5, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 10, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 3, `Views/Search/SearchView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
+Used by 25 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 2, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 5, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 10, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 3, `Views/Search/SearchView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LocalAlbum, MediaItem, OfflineDownloadManager, OwnCopies, SafeLog, TrackDownloadStatus
 
@@ -80,20 +80,21 @@ Declared: `Backend/Downloads/OwnCopies.swift:4`
 
 Used by 1 files: `Backend/Downloads/Downloads.swift` 4
 
-Uses: AutoLibraryDownloader, EmptiedFolder, EmptiedFolderPrompt, LibraryScanner, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager
+Uses: AutoLibraryDownloader, DatabaseStore, EmptiedFolder, EmptiedFolderPrompt, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager
 
 - `static func exist(forIDs ids: [String]) -> Bool` (Backend/Downloads/OwnCopies.swift:22)
 - `static func remove(ids: [String]) async` (Backend/Downloads/OwnCopies.swift:26)
-- `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (Backend/Downloads/OwnCopies.swift:49)
+- `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (Backend/Downloads/OwnCopies.swift:47)
 
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### cancel (7 types)
+### cancel (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
+- Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
@@ -103,7 +104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### deleteAlbum (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:112`
-- OwnCopies: `Backend/Downloads/OwnCopies.swift:49`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:47`
 
 ### download (4 types)
 

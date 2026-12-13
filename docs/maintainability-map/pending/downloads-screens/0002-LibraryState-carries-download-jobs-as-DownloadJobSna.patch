@@ -1,0 +1,139 @@
+From f1f8c7ea8395d086564cac8cde2967302ac44491 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 23:59:33 +0000
+Subject: [PATCH 2/4] LibraryState carries download jobs as DownloadJobSnapshot
+ and the batch line; AlbumDownloads reads them there
+
+The mirror maps OfflineDownloadManager.JobProgress through AlbumDownloads.snapshots and feeds
+activeBatchStatus as .downloadLine, so screens that read AlbumDownloads redraw through LibraryState.
+
+No-test: same answers from a mirrored copy; library-apply builds the real LibraryState with the new type
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6rdzq8eyWyxCVKbWZP
+---
+ Backroom/Backend/Downloads/Downloads.swift  | 17 ++++++++++-------
+ Backroom/Backend/State/LibraryMirrors.swift |  3 ++-
+ Backroom/Backend/State/LibraryState.swift   | 13 +++++++++----
+ scripts/tests/lib/library-harness.sh        |  1 +
+ 4 files changed, 22 insertions(+), 12 deletions(-)
+
+diff --git a/Backroom/Backend/Downloads/Downloads.swift b/Backroom/Backend/Downloads/Downloads.swift
+index e19577fa..b7de3e9d 100644
+--- a/Backroom/Backend/Downloads/Downloads.swift
++++ b/Backroom/Backend/Downloads/Downloads.swift
+@@ -16,9 +16,7 @@ enum AlbumDownloads {
+     }
+ 
+     private static func job(_ id: String) -> DownloadJobSnapshot? {
+-        OfflineDownloadManager.shared.state(for: id).map {
+-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
+-        }
++        LibraryState.shared.downloads[id]
+     }
+ 
+     nonisolated static func saved(_ id: String) -> Bool {
+@@ -135,14 +133,19 @@ enum AlbumDownloads {
+         OfflineDownloadManager.uncancel(ids: Array(ids))
+     }
+ 
+-    static var jobs: [String: DownloadJobSnapshot] {
+-        OfflineDownloadManager.shared.jobs.mapValues {
+-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
++    nonisolated static func snapshots(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> [String: DownloadJobSnapshot] {
++        jobs.mapValues {
++            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error,
++                                fileURL: $0.localURL, failure: $0.failure)
+         }
+     }
+ 
++    static var jobs: [String: DownloadJobSnapshot] {
++        LibraryState.shared.downloads
++    }
++
+     static var batchLine: String? {
+-        OfflineDownloadManager.shared.activeBatchStatus
++        LibraryState.shared.downloadLine
+     }
+ 
+     nonisolated static func waitingBatches() -> [DownloadBatchSnapshot] {
+diff --git a/Backroom/Backend/State/LibraryMirrors.swift b/Backroom/Backend/State/LibraryMirrors.swift
+index 4fd037f4..78507254 100644
+--- a/Backroom/Backend/State/LibraryMirrors.swift
++++ b/Backroom/Backend/State/LibraryMirrors.swift
+@@ -25,7 +25,8 @@ enum LibraryMirrors {
+     }
+ 
+     static func watch(_ manager: OfflineDownloadManager) {
+-        feed(manager.$jobs) { .downloads($0) }
++        feed(manager.$jobs) { .downloads(AlbumDownloads.snapshots($0)) }
++        feed(manager.$activeBatchStatus) { .downloadLine($0) }
+     }
+ 
+     static func watch(_ player: PlaybackCoordinator) {
+diff --git a/Backroom/Backend/State/LibraryState.swift b/Backroom/Backend/State/LibraryState.swift
+index b1dcbd5d..ce1256c7 100644
+--- a/Backroom/Backend/State/LibraryState.swift
++++ b/Backroom/Backend/State/LibraryState.swift
+@@ -22,7 +22,8 @@ enum LibraryChange: Sendable {
+     case mirrored(LibraryMirror)
+     case remember([MediaItem])
+     case addedToLibrary([MediaItem])
+-    case downloads([String: OfflineDownloadManager.JobProgress])
++    case downloads([String: DownloadJobSnapshot])
++    case downloadLine(String?)
+     case downloadRemoved(restoring: [MediaItem])
+     case albumDeleted(songIDs: Set<String>)
+     case forgetSongs(Set<String>)
+@@ -227,7 +228,8 @@ fileprivate final class LibraryFields {
+     var playlistIDs: [String] = []
+     var playlistNames: [String: String] = [:]
+     var playlists: [String: [String]] = [:]
+-    var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
++    var downloads: [String: DownloadJobSnapshot] = [:]
++    var downloadLine: String?
+     var queue: [String] = []
+     var mergeRecords: [DatabaseStore.MergeRecord]?
+     var queuePosition: Int = 0
+@@ -271,7 +273,8 @@ final class LibraryState {
+     var playlistIDs: [String] { fields.playlistIDs }
+     var playlistNames: [String: String] { fields.playlistNames }
+     var playlists: [String: [String]] { fields.playlists }
+-    var downloads: [String: OfflineDownloadManager.JobProgress] { fields.downloads }
++    var downloads: [String: DownloadJobSnapshot] { fields.downloads }
++    var downloadLine: String? { fields.downloadLine }
+     var queue: [String] { fields.queue }
+     var queuePosition: Int { fields.queuePosition }
+     var refreshes: Int { fields.refreshes }
+@@ -414,6 +417,8 @@ final class LibraryState {
+             writer.restoreRows(items)
+         case .downloads(let all):
+             if downloads != all { fields.downloads = all }
++        case .downloadLine(let line):
++            if downloadLine != line { fields.downloadLine = line }
+         case .downloadRemoved(let rows):
+             if !rows.isEmpty { AlbumDownloads.addedToLibrary(ids: Set(rows.map(\.id))) }
+             writer.restoreRows(rows)
+@@ -469,7 +474,7 @@ final class LibraryState {
+             note("Download batch finished", .text(""), nil)
+         case .albumIndexChanged:
+             note("Album index changed", .text(""), nil)
+-        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
++        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .downloadLine, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
+             break
+         }
+     }
+diff --git a/scripts/tests/lib/library-harness.sh b/scripts/tests/lib/library-harness.sh
+index d6db74ec..6175e780 100644
+--- a/scripts/tests/lib/library-harness.sh
++++ b/scripts/tests/lib/library-harness.sh
+@@ -35,6 +35,7 @@ library_harness() {
+   [[ $mode == stand-in ]] && harness_state=$dir/LibraryState.swift
+   harness_sources=("$app/Core/Models/MusicModels.swift" "$app/Core/History/HistoryModels.swift" "$app/Core/History/PlaylistHistoryChange.swift" "$app/Core/Library/UserPlaylist.swift" "$app/Core/Library/AlbumOrder.swift" "$app/Core/Library/SongKey.swift" "$app/Core/Library/FavoriteMove.swift" "$app/Core/Library/AlbumLookup.swift" "$app/Core/Library/LibraryLists.swift" "$app/Core/Library/FileTags.swift" "$app/Core/Library/LibraryArchive.swift" "$app/Core/Albums/VersionDuplicates.swift" "$app/Core/Support/TagText.swift" $dir/real.swift $PWD/scripts/tests/library-apply/stubs.swift
+     $harness_state)
++  harness_sources+=("$app/Core/Downloads/DownloadJobSnapshot.swift")
+   harness_flags=(-warnings-as-errors)
+   if [[ $mode == stand-in ]]; then
+     {
+-- 
+2.43.0
+
