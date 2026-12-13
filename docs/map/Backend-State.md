@@ -355,7 +355,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archivedInfo (3 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:790`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:508`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:506`
 - LibraryState: `Backend/State/LibraryState.swift:875`
 
 ### audioGone (2 types)
@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### emptyArchive (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:793`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:516`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:514`
 
 ### favorite (2 types)
 

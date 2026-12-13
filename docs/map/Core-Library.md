@@ -227,7 +227,7 @@ Cases: black, gray, white, red, orange, yellow, green, blue, purple
 
 Declared: `Core/Library/LibraryArchive.swift:8`
 
-Used by 4 files: `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/LibraryScanner.swift` 6, `Backend/State/LibraryState.swift` 2, `Views/Album/AlbumActionMenu.swift` 3
+Used by 4 files: `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/LibraryScanner.swift` 4, `Backend/State/LibraryState.swift` 2, `Views/Album/AlbumActionMenu.swift` 3
 
 Uses: ArchivedSong, LibraryArchive, LibraryImport, MediaItem
 
@@ -899,7 +899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### byteSize (2 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:30`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:458`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:456`
 
 ### canPin (2 types)
 
@@ -1033,7 +1033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### filename (3 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:29`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:457`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:455`
 - TagOverrideMatch: `Backend/Library/TagOverrideMatch.swift:4`
 
 ### frames (5 types)
@@ -1079,7 +1079,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### identityKey (2 types)
 
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:235`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:233`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:17`
 
 ### ids (5 types)
@@ -1272,7 +1272,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### modifiedDate (2 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:459`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:457`
 
 ### move (6 types)
 
@@ -1633,7 +1633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### toParse (2 types)
 
-- LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:244`
+- LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:242`
 - ScanDiff.Plan: `Core/Library/ScanDiff.swift:11`
 
 ### tone (5 types)
