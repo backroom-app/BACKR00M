@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:304`
+- LibraryState: `Backend/State/LibraryState.swift:303`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -207,7 +207,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:272`
+- LibraryState: `Backend/State/LibraryState.swift:271`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
@@ -215,7 +215,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:328`
+- LibraryState: `Backend/State/LibraryState.swift:327`
 - SongShown: `Core/SongState/SongState.swift:44`
 
 ### length (4 types)
@@ -259,7 +259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
-- LibraryState: `Backend/State/LibraryState.swift:355`
+- LibraryState: `Backend/State/LibraryState.swift:354`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)
