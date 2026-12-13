@@ -576,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:373`, `App/BackroomApp.swift:380`
+- LaunchProbe: `App/BackroomApp.swift:378`, `App/BackroomApp.swift:385`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### moved (7 types)

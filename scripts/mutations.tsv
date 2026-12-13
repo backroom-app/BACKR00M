@@ -572,3 +572,7 @@ Backroom/Core/Library/FirstScan.swift	guard !started, !scannedOnce else { return
 Backroom/Core/Albums/VersionDuplicates.swift	root[top(b.trackID)] = top(a.trackID)	root[b.trackID] = a.trackID	VersionDuplicatesTests	same recording is one answer: copies linked through a third song fall out of the group
 Backroom/Core/Albums/VersionDuplicates.swift	$0.albumID != entry.albumID && !sameRelease(entry.albumID, $0.albumID, release)	$0.albumID != entry.albumID	VersionDuplicatesTests	review W14: Also in lists the deluxe copy of the same song
 Backroom/Core/Albums/VersionDuplicates.swift	let sorted = group.compactMap { byID[$0] }	let sorted = group.prefix(2).compactMap { byID[$0] }	VersionDuplicatesTests	same recording is one answer: a song's copies are its whole recording group
+Backroom/Core/Work/Debounce.swift	do { try await sleep(quiet) } catch { return }	_ = quiet	DebounceTests	threads: a debounced call waits its quiet period
+Backroom/Core/Work/Debounce.swift	guard !Task.isCancelled, self?.turn == mine else { return }	guard self != nil else { return }	DebounceTests	threads: an overtaken or cancelled call never runs
+Backroom/Core/Work/Retry.swift	do { try await sleep(wait) } catch { return false }	try? await sleep(wait)	RetryTests	threads: a cancelled wait stops the retries
+Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() {	RetryTests	threads: one try after each wait
