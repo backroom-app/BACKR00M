@@ -487,7 +487,7 @@ Backroom/Core/SongState/SongState.swift	guard item.isExplicit else { return .pla
 Backroom/Core/SongState/SongState.swift	if let loading = state.loadingID, loading == id {	if let loading = state.loadingID, loading == "" {	SongShownTests	songshown: a loading song shows playing instead of the ring
 Backroom/Core/SongState/SongState.swift	$0.id == id || SongKey.stable($0.id) == key	$0.id == id	SongShownTests	songshown: the playing file under another path spelling shows idle
 Backroom/Core/SongState/SongState.swift	return now.showsPlaying ? .playing : .paused	return .playing	SongShownTests	songshown: a paused song shows playing
-Backroom/Core/SongState/SongState.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))	return .otherAlbums(others.map(\.albumTitle))	SongShownTests	songshown: two copies on one album are not the duplicate warning
+Backroom/Core/SongState/SongState.swift	return others.isEmpty ? .sameAlbum : .otherAlbums(others)	return .otherAlbums(others)	SongShownTests	songshown: two copies on one album are not the duplicate warning
 Backroom/Core/SongState/SongState.swift	guard let others = state.copies[id] else { return .single }	let others = state.copies[id] ?? []	SongShownTests	songshown: a song with no copy shows the duplicate warning
 Backroom/Core/Artwork/SongCover.swift	if let chosen = present(facts.chosen,	if let chosen = present(nil,	SongCoverTests	cover rule: the user's chosen cover is ignored
 Backroom/Core/Artwork/SongCover.swift	if let apple = present(facts.savedApple,	if let apple = present(nil,	SongCoverTests	cover rule: the saved Apple cover is ignored
