@@ -1,0 +1,367 @@
+From 513a4e4b0c3bca6e6a03adec48521742926f4d5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 12 Dec 2026 23:56:56 +0000
+Subject: [PATCH 1/4] Downloads: one job value for screens (DownloadJobSnapshot
+ with file and failure kind) and the job log's order in Core
+
+DownloadFailure moves next to DownloadJobSnapshot; DownloadJobRows holds the Queue job log's
+running, failed, finished order (twenty finished at most), with a title then id tie-break.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6rdzq8eyWyxCVKbWZP
+---
+ Backroom/Backend/Downloads/OwnCopies.swift    | 22 +++++----
+ Backroom/Backend/Library/DatabaseStore.swift  |  6 ++-
+ Backroom/Backend/State/LibraryState.swift     |  9 ++--
+ .../Core/Downloads/AlbumDownloadSummary.swift |  6 ---
+ .../Core/Downloads/DownloadJobSnapshot.swift  | 46 +++++++++++++++++++
+ Backroom/Core/Downloads/DownloadPlan.swift    | 14 ------
+ .../DownloadJobRowsTests.swift                | 45 ++++++++++++++++++
+ docs/API.md                                   |  2 +-
+ scripts/tests/lib/real-stores-stubs.swift     |  1 -
+ scripts/tests/library-apply/main.swift        | 28 +++++------
+ .../tests/library-apply/store-stand-ins.swift |  2 -
+ 11 files changed, 127 insertions(+), 54 deletions(-)
+ create mode 100644 Backroom/Core/Downloads/DownloadJobSnapshot.swift
+ create mode 100644 Tests/BackroomCoreTests/DownloadJobRowsTests.swift
+
+diff --git a/Backroom/Backend/Downloads/OwnCopies.swift b/Backroom/Backend/Downloads/OwnCopies.swift
+index ae045cd5..5cd92b55 100644
+--- a/Backroom/Backend/Downloads/OwnCopies.swift
++++ b/Backroom/Backend/Downloads/OwnCopies.swift
+@@ -29,19 +29,21 @@ enum OwnCopies {
+         for path in paths {
+             restoreIDs.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
+         }
+-        let owned = paths.filter { $0.contains("/Documents/") }
+-            .map { (path: $0, id: DatabaseStore.localID(URL(fileURLWithPath: $0))) }
+-        let archived = LibraryState.shared.archive(owned.compactMap { LibraryState.shared.song($0.id) })
+-        let emptiedFolders: [EmptiedFolder] = archived.emptiedFolders
+-        EmptiedFolderPrompt.shared.offer(emptiedFolders)
+-        let moved = Set(archived.moved.map(\.id))
+-        for file in owned where moved.contains(file.id) {
+-            OfflineDownloadManager.forgetDownload(localPath: file.path)
++        var removedPaths: [String] = []
++        var emptiedFolders: [LibraryScanner.EmptiedFolder] = []
++        for path in paths {
++            guard path.contains("/Documents/") else { continue }
++            guard let archived = try? LibraryScanner.archiveFile(at: URL(fileURLWithPath: path)) else { continue }
++            removedPaths.append(path)
++            emptiedFolders += [archived.emptiedFolder].compactMap { $0 }
++            OfflineDownloadManager.forgetDownload(localPath: path)
+         }
++        EmptiedFolderPrompt.shared.offer(emptiedFolders)
+         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+         AutoLibraryDownloader.optOut(ids: restoreIDs)
+         let retired = OfflineDownloadManager.takeRetiredStreamRows(matching: restoreIDs)
+-        LibraryState.shared.apply(.addedToLibrary(retired))
++        guard !retired.isEmpty || !removedPaths.isEmpty else { return }
++        LibraryState.shared.apply(.downloadRemoved(restoring: retired))
+     }
+ 
+     static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
+@@ -51,7 +53,7 @@ enum OwnCopies {
+                 ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
+             }
+         }
+-        let archived = LibraryState.shared.archive(files)
++        let archived = LibraryScanner.archiveAlbum(tracks: files)
+         EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+         guard !archived.moved.isEmpty else { return false }
+         for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
+diff --git a/Backroom/Backend/Library/DatabaseStore.swift b/Backroom/Backend/Library/DatabaseStore.swift
+index a0ee4234..4ded151c 100644
+--- a/Backroom/Backend/Library/DatabaseStore.swift
++++ b/Backroom/Backend/Library/DatabaseStore.swift
+@@ -631,8 +631,12 @@ enum DatabaseStore {
+         await Work.io.flush()
+     }
+ 
+-    static func deleteFromDatabase(itemIDs: Set<String>) {
++    static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
+         guard !itemIDs.isEmpty else { return }
++        if cancellingDownloads {
++            OfflineDownloadManager.cancelDownloads(ids: itemIDs)
++            OfflineDownloadManager.forgetJobs(itemIDs)
++        }
+         mutate { entries in
+             entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
+         }
+diff --git a/Backroom/Backend/State/LibraryState.swift b/Backroom/Backend/State/LibraryState.swift
+index 3cea2620..b1dcbd5d 100644
+--- a/Backroom/Backend/State/LibraryState.swift
++++ b/Backroom/Backend/State/LibraryState.swift
+@@ -23,6 +23,7 @@ enum LibraryChange: Sendable {
+     case remember([MediaItem])
+     case addedToLibrary([MediaItem])
+     case downloads([String: OfflineDownloadManager.JobProgress])
++    case downloadRemoved(restoring: [MediaItem])
+     case albumDeleted(songIDs: Set<String>)
+     case forgetSongs(Set<String>)
+     case queue([MediaItem], position: Int)
+@@ -413,14 +414,16 @@ final class LibraryState {
+             writer.restoreRows(items)
+         case .downloads(let all):
+             if downloads != all { fields.downloads = all }
++        case .downloadRemoved(let rows):
++            if !rows.isEmpty { AlbumDownloads.addedToLibrary(ids: Set(rows.map(\.id))) }
++            writer.restoreRows(rows)
++            rescanLater()
+         case .albumDeleted(let ids):
+-            AlbumDownloads.removedFromLibrary(ids: ids)
+             writer.deleteRows(ids)
+             dropMissing(ids)
+             rescanLater()
+         case .forgetSongs(let ids):
+             guard !ids.isEmpty else { break }
+-            AlbumDownloads.removedFromLibrary(ids: ids)
+             writer.deleteRows(ids)
+             dropMissing(ids)
+         case .queue(let items, let position):
+@@ -466,7 +469,7 @@ final class LibraryState {
+             note("Download batch finished", .text(""), nil)
+         case .albumIndexChanged:
+             note("Album index changed", .text(""), nil)
+-        case .downloadTagged, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
++        case .downloadTagged, .downloadRemoved, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded:
+             break
+         }
+     }
+diff --git a/Backroom/Core/Downloads/AlbumDownloadSummary.swift b/Backroom/Core/Downloads/AlbumDownloadSummary.swift
+index cb599a32..bbcdb216 100644
+--- a/Backroom/Core/Downloads/AlbumDownloadSummary.swift
++++ b/Backroom/Core/Downloads/AlbumDownloadSummary.swift
+@@ -7,12 +7,6 @@ enum AlbumDownloadPhase: Equatable {
+     case downloaded
+ }
+ 
+-struct DownloadJobSnapshot: Equatable {
+-    var progress: Double
+-    var isCompleted: Bool
+-    var error: String?
+-}
+-
+ enum TrackDownloadStatus: Equatable {
+     case offline
+     case downloading(Double)
+diff --git a/Backroom/Core/Downloads/DownloadJobSnapshot.swift b/Backroom/Core/Downloads/DownloadJobSnapshot.swift
+new file mode 100644
+index 00000000..32cff455
+--- /dev/null
++++ b/Backroom/Core/Downloads/DownloadJobSnapshot.swift
+@@ -0,0 +1,46 @@
++import Foundation
++
++enum DownloadFailure: String, Codable, Sendable, Equatable {
++    case notFound
++    case outOfSpace
++
++    static func of(domain: String, code: Int) -> DownloadFailure {
++        switch (domain, code) {
++        case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue), (NSPOSIXErrorDomain, Int(ENOSPC)):
++            .outOfSpace
++        default:
++            .notFound
++        }
++    }
++}
++
++struct DownloadJobSnapshot: Equatable, Sendable {
++    var progress: Double
++    var isCompleted: Bool = false
++    var error: String?
++    var fileURL: URL?
++    var failure: DownloadFailure?
++}
++
++enum DownloadJobRows {
++    struct Row: Equatable {
++        let id: String
++        let job: DownloadJobSnapshot
++    }
++
++    static let finishedShown = 20
++
++    static func rank(_ job: DownloadJobSnapshot) -> Int {
++        if job.error != nil { return 1 }
++        return job.isCompleted ? 2 : 0
++    }
++
++    static func shown(_ jobs: [String: DownloadJobSnapshot], title: (String) -> String) -> [Row] {
++        let rows = jobs
++            .map { (id: $0.key, job: $0.value, rank: rank($0.value), title: title($0.key)) }
++            .sorted { ($0.rank, $0.title, $0.id) < ($1.rank, $1.title, $1.id) }
++        let open = rows.filter { $0.rank < 2 }
++        let done = rows.filter { $0.rank == 2 }.prefix(finishedShown)
++        return (open + done).map { Row(id: $0.id, job: $0.job) }
++    }
++}
+diff --git a/Backroom/Core/Downloads/DownloadPlan.swift b/Backroom/Core/Downloads/DownloadPlan.swift
+index e24d628e..4e7023f5 100644
+--- a/Backroom/Core/Downloads/DownloadPlan.swift
++++ b/Backroom/Core/Downloads/DownloadPlan.swift
+@@ -1,19 +1,5 @@
+ import Foundation
+ 
+-enum DownloadFailure: String, Codable, Sendable, Equatable {
+-    case notFound
+-    case outOfSpace
+-
+-    static func of(domain: String, code: Int) -> DownloadFailure {
+-        switch (domain, code) {
+-        case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue), (NSPOSIXErrorDomain, Int(ENOSPC)):
+-            .outOfSpace
+-        default:
+-            .notFound
+-        }
+-    }
+-}
+-
+ enum DownloadResume: Sendable, Equatable {
+     case drop
+     case batch
+diff --git a/Tests/BackroomCoreTests/DownloadJobRowsTests.swift b/Tests/BackroomCoreTests/DownloadJobRowsTests.swift
+new file mode 100644
+index 00000000..078e4313
+--- /dev/null
++++ b/Tests/BackroomCoreTests/DownloadJobRowsTests.swift
+@@ -0,0 +1,45 @@
++import Foundation
++import Testing
++@testable import BackroomCore
++
++struct DownloadJobRowsTests {
++    private let running = DownloadJobSnapshot(progress: 0.5)
++    private let failed = DownloadJobSnapshot(progress: 0.2, error: "link expired", failure: .notFound)
++    private let done = DownloadJobSnapshot(progress: 1, isCompleted: true, fileURL: URL(fileURLWithPath: "/m/a.m4a"))
++
++    @Test func runningThenFailedThenFinished() {
++        let rows = DownloadJobRows.shown(["d": done, "f": failed, "r": running]) { $0 }
++        #expect(rows.map(\.id) == ["r", "f", "d"], "the job log lists running songs first, then failed ones, then finished ones")
++    }
++
++    @Test func sameRankSortsByTitle() {
++        let titles = ["a": "Zebra", "b": "Apple", "c": "Mango"]
++        let rows = DownloadJobRows.shown(["a": running, "b": running, "c": running]) { titles[$0] ?? "" }
++        #expect(rows.map(\.id) == ["b", "c", "a"], "songs in the same state are listed by title")
++    }
++
++    @Test func sameTitleSortsByID() {
++        let rows = DownloadJobRows.shown(["y": running, "x": running]) { _ in "Song" }
++        #expect(rows.map(\.id) == ["x", "y"], "two songs with the same title keep one order every time")
++    }
++
++    @Test func onlyTwentyFinishedShown() {
++        var jobs: [String: DownloadJobSnapshot] = ["r": running, "f": failed]
++        for index in 0..<30 { jobs[String(format: "d%02d", index)] = done }
++        let rows = DownloadJobRows.shown(jobs) { $0 }
++        #expect(rows.count == 22, "every running and failed song shows, finished ones stop at twenty")
++        #expect(rows.last?.id == "d19", "the twenty finished songs shown are the first twenty by title")
++        #expect(rows.prefix(2).map(\.id) == ["r", "f"], "finished songs never push running or failed ones out")
++    }
++
++    @Test func rowCarriesTheJob() {
++        let rows = DownloadJobRows.shown(["d": done, "f": failed]) { $0 }
++        #expect(rows.first?.job == failed && rows.first?.job.failure == .notFound, "a failed row keeps its failure kind")
++        #expect(rows.last?.job.fileURL?.lastPathComponent == "a.m4a", "a finished row keeps its file")
++    }
++
++    @Test func failedOutranksCompleted() {
++        let both = DownloadJobSnapshot(progress: 1, isCompleted: true, error: "gone")
++        #expect(DownloadJobRows.rank(both) == 1, "a job with an error counts as failed even when it is marked completed")
++    }
++}
+diff --git a/docs/API.md b/docs/API.md
+index 796d0eed..77b61339 100644
+--- a/docs/API.md
++++ b/docs/API.md
+@@ -48,7 +48,7 @@ Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Bac
+ - One answer per song: `TrackDownloadStatus` (Core/Downloads) through `AlbumDownloads` (`Backend/Downloads/Downloads.swift`): `status`, `statuses`, `isSaved`, `savedFile(for:)`, `phase`, `fraction`, `failure`, `cancel`.
+ - Starting: `download(_ items:, label:)` (a batch: the label feeds the status line and the saved resume list), `downloadSong(_ item:, into: .library | .favorites, streamURL:)` (the one single-song entry: a batch of one with its own resume entry and status line, handing back the saved file), `file(for:)` (the saved file, or `downloadSong`), `resumeAtLaunch()`. Every start outside the door is user-asked; automatic starts live inside (AutoLibraryDownloader). A song with a running job is not started again (`DownloadPlan.toStart`); a saved song comes back as a finished job with no new download. One stop: `cancel(_ items:)`; a saved song's finished job is not touched.
+ - The downloader's own files (never a recorded match): `ownFile(id:)`, `ownFiles()`, `hasOwnCopies`, `deleteOwnCopy(id:)`, `downloadedVideoIDs()`. Anything that deletes, archives or hides a song asks these, never `saved` or `savedFile`. Playback's match from the library: `matchFromLibrary(for:)`. Job log: `jobs`, `batchLine`, `waitingBatches()` (`DownloadBatchSnapshot`, Core).
+-- `removedFromLibrary(ids:)` and `addedToLibrary(ids:)` are called only from `LibraryState.apply`. Deleting an album's downloads (`removeOwnCopies(_:)`, `removeOwnCopies(ids:)`) archives the library's own songs for those files through the library door (`LibraryState.archive`, which skips streams and gone files, drops the moved songs from the shown albums and rescans), then forgets the index entries, opts out of Auto Download (Backend/Downloads/OwnCopies.swift) and brings back the retired stream rows through `LibraryState.apply(.addedToLibrary(_:))`; deleting a downloaded album (`deleteAlbum(_:files:)`) archives its files through `LibraryState.archive` and removes its rows through `LibraryState.apply(.albumDeleted(songIDs:))`, which cancels and forgets their downloads (`removedFromLibrary`, as `.forgetSongs` does) before `DatabaseStore.deleteFromDatabase` deletes only the rows. The library door rescans the music folder itself, so no screen calls `MediaLibrary.refresh` after either.
++- `removedFromLibrary(ids:)` and `addedToLibrary(ids:)` are called only from `LibraryState.apply`. Deleting an album's downloads (`removeOwnCopies(_:)`, `removeOwnCopies(ids:)`) moves the files in this door (Backend/Downloads/OwnCopies.swift: Archive, forget the index entries, opt out of Auto Download) and changes the rows through `LibraryState.apply(.downloadRemoved(restoring:))`; deleting a downloaded album (`deleteAlbum(_:files:)`) archives its files and removes its rows through `LibraryState.apply(.albumDeleted(songIDs:))`. Apply rescans the music folder itself, so no screen calls `MediaLibrary.refresh` after either.
+ - App closed mid-download: user batches resume whole at launch (waiting for the network), automatic batches are dropped and Auto Download plans again, a single song resumes too (into Favorites when it was a Favorites copy; `DownloadPlan.resumeRoute`). A single song pops no missed toast (its caller reports), a lone music video still says it is only a preview. Out of space: the song is `.failed(reason)`; a batch tries it up to 3 times. The batch's toast says the iPhone is out of space, with no Modules button (`DownloadFailure.of(domain:code:)`, `DownloadPlan.notice(failed:outOfSpace:...)`); when some songs ran out of space and others were not found, out of space wins the wording.
+ - Saved (on the phone) wins over everything: a running, failed or finished job of a saved song shows saved. A preview-only video is skipped and never counts for the album. A failed download is `.failed(reason)`: no ring, the album names the first reason. A finished job whose file is gone (deleted outside the app) is not saved. Any of a song's ids counts (catalog id or track id), and a recorded match (the same recording on another album) counts once playback recorded it.
+ 
+diff --git a/scripts/tests/lib/real-stores-stubs.swift b/scripts/tests/lib/real-stores-stubs.swift
+index 9c0b50ce..447c50fa 100644
+--- a/scripts/tests/lib/real-stores-stubs.swift
++++ b/scripts/tests/lib/real-stores-stubs.swift
+@@ -17,7 +17,6 @@ enum AlbumDownloads {
+     @discardableResult
+     static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? { nil }
+     nonisolated static func addedToLibrary(ids: Set<String>) {}
+-    nonisolated static func removedFromLibrary(ids: Set<String>) {}
+ }
+ 
+ final class SavedFile<Value>: @unchecked Sendable {
+diff --git a/scripts/tests/library-apply/main.swift b/scripts/tests/library-apply/main.swift
+index 11ea83c7..2ce7bbab 100644
+--- a/scripts/tests/library-apply/main.swift
++++ b/scripts/tests/library-apply/main.swift
+@@ -578,36 +578,32 @@ final class RowCalls: @unchecked Sendable {
+                            artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "s1"), trackNumber: 1)
+     Activity.notes = []
+     AlbumDownloads.uncancelled = []
+-    AlbumDownloads.cancelled = []
+-    state.apply(.addedToLibrary([stream]))
++    state.apply(.downloadRemoved(restoring: [stream]))
+     expect(AlbumDownloads.uncancelled == [["m.s1"]], "stream rows brought back by a deleted download may download again: \(AlbumDownloads.uncancelled)")
+     expect(calls.restored == [["m.s1"]] && calls.rescans == 0,
+-           "a deleted download's stream rows are written back at once, with no folder scan of their own: \(calls.restored) \(calls.rescans)")
+-    state.apply(.addedToLibrary([]))
++           "deleting a download writes the stream rows back at once and leaves the rescan to apply's own task: \(calls.restored) \(calls.rescans)")
++    await settle()
++    expect(calls.rescans == 1 && calls.reloads == 0, "deleting a download rescans the music folder once, so no screen has to: \(calls.rescans)")
++    state.apply(.downloadRemoved(restoring: []))
+     await settle()
+-    expect(AlbumDownloads.uncancelled == [["m.s1"]] && calls.restored == [["m.s1"]],
+-           "a deleted download with no stream rows writes nothing and lets nothing download again: \(calls.restored)")
+-    expect(AlbumDownloads.cancelled.isEmpty, "bringing stream rows back cancels no download")
++    expect(AlbumDownloads.uncancelled == [["m.s1"]], "a deleted download with no stream rows lets nothing download again")
++    expect(calls.restored == [["m.s1"], []] && calls.rescans == 2,
++           "a deleted download with no stream rows to bring back still rescans: \(calls.restored) \(calls.rescans)")
+     state.apply(.albumDeleted(songIDs: ["b", "a"]))
+-    expect(AlbumDownloads.cancelled == [["a", "b"]], "deleting an album cancels and forgets its songs' downloads, once: \(AlbumDownloads.cancelled)")
+     expect(calls.deleted == [["a", "b"]], "deleting an album removes its rows once, with the same ids: \(calls.deleted)")
+     await settle()
+-    expect(calls.rescans == 1 && calls.reloads == 0, "deleting an album rescans the music folder once: \(calls.rescans)")
+-    state.apply(.forgetSongs(["c"]))
+-    expect(AlbumDownloads.cancelled == [["a", "b"], ["c"]], "forgetting songs cancels and forgets their downloads: \(AlbumDownloads.cancelled)")
+-    state.apply(.forgetSongs([]))
+-    expect(AlbumDownloads.cancelled.count == 2, "forgetting no songs cancels nothing")
++    expect(calls.rescans == 3 && calls.reloads == 0, "deleting an album rescans the music folder once: \(calls.rescans)")
+     expect(Activity.notes.isEmpty, "deleting downloads or an album adds no note, as they add none today")
+ 
+     DatabaseStore.log = []
+     MediaLibrary.shared.scans = []
+-    LibraryState.shared.apply(.addedToLibrary([stream]))
+-    LibraryState.shared.apply(.addedToLibrary([]))
++    LibraryState.shared.apply(.downloadRemoved(restoring: [stream]))
++    LibraryState.shared.apply(.downloadRemoved(restoring: []))
+     LibraryState.shared.apply(.albumDeleted(songIDs: ["t2", "t1"]))
+     expect(DatabaseStore.log == ["add rows [\"m.s1\"]", "delete rows [\"t1\", \"t2\"]"],
+            "the disk writer adds the stream rows back (none when there are none) and deletes the album's rows: \(DatabaseStore.log)")
+     await settle()
+-    expect(MediaLibrary.shared.scans == [true], "the disk writer forces a folder scan after a deleted album: \(MediaLibrary.shared.scans)")
++    expect(MediaLibrary.shared.scans == [true, true, true], "the disk writer forces a folder scan after each: \(MediaLibrary.shared.scans)")
+ }
+ 
+ final class MissingCalls: @unchecked Sendable {
+diff --git a/scripts/tests/library-apply/store-stand-ins.swift b/scripts/tests/library-apply/store-stand-ins.swift
+index aba964f3..7410b7d5 100644
+--- a/scripts/tests/library-apply/store-stand-ins.swift
++++ b/scripts/tests/library-apply/store-stand-ins.swift
+@@ -3,8 +3,6 @@ import Foundation
+ enum AlbumDownloads {
+     nonisolated(unsafe) static var uncancelled: [[String]] = []
+     nonisolated static func addedToLibrary(ids: Set<String>) { uncancelled.append(ids.sorted()) }
+-    nonisolated(unsafe) static var cancelled: [[String]] = []
+-    nonisolated static func removedFromLibrary(ids: Set<String>) { cancelled.append(ids.sorted()) }
+ }
+ 
+ enum OfflineDownloadManager {
+-- 
+2.43.0
+
