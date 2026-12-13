@@ -577,12 +577,8 @@ enum DatabaseStore {
         await Work.io.flush()
     }
 
-    static func deleteFromDatabase(itemIDs: Set<String>, cancellingDownloads: Bool = true) {
+    static func deleteFromDatabase(itemIDs: Set<String>) {
         guard !itemIDs.isEmpty else { return }
-        if cancellingDownloads {
-            OfflineDownloadManager.cancelDownloads(ids: itemIDs)
-            OfflineDownloadManager.forgetJobs(itemIDs)
-        }
         mutate { entries in
             entries = entries.filter { _, entry in !itemIDs.contains(entry.item.id) }
         }
