@@ -922,3 +922,15 @@ extension LibraryState {
         return (true, albumIDs.lazy.compactMap { self.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } })
     }
 }
+
+extension LibraryState {
+    private static let songLists = VersionedMemo<[String]>()
+
+    func songs(sortedBy sort: LibrarySongSort) -> [MediaItem] {
+        Self.songLists.value(version: contentVersion, key: "\(ObjectIdentifier(self).hashValue)|\(sort.rawValue)") {
+            let all = LibraryLists.songIDs(albumIDs: albumIDs) { album($0)?.tracks.map(\.id) }.compactMap { song($0) }
+            return LibraryLists.ordered(all, sort: sort) { albumIDs.map { album($0)?.tracks.map(\.id) ?? [] } }.map(\.id)
+        }
+        .compactMap { song($0) }
+    }
+}
