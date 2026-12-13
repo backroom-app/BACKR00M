@@ -1498,7 +1498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### replaceArtwork (3 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:529`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:498`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:78`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:46`
 

@@ -588,10 +588,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FirstLaunchView: `Views/Onboarding/OnboardingView.swift:387`
 - OnboardingView: `Views/Onboarding/OnboardingView.swift:16`
 
-### rules (14 types)
+### rules (13 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - LongPressTip: `Views/Onboarding/Tips.swift:77`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:70`
