@@ -15,7 +15,7 @@ enum SilenceScans {
         }
     }
 
-    private struct Stamp: Equatable, Sendable {
+    private struct FileMark: Equatable, Sendable {
         let size: Int
         let modifiedAt: Double
     }
@@ -37,7 +37,7 @@ enum SilenceScans {
         let files = Array(saved.keys)
         let stamps = await Work.io.read { Dictionary(uniqueKeysWithValues: files.map { ($0, stamp($0)) }) }
         return saved.reduce(into: [:]) { found, pair in
-            let file = Stamp(size: pair.value.fileSize, modifiedAt: pair.value.modifiedAt)
+            let file = FileMark(size: pair.value.fileSize, modifiedAt: pair.value.modifiedAt)
             if stamps[pair.key] == file { found[pair.key] = pair.value.result }
         }
     }
@@ -59,9 +59,9 @@ enum SilenceScans {
         saved.rules == SilenceTrimmer.rulesVersion
     }
 
-    private nonisolated static func stamp(_ url: URL) -> Stamp {
+    private nonisolated static func stamp(_ url: URL) -> FileMark {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        return Stamp(size: attrs?[.size] as? Int ?? -1,
+        return FileMark(size: attrs?[.size] as? Int ?? -1,
                      modifiedAt: (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
     }
 
