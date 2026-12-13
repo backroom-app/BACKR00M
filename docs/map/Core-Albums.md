@@ -107,7 +107,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
 - SongCommentTail: `Views/NowPlaying/SongCommentsViews.swift:70`
 - SongKey.Place: `Core/Library/SongKey.swift:37`
-- TiltedCapsule: `Views/Album/AlbumActionRow.swift:418`
+- TiltedCapsule: `Views/Album/AlbumActionRow.swift:417`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
 

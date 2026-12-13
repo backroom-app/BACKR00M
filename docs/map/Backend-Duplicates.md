@@ -72,8 +72,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
-- LibraryFiles: `Backend/State/LibraryState.swift:782`
-- LibraryState: `Backend/State/LibraryState.swift:833`
+- LibraryFiles: `Backend/State/LibraryState.swift:787`
+- LibraryState: `Backend/State/LibraryState.swift:838`
 
 ### archiveCount (2 types)
 
@@ -153,12 +153,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
-- DownloadFailure: `Core/Downloads/DownloadPlan.swift:7`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:4`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 
 ### quality (4 types)
 

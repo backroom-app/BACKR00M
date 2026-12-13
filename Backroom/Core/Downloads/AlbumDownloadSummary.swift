@@ -7,12 +7,6 @@ enum AlbumDownloadPhase: Equatable {
     case downloaded
 }
 
-struct DownloadJobSnapshot: Equatable {
-    var progress: Double
-    var isCompleted: Bool
-    var error: String?
-}
-
 enum TrackDownloadStatus: Equatable {
     case offline
     case downloading(Double)
@@ -27,7 +21,7 @@ enum TrackDownloadStatus: Equatable {
         if skipped { return .skipped }
         if isOffline { return .offline }
         guard let job else { return .notDownloaded }
-        if let error = job.error { return .failed(error) }
+        if let failure = job.failure { return .failed(failure.words) }
         if job.isCompleted { return .notDownloaded }
         return .downloading(job.progress)
     }

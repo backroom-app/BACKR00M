@@ -303,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
 - HistoryHash: `Backend/History/HistoryHash.swift:9`
-- ListActionSection: `Views/Album/AlbumActionRow.swift:84`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:83`
 - PictureCard: `Views/Shared/ArtworkView.swift:72`
 - PictureColumnCard: `Views/Shared/ArtworkView.swift:89`
 - SettingRow: `Views/Settings/SettingRow.swift:6`
