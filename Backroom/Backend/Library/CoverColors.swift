@@ -21,7 +21,7 @@ final class CoverColors: ObservableObject {
     ))
     private var warming: Task<Void, Never>?
     private var pending: [URL] = []
-    private var unreadable: Set<String> = []
+    private var unreadable = CacheMisses.untilForgotten
     private var flushing: Task<Void, Never>?
     let observed = CoverColorsVersion()
 
@@ -47,7 +47,7 @@ final class CoverColors: ObservableObject {
                     guard let shade = await Work.background(.utility, { Self.read(path) }) else { throw StoreGone() }
                     return shade
                 }
-                if shade == nil { unreadable.insert(path) } else { found = true }
+                if shade == nil { unreadable.missed(path, now: Date()) } else { found = true }
             }
             guard found else { return }
             version += 1
@@ -57,7 +57,7 @@ final class CoverColors: ObservableObject {
 
     func shadeWarming(_ url: URL?) -> CoverShade? {
         if let shade = shade(for: url) { return shade }
-        guard let url, url.isFileURL, !unreadable.contains(url.path) else { return nil }
+        guard let url, url.isFileURL, unreadable.mayTry(url.path, now: Date()) else { return nil }
         pending.append(url)
         if flushing == nil {
             flushing = Task {
