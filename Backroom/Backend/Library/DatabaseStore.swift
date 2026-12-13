@@ -197,29 +197,6 @@ enum DatabaseStore {
         }
     }
 
-    static var linkCacheURL: URL {
-        folder.appendingPathComponent("Link Cache.json")
-    }
-
-    struct LinkCache: Codable, Sendable {
-        var resolved: [String: String]
-        var failed: [String]
-    }
-
-    private static let linkCacheFile = SavedFile<[String: LinkCache]>(linkCacheURL.lastPathComponent, format: .json)
-
-    static func loadLinkCache() -> [String: LinkCache] {
-        linkCacheFile.value ?? [:]
-    }
-
-    static func linkCacheEntry(for artistID: String) -> LinkCache {
-        loadLinkCache()[artistID] ?? LinkCache(resolved: [:], failed: [])
-    }
-
-    static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>) {
-        linkCacheFile.update(default: [:]) { $0[artistID] = LinkCache(resolved: resolved, failed: Array(failed)) }
-    }
-
     nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride? {
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty else { return nil }
@@ -285,37 +262,6 @@ enum DatabaseStore {
         dbWriteLock.withLock { _ in
             mergeGroupsFile.save(records)
         }
-    }
-
-    struct SilenceCacheEntry: Codable, Sendable {
-        var headCut: Double
-        var tailCut: Double
-        var duration: Double
-        var fileSize: Int
-        var modifiedAt: Double
-        var rules: Int? = nil
-    }
-
-    static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry] {
-        cache.filter { $0.value.rules == SilenceTrimmer.rulesVersion }
-    }
-
-    static var silenceCacheURL: URL {
-        folder.appendingPathComponent("Silence Cache.json")
-    }
-
-    private static let silenceCacheFile = SavedFile<[String: SilenceCacheEntry]>(silenceCacheURL.lastPathComponent, format: .json)
-
-    static func loadSilenceCache() -> [String: SilenceCacheEntry] {
-        currentSilenceEntries(silenceCacheFile.value ?? [:])
-    }
-
-    static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
-        silenceCacheFile.save(cache.mapValues { entry in
-            var stamped = entry
-            stamped.rules = entry.rules ?? SilenceTrimmer.rulesVersion
-            return stamped
-        })
     }
 
     static func unmergeAlbums(recordID: String) {

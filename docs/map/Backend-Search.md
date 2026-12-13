@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 47 types, 301 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (4), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Debug (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Views-Trackers (1).
+Uses types from: Core-Search (24), Backend-Store (16), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (4), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (17), Views-Album (16), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -35,7 +35,7 @@ Declared: `Backend/Search/AlbumFactsStore.swift:5`
 
 Used by 7 files: `App/BackroomApp.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/PlaylistStore.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 4, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 3, `Views/Library/LibraryHome.swift` 1
 
-Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, FreezeLog.Saved, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
+Uses: AddressCheck, AlbumFactsRules, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, CacheMisses, Covers, DatabaseStore, DatabaseStore.TagOverride, FileDefaults, LibraryState, LocalAlbum, MediaItem, SavedFile, SavedMoveLog, Work
 
 - `nonisolated static let file` (Backend/Search/AlbumFactsStore.swift:9)
 - `nonisolated static func all() -> Saved` (Backend/Search/AlbumFactsStore.swift:12)
@@ -1385,8 +1385,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:102`, `Backend/Search/AlbumFactsStore.swift:106`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:205`
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
 
 ### results (2 types)
 

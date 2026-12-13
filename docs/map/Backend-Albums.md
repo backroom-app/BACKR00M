@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Albums`: 4 files, 9 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1).
+Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1), Debug (1).
 
 Its types are used from: Backend-Library (5), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
 
@@ -32,7 +32,7 @@ Declared: `Backend/Albums/AlbumQuality.swift:4`
 
 Used by 3 files: `Backend/Models/Models.swift` 1, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/LocalAlbumView.swift` 3
 
-Uses: Activity, AlbumQualityScanner, AudioFileFormat, DatabaseStore, FreezeLog.Saved, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
+Uses: Activity, AlbumQualityScanner, AudioFileFormat, DatabaseStore, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
 
 - `let label: String` (Backend/Albums/AlbumQuality.swift:10)
 - `let rows: [Row]` (Backend/Albums/AlbumQuality.swift:11)
@@ -44,7 +44,7 @@ Declared: `Backend/Albums/AlbumQuality.swift:5`
 
 Used by: not traced (another type has the same name).
 
-Uses: Activity, AlbumQualityScanner, AudioFileFormat, DatabaseStore, FreezeLog.Saved, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
+Uses: Activity, AlbumQualityScanner, AudioFileFormat, DatabaseStore, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
 
 - `let title: String` (Backend/Albums/AlbumQuality.swift:6)
 - `let detail: String` (Backend/Albums/AlbumQuality.swift:7)
@@ -55,7 +55,7 @@ Declared: `Backend/Albums/AlbumQuality.swift:16`
 
 Used by 3 files: `Backend/Library/MediaLibrary.swift` 1, `Debug/LaunchHooks.swift` 3, `Views/Album/LocalAlbumView.swift` 2
 
-Uses: Activity, AlbumQuality, AudioFileFormat, DatabaseStore, FreezeLog.Saved, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
+Uses: Activity, AlbumQuality, AudioFileFormat, DatabaseStore, Hashing, MediaItem, Store, StorePolicy, TouchLog, Work
 
 - `static func cached(_ tracks: [MediaItem]) -> AlbumQuality?` (Backend/Albums/AlbumQuality.swift:39)
 - `nonisolated static func preload(_ albums: [[MediaItem]]) async` (Backend/Albums/AlbumQuality.swift:43)
