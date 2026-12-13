@@ -822,7 +822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
 ### motion (4 types)
 
@@ -918,7 +918,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
-- LibraryWriter: `Backend/State/LibraryState.swift:73`
+- LibraryWriter: `Backend/State/LibraryState.swift:74`
 
 ### remove (14 types)
 
@@ -947,7 +947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumArtistTarget: `Core/Search/CatalogIdentity.swift:111`
 - AlbumLookup: `Core/Library/AlbumLookup.swift:4`
-- LibraryState: `Backend/State/LibraryState.swift:299`
+- LibraryState: `Backend/State/LibraryState.swift:302`
 - LockScreenSlot: `Backend/Artwork/LockScreenSlot.swift:7`
 
 ### row (6 types)
@@ -963,7 +963,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
-- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:83`
+- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:385`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:459`
@@ -997,14 +997,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:369`
 - Covers: `Backend/Artwork/Covers.swift:251`
 
-### shown (23 types)
+### shown (24 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:22`
+- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -1012,7 +1013,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -1032,7 +1033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:369`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -1100,7 +1101,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:318`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

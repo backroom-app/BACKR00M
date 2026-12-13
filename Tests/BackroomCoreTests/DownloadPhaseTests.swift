@@ -3,9 +3,9 @@ import Testing
 @testable import BackroomCore
 
 struct DownloadPhaseTests {
-    private let failedJob = DownloadJobSnapshot(progress: 0.4, isCompleted: false, error: "link expired")
-    private let runningJob = DownloadJobSnapshot(progress: 0.5, isCompleted: false, error: nil)
-    private let doneJob = DownloadJobSnapshot(progress: 1, isCompleted: true, error: nil)
+    private let failedJob = DownloadJobSnapshot(progress: 0.4, isCompleted: false, failure: .init(kind: .notFound, words: "link expired"))
+    private let runningJob = DownloadJobSnapshot(progress: 0.5, isCompleted: false)
+    private let doneJob = DownloadJobSnapshot(progress: 1, isCompleted: true)
 
     @Test func trackStatus() {
         #expect(TrackDownloadStatus.make(isOffline: false, job: failedJob).isFailed, "a failed download says it failed, not downloading")

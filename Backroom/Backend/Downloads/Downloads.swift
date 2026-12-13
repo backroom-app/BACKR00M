@@ -1,4 +1,6 @@
 import Foundation
+import Combine
+import Observation
 import os
 
 @MainActor
@@ -16,9 +18,7 @@ enum AlbumDownloads {
     }
 
     private static func job(_ id: String) -> DownloadJobSnapshot? {
-        OfflineDownloadManager.shared.state(for: id).map {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-        }
+        LibraryState.shared.downloads[id]
     }
 
     nonisolated static func saved(_ id: String) -> Bool {
@@ -135,19 +135,65 @@ enum AlbumDownloads {
         OfflineDownloadManager.uncancel(ids: Array(ids))
     }
 
-    static var jobs: [String: DownloadJobSnapshot] {
-        OfflineDownloadManager.shared.jobs.mapValues {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
+    static func mirror(_ manager: OfflineDownloadManager) {
+        LibraryMirrors.hold([
+            manager.$jobs.sink { jobs in
+                MainActor.assumeIsolated { LibraryState.shared.apply(.downloads(snapshots(jobs))) }
+            },
+            manager.$activeBatchStatus.sink { line in
+                MainActor.assumeIsolated { LibraryState.shared.apply(.downloadLine(line)) }
+            },
+        ])
+    }
+
+    private nonisolated static func snapshots(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> [String: DownloadJobSnapshot] {
+        jobs.mapValues { job in
+            DownloadJobSnapshot(progress: job.progress, isCompleted: job.isCompleted,
+                                failure: job.error.map { .init(kind: job.failure ?? .notFound, words: $0) })
         }
     }
 
+    static var jobs: [String: DownloadJobSnapshot] {
+        LibraryState.shared.downloads
+    }
+
     static var batchLine: String? {
-        OfflineDownloadManager.shared.activeBatchStatus
+        LibraryState.shared.downloadLine
     }
 
     nonisolated static func waitingBatches() -> [DownloadBatchSnapshot] {
         OfflineDownloadManager.pendingBatches().map {
             DownloadBatchSnapshot(id: $0.id, label: $0.label, songCount: $0.items.count, automatic: $0.automatic == true)
         }
+    }
+}
+
+@MainActor
+final class DownloadAccessoryIDs: ObservableObject {
+    @Published private(set) var ids: Set<String> = []
+    private let saved: Set<String>
+
+    init() {
+        #if DEBUG
+        let started = CFAbsoluteTimeGetCurrent()
+        defer {
+            TouchLog.log(String(format: "album build accessory ids %.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000))
+        }
+        #endif
+        saved = Set(AlbumDownloads.ownFiles().keys)
+        follow()
+    }
+
+    private func follow() {
+        let next = withObservationTracking {
+            saved.union(Self.ids(LibraryState.shared.downloads))
+        } onChange: { [weak self] in
+            Work.onMain { self?.follow() }
+        }
+        if next != ids { ids = next }
+    }
+
+    private static func ids(_ jobs: [String: DownloadJobSnapshot]) -> Set<String> {
+        Set(jobs.filter { $0.value.failure == nil }.keys)
     }
 }

@@ -148,9 +148,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LastFMSettings: `Backend/LastFM/LastFMSettings.swift:11`
 - LastFMSettings.Keys: `Backend/LastFM/LastFMSettings.swift:22`
 
-### error (5 types)
+### error (4 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:199`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
@@ -191,12 +190,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### status (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:12`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:283`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### username (2 types)
