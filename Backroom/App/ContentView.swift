@@ -215,7 +215,6 @@ struct ContentView: View {
             // One system music library auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
-            _ = LocalSearchIndex.shared
             // Finish any album download the app was killed in the middle of.
             Task { await AlbumDownloads.resumeAtLaunch() }
             // Hands-off launch hooks (AMR_* variables, -AMR-* arguments): nothing
@@ -271,8 +270,7 @@ struct ContentView: View {
                 return
             }
             var loaded: UIImage? = nil
-            var attempt = 0
-            while loaded == nil, attempt < 20, !Task.isCancelled {
+            _ = await Work.retry(waits: Array(repeating: .milliseconds(1500), count: 19)) {
                 let cover = player.currentTrack.map(player.displayCover) ?? .none
                 let url = cover.url
                 loaded = await ArtworkLoader.barImage(from: url, dimmed: cover.dimmed)
@@ -285,9 +283,7 @@ struct ContentView: View {
                         loaded = await ArtworkLoader.bakedBar(src: img, key: url.absoluteString + ".bar90", dimmed: cover.dimmed)
                     }
                 }
-                if loaded != nil || url == nil { break }
-                attempt += 1
-                try? await Task.sleep(nanoseconds: 1_500_000_000)
+                return loaded != nil || url == nil
             }
             guard !Task.isCancelled else { return }
             let state = LibraryState.shared

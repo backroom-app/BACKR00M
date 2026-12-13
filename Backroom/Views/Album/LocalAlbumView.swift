@@ -201,15 +201,15 @@ final class LocalAlbumPageModel: ObservableObject {
 
     private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary,
                               state: LibraryState) -> (LocalAlbum, Parts) {
-        let index = library.albumIndex
         let found = timed("lookup") {
             state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
         let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
-        let moreBy = timed("rails") { index.sameArtist(as: found).map(RelatedAlbums.mini) }
-        let otherVersions = index.sameTitle(as: found).map(RelatedAlbums.mini)
+        let related = timed("rails") { state.relatedAlbums(of: found) }
+        let moreBy = related.sameArtist.map(RelatedAlbums.mini)
+        let otherVersions = related.sameTitle.map(RelatedAlbums.mini)
         return (found, Parts(currentAlbum: currentAlbum, tracks: tracks, duplicateMap: duplicateMap,
                              moreBy: moreBy, otherVersions: otherVersions))
     }
@@ -289,7 +289,6 @@ struct LocalAlbumView: View {
     @AlbumPageDismiss private var dismiss
     @Environment(\.albumPageActivity) private var pageActivity
 
-    private let library = MediaLibrary.shared
     @StateObject private var page: LocalAlbumPageModel
 
     init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
@@ -387,12 +386,12 @@ struct LocalAlbumView: View {
             // button). Fully-local files no-op inside download() while
             // stream tracks in the album actually fetch.
             onDownloadAlbum: {
-                let items = library.versions(of: currentAlbum).flatMap(\.tracks)
+                let items = LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks)
                 let title = currentAlbum.title
                 Task { await AlbumDownloads.download(items, label: title) }
             },
             onCancelAlbumDownload: {
-                AlbumDownloads.cancel(library.versions(of: currentAlbum).flatMap(\.tracks))
+                AlbumDownloads.cancel(LibraryState.shared.albumVersions(of: currentAlbum).flatMap(\.tracks))
             },
             onShareAlbum: {
                 ShareKit.present([shareText(for: display)])
@@ -486,7 +485,7 @@ struct LocalAlbumView: View {
             page.setQuality(await AlbumQualityScanner.scan(page.snapshot.tracks, albumID: page.album.id))
         }
         .task(id: page.tracksRevision) {
-            if await MediaLibrary.shared.checkDuplicateSounds(of: page.snapshot.tracks) { page.refresh() }
+            await LibraryState.shared.listenForSameRecordings(of: page.snapshot.tracks)
         }
         .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
@@ -601,9 +600,7 @@ struct LocalAlbumView: View {
     private func archiveCopy(withID sourceID: String?,
                              fallbackTracks tracks: [MediaItem]? = nil) -> Bool {
         guard let sourceID else { return false }
-        let track = MediaLibrary.shared.albums
-            .flatMap(\.tracks)
-            .first { $0.id == sourceID }
+        let track = LibraryState.shared.songs[sourceID]
             ?? tracks?.first { $0.id == sourceID }
         guard let track, case .localFile = track.source else { return false }
         let archived = LibraryState.shared.archive([track])
@@ -728,7 +725,7 @@ struct AlbumVersionsPage: View {
 
     init(album: LocalAlbum) {
         self.album = album
-        let found = MediaLibrary.shared.versions(of: album)
+        let found = LibraryState.shared.albumVersions(of: album)
         _versions = State(initialValue: found)
         _page = State(initialValue: found.firstIndex { $0.id == album.id } ?? 0)
         if let regular = found.first {

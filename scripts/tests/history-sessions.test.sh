@@ -16,7 +16,8 @@ grep -qF '.navigationTitle("Library Changes")' $views/LibraryChangesView.swift |
 grep -qF 'HistoryView()' $app/Views/NowPlaying/NowPlayingView.swift && { print -r -- "FAIL Now Playing still opens the old Sessions screen"; fail=1 }
 plays=$views/HistorySessionPlays.swift
 grep -qF 'folds.isOpen(' $plays || { print -r -- "FAIL sessions do not open and close by SessionFolds"; fail=1 }
-grep -qF 'PlaySessions.listing(' $plays || { print -r -- "FAIL sessions are not grouped by PlaySessions"; fail=1 }
+grep -qF 'await plays.sessions(key)' $plays || { print -r -- "FAIL the session list does not ask PlayHistory.sessions"; fail=1 }
+grep -qF 'PlaySessions.listing(' $h/PlayHistory.swift || { print -r -- "FAIL sessions are not grouped by PlaySessions"; fail=1 }
 grep -qF 'places: mod.sessionPlaces' $plays || { print -r -- "FAIL session names ignore the place switch"; fail=1 }
 grep -qE 'statsGraph|Show Graph|toggleGraph' $radio && { print -r -- "FAIL Stats still has a graph switch in the top bar"; fail=1 }
 grep -qF 'onHold:' $radio || { print -r -- "FAIL holding the Stats graph does not move History"; fail=1 }
