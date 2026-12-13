@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Albums`: 4 files, 9 types, 41 members (not private). Wr
 
 Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1).
 
-Its types are used from: Backend-Library (5), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (5), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Backend-State (1), Debug (1), Views-QueueTab (1).
 
 ## Files
 
@@ -68,7 +68,7 @@ Uses: Activity, AlbumQuality, AudioFileFormat, DatabaseStore, FreezeLog.Saved, H
 
 Declared: `Backend/Albums/AlbumVersions.swift:4`
 
-Used by 3 files: `Backend/Library/MediaLibrary.swift` 2, `Views/Album/LocalAlbumView.swift` 4, `Views/Library/LibraryListsView.swift` 1
+Used by 3 files: `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryStateLists.swift` 1, `Views/Album/LocalAlbumView.swift` 4
 
 Uses: AlbumEditionKey, AlbumEditions, FileDefaults, LibraryAlbumIndex, LocalAlbum, MediaItem, SameRecording, SoundMatch, SoundMatchLimits, Store, StorePolicy, Work
 
