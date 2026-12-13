@@ -1,16 +1,17 @@
 # Backend-AudioFiles
 
-Folder `Backroom/Backend/AudioFiles`: 3 files, 5 types, 39 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/AudioFiles`: 4 files, 7 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (2), Backend-Store (2), Core-AudioFiles (2), Core-Models (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-State (1), Backend-Work (1).
+Uses types from: Backend-Store (4), Backend-Work (2), Core-AudioFiles (2), Core-Models (2), Backend-Albums (1), Backend-Lyrics (1), Backend-Playback (1), Backend-State (1).
 
-Its types are used from: Views-Settings (2), Backend-Albums (1), Backend-Duplicates (1), Backend-Library (1), Views-NowPlaying (1).
+Its types are used from: Views-Settings (3), Backend-Albums (1), Backend-Duplicates (1), Views-NowPlaying (1).
 
 ## Files
 
 - `Backend/AudioFiles/AudioFileFormat.swift`: AudioFileFormat, AudioFileFormat (extension)
 - `Backend/AudioFiles/AudioSpecs.swift`: AudioSpecs
-- `Backend/AudioFiles/SilenceTrimmer.swift`: SilenceTrimmer, SilenceTrimmer (extension), SilenceTrimmer.TrimError, SilenceTrimmer.TrimResult
+- `Backend/AudioFiles/SilenceScans.swift`: SilenceScans, SilenceScans.Saved
+- `Backend/AudioFiles/SilenceTrimmer.swift`: SilenceTrimmer, SilenceTrimmer.TrimError, SilenceTrimmer.TrimResult
 
 ## Types
 
@@ -55,23 +56,48 @@ Uses: AudioEnvelope, MediaItem, SameRecording, Store, StorePolicy
 - `static func cached(for track: MediaItem) -> AudioSpecs?` (Backend/AudioFiles/AudioSpecs.swift:38)
 - `static func load(for track: MediaItem) async` (Backend/AudioFiles/AudioSpecs.swift:42)
 
+### SilenceScans (enum)
+
+Declared: `Backend/AudioFiles/SilenceScans.swift:4`
+
+Used by 1 files: `Views/Settings/TrimManagerView.swift` 7
+
+Uses: SilenceTrimmer, SilenceTrimmer.TrimResult, Store, StorePolicy, Work
+
+- `static func results(for urls: [URL]) async -> [URL: SilenceTrimmer.TrimResult]` (Backend/AudioFiles/SilenceScans.swift:31)
+- `static func keep(_ result: SilenceTrimmer.TrimResult, for url: URL) async` (Backend/AudioFiles/SilenceScans.swift:45)
+- `static func forget(_ url: URL) async` (Backend/AudioFiles/SilenceScans.swift:53)
+- `nonisolated static func isCurrent(_ saved: Saved) -> Bool` (Backend/AudioFiles/SilenceScans.swift:58)
+
+### SilenceScans.Saved (struct)
+
+Declared: `Backend/AudioFiles/SilenceScans.swift:5`
+
+Used by: not traced (another type has the same name).
+
+Uses: SilenceTrimmer, SilenceTrimmer.TrimResult, Store, StorePolicy, Work
+
+- `var headCut: Double` (Backend/AudioFiles/SilenceScans.swift:6)
+- `var tailCut: Double` (Backend/AudioFiles/SilenceScans.swift:7)
+- `var duration: Double` (Backend/AudioFiles/SilenceScans.swift:8)
+- `var fileSize: Int` (Backend/AudioFiles/SilenceScans.swift:9)
+- `var modifiedAt: Double` (Backend/AudioFiles/SilenceScans.swift:10)
+- `var rules: Int?` (Backend/AudioFiles/SilenceScans.swift:11)
+- `var result: SilenceTrimmer.TrimResult` (Backend/AudioFiles/SilenceScans.swift:13)
+
 ### SilenceTrimmer (enum)
 
-Declared: `Backend/AudioFiles/SilenceTrimmer.swift:5`; extended: `Backend/AudioFiles/SilenceTrimmer.swift:250`
+Declared: `Backend/AudioFiles/SilenceTrimmer.swift:5`
 
-Used by 2 files: `Backend/Library/DatabaseStore.swift` 2, `Views/Settings/TrimManagerView.swift` 15
+Used by 2 files: `Backend/AudioFiles/SilenceScans.swift` 7, `Views/Settings/TrimManagerView.swift` 8
 
-Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, Work
+Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, Work
 
 - `static let rulesVersion` (Backend/AudioFiles/SilenceTrimmer.swift:6)
 - `static func analyze(url: URL) async -> TrimResult?` (Backend/AudioFiles/SilenceTrimmer.swift:22)
 - `static func trim(url: URL, headCut: Double, tailCut: Double) async throws -> URL` (Backend/AudioFiles/SilenceTrimmer.swift:188)
 - `static func trimInPlace(_ song: MediaItem, result: TrimResult) async throws` (Backend/AudioFiles/SilenceTrimmer.swift:222)
 - `static func lyricOffset(was offset: TimeInterval, afterHeadCut headCut: Double) -> TimeInterval` (Backend/AudioFiles/SilenceTrimmer.swift:231)
-- `static func silenceResult(for url: URL) -> TrimResult?` (Backend/AudioFiles/SilenceTrimmer.swift:251)
-- `static func silenceResults(for urls: [URL]) -> [URL: TrimResult]` (Backend/AudioFiles/SilenceTrimmer.swift:255)
-- `static func recordSilence(_ result: TrimResult, for url: URL)` (Backend/AudioFiles/SilenceTrimmer.swift:267)
-- `static func forgetSilence(_ url: URL)` (Backend/AudioFiles/SilenceTrimmer.swift:276)
 
 ### SilenceTrimmer.TrimError (enum)
 
@@ -79,7 +105,7 @@ Declared: `Backend/AudioFiles/SilenceTrimmer.swift:235`
 
 Used by: no other file.
 
-Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimResult, Work
+Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimResult, Work
 
 Cases: unsupportedFormat, nothingToKeep, exportFailed
 
@@ -89,9 +115,9 @@ Cases: unsupportedFormat, nothingToKeep, exportFailed
 
 Declared: `Backend/AudioFiles/SilenceTrimmer.swift:11`
 
-Used by 1 files: `Views/Settings/TrimManagerView.swift` 3
+Used by 2 files: `Backend/AudioFiles/SilenceScans.swift` 4, `Views/Settings/TrimManagerView.swift` 3
 
-Uses: DatabaseStore, DatabaseStore.SilenceCacheEntry, FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimError, Work
+Uses: FramedAudioCut, LibraryState, LyricsService, MediaItem, SilenceTrimmer.TrimError, Work
 
 - `let headCut: Double` (Backend/AudioFiles/SilenceTrimmer.swift:12)
 - `let tailCut: Double` (Backend/AudioFiles/SilenceTrimmer.swift:13)
@@ -120,7 +146,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:95`
+- Store: `Backend/Store/Cache.swift:96`
 
 ### codec (3 types)
 
@@ -130,7 +156,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -142,6 +167,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
 ### errorDescription (8 types)
@@ -165,10 +191,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:14`
 - SongKey: `Core/Library/SongKey.swift:24`
 
+### forget (8 types)
+
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
+
 ### headCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:291`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:6`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:12`
+
+### isCurrent (3 types)
+
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:58`
+- SongCover: `Core/Artwork/SongCover.swift:87`
+- Work.Lane: `Backend/Work/Work.swift:35`
 
 ### isLossless (4 types)
 
@@ -176,6 +219,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:13`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
+
+### keep (8 types)
+
+- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
+- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### load (17 types)
 
@@ -210,6 +264,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:56`
 
+### results (3 types)
+
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:13`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:83`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:31`
+
+### rules (14 types)
+
+- ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
+- LongPressTip: `Views/Onboarding/Tips.swift:77`
+- LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
+- LyricsAttachTip: `Views/Onboarding/Tips.swift:70`
+- LyricsOffsetTip: `Views/Onboarding/Tips.swift:63`
+- LyricsReloadTip: `Views/Onboarding/Tips.swift:49`
+- LyricsStarTip: `Views/Onboarding/Tips.swift:56`
+- MiniBarTip: `Views/Onboarding/Tips.swift:12`
+- NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:19`
+- QualityTip: `Views/Onboarding/Tips.swift:91`
+- QueueSwipeTip: `Views/Onboarding/Tips.swift:33`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:11`
+- StatsSwipeTip: `Views/Onboarding/Tips.swift:98`
+- TrackSwipeTip: `Views/Onboarding/Tips.swift:84`
+
 ### rulesVersion (2 types)
 
 - RecordingPick: `Core/Search/CatalogIdentity.swift:268`
@@ -223,7 +300,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tailCut (2 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:292`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:7`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:13`
 
 ### trim (2 types)

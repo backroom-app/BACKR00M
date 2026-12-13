@@ -486,7 +486,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### answer (2 types)
 
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
-- Store: `Backend/Store/Cache.swift:122`
+- Store: `Backend/Store/Cache.swift:123`
 
 ### at (12 types)
 
@@ -531,7 +531,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:95`
+- Store: `Backend/Store/Cache.swift:96`
 
 ### category (2 types)
 
@@ -557,7 +557,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:341`
+- Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -668,8 +668,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:50`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:33`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
 ### free (2 types)
 
@@ -747,8 +747,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### kind (13 types)
 
@@ -857,7 +857,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:142`
+- Store: `Backend/Store/Cache.swift:143`
 
 ### rows (19 types)
 
@@ -900,7 +900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFile: `Backend/SavedData/SavedFile.swift:94`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
 
-### saved (12 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -910,10 +910,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:36`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:23`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### scan (3 types)
 

@@ -2,7 +2,7 @@
 
 Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/Store/Cache.swift`), the picture cache (`ImageStore`), and each `CacheMisses` rule (`Backroom/Core/Shared/StoreLookup.swift`) that says when a miss is tried again. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read from the declarations by patterns, not a compiler: sizes and ages are worked out from the numbers and constants they name, a freshness or save rule is shown as written, and what happens on a miss is read from the calls on the cache in its own file.
 
-37 caches, 13 miss rules.
+40 caches, 16 miss rules.
 
 ## Caches
 
@@ -30,7 +30,8 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | CoverLastFrames (Shelf `lastFrames`) | `Views/Shared/AnimatedCover.swift:195` | URL → CGImage | 4 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | EmbeddedLyricLines (Store `embeddedLines`) | `Backend/Lyrics/LyricsService.swift:14` | String → [String]? | 50000 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | GeniusMeanings (Store `store`) | `Backend/Lyrics/LyricsService.swift:528` | String → [Referent] | 60 in memory | saved in Caches/GeniusMeanings, deleted after 30 days; fresh while `!referents.isEmpty \|\| age < 30 minutes`; saved only when `!$0.isEmpty` | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
-| ImageStore (ImageStore `shared`) | `Backend/Artwork/ImageStore.swift:91` | ImageKey → ImagePayload | cost up to 160 MB in memory | memory; covers kept on disk also saved in Caches/NowPlayingArtwork, oldest deleted past 64 MB | read from disk, else downloaded again through `ArtworkDownload` |
+| Images (Shelf `shelf`) | `Backend/Artwork/ImageStore.swift:133` | ImageKey → ImagePayload | `.max` in memory, cost up to `costLimit`, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
+| ImageStore (ImageStore `shared`) | `Backend/Artwork/ImageStore.swift:90` | ImageKey → ImagePayload | cost up to 160 MB in memory | memory; covers kept on disk also saved in Caches/NowPlayingArtwork, oldest deleted past 64 MB | read from disk, else downloaded again through `ArtworkDownload` |
 | ImportAppIcons (Store `store`) | `Backend/Import/ImportAppIcons.swift:11` | String → [String: URL] | 1 in memory | memory only; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | LocalArtistSections (Store `store`) | `Views/Artist/LocalArtistSections.swift:172` | String → LocalArtistSections | 40 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | Lyrics (Store `sheets`) | `Backend/Lyrics/LyricsService.swift:12` | String → Lyrics? | 300 in memory | saved in Caches/Lyrics, deleted after 30 days; fresh while `sheet != nil \|\| age < 30 minutes`; saved only when `!(sheet?.lines.isEmpty ?? true)` | worked out again by the caller and put back |
@@ -41,10 +42,12 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | SearchSuggestions (Store `terms`) | `Backend/Search/AppleSearchSuggestions.swift:9` | String → [String] | 20 in memory | memory only; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | SessionOrigins (Store `origins`) | `Backend/History/SessionRecorder.swift:11` | OriginKey → SessionOrigin? | 1 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | ShownAlbumTracks (Store `shownAlbumTracks`) | `Backend/Search/SearchService.swift:370` | String → [MediaItem] | 500 in memory | memory only; fresh while `!tracks.isEmpty && age < 1 day` | worked out again by the caller and put back |
+| SilenceScans (Store `scans`) | `Backend/AudioFiles/SilenceScans.swift:23` | String → Saved | 20000 in memory | saved in Caches/SilenceScans, kept until its version changes; never goes stale | worked out again by the caller and put back |
 | SocialSongs (Store `found`) | `Backend/Create/SocialSongFinder.swift:7` | String → MediaItem | 200 in memory | saved in Caches/SocialSongs, deleted after 30 days; never goes stale | handed to `SocialSongFind.ready`, which decides |
 | SoundMatch (Store `verdicts`) | `Backend/Albums/AlbumVersions.swift:125` | String → Bool | 2000 in memory | saved in Caches/SoundMatch, kept until its version changes; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | SoundMatchTries (Store `tries`) | `Backend/Albums/AlbumVersions.swift:133` | String → Int | 2000 in memory | saved in Caches/SoundMatchTries, deleted after 30 days; never goes stale | worked out again by the caller and put back |
 | StreamLengths (Shelf `lengths`) | `Backend/Playback/StreamAssetLoader.swift:107` | String → Head | 64 in memory, oldest added dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
+| TrackerLinks (Store `links`) | `Backend/Tracker/TrackerLinks.swift:13` | String → Saved | 20 in memory | saved in Caches/TrackerLinks, kept until its version changes; never goes stale | worked out again by the caller and put back |
 
 ## Miss rules (`CacheMisses`)
 
@@ -56,6 +59,9 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | `motionFails` | `Backend/Artwork/LyricVideoStore.swift:297` | waits 1 minute after a miss; the first miss waits nothing |
 | `misses` | `Backend/Artwork/NowPlayingArtwork.swift:84` | waits 30 seconds after a miss, doubling up to 15 minutes |
 | `triedAhead` | `Backend/Clean/CleanJobs.swift:11` | never tried again until forgotten (`found`, `forgetAll`) |
+| `skipUntilRetry` | `Backend/Downloads/AutoLibraryDownloader.swift:14` | never tried again until forgotten (`found`, `forgetAll`) |
+| `unreadable` | `Backend/Library/CoverColors.swift:25` | never tried again until forgotten (`found`, `forgetAll`) |
+| `twinMisses` | `Backend/Library/OfflineDownloadManager.swift:249` | never tried again until forgotten (`found`, `forgetAll`) |
 | `noSyncedLyricsIDs` | `Backend/Lyrics/LyricLockScreenService.swift:13` | never tried again until forgotten (`found`, `forgetAll`) |
 | `cacheTries` | `Backend/Playback/PlaybackCoordinator.swift:88` | never tried again until forgotten (`found`, `forgetAll`); the first 2 misses wait nothing |
 | `cacheRefused` | `Backend/Playback/PlaybackCoordinator.swift:89` | never tried again until forgotten (`found`, `forgetAll`) |
