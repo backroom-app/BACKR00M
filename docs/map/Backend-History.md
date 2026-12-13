@@ -500,8 +500,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:780`
-- LibraryState: `Backend/State/LibraryState.swift:811`
+- LibraryFiles: `Backend/State/LibraryState.swift:781`
+- LibraryState: `Backend/State/LibraryState.swift:812`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -562,7 +562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:782`
+- LibraryFiles: `Backend/State/LibraryState.swift:783`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### matches (4 types)
