@@ -2082,7 +2082,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:94`
 - PageSwipeState: `Views/Shared/SwipePager.swift:194`
 
-### duration (12 types)
+### duration (13 types)
 
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
