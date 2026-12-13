@@ -605,7 +605,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
-### duration (12 types)
+### duration (13 types)
 
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
