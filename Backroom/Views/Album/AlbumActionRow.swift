@@ -50,7 +50,6 @@ struct EraActionRow: View {
     let items: [MediaItem]
     let downloadItems: [MediaItem]
     let onDownload: () -> Void
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var confirmRemove = false
 
     var body: some View {

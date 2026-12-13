@@ -90,7 +90,7 @@ final class OfflineDownloadManager: ObservableObject {
     }
 
     private init() {
-        LibraryMirrors.watch(self)
+        AlbumDownloads.mirror(self)
     }
 
     nonisolated static func recordRemap(remoteID: String, localURL: URL) {
@@ -745,7 +745,6 @@ final class OfflineDownloadManager: ObservableObject {
                 }
             }
         }
-        batchStatus.set(nil, for: batchID)
         if !Task.isCancelled {
             Self.finishPendingBatch(batchID, failedIDs: failedIDs)
             Self.tellMissed(failures, automatic: automatic)
@@ -754,6 +753,7 @@ final class OfflineDownloadManager: ObservableObject {
         if refreshAfter {
             await MediaLibrary.shared.refresh(forceScan: true)
         }
+        batchStatus.set(nil, for: batchID)
         if succeeded > 0 {
             LibraryState.shared.apply(.downloadBatchFinished)
         }
