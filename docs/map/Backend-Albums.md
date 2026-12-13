@@ -1,10 +1,10 @@
 # Backend-Albums
 
-Folder `Backroom/Backend/Albums`: 4 files, 9 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Albums`: 4 files, 9 types, 42 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1).
 
-Its types are used from: Backend-Library (5), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (6), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
 
 ## Files
 
@@ -87,15 +87,16 @@ Uses: AlbumEditionKey, AlbumEditions, FileDefaults, LibraryAlbumIndex, LocalAlbu
 
 Declared: `Backend/Albums/AlbumVersions.swift:124`
 
-Used by 5 files: `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 5, `Backend/Library/OfflineDownloadManager.swift` 2
+Used by 6 files: `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Duplicates/DuplicateLibrary.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 4, `Backend/Library/OfflineDownloadManager.swift` 2
 
 Uses: AlbumEditionKey, AlbumEditions, AlbumVersions, FileDefaults, LibraryAlbumIndex, LocalAlbum, MediaItem, SoundMatch, SoundMatchLimits, Store, StorePolicy, Work
 
-- `static func fileReplaced(_ id: String)` (Backend/Albums/AlbumVersions.swift:143)
-- `static func filesReplaced(_ ids: [String])` (Backend/Albums/AlbumVersions.swift:147)
-- `static func fileStamp(_ id: String) -> String` (Backend/Albums/AlbumVersions.swift:161)
-- `static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool?` (Backend/Albums/AlbumVersions.swift:165)
-- `static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool` (Backend/Albums/AlbumVersions.swift:178)
+- `private(set) static var heard` (Backend/Albums/AlbumVersions.swift:140)
+- `static func fileReplaced(_ id: String)` (Backend/Albums/AlbumVersions.swift:144)
+- `static func filesReplaced(_ ids: [String])` (Backend/Albums/AlbumVersions.swift:148)
+- `static func fileStamp(_ id: String) -> String` (Backend/Albums/AlbumVersions.swift:163)
+- `static func known(_ a: String, _ b: String, titleIsNew: Bool = false) -> Bool?` (Backend/Albums/AlbumVersions.swift:167)
+- `static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool` (Backend/Albums/AlbumVersions.swift:180)
 
 ### SoundMatch (enum)
 
@@ -157,7 +158,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### check (2 types)
 
 - Lantern: `Backend/Support/Lantern.swift:85`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:178`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:180`
 
 ### compare (2 types)
 
@@ -183,7 +184,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:10`
 - CatalogMerge: `Core/Search/CatalogIdentity.swift:8`
 
-### groups (7 types)
+### groups (8 types)
 
 - AlbumSection: `Backend/Models/Models.swift:146`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
@@ -192,6 +193,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
+
+### heard (6 types)
+
+- ListenClock: `Core/Playback/ListenClock.swift:4`
+- ListeningSession: `Core/History/ListeningSession.swift:33`
+- PlaySession: `Core/History/PlaySessions.swift:10`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:140`
+- SessionHeader: `Core/History/ListeningSession.swift:57`
+- SessionPlay: `Core/History/ListeningSession.swift:18`
 
 ### isLossless (4 types)
 
@@ -209,7 +220,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### known (3 types)
 
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:165`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:167`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
 ### label (25 types)
@@ -317,11 +328,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:803`
-- LibraryFiles: `Backend/State/LibraryState.swift:796`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:805`
+- LibraryFiles: `Backend/State/LibraryState.swift:798`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`

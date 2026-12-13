@@ -500,8 +500,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:779`
-- LibraryState: `Backend/State/LibraryState.swift:808`
+- LibraryFiles: `Backend/State/LibraryState.swift:780`
+- LibraryState: `Backend/State/LibraryState.swift:810`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -562,7 +562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:781`
+- LibraryFiles: `Backend/State/LibraryState.swift:782`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### matches (4 types)
@@ -606,10 +606,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### none (3 types)
+### none (4 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### operation (4 types)
