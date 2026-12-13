@@ -4,7 +4,7 @@ Folder `Backroom/Backend/History`: 10 files, 19 types, 142 members (not private)
 
 Uses types from: Core-History (49), Backend-SavedData (6), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
+Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -210,7 +210,7 @@ Cases: complete, needs, broken
 
 Declared: `Backend/History/PlayHistory.swift:7`
 
-Used by 5 files: `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 5 files: `Backend/State/LibraryStateLists.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 1
 
 Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, Work
 
@@ -368,11 +368,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistory: `Backend/History/PlayHistory.swift:65`
 - SessionFilters: `Views/History/SessionsHeader.swift:6`
 
-### artists (14 types)
+### artists (15 types)
 
 - Album: `Backend/Models/Models.swift:79`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:36`
+- LibraryState: `Backend/State/LibraryStateLists.swift:31`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - PlayHistory: `Backend/History/PlayHistory.swift:71`
@@ -522,7 +523,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -807,7 +808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`
+- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:929`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
