@@ -1,15 +1,15 @@
 # Views-Library
 
-Folder `Backroom/Views/Library`: 11 files, 58 types, 193 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Library`: 11 files, 58 types, 191 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (25), Views-Album (21), Views-Artist (14), Backend-Playback (12), Backend-Library (10), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-History (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (23), Views-Album (21), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Backend-Library (8), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Settings (4), Core-Artist (4), Backend-Artwork (3), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (9), Views-Album (8), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
 ## Files
 
 - `Views/Library/FavoritesView.swift`: FavoritesView
-- `Views/Library/LibraryAlbumOrdering.swift`: AlbumOrder (extension), DragEdgeScroller, DragEdgeScroller.Probe, DragEdgeScroller.ProbeView, LibraryAlbumsTools, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, View (extension)
+- `Views/Library/LibraryAlbumOrdering.swift`: DragEdgeScroller, DragEdgeScroller.Probe, DragEdgeScroller.ProbeView, LibraryAlbumsTools, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, View (extension)
 - `Views/Library/LibraryHome.swift`: LibraryAlbumTile, LibraryArtistTile, LibraryFavoritesTile, LibraryHome, LibraryHomeShelf, LibraryPinnedEntry, LibraryPinnedEntry.Item, LibraryPlaylistTile, LibrarySectionHeader, LibrarySectionHeader (extension), LibrarySongRow, PinnedTile, View (extension)
 - `Views/Library/LibraryJump.swift`: LibraryJump, LibraryJumpDestination, NowPlayingClose
 - `Views/Library/LibraryListsView.swift`: FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsView, LibraryArtistsView, LibraryListsMemo, LibrarySongsView, MediaGrid
@@ -179,40 +179,40 @@ Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, Artist
 
 ### DragEdgeScroller (class)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:262`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:241`
 
 Used by: no other file.
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `var frames: [String: CGRect]` (Views/Library/LibraryAlbumOrdering.swift:263)
-- `func begin(onScroll: (CGFloat) -> Void)` (Views/Library/LibraryAlbumOrdering.swift:270)
-- `func end()` (Views/Library/LibraryAlbumOrdering.swift:275)
-- `func finger(at local: CGPoint, in key: String)` (Views/Library/LibraryAlbumOrdering.swift:281)
-- `func stop()` (Views/Library/LibraryAlbumOrdering.swift:290)
+- `var frames: [String: CGRect]` (Views/Library/LibraryAlbumOrdering.swift:242)
+- `func begin(onScroll: (CGFloat) -> Void)` (Views/Library/LibraryAlbumOrdering.swift:249)
+- `func end()` (Views/Library/LibraryAlbumOrdering.swift:254)
+- `func finger(at local: CGPoint, in key: String)` (Views/Library/LibraryAlbumOrdering.swift:260)
+- `func stop()` (Views/Library/LibraryAlbumOrdering.swift:269)
 
 ### DragEdgeScroller.Probe (struct)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:317`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:296`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `let scroller: DragEdgeScroller` (Views/Library/LibraryAlbumOrdering.swift:318)
-- `func makeUIView(context: Context) -> ProbeView` (Views/Library/LibraryAlbumOrdering.swift:320)
-- `func updateUIView(_ view: ProbeView, context: Context)` (Views/Library/LibraryAlbumOrdering.swift:326)
+- `let scroller: DragEdgeScroller` (Views/Library/LibraryAlbumOrdering.swift:297)
+- `func makeUIView(context: Context) -> ProbeView` (Views/Library/LibraryAlbumOrdering.swift:299)
+- `func updateUIView(_ view: ProbeView, context: Context)` (Views/Library/LibraryAlbumOrdering.swift:305)
 
 ### DragEdgeScroller.ProbeView (class)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:329`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:308`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `weak var scroller: DragEdgeScroller?` (Views/Library/LibraryAlbumOrdering.swift:330)
-- `override func didMoveToWindow()` (Views/Library/LibraryAlbumOrdering.swift:332)
+- `weak var scroller: DragEdgeScroller?` (Views/Library/LibraryAlbumOrdering.swift:309)
+- `override func didMoveToWindow()` (Views/Library/LibraryAlbumOrdering.swift:311)
 
 ### FavoritesView (struct)
 
@@ -226,18 +226,18 @@ Uses: AddToPlaylist, AlbumDetailView, Covers, Design, Design.Library, Design.Spa
 
 ### FittedMarquee (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:368`
+Declared: `Views/Library/LibraryListsView.swift:330`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `let text: String` (Views/Library/LibraryListsView.swift:369)
-- `let size: CGFloat` (Views/Library/LibraryListsView.swift:370)
-- `let weight: Font.Weight` (Views/Library/LibraryListsView.swift:371)
-- `let color: Color` (Views/Library/LibraryListsView.swift:372)
-- `var hugs` (Views/Library/LibraryListsView.swift:373)
-- `var body: some View` (Views/Library/LibraryListsView.swift:377)
+- `let text: String` (Views/Library/LibraryListsView.swift:331)
+- `let size: CGFloat` (Views/Library/LibraryListsView.swift:332)
+- `let weight: Font.Weight` (Views/Library/LibraryListsView.swift:333)
+- `let color: Color` (Views/Library/LibraryListsView.swift:334)
+- `var hugs` (Views/Library/LibraryListsView.swift:335)
+- `var body: some View` (Views/Library/LibraryListsView.swift:339)
 
 ### HomeUnread (class)
 
@@ -252,29 +252,29 @@ Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSetting
 
 ### LibraryAlbumCell (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:319`
+Declared: `Views/Library/LibraryListsView.swift:281`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:320)
-- `var width: CGFloat` (Views/Library/LibraryListsView.swift:322)
-- `var showLabels: Bool` (Views/Library/LibraryListsView.swift:323)
-- `var zoom: AlbumZoomGrid?` (Views/Library/LibraryListsView.swift:324)
-- `var body: some View` (Views/Library/LibraryListsView.swift:326)
+- `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:282)
+- `var width: CGFloat` (Views/Library/LibraryListsView.swift:284)
+- `var showLabels: Bool` (Views/Library/LibraryListsView.swift:285)
+- `var zoom: AlbumZoomGrid?` (Views/Library/LibraryListsView.swift:286)
+- `var body: some View` (Views/Library/LibraryListsView.swift:288)
 
 ### LibraryAlbumLabels (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:351`
+Declared: `Views/Library/LibraryListsView.swift:313`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:352)
-- `let labelScale: CGFloat` (Views/Library/LibraryListsView.swift:353)
-- `var body: some View` (Views/Library/LibraryListsView.swift:356)
+- `let album: LocalAlbum` (Views/Library/LibraryListsView.swift:314)
+- `let labelScale: CGFloat` (Views/Library/LibraryListsView.swift:315)
+- `var body: some View` (Views/Library/LibraryListsView.swift:318)
 
 ### LibraryAlbumTile (struct)
 
@@ -294,26 +294,26 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumFactsStore, AlbumZoomGrid, ArtistMe
 
 ### LibraryAlbumsTools (struct)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:24`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:3`
 
 Used by 1 files: `Views/Library/LibraryListsView.swift` 1
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, DragEdgeScroller, FrameDriver, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, DragEdgeScroller, FrameDriver, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `var choice: AlbumSortChoice` (Views/Library/LibraryAlbumOrdering.swift:25)
-- `var editing: Bool` (Views/Library/LibraryAlbumOrdering.swift:26)
-- `let onBeginEditing: () -> Void` (Views/Library/LibraryAlbumOrdering.swift:27)
-- `var body: some View` (Views/Library/LibraryAlbumOrdering.swift:29)
+- `var choice: AlbumSortChoice` (Views/Library/LibraryAlbumOrdering.swift:4)
+- `var editing: Bool` (Views/Library/LibraryAlbumOrdering.swift:5)
+- `let onBeginEditing: () -> Void` (Views/Library/LibraryAlbumOrdering.swift:6)
+- `var body: some View` (Views/Library/LibraryAlbumOrdering.swift:8)
 
 ### LibraryAlbumsView (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:202`
+Declared: `Views/Library/LibraryListsView.swift:169`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `var body: some View` (Views/Library/LibraryListsView.swift:252)
+- `var body: some View` (Views/Library/LibraryListsView.swift:214)
 
 ### LibraryArtistTile (struct)
 
@@ -330,13 +330,13 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumFactsStore, AlbumZoomGrid, ArtistMe
 
 ### LibraryArtistsView (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:153`
+Declared: `Views/Library/LibraryListsView.swift:124`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `var body: some View` (Views/Library/LibraryListsView.swift:160)
+- `var body: some View` (Views/Library/LibraryListsView.swift:127)
 
 ### LibraryChromeState (class)
 
@@ -419,16 +419,14 @@ Declared: `Views/Library/LibraryListsView.swift:9`
 
 Used by 5 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/ArtistPhotoView.swift` 1, `Views/Artist/LocalArtistSections.swift` 3, `Views/Library/LibraryHome.swift` 5, `Views/Library/LibraryPins.swift` 2
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `static let shared` (Views/Library/LibraryListsView.swift:10)
-- `func recentAlbums(_ state: LibraryState) -> [LocalAlbum]` (Views/Library/LibraryListsView.swift:22)
-- `func recentSongs(_ state: LibraryState) -> [MediaItem]` (Views/Library/LibraryListsView.swift:28)
-- `func libraryTracks(_ state: LibraryState) -> [MediaItem]` (Views/Library/LibraryListsView.swift:34)
-- `func songIDs(_ state: LibraryState, sort: String, build: ([MediaItem]) -> [MediaItem]) -> [String]` (Views/Library/LibraryListsView.swift:41)
-- `func artistLookup(_ state: LibraryState) -> LibraryArtistLookup` (Views/Library/LibraryListsView.swift:48)
-- `func artistIndex(_ state: LibraryState) -> ArtistSongIndex` (Views/Library/LibraryListsView.swift:52)
-- `func artists(_ state: LibraryState) -> [LibraryArtistRow]` (Views/Library/LibraryListsView.swift:56)
+- `func recentAlbums(_ state: LibraryState) -> [LocalAlbum]` (Views/Library/LibraryListsView.swift:18)
+- `func recentSongs(_ state: LibraryState) -> [MediaItem]` (Views/Library/LibraryListsView.swift:22)
+- `func artistLookup(_ state: LibraryState) -> LibraryArtistLookup` (Views/Library/LibraryListsView.swift:28)
+- `func artistIndex(_ state: LibraryState) -> ArtistSongIndex` (Views/Library/LibraryListsView.swift:32)
+- `func artists(_ state: LibraryState) -> [LibraryArtistRow]` (Views/Library/LibraryListsView.swift:36)
 
 ### LibraryPinnedEntry (struct)
 
@@ -514,13 +512,13 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumFactsStore, AlbumZoomGrid, ArtistMe
 
 ### LibrarySongsView (struct)
 
-Declared: `Views/Library/LibraryListsView.swift:74`
+Declared: `Views/Library/LibraryListsView.swift:52`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaGrid, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
-- `var body: some View` (Views/Library/LibraryListsView.swift:98)
+- `var body: some View` (Views/Library/LibraryListsView.swift:69)
 
 ### LibraryView (struct)
 
@@ -550,7 +548,7 @@ Declared: `Views/Library/LibraryListsView.swift:4`
 
 Used by 1 files: `Views/Trackers/HomeExploreView.swift` 3
 
-Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumVersions, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryLists, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
+Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumPresentation, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtistSongIndex, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistLookup, LibraryArtistRow, LibraryArtistsView, LibraryListsMemo, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View, VersionedMemo
 
 - `static let gap: CGFloat` (Views/Library/LibraryListsView.swift:5)
 
@@ -589,15 +587,15 @@ Uses: AddToPlaylist, AlbumDetailView, AlbumDownloads, AlbumMenuAction, AlbumPres
 
 ### PendingAlbumMerge (struct)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:339`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:318`
 
 Used by 1 files: `Views/Library/LibraryListsView.swift` 2
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `let dragged: String` (Views/Library/LibraryAlbumOrdering.swift:340)
-- `let into: String` (Views/Library/LibraryAlbumOrdering.swift:341)
-- `var id: String` (Views/Library/LibraryAlbumOrdering.swift:342)
+- `let dragged: String` (Views/Library/LibraryAlbumOrdering.swift:319)
+- `let into: String` (Views/Library/LibraryAlbumOrdering.swift:320)
+- `var id: String` (Views/Library/LibraryAlbumOrdering.swift:321)
 
 ### PinEditMode (class)
 
@@ -704,61 +702,54 @@ Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, Album
 
 ### ReorderDrag (class)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:74`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:53`
 
 Used by: no other file.
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `var lifted: String?` (Views/Library/LibraryAlbumOrdering.swift:75)
-- `var mergeTarget: String?` (Views/Library/LibraryAlbumOrdering.swift:76)
-- `var raised` (Views/Library/LibraryAlbumOrdering.swift:77)
-- `var finger: CGPoint` (Views/Library/LibraryAlbumOrdering.swift:78)
-- `var grab: CGPoint` (Views/Library/LibraryAlbumOrdering.swift:79)
-- `var size: CGSize` (Views/Library/LibraryAlbumOrdering.swift:80)
-- `var slots` (Views/Library/LibraryAlbumOrdering.swift:81)
-- `var hovering: String?` (Views/Library/LibraryAlbumOrdering.swift:82)
+- `var lifted: String?` (Views/Library/LibraryAlbumOrdering.swift:54)
+- `var mergeTarget: String?` (Views/Library/LibraryAlbumOrdering.swift:55)
+- `var raised` (Views/Library/LibraryAlbumOrdering.swift:56)
+- `var finger: CGPoint` (Views/Library/LibraryAlbumOrdering.swift:57)
+- `var grab: CGPoint` (Views/Library/LibraryAlbumOrdering.swift:58)
+- `var size: CGSize` (Views/Library/LibraryAlbumOrdering.swift:59)
+- `var slots` (Views/Library/LibraryAlbumOrdering.swift:60)
+- `var hovering: String?` (Views/Library/LibraryAlbumOrdering.swift:61)
 
 ### ReorderGrid (struct)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:99`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:78`
 
 Used by 2 files: `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `let items: [Item]` (Views/Library/LibraryAlbumOrdering.swift:100)
-- `let columns: [GridItem]` (Views/Library/LibraryAlbumOrdering.swift:101)
-- `let spacing: CGFloat` (Views/Library/LibraryAlbumOrdering.swift:102)
-- `let onReorder: ([String]) -> Void` (Views/Library/LibraryAlbumOrdering.swift:103)
-- `var onMerge: ((_ dragged: String, _ into: String) -> Void)?` (Views/Library/LibraryAlbumOrdering.swift:104)
-- `let cell: (Item) -> Cell` (Views/Library/LibraryAlbumOrdering.swift:105)
-- `var body: some View` (Views/Library/LibraryAlbumOrdering.swift:117)
+- `let items: [Item]` (Views/Library/LibraryAlbumOrdering.swift:79)
+- `let columns: [GridItem]` (Views/Library/LibraryAlbumOrdering.swift:80)
+- `let spacing: CGFloat` (Views/Library/LibraryAlbumOrdering.swift:81)
+- `let onReorder: ([String]) -> Void` (Views/Library/LibraryAlbumOrdering.swift:82)
+- `var onMerge: ((_ dragged: String, _ into: String) -> Void)?` (Views/Library/LibraryAlbumOrdering.swift:83)
+- `let cell: (Item) -> Cell` (Views/Library/LibraryAlbumOrdering.swift:84)
+- `var body: some View` (Views/Library/LibraryAlbumOrdering.swift:96)
 
 ### ReorderLock (enum)
 
-Declared: `Views/Library/LibraryAlbumOrdering.swift:69`
+Declared: `Views/Library/LibraryAlbumOrdering.swift:48`
 
 Used by 2 files: `Views/Stats/HorizontalPageSwipe.swift` 1, `Views/Stats/StatsGraph.swift` 2
 
-Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, PageSwipeHaptic, PendingAlbumMerge, ReorderDrag, ReorderGrid, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `static var held` (Views/Library/LibraryAlbumOrdering.swift:70)
+- `static var held` (Views/Library/LibraryAlbumOrdering.swift:49)
 
 ## Extensions here of types from elsewhere
 
-### AlbumOrder (from Core-Library)
-
-Extended in: `Views/Library/LibraryAlbumOrdering.swift:3`
-
-- `static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:5)
-- `static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:10)
-
 ### View (a system type)
 
-Extended in: `Views/Library/LibraryAlbumOrdering.swift:345`, `Views/Library/LibraryHome.swift:433`
+Extended in: `Views/Library/LibraryAlbumOrdering.swift:324`, `Views/Library/LibraryHome.swift:433`
 
-- `func albumMergeAlert(_ pending: Binding<PendingAlbumMerge?>) -> some View` (Views/Library/LibraryAlbumOrdering.swift:346)
+- `func albumMergeAlert(_ pending: Binding<PendingAlbumMerge?>) -> some View` (Views/Library/LibraryAlbumOrdering.swift:325)
 - `func albumCoverBeforeOpen(_ album: LocalAlbum) -> some View` (Views/Library/LibraryHome.swift:434)
 
 ## Same name in several places
@@ -782,9 +773,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:320`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:282`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
+- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:314`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
 - LibraryState: `Backend/State/LibraryState.swift:304`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
@@ -813,7 +804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:265`
+- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryStateLists.swift:13`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -821,11 +812,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
-
-### arrange (2 types)
-
-- AlbumOrder: `Core/Library/AlbumOrder.swift:127`, `Views/Library/LibraryAlbumOrdering.swift:5`, `Views/Library/LibraryAlbumOrdering.swift:10`
-- UserPlaylist: `Core/Library/UserPlaylist.swift:30`
 
 ### artistName (13 types)
 
@@ -843,11 +829,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
-### artists (14 types)
+### artists (15 types)
 
 - Album: `Backend/Models/Models.swift:79`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:36`
+- LibraryState: `Backend/State/LibraryStateLists.swift:31`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - PlayHistory: `Backend/History/PlayHistory.swift:71`
@@ -865,7 +852,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:270`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:147`
@@ -880,7 +867,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### color (7 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:372`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:334`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - SocialPerson: `Views/Social/SocialSample.swift:11`
@@ -889,7 +876,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### columns (3 types)
 
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:101`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:80`
 - TileGrid: `Views/Shared/StatsLook.swift:136`
 - TileGridView: `Views/Shared/StatsLook.swift:143`
 
@@ -953,7 +940,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### editing (3 types)
 
-- LibraryAlbumsTools: `Views/Library/LibraryAlbumOrdering.swift:26`
+- LibraryAlbumsTools: `Views/Library/LibraryAlbumOrdering.swift:5`
 - LibraryHome: `Views/Library/LibraryHome.swift:88`
 - PinEditMode: `Views/Library/LibraryPins.swift:86`
 
@@ -961,7 +948,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:124`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:275`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
 - PlaySession: `Core/History/PlaySessions.swift:8`
@@ -979,14 +966,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finger (2 types)
 
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:281`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:78`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:260`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:57`
 
 ### frames (5 types)
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:220`
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:7`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:263`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:242`
 - MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
 - WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
 
@@ -1009,7 +996,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### grab (2 types)
 
 - PageSwipeState: `Views/Shared/SwipePager.swift:200`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:79`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:58`
 
 ### groups (7 types)
 
@@ -1024,7 +1011,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### held (2 types)
 
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
-- ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:70`
+- ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 
 ### hidden (4 types)
 
@@ -1082,7 +1069,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -1144,12 +1131,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### onMerge (2 types)
 
 - AlbumEditCart: `Views/Album/AlbumEditPieces.swift:6`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:104`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:83`
 
 ### onReorder (2 types)
 
 - AlbumEditCart: `Views/Album/AlbumEditPieces.swift:14`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:103`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:82`
 
 ### onSelect (2 types)
 
@@ -1233,11 +1220,11 @@ Names declared here that other types declare too. Check whether one of them alre
 ### raised (2 types)
 
 - Lantern.Mark: `Backend/Support/Lantern.swift:64`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:77`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:56`
 
 ### recentAlbums (3 types)
 
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:22`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:18`
 - LibraryState: `Backend/State/LibraryState.swift:332`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:107`
 
@@ -1273,8 +1260,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### scroller (2 types)
 
-- DragEdgeScroller.Probe: `Views/Library/LibraryAlbumOrdering.swift:318`
-- DragEdgeScroller.ProbeView: `Views/Library/LibraryAlbumOrdering.swift:330`
+- DragEdgeScroller.Probe: `Views/Library/LibraryAlbumOrdering.swift:297`
+- DragEdgeScroller.ProbeView: `Views/Library/LibraryAlbumOrdering.swift:309`
 
 ### setHidden (2 types)
 
@@ -1316,7 +1303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:332`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -1327,7 +1314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -1335,7 +1322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### slots (3 types)
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:179`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:81`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 
 ### song (21 types)
@@ -1362,16 +1349,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songIDs (3 types)
-
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
-- LibraryLists: `Core/Library/LibraryLists.swift:27`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:41`
-
 ### spacing (3 types)
 
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:6`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:102`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:81`
 - SocialFlow: `Views/Social/SocialProfile.swift:881`
 
 ### stop (8 types)
@@ -1379,7 +1360,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:337`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:29`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:290`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:269`
 - FlightFramePump: `Views/NowPlaying/FlightVideo.swift:162`
 - FrameDriver: `Views/Shared/SwipePager.swift:367`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:21`
@@ -1420,7 +1401,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### weight (3 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:28`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:333`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
 ### width (7 types)
@@ -1428,14 +1409,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:322`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:284`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`
 - TrailingFade: `Views/Shared/TrailingFade.swift:4`
 
 ### zoom (2 types)
 
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:324`
+- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:286`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 
 ### zoomGrid (2 types)

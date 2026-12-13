@@ -773,11 +773,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
-### artists (14 types)
+### artists (15 types)
 
 - Album: `Backend/Models/Models.swift:79`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
+- LibraryListsMemo: `Views/Library/LibraryListsView.swift:36`
+- LibraryState: `Backend/State/LibraryStateLists.swift:31`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
 - PlayHistory: `Backend/History/PlayHistory.swift:71`
@@ -938,7 +939,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:124`
 - CleanFade: `Core/Clean/CleanPlan.swift:19`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:275`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:254`
 - HeardWord: `Core/Clean/CleanPlan.swift:6`
 - LyricWord: `Core/Models/MusicModels.swift:157`
 - PlaySession: `Core/History/PlaySessions.swift:8`
@@ -1058,7 +1059,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -1394,7 +1395,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:332`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -1405,7 +1406,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -1436,7 +1437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`
+- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:929`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
