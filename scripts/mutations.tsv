@@ -498,7 +498,7 @@ Backroom/Core/Artwork/SongCover.swift	guard let current = library(held.id), curr
 Backroom/Core/Artwork/SongCover.swift	songs.lazy.compactMap(\.artworkURL).first	songs.first?.artworkURL	SongCoverTests	cover rule: a list whose first song has no cover shows none
 Backroom/Core/Artwork/SongCover.swift	let identity = cover.isFileURL ? cover.lastPathComponent : PictureAddress.same(cover).absoluteString	let identity = cover.absoluteString	SongCoverTests	cover rule: one cover at two sizes saves two stills
 Backroom/Core/Artwork/SongCover.swift	return answer.isFileURL ? answer == picture : PictureAddress.same(answer) == picture	return true	SongCoverTests	cover rule: a late answer for another cover is shown
-Backroom/Core/Shared/StoreLookup.swift	return now.timeIntervalSince(miss.at) >= wait(after: miss.count)	return false	CacheMissesTests	cache rule: a missed cover is never tried again until relaunch
+Backroom/Core/Shared/StoreLookup.swift	return now.timeIntervalSince(miss.at) >= wait(after: miss.count)	return now.timeIntervalSince(miss.at) >= .infinity	CacheMissesTests	cache rule: a missed cover is never tried again until relaunch
 Backroom/Core/Shared/StoreLookup.swift	case .doubling: grown = firstWait * pow(2, Double(min(counted - 1, 16)))	case .doubling: grown = firstWait	CacheMissesTests	cache rule: misses in a row do not wait longer
 Backroom/Core/Shared/StoreLookup.swift	misses[key] = nil	misses[key] = misses[key]	CacheMissesTests	cache rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
