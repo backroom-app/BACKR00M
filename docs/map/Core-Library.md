@@ -1,10 +1,10 @@
 # Core-Library
 
-Folder `Backroom/Core/Library`: 27 files, 57 types, 239 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Library`: 27 files, 57 types, 237 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Views-Library (25), Backend-State (13), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (33), Views-Library (23), Backend-State (22), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
 
 ## Files
 
@@ -58,11 +58,11 @@ Used by 1 files: `Backend/State/LibraryState.swift` 2
 
 ### AlbumOrder (enum)
 
-Declared: `Core/Library/AlbumOrder.swift:122`; extended: `Core/Library/AlbumOrder.swift:206`, `Core/Library/AlbumOrder.swift:217`, `Views/Library/LibraryAlbumOrdering.swift:3`
+Declared: `Core/Library/AlbumOrder.swift:122`; extended: `Core/Library/AlbumOrder.swift:206`, `Core/Library/AlbumOrder.swift:217`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Views/Library/LibraryListsView.swift` 4
+Used by 6 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryAlbumOrdering.swift` 6, `Views/Library/LibraryListsView.swift` 2
 
-Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, CoverShade, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade
 
 - `static func titleBefore(_ l: String, _ r: String) -> Bool` (Core/Library/AlbumOrder.swift:123)
 - `static func arrange<T>(_ recent: [T], sort: AlbumSort, flipped: Bool = false, saved: [String], resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T]` (Core/Library/AlbumOrder.swift:127)
@@ -74,8 +74,6 @@ Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, Cov
 - `static let edgeMaxSpeed` (Core/Library/AlbumOrder.swift:208)
 - `static func edgeScrollSpeed(y: Double, top: Double, bottom: Double) -> Double` (Core/Library/AlbumOrder.swift:210)
 - `static func reconciled(_ order: [String], _ items: [String]) -> [String]` (Core/Library/AlbumOrder.swift:245)
-- `static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:5)
-- `static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum]` (Views/Library/LibraryAlbumOrdering.swift:10)
 
 ### AlbumOrder.DropZone (enum)
 
@@ -105,7 +103,7 @@ Uses: AlbumOrder.DropZone, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade
 
 Declared: `Core/Library/AlbumOrder.swift:6`
 
-Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 2, `Views/Library/LibraryListsView.swift` 2
+Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryListsView.swift` 2
 
 Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSortChoice, AlbumSortKeys, CoverShade
 
@@ -119,7 +117,7 @@ Cases: recentlyAdded, title, artist, year, mostListened, color, custom
 
 Declared: `Core/Library/AlbumOrder.swift:31`
 
-Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 3, `Views/Library/LibraryListsView.swift` 2
+Used by 3 files: `Backend/State/LibraryStateLists.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryListsView.swift` 2
 
 Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortKeys, CoverShade
 
@@ -135,7 +133,7 @@ Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortKey
 
 Declared: `Core/Library/AlbumOrder.swift:112`
 
-Used by 1 files: `Views/Library/LibraryAlbumOrdering.swift` 1
+Used by 1 files: `Backend/State/LibraryStateLists.swift` 1
 
 Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, CoverShade
 
@@ -186,7 +184,7 @@ Uses: EmptiedFolder, LibraryArchive, LibraryImport, MediaItem
 
 Declared: `Core/Library/ArtistCredits.swift:3`; extended: `Backend/Library/MediaLibrary.swift:31`
 
-Used by 9 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/State/LibraryStateFiles.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
+Used by 9 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/State/LibraryStateFiles.swift` 1, `Backend/State/LibraryStateLists.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
 
 Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, CatalogMerge, Covers, DatabaseStore, DatabaseStore.TagOverride, DownloadNames, DownloadedVideos, FirstScan, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryLists, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -357,7 +355,7 @@ Uses: ArchivedSong, EmptiedFolder, LibraryImport, MediaItem
 
 Declared: `Core/Library/LibraryLists.swift:20`
 
-Used by 1 files: `Views/Library/LibraryListsView.swift` 3
+Used by 2 files: `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryListsView.swift` 1
 
 Uses: LibraryLists, LibrarySongSort, MediaItem
 
@@ -444,7 +442,7 @@ Uses: ArchivedSong, EmptiedFolder, LibraryArchive, MediaItem, Notice
 
 Declared: `Core/Library/LibraryLists.swift:26`
 
-Used by 3 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 1, `Views/Library/LibraryListsView.swift` 3
+Used by 3 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateLists.swift` 1
 
 Uses: LibraryArtistRow, LibrarySongSort, MediaItem
 
@@ -509,7 +507,7 @@ Uses: LibraryHomeShelves, LibraryHomeShelves.PlaylistsHeader, LibraryPin, Librar
 
 Declared: `Core/Library/LibraryLists.swift:3`
 
-Used by 1 files: `Views/Library/LibraryListsView.swift` 4
+Used by 2 files: `Backend/State/LibraryState.swift` 1, `Views/Library/LibraryListsView.swift` 4
 
 Uses: LibraryArtistRow, LibraryLists, MediaItem
 
@@ -748,7 +746,7 @@ Uses: MediaItem
 
 Declared: `Core/Library/VersionedMemo.swift:4`
 
-Used by 2 files: `Views/Library/LibraryListsView.swift` 7, `Views/Search/SearchGenres.swift` 1
+Used by 4 files: `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryListsView.swift` 3, `Views/Search/SearchGenres.swift` 1
 
 - `func value(version current: Int, key: String = "", build: () -> Value) -> Value` (Core/Library/VersionedMemo.swift:8)
 - `func peek(version current: Int, key: String = "") -> Value?` (Core/Library/VersionedMemo.swift:19)
@@ -848,7 +846,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### arrange (2 types)
 
-- AlbumOrder: `Core/Library/AlbumOrder.swift:127`, `Views/Library/LibraryAlbumOrdering.swift:5`, `Views/Library/LibraryAlbumOrdering.swift:10`
+- AlbumOrder: `Core/Library/AlbumOrder.swift:127`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:30`
 
 ### artist (22 types)
@@ -1041,7 +1039,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:220`
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:7`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:263`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:242`
 - MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
 - WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
 
@@ -1141,7 +1139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
-- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
@@ -1567,7 +1565,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:332`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -1578,16 +1576,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
 
-### songIDs (3 types)
+### songIDs (2 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
-- LibraryListsMemo: `Views/Library/LibraryListsView.swift:41`
 
 ### songs (23 types)
 
@@ -1604,7 +1601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`
+- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:929`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
