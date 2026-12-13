@@ -569,3 +569,7 @@ Backroom/Core/Library/LibraryImportWords.swift	failed > 0 ? "\(failed) of \(tota
 Backroom/Core/Library/LibraryImportWords.swift	"Imported \(imported) audio file\(imported == 1 ? "" : "s")."	"Imported \(imported) audio file\(total == 1 ? "" : "s")."	LibraryImportWordsTests	import: the file word follows the picked items, not the files brought in
 Backroom/Core/Library/FirstScan.swift	guard !started, !scannedOnce else { return false }	guard !scannedOnce else { return false }	FirstScanTests	library: every load signal starts another first scan
 Backroom/Core/Library/FirstScan.swift	guard !started, !scannedOnce else { return false }	guard !started else { return false }	FirstScanTests	library: the load scans a library that was already scanned
+Backroom/Core/Work/Debounce.swift	do { try await sleep(quiet) } catch { return }	_ = quiet	DebounceTests	threads: a debounced call waits its quiet period
+Backroom/Core/Work/Debounce.swift	guard !Task.isCancelled, self?.turn == mine else { return }	guard self != nil else { return }	DebounceTests	threads: an overtaken or cancelled call never runs
+Backroom/Core/Work/Retry.swift	do { try await sleep(wait) } catch { return false }	try? await sleep(wait)	RetryTests	threads: a cancelled wait stops the retries
+Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() {	RetryTests	threads: one try after each wait

@@ -136,13 +136,18 @@ struct BackroomApp: App {
             Task { @MainActor in
                 let backend = MusicBackend.shared
                 backend.search.search(query)
-                var track: MediaItem?
-                for _ in 0..<300 {
-                    try? await Task.sleep(nanoseconds: 100_000_000)
-                    if case .song(let t) = backend.search.rows.first(where: {
-                        if case .song = $0 { return true } else { return false }
-                    }) { track = t; break }
+                let firstSong = Task { @MainActor () -> MediaItem? in
+                    let songs = backend.search.$rows.compactMap { rows in
+                        rows.lazy.compactMap { row -> MediaItem? in
+                            if case .song(let t) = row { return t }
+                            return nil
+                        }.first
+                    }
+                    for await song in songs.values { return song }
+                    return nil
                 }
+                let track = await Work.value(of: firstSong, within: .seconds(30)) ?? nil
+                firstSong.cancel()
                 guard let track else {
                     FileHandle.standardError.write(Data("[VITRINE-PLAY] no song row for '\(query)'\n".utf8))
                     return

@@ -1,0 +1,146 @@
+From f23f314df22ce9510d772065d23ba0dddf5be9d0 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:05:38 +0000
+Subject: [PATCH 3/4] Album, Library and tracker screens stop observing
+ OfflineDownloadManager
+
+Song and album download marks read AlbumDownloads, which reads LibraryState, so they redraw through
+LibraryState's observation. DownloadAccessoryIDs follows LibraryState.downloads and still publishes
+only when the set of ids changes. The tracker catalog showed no download state and only redrew.
+
+No-test: same answers and looks; the deciding logic is already in Core (AlbumDownloadSummary, TrackDownloadStatus)
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_017c3W6rdzq8eyWyxCVKbWZP
+---
+ Backroom/Views/Album/AlbumActionRow.swift     |  1 -
+ Backroom/Views/Album/AlbumRowDownloads.swift  | 26 +++++++++----------
+ Backroom/Views/Album/LocalAlbumView.swift     |  1 -
+ Backroom/Views/Library/LibraryListsView.swift |  1 -
+ .../Views/Trackers/ArtistCatalogView.swift    |  1 -
+ 5 files changed, 13 insertions(+), 17 deletions(-)
+
+diff --git a/Backroom/Views/Album/AlbumActionRow.swift b/Backroom/Views/Album/AlbumActionRow.swift
+index cdb08c22..5a42a1bf 100644
+--- a/Backroom/Views/Album/AlbumActionRow.swift
++++ b/Backroom/Views/Album/AlbumActionRow.swift
+@@ -50,7 +50,6 @@ struct EraActionRow: View {
+     let items: [MediaItem]
+     let downloadItems: [MediaItem]
+     let onDownload: () -> Void
+-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+     @State private var confirmRemove = false
+ 
+     var body: some View {
+diff --git a/Backroom/Views/Album/AlbumRowDownloads.swift b/Backroom/Views/Album/AlbumRowDownloads.swift
+index 8d747870..273a3862 100644
+--- a/Backroom/Views/Album/AlbumRowDownloads.swift
++++ b/Backroom/Views/Album/AlbumRowDownloads.swift
+@@ -11,7 +11,7 @@ enum AlbumRowDownload {
+ @MainActor
+ final class DownloadAccessoryIDs: ObservableObject {
+     @Published private(set) var ids: Set<String> = []
+-    private var subscription: AnyCancellable?
++    private let saved: Set<String>
+ 
+     init() {
+         #if DEBUG
+@@ -20,16 +20,20 @@ final class DownloadAccessoryIDs: ObservableObject {
+             TouchLog.log(String(format: "album build accessory ids %.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000))
+         }
+         #endif
+-        let manager = OfflineDownloadManager.shared
+-        let saved = Set(OfflineDownloadManager.loadRemap().keys)
+-        ids = saved.union(Self.ids(manager.jobs))
+-        subscription = manager.$jobs
+-            .map { saved.union(Self.ids($0)) }
+-            .removeDuplicates()
+-            .sink { [weak self] in self?.ids = $0 }
++        saved = Set(AlbumDownloads.ownFiles().keys)
++        follow()
+     }
+ 
+-    private static func ids(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> Set<String> {
++    private func follow() {
++        let next = withObservationTracking {
++            saved.union(Self.ids(LibraryState.shared.downloads))
++        } onChange: { [weak self] in
++            Work.onMain { self?.follow() }
++        }
++        if next != ids { ids = next }
++    }
++
++    private static func ids(_ jobs: [String: DownloadJobSnapshot]) -> Set<String> {
+         Set(jobs.filter { $0.value.error == nil }.keys)
+     }
+ }
+@@ -46,7 +50,6 @@ struct AlbumDownloadHost: View {
+     }
+     #endif
+ 
+-    @ObservedObject private var downloads = OfflineDownloadManager.shared
+     let songs: [Song]
+     let phase: AlbumDownloadPhase?
+     let onSettled: () -> Void
+@@ -70,7 +73,6 @@ struct AlbumDownloadHost: View {
+ }
+ 
+ struct DockedDownloadButton: View {
+-    @ObservedObject private var downloads = OfflineDownloadManager.shared
+     let songs: [Song]
+     let phase: AlbumDownloadPhase?
+     let onSettled: () -> Void
+@@ -95,7 +97,6 @@ struct DockedDownloadButton: View {
+ }
+ 
+ struct DockedDownloadGlyph: View {
+-    @ObservedObject private var downloads = OfflineDownloadManager.shared
+     let songs: [Song]
+     let phase: AlbumDownloadPhase?
+ 
+@@ -299,7 +300,6 @@ struct RowDownloadMark: View {
+ }
+ 
+ private struct RowDownloadLive: View {
+-    @ObservedObject private var downloads = OfflineDownloadManager.shared
+     let item: MediaItem
+ 
+     var body: some View {
+diff --git a/Backroom/Views/Album/LocalAlbumView.swift b/Backroom/Views/Album/LocalAlbumView.swift
+index 20639788..77c22a4f 100644
+--- a/Backroom/Views/Album/LocalAlbumView.swift
++++ b/Backroom/Views/Album/LocalAlbumView.swift
+@@ -663,7 +663,6 @@ struct AlbumDownloadIcon: View {
+     static let side: CGFloat = Design.Control.small
+     let tracks: [MediaItem]
+     let label: String
+-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+     /// Surfaces the hidden failure reason: previously a tap retried
+     /// immediately, destroying the only copy of the error string.
+     @State private var showDownloadError = false
+diff --git a/Backroom/Views/Library/LibraryListsView.swift b/Backroom/Views/Library/LibraryListsView.swift
+index 27fc29b8..9090f0af 100644
+--- a/Backroom/Views/Library/LibraryListsView.swift
++++ b/Backroom/Views/Library/LibraryListsView.swift
+@@ -352,7 +352,6 @@ struct LibraryAlbumCell: View {
+ struct LibraryAlbumLabels: View {
+     let album: LocalAlbum
+     let labelScale: CGFloat
+-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+ 
+     var body: some View {
+                 HStack(alignment: .top, spacing: 0) {
+diff --git a/Backroom/Views/Trackers/ArtistCatalogView.swift b/Backroom/Views/Trackers/ArtistCatalogView.swift
+index a73005b3..a85410cf 100644
+--- a/Backroom/Views/Trackers/ArtistCatalogView.swift
++++ b/Backroom/Views/Trackers/ArtistCatalogView.swift
+@@ -42,7 +42,6 @@ struct ArtistCatalogView: View {
+     /// URL to play, and the REQ is that nothing on screen can be unplayable.
+     @State private var checkingComplete = false
+     @State private var linkPass = 0
+-    @ObservedObject private var downloader = OfflineDownloadManager.shared
+     /// This artist's own search. The trackers run to thousands of rows (Kanye
+     /// mints 9,587), so finding one song is scrolling — unless the field is
+     /// pinned above the list, which is what this is: it filters the rows this
+-- 
+2.43.0
+
