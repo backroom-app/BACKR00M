@@ -536,7 +536,7 @@ final class FileCalls: @unchecked Sendable {
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
     expect(state.sameRecordings().isEmpty && state.copies(of: [track("a", "One")]).isEmpty && calls.recordingsAsked == 0,
-           "while a scan runs no song is a copy of another")
+           "before the first scan finishes no song is a copy of another")
     calls.isScanning = false
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
     expect(state.copies(of: [track("a", "One"), track("stays", "One")]) == ["a": [.init(sourceID: "b", albumTitle: "Two")]],
@@ -545,6 +545,11 @@ final class FileCalls: @unchecked Sendable {
     calls.heard += 1
     _ = state.copies(of: [track("a", "One")])
     expect(calls.recordingsAsked == 2, "a new sound verdict works the answer out again: \(calls.recordingsAsked)")
+    calls.isScanning = true
+    calls.heard += 1
+    expect(state.sameRecordings() == [["a", "b"]] && state.copies(of: [track("a", "One")]).count == 1 && calls.recordingsAsked == 2,
+           "while a rescan runs the last groups stay shown and nothing new is worked out: \(calls.recordingsAsked)")
+    calls.isScanning = false
     let held = state.libraryAlbum(holding: [track("b", "Two")])
     expect(held.inLibrary && held.album?.id == "album.two", "songs the library holds open the album that holds them")
     let stream = MediaItem(id: "saved-stream", title: "b", artistName: "Artist", albumTitle: "Two", albumArtistName: nil, duration: nil,
@@ -589,7 +594,7 @@ final class FileCalls: @unchecked Sendable {
     expect((try? state.replaceAudio(of: track("stays", "One"), with: URL(fileURLWithPath: "/tmp/new.m4a"))) == nil, "a failed swap throws")
     await settle()
     expect(calls.rescans == 2, "a failed swap does not rescan")
-    await state.rebuildDatabase()
+    await state.reloadLibrary()
     expect(calls.dropped == 1 && calls.droppedBeforeRescan == 2 && calls.rescans == 3,
            "Reload Library drops the file rows, then runs the one rescan before it returns: \(calls.dropped) \(calls.droppedBeforeRescan) \(calls.rescans)")
 

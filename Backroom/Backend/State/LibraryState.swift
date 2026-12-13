@@ -290,6 +290,7 @@ final class LibraryState {
     @ObservationIgnored private let writer: LibraryWriter
     @ObservationIgnored private var missingCheck = 0
     @ObservationIgnored private let recordingsMemo = VersionedMemo<SameRecordings>()
+    @ObservationIgnored private var lastRecordings = SameRecordings.none
     #if DEBUG
     @ObservationIgnored private var launchLogged = false
     #endif
@@ -822,7 +823,7 @@ extension LibraryState {
         await writer.files.rescan()
     }
 
-    func rebuildDatabase() async {
+    func reloadLibrary() async {
         writer.files.dropFileRows()
         await rescan()
     }
@@ -844,11 +845,12 @@ extension LibraryState {
     }
 
     private func recordings() -> SameRecordings {
-        guard !writer.files.isScanning() else { return .none }
         let version = fields.contentVersion
         let key = "\(fields.albumIndexes)|\(writer.files.soundVerdicts())"
+        guard !writer.files.isScanning() else { return lastRecordings }
         if let kept = recordingsMemo.peek(version: version, key: key) { return kept }
-        guard let found = writer.files.sameRecordings() else { return .none }
+        guard let found = writer.files.sameRecordings() else { return lastRecordings }
+        lastRecordings = found
         return recordingsMemo.value(version: version, key: key) { found }
     }
 

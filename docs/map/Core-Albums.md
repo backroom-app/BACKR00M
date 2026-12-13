@@ -15,7 +15,7 @@ Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State 
 
 Declared: `Core/Albums/VersionDuplicates.swift:84`
 
-Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 3
+Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 4
 
 Uses: VersionDuplicates
 
@@ -42,7 +42,7 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 2
+Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 3
 
 Uses: SameRecordings
 
@@ -108,7 +108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:839`
+- LibraryState: `Backend/State/LibraryState.swift:840`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -156,8 +156,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sameRecordings (3 types)
 
-- LibraryFiles: `Backend/State/LibraryState.swift:784`
-- LibraryState: `Backend/State/LibraryState.swift:835`
+- LibraryFiles: `Backend/State/LibraryState.swift:785`
+- LibraryState: `Backend/State/LibraryState.swift:836`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### sourceID (3 types)
