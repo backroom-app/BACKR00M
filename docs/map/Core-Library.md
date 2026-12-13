@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 57 types, 239 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Views-Library (25), Backend-State (13), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (33), Views-Library (25), Backend-State (13), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
 
 ## Files
 
@@ -202,7 +202,7 @@ Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, 
 
 Declared: `Core/Library/AlbumOrder.swift:61`
 
-Used by 1 files: `Backend/Library/CoverColors.swift` 4
+Used by 2 files: `Backend/Artwork/Covers.swift` 1, `Backend/Library/CoverColors.swift` 5
 
 Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys
 
@@ -1524,7 +1524,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shade (3 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
-- CoverColors: `Backend/Library/CoverColors.swift:17`
+- CoverColors: `Backend/Library/CoverColors.swift:28`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### shortest (2 types)
@@ -1679,8 +1679,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 
-### value (16 types)
+### value (17 types)
 
+- CoverColorsVersion: `Backend/Library/CoverColors.swift:7`
 - LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
@@ -1700,7 +1701,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`

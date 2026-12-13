@@ -1796,7 +1796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
-- Covers: `Backend/Artwork/Covers.swift:131`
+- Covers: `Backend/Artwork/Covers.swift:139`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### move (6 types)
@@ -2102,8 +2102,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing: `Core/Shared/LoadingRing.swift:54`, `Core/Shared/LoadingRing.swift:58`, `Core/Shared/LoadingRing.swift:62`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:409`
 
-### value (16 types)
+### value (17 types)
 
+- CoverColorsVersion: `Backend/Library/CoverColors.swift:7`
 - LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
