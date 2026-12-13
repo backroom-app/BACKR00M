@@ -289,6 +289,7 @@ final class LibraryState {
     @ObservationIgnored private var songPlace: [String: Int] = [:]
     @ObservationIgnored private let writer: LibraryWriter
     @ObservationIgnored private var missingCheck = 0
+    @ObservationIgnored private let recordingsMemo = VersionedMemo<SameRecordings>()
     #if DEBUG
     @ObservationIgnored private var launchLogged = false
     #endif
@@ -780,7 +781,8 @@ struct LibraryFiles: Sendable {
     let isScanning: @MainActor @Sendable () -> Bool
     let loaded: @MainActor @Sendable () async -> Void
     let rescan: @MainActor @Sendable () async -> Void
-    let sameRecordings: @MainActor @Sendable () -> [[String]]
+    let sameRecordings: @MainActor @Sendable () -> SameRecordings?
+    let soundVerdicts: @MainActor @Sendable () -> Int
     let duplicatePairs: @MainActor @Sendable () async -> LibraryDuplicatePairs
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
@@ -825,7 +827,23 @@ extension LibraryState {
     }
 
     func sameRecordings() -> [[String]] {
-        writer.files.sameRecordings()
+        recordings().groups
+    }
+
+    func copies(of songs: [MediaItem]) -> [String: [VersionDuplicates.Copy]] {
+        let all = recordings().copies
+        var found: [String: [VersionDuplicates.Copy]] = [:]
+        for song in songs { found[song.id] = all[song.id] }
+        return found
+    }
+
+    private func recordings() -> SameRecordings {
+        guard !writer.files.isScanning() else { return .none }
+        let version = fields.contentVersion
+        let key = "\(fields.albumIndexes)|\(writer.files.soundVerdicts())"
+        if let kept = recordingsMemo.peek(version: version, key: key) { return kept }
+        guard let found = writer.files.sameRecordings() else { return .none }
+        return recordingsMemo.value(version: version, key: key) { found }
     }
 
     func duplicatePairs() async -> LibraryDuplicatePairs {
