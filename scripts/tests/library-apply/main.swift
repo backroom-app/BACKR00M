@@ -730,7 +730,27 @@ final class ArchiveCalls: @unchecked Sendable {
     let two = URL(fileURLWithPath: "/Archive/b.m4a")
 
     expect(await state.archivedFiles() == [newest], "the archive list comes from the one disk answer")
-    expect(await state.archivedInfo(two)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+    expect(await state.archivedSong(newest)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+    let cover = URL(fileURLWithPath: "/Covers/saved.jpg")
+    let held = MediaItem(id: "held", title: "Saved", artistName: "A", albumTitle: "Held", albumArtistName: nil, duration: nil,
+                         artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Documents/Held/held.m4a")))
+    state.apply(.albums([LocalAlbum(id: "album.held", title: "Held", artistName: "A", artworkURL: cover, tracks: [held])]))
+    expect(await state.archivedSong(newest)?.artworkURL == cover,
+           "an archived song whose cover file is gone shows the cover of the library album holding the same song")
+    let here = FileManager.default.temporaryDirectory.appendingPathComponent("removal-\(UUID().uuidString).m4a")
+    _ = FileManager.default.createFile(atPath: here.path, contents: Data())
+    defer { try? FileManager.default.removeItem(at: here) }
+    func song(_ id: String, _ source: TrackSource) -> MediaItem {
+        MediaItem(id: id, title: id, artistName: "A", albumTitle: "R", albumArtistName: nil, duration: nil, artworkURL: nil, source: source)
+    }
+    let mixed = LocalAlbum(id: "album.r", title: "R", artistName: "A", artworkURL: nil,
+                           tracks: [song("on", .localFile(fileURL: here)), song("gone", .localFile(fileURL: URL(fileURLWithPath: "/nowhere/gone.m4a"))),
+                                    song("stream", .moduleTrack(moduleID: "m", trackID: "s"))])
+    let removal = LibraryState.removal(of: mixed)
+    expect(removal.archivesFiles && removal.files.map(\.id) == ["on"],
+           "an album delete moves only its songs' files that are on the phone: \(removal.files.map(\.id))")
+    let streamed = LocalAlbum(id: "album.s", title: "S", artistName: "A", artworkURL: nil, tracks: [song("stream", .moduleTrack(moduleID: "m", trackID: "s"))])
+    expect(!LibraryState.removal(of: streamed).archivesFiles, "an album with no file on the phone is only forgotten")
 
     Activity.notes = []
     state.apply(.archiveRestored([one, two]))
