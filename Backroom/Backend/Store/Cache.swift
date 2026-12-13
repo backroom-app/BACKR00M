@@ -218,10 +218,19 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
                   let old = try? JSONDecoder().decode(Old.self, from: data) else { return [:] }
             return entries(old)
         }
+        let now = Date()
+        var saving: [Key: Value] = [:]
         for (key, value) in found where memory.peek(key) == nil {
-            keep(value, for: key)
+            restores.forget(key)
+            notSaved.remove(key)
+            memory.set(Entry(value: value, stamped: now), for: key)
+            if policy.persistence == .disk, policy.shouldSave(value) { saving[key] = value }
         }
+        let disk = disk
+        let held = saving
         Work.io.write {
+            let failed = held.filter { !disk.write($0.value, key: $0.key, savedAt: now) }
+            guard failed.isEmpty else { return }
             try? FileManager.default.removeItem(at: file)
             try? FileManager.default.removeItem(at: backup)
         }
