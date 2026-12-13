@@ -231,10 +231,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### removeAll (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
-- LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
+- LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
-- Shelf: `Backend/Store/Cache.swift:322`, `Backend/Store/Cache.swift:326`
+- Shelf: `Backend/Store/Cache.swift:329`, `Backend/Store/Cache.swift:337`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
 ### retire (2 types)
