@@ -1799,7 +1799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:341`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -2175,7 +2175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
 - Covers: `Backend/Artwork/Covers.swift:50`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:247`
+- ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -2475,11 +2475,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:142`
 
-### row (6 types)
+### row (5 types)
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -2522,7 +2521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:9`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:102`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:72`
-- LRUCache: `Core/Shared/LRUCache.swift:38`
+- LRUCache: `Core/Shared/LRUCache.swift:39`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:45`
 - ListBoxFrame: `Views/Shared/UniversalButton.swift:103`
 - Locked: `Backend/Work/Locked.swift:18`
@@ -2581,7 +2580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Item: `Views/Shared/Toast.swift:22`
 - TopController: `Views/Shared/ShareKit.swift:72`
 
-### size (22 types)
+### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -2602,6 +2601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- SizePick: `Core/Artwork/SizePick.swift:4`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -2664,7 +2664,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -2811,7 +2811,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
+- Shelf: `Backend/Store/Cache.swift:297`, `Backend/Store/Cache.swift:317`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
 - Store: `Backend/Store/Cache.swift:115`

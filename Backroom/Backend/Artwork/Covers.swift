@@ -258,10 +258,6 @@ extension Covers {
         return all.filter { $0.key == key }
     }
 
-    nonisolated static func cacheRow() -> CacheRow {
-        ImageStore.shared.row
-    }
-
     nonisolated static func runBakeSelfTestIfFlagged() async {
         await BakeSelfTest.runIfFlagged()
     }

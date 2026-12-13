@@ -33,7 +33,6 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Covers: ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 
 - Covers: a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
-- Cache: ImageStore (Backend/Artwork) keeps its own memory LRU by byte cost; it moves onto the shared LRUCache later (reviewer, Dec 12).
 - Covers: Now Playing's backdrop textures (AppleBackdropView.BackdropTextures) still use ImageStore and ImageKey. Plan: a generation raised where BackdropEngine wipes its palette lists, key backdrop-<key>-<generation>, saved through Covers.made; do it after an iPhone build confirms the engine path (reviewer, Dec 12).
 
 ## Parked

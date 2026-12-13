@@ -87,11 +87,7 @@ struct ImageResult: Sendable {
 }
 
 final class ImageStore: Sendable {
-    static let shared: ImageStore = {
-        let store = ImageStore(costLimit: 160 * 1024 * 1024)
-        Task { @MainActor in CacheBook.add(store) { Covers.cacheRow() } }
-        return store
-    }()
+    static let shared = ImageStore(costLimit: 160 * 1024 * 1024)
 
     private struct Group: Hashable {
         let source: ImageSource
@@ -107,79 +103,44 @@ final class ImageStore: Sendable {
         }
     }
 
-    private struct Entry {
-        let payload: ImagePayload
-        var used: UInt64
-    }
-
     private struct Flight {
-        let id: UInt64
+        let ticket: NewestByKey<ImageKey>.Ticket
         let task: Task<ImagePayload?, Never>
     }
 
-    private struct State {
-        var entries: [ImageKey: Entry] = [:]
-        var sizes: [Group: Set<Int>] = [:]
-        var inFlight: [ImageKey: Flight] = [:]
-        var totalCost = 0
-        var clock: UInt64 = 0
-        var hits = 0
-        var misses = 0
+    private struct Flights {
+        var running: [ImageKey: Flight] = [:]
+        var asks = NewestByKey<ImageKey>()
 
-        mutating func counted(_ payload: ImagePayload?) -> ImagePayload? {
-            if payload != nil { hits += 1 }
-            return payload
-        }
-
-        mutating func touch(_ key: ImageKey) -> ImagePayload? {
-            guard var entry = entries[key] else { return nil }
-            clock += 1
-            entry.used = clock
-            entries[key] = entry
-            return entry.payload
-        }
-
-        mutating func insert(_ payload: ImagePayload, for key: ImageKey, costLimit: Int) {
-            drop(key)
-            clock += 1
-            entries[key] = Entry(payload: payload, used: clock)
-            sizes[Group(key), default: []].insert(key.pixels)
-            totalCost += payload.cost
-            while totalCost > costLimit, entries.count > 1,
-                  let oldest = entries.min(by: { $0.value.used < $1.value.used })?.key {
-                drop(oldest)
-            }
-        }
-
-        mutating func drop(_ key: ImageKey) {
-            guard let entry = entries.removeValue(forKey: key) else { return }
-            totalCost -= entry.payload.cost
-            let group = Group(key)
-            sizes[group]?.remove(key.pixels)
-            if sizes[group]?.isEmpty == true { sizes[group] = nil }
+        mutating func end(_ key: ImageKey) {
+            running[key] = nil
+            asks.forget(key)
         }
     }
 
-    private let costLimit: Int
-    private let state = Locked(State())
+    private enum Begun {
+        case held(ImagePayload)
+        case running(Task<ImagePayload?, Never>)
+    }
+
+    private let shelf: Shelf<ImageKey, ImagePayload>
+    private let sizes: Locked<[Group: Set<Int>]>
+    private let flights = Locked(Flights())
 
     init(costLimit: Int) {
-        self.costLimit = costLimit
+        let sizes = Locked([Group: Set<Int>]())
+        self.sizes = sizes
+        shelf = Shelf("Images", limit: .max, costLimit: costLimit, dropped: { key in
+            sizes.withLock { ImageStore.unlist(key.pixels, from: Group(key), in: &$0) }
+        })
         NotificationCenter.default.addObserver(forName: UIApplication.didReceiveMemoryWarningNotification,
                                                object: nil, queue: nil) { [weak self] _ in
-            self?.removeAll()
+            self?.shelf.removeAll()
         }
     }
 
     func cached(_ key: ImageKey) -> ImagePayload? {
-        state.withLock { s in
-            let hit = s.touch(key)
-            return s.counted(hit)
-        }
-    }
-
-    var row: CacheRow {
-        state.withLock { CacheRow(name: "Images", entries: $0.entries.count, hits: $0.hits, misses: $0.misses) }
+        shelf.value(key)
     }
 
     func image(_ key: ImageKey) -> UIImage? {
@@ -187,102 +148,131 @@ final class ImageStore: Sendable {
     }
 
     func largest(_ source: ImageSource, _ variant: ImageVariant) -> (pixels: Int, payload: ImagePayload)? {
-        state.withLock { s in
-            guard let pixels = s.sizes[Group(source: source, variant: variant)]?.max() else { return nil }
-            let hit = s.touch(ImageKey(source: source, pixels: pixels, variant: variant))
-            guard let payload = s.counted(hit) else { return nil }
-            return (pixels, payload)
+        let group = Group(source: source, variant: variant)
+        guard let listed = sizes.withLock({ $0[group] }) else { return nil }
+        var found: ImagePayload?
+        let pick = SizePick.largest(listed) { pixels in
+            found = shelf.value(ImageKey(source: source, pixels: pixels, variant: variant))
+            return found != nil
         }
+        unlist(pick.gone, from: group)
+        guard let pixels = pick.size, let found else { return nil }
+        return (pixels, found)
     }
 
     func reusable(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> ImagePayload? {
-        state.withLock { s in
-            guard let sizes = s.sizes[Group(source: source, variant: variant)],
-                  let size = ArtworkLimits.reusableSize(sizes, for: pixels) else { return nil }
-            return s.counted(s.touch(ImageKey(source: source, pixels: size, variant: variant)))
+        let group = Group(source: source, variant: variant)
+        guard let listed = sizes.withLock({ $0[group] }) else { return nil }
+        var found: ImagePayload?
+        let pick = SizePick.first(listed, next: { ArtworkLimits.reusableSize($0, for: pixels) }) { size in
+            found = shelf.value(ImageKey(source: source, pixels: size, variant: variant))
+            return found != nil
         }
+        unlist(pick.gone, from: group)
+        return pick.size == nil ? nil : found
     }
 
     func largestPixels(_ source: ImageSource, _ variant: ImageVariant) -> Int? {
-        state.withLock { $0.sizes[Group(source: source, variant: variant)]?.max() }
+        let group = Group(source: source, variant: variant)
+        guard let listed = sizes.withLock({ $0[group] }) else { return nil }
+        let pick = SizePick.largest(listed) { shelf.peek(ImageKey(source: source, pixels: $0, variant: variant)) != nil }
+        unlist(pick.gone, from: group)
+        return pick.size
     }
 
     func isLoading(_ key: ImageKey) -> Bool {
-        state.withLock { $0.inFlight[key] != nil }
+        flights.withLock { $0.running[key] != nil }
     }
 
     func running(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
-        state.withLock {
-            $0.inFlight.filter { $0.key.source == source && $0.key.variant == variant && ArtworkLimits.isReusable($0.key.pixels, for: pixels) }
+        flights.withLock {
+            $0.running.filter { $0.key.source == source && $0.key.variant == variant && ArtworkLimits.isReusable($0.key.pixels, for: pixels) }
                 .min { $0.key.pixels < $1.key.pixels }?.value.task
         }
     }
 
     func runningAny(_ source: ImageSource, _ variant: ImageVariant, atLeast pixels: Int) -> Task<ImagePayload?, Never>? {
-        state.withLock {
-            $0.inFlight.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
+        flights.withLock {
+            $0.running.first { $0.key.source == source && $0.key.variant == variant && $0.key.pixels >= pixels }?.value.task
         }
     }
 
     func put(_ payload: ImagePayload, for key: ImageKey) {
-        let costLimit = costLimit
-        state.withLock { $0.insert(payload, for: key, costLimit: costLimit) }
+        keep(payload, for: key)
     }
 
     func remove(_ source: ImageSource) {
-        state.withLock { s in
-            for key in s.entries.keys where key.source == source { s.drop(key) }
-            for key in s.inFlight.keys where key.source == source { s.inFlight[key] = nil }
-        }
-    }
-
-    private func removeAll() {
-        state.withLock { s in
-            s.entries.removeAll()
-            s.sizes.removeAll()
-            s.totalCost = 0
+        flights.withLock { flights in
+            for key in flights.running.keys where key.source == source { flights.end(key) }
+            shelf.removeAll { key, _ in key.source == source }
         }
     }
 
     func load(_ key: ImageKey,
               priority: TaskPriority = .userInitiated,
               _ work: @escaping @Sendable () async -> ImageResult?) async -> ImagePayload? {
-        if let hit = cached(key) { return hit }
-        return await start(key, priority: priority, work).value
+        switch begin(key, priority: priority, work) {
+        case .held(let hit): return hit
+        case .running(let task): return await task.value
+        }
     }
 
     @discardableResult
     func start(_ key: ImageKey,
                priority: TaskPriority = .userInitiated,
                _ work: @escaping @Sendable () async -> ImageResult?) -> Task<ImagePayload?, Never> {
-        state.withLock { s in
-            if let existing = s.inFlight[key] { return existing.task }
-            let found = s.touch(key)
-            if let hit = s.counted(found) { return Task { hit } }
-            s.misses += 1
-            s.clock += 1
-            let id = s.clock
+        switch begin(key, priority: priority, work) {
+        case .held(let hit): Task { hit }
+        case .running(let task): task
+        }
+    }
+
+    private func begin(_ key: ImageKey,
+                       priority: TaskPriority,
+                       _ work: @escaping @Sendable () async -> ImageResult?) -> Begun {
+        flights.withLock { flights in
+            if let existing = flights.running[key] { return .running(existing.task) }
+            if let hit = shelf.value(key) { return .held(hit) }
+            let ticket = flights.asks.next(key)
             let task = Task.detached(priority: priority) { [self] () -> ImagePayload? in
                 let started = CFAbsoluteTimeGetCurrent()
                 let token = Activity.begin(.artwork, key.variant.rawValue, key.source.subject)
                 let result = await work()
                 Activity.end(token, detail: result?.origin.shown ?? "Not found")
-                finish(key, id, result?.payload)
+                finish(key, ticket, result?.payload)
                 if let result { Self.note(key, result.origin, since: started) }
                 return result?.payload
             }
-            s.inFlight[key] = Flight(id: id, task: task)
-            return task
+            flights.running[key] = Flight(ticket: ticket, task: task)
+            return .running(task)
         }
     }
 
-    private func finish(_ key: ImageKey, _ id: UInt64, _ payload: ImagePayload?) {
-        let costLimit = costLimit
-        state.withLock { s in
-            guard s.inFlight[key]?.id == id else { return }
-            s.inFlight[key] = nil
-            if let payload { s.insert(payload, for: key, costLimit: costLimit) }
+    private func finish(_ key: ImageKey, _ ticket: NewestByKey<ImageKey>.Ticket, _ payload: ImagePayload?) {
+        flights.withLock { flights in
+            guard flights.asks.holds(ticket) else { return }
+            flights.end(key)
+            if let payload { keep(payload, for: key) }
         }
+    }
+
+    private func keep(_ payload: ImagePayload, for key: ImageKey) {
+        shelf.put(payload, for: key, cost: payload.cost)
+        sizes.withLock { $0[Group(key), default: []].insert(key.pixels) }
+    }
+
+    private func unlist(_ gone: [Int], from group: Group) {
+        guard !gone.isEmpty else { return }
+        sizes.withLock { sizes in
+            for pixels in gone where shelf.peek(ImageKey(source: group.source, pixels: pixels, variant: group.variant)) == nil {
+                Self.unlist(pixels, from: group, in: &sizes)
+            }
+        }
+    }
+
+    private static func unlist(_ pixels: Int, from group: Group, in sizes: inout [Group: Set<Int>]) {
+        sizes[group]?.remove(pixels)
+        if sizes[group]?.isEmpty == true { sizes[group] = nil }
     }
 
     private static func note(_ key: ImageKey, _ origin: ImageOrigin, since started: CFAbsoluteTime) {
