@@ -95,7 +95,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:687`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
@@ -120,10 +120,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:84`
 
-### none (3 types)
+### none (4 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### point (2 types)

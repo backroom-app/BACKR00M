@@ -911,7 +911,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSign: `Views/Social/SocialSample.swift:70`
 - StatsRow: `Views/Shared/StatsLook.swift:64`
 
-### duration (13 types)
+### duration (12 types)
 
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
@@ -1008,11 +1008,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHeads: `Core/History/HistoryModels.swift:127`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
 
-### heard (5 types)
+### heard (6 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:4`
 - ListeningSession: `Core/History/ListeningSession.swift:33`
 - PlaySession: `Core/History/PlaySessions.swift:10`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
 
@@ -1563,7 +1564,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:317`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -1579,12 +1580,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:800`
-- LibraryFiles: `Backend/State/LibraryState.swift:793`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
+- LibraryFiles: `Backend/State/LibraryState.swift:797`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:267`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

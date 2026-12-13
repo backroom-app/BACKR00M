@@ -265,7 +265,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### audioGone (2 types)
 
-- LibraryState: `Backend/State/LibraryStateShown.swift:27`
+- LibraryState: `Backend/State/LibraryStateShown.swift:25`
 - SongCover.Facts: `Core/Artwork/SongCover.swift:44`
 
 ### canDecode (2 types)
@@ -330,7 +330,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### known (3 types)
 
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
-- SameRecording: `Backend/Albums/AlbumVersions.swift:165`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:167`
 - SongCover: `Core/Artwork/SongCover.swift:65`
 
 ### largest (2 types)
@@ -377,10 +377,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
-### none (3 types)
+### none (4 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### own (2 types)
