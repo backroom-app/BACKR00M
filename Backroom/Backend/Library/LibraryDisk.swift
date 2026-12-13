@@ -7,6 +7,7 @@ extension LibraryFiles {
         loaded: { await MediaLibrary.shared.ready() },
         rescan: { await MediaLibrary.shared.refresh(forceScan: true) },
         sameRecordings: { MediaLibrary.shared.duplicateRecordings() },
+        soundVerdicts: { SameRecording.heard },
         duplicatePairs: {
             let library = MediaLibrary.shared
             await library.refresh()
