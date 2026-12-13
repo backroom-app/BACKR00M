@@ -29,13 +29,16 @@ final class StoreDisk<Key: StoreKey, Value: Codable & Sendable>: Sendable {
         return (saved.value, saved.savedAt)
     }
 
-    func write(_ value: Value, key: Key, savedAt: Date) {
+    @discardableResult
+    func write(_ value: Value, key: Key, savedAt: Date) -> Bool {
         do {
             let data = try JSONEncoder().encode(Saved(version: version, savedAt: savedAt, value: value))
             try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
             try data.write(to: fileURL(key), options: .atomic)
+            return true
         } catch {
             SavedFiles.report("cache write failed \(directory.lastPathComponent)", "\(directory.lastPathComponent) cache was not saved: \(error.localizedDescription)")
+            return false
         }
     }
 
