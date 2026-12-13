@@ -9,9 +9,11 @@ Main chat: session_017c3W6qyRrRaqpP6wzEsRrJ (two-line reports). Reviewer: sessio
 - API.md "Not counted": LibraryPin*, LibraryHomeShelves, PageDotsPlacement, VersionedMemo, each with a reason (reviewer allowed, by name only).
 - Counts: Library loose ends 74 -> 40. Song-state view files: no real ones left beyond LocalAlbumView's copies (the rest are album/catalog flags, Downloads door calls, the loading ring).
 
-## In flight (check the branch; helper worktrees die with the container)
-- Helper F: LibraryAlbumOrdering + LibraryListsView sort lists onto a door (albums/artists/songs sorted, memoized per contentVersion); drag geometry likely false match.
-- Helper G: AlbumActionMenu (LibraryScanner), QueueFileRows (DatabaseStore.regenerateDatabase -> one rebuild door), ArchiveView (ArchiveTitle), LibraryView/DirectoryListingView (MusicFolderWatch, likely false matches).
+## Batch 2 (this push)
+- Lists door (LibraryStateLists.swift, LibraryArtistIndex.swift): songs(sortedBy:), recentAlbums() (one folded answer), recentSongs(), albums(sortedBy:customOrder: [String]), artists(), songs(byArtist:), songs(creditedTo:); LibraryListsMemo deleted. MediaLibrary.recentAlbums now has no caller (fourth writer's file; recentIndices still used by LibraryFirstScreen). recentSongs() calls AlbumPresentation.canonicalOrder, declared in Views/Album: move it to Core.
+- Album removal: AlbumRemoval + removal(of:) + remove(_:as:) (deleteAlbum gone from Downloads); archivedSong replaces archivedInfo. Downloads count +1 until the downloads door offers one 'forget deleted album' call. Reviewer second round on remove(_:as:) was sent; check its answer.
+- CoverColors in LibraryListsView waits for the covers writer's colors version (asked). Reload Library waits for the fourth writer's reloadLibrary().
+- Library loose ends 40 -> 32.
 
 ## Next
 1. When the fourth writer's note says the single same-recording grouping (VersionDuplicates.recordings per contentVersion, copies derived) is in: SongShown.copy reads it, LocalAlbumView's duplicate menus read shown.copy (drops MediaLibrary + DuplicateCopy). Build no second feeder.
