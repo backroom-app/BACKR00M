@@ -386,9 +386,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - TileGridView: `Views/Shared/StatsLook.swift:145`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
 
-### duration (13 types)
+### duration (12 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
