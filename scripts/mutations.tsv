@@ -573,3 +573,9 @@ Backroom/Core/Work/Debounce.swift	do { try await sleep(quiet) } catch { return }
 Backroom/Core/Work/Debounce.swift	guard !Task.isCancelled, self?.turn == mine else { return }	guard self != nil else { return }	DebounceTests	threads: an overtaken or cancelled call never runs
 Backroom/Core/Work/Retry.swift	do { try await sleep(wait) } catch { return false }	try? await sleep(wait)	RetryTests	threads: a cancelled wait stops the retries
 Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() {	RetryTests	threads: one try after each wait
+Backroom/Core/Shared/LRUCache.swift	evicted.append(victim)	_ = victim	LRUCacheTests	set names the keys it evicted
+Backroom/Core/Shared/LRUCache.swift	evicted = keys.filter { $0 != newest }	evicted = []	LRUCacheTests	a clear-when-full cache names what it dropped
+Backroom/Core/Shared/LRUCache.swift	removed.append(key)	_ = key	LRUCacheTests	removeAll(where:) names what it removed
+Backroom/Core/Artwork/SizePick.swift	if has(size) { return SizePick(size: size, gone: gone) }	return SizePick(size: size, gone: gone)	SizePickTests	a missing size falls through to the next size
+Backroom/Core/Artwork/SizePick.swift	gone.append(size)	_ = size	SizePickTests	missing sizes are named so the index drops them
+Backroom/Core/Artwork/SizePick.swift	first(sizes, next: { $0.max() }, has: has)	first(sizes, next: { $0.min() }, has: has)	SizePickTests	largest tries the biggest size first
