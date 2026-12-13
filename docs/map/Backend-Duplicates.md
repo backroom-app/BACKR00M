@@ -147,8 +147,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### of (9 types)
 

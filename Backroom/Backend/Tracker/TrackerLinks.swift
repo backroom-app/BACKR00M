@@ -17,29 +17,23 @@ enum TrackerLinks {
         isFresh: { _, _ in true },
         discardAfter: .infinity
     ))
-    private static var touched: Set<String> = []
-    private static var adoption: Task<Void, Never>?
 
     static func saved(for artistID: String) async -> Saved {
         await adopted()
         return await links.restore(artistID) ?? Saved(resolved: [:], failed: [])
     }
 
-    static func keep(resolved: [String: URL], failed: Set<String>, for artistID: String) {
-        touched.insert(artistID)
+    static func keep(resolved: [String: URL], failed: Set<String>, for artistID: String) async {
+        await adopted()
         links.put(Saved(resolved: resolved.mapValues(\.absoluteString), failed: Array(failed)), for: artistID)
     }
 
-    static func forget(_ artistID: String) {
-        touched.insert(artistID)
+    static func forget(_ artistID: String) async {
+        await adopted()
         links.invalidate(artistID)
     }
 
     private static func adopted() async {
-        let running = adoption ?? Task {
-            await links.adoptSavedFile("Link Cache.json") { id, _ in !touched.contains(id) }
-        }
-        adoption = running
-        await running.value
+        await links.adoptSavedFile("Link Cache.json", as: [String: Saved].self) { $0 }
     }
 }

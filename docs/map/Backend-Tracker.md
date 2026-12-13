@@ -32,9 +32,9 @@ Used by 2 files: `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/Tra
 
 Uses: Store, StorePolicy
 
-- `static func saved(for artistID: String) async -> Saved` (Backend/Tracker/TrackerLinks.swift:23)
-- `static func keep(resolved: [String: URL], failed: Set<String>, for artistID: String)` (Backend/Tracker/TrackerLinks.swift:28)
-- `static func forget(_ artistID: String)` (Backend/Tracker/TrackerLinks.swift:33)
+- `static func saved(for artistID: String) async -> Saved` (Backend/Tracker/TrackerLinks.swift:21)
+- `static func keep(resolved: [String: URL], failed: Set<String>, for artistID: String) async` (Backend/Tracker/TrackerLinks.swift:26)
+- `static func forget(_ artistID: String) async` (Backend/Tracker/TrackerLinks.swift:31)
 
 ### TrackerLinks.Saved (struct)
 
@@ -67,10 +67,11 @@ Extended in: `Backend/Tracker/TrackerRules.swift:4`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### failed (5 types)
+### failed (6 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
+- LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
@@ -83,8 +84,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:50`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:33`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
 ### keep (8 types)
 
@@ -94,8 +95,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### keeps (2 types)
 
@@ -117,7 +118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
 
-### saved (12 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -127,10 +128,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:36`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:23`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### subtitle (18 types)
 
