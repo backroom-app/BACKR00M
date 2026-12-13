@@ -287,37 +287,6 @@ enum DatabaseStore {
         }
     }
 
-    struct SilenceCacheEntry: Codable, Sendable {
-        var headCut: Double
-        var tailCut: Double
-        var duration: Double
-        var fileSize: Int
-        var modifiedAt: Double
-        var rules: Int? = nil
-    }
-
-    static func currentSilenceEntries(_ cache: [String: SilenceCacheEntry]) -> [String: SilenceCacheEntry] {
-        cache.filter { $0.value.rules == SilenceTrimmer.rulesVersion }
-    }
-
-    static var silenceCacheURL: URL {
-        folder.appendingPathComponent("Silence Cache.json")
-    }
-
-    private static let silenceCacheFile = SavedFile<[String: SilenceCacheEntry]>(silenceCacheURL.lastPathComponent, format: .json)
-
-    static func loadSilenceCache() -> [String: SilenceCacheEntry] {
-        currentSilenceEntries(silenceCacheFile.value ?? [:])
-    }
-
-    static func saveSilenceCache(_ cache: [String: SilenceCacheEntry]) {
-        silenceCacheFile.save(cache.mapValues { entry in
-            var stamped = entry
-            stamped.rules = entry.rules ?? SilenceTrimmer.rulesVersion
-            return stamped
-        })
-    }
-
     static func unmergeAlbums(recordID: String) {
         var records = loadMergeRecords()
         guard let index = records.firstIndex(where: { $0.id == recordID }) else { return }

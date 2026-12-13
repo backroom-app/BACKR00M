@@ -248,12 +248,35 @@ enum SilenceTrimmer {
 }
 
 extension SilenceTrimmer {
+    private struct SavedSilence: Codable, Sendable {
+        var headCut: Double
+        var tailCut: Double
+        var duration: Double
+        var fileSize: Int
+        var modifiedAt: Double
+        var rules: Int? = nil
+    }
+
+    private static let savedSilence = SavedFile<[String: SavedSilence]>("Silence Cache.json", format: .json)
+
+    private static func loadSilence() -> [String: SavedSilence] {
+        (savedSilence.value ?? [:]).filter { $0.value.rules == rulesVersion }
+    }
+
+    private static func saveSilence(_ cache: [String: SavedSilence]) {
+        savedSilence.save(cache.mapValues { entry in
+            var stamped = entry
+            stamped.rules = entry.rules ?? rulesVersion
+            return stamped
+        })
+    }
+
     static func silenceResult(for url: URL) -> TrimResult? {
         silenceResults(for: [url])[url]
     }
 
     static func silenceResults(for urls: [URL]) -> [URL: TrimResult] {
-        let cache = DatabaseStore.loadSilenceCache()
+        let cache = loadSilence()
         var found: [URL: TrimResult] = [:]
         for url in urls {
             guard let entry = cache[url.path] else { continue }
@@ -266,17 +289,17 @@ extension SilenceTrimmer {
 
     static func recordSilence(_ result: TrimResult, for url: URL) {
         let stamp = fileStamp(of: url)
-        var cache = DatabaseStore.loadSilenceCache()
-        cache[url.path] = DatabaseStore.SilenceCacheEntry(
+        var cache = loadSilence()
+        cache[url.path] = SavedSilence(
             headCut: result.headCut, tailCut: result.tailCut, duration: result.duration,
             fileSize: stamp.size, modifiedAt: stamp.modified)
-        DatabaseStore.saveSilenceCache(cache)
+        saveSilence(cache)
     }
 
     static func forgetSilence(_ url: URL) {
-        var cache = DatabaseStore.loadSilenceCache()
+        var cache = loadSilence()
         guard cache.removeValue(forKey: url.path) != nil else { return }
-        DatabaseStore.saveSilenceCache(cache)
+        saveSilence(cache)
     }
 
     private static func fileStamp(of url: URL) -> (size: Int, modified: Double) {
