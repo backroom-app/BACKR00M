@@ -500,8 +500,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:774`
-- LibraryState: `Backend/State/LibraryState.swift:803`
+- LibraryFiles: `Backend/State/LibraryState.swift:771`
+- LibraryState: `Backend/State/LibraryState.swift:800`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -562,7 +562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:776`
+- LibraryFiles: `Backend/State/LibraryState.swift:773`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### matches (4 types)
@@ -710,7 +710,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### renamed (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:271`
+- LibraryState: `Backend/State/LibraryState.swift:270`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
 ### reordered (2 types)
@@ -807,7 +807,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:924`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
+- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:921`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

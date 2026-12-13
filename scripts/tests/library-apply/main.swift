@@ -608,32 +608,36 @@ final class RowCalls: @unchecked Sendable {
                            artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "s1"), trackNumber: 1)
     Activity.notes = []
     AlbumDownloads.uncancelled = []
-    state.apply(.downloadRemoved(restoring: [stream]))
+    AlbumDownloads.cancelled = []
+    state.apply(.addedToLibrary([stream]))
     expect(AlbumDownloads.uncancelled == [["m.s1"]], "stream rows brought back by a deleted download may download again: \(AlbumDownloads.uncancelled)")
     expect(calls.restored == [["m.s1"]] && calls.rescans == 0,
-           "deleting a download writes the stream rows back at once and leaves the rescan to apply's own task: \(calls.restored) \(calls.rescans)")
+           "a deleted download's stream rows are written back at once, with no folder scan of their own: \(calls.restored) \(calls.rescans)")
+    state.apply(.addedToLibrary([]))
     await settle()
-    expect(calls.rescans == 1 && calls.reloads == 0, "deleting a download rescans the music folder once, so no screen has to: \(calls.rescans)")
-    state.apply(.downloadRemoved(restoring: []))
-    await settle()
-    expect(AlbumDownloads.uncancelled == [["m.s1"]], "a deleted download with no stream rows lets nothing download again")
-    expect(calls.restored == [["m.s1"], []] && calls.rescans == 2,
-           "a deleted download with no stream rows to bring back still rescans: \(calls.restored) \(calls.rescans)")
+    expect(AlbumDownloads.uncancelled == [["m.s1"]] && calls.restored == [["m.s1"]],
+           "a deleted download with no stream rows writes nothing and lets nothing download again: \(calls.restored)")
+    expect(AlbumDownloads.cancelled.isEmpty, "bringing stream rows back cancels no download")
     state.apply(.albumDeleted(songIDs: ["b", "a"]))
+    expect(AlbumDownloads.cancelled == [["a", "b"]], "deleting an album cancels and forgets its songs' downloads, once: \(AlbumDownloads.cancelled)")
     expect(calls.deleted == [["a", "b"]], "deleting an album removes its rows once, with the same ids: \(calls.deleted)")
     await settle()
-    expect(calls.rescans == 3 && calls.reloads == 0, "deleting an album rescans the music folder once: \(calls.rescans)")
+    expect(calls.rescans == 1 && calls.reloads == 0, "deleting an album rescans the music folder once: \(calls.rescans)")
+    state.apply(.forgetSongs(["c"]))
+    expect(AlbumDownloads.cancelled == [["a", "b"], ["c"]], "forgetting songs cancels and forgets their downloads: \(AlbumDownloads.cancelled)")
+    state.apply(.forgetSongs([]))
+    expect(AlbumDownloads.cancelled.count == 2, "forgetting no songs cancels nothing")
     expect(Activity.notes.isEmpty, "deleting downloads or an album adds no note, as they add none today")
 
     DatabaseStore.log = []
     MediaLibrary.shared.scans = []
-    LibraryState.shared.apply(.downloadRemoved(restoring: [stream]))
-    LibraryState.shared.apply(.downloadRemoved(restoring: []))
+    LibraryState.shared.apply(.addedToLibrary([stream]))
+    LibraryState.shared.apply(.addedToLibrary([]))
     LibraryState.shared.apply(.albumDeleted(songIDs: ["t2", "t1"]))
     expect(DatabaseStore.log == ["add rows [\"m.s1\"]", "delete rows [\"t1\", \"t2\"]"],
            "the disk writer adds the stream rows back (none when there are none) and deletes the album's rows: \(DatabaseStore.log)")
     await settle()
-    expect(MediaLibrary.shared.scans == [true, true, true], "the disk writer forces a folder scan after each: \(MediaLibrary.shared.scans)")
+    expect(MediaLibrary.shared.scans == [true], "the disk writer forces a folder scan after a deleted album: \(MediaLibrary.shared.scans)")
 }
 
 final class MissingCalls: @unchecked Sendable {
