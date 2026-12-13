@@ -117,11 +117,12 @@ Cases: stopAtSongEnd, fadeNow
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### heard (5 types)
+### heard (6 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:4`
 - ListeningSession: `Core/History/ListeningSession.swift:33`
 - PlaySession: `Core/History/PlaySessions.swift:10`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
 
