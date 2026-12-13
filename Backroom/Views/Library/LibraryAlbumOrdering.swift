@@ -1,26 +1,5 @@
 import SwiftUI
 
-extension AlbumOrder {
-    @MainActor
-    static func arrange(_ recent: [LocalAlbum], sort: AlbumSort, saved: [String]) -> [LocalAlbum] {
-        arrange(recent, choice: AlbumSortChoice(sort: sort), saved: saved)
-    }
-
-    @MainActor
-    static func arrange(_ recent: [LocalAlbum], choice: AlbumSortChoice, saved: [String]) -> [LocalAlbum] {
-        let plays = choice.sort == .mostListened ? PlayHistory.shared.albumPlays() : [:]
-        let colors = CoverColors.shared
-        return arrange(recent, sort: choice.sort, flipped: choice.flipped, saved: saved) { album in
-            AlbumSortKeys(id: album.id, title: album.title, artist: album.artistName,
-                          year: choice.sort == .year ? album.tracks.compactMap(\.year).max() : nil,
-                          collaborators: choice.sort == .artist ? ArtistCredits.names(album.artistName) : [],
-                          plays: plays.isEmpty ? 0 : Set(album.tracks.compactMap(Covers.albumKey(for:)))
-                              .reduce(0) { $0 + (plays[$1] ?? 0) },
-                          shade: choice.sort == .color ? colors.shade(for: album.artworkURL) : nil)
-        }
-    }
-}
-
 struct LibraryAlbumsTools: View {
     @Binding var choice: AlbumSortChoice
     @Binding var editing: Bool
