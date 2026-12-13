@@ -171,8 +171,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:50`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:33`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
 ### hex (2 types)
 
@@ -195,8 +195,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### link (8 types)
 
@@ -238,8 +238,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
-- Shelf: `Backend/Store/Cache.swift:329`, `Backend/Store/Cache.swift:337`
-- StoreDisk: `Backend/Store/StoreDisk.swift:57`
+- Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
+- StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
 ### retire (2 types)
 
