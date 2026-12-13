@@ -103,7 +103,7 @@ struct ArtistCatalogView: View {
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
-                        .refreshable { refreshLinks() }
+                        .refreshable { await refreshLinks() }
                         .onChange(of: model.output.ready, initial: true) { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
@@ -289,7 +289,7 @@ struct ArtistCatalogView: View {
             }
         }
         apply(batch)
-        TrackerLinks.keep(resolved: resolvedURLs, failed: failedTrackIDs, for: artist.id)
+        await TrackerLinks.keep(resolved: resolvedURLs, failed: failedTrackIDs, for: artist.id)
         guard !Task.isCancelled else { return }
         for name in names { resolvedEraNames.insert(name) }
         checkingTotal = 0
@@ -300,14 +300,14 @@ struct ArtistCatalogView: View {
     /// Manual re-check by pulling the list down: forgets everything for this
     /// artist (memory + disk) and runs the full pass again. New links for
     /// previously dead songs come back this way.
-    private func refreshLinks() {
+    private func refreshLinks() async {
         guard response != nil else { return }
         resolvedURLs = [:]
         failedTrackIDs = []
         resolvedEraNames = []
         checkingComplete = false
         regroup()
-        TrackerLinks.forget(artist.id)
+        await TrackerLinks.forget(artist.id)
         linkPass += 1
     }
 
