@@ -964,7 +964,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:95`
+- Store: `Backend/Store/Cache.swift:96`
 
 ### catalog (2 types)
 
@@ -1388,10 +1388,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
 
-### results (2 types)
+### results (3 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:13`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:83`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:31`
 
 ### rows (19 types)
 

@@ -34,7 +34,7 @@ enum TrackerSongs {
             for (id, url) in await resolve(Array(unchecked)) {
                 if let url { resolved[id] = url } else { failed.insert(id) }
             }
-            TrackerLinks.keep(resolved: resolved, failed: failed, for: artist.id)
+            await TrackerLinks.keep(resolved: resolved, failed: failed, for: artist.id)
         }
         var seen: Set<String> = []
         let items = rows.compactMap { row -> MediaItem? in
