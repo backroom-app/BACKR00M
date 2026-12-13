@@ -55,7 +55,7 @@ Caches can be thrown away; the owner's library extras, playlists, history, favor
 - Writes land in the order they were made, so no flush is needed between two saved files. `Work.io.flushBlocking()` waits for every queued write; only the app going to the background uses it. The scan commit awaits `Work.io.flush()` instead, so no thread blocks while the database saves. `reload()` and `remove()` wait only for this file's write in progress, never the whole lane: `reload()` keeps a not-yet-written value and otherwise re-reads the file, `remove()` drops the queued value and deletes the file.
 
 ## Moved
-Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Link Cache, Merge Groups, Silence Cache, settings.json (`FileDefaults`).
+Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Merge Groups, settings.json (`FileDefaults`).
 
 ## Not moved
 `Library Database.json`: its writes are tied to `mirrorLock`, the index rebuild and change notifications in `DatabaseStore`; move it with that code, not on its own. Other baseline lines in `scripts/one-file-store.baseline` are blobs inside settings.json, sidecars or non-Documents files.

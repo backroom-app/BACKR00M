@@ -163,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:156`
 - SocialFriends: `Backend/Create/SocialFriends.swift:227`
 
-### forget (6 types)
+### forget (8 types)
 
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
@@ -171,6 +171,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:50`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:33`
 
 ### hex (2 types)
 
@@ -185,7 +187,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
 
-### keep (6 types)
+### keep (8 types)
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -193,6 +195,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
 
 ### link (8 types)
 

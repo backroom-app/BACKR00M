@@ -1,14 +1,15 @@
 # Backend-Store
 
-Folder `Backroom/Backend/Store`: 2 files, 10 types, 39 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Store`: 3 files, 10 types, 40 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (4), Backend-Support (3), Backend-Work (2), Backend-SavedData (1), Debug (1).
+Uses types from: Core-Shared (4), Backend-Support (3), Backend-Work (3), Backend-SavedData (2), Backend-Library (1).
 
-Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-History (3), Backend-Library (3), Backend-AudioFiles (2), Backend-Import (2), Backend-Modules (2), Backend-Support (2), Views-Artist (2), Backend-Create (1).
+Its types are used from: Backend-Search (16), Backend-Albums (4), Backend-AudioFiles (4), Backend-Lyrics (4), Backend-Artwork (3), Backend-History (3), Backend-Library (3), Backend-Import (2), Backend-Modules (2), Backend-Support (2), Backend-Tracker (2), Views-Artist (2), Backend-Create (1).
 
 ## Files
 
 - `Backend/Store/Cache.swift`: Shelf, Store, StoreGone, StoreKey, StoreLoad, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, String (extension)
+- `Backend/Store/StoreAdopt.swift`: Store (extension)
 - `Backend/Store/StoreDisk.swift`: StoreDisk
 
 ## Types
@@ -35,11 +36,11 @@ Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locke
 
 ### Store (class)
 
-Declared: `Backend/Store/Cache.swift:57`; extended: `Backend/Create/SocialSongFinder.swift:3`
+Declared: `Backend/Store/Cache.swift:57`; extended: `Backend/Create/SocialSongFinder.swift:3`, `Backend/Store/StoreAdopt.swift:3`
 
-Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 1, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SavedMatches.swift` 2, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
+Used by 22 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/AudioFiles/SilenceScans.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 1, `Backend/Lyrics/LyricsService.swift` 3, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 3, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SavedMatches.swift` 2, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Backend/Tracker/TrackerLinks.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
-Uses: Activity, CacheBook, CacheRow, Hashing, ITunesProvider, ImportedSong, LRUCache, LRUCache.Eviction, LibraryState, Locked, MediaItem, SocialSongFind, SocialSongFinder, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
+Uses: Activity, AppDataRegistry, CacheBook, CacheRow, DatabaseStore, Hashing, ITunesProvider, ImportedSong, LRUCache, LRUCache.Eviction, LibraryState, Locked, MediaItem, SocialSongFind, SocialSongFinder, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StorePolicy, StoreRestore, Work
 
 - `init(_ policy: StorePolicy<Value>, directory: URL? = nil)` (Backend/Store/Cache.swift:79)
 - `func cached(_ key: Key) -> StoreLookup<Value>` (Backend/Store/Cache.swift:95)
@@ -52,6 +53,7 @@ Uses: Activity, CacheBook, CacheRow, Hashing, ITunesProvider, ImportedSong, LRUC
 - `func put(_ value: Value, for key: Key)` (Backend/Store/Cache.swift:163)
 - `func invalidate(_ key: Key)` (Backend/Store/Cache.swift:179)
 - `func invalidateAll()` (Backend/Store/Cache.swift:191)
+- `func adoptSavedFile(_ name: String, keeping keep: (String, Value) -> Bool) async` (Backend/Store/StoreAdopt.swift:4)
 
 ### StoreDisk (class)
 
@@ -59,7 +61,7 @@ Declared: `Backend/Store/StoreDisk.swift:3`
 
 Used by 1 files: `Backend/Store/Cache.swift` 2
 
-Uses: FreezeLog.Saved, SavedFiles, StoreKey
+Uses: SavedFiles, StoreKey
 
 - `init(directory: URL, version: Int, discardAfter: TimeInterval)` (Backend/Store/StoreDisk.swift:14)
 - `func read(_ key: Key) -> (value: Value, savedAt: Date)?` (Backend/Store/StoreDisk.swift:20)
@@ -121,7 +123,7 @@ Cases: disk, memory
 
 Declared: `Backend/Store/Cache.swift:11`
 
-Used by 20 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/Create/SocialSongFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 2, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
+Used by 22 files: `Backend/Albums/AlbumQuality.swift` 1, `Backend/Albums/AlbumVersions.swift` 3, `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/AudioFiles/AudioSpecs.swift` 1, `Backend/AudioFiles/SilenceScans.swift` 1, `Backend/Create/SocialSongFinder.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Import/ImportAppIcons.swift` 1, `Backend/Library/CoverColors.swift` 1, `Backend/Lyrics/LyricLookup.swift` 2, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/AppleStoreLookup.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchService.swift` 5, `Backend/Support/StorageBreakdown.swift` 1, `Backend/Tracker/TrackerLinks.swift` 1, `Views/Artist/LocalArtistSections.swift` 1
 
 Uses: Activity, CacheBook, CacheRow, Hashing, LRUCache, LRUCache.Eviction, Locked, Store, StoreDisk, StoreGone, StoreKey, StoreLoad, StoreLookup, StoreOrigin, StorePersistence, StoreRestore, Work
 
