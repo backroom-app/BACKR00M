@@ -250,6 +250,7 @@ Used by 44 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Art
 Not seen by the map (written by hand in `docs/API.md`):
 
 - the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
+- a cover replaced in place through Covers.keep / keepPicked keeps its old sort color (Covers.sortColor) until the colors cache forgets it (known edge, as before the door).
 - ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 - a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
 - Now Playing's backdrop textures (AppleBackdropView.BackdropTextures) still use ImageStore and ImageKey. Plan: a generation raised where BackdropEngine wipes its palette lists, key backdrop-<key>-<generation>, saved through Covers.made; do it after an iPhone build confirms the engine path (reviewer, Dec 12).
