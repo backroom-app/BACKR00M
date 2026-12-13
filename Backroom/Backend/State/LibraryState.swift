@@ -783,6 +783,7 @@ struct LibraryFiles: Sendable {
     let rescan: @MainActor @Sendable () async -> Void
     let sameRecordings: @MainActor @Sendable () -> SameRecordings?
     let soundVerdicts: @MainActor @Sendable () -> Int
+    let dropFileRows: @MainActor @Sendable () -> Void
     let duplicatePairs: @MainActor @Sendable () async -> LibraryDuplicatePairs
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void
@@ -819,6 +820,11 @@ extension LibraryState {
 
     func rescan() async {
         await writer.files.rescan()
+    }
+
+    func rebuildDatabase() async {
+        writer.files.dropFileRows()
+        await rescan()
     }
 
     func songsOnceLoaded() async -> [MediaItem] {

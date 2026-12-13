@@ -22,6 +22,7 @@ DatabaseStore is the disk layer behind `apply`. A downloaded file's tags go thro
 
 ## Files and loading (door functions)
 - `rescan()`: the one rescan. Waits for the first load; while a scan runs, one more full pass is queued and shared by every call made meanwhile.
+- `rebuildDatabase()`: Reload Library. Drops the saved rows of phone files (stream rows stay) and the file covers, then runs the one rescan before it returns. The drop is written in `LibraryFiles.disk` (Backend/Library/LibraryDisk.swift), the door's disk side, which `scripts/one-state.sh` reads as part of the door.
 - `songsOnceLoaded()`: every library song in list order, after the first load.
 - `isLoaded`, `isScanning`: the loader's own flags (the ones `songsOnceLoaded()` waits on and `rescan()` runs under), read through the door; a reader in `body` wakes on each change (the loader sends `.albumIndexChanged`, quietly at the first load). The first full load starts the first file scan itself, once (`FirstScan`, Core), so no screen has to ask.
 - `sameRecordings()`: groups of song ids that are one recording ([] before the first scan and while a scan runs). `copies(of:)`: each song's copies ("Also in"), read from the same groups: the members on another album that is not the same release, or [] for a song twice in one album. Both come from one `SameRecordings` answer (`VersionDuplicates.sameRecordings`, Core), worked out once per `contentVersion`, album index and sound verdict, and kept in LibraryState.

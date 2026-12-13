@@ -474,6 +474,8 @@ final class FileCalls: @unchecked Sendable {
     var searched: [String] = []
     var soundChecks = 0
     var recordingsAsked = 0
+    var dropped = 0
+    var droppedBeforeRescan = -1
     var heard = 0
 }
 
@@ -486,6 +488,7 @@ final class FileCalls: @unchecked Sendable {
             return SameRecordings(groups: [["a", "b"]], copies: ["a": [.init(sourceID: "b", albumTitle: "Two")]])
         },
         soundVerdicts: { calls.heard },
+        dropFileRows: { calls.dropped += 1; calls.droppedBeforeRescan = calls.rescans },
         duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
         archive: { songs in
             calls.archived += songs.map(\.id)
@@ -586,6 +589,9 @@ final class FileCalls: @unchecked Sendable {
     expect((try? state.replaceAudio(of: track("stays", "One"), with: URL(fileURLWithPath: "/tmp/new.m4a"))) == nil, "a failed swap throws")
     await settle()
     expect(calls.rescans == 2, "a failed swap does not rescan")
+    await state.rebuildDatabase()
+    expect(calls.dropped == 1 && calls.droppedBeforeRescan == 2 && calls.rescans == 3,
+           "Reload Library drops the file rows, then runs the one rescan before it returns: \(calls.dropped) \(calls.droppedBeforeRescan) \(calls.rescans)")
 
     state.apply(.albums([one, two]))
     let cover = URL(fileURLWithPath: "/Artwork/apple.jpg")
@@ -712,7 +718,7 @@ final class ArchiveCalls: @unchecked Sendable {
                           artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
     let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
     let doors = LibraryFiles(
-        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, soundVerdicts: files.soundVerdicts, duplicatePairs: files.duplicatePairs,
+        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, soundVerdicts: files.soundVerdicts, dropFileRows: files.dropFileRows, duplicatePairs: files.duplicatePairs,
         archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
         archived: { [newest] },
         archivedInfo: { file in
