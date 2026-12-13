@@ -569,7 +569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:197`
 - ListRowIDs: `Core/Shared/PagerPages.swift:16`
 
-### duration (12 types)
+### duration (13 types)
 
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
