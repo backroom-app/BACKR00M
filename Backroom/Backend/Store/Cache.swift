@@ -276,9 +276,15 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
 
     let name: String
     private let held: Locked<Held>
+    private let dropped: (@Sendable (Key) -> Void)?
 
-    init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent) {
+    init(_ name: String,
+         limit: Int,
+         costLimit: Int? = nil,
+         eviction: LRUCache<Key, Value>.Eviction = .leastRecent,
+         dropped: (@Sendable (Key) -> Void)? = nil) {
         self.name = name
+        self.dropped = dropped
         held = Locked(Held(memory: LRUCache(limit: limit, costLimit: costLimit, eviction: eviction)))
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -301,11 +307,11 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     }
 
     func put(_ value: Value, for key: Key, cost: Int = 0) {
-        held.withLock { $0.memory.set(value, for: key, cost: cost) }
+        tell(held.withLock { $0.memory.set(value, for: key, cost: cost) })
     }
 
     func update(_ key: Key, cost: Int = 0, _ change: (Value?) -> Value) {
-        held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) }
+        tell(held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) })
     }
 
     func value(_ key: Key, orMake make: () -> Value?) -> Value? {
@@ -316,19 +322,29 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     }
 
     func remove(_ key: Key) {
-        held.withLock { $0.memory.removeValue(forKey: key) }
+        let left = held.withLock { $0.memory.removeValue(forKey: key) }
+        if left { tell([key]) }
     }
 
     func removeAll() {
-        held.withLock { $0.memory.removeAll() }
+        tell(held.withLock { held in
+            let gone = dropped == nil ? [] : held.memory.keys
+            held.memory.removeAll()
+            return gone
+        })
     }
 
     func removeAll(where shouldRemove: (Key, Value) -> Bool) {
-        held.withLock { $0.memory.removeAll(where: shouldRemove) }
+        tell(held.withLock { $0.memory.removeAll(where: shouldRemove) })
     }
 
     var count: Int {
         held.withLock { $0.memory.count }
+    }
+
+    private func tell(_ gone: [Key]) {
+        guard let dropped else { return }
+        for key in gone { dropped(key) }
     }
 
     private var row: CacheRow {
