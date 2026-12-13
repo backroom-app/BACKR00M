@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
 | [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 3 | 8 | 28 | PlaybackRules, LoadingSong, ListenClock, ListenerFacingError, PlainReason, PlayFailureReport |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 9 | 27 | 143 | CatalogMerge, AlbumEditions, AppleArtistPage, ArtistPhotoRules, ApplePageCard, AlbumArtistTarget |
-| [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 25 | 72 | 745 | Design, SongLength, Notice, FavoriteSymbol, Hashing, ShareText |
+| [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 25 | 72 | 745 | Design, SongLength, Notice, CacheMisses, FavoriteSymbol, Hashing |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
 | [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 2 | 11 | 52 | StatsWindow, StatsDay, AlbumStats, ArtistStats, SongStats, StatsRanked |
 | [Core-Store](Core-Store.md) | `Backroom/Core/Store` | 2 | 2 | 7 | StableJSON, SealedPlace |
