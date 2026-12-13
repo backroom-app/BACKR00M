@@ -139,7 +139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (6 types)
+### keep (8 types)
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
@@ -147,6 +147,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
 
 ### of (9 types)
 

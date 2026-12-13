@@ -311,8 +311,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:159`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:75`
 
-### isCurrent (2 types)
+### isCurrent (3 types)
 
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:55`
 - SongCover: `Core/Artwork/SongCover.swift:87`
 - Work.Lane: `Backend/Work/Work.swift:35`
 
@@ -339,7 +340,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### latest (4 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:374`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`

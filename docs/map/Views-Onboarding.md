@@ -591,7 +591,6 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rules (14 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - LongPressTip: `Views/Onboarding/Tips.swift:77`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:70`
@@ -602,6 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:19`
 - QualityTip: `Views/Onboarding/Tips.swift:91`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:33`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:11`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:98`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:84`
 
