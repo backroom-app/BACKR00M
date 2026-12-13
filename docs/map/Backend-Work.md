@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:45`
+- CoverColors: `Backend/Library/CoverColors.swift:75`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -173,8 +173,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
-### value (16 types)
+### value (17 types)
 
+- CoverColorsVersion: `Backend/Library/CoverColors.swift:7`
 - LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`

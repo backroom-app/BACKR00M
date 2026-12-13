@@ -1,4 +1,11 @@
+import Observation
 import UIKit
+
+@MainActor
+@Observable
+final class CoverColorsVersion {
+    fileprivate(set) var value = 0
+}
 
 @MainActor
 final class CoverColors: ObservableObject {
@@ -13,6 +20,10 @@ final class CoverColors: ObservableObject {
         discardAfter: .infinity
     ))
     private var warming: Task<Void, Never>?
+    private var pending: [URL] = []
+    private var unreadable: Set<String> = []
+    private var flushing: Task<Void, Never>?
+    let observed = CoverColorsVersion()
 
     func shade(for url: URL?) -> CoverShade? {
         guard let url, url.isFileURL else { return nil }
@@ -30,14 +41,33 @@ final class CoverColors: ObservableObject {
         let previous = warming
         warming = Task {
             await previous?.value
+            var found = false
             for path in fresh {
-                _ = try? await store.value(path) { _ in
+                let shade = try? await store.value(path) { _ in
                     guard let shade = await Work.background(.utility, { Self.read(path) }) else { throw StoreGone() }
                     return shade
                 }
+                if shade == nil { unreadable.insert(path) } else { found = true }
             }
+            guard found else { return }
             version += 1
+            observed.value = version
         }
+    }
+
+    func shadeWarming(_ url: URL?) -> CoverShade? {
+        if let shade = shade(for: url) { return shade }
+        guard let url, url.isFileURL, !unreadable.contains(url.path) else { return nil }
+        pending.append(url)
+        if flushing == nil {
+            flushing = Task {
+                let urls = pending
+                pending = []
+                flushing = nil
+                warm(urls)
+            }
+        }
+        return nil
     }
 
     private nonisolated static let side = 24
