@@ -48,11 +48,11 @@ Uses: CoverColorsVersion, CoverShade, Covers, Store, StoreGone, StorePolicy, Wor
 
 - `static let shared` (Backend/Library/CoverColors.swift:12)
 - `private(set) var version` (Backend/Library/CoverColors.swift:14)
-- `let observed` (Backend/Library/CoverColors.swift:26)
-- `func shade(for url: URL?) -> CoverShade?` (Backend/Library/CoverColors.swift:28)
-- `func warm(_ urls: [URL?])` (Backend/Library/CoverColors.swift:33)
-- `func shadeWarming(_ url: URL?) -> CoverShade?` (Backend/Library/CoverColors.swift:58)
-- `nonisolated static func read(_ path: String) -> CoverShade?` (Backend/Library/CoverColors.swift:75)
+- `let observed` (Backend/Library/CoverColors.swift:27)
+- `func shade(for url: URL?) -> CoverShade?` (Backend/Library/CoverColors.swift:29)
+- `func warm(_ urls: [URL?])` (Backend/Library/CoverColors.swift:34)
+- `func shadeWarming(_ url: URL?) -> CoverShade?` (Backend/Library/CoverColors.swift:62)
+- `nonisolated static func read(_ path: String) -> CoverShade?` (Backend/Library/CoverColors.swift:80)
 
 ### CoverColorsVersion (class)
 
@@ -1382,7 +1382,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:75`
+- CoverColors: `Backend/Library/CoverColors.swift:80`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -1591,7 +1591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shade (3 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
-- CoverColors: `Backend/Library/CoverColors.swift:28`
+- CoverColors: `Backend/Library/CoverColors.swift:29`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### shelf (4 types)
@@ -1804,7 +1804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:33`
+- CoverColors: `Backend/Library/CoverColors.swift:34`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
