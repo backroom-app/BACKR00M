@@ -5,39 +5,6 @@ enum MediaGrid {
     static let gap: CGFloat = Design.Space.l
 }
 
-@MainActor
-final class LibraryListsMemo {
-    static let shared = LibraryListsMemo()
-
-    private let artistLookups = VersionedMemo<LibraryArtistLookup>()
-    private let artistIndexes = VersionedMemo<ArtistSongIndex>()
-    private let recentQueue = VersionedMemo<[MediaItem]>()
-
-    private init() {}
-
-    func recentAlbums(_ state: LibraryState) -> [LocalAlbum] {
-        state.recentlyAddedAlbums()
-    }
-
-    func recentSongs(_ state: LibraryState) -> [MediaItem] {
-        recentQueue.value(version: state.contentVersion) {
-            recentAlbums(state).flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
-        }
-    }
-
-    func artistLookup(_ state: LibraryState) -> LibraryArtistLookup {
-        artistLookups.value(version: state.contentVersion) { LibraryArtistLookup.make(state) }
-    }
-
-    func artistIndex(_ state: LibraryState) -> ArtistSongIndex {
-        artistIndexes.value(version: state.contentVersion) { artistLookup(state).matchIndex() }
-    }
-
-    func artists(_ state: LibraryState) -> [LibraryArtistRow] {
-        state.artists()
-    }
-}
-
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
 // LibraryView's nav rows, which were dead buttons. The reference app's Library tab
 // owns these lists; every one here is the real library view of its section,
@@ -177,7 +144,7 @@ struct LibraryAlbumsView: View {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
     private var shownAlbums: [LocalAlbum] {
-        state.albums(sortedBy: albumSort.wrappedValue, customOrder: albumOrderRaw)
+        state.albums(sortedBy: albumSort.wrappedValue, customOrder: AlbumOrder.decode(albumOrderRaw))
     }
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
@@ -268,7 +235,6 @@ struct LibraryAlbumsView: View {
                 })
             }
         }
-        .task(id: state.contentVersion) { state.warmAlbumColors() }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
