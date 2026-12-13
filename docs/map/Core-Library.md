@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 57 types, 237 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Views-Library (23), Backend-State (22), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (33), Backend-State (22), Views-Library (21), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1).
 
 ## Files
 
@@ -60,7 +60,7 @@ Used by 1 files: `Backend/State/LibraryState.swift` 2
 
 Declared: `Core/Library/AlbumOrder.swift:122`; extended: `Core/Library/AlbumOrder.swift:206`, `Core/Library/AlbumOrder.swift:217`
 
-Used by 6 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryAlbumOrdering.swift` 6, `Views/Library/LibraryListsView.swift` 2
+Used by 6 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 6, `Views/Library/LibraryListsView.swift` 3
 
 Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverShade
 
@@ -184,7 +184,7 @@ Uses: EmptiedFolder, LibraryArchive, LibraryImport, MediaItem
 
 Declared: `Core/Library/ArtistCredits.swift:3`; extended: `Backend/Library/MediaLibrary.swift:31`
 
-Used by 9 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/State/LibraryStateFiles.swift` 1, `Backend/State/LibraryStateLists.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/LocalArtistSections.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
+Used by 8 files: `Backend/Albums/AlbumMergeSuggestions.swift` 1, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/State/LibraryStateFiles.swift` 1, `Backend/State/LibraryStateLists.swift` 2, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3
 
 Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, AlbumVersions, CatalogMerge, Covers, DatabaseStore, DatabaseStore.TagOverride, DownloadNames, DownloadedVideos, FirstScan, LaunchProbe, LibraryAlbumIndex, LibraryFirstScreen, LibraryLists, LibraryScanner, LibraryState, LocalAlbum, Locked, MediaItem, MediaLibrary, MediaLibrary.DuplicateCandidates, MediaLibrary.DuplicateCopy, Notice, SameRecording, ScanProgressList, ScanQueue, TagOverrideMatch, TouchLog, TrackOrder, VersionDuplicates, Work
 
@@ -355,7 +355,7 @@ Uses: ArchivedSong, EmptiedFolder, LibraryImport, MediaItem
 
 Declared: `Core/Library/LibraryLists.swift:20`
 
-Used by 2 files: `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryListsView.swift` 1
+Used by 1 files: `Backend/State/LibraryStateLists.swift` 2
 
 Uses: LibraryLists, LibrarySongSort, MediaItem
 
@@ -442,7 +442,7 @@ Uses: ArchivedSong, EmptiedFolder, LibraryArchive, MediaItem, Notice
 
 Declared: `Core/Library/LibraryLists.swift:26`
 
-Used by 3 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateLists.swift` 1
+Used by 3 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 2, `Backend/State/LibraryStateLists.swift` 2
 
 Uses: LibraryArtistRow, LibrarySongSort, MediaItem
 
@@ -746,7 +746,7 @@ Uses: MediaItem
 
 Declared: `Core/Library/VersionedMemo.swift:4`
 
-Used by 4 files: `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 2, `Views/Library/LibraryListsView.swift` 3, `Views/Search/SearchGenres.swift` 1
+Used by 3 files: `Backend/State/LibraryState.swift` 1, `Backend/State/LibraryStateLists.swift` 6, `Views/Search/SearchGenres.swift` 1
 
 - `func value(version current: Int, key: String = "", build: () -> Value) -> Value` (Core/Library/VersionedMemo.swift:8)
 - `func peek(version current: Int, key: String = "") -> Value?` (Core/Library/VersionedMemo.swift:19)
@@ -811,7 +811,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumArtistName (5 types)
 
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:90`
+- ArtistSongIndex.Song: `Backend/State/LibraryArtistIndex.swift:7`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:26`
 - FileTags: `Core/Library/FileTags.swift:7`
 - MediaItem: `Core/Models/MusicModels.swift:27`
@@ -838,7 +838,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:363`
+- LibraryState: `Backend/State/LibraryState.swift:358`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -877,7 +877,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artistName (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:70`
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- ArtistSongIndex.Song: `Backend/State/LibraryArtistIndex.swift:6`
 - ArtistStats: `Core/Stats/PlayStats.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
 - FileTags: `Core/Library/FileTags.swift:5`
@@ -1004,7 +1004,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### entry (2 types)
 
 - FavoritesFile: `Core/Library/FavoritesFile.swift:9`
-- PinnedTile: `Views/Library/LibraryHome.swift:326`
+- PinnedTile: `Views/Library/LibraryHome.swift:324`
 
 ### failed (6 types)
 
@@ -1092,8 +1092,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:779`
-- LibraryState: `Backend/State/LibraryState.swift:808`
+- LibraryFiles: `Backend/State/LibraryState.swift:774`
+- LibraryState: `Backend/State/LibraryState.swift:803`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isOn (5 types)
@@ -1225,7 +1225,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:781`
+- LibraryFiles: `Backend/State/LibraryState.swift:776`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### localID (2 types)
@@ -1372,7 +1372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
 - LRUCache: `Core/Shared/LRUCache.swift:34`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:108`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
 - Shelf: `Backend/Store/Cache.swift:299`
 - Store: `Backend/Store/Cache.swift:101`
@@ -1542,7 +1542,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
@@ -1565,7 +1565,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:332`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -1593,15 +1593,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
-- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
-- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:929`
+- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryState.swift:924`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
