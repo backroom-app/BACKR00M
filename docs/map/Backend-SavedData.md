@@ -318,8 +318,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:324`
-- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- Shelf: `Backend/Store/Cache.swift:360`
+- StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
 ### removeAll (6 types)
@@ -328,8 +328,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
-- Shelf: `Backend/Store/Cache.swift:329`, `Backend/Store/Cache.swift:337`
-- StoreDisk: `Backend/Store/StoreDisk.swift:57`
+- Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
+- StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
 ### report (3 types)
 
@@ -371,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
-- Shelf: `Backend/Store/Cache.swift:313`
+- Shelf: `Backend/Store/Cache.swift:349`
 
 ### value (17 types)
 
@@ -384,10 +384,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:297`, `Backend/Store/Cache.swift:317`
+- Shelf: `Backend/Store/Cache.swift:333`, `Backend/Store/Cache.swift:353`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:115`
+- Store: `Backend/Store/Cache.swift:116`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -407,5 +407,5 @@ Names declared here that other types declare too. Check whether one of them alre
 ### write (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
-- StoreDisk: `Backend/Store/StoreDisk.swift:32`
+- StoreDisk: `Backend/Store/StoreDisk.swift:33`
 - Work.Lane: `Backend/Work/Work.swift:39`
