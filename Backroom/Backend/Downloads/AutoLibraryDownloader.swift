@@ -8,7 +8,7 @@ final class AutoLibraryDownloader {
 
     private var task: Task<Void, Never>?
     private var runID = 0
-    private var pendingKick: Task<Void, Never>?
+    private let kicks = Work.debounce(after: .milliseconds(1500))
     private var bag = Set<AnyCancellable>()
     private var started = false
     private var skipUntilRetry = Set<String>()
@@ -51,7 +51,7 @@ final class AutoLibraryDownloader {
     }
 
     private func stop() {
-        pendingKick?.cancel()
+        kicks.cancel()
         task?.cancel()
         task = nil
         runID += 1
@@ -76,10 +76,8 @@ final class AutoLibraryDownloader {
 
     private func kick() {
         guard ModSettings.shared.autoDownloadLibrary else { return }
-        pendingKick?.cancel()
-        pendingKick = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 1_500_000_000)
-            guard !Task.isCancelled, let self, self.task == nil else { return }
+        kicks.call { [weak self] in
+            guard let self, self.task == nil else { return }
             self.runID += 1
             let mine = self.runID
             self.task = Task { [weak self] in

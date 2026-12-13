@@ -23,6 +23,10 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Library: `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments` — the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 - Library: `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey` — plain value rules every screen shares, not the library's state
 - Library: `PlayHistoryStore`, `PlayHistoryEntry` — History's (parked)
+- Library: `LibraryPin`, `LibraryPinKind`, `LibraryPinList` — Core value rules for the home pins (limit 8, pin, unpin, reorder, history); the pins themselves are a home-layout setting, not library data (reviewer, Dec 12)
+- Library: `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader` — Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
+- Library: `PageDotsPlacement` — where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
+- Library: `VersionedMemo` — the shared memo rule CLAUDE.md names for "did the list change" memos
 
 ## Not seen by the map
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
@@ -34,9 +38,12 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
+Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
 Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers
+- Waiting a set time: `Work.debounce(after:)` (a `Debounce`: the last call runs after a quiet period, an overtaken or cancelled call never runs) and `Work.retry(waits:_:)` (tries again after each wait, stops on success) are the only waits; `Task.sleep` stays banned outside Work. Neither is for waiting until something happens: use the real signal or `Work.value(of:within:)`.
+- Left on the no_task_sleep baseline, named: WorkActivity's publish throttle (a throttle measured from refresh(), which watch() also calls); PlaybackCoordinator's preload retry (a per-song try count kept across pumps, cleared on foreground, with four outcomes). Visual timings (marquee rest, tap pulse, tour press mark, the album's Added mark) stay until each moves to an animation delay or completion.
 - Off the main thread: `Work.background` (awaited), `Work.later` (fire and forget), `Work.io` (one serial lane for disk writes). A time limit: `Work.deadline`, or `Work.value(of:within:)` for a task that cannot be cancelled. A wait for a signal: `Work.Latch`.
 - Back to the main thread: from code that is not async and does not wait, `Work.onMain { }` (always later, never inline, in order with every other main-queue job); from async code that waits for the answer, `await MainActor.run`. Combine: `.receive(on: Work.main)`.
 - Which hops are `Work.onMain`: every `Task { @MainActor in }` whose body has no `await` and whose Task is not kept, returned, cancelled or awaited. Both run later, never inline; `Work.onMain` keeps send order (main-queue order), a `Task { @MainActor }` does not, so a moved site that relies on running after a Task it started just before is checked by hand. Stays a `Task { @MainActor in }`: a body that awaits, or a Task that is kept or cancelled. Stays `await MainActor.run`: async code that waits for or uses the answer, also as the last line of a `Work.later` body. One answer per edge: the `if Thread.isMainThread { MainActor.assumeIsolated } else { ... }` shape keeps its inline branch and its else is `Work.onMain`; a body that captures a non-Sendable value (an `AVPlayer`, an `AVPlayerItem`) stays a Task until an iPhone build shows `Work.onMain` takes it (mac-owed); a KVO change is read into a local first; a hop inside a Timer callback is `Work.onMain`; Debug launch hooks that only start a `Task { play }` stay. Held by review only (Swift cannot stop a closure attribute).

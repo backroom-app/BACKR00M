@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (7), Views-Settings (4), Backend-Support (3), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Downloads (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Backend-Library (4), Views-Settings (4), Backend-Support (3), Backend-Duplicates (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Downloads (1), Core-Library (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -92,13 +92,13 @@ Uses: ArtworkView, Design, Design.List, Design.Page, Design.Space, DuplicateCard
 
 ### QueueFileRows (struct)
 
-Declared: `Views/QueueTab/QueueFileRows.swift:8`
+Declared: `Views/QueueTab/QueueFileRows.swift:7`
 
 Used by 1 files: `Views/QueueTab/QueueTabView.swift` 1
 
-Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArtworkManagerView, Covers, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryScanner, LibraryScanner.ArchivedAudioFile, LibraryState, LocalAlbum, MediaItem, MediaLibrary, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
+Uses: AlbumMergeSuggestions, AlbumMergerView, ArchiveView, ArchivedSong, ArtworkManagerView, Covers, DatabaseStore, Design, Design.Space, DestructiveButton, DirectoryListingView, DuplicateLibrary, DuplicatesView, LibraryState, LocalAlbum, MediaItem, RowChevron, StatsLook, StatsRow, TrailingSwipeMarker.View, Work
 
-- `var body: some View` (Views/QueueTab/QueueFileRows.swift:18)
+- `var body: some View` (Views/QueueTab/QueueFileRows.swift:16)
 
 ### QueueTabView (struct)
 
@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -176,7 +176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:263`
+- LibraryState: `Backend/State/LibraryState.swift:266`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -184,5 +184,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
 - SocialListener: `Views/Social/SocialSample.swift:153`
-- StatsDay: `Views/Stats/StatsGraph.swift:16`
+- StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
