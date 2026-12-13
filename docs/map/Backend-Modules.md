@@ -446,7 +446,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:662`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:654`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -507,11 +507,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:15`
 
-### remove (14 types)
+### remove (15 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- LibraryState: `Backend/State/LibraryStateFiles.swift:17`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -555,7 +556,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:787`
-- LibraryState: `Backend/State/LibraryState.swift:885`
+- LibraryState: `Backend/State/LibraryState.swift:881`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
@@ -581,7 +582,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:661`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
