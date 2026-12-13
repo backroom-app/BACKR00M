@@ -131,7 +131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:277`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
