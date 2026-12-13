@@ -157,6 +157,15 @@ enum AlbumDownloads {
         LibraryState.shared.downloads
     }
 
+    @discardableResult
+    nonisolated static func forget(ids: [String], moved: [URL]) -> [MediaItem] {
+        let paths = moved.map(\.path)
+        let all = ids + paths.flatMap(OfflineDownloadManager.remoteIDs(forLocalPath:))
+        for id in all { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        for path in paths { OfflineDownloadManager.forgetDownload(localPath: path) }
+        return OfflineDownloadManager.takeRetiredStreamRows(matching: all)
+    }
+
     static var batchLine: String? {
         LibraryState.shared.downloadLine
     }
