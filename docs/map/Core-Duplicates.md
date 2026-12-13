@@ -185,8 +185,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:42`
-- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:28`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### keeping (2 types)
 
@@ -217,7 +217,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
-### shown (24 types)
+### shown (23 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
@@ -236,7 +236,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:32`
 - SocialSchoolList: `Views/Social/SocialProfile.swift:675`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`

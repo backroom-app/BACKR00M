@@ -313,7 +313,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isCurrent (3 types)
 
-- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:55`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:58`
 - SongCover: `Core/Artwork/SongCover.swift:87`
 - Work.Lane: `Backend/Work/Work.swift:35`
 

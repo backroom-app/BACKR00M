@@ -71,6 +71,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var asks = NewestByKey<Key>()
     private var notSaved: Set<Key> = []
     private var restores = NewestByKey<Key>()
+    private var adoptions: [URL: Task<Void, Never>] = [:]
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
@@ -198,6 +199,32 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         guard policy.persistence == .disk else { return }
         let disk = disk
         Work.io.write { disk.removeAll() }
+    }
+
+    func adopt<Old: Decodable & Sendable>(_ file: URL,
+                                          backup: URL,
+                                          as _: Old.Type,
+                                          entries: @escaping @Sendable (Old) -> [Key: Value]) async {
+        let running = adoptions[file] ?? Task { await moveIn(file, backup, entries) }
+        adoptions[file] = running
+        await running.value
+    }
+
+    private func moveIn<Old: Decodable & Sendable>(_ file: URL,
+                                                   _ backup: URL,
+                                                   _ entries: @escaping @Sendable (Old) -> [Key: Value]) async {
+        let found = await Work.io.read { () -> [Key: Value] in
+            guard let data = try? Data(contentsOf: file),
+                  let old = try? JSONDecoder().decode(Old.self, from: data) else { return [:] }
+            return entries(old)
+        }
+        for (key, value) in found where memory.peek(key) == nil {
+            keep(value, for: key)
+        }
+        Work.io.write {
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.removeItem(at: backup)
+        }
     }
 
     private func isFresh(_ entry: Entry) -> Bool {

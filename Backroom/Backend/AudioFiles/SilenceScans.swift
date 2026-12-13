@@ -13,10 +13,11 @@ enum SilenceScans {
         var result: SilenceTrimmer.TrimResult {
             SilenceTrimmer.TrimResult(headCut: headCut, tailCut: tailCut, duration: duration)
         }
+    }
 
-        func matches(size: Int, modifiedAt mtime: Double) -> Bool {
-            fileSize == size && modifiedAt == mtime
-        }
+    private struct Stamp: Equatable, Sendable {
+        let size: Int
+        let modifiedAt: Double
     }
 
     private static let scans = Store<String, Saved>(StorePolicy(
@@ -26,55 +27,47 @@ enum SilenceScans {
         isFresh: { _, _ in true },
         discardAfter: .infinity
     ))
-    private static var touched: Set<String> = []
-    private static var adoption: Task<Void, Never>?
 
-    static func shown(for url: URL) -> SilenceTrimmer.TrimResult? {
-        valid(scans.cached(url.path).value, for: url)
-    }
-
-    static func saved(for url: URL) async -> SilenceTrimmer.TrimResult? {
+    static func results(for urls: [URL]) async -> [URL: SilenceTrimmer.TrimResult] {
         await adopted()
-        let saved = await scans.restore(url.path)
-        return valid(saved, for: url)
+        var saved: [URL: Saved] = [:]
+        for url in urls {
+            if let found = await scans.restore(url.path) { saved[url] = found }
+        }
+        let files = Array(saved.keys)
+        let stamps = await Work.io.read { Dictionary(uniqueKeysWithValues: files.map { ($0, stamp($0)) }) }
+        return saved.reduce(into: [:]) { found, pair in
+            let file = Stamp(size: pair.value.fileSize, modifiedAt: pair.value.modifiedAt)
+            if stamps[pair.key] == file { found[pair.key] = pair.value.result }
+        }
     }
 
-    static func keep(_ result: SilenceTrimmer.TrimResult, for url: URL) {
-        let file = stamp(url)
-        touched.insert(url.path)
+    static func keep(_ result: SilenceTrimmer.TrimResult, for url: URL) async {
+        await adopted()
+        let file = await Work.io.read { stamp(url) }
         scans.put(Saved(headCut: result.headCut, tailCut: result.tailCut, duration: result.duration,
                         fileSize: file.size, modifiedAt: file.modifiedAt, rules: SilenceTrimmer.rulesVersion),
                   for: url.path)
     }
 
-    static func forget(_ url: URL) {
-        touched.insert(url.path)
+    static func forget(_ url: URL) async {
+        await adopted()
         scans.invalidate(url.path)
     }
 
-    static func isCurrent(_ saved: Saved) -> Bool {
+    nonisolated static func isCurrent(_ saved: Saved) -> Bool {
         saved.rules == SilenceTrimmer.rulesVersion
     }
 
-    private static func valid(_ saved: Saved?, for url: URL) -> SilenceTrimmer.TrimResult? {
-        guard let saved else { return nil }
-        let file = stamp(url)
-        return saved.matches(size: file.size, modifiedAt: file.modifiedAt) ? saved.result : nil
-    }
-
-    private static func stamp(_ url: URL) -> (size: Int, modifiedAt: Double) {
+    private nonisolated static func stamp(_ url: URL) -> Stamp {
         let attrs = try? FileManager.default.attributesOfItem(atPath: url.path)
-        return (attrs?[.size] as? Int ?? -1,
-                (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
+        return Stamp(size: attrs?[.size] as? Int ?? -1,
+                     modifiedAt: (attrs?[.modificationDate] as? Date)?.timeIntervalSince1970 ?? -1)
     }
 
     private static func adopted() async {
-        let running = adoption ?? Task {
-            await scans.adoptSavedFile("Silence Cache.json") { path, saved in
-                !touched.contains(path) && isCurrent(saved)
-            }
+        await scans.adoptSavedFile("Silence Cache.json", as: [String: Saved].self) { old in
+            old.filter { isCurrent($0.value) }
         }
-        adoption = running
-        await running.value
     }
 }
