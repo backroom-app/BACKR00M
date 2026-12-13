@@ -7,9 +7,7 @@ extension LibraryState {
 
     func shown(_ items: [MediaItem]) -> [SongShown] {
         let player = MusicBackend.shared.player
-        let copies = MediaLibrary.shared.duplicateCopies(of: items).mapValues { found in
-            found.map { VersionDuplicates.Copy(sourceID: $0.sourceID, albumTitle: $0.albumTitle) }
-        }
+        let copies = copies(of: items)
         let clean = CleanLibrary.shared
         return SongShown.list(
             items,
