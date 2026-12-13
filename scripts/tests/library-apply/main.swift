@@ -473,13 +473,19 @@ final class FileCalls: @unchecked Sendable {
     var isScanning = false
     var searched: [String] = []
     var soundChecks = 0
+    var recordingsAsked = 0
+    var heard = 0
 }
 
 @MainActor func runFiles() async {
     let calls = FileCalls()
     let files = LibraryFiles(
         isLoaded: { calls.isLoaded }, isScanning: { calls.isScanning },
-        loaded: { calls.loaded = true }, rescan: { calls.rescans += 1 }, sameRecordings: { [["a", "b"]] },
+        loaded: { calls.loaded = true }, rescan: { calls.rescans += 1 }, sameRecordings: {
+            calls.recordingsAsked += 1
+            return SameRecordings(groups: [["a", "b"]], copies: ["a": [.init(sourceID: "b", albumTitle: "Two")]])
+        },
+        soundVerdicts: { calls.heard },
         duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
         archive: { songs in
             calls.archived += songs.map(\.id)
@@ -526,7 +532,16 @@ final class FileCalls: @unchecked Sendable {
            "library search is the disk's own search, handed the text as typed: \(calls.searched) \(hits.map(\.id))")
     let loaded = await state.songsOnceLoaded()
     expect(calls.loaded && loaded.map(\.id) == ["a", "stays", "b"], "songs once loaded waits for the load, then lists every song in list order: \(loaded.map(\.id))")
+    expect(state.sameRecordings().isEmpty && state.copies(of: [track("a", "One")]).isEmpty && calls.recordingsAsked == 0,
+           "while a scan runs no song is a copy of another")
+    calls.isScanning = false
     expect(state.sameRecordings() == [["a", "b"]], "same recordings come from the one disk answer")
+    expect(state.copies(of: [track("a", "One"), track("stays", "One")]) == ["a": [.init(sourceID: "b", albumTitle: "Two")]],
+           "a song's copies come from the same answer as its recording group")
+    expect(calls.recordingsAsked == 1, "groups and copies are one answer, worked out once per library version: \(calls.recordingsAsked)")
+    calls.heard += 1
+    _ = state.copies(of: [track("a", "One")])
+    expect(calls.recordingsAsked == 2, "a new sound verdict works the answer out again: \(calls.recordingsAsked)")
     let held = state.libraryAlbum(holding: [track("b", "Two")])
     expect(held.inLibrary && held.album?.id == "album.two", "songs the library holds open the album that holds them")
     let stream = MediaItem(id: "saved-stream", title: "b", artistName: "Artist", albumTitle: "Two", albumArtistName: nil, duration: nil,
@@ -697,7 +712,7 @@ final class ArchiveCalls: @unchecked Sendable {
                           artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
     let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
     let doors = LibraryFiles(
-        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, duplicatePairs: files.duplicatePairs,
+        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, soundVerdicts: files.soundVerdicts, duplicatePairs: files.duplicatePairs,
         archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
         archived: { [newest] },
         archivedInfo: { file in
