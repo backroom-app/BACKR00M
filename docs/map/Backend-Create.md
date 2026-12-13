@@ -733,7 +733,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
 - CreateService: `Backend/Create/CreateService.swift:432`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:172`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### trackCount (3 types)
 
