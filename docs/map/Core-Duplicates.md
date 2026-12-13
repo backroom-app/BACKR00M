@@ -78,8 +78,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
-- LibraryFiles: `Backend/State/LibraryState.swift:782`
-- LibraryState: `Backend/State/LibraryState.swift:833`
+- LibraryFiles: `Backend/State/LibraryState.swift:786`
+- LibraryState: `Backend/State/LibraryState.swift:859`
 
 ### archiveCount (2 types)
 
@@ -89,7 +89,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archived (2 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:80`
-- LibraryFiles: `Backend/State/LibraryState.swift:785`
+- LibraryFiles: `Backend/State/LibraryState.swift:789`
 
 ### automatic (3 types)
 
@@ -152,7 +152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:56`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
-### groups (7 types)
+### groups (8 types)
 
 - AlbumSection: `Backend/Models/Models.swift:146`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
@@ -161,6 +161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
 
 ### ids (5 types)
 

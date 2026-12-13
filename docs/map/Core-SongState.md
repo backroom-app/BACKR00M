@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:303`
+- LibraryState: `Backend/State/LibraryState.swift:305`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -169,11 +169,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
-### copies (3 types)
+### copies (4 types)
 
-- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
+- LibraryState: `Backend/State/LibraryState.swift:837`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
 
 ### copy (3 types)
 
@@ -215,7 +216,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:327`
+- LibraryState: `Backend/State/LibraryState.swift:329`
 - SongShown: `Core/SongState/SongState.swift:44`
 
 ### length (4 types)
@@ -259,7 +260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:416`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:476`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:443`
-- LibraryState: `Backend/State/LibraryState.swift:354`
+- LibraryState: `Backend/State/LibraryState.swift:356`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)
