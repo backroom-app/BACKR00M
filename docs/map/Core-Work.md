@@ -1,14 +1,26 @@
 # Core-Work
 
-Folder `Backroom/Core/Work`: 1 files, 4 types, 7 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Work`: 3 files, 6 types, 11 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Work (2).
+Its types are used from: Backend-Work (4).
 
 ## Files
 
+- `Core/Work/Debounce.swift`: Debounce
 - `Core/Work/Newest.swift`: NewestAnswer, NewestAnswer.Ticket, NewestAnswerByKey, NewestAnswerByKey.Ticket
+- `Core/Work/Retry.swift`: Retry
 
 ## Types
+
+### Debounce (class)
+
+Declared: `Core/Work/Debounce.swift:4`
+
+Used by 1 files: `Backend/Work/Waits.swift` 2
+
+- `init(after quiet: Duration, sleep: Sleep)` (Core/Work/Debounce.swift:12)
+- `func call(_ body: () async -> Void)` (Core/Work/Debounce.swift:17)
+- `func cancel()` (Core/Work/Debounce.swift:31)
 
 ### NewestAnswer (struct)
 
@@ -51,9 +63,28 @@ Used by: not traced (another type has the same name).
 
 Uses: NewestAnswer
 
+### Retry (enum)
+
+Declared: `Core/Work/Retry.swift:3`
+
+Used by 1 files: `Backend/Work/Waits.swift` 1
+
+- `static func run( waits: [Duration], isolation: isolated (any Actor)? = #isolation, sleep: Sleep, _ body: () async -> Bool ) async -> Bool` (Core/Work/Retry.swift:6)
+
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### cancel (8 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
+- AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
+- Debounce: `Core/Work/Debounce.swift:31`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
+- LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
 
 ### forget (6 types)
 
@@ -66,7 +97,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### holds (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:326`
+- LibraryState: `Backend/State/LibraryState.swift:325`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 - NewestAnswerByKey: `Core/Work/Newest.swift:48`
 
@@ -86,3 +117,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
+
+### run (12 types)
+
+- AMRFileListDump: `App/BackroomApp.swift:307`
+- BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:15`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
+- FrameDriver: `Views/Shared/SwipePager.swift:352`
+- PageSlideDriver: `Views/Shared/SwipePager.swift:155`
+- PausingClock: `Core/Create/PausingClock.swift:11`
+- Retry: `Core/Work/Retry.swift:6`
+- SongMenu: `Views/Shared/SongMenu.swift:10`
+- Toast.Action: `Views/Shared/Toast.swift:14`
