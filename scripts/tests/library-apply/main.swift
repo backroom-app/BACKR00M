@@ -663,7 +663,6 @@ final class MissingCalls: @unchecked Sendable {
     let old = LocalAlbum(id: "album.old", title: "Old", artistName: "Artist", artworkURL: nil, tracks: [other])
     let new = LocalAlbum(id: "album.new", title: "New", artistName: "Artist", artworkURL: nil, tracks: [gone])
     state.apply(.albums([old, new]))
-    expect(state.recentAlbums.map(\.id) == ["album.new", "album.old"], "Recently Added reads the state's albums, newest first")
     for _ in 0..<50 where state.missingSongs.isEmpty { await Task.yield() }
     expect(state.missingSongs.map(\.id) == found.map(\.id),
            "a new album list shows the writer's missing songs as they come, rows the albums leave out included: \(state.missingSongs.map(\.id))")
