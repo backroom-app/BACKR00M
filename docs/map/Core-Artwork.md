@@ -1,10 +1,10 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 5 files, 12 types, 86 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 6 files, 13 types, 90 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (21), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Shared (1).
+Its types are used from: Backend-Artwork (22), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Shared (1).
 
 ## Files
 
@@ -12,6 +12,7 @@ Its types are used from: Backend-Artwork (21), Backend-Playback (1), Backend-Sta
 - `Core/Artwork/FolderTrim.swift`: FolderTrim, FolderTrim.Entry
 - `Core/Artwork/PictureAddress.swift`: PictureAddress
 - `Core/Artwork/RegistryPrune.swift`: RegistryPrune
+- `Core/Artwork/SizePick.swift`: SizePick
 - `Core/Artwork/SongCover.swift`: SongCover, SongCover.Art, SongCover.Facts, SongCover.Shown
 
 ## Types
@@ -146,6 +147,17 @@ Used by 1 files: `Backend/Artwork/ArtworkStore.swift` 2
 - `static func keepingLive<Value>(_ registry: [String: Value], liveKeys: Set<String>) -> [String: Value]` (Core/Artwork/RegistryPrune.swift:4)
 - `static func listed(_ keys: some Sequence<String>, withRows: Set<String>) -> [String]` (Core/Artwork/RegistryPrune.swift:9)
 
+### SizePick (struct)
+
+Declared: `Core/Artwork/SizePick.swift:3`
+
+Used by 1 files: `Backend/Artwork/ImageStore.swift` 3
+
+- `let size: Int?` (Core/Artwork/SizePick.swift:4)
+- `let gone: [Int]` (Core/Artwork/SizePick.swift:5)
+- `static func largest(_ sizes: some Sequence<Int>, has: (Int) -> Bool) -> SizePick` (Core/Artwork/SizePick.swift:7)
+- `static func first(_ sizes: some Sequence<Int>, next: (Set<Int>) -> Int?, has: (Int) -> Bool) -> SizePick` (Core/Artwork/SizePick.swift:11)
+
 ### SongCover (enum)
 
 Declared: `Core/Artwork/SongCover.swift:3`
@@ -259,7 +271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### canDecode (2 types)
 
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:13`
-- ImageStore: `Backend/Artwork/ImageStore.swift:342`
+- ImageStore: `Backend/Artwork/ImageStore.swift:332`
 
 ### changes (4 types)
 
@@ -319,6 +331,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:6`
 - SameRecording: `Backend/Albums/AlbumVersions.swift:165`
 - SongCover: `Core/Artwork/SongCover.swift:65`
+
+### largest (2 types)
+
+- ImageStore: `Backend/Artwork/ImageStore.swift:150`
+- SizePick: `Core/Artwork/SizePick.swift:7`
 
 ### latest (4 types)
 
@@ -418,7 +435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
-### size (22 types)
+### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -439,6 +456,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- SizePick: `Core/Artwork/SizePick.swift:4`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
