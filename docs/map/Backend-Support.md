@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Support`: 11 files, 27 types, 158 members (not private)
 
 Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: Backend-Artwork (6), App (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -189,7 +189,7 @@ Uses: BoundedIntake, Locked
 
 Declared: `Backend/Support/WorkActivity.swift:220`
 
-Used by 2 files: `Backend/Artwork/ImageStore.swift` 1, `Backend/Store/Cache.swift` 2
+Used by 1 files: `Backend/Store/Cache.swift` 2
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheRow, Locked
 
@@ -200,7 +200,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/WorkActivity.swift:211`
 
-Used by 3 files: `Backend/Artwork/Covers.swift` 1, `Backend/Artwork/ImageStore.swift` 2, `Backend/Store/Cache.swift` 4
+Used by 1 files: `Backend/Store/Cache.swift` 4
 
 Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, Locked
 
@@ -529,7 +529,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:174`
+- ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
 - Store: `Backend/Store/Cache.swift:95`
 
@@ -557,7 +557,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:341`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -721,7 +721,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Artwork/ImageStore.swift:60`
-- ImageStore: `Backend/Artwork/ImageStore.swift:185`
+- ImageStore: `Backend/Artwork/ImageStore.swift:146`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -881,7 +881,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
-- ImageStore: `Backend/Artwork/ImageStore.swift:214`
+- ImageStore: `Backend/Artwork/ImageStore.swift:187`
 
 ### save (10 types)
 
@@ -932,7 +932,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:105`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### size (22 types)
+### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -953,6 +953,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- SizePick: `Core/Artwork/SizePick.swift:4`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -968,7 +969,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
