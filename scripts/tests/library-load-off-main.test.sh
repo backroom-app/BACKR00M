@@ -21,5 +21,5 @@ if [[ -z $loaded || -z $published ]] || (( loaded > published )); then
   fail=1
 fi
 view=$(awk '/private var libraryScroll: some View/ { on = 1 } on { print } on && /^    }$/ { exit }' $app/Views/Library/LibraryView.swift)
-need "$view" 'if library.albums.isEmpty, library.isFullyLoaded {' "\"No music yet\" shows while the library is still loading"
+need "$view" 'if LibraryState.shared.albumIDs.isEmpty, LibraryState.shared.isLoaded {' "\"No music yet\" shows while the library is still loading"
 exit $fail

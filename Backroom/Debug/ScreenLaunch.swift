@@ -123,7 +123,7 @@ final class ScreenLaunch: NSObject {
         case .none:
             return true
         case .libraryEmpty:
-            return MediaLibrary.shared.isFullyLoaded && MediaLibrary.shared.albums.isEmpty
+            return LibraryState.shared.isLoaded && LibraryState.shared.albumIDs.isEmpty
         }
     }
 
