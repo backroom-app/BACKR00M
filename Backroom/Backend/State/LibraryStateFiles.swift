@@ -35,4 +35,12 @@ extension LibraryState {
     nonisolated static func keepTrackerLinks(artistID: String, resolved: [String: String], failed: Set<String>) {
         DatabaseStore.saveLinkCacheEntry(artistID: artistID, resolved: resolved, failed: failed)
     }
+
+    static func startMirrors() {
+        LibraryMirrors.start()
+    }
+
+    static func follow(_ player: PlaybackCoordinator) {
+        LibraryMirrors.watch(player)
+    }
 }

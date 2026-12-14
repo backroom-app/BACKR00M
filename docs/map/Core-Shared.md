@@ -1630,7 +1630,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:159`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:75`
 
-### follow (15 types)
+### follow (16 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:5`
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
@@ -1638,6 +1638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BottomStack: `Core/Shared/BottomStack.swift:94`
 - CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
+- LibraryState: `Backend/State/LibraryStateFiles.swift:43`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:83`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
 - MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
