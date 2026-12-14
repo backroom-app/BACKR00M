@@ -27,4 +27,12 @@ extension LibraryState {
     func musicFolder(_ folder: URL, isRoot: Bool) -> (folders: [URL], songFiles: [URL])? {
         MusicFolderWatch.contents(of: folder, isRoot: isRoot)
     }
+
+    nonisolated static func trackerLinks(for artistID: String) -> DatabaseStore.LinkCache {
+        DatabaseStore.linkCacheEntry(for: artistID)
+    }
+
+    nonisolated static func keepTrackerLinks(artistID: String, resolved: [String: String], failed: Set<String>) {
+        DatabaseStore.saveLinkCacheEntry(artistID: artistID, resolved: resolved, failed: failed)
+    }
 }
