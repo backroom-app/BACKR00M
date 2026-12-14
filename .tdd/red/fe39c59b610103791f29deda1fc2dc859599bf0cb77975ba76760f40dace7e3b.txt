@@ -1,0 +1,9 @@
+test: scripts/tests/inbox-arrow.test.sh
+time: 2026-12-14T18:53:34Z
+tree: 066a9330f2718ad915224ab537a7f6beef4d98b8
+exit: 1
+failure:
+FAIL the album page's swipe arrow is one shared view, PagerArrow (Views/Shared/PagerArrow.swift)
+FAIL the album page draws its regular/deluxe arrows with PagerArrow, no arrow of its own
+FAIL Social shows the album's swipe arrow pointing up to Inbox, hanging the album arrow's side gap (Design.Page.side) below the top (owner, Dec 14)
+FAIL the Inbox arrow fades with the top bar as Social scrolls down (LibraryChromeState.hidden, the same fade as the top bar)

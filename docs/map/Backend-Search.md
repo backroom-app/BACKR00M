@@ -1259,7 +1259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### notes (3 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
-- SocialNotesRow: `Views/Social/SocialView.swift:231`
+- SocialNotesRow: `Views/Social/SocialView.swift:245`
 - SocialSample: `Views/Social/SocialSample.swift:231`
 
 ### order (7 types)
