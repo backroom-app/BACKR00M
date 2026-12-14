@@ -46,7 +46,7 @@ private struct StatsToolbar: ToolbarContent {
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
                 .opacity(hidden ? 0 : 1)
-            TopBarButton(systemName: "ellipsis", label: "Settings", action: openSettings)
+            SettingsTopBarButton(action: openSettings)
                 .opacity(hidden ? 0 : 1)
         }
         .sharedBackgroundVisibility(hidden ? .hidden : .visible)

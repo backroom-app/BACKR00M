@@ -1,0 +1,7 @@
+test: scripts/tests/one-settings-button.test.sh
+time: 2026-12-14T18:45:55Z
+tree: 91dfd5fec3830b1a89da6038f99ec8492fec99ed
+exit: 1
+failure:
+one-settings-button: SettingsTopBarButton is not in Backroom/Views/Shared/ToolbarChrome.swift
+FAIL: a top-bar Settings button in the app is not the shared gear (owner, Dec 14)

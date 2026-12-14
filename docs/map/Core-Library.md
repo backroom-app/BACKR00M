@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 59 types, 242 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Backend-State (23), Views-Library (23), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1), Views-Settings (1).
+Its types are used from: Backend-Library (33), Backend-State (23), Views-Library (23), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1), Views-Settings (1).
 
 ## Files
 
@@ -316,7 +316,7 @@ Uses: FavoriteSymbol, HomePage, HomePage.TabTapAgain, HomePage.TopButton, HomeSc
 
 Declared: `Core/Library/HomePage.swift:1`
 
-Used by 5 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 22, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
+Used by 6 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 22, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
 
 Uses: FavoriteSymbol, HomeChrome, HomeScroll
 
@@ -344,7 +344,7 @@ Cases: openSearch, toggleInbox, nothing
 
 Declared: `Core/Library/HomePage.swift:17`
 
-Used by 2 files: `Views/Library/LibraryView.swift` 5, `Views/Social/SocialProfile.swift` 1
+Used by 3 files: `Views/Library/LibraryView.swift` 5, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1
 
 Uses: FavoriteSymbol, HomeChrome, HomePage.TabTapAgain, HomeScroll
 
@@ -953,7 +953,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:197`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -1232,9 +1232,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
 
 ### lane (3 types)
 

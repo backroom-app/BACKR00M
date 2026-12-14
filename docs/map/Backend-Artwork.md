@@ -785,9 +785,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
 
 ### largest (2 types)
 
@@ -859,7 +859,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### options (3 types)
 
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:394`
-- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:230`
+- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:239`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:29`
 
 ### origin (6 types)
