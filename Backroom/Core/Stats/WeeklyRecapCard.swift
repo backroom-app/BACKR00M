@@ -6,9 +6,12 @@ enum WeeklyRecapCard: Equatable, Sendable {
 
     static let notice = (title: "Your week is ready", body: "Your album of the week, top tracks and top artists are waiting. Tap to open your recap.")
 
+    static func readyAt(started: Date, calendar: Calendar = .current) -> Date? {
+        calendar.date(byAdding: .day, value: 7, to: calendar.startOfDay(for: started))
+    }
+
     static func of(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapCard {
-        let first = calendar.startOfDay(for: started)
-        guard let due = calendar.date(byAdding: .day, value: 7, to: first), now < due else { return .ready }
+        guard let due = readyAt(started: started, calendar: calendar), now < due else { return .ready }
         let left = calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: due).day ?? 1
         return .waiting(daysLeft: max(1, left))
     }
