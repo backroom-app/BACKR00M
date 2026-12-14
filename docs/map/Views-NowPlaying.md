@@ -2403,7 +2403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:31`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:39`
 
 ### offset (6 types)
 
@@ -2639,7 +2639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (10 types)
+### read (12 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -2650,9 +2650,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21`
 - Work.Lane: `Backend/Work/Work.swift:56`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77`
 
-### run (12 types)
+### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
@@ -2666,6 +2668,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
 
 ### saturation (2 types)
 
@@ -2920,11 +2923,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:47`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
 
-### view (3 types)
+### view (4 types)
 
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
 - BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
+- WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5`
 
 ### watch (8 types)
 

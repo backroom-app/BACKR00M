@@ -225,7 +225,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:143`
 
-### run (12 types)
+### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
@@ -239,6 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
 
 ### send (5 types)
 

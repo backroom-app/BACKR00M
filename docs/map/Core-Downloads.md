@@ -347,7 +347,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
-### songs (23 types)
+### songs (24 types)
 
 - Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
@@ -372,6 +372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListener: `Views/Social/SocialSample.swift:157`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+- YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`
 
 ### started (4 types)
 
