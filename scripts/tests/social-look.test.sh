@@ -51,7 +51,7 @@ need Backroom/Views/Social/SocialProfile.swift 'ToolbarItem\(placement: \.princi
 if grep 'SocialSample\.schoolSize\|SocialSample\.week' Backroom/Views/Social/SocialProfile.swift | grep -qv 'socialPageTitle\|subtitle:'; then
   print -r -- "FAIL the school's size and week show only under the page title"; fail=1
 fi
-if grep -nE 'Color\.black|\.background' Backroom/Views/Social/SocialChatPage.swift; then
+if grep -nE 'Color\.black|\.background' Backroom/Views/Social/SocialChatPage.swift | grep -v 'in: SocialMessageRow\.bubble)'; then
   print -r -- "FAIL Messages has no background of its own: the pushed page's own background runs under the message bar and the keyboard"; fail=1
 fi
 need Backroom/Views/Social/SocialChatPage.swift 'contentShape\(\.contextMenuPreview' "holding a message lifts the bubble in its own shape"
