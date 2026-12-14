@@ -256,7 +256,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
@@ -306,11 +306,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataFile: `Backend/SavedData/AppDataRegistry.swift:4`
 - SavedFile: `Backend/SavedData/SavedFile.swift:255`
 
-### remove (14 types)
+### remove (15 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
+- LibraryState: `Backend/State/LibraryStateFiles.swift:17`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -401,7 +402,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:496`
+- LibraryState: `Backend/State/LibraryState.swift:491`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 
