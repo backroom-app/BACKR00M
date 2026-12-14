@@ -168,6 +168,10 @@ struct BackendSettingsView: View {
                 settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places are looked up in a list kept in the app (GeoNames, CC BY 4.0), so your location never leaves your iPhone.")
             }
             .onChange(of: mod.sessionPlaces) { _, on in SessionPlaceFinder.shared.switched(on) }
+            SettingRow {
+                Toggle("Look Up Place Names with Apple", isOn: $mod.placeLookup)
+                settingDescription("Sends the place where a session started to Apple to get a more exact town name. Off, names come only from the list kept in the app and your location never leaves your iPhone.")
+            }
             #if DEBUG
             SettingRow {
                 Toggle("Clean Explicit Songs Ahead", isOn: $mod.cleanAhead)
