@@ -1426,7 +1426,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- SavedFile: `Backend/SavedData/SavedFile.swift:111`
 - SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:140`
 
 ### score (2 types)

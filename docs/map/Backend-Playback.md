@@ -876,7 +876,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/SavedData/SavedFile.swift:132`
+- SavedFile: `Backend/SavedData/SavedFile.swift:140`
 - SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:144`
 - Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
@@ -911,7 +911,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- SavedFile: `Backend/SavedData/SavedFile.swift:111`
 - SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:140`
 
 ### saved (10 types)
