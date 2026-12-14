@@ -58,6 +58,8 @@ private struct StatsToolbar: ToolbarContent {
 }
 
 struct RadioView: View {
+    @ObservedObject private var mod = ModSettings.shared
+    @State private var askingPlaceLookup = false
     @State private var showSettings = false
     @State private var showHistory = false
     @State private var graphShown = false
@@ -177,7 +179,18 @@ struct RadioView: View {
 
     var body: some View {
         // Ranked pages always order by scrobbles (most-played first).
-        return NavigationStack {
+        return statsStack
+            .onReceive(AppRouter.shared.$tab.removeDuplicates()) { tab in if tab == .radio, mod.statsOpened() { askingPlaceLookup = true } }
+            .alert("Send your location to Apple for more accurate place names?", isPresented: $askingPlaceLookup) {
+                Button("Don't Allow", role: .cancel) { mod.answerPlaceLookup(false) }
+                Button("Allow") { mod.answerPlaceLookup(true) }
+            } message: {
+                Text("Backroom names your listening sessions after the town you were in. Apple's names are more exact than the list kept in the app. You can change this in Settings.")
+            }
+    }
+
+    private var statsStack: some View {
+        NavigationStack {
             // A REGULAR scroll view, like Library. The paged TabView hid
             // each page's scroll view from iOS (no tab-bar minimize, no
             // toolbar fade, safe-area hacks, black band under the bar). Now

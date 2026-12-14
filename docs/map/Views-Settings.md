@@ -43,18 +43,18 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, MediaLibrary, ModS
 
 ### AudioImportPicker (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:415`
+Declared: `Views/Settings/BackendSettingsView.swift:419`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
 Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
 
-- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:416)
-- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:419)
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:420)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:423)
 
 ### BackendSettingsView (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:313`
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:317`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
@@ -189,7 +189,7 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 Declared: `Views/Settings/SettingRow.swift:3`
 
-Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 10
+Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 11
 
 Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
