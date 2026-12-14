@@ -190,7 +190,7 @@ enum ArtworkStore {
         MediaLibrary.folderAlbumArtist(for: item)
     }
 
-    static func reconcileArtwork(_ entries: inout [String: DatabaseStore.StoredEntry]) -> Bool {
+    static func reconcileArtwork(_ entries: [String: CoverSlot]) -> [String: CoverSlot] {
         #if DEBUG
         let t0 = CFAbsoluteTimeGetCurrent()
         defer {
@@ -199,7 +199,7 @@ enum ArtworkStore {
         #endif
         let choices = loadChoices()
         var registry = loadRegistry()
-        var didChange = false
+        var settled: [String: CoverSlot] = [:]
         var registryChanged = false
 
         var byAlbum: [String: [Int: [String]]] = [:]
@@ -272,13 +272,11 @@ enum ArtworkStore {
                 }
 
                 for path in paths {
-                    var entry = entries[path]!
+                    let entry = entries[path]!
                     if targetURL == nil, entry.item.artworkURL?.isFileURL == false { continue }
                     let origin = origins[path] ?? entry.originalCover
                     guard entry.item.artworkURL != targetURL || entry.originalCover != origin else { continue }
-                    entry.originalCover = origin
-                    entries[path] = entry.with(item: entry.item.withArtwork(targetURL))
-                    didChange = true
+                    settled[path] = CoverSlot(item: entry.item.withArtwork(targetURL), originalCover: origin)
                 }
 
                 let existing = registry[albumKey]!.discs
@@ -315,7 +313,7 @@ enum ArtworkStore {
             registryChanged = true
         }
         if registryChanged { saveRegistry(registry) }
-        return didChange
+        return settled
     }
 
     private static func registryExtension(_ contentID: String,
@@ -342,7 +340,13 @@ enum ArtworkStore {
     @discardableResult
     static func applyArtworkPass() -> Bool {
         guard !DatabaseStore.loadEntries().isEmpty else { return false }
-        let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
+        let changed = DatabaseStore.mutate { entries in
+            for (path, slot) in reconcileArtwork(entries.mapValues { CoverSlot(item: $0.item, originalCover: $0.originalCover) }) {
+                guard var entry = entries[path] else { continue }
+                entry.originalCover = slot.originalCover
+                entries[path] = entry.with(item: slot.item)
+            }
+        }
         removeUnreferencedArtwork()
         return changed
     }

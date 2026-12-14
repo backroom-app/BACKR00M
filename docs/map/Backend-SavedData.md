@@ -207,7 +207,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:94`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:387`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 
@@ -251,7 +251,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:50`
+- Covers: `Backend/Artwork/Covers.swift:72`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`

@@ -17,11 +17,33 @@ struct CoverPicture: @unchecked Sendable {
     var made: AnyObject { payload.object }
 }
 
+/// A song's cover as the library keeps it: the song and the cover it first had.
+/// `Covers.settle` hands back the slots whose cover changed; the library writes them.
+struct CoverSlot: Equatable {
+    var item: MediaItem
+    var originalCover: String?
+}
+
 @MainActor
 enum Covers {
     static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown {
         let gone = audioGone ?? LibraryState.shared.audioGone(of: song)
         return SongCover.known(SongCover.latest(song, in: { LibraryState.shared.song($0) }).artworkURL, audioGone: gone)
+    }
+
+    /// One cover per album disc for the songs given (by path); hands back only the songs whose cover or original cover changed.
+    nonisolated static func settle(_ songs: [String: CoverSlot]) -> [String: CoverSlot] {
+        ArtworkStore.reconcileArtwork(songs)
+    }
+
+    /// Deletes saved cover files no song, album or archived file holds any more.
+    nonisolated static func sweepUnheld() {
+        ArtworkStore.removeUnreferencedArtwork()
+    }
+
+    /// Makes the Artwork folder, so it shows in Files before the first cover is saved.
+    nonisolated static func makeFolder() {
+        ArtworkStore.ensureFolderExists()
     }
 
     nonisolated static func listCover(_ songs: [MediaItem]) -> URL? {
