@@ -34,4 +34,8 @@ extension AlbumDownloads {
             .removeDuplicates()
             .eraseToAnyPublisher()
     }
+
+    static func jobRows(title: (String) -> String) -> [DownloadJobRows.Row] {
+        DownloadJobRows.shown(jobs, title: title)
+    }
 }
