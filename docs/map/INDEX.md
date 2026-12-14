@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 8 · Covers 2 · Cache 0 · Threads 0 · Downloads 14 (total 24)
+Loose ends: Song state 0 · Library 7 · Covers 2 · Cache 0 · Threads 0 · Downloads 14 (total 23)
 
 # Code map
 
