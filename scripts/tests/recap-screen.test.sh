@@ -14,4 +14,6 @@ inbox=$(sed -e 's#//.*##' Backroom/Views/Social/SocialInbox.swift)
 [[ $inbox == *'navigationDestination(isPresented: $recapShown)'* && $inbox == *'navigationTransition(.zoom('* ]] || { print -r -- "FAIL the recap is not pushed with a zoom from its card"; fail=1 }
 [[ $body == *'.background(medal, in: RoundedRectangle'* ]] && { print -r -- "FAIL a top artist's photo has a medal border; only the number has one (owner, Dec 14)"; fail=1 }
 [[ $body == *'strokeBorder(medal'* ]] || { print -r -- "FAIL a top artist's number has no medal border"; fail=1 }
+runners=$(grep -A1 'if recap.artists.count > 3 {' $f | tail -1)
+[[ $runners == *VStack* ]] || { print -r -- "FAIL the 4th and 5th artists sit side by side; they are stacked (VStack; owner, Dec 14)"; fail=1 }
 exit $fail

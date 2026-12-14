@@ -146,7 +146,7 @@ struct SocialRecapPodium: View {
                 }
             }
             if recap.artists.count > 3 {
-                HStack(spacing: Design.Space.xxxl) {
+                VStack(alignment: .leading, spacing: Design.Space.m) {
                     ForEach(Array(recap.artists.enumerated()).dropFirst(3), id: \.element.name) { index, artist in
                         HStack(spacing: Design.Space.m) {
                             Text("\(index + 1)").font(.subheadline.weight(.bold)).foregroundStyle(Palette.secondaryText)

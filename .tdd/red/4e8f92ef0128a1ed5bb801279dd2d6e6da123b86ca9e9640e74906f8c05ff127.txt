@@ -1,0 +1,6 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:16:41Z
+tree: c47cd328ed602c785aff3c33c8201fc5204d33d7
+exit: 1
+failure:
+FAIL the 4th and 5th artists sit side by side; they are stacked (VStack; owner, Dec 14)
