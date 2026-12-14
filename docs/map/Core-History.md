@@ -1087,7 +1087,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:662`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:661`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -1583,7 +1583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:267`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:675`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

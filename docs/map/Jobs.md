@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 35 · Covers 3 · Cache 0 · Threads 22 · Downloads 24 (total 84)
+Loose ends: Song state 0 · Library 33 · Covers 3 · Cache 0 · Threads 22 · Downloads 24 (total 82)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 35 (23 of them in screen files, 18 files).
+Loose ends: 33 (21 of them in screen files, 16 files).
 
 ### Front door
 
@@ -112,7 +112,7 @@ Used by 69 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - LibraryFiles: `let isLoaded: () -> Bool` (line 778); called from `Backend/History/HistoryStore.swift`, `Backend/Library/LibraryDisk.swift`, `Debug/ScreenLaunch.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryPins.swift`, `Views/Library/LibraryView.swift`
 - LibraryFiles: `let isScanning: () -> Bool` (line 779); called from `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Views/Album/AlbumMergerView.swift`, `Views/Library/LibraryPins.swift`, `Views/QueueTab/QueueFileRows.swift`
 - LibraryFiles: `let loaded: () async -> Void` (line 780); called from `App/ContentView.swift`, `Backend/History/HistoryStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Debug/LaunchHooks.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`
-- LibraryFiles: `let rescan: () async -> Void` (line 781); called from `Backend/Library/LibraryDisk.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/Settings/TrimManagerView.swift`
+- LibraryFiles: `let rescan: () async -> Void` (line 781); called from `Backend/Library/LibraryDisk.swift`, `Views/Settings/TrimManagerView.swift`
 - LibraryFiles: `let sameRecordings: () -> SameRecordings?` (line 782); called from `Backend/Duplicates/SongCopies.swift`, `Backend/Library/LibraryDisk.swift`
 - LibraryFiles: `let soundVerdicts: () -> Int` (line 783); called from `Backend/Library/LibraryDisk.swift`
 - LibraryFiles: `let dropFileRows: () -> Void` (line 784); called from `Backend/Library/LibraryDisk.swift`
@@ -136,11 +136,11 @@ Used by 69 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - LibraryDuplicatePairs: `let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (line 805); called from `Backend/Artwork/Covers.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/Library/LibraryDisk.swift`, `Views/Library/LibraryView.swift`, `Views/Stats/RadioView.swift`
 - LibraryState: `var isLoaded: Bool` (line 809); called from `Backend/History/HistoryStore.swift`, `Backend/Library/LibraryDisk.swift`, `Debug/ScreenLaunch.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryPins.swift`, `Views/Library/LibraryView.swift`
 - LibraryState: `var isScanning: Bool` (line 814); called from `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Views/Album/AlbumMergerView.swift`, `Views/Library/LibraryPins.swift`, `Views/QueueTab/QueueFileRows.swift`
-- LibraryState: `func rescan() async` (line 819); called from `Backend/Library/LibraryDisk.swift`, `Views/QueueTab/QueueFileRows.swift`, `Views/Settings/TrimManagerView.swift`
-- LibraryState: `func reloadLibrary() async` (line 823); called from no caller found
+- LibraryState: `func rescan() async` (line 819); called from `Backend/Library/LibraryDisk.swift`, `Views/Settings/TrimManagerView.swift`
+- LibraryState: `func reloadLibrary() async` (line 823); called from `Views/QueueTab/QueueFileRows.swift`
 - LibraryState: `func songsOnceLoaded() async -> [MediaItem]` (line 828); called from `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/PlaybackCoordinator.swift`
 - LibraryState: `func sameRecordings() -> [[String]]` (line 833); called from `Backend/Duplicates/SongCopies.swift`, `Backend/Library/LibraryDisk.swift`
-- LibraryState: `func copies(of songs: [MediaItem]) -> [String: [VersionDuplicates.Copy]]` (line 837); called from `Backend/Library/MediaLibrary.swift`, `Backend/State/LibraryStateShown.swift`
+- LibraryState: `func copies(of songs: [MediaItem]) -> [String: [VersionDuplicates.Copy]]` (line 837); called from `Backend/State/LibraryStateShown.swift`, `Views/Album/LocalAlbumView.swift`
 - LibraryState: `func duplicatePairs() async -> LibraryDuplicatePairs` (line 854); called from `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/Library/LibraryDisk.swift`
 - LibraryState: `func archive(_ songs: [MediaItem]) -> LibraryArchive` (line 859); called from `Backend/Downloads/OwnCopies.swift`, `Backend/Duplicates/DuplicateLibrary.swift`, `Backend/Library/LibraryDisk.swift`, `Views/Album/LocalAlbumView.swift`
 - LibraryState: `func removeEmptiedFolder(_ folder: EmptiedFolder)` (line 867); called from `Backend/Library/LibraryDisk.swift`, `Views/Album/AlbumActionMenu.swift`
@@ -165,11 +165,9 @@ Used by 69 files: `App/ContentView.swift`, `Backend/Artwork/Covers.swift`, `Back
 - `Backend/Support/StorageBreakdown.swift` (1): LibraryScanner
 - `Debug/LibraryWriteProbes.swift` (3): FavoritesFile, LibraryShelf, SavedRead
 - `Views/Album/AlbumActionMenu.swift` (1): LibraryScanner
-- `Views/Album/LocalAlbumView.swift` (1): MediaLibrary
 - `Views/Library/LibraryAlbumOrdering.swift` (7): AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys, CoverColors
 - `Views/Library/LibraryListsView.swift` (7): AlbumOrder, AlbumSort, AlbumSortChoice, CoverColors, LibraryArtistRow, LibraryLists, LibrarySongSort
 - `Views/Library/LibraryView.swift` (1): MusicFolderWatch
-- `Views/QueueTab/QueueFileRows.swift` (1): DatabaseStore
 - `Views/Settings/ArchiveView.swift` (1): ArchiveTitle
 - `Views/Settings/ArtworkManagerView.swift` (1): MediaLibrary
 - `Views/Settings/DirectoryListingView.swift` (1): MusicFolderWatch

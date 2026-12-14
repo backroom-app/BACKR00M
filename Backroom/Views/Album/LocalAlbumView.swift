@@ -15,7 +15,7 @@ final class LocalAlbumPageModel: ObservableObject {
     struct Snapshot {
         let currentAlbum: LocalAlbum
         let tracks: [MediaItem]
-        let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
+        let duplicateMap: [String: [VersionDuplicates.Copy]]
         let display: Album
         let moreBy: [AlbumDetailView.RelatedAlbum]
         let otherVersions: [AlbumDetailView.RelatedAlbum]
@@ -24,7 +24,7 @@ final class LocalAlbumPageModel: ObservableObject {
     private struct Parts: Equatable {
         let currentAlbum: LocalAlbum
         let tracks: [MediaItem]
-        let duplicateMap: [String: [MediaLibrary.DuplicateCopy]]
+        let duplicateMap: [String: [VersionDuplicates.Copy]]
         let moreBy: [AlbumDetailView.RelatedAlbum]
         let otherVersions: [AlbumDetailView.RelatedAlbum]
     }
@@ -50,9 +50,8 @@ final class LocalAlbumPageModel: ObservableObject {
 
     init(album: LocalAlbum, onlyTracks: Set<String>? = nil) {
         let started = CFAbsoluteTimeGetCurrent()
-        let library = MediaLibrary.shared
         let state = LibraryState.shared
-        let (found, parts) = Self.parts(album: album, only: onlyTracks, library: library, state: state)
+        let (found, parts) = Self.parts(album: album, only: onlyTracks, state: state)
         let quality = Self.timed("quality") { AlbumQualityScanner.cached(parts.tracks) }
         self.album = found
         self.seenVersion = state.version(of: found.id)
@@ -114,7 +113,7 @@ final class LocalAlbumPageModel: ObservableObject {
 
     private func rebuild() -> Parts {
         let state = LibraryState.shared
-        let (found, next) = Self.parts(album: album, only: onlyTracks, library: .shared, state: state)
+        let (found, next) = Self.parts(album: album, only: onlyTracks, state: state)
         if found.id != album.id { facts = nil }
         album = found
         seenVersion = state.version(of: found.id)
@@ -199,14 +198,14 @@ final class LocalAlbumPageModel: ObservableObject {
         snapshot = next
     }
 
-    private static func parts(album: LocalAlbum, only: Set<String>?, library: MediaLibrary,
+    private static func parts(album: LocalAlbum, only: Set<String>?,
                               state: LibraryState) -> (LocalAlbum, Parts) {
         let found = timed("lookup") {
             state.album(album.id) ?? album
         }
         let currentAlbum = only.map { keep in found.replacing(tracks: found.tracks.filter { keep.contains($0.id) }) } ?? found
         let tracks = timed("order") { AlbumPresentation.canonicalOrder(currentAlbum.tracks) }
-        let duplicateMap = timed("dups") { library.duplicateCopies(of: tracks) }
+        let duplicateMap = timed("dups") { state.copies(of: tracks) }
         let related = timed("rails") { state.relatedAlbums(of: found) }
         let moreBy = related.sameArtist.map(RelatedAlbums.mini)
         let otherVersions = related.sameTitle.map(RelatedAlbums.mini)
