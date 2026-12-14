@@ -33,6 +33,7 @@ struct InitialPicture<Fill: ShapeStyle>: View {
     var body: some View {
         Rectangle()
             .fill(fill)
+            .overlay(Color.black.opacity(InitialLetter.darken))
             .overlay { mark }
             .picture(side, .person)
     }
