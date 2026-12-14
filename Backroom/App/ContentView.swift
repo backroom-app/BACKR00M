@@ -49,6 +49,7 @@ struct ContentView: View {
     // LNPopupBar is the mini player). router.isPopupOpen is the sheet state.
     @State private var barArt = Shelf<String, UIImage>("BarArt", limit: 3)
     @State private var barArtVersion = 0
+    @State private var barShown: (picture: String, image: UIImage)?
 
     private var barCoverKey: String {
         guard let track = player.currentTrack else { return "" }
@@ -270,6 +271,11 @@ struct ContentView: View {
                 barArtVersion &+= 1
                 return
             }
+            let picture = PictureAddress.identity(player.currentTrack.map(player.displayCover)?.url)
+            if let shown = barShown, shown.picture == picture, !picture.isEmpty, barArt.peek(trackID) == nil {
+                barArt.put(shown.image, for: trackID)
+                barArtVersion &+= 1
+            }
             var loaded: UIImage? = nil
             _ = await Work.retry(waits: Array(repeating: .milliseconds(1500), count: 19)) {
                 let cover = player.currentTrack.map(player.displayCover) ?? .none
@@ -292,7 +298,12 @@ struct ContentView: View {
                 .filter { state.queue.indices.contains($0) }
                 .compactMap { state.song(state.queue[$0]) }
             barArt.removeAll { key, _ in !neighbours.contains { $0.id == key } }
-            if let loaded { barArt.put(loaded, for: trackID) } else { barArt.remove(trackID) }
+            if let loaded {
+                barArt.put(loaded, for: trackID)
+                barShown = (picture, loaded)
+            } else {
+                barArt.remove(trackID)
+            }
             barArtVersion &+= 1
             #if DEBUG
             if loaded == nil, let url = player.currentTrack?.artworkURL {

@@ -267,6 +267,7 @@ scripts/tests/place-names-list.test.sh
 scripts/tests/place-lookup-privacy.test.sh
 scripts/tests/recap-sync-merge.test.sh
 scripts/tests/notifications-table.test.sh
+scripts/tests/same-art-keeps-image.test.sh
 scripts/search-keeps-top-bar.sh
 scripts/tests/search-keeps-top-bar.test.sh
 scripts/tests/create-backdrop.test.sh

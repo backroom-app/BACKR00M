@@ -6,6 +6,16 @@ struct PictureAddressTests {
     let apple = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/1400x1400bb.jpg")!
     let deezer = URL(string: "https://e-cdns-images.dzcdn.net/images/cover/abc/1000x1000-000000-80-0-0.jpg")!
 
+    @Test func samePictureKeepsOneIdentity() {
+        let small = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/600x600bb.jpg")!
+        let other = URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/bb/2.jpg/1400x1400bb.jpg")!
+        let file = URL(fileURLWithPath: "/covers/album.jpg")
+        #expect(PictureAddress.identity(apple) == PictureAddress.identity(small), "two sizes of one cover are one picture, so a song change between them keeps the image")
+        #expect(PictureAddress.identity(apple) != PictureAddress.identity(other), "another cover is another picture")
+        #expect(PictureAddress.identity(file) == PictureAddress.identity(URL(fileURLWithPath: "/covers/album.jpg")), "one cover file is one picture")
+        #expect(PictureAddress.identity(nil) == "", "no cover has one empty identity")
+    }
+
     @Test func fetchedAskForTheSizeShown() {
         #expect(PictureAddress.fetched(apple, pixels: 144).absoluteString
                 == "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/200x200bb.jpg",
