@@ -308,6 +308,7 @@ scripts/tests/one-message-bar.test.sh
 scripts/tests/mosaic-motion.test.sh
 scripts/tests/resume-activates-session.test.sh
 scripts/tests/lock-screen-favorite.test.sh
+scripts/tests/inbox-arrow.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh

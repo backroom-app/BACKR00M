@@ -204,6 +204,7 @@ struct SocialFeed: View {
                 .padding(.top, Design.Space.m)
             }
         }
+        .overlay(alignment: .top) { SocialInboxArrow() }
         .background(Color.black)
         .socialReply($replying)
         .socialSoonSheet($soon)
@@ -224,6 +225,19 @@ struct SocialFeed: View {
                               time: SocialFriends.ago(started, now: now))
         }
         liveOwner = me
+    }
+}
+
+struct SocialInboxArrow: View {
+    @ObservedObject private var chrome = LibraryChromeState.shared
+
+    var body: some View {
+        PagerArrow(icon: "chevron.up")
+            .padding(.top, Design.Page.side)
+            .opacity(chrome.hidden ? 0 : 1)
+            .animation(.easeOut(duration: HomeScrollFade.seconds), value: chrome.hidden)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
     }
 }
 
