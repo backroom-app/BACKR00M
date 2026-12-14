@@ -32,6 +32,8 @@ private struct StatsTitleItem: View {
 private struct StatsToolbar: ToolbarContent {
     let title: String
     let hidden: Bool
+    let graphShown: Bool
+    let toggleGraph: () -> Void
     let openHistory: () -> Void
     let share: () -> Void
     let openSettings: () -> Void
@@ -42,6 +44,8 @@ private struct StatsToolbar: ToolbarContent {
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItemGroup(placement: .topBarTrailing) {
+            TopBarButton(systemName: "chart.bar", label: graphShown ? "Hide Chart" : "Show Chart", action: toggleGraph)
+                .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "clock.arrow.circlepath", label: "Library Changes", action: openHistory)
                 .opacity(hidden ? 0 : 1)
             TopBarButton(systemName: "square.and.arrow.up", label: "Share History", action: share)
@@ -56,6 +60,7 @@ private struct StatsToolbar: ToolbarContent {
 struct RadioView: View {
     @State private var showSettings = false
     @State private var showHistory = false
+    @State private var graphShown = false
     private let history = PlayHistory.shared
     /// Swipeable pages: totals + recent first, then artists / albums / songs.
     private enum Page: String, CaseIterable, Hashable {
@@ -146,8 +151,10 @@ struct RadioView: View {
         }
     }
 
-    private func graphBlock(_ page: Page) -> some View {
-        StatsGraphView(days: days, kind: graphKind(of: page), window: window)
+    @ViewBuilder private func graphBlock(_ page: Page) -> some View {
+        if graphShown {
+            StatsGraphView(days: days, kind: graphKind(of: page), window: window)
+        }
     }
 
     private func graphKind(of page: Page) -> StatsGraphKind {
@@ -181,8 +188,10 @@ struct RadioView: View {
                     let side = CGFloat((Page.allCases.firstIndex(of: shown) ?? 0) - pageIndex)
                     VStack(spacing: Design.Stats.historyRowGap) {
                         if shown == .overview {
-                            StatsGraphView(days: days, kind: .overview, window: window,
-                                           onHold: { HistoryJump.shared.range = $0.range })
+                            if graphShown {
+                                StatsGraphView(days: days, kind: .overview, window: window,
+                                               onHold: { HistoryJump.shared.range = $0.range })
+                            }
                         }
                         ScrollView(showsIndicators: false) {
                             StatsPageBody(key: pageKey(shown)) {
@@ -217,6 +226,8 @@ struct RadioView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 StatsToolbar(title: title(of: page), hidden: chrome.hidden,
+                             graphShown: graphShown,
+                             toggleGraph: { withAnimation(.snappy) { graphShown.toggle() } },
                              openHistory: { showHistory = true },
                              share: { exportStatsCard(summary) },
                              openSettings: { showSettings = true })
