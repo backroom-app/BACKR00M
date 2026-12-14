@@ -330,11 +330,6 @@ final class LibraryState {
         favorites.contains(FavoritesStore.stableKey(songID))
     }
 
-    var recentAlbums: [LocalAlbum] {
-        let list = albumIDs.compactMap { albums[$0] }
-        return LibraryLists.newestFirst(list) { $0.tracks }.map { list[$0] }
-    }
-
     var favoriteSongs: [MediaItem] {
         var listed = Set<String>()
         var result: [MediaItem] = []
@@ -872,10 +867,6 @@ extension LibraryState {
         await writer.files.archived()
     }
 
-    func archivedInfo(_ url: URL) async -> MediaItem? {
-        await writer.files.archivedInfo(url)
-    }
-
     @discardableResult
     func importFiles(_ urls: [URL]) async -> LibraryImport {
         var run = LibraryImport(total: urls.count)
@@ -943,5 +934,58 @@ extension LibraryState {
             if let saved { ids.insert(saved) }
         }
         return (true, albumIDs.lazy.compactMap { self.albums[$0] }.first { $0.tracks.contains { ids.contains($0.id) } })
+    }
+}
+
+extension LibraryState {
+    private static let songLists = VersionedMemo<[String]>()
+
+    func songs(sortedBy sort: LibrarySongSort) -> [MediaItem] {
+        Self.songLists.value(version: contentVersion, key: "\(ObjectIdentifier(self).hashValue)|\(sort.rawValue)") {
+            let all = LibraryLists.songIDs(albumIDs: albumIDs) { album($0)?.tracks.map(\.id) }.compactMap { song($0) }
+            return LibraryLists.ordered(all, sort: sort) { albumIDs.map { album($0)?.tracks.map(\.id) ?? [] } }.map(\.id)
+        }
+        .compactMap { song($0) }
+    }
+
+    func archivedSong(_ file: ArchivedSong) async -> MediaItem? {
+        guard var item = await writer.files.archivedInfo(file.url) else { return nil }
+        if item.artworkURL.map({ !FileManager.default.fileExists(atPath: $0.path) }) ?? true {
+            item.artworkURL = libraryCover(of: item, fileStem: file.url.deletingPathExtension().lastPathComponent)
+        }
+        return item
+    }
+
+    private func libraryCover(of item: MediaItem, fileStem: String) -> URL? {
+        let shelf = albumIDs.compactMap { albums[$0] }
+        if let key = Covers.albumKey(for: item),
+           let art = shelf.first(where: { album in
+               album.tracks.contains { Covers.albumKey(for: $0) == key }
+           })?.artworkURL {
+            return art
+        }
+        return shelf.first { album in
+            album.tracks.contains {
+                ArchiveTitle.isSameSong(libraryTitle: $0.title, libraryArtist: $0.artistName, fileStem: fileStem,
+                                        savedTitle: item.title, savedArtist: item.artistName)
+            }
+        }?.artworkURL
+    }
+}
+
+struct AlbumRemoval: Sendable {
+    let files: [MediaItem]
+    var archivesFiles: Bool { !files.isEmpty }
+
+    fileprivate init(files: [MediaItem]) {
+        self.files = files
+    }
+}
+
+extension LibraryState {
+    nonisolated static func removal(of album: LocalAlbum) -> AlbumRemoval {
+        AlbumRemoval(files: album.tracks.filter {
+            $0.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
+        })
     }
 }

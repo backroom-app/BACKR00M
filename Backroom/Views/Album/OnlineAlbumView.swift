@@ -113,7 +113,7 @@ struct OnlineAlbumView: View {
                         AlbumArtistTarget.resolve(tapped: name,
                                                   credits: ArtistCredits.names(album.artistName),
                                                   artistID: artistID) { inLibrary in
-                            LibraryListsMemo.shared.artists(LibraryState.shared)
+                            LibraryState.shared.artists()
                                 .contains { $0.name.caseInsensitiveCompare(inLibrary) == .orderedSame }
                         }
                     },
