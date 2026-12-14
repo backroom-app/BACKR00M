@@ -27,6 +27,10 @@ want Jobs.md 'Not built: the file is not there yet.'
 want Jobs.md '- `Views/Shared/Row.swift` (1): TuneDisk'
 want Jobs.md '- `Backend/Playback/Player.swift` (1): Tune'
 want Jobs.md '- Network, Lyrics: touched only where a job needs it.'
+want CACHES.md '| TunePages (Store `pages`) | `Backend/Playback/Shelves.swift:5` | String → [String] | 40 in memory | saved in Caches/TunePages, deleted after the default age; fresh while `age < 2 hours` | loaded again by its `load:`'
+want CACHES.md '| TuneCovers (Shelf `covers`) | `Backend/Playback/Shelves.swift:11` | String → Data | 8 in memory, oldest added dropped first | memory only'
+want CACHES.md '| `misses` | `Backend/Playback/Shelves.swift:12` | waits 1 minute after a miss; the first miss waits nothing |'
+want INDEX.md '[CACHES.md](CACHES.md)'
 want Jobs.md '- the row'"'"'s own retry loop'
 grep -qF -- '- `Views/Shared/SlotRow.swift`' $tmpdir/docs/map/Jobs.md && { print -r -- "a type the front door hands out, named with its outer type, was counted as a loose end"; fail=1 }
 grep -qF -- '- `Views/Shared/Grid.swift`' $tmpdir/docs/map/Jobs.md && { print -r -- "a generic parameter named like a job's type was counted as a loose end"; fail=1 }
