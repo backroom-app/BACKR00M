@@ -4,7 +4,7 @@ Folder `Backroom/Backend/SavedData`: 4 files, 12 types, 58 members (not private)
 
 Uses types from: Backend-Work (5), Core-Store (3), Backend-Library (2), Backend-Support (2), Core-Library (1), Core-Shared (1), Debug (1).
 
-Its types are used from: Backend-Library (14), Backend-History (6), Backend-Support (4), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), App (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Backend-Store (1), Debug (1), Views-Library (1).
+Its types are used from: Backend-Library (14), Backend-History (6), Backend-Support (4), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1).
 
 ## Files
 
@@ -29,7 +29,7 @@ Uses: AppDataRegistry, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles
 
 Declared: `Backend/SavedData/AppDataRegistry.swift:7`
 
-Used by 6 files: `App/BackroomApp.swift` 6, `Backend/History/HistoryStore.swift` 1, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/Support/KeychainStore.swift` 1
+Used by 7 files: `App/BackroomApp.swift` 6, `Backend/History/HistoryStore.swift` 1, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/Store/StoreAdopt.swift` 1, `Backend/Support/KeychainStore.swift` 1
 
 Uses: AppDataFile, DatabaseStore, FavoritesFile, Hashing, Locked, SavedFiles, StableJSON
 
@@ -93,7 +93,7 @@ Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
 
 Declared: `Backend/SavedData/SavedFile.swift:53`; extended: `Backend/SavedData/SavedFile.swift:254`
 
-Used by 17 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Views/Library/LibraryPins.swift` 1
+Used by 16 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Views/Library/LibraryPins.swift` 1
 
 Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
@@ -251,11 +251,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:50`
+- Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:247`
+- ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
@@ -285,7 +285,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:45`
+- CoverColors: `Backend/Library/CoverColors.swift:80`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -305,11 +305,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataFile: `Backend/SavedData/AppDataRegistry.swift:4`
 - SavedFile: `Backend/SavedData/SavedFile.swift:255`
 
-### remove (14 types)
+### remove (15 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- ImageStore: `Backend/Artwork/ImageStore.swift:204`
+- LibraryState: `Backend/State/LibraryStateFiles.swift:17`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -318,18 +319,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:318`
-- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- Shelf: `Backend/Store/Cache.swift:360`
+- StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
 ### removeAll (6 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
-- LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
+- LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
-- Shelf: `Backend/Store/Cache.swift:322`, `Backend/Store/Cache.swift:326`
-- StoreDisk: `Backend/Store/StoreDisk.swift:57`
+- Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
+- StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
 ### report (3 types)
 
@@ -371,10 +372,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
-- Shelf: `Backend/Store/Cache.swift:307`
+- Shelf: `Backend/Store/Cache.swift:349`
 
-### value (16 types)
+### value (17 types)
 
+- CoverColorsVersion: `Backend/Library/CoverColors.swift:7`
 - LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
@@ -383,10 +385,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
+- Shelf: `Backend/Store/Cache.swift:333`, `Backend/Store/Cache.swift:353`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:115`
+- Store: `Backend/Store/Cache.swift:116`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -399,12 +401,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:49`, `Backend/State/LibraryState.swift:55`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:491`
+- LibraryState: `Backend/State/LibraryState.swift:486`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`
 
 ### write (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
-- StoreDisk: `Backend/Store/StoreDisk.swift:32`
+- StoreDisk: `Backend/Store/StoreDisk.swift:33`
 - Work.Lane: `Backend/Work/Work.swift:39`

@@ -5,61 +5,6 @@ enum MediaGrid {
     static let gap: CGFloat = Design.Space.l
 }
 
-@MainActor
-final class LibraryListsMemo {
-    static let shared = LibraryListsMemo()
-
-    private let allIDs = VersionedMemo<[String]>()
-    private let songLists = VersionedMemo<[String]>()
-    private let artistRows = VersionedMemo<[LibraryArtistRow]>()
-    private let foldedRecent = VersionedMemo<[LocalAlbum]>()
-    private let artistLookups = VersionedMemo<LibraryArtistLookup>()
-    private let artistIndexes = VersionedMemo<ArtistSongIndex>()
-    private let recentQueue = VersionedMemo<[MediaItem]>()
-
-    private init() {}
-
-    func recentAlbums(_ state: LibraryState) -> [LocalAlbum] {
-        foldedRecent.value(version: state.contentVersion) {
-            AlbumVersions.folded(state.recentAlbums)
-        }
-    }
-
-    func recentSongs(_ state: LibraryState) -> [MediaItem] {
-        recentQueue.value(version: state.contentVersion) {
-            recentAlbums(state).flatMap { AlbumPresentation.canonicalOrder($0.tracks) }
-        }
-    }
-
-    func libraryTracks(_ state: LibraryState) -> [MediaItem] {
-        allIDs.value(version: state.contentVersion) {
-            LibraryLists.songIDs(albumIDs: state.albumIDs) { state.album($0)?.tracks.map(\.id) }
-        }
-        .compactMap { state.song($0) }
-    }
-
-    func songIDs(_ state: LibraryState, sort: String,
-                 build: ([MediaItem]) -> [MediaItem]) -> [String] {
-        songLists.value(version: state.contentVersion, key: sort) {
-            build(libraryTracks(state)).map(\.id)
-        }
-    }
-
-    func artistLookup(_ state: LibraryState) -> LibraryArtistLookup {
-        artistLookups.value(version: state.contentVersion) { LibraryArtistLookup.make(state) }
-    }
-
-    func artistIndex(_ state: LibraryState) -> ArtistSongIndex {
-        artistIndexes.value(version: state.contentVersion) { artistLookup(state).matchIndex() }
-    }
-
-    func artists(_ state: LibraryState) -> [LibraryArtistRow] {
-        artistRows.value(version: state.contentVersion) {
-            LibraryLists.artistRows(artistLookup(state).named)
-        }
-    }
-}
-
 // The three Library nav lists (Artists / Albums / Songs) — pushed from
 // LibraryView's nav rows, which were dead buttons. The reference app's Library tab
 // owns these lists; every one here is the real library view of its section,
@@ -85,14 +30,7 @@ struct LibrarySongsView: View {
     }
 
     private var items: [MediaItem] {
-        LibraryListsMemo.shared.songIDs(state, sort: sortRaw) { all in
-            ordered(all)
-        }
-        .compactMap { state.song($0) }
-    }
-
-    private func ordered(_ all: [MediaItem]) -> [MediaItem] {
-        LibraryLists.ordered(all, sort: sort) { state.albumIDs.map { state.album($0)?.tracks.map(\.id) ?? [] } }
+        state.songs(sortedBy: sort)
     }
 
     var body: some View {
@@ -153,12 +91,8 @@ struct LibrarySongsView: View {
 struct LibraryArtistsView: View {
     private let state = LibraryState.shared
 
-    private var rows: [LibraryArtistRow] {
-        LibraryListsMemo.shared.artists(state)
-    }
-
     var body: some View {
-        let rows = self.rows
+        let rows = state.artists()
         return Group {
             if rows.isEmpty {
                 ContentUnavailableView("No Artists", icon: "music.mic",
@@ -209,13 +143,8 @@ struct LibraryAlbumsView: View {
     private var albumSort: Binding<AlbumSortChoice> {
         Binding(get: { AlbumSortChoice(raw: albumSortRaw) }, set: { albumSortRaw = $0.raw })
     }
-    private var foldedAlbums: [LocalAlbum] {
-        LibraryListsMemo.shared.recentAlbums(state)
-    }
     private var shownAlbums: [LocalAlbum] {
-        let choice = albumSort.wrappedValue
-        let saved = choice.sort == .custom ? AlbumOrder.decode(albumOrderRaw) : []
-        return AlbumOrder.arrange(foldedAlbums, choice: choice, saved: saved)
+        state.albums(sortedBy: albumSort.wrappedValue, customOrder: AlbumOrder.decode(albumOrderRaw))
     }
     @State private var zoomGrid = AlbumZoomGrid()
     @Environment(\.verticalSizeClass) private var vSize
@@ -306,7 +235,6 @@ struct LibraryAlbumsView: View {
                 })
             }
         }
-        .task(id: state.contentVersion) { coverColors.warm(foldedAlbums.map(\.artworkURL)) }
         .navigationTitle("Albums")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
