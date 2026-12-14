@@ -137,6 +137,7 @@ enum SameRecording {
         isFresh: { _, _ in true }
     ))
 
+    private(set) static var heard = 0
     private static let replacedKey = "amr.soundMatch.replacedFiles.v1"
     private static var replaced = FileDefaults.shared.dictionary(forKey: replacedKey) as? [String: Int] ?? [:]
 
@@ -147,6 +148,7 @@ enum SameRecording {
     static func filesReplaced(_ ids: [String]) {
         guard !ids.isEmpty else { return }
         for id in ids { replaced[id, default: 0] += 1 }
+        heard += 1
         FileDefaults.shared.set(replaced, forKey: replacedKey)
     }
 
@@ -178,6 +180,7 @@ enum SameRecording {
     static func check(_ a: String, _ aFile: URL, _ b: String, _ bFile: URL, titleIsNew: Bool = false) async -> Bool {
         if let known = known(a, b, titleIsNew: titleIsNew) { return known }
         let pair = key(a, b, titleIsNew: titleIsNew)
+        defer { heard += 1 }
         return (try? await verdicts.value(pair) { _ in
             let tried = await tries.restore(pair) ?? 0
             guard SoundMatchLimits.shouldTry(after: tried) else { throw CancellationError() }
