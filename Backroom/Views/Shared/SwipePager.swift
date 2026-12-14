@@ -428,6 +428,7 @@ struct SlidingPageTitle: View {
     let title: String
     var tip: (any Tip)?
     var fadesChanges = false
+    var holdsWidthOf: [String] = []
     @State private var originX: CGFloat = 16
     private static let edgeFade: CGFloat = Design.Shared.slidingTitleEdgeFade
 
@@ -436,6 +437,7 @@ struct SlidingPageTitle: View {
         let x = swipe.progress * travel
         let edge = Color.black.opacity(1 - min(1, Double(abs(swipe.progress)) * 10))
         ZStack(alignment: .leading) {
+            ForEach(holdsWidthOf, id: \.self) { titleText($0).hidden() }
             titleText(title)
                 .id(title)
                 .transition(.opacity)
