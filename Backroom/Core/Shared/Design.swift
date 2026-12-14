@@ -540,6 +540,7 @@ enum Design {
         static let noteHang: CGFloat = 10
         static let noteSide: CGFloat = 84
         static let podiumBadge: CGFloat = 34
+        static let podiumBadgeBorder: CGFloat = 2.5
         static let podiumDrop: CGFloat = 64
         static let podiumGap: CGFloat = 28
         static let podiumMedalBottom: CGFloat = 18

@@ -1,0 +1,7 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:16:23Z
+tree: 1f5103e33d30cfb4b89d4b19f2851c420d5a14b6
+exit: 1
+failure:
+FAIL a top artist's photo has a medal border; only the number has one (owner, Dec 14)
+FAIL a top artist's number has no medal border

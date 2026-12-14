@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-555 values, 1446 uses.
+556 values, 1446 uses.
 
 ## Shared values
 
@@ -42,7 +42,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 66 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 43 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -139,8 +139,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumBackdropContent** (`Album/AlbumBackdrop.swift`)
 
-- size 420: `Design.Album.backdropCanvasSide` (line 86)
-- size 420: `Design.Album.backdropCanvasSide` (line 86)
+- size 420: `Design.Album.backdropCanvasSide` (line 93)
+- size 420: `Design.Album.backdropCanvasSide` (line 93)
 
 **AlbumDescription** (`Album/AlbumDetailPieces.swift`)
 
@@ -595,11 +595,11 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 12: `Design.Space.l` (line 109)
 - other 56: `Design.Stats.sessionArt` (line 110)
 - spacing 2: `Design.Space.xxs` (line 111)
-- other 8: `Design.Space.m` (line 127)
-- size 44: `Design.Control.tap` (line 140)
-- size 44: `Design.Control.tap` (line 140)
-- padding 10: `Design.Space.ml` (line 146)
-- padding 20: `Design.Page.side` (line 147)
+- other 8: `Design.Space.m` (line 133)
+- size 44: `Design.Control.tap` (line 146)
+- size 44: `Design.Control.tap` (line 146)
+- padding 10: `Design.Space.ml` (line 152)
+- padding 20: `Design.Page.side` (line 153)
 
 **SessionDetailView** (`History/SessionDetailView.swift`)
 
@@ -1531,15 +1531,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 298)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 299)
-- constant 90: `Design.Shared.artworkBarPixels` (line 338)
+- constant 90: `Design.Shared.artworkBarPixels` (line 311)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 312)
+- constant 90: `Design.Shared.artworkBarPixels` (line 351)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 167)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 182)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 261)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 172)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 187)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 268)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 273)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -1748,7 +1749,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Social
 
-58 values of its own (`Design.Social`).
+59 values of its own (`Design.Social`).
 
 **SocialChatPage** (`Social/SocialChatPage.swift`)
 
@@ -1777,30 +1778,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialInbox** (`Social/SocialInbox.swift`)
 
-- padding 16: `Design.Space.xl` (line 18)
-- padding 4: `Design.Space.xs` (line 19)
+- padding 16: `Design.Space.xl` (line 23)
+- padding 4: `Design.Space.xs` (line 24)
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 172)
-- spacing 12: `Design.Space.l` (line 175)
-- spacing 2: `Design.Space.xxs` (line 178)
-- padding 8: `Design.Space.m` (line 192)
+- constant 58: `Design.Social.reactionCover` (line 178)
+- spacing 12: `Design.Space.l` (line 181)
+- spacing 2: `Design.Space.xxs` (line 184)
+- padding 8: `Design.Space.m` (line 198)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 164)
+- padding 6: `Design.Space.s` (line 170)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
-- spacing 16: `Design.Space.xl` (line 58)
-- spacing 18: `Design.Social.sectionGap` (line 79)
-- other 200: `Design.Social.reactionSheetCover` (line 81)
-- font 68: `Design.Social.reactionSheetStamp` (line 84)
-- spacing 2: `Design.Space.xxs` (line 89)
-- spacing 16: `Design.Space.xl` (line 93)
-- font 48: `Design.Social.replyStamp` (line 96)
-- padding 12: `Design.Space.l` (line 106)
+- spacing 16: `Design.Space.xl` (line 68)
+- spacing 18: `Design.Social.sectionGap` (line 89)
+- other 200: `Design.Social.reactionSheetCover` (line 91)
+- font 68: `Design.Social.reactionSheetStamp` (line 94)
+- spacing 2: `Design.Space.xxs` (line 99)
+- spacing 16: `Design.Space.xl` (line 103)
+- font 48: `Design.Social.replyStamp` (line 106)
+- padding 12: `Design.Space.l` (line 116)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
@@ -1929,39 +1930,38 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialRecapAlbum** (`Social/SocialRecapReveal.swift`)
 
-- spacing 24: `Design.Space.xxxl` (line 85)
-- spacing 6: `Design.Space.s` (line 94)
+- spacing 24: `Design.Space.xxxl` (line 84)
+- spacing 6: `Design.Space.s` (line 93)
 
 **SocialRecapPodium** (`Social/SocialRecapReveal.swift`)
 
-- spacing 28: `Design.Social.podiumGap` (line 169)
-- spacing 2: `Design.Space.xxs` (line 170)
-- spacing 6: `Design.Space.s` (line 174)
-- spacing 24: `Design.Space.xxxl` (line 180)
-- spacing 8: `Design.Space.m` (line 182)
-- spacing 14: `Design.Social.podiumSignGap` (line 190)
-- spacing 2: `Design.Space.xxs` (line 192)
-- padding 14: `Design.Social.podiumSignInset` (line 198)
-- corner 22: `Design.Social.podiumSignCorner` (line 199)
-- spacing 4: `Design.Space.xs` (line 210)
-- padding 4: `Design.Space.xs` (line 212)
-- corner 4: `Design.Space.xs` (line 213)
-- size 34: `Design.Social.podiumBadge` (line 218)
-- size 34: `Design.Social.podiumBadge` (line 218)
-- padding 18: `Design.Social.podiumMedalBottom` (line 222)
-- padding 64: `Design.Social.podiumDrop` (line 231)
+- spacing 28: `Design.Social.podiumGap` (line 138)
+- spacing 2: `Design.Space.xxs` (line 139)
+- spacing 6: `Design.Space.s` (line 143)
+- spacing 24: `Design.Space.xxxl` (line 149)
+- spacing 8: `Design.Space.m` (line 151)
+- spacing 14: `Design.Social.podiumSignGap` (line 159)
+- spacing 2: `Design.Space.xxs` (line 161)
+- padding 14: `Design.Social.podiumSignInset` (line 167)
+- corner 22: `Design.Social.podiumSignCorner` (line 168)
+- spacing 4: `Design.Space.xs` (line 179)
+- size 34: `Design.Social.podiumBadge` (line 185)
+- size 34: `Design.Social.podiumBadge` (line 185)
+- other 2.5: `Design.Social.podiumBadgeBorder` (line 187)
+- padding 18: `Design.Social.podiumMedalBottom` (line 190)
+- padding 64: `Design.Social.podiumDrop` (line 199)
 
 **SocialRecapReveal** (`Social/SocialRecapReveal.swift`)
 
-- spacing 12: `Design.Space.l` (line 51)
-- padding 12: `Design.Space.l` (line 63)
+- spacing 12: `Design.Space.l` (line 55)
+- padding 12: `Design.Space.l` (line 72)
 
 **SocialRecapTracks** (`Social/SocialRecapReveal.swift`)
 
-- spacing 18: `Design.Social.sectionGap` (line 146)
-- spacing 14: `Design.Social.coverTextGap` (line 150)
-- size 30: `Design.Social.rankWidth` (line 151)
-- spacing 2: `Design.Space.xxs` (line 153)
+- spacing 18: `Design.Social.sectionGap` (line 115)
+- spacing 14: `Design.Social.coverTextGap` (line 119)
+- size 30: `Design.Social.rankWidth` (line 120)
+- spacing 2: `Design.Space.xxs` (line 122)
 
 **SocialFavoriteFourPage** (`Social/SocialSettings.swift`)
 
