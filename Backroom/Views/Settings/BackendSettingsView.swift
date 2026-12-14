@@ -131,6 +131,10 @@ struct BackendSettingsView: View {
                 settingDescription("Time synced lyrics show on lock screen with fullscreen animated album art")
             }
             SettingRow {
+                Toggle("Speed and Sleep Timer", isOn: $mod.speedAndSleep)
+                settingDescription("Show the Speed and Sleep sliders at the top of Now Playing's ••• menu")
+            }
+            SettingRow {
                 Toggle("Fetch lyrics for offline songs", isOn: $mod.fetchOfflineLyrics)
                 settingDescription("Look up lyrics online for downloaded songs. Off keeps only lyrics already saved, attached or in the file")
             }
