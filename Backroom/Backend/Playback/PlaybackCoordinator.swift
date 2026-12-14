@@ -137,9 +137,8 @@ final class PlaybackCoordinator: ObservableObject {
                 self?.cacheRefused.forgetAll()
                 self?.schedulePreload()
                 SystemVolume.prepare()
+                self?.stopVolumeWatch()
                 self?.startVolumeWatch()
-                try? await Task.sleep(nanoseconds: 300_000_000)
-                self?.syncVolumeFromSystem()
             }
         }
         NotificationCenter.default.addObserver(
@@ -1033,7 +1032,7 @@ final class PlaybackCoordinator: ObservableObject {
     private var volumeWatch: NSKeyValueObservation?
     private func startVolumeWatch() {
         guard volumeWatch == nil else { return }
-        volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+        volumeWatch = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.initial, .new]) { [weak self] _, change in
             let reported = change.newValue
             Work.onMain { [weak self] in self?.syncVolumeFromSystem(reported: reported) }
         }
