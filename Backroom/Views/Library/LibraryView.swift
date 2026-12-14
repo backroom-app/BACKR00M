@@ -89,7 +89,8 @@ private struct LibraryTitleItem: View {
     let zoomGrid: AlbumZoomGrid
 
     var body: some View {
-        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges)
+        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges,
+                         holdsWidthOf: HomePage.shown.map(\.title) + ["Inbox"])
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             .opacity(chrome.searchCovering ? 0 : 1)
