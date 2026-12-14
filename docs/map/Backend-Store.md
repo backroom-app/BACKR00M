@@ -248,7 +248,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
 - LRUCache: `Core/Shared/LRUCache.swift:34`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:186`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
 - Shelf: `Backend/Store/Cache.swift:299`
 - Store: `Backend/Store/Cache.swift:101`
@@ -285,7 +285,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:232`
-- LibraryState: `Backend/State/LibraryState.swift:910`
+- LibraryState: `Backend/State/LibraryState.swift:905`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`

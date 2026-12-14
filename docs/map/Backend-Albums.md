@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Albums`: 4 files, 9 types, 42 members (not private). Wr
 
 Uses types from: Backend-Library (4), Backend-Store (4), Backend-Work (2), Core-Albums (2), Core-Library (2), Core-Models (2), Debug (2), Backend-AudioFiles (1), Backend-Settings (1), Backend-Support (1), Core-Search (1), Core-Shared (1).
 
-Its types are used from: Backend-Library (6), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Debug (1), Views-Library (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (6), Views-Album (5), Backend-AudioFiles (1), Backend-Duplicates (1), Backend-Models (1), Backend-State (1), Debug (1), Views-QueueTab (1).
 
 ## Files
 
@@ -68,7 +68,7 @@ Uses: Activity, AlbumQuality, AudioFileFormat, DatabaseStore, FreezeLog.Saved, H
 
 Declared: `Backend/Albums/AlbumVersions.swift:4`
 
-Used by 3 files: `Backend/Library/MediaLibrary.swift` 2, `Views/Album/LocalAlbumView.swift` 4, `Views/Library/LibraryListsView.swift` 1
+Used by 3 files: `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryStateLists.swift` 1, `Views/Album/LocalAlbumView.swift` 4
 
 Uses: AlbumEditionKey, AlbumEditions, FileDefaults, LibraryAlbumIndex, LocalAlbum, MediaItem, SameRecording, SoundMatch, SoundMatchLimits, Store, StorePolicy, Work
 
@@ -262,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:190`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
@@ -328,8 +328,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:810`
-- LibraryFiles: `Backend/State/LibraryState.swift:797`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:805`
+- LibraryFiles: `Backend/State/LibraryState.swift:792`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:267`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`

@@ -96,7 +96,7 @@ struct LibraryHome: View {
     @State private var dropTargeted = false
 
     private var pinnedEntries: [LibraryPinnedEntry] {
-        let artists = Set(LibraryListsMemo.shared.artists(state).map(\.name))
+        let artists = Set(state.artists().map(\.name))
         return pins.pins.compactMap { pin in
             switch pin.kind {
             case .album:
@@ -118,27 +118,25 @@ struct LibraryHome: View {
     }
 
     private func shelves(_ pinned: [LibraryPinnedEntry]) -> Shelves {
-        let memo = LibraryListsMemo.shared
-        let lookup = memo.artistLookup(state)
-        var rule = LibraryHomeShelves(pins: pinned.map(\.pin), pinnedSongs: pinned.map { songIDs($0, lookup) })
+        var rule = LibraryHomeShelves(pins: pinned.map(\.pin), pinnedSongs: pinned.map { songIDs($0) })
         let playlists = rule.playlists(state.playlistIDs, limit: LibraryHomeShelf.gridItems)
-        let albums = rule.pick(memo.recentAlbums(state).lazy.map {
+        let albums = rule.pick(state.recentAlbums().lazy.map {
             LibraryHomeShelves.Entry(key: $0.id, songs: $0.tracks.map(\.id), value: $0)
         }, pinnedAs: .album, limit: LibraryHomeShelf.gridItems)
-        let artists = rule.pick(memo.artists(state).lazy.map {
-            LibraryHomeShelves.Entry(key: $0.name, songs: lookup.songs(named: $0.name).map(\.id), value: $0.name)
+        let artists = rule.pick(state.artists().lazy.map {
+            LibraryHomeShelves.Entry(key: $0.name, songs: state.songs(byArtist: $0.name).map(\.id), value: $0.name)
         }, pinnedAs: .artist, limit: LibraryHomeShelves.artistItems)
-        let songs = rule.pick(memo.recentSongs(state).lazy.map {
+        let songs = rule.pick(state.recentSongs().lazy.map {
             LibraryHomeShelves.Entry(key: $0.id, songs: [$0.id], value: $0)
         }, pinnedAs: nil, limit: LibraryHomeShelf.songItems)
         return Shelves(playlistsHeader: playlists.header, playlists: playlists.ids,
                        albums: albums, artists: artists, songs: songs)
     }
 
-    private func songIDs(_ entry: LibraryPinnedEntry, _ lookup: LibraryArtistLookup) -> [String] {
+    private func songIDs(_ entry: LibraryPinnedEntry) -> [String] {
         switch entry.item {
         case .album(let album): album.tracks.map(\.id)
-        case .artist(let name): lookup.songs(named: name).map(\.id)
+        case .artist(let name): state.songs(byArtist: name).map(\.id)
         case .playlist: []
         }
     }
@@ -146,7 +144,7 @@ struct LibraryHome: View {
     var body: some View {
         let pinned = pinnedEntries
         let lists = shelves(pinned)
-        let shown = LibraryHomeShelves.home(recentlyAdded: LibraryListsMemo.shared.recentAlbums(state).count)
+        let shown = LibraryHomeShelves.home(recentlyAdded: state.recentAlbums().count)
         VStack(alignment: .leading, spacing: 0) {
             if !pinned.isEmpty || editing {
                 pinnedSection(pinned)
@@ -310,7 +308,7 @@ struct LibraryHome: View {
             let shown = Dictionary(state.shown(songs).map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
             SongPages(items: songs) { song in
                 Button {
-                    let queue = LibraryListsMemo.shared.recentSongs(state)
+                    let queue = state.recentSongs()
                     StartPlayback.song(song, in: queue)
                 } label: {
                     LibrarySongRow(song: song, shown: shown[song.id] ?? state.shown(song))
@@ -337,7 +335,7 @@ struct PinnedTile: View {
         switch entry.item {
         case .album(let album): album.tracks
         case .playlist(let id): state.playlistSongs(id)
-        case .artist(let name): LibraryListsMemo.shared.artistLookup(state).songs(named: name)
+        case .artist(let name): state.songs(byArtist: name)
         }
     }
 

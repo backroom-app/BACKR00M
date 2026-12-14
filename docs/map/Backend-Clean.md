@@ -384,10 +384,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverPicture: `Backend/Artwork/Covers.swift:17`
 - Covers: `Backend/Artwork/Covers.swift:80`
 
-### make (6 types)
+### make (5 types)
 
 - CleanPrint: `Backend/Clean/CleanAudio.swift:332`
-- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
@@ -526,7 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:308`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -573,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
 - CreateService: `Backend/Create/CreateService.swift:432`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:172`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:164`
 
 ### unclear (4 types)
 
