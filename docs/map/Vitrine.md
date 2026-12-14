@@ -183,9 +183,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
 
-### cover (6 types)
+### cover (7 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- PlaySessions: `Core/History/PlaySessions.swift:105`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:172`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`

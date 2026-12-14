@@ -45,7 +45,7 @@ Uses: ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, Lib
 
 Declared: `Core/History/HistoryText.swift:3`
 
-Used by 5 files: `Core/History/PlaySessions.swift` 1, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 5
+Used by 5 files: `Core/History/PlaySessions.swift` 2, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 5
 
 Uses: ListeningSession, OperationText, SessionCalendar, SessionHeader
 
@@ -259,7 +259,7 @@ Declared: `Core/History/PlaySessions.swift:3`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 2
 
-Uses: HistoryText, ListenedPlay, PlaySessions, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySessions, PlaySessions.Listing, SessionArtists, SessionFolds, SessionHeader, SessionTracker
 
 - `let id: String` (Core/History/PlaySessions.swift:4)
 - `let header: SessionHeader?` (Core/History/PlaySessions.swift:5)
@@ -272,17 +272,17 @@ Uses: HistoryText, ListenedPlay, PlaySessions, PlaySessions.Listing, SessionArti
 
 Declared: `Core/History/PlaySessions.swift:13`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 3, `Views/History/HistorySessionPlays.swift` 5, `Views/History/SessionsHeader.swift` 3
+Used by 3 files: `Backend/History/PlayHistory.swift` 3, `Views/History/HistorySessionPlays.swift` 6, `Views/History/SessionsHeader.swift` 3
 
-Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionFolds, SessionHeader, SessionTracker
 
 - `static func listing<Play>(_ plays: [Play], headers: [SessionHeader], key: Key, calendar: Calendar = .current) -> Listing<Play>` (Core/History/PlaySessions.swift:40)
 - `static func group<Play>(_ plays: [Play], headers: [SessionHeader], gap: TimeInterval = SessionTracker.idleGap) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:60)
 - `static func filter<Play>(_ sessions: [PlaySession<Play>], artist: String?) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:88)
 - `static func order<Play>(_ sessions: [PlaySession<Play>], by order: Order) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:97)
-- `static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String?` (Core/History/PlaySessions.swift:105)
-- `static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order, calendar: Calendar = .current) -> [String: Date]` (Core/History/PlaySessions.swift:113)
-- `static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String` (Core/History/PlaySessions.swift:126)
+- `static func cover<Play>(_ plays: [Play], album: (Play) -> String?) -> Play?` (Core/History/PlaySessions.swift:105)
+- `static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String?` (Core/History/PlaySessions.swift:117)
+- `static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order, calendar: Calendar = .current) -> [String: Date]` (Core/History/PlaySessions.swift:125)
 
 ### PlaySessions.Key (struct)
 
@@ -290,7 +290,7 @@ Declared: `Core/History/PlaySessions.swift:22`
 
 Used by: not traced (another type has the same name).
 
-Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionFolds, SessionHeader, SessionTracker
 
 - `let plays: Int` (Core/History/PlaySessions.swift:23)
 - `let sessions: Int` (Core/History/PlaySessions.swift:24)
@@ -305,7 +305,7 @@ Declared: `Core/History/PlaySessions.swift:31`
 
 Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistorySessionPlays.swift` 1
 
-Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionFolds, SessionHeader, SessionTracker
 
 - `let key: Key` (Core/History/PlaySessions.swift:32)
 - `let sessions: [PlaySession<Play>]` (Core/History/PlaySessions.swift:33)
@@ -320,7 +320,7 @@ Declared: `Core/History/PlaySessions.swift:14`
 
 Used by: not traced (another type has the same name).
 
-Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions.Listing, SessionArtists, SessionFolds, SessionHeader, SessionTracker
 
 Cases: newest, oldest, listening
 
@@ -478,7 +478,7 @@ Uses: ListenedPlay, SessionHeader
 
 Declared: `Core/History/ListeningSession.swift:214`
 
-Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 2, `Views/History/SessionDetailView.swift` 4
+Used by 4 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Views/History/SessionDetailView.swift` 4
 
 Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 
@@ -505,15 +505,15 @@ Cases: morning, afternoon, evening, lateNight
 
 ### SessionFolds (struct)
 
-Declared: `Core/History/PlaySessions.swift:151`
+Declared: `Core/History/PlaySessions.swift:158`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
 
-Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionHeader, SessionTracker
+Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionHeader, SessionTracker
 
-- `static func startsOpen(_ end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:154)
-- `func isOpen(_ id: String, end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:158)
-- `mutating func toggle(_ id: String)` (Core/History/PlaySessions.swift:162)
+- `static func startsOpen(_ end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:161)
+- `func isOpen(_ id: String, end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:165)
+- `mutating func toggle(_ id: String)` (Core/History/PlaySessions.swift:169)
 
 ### SessionHeader (struct)
 
@@ -863,6 +863,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayCount: `Core/Library/PlayHistoryList.swift:17`
 - SearchGenres: `Views/Search/SearchGenres.swift:22`
 
+### cover (7 types)
+
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- PlaySessions: `Core/History/PlaySessions.swift:105`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:172`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
+- SongShown: `Core/SongState/SongState.swift:39`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
+
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
@@ -1032,7 +1042,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
-- SessionFolds: `Core/History/PlaySessions.swift:158`
+- SessionFolds: `Core/History/PlaySessions.swift:165`
 
 ### isPlaying (9 types)
 
@@ -1540,7 +1550,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### toggle (4 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:106`
-- SessionFolds: `Core/History/PlaySessions.swift:162`
+- SessionFolds: `Core/History/PlaySessions.swift:169`
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 
