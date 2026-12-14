@@ -80,7 +80,7 @@ struct SocialChatPage: View {
             timesDrag = PageSwipeDrag()
             withAnimation(.spring(PageSwipeLanding.settleSpring)) { reveal = 0 }
         })
-        .safeAreaInset(edge: .bottom) { composer }
+        .floatingRowBelowContent { composer }
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -111,8 +111,6 @@ struct SocialChatPage: View {
 
     private var composer: some View {
         SocialComposer(placeholder: "Message", draft: $draft, send: send)
-            .padding(.horizontal, TileGrid.inset)
-            .padding(.bottom, Design.Space.m)
     }
 
     private func send() {
