@@ -883,10 +883,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:221`
 - ImageStore: `Backend/Artwork/ImageStore.swift:350`
 
-### payload (2 types)
+### payload (3 types)
 
 - CoverPicture: `Backend/Artwork/Covers.swift:6`
 - ImageResult: `Backend/Artwork/ImageStore.swift:80`
+- PastRecapRow: `Backend/Create/CreateService.swift:870`
 
 ### pixels (5 types)
 
