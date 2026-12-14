@@ -297,6 +297,7 @@ scripts/tests/initial-letter.test.sh
 scripts/tests/top-bar-picture-circle.test.sh
 scripts/tests/chat-song-hold.test.sh
 scripts/tests/chat-sender-gap.test.sh
+scripts/tests/chat-bottom-gap.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
