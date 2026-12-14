@@ -27,6 +27,8 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Library: `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader` — Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
 - Library: `PageDotsPlacement` — where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
 - Library: `VersionedMemo` — the shared memo rule CLAUDE.md names for "did the list change" memos
+- Library: `AlbumSort`, `AlbumSortChoice`, `AlbumSortKeys`, `AlbumOrder`, `LibrarySongSort`, `LibraryArtistRow`, `LibraryLists`, `ArchiveTitle` — Core value rules for sorting and listing albums, songs and artists and for matching an archived file's name; Foundation only, they hold no library state and take the albums they order as arguments (Duet writer, Dec 14; for the reviewer)
+- Library: `FavoritesFile.name`, `LibraryScanner.supportedExtensions` — constants: the favorites file's name the saved-data launch check lists and the song file types Storage counts as music; a file that uses only these goes through the door (Duet writer, Dec 14; for the reviewer)
 
 ## Not seen by the map
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
