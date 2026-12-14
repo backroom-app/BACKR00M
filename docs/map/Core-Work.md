@@ -97,13 +97,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### holds (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:325`
+- LibraryState: `Backend/State/LibraryState.swift:328`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 - NewestAnswerByKey: `Core/Work/Newest.swift:48`
 
 ### latest (4 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:381`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`

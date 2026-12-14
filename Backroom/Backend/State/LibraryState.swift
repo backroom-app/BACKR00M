@@ -22,7 +22,8 @@ enum LibraryChange: Sendable {
     case mirrored(LibraryMirror)
     case remember([MediaItem])
     case addedToLibrary([MediaItem])
-    case downloads([String: OfflineDownloadManager.JobProgress])
+    case downloads([String: DownloadJobSnapshot])
+    case downloadLine(String?)
     case albumDeleted(songIDs: Set<String>)
     case forgetSongs(Set<String>)
     case queue([MediaItem], position: Int)
@@ -229,7 +230,8 @@ fileprivate final class LibraryFields {
     var playlistIDs: [String] = []
     var playlistNames: [String: String] = [:]
     var playlists: [String: [String]] = [:]
-    var downloads: [String: OfflineDownloadManager.JobProgress] = [:]
+    var downloads: [String: DownloadJobSnapshot] = [:]
+    var downloadLine: String?
     var queue: [String] = []
     var mergeRecords: [DatabaseStore.MergeRecord]?
     var queuePosition: Int = 0
@@ -273,7 +275,8 @@ final class LibraryState {
     var playlistIDs: [String] { fields.playlistIDs }
     var playlistNames: [String: String] { fields.playlistNames }
     var playlists: [String: [String]] { fields.playlists }
-    var downloads: [String: OfflineDownloadManager.JobProgress] { fields.downloads }
+    var downloads: [String: DownloadJobSnapshot] { fields.downloads }
+    var downloadLine: String? { fields.downloadLine }
     var queue: [String] { fields.queue }
     var queuePosition: Int { fields.queuePosition }
     var refreshes: Int { fields.refreshes }
@@ -418,6 +421,8 @@ final class LibraryState {
             writer.restoreRows(items)
         case .downloads(let all):
             if downloads != all { fields.downloads = all }
+        case .downloadLine(let line):
+            if downloadLine != line { fields.downloadLine = line }
         case .albumDeleted(let ids):
             AlbumDownloads.removedFromLibrary(ids: ids)
             writer.deleteRows(ids)
@@ -480,7 +485,7 @@ final class LibraryState {
             note("Download batch finished", .text(""), nil)
         case .albumIndexChanged:
             note("Album index changed", .text(""), nil)
-        case .downloadTagged, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded,
+        case .downloadTagged, .albumDeleted, .forgetSongs, .favoriteToggled, .mirrored, .remember, .addedToLibrary, .downloads, .downloadLine, .refreshed, .playlistItemsMoved, .playlistItemsAdded, .playlistRenamed, .playlistDeleted, .playlistReordered, .playlistCreated, .streamDownloaded,
              .archiveRestored, .archiveDeleted, .archiveEmptied:
             break
         }
