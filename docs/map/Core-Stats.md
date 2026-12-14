@@ -301,7 +301,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1725`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1788`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`

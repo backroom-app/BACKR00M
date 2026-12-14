@@ -1424,7 +1424,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pillHeight (2 types)
 
-- Design.Create: `Core/Shared/Design.swift:187`
+- Design.Create: `Core/Shared/Design.swift:190`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
 ### plan (4 types)
@@ -1586,7 +1586,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:36`
+- BigIcon: `Views/Shared/HandIcons.swift:38`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`

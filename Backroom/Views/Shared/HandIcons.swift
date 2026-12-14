@@ -8,12 +8,14 @@ enum HandIcons {
     }
 
     static func asset(_ name: String, drawnAt size: CGFloat) -> String? {
+        guard HandIconSize.drawsHand(at: size) else { return nil }
         guard size >= Design.Shared.calmIconFrom else { return asset(name) }
         let calm = "HandDrawnBig/" + name
         return UIImage(named: calm) != nil ? calm : asset(name)
     }
 
-    static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white) -> UIImage? {
+    static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white, drawnAt size: CGFloat? = nil) -> UIImage? {
+        if let size, !HandIconSize.drawsHand(at: size) { return nil }
         guard let asset = asset(name), let base = UIImage(named: asset) else { return nil }
         let symbol = (base.applyingSymbolConfiguration(configuration) ?? base).withTintColor(color)
         guard symbol.size.width > 0 else {
@@ -69,7 +71,7 @@ extension Image {
     }
 
     init(drawnIcon name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight, color: UIColor) {
-        if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight), color: color) {
+        if let drawn = HandIcons.drawn(name, UIImage.SymbolConfiguration(pointSize: pointSize, weight: weight), color: color, drawnAt: pointSize) {
             self.init(uiImage: drawn.withRenderingMode(.alwaysOriginal))
         } else {
             self.init(systemName: name)

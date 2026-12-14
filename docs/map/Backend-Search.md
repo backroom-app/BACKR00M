@@ -985,7 +985,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### drawn (2 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:48`
-- HandIcons: `Views/Shared/HandIcons.swift:16`
+- HandIcons: `Views/Shared/HandIcons.swift:17`
 
 ### errorDescription (8 types)
 

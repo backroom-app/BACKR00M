@@ -1,0 +1,9 @@
+test: scripts/tests/big-icons-plain.test.sh
+time: 2026-12-14T20:39:39Z
+tree: 5a3d7816fb1f7b9229915b7d2f24885bb212f63c
+exit: 1
+failure:
+FAIL icons drawn at or above Now Playing's smallest transport size are plain SF Symbols, decided in one place (HandIconSize.drawsHand, Core) (owner, Dec 14: no scribbly icons big)
+FAIL HandIcons.asset(_:drawnAt:) gives no hand-drawn asset at or above the threshold
+FAIL the drawn (UIImage) path follows the same threshold
+FAIL HandIconSize has no test
