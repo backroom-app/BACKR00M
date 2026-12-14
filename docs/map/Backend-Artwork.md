@@ -240,18 +240,18 @@ Uses: AnimatedArtworkService, ArtworkDiary, DatabaseStore, LyricLine, LyricVideo
 
 ### CoverPicture (struct)
 
-Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:367`
+Declared: `Backend/Artwork/Covers.swift:5`; extended: `Views/Shared/ArtworkView.swift:352`
 
 Used by 2 files: `Views/Album/AlbumBackdrop.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CacheRow, Covers, Design, Design.List, Design.Shared, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureEdge, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, ArtworkLoader, ArtworkStore, ArtworkStore.AlbumArtworkOptions, ArtworkStore.DiscArtworkOptions, ArtworkView, BakeSelfTest, BoxRowPlace, CacheRow, Covers, Design, Design.List, Design.Shared, ImageKey, ImagePayload, ImageResult, ImageSource, ImageStore, LibraryState, LockScreenSlot, LyricVideoStore, MediaItem, NowPlayingArtworkStore, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let payload: ImagePayload` (Backend/Artwork/Covers.swift:6)
 - `init?(_ payload: ImagePayload?)` (Backend/Artwork/Covers.swift:8)
 - `init(made object: AnyObject, cost: Int)` (Backend/Artwork/Covers.swift:13)
 - `var made: AnyObject` (Backend/Artwork/Covers.swift:17)
-- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:368)
-- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:370)
+- `var uiImage: UIImage?` (Views/Shared/ArtworkView.swift:353)
+- `init?(drawn image: UIImage?)` (Views/Shared/ArtworkView.swift:355)
 
 ### Covers (enum)
 
@@ -1027,7 +1027,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:139`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

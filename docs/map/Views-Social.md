@@ -1505,10 +1505,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
-### fit (3 types)
+### fit (2 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:155`
-- PictureEdge: `Views/Shared/ArtworkView.swift:121`
+- ArtworkView: `Views/Shared/ArtworkView.swift:140`
 - SocialCover: `Views/Social/SocialSample.swift:285`
 
 ### font (3 types)
