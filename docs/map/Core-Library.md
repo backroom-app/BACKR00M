@@ -1077,7 +1077,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:65`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:87`
 
 ### genre (4 types)
 
@@ -1234,9 +1234,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### lane (3 types)
 
@@ -1679,7 +1679,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
 - FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
-- Palette: `Views/Shared/Theme.swift:13`
+- Palette: `Views/Shared/Theme.swift:14`
 
 ### tracks (16 types)
 

@@ -1,8 +1,8 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 26 files, 73 types, 747 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 27 files, 74 types, 749 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (64), Views-Album (50), Views-NowPlaying (49), Views-Library (44), Views-Social (36), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Backend-Artwork (11), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (6), Core-Library (6), Backend-Library (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (64), Views-Album (50), Views-NowPlaying (50), Views-Library (44), Views-Social (36), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Backend-Artwork (11), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (6), Core-Library (6), Backend-Library (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -29,6 +29,7 @@ Its types are used from: Views-Shared (64), Views-Album (50), Views-NowPlaying (
 - `Core/Shared/ShareText.swift`: ShareText
 - `Core/Shared/SheetFit.swift`: SheetFit, SheetFit.BottomButtons, SheetFit.Fitter, SheetFit.Footer, SheetFit.Heights, SheetFit.Screen
 - `Core/Shared/SongLength.swift`: SongLength
+- `Core/Shared/SongSwipe.swift`: SongSwipe
 - `Core/Shared/StoreLookup.swift`: CacheMisses, CacheMisses.Growth, StoreLookup
 - `Core/Shared/ToastTop.swift`: ToastTop
 - `Core/Shared/Unavailable.swift`: no types
@@ -1404,6 +1405,15 @@ Used by 24 files: `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/
 - `static func clock(_ seconds: TimeInterval) -> String` (Core/Shared/SongLength.swift:20)
 - `static func text(_ seconds: TimeInterval?) -> String?` (Core/Shared/SongLength.swift:26)
 
+### SongSwipe (enum)
+
+Declared: `Core/Shared/SongSwipe.swift:3`
+
+Used by 1 files: `Views/NowPlaying/UpNextList.swift` 2
+
+- `static func deleteReveal(base: CGFloat, travel: CGFloat, reach: CGFloat) -> CGFloat` (Core/Shared/SongSwipe.swift:4)
+- `static func deleteOpens(offset: CGFloat, travel: CGFloat, reveal: CGFloat) -> Bool` (Core/Shared/SongSwipe.swift:8)
+
 ### StoreLookup (enum)
 
 Declared: `Core/Shared/StoreLookup.swift:3`
@@ -1462,14 +1472,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
-- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### add (6 types)
@@ -1662,20 +1672,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:65`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:87`
 
 ### glass (4 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:12`
 - BottomStack: `Core/Shared/BottomStack.swift:73`
 - LoadingRing: `Core/Shared/LoadingRing.swift:38`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:64`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:86`
 
 ### height (5 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:36`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:7`
-- GlassField: `Views/Shared/ToolbarChrome.swift:202`
+- GlassField: `Views/Shared/ToolbarChrome.swift:224`
 - PageCard: `Views/Shared/SwipePager.swift:282`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:32`
 
@@ -1747,7 +1757,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### listFirstBoxTop (2 types)
 
 - Design.Shared: `Core/Shared/Design.swift:484`
-- GlassField: `Views/Shared/ToolbarChrome.swift:206`
+- GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### longest (4 types)
 

@@ -1,10 +1,10 @@
 # Views-Shared
 
-Folder `Backroom/Views/Shared`: 31 files, 117 types, 465 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Shared`: 31 files, 118 types, 471 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (64), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
-Its types are used from: Views-Social (69), Views-Album (65), Views-Library (53), Views-NowPlaying (43), Views-Settings (30), Views-Stats (26), Views-History (24), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (15), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (7), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
+Its types are used from: Views-Social (69), Views-Album (66), Views-Library (53), Views-NowPlaying (43), Views-Settings (31), Views-Stats (26), Views-History (25), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (15), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (7), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
 ## Files
 
@@ -34,7 +34,7 @@ Its types are used from: Views-Social (69), Views-Album (65), Views-Library (53)
 - `Views/Shared/TabBarStripBlocker.swift`: TabBarControllerProbe, TabBarControllerProbe.ProbeView, TabBarStripBlocker, TabBarStripBlockerView
 - `Views/Shared/Theme.swift`: Color (extension), Palette, View (extension)
 - `Views/Shared/Toast.swift`: Toast, Toast.Action, Toast.Item, ToastLayer, ToastPlacement, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, View (extension)
-- `Views/Shared/ToolbarChrome.swift`: Button (extension), GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, Label (extension), PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TrailingSwipeMarker, TrailingSwipeMarker.View, View (extension)
+- `Views/Shared/ToolbarChrome.swift`: Button (extension), GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, Label (extension), PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TrailingSwipeMarker, TrailingSwipeMarker.View, View (extension)
 - `Views/Shared/TouchlessView.swift`: TouchlessController, TouchlessControllerRepresentable, TouchlessRepresentable, TouchlessView
 - `Views/Shared/TrailingFade.swift`: TrailingFade
 - `Views/Shared/UniversalButton.swift`: ArtistPlayButton, DestructiveButton, GlassPillButtonStyle, ListBoxFrame, ListBoxProbe, ListBoxProbe.ProbeView, PrimitiveButtonStyle (extension), SolidGlassButtonStyle, View (extension)
@@ -315,29 +315,29 @@ Uses: CoverPlayhead, Covers, FrameVideoSource, LoopingVideoView, LoopingVideoVie
 
 ### GlassField (enum)
 
-Declared: `Views/Shared/ToolbarChrome.swift:201`
+Declared: `Views/Shared/ToolbarChrome.swift:223`
 
 Used by 4 files: `Views/Search/SearchView.swift` 4, `Views/Settings/ImportLibraryView.swift` 2, `Views/Settings/ModulesView.swift` 5, `Views/Social/SocialProfile.swift` 2
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `static let height: CGFloat` (Views/Shared/ToolbarChrome.swift:202)
-- `static let inset: CGFloat` (Views/Shared/ToolbarChrome.swift:203)
-- `static var barHeight: CGFloat` (Views/Shared/ToolbarChrome.swift:204)
-- `static var textInset: CGFloat` (Views/Shared/ToolbarChrome.swift:205)
-- `static let listFirstBoxTop: CGFloat` (Views/Shared/ToolbarChrome.swift:206)
+- `static let height: CGFloat` (Views/Shared/ToolbarChrome.swift:224)
+- `static let inset: CGFloat` (Views/Shared/ToolbarChrome.swift:225)
+- `static var barHeight: CGFloat` (Views/Shared/ToolbarChrome.swift:226)
+- `static var textInset: CGFloat` (Views/Shared/ToolbarChrome.swift:227)
+- `static let listFirstBoxTop: CGFloat` (Views/Shared/ToolbarChrome.swift:228)
 
 ### GlassFieldBox (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:209`
+Declared: `Views/Shared/ToolbarChrome.swift:231`
 
 Used by 2 files: `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `var filled` (Views/Shared/ToolbarChrome.swift:210)
-- `let field: () -> Field` (Views/Shared/ToolbarChrome.swift:211)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:213)
+- `var filled` (Views/Shared/ToolbarChrome.swift:232)
+- `let field: () -> Field` (Views/Shared/ToolbarChrome.swift:233)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:235)
 
 ### GlassPillButtonStyle (struct)
 
@@ -352,29 +352,29 @@ Uses: ArtistPlayButton, BottomStack, BottomStack.Insets, BottomStack.ScrollRoom,
 
 ### GlassSearchField (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:221`
+Declared: `Views/Shared/ToolbarChrome.swift:243`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `let prompt: String` (Views/Shared/ToolbarChrome.swift:222)
-- `var text: String` (Views/Shared/ToolbarChrome.swift:223)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:225)
+- `let prompt: String` (Views/Shared/ToolbarChrome.swift:244)
+- `var text: String` (Views/Shared/ToolbarChrome.swift:245)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:247)
 
 ### GlassSwitcher (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:238`
+Declared: `Views/Shared/ToolbarChrome.swift:260`
 
 Used by 2 files: `Debug/CornersView.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `let options: [Option]` (Views/Shared/ToolbarChrome.swift:239)
-- `let selection: Option` (Views/Shared/ToolbarChrome.swift:240)
-- `let title: (Option) -> String` (Views/Shared/ToolbarChrome.swift:241)
-- `let onSelect: (Option) -> Void` (Views/Shared/ToolbarChrome.swift:242)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:246)
+- `let options: [Option]` (Views/Shared/ToolbarChrome.swift:261)
+- `let selection: Option` (Views/Shared/ToolbarChrome.swift:262)
+- `let title: (Option) -> String` (Views/Shared/ToolbarChrome.swift:263)
+- `let onSelect: (Option) -> Void` (Views/Shared/ToolbarChrome.swift:264)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:268)
 
 ### GridTile (struct)
 
@@ -815,7 +815,7 @@ Uses: Design, Design.Shared, FrameDriver, PageCard, PageSlideDriver, PageSwipeDr
 
 Declared: `Views/Shared/Theme.swift:3`
 
-Used by 40 files: `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumBackdrop.swift` 1, `Views/Album/AlbumDetailPieces.swift` 2, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 4, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/ArtistSectionHeader.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/HistorySongSection.swift` 2, `Views/History/LibraryChangesView.swift` 2, `Views/History/PlaylistHistoryView.swift` 3, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 5, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/PinHistoryView.swift` 4, `Views/Library/PlaylistsView.swift` 3, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 3, `Views/Search/SearchView.swift` 4, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/SettingRow.swift` 1, `Views/Shared/ArtworkView.swift` 3, `Views/Shared/BackroomWatermark.swift` 1, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/PagerArrow.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Shared/UniversalButton.swift` 1, `Views/Social/SocialChatPage.swift` 2, `Views/Social/SocialInbox.swift` 5, `Views/Social/SocialProfile.swift` 16, `Views/Social/SocialRecapReveal.swift` 7, `Views/Social/SocialSettings.swift` 1, `Views/Social/SocialView.swift` 3, `Views/Social/SongShareSheet.swift` 5, `Views/Trackers/ArtistCatalogView.swift` 10
+Used by 41 files: `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumBackdrop.swift` 1, `Views/Album/AlbumDetailPieces.swift` 2, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 4, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/ArtistSectionHeader.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/HistorySongSection.swift` 2, `Views/History/LibraryChangesView.swift` 2, `Views/History/PlaylistHistoryView.swift` 3, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 5, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/PinHistoryView.swift` 4, `Views/Library/PlaylistsView.swift` 3, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 3, `Views/Search/SearchView.swift` 4, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/SettingRow.swift` 1, `Views/Shared/ArtworkView.swift` 3, `Views/Shared/BackroomWatermark.swift` 1, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/PagerArrow.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Shared/UniversalButton.swift` 1, `Views/Social/SocialChatPage.swift` 2, `Views/Social/SocialInbox.swift` 5, `Views/Social/SocialProfile.swift` 16, `Views/Social/SocialRecapReveal.swift` 7, `Views/Social/SocialSettings.swift` 1, `Views/Social/SocialView.swift` 3, `Views/Social/SongShareSheet.swift` 5, `Views/Trackers/ArtistCatalogView.swift` 10
 
 Uses: ModSettings, TrailingSwipeMarker.View
 
@@ -823,19 +823,20 @@ Uses: ModSettings, TrailingSwipeMarker.View
 - `static let success` (Views/Shared/Theme.swift:5)
 - `static let removed` (Views/Shared/Theme.swift:6)
 - `static let destructive` (Views/Shared/Theme.swift:7)
-- `static var pillIcon: Color` (Views/Shared/Theme.swift:9)
-- `static let controlBackground` (Views/Shared/Theme.swift:10)
-- `static let secondaryText` (Views/Shared/Theme.swift:11)
-- `static let trackNumber` (Views/Shared/Theme.swift:13)
-- `static let explicitBadge` (Views/Shared/Theme.swift:14)
-- `static let rowDots` (Views/Shared/Theme.swift:15)
-- `static let gridSubtitle` (Views/Shared/Theme.swift:17)
-- `static let separator` (Views/Shared/Theme.swift:24)
-- `static let albumArtworkMultiplier` (Views/Shared/Theme.swift:25)
-- `static let commentBubble` (Views/Shared/Theme.swift:26)
-- `static let commentMine` (Views/Shared/Theme.swift:27)
-- `static let commentAvatars: [Color]` (Views/Shared/Theme.swift:28)
-- `static let genreCards: [[Color]]` (Views/Shared/Theme.swift:32)
+- `static let queueSwipe` (Views/Shared/Theme.swift:8)
+- `static var pillIcon: Color` (Views/Shared/Theme.swift:10)
+- `static let controlBackground` (Views/Shared/Theme.swift:11)
+- `static let secondaryText` (Views/Shared/Theme.swift:12)
+- `static let trackNumber` (Views/Shared/Theme.swift:14)
+- `static let explicitBadge` (Views/Shared/Theme.swift:15)
+- `static let rowDots` (Views/Shared/Theme.swift:16)
+- `static let gridSubtitle` (Views/Shared/Theme.swift:18)
+- `static let separator` (Views/Shared/Theme.swift:25)
+- `static let albumArtworkMultiplier` (Views/Shared/Theme.swift:26)
+- `static let commentBubble` (Views/Shared/Theme.swift:27)
+- `static let commentMine` (Views/Shared/Theme.swift:28)
+- `static let commentAvatars: [Color]` (Views/Shared/Theme.swift:29)
+- `static let genreCards: [[Color]]` (Views/Shared/Theme.swift:33)
 
 ### PickList (enum)
 
@@ -982,7 +983,7 @@ Declared: `Views/Shared/ToolbarChrome.swift:3`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
 - `func body(content: Content) -> some View` (Views/Shared/ToolbarChrome.swift:4)
 
@@ -998,15 +999,15 @@ Uses: Design, Design.Shared, Design.Space, PickList, PickListPopover, TileLabel,
 
 ### SettingsTopBarButton (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:76`
+Declared: `Views/Shared/ToolbarChrome.swift:98`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `var look: TopBarLook` (Views/Shared/ToolbarChrome.swift:77)
-- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:78)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:80)
+- `var look: TopBarLook` (Views/Shared/ToolbarChrome.swift:99)
+- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:100)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:102)
 
 ### ShareKit (enum)
 
@@ -1123,6 +1124,20 @@ Uses: Design, Design.Page, TrailingSwipeMarker.View
 - `let row: (Item) -> Row` (Views/Shared/SongPages.swift:6)
 - `static func pages(_ items: [Item], perPage: Int) -> [[Item]]` (Views/Shared/SongPages.swift:8)
 - `var body: some View` (Views/Shared/SongPages.swift:12)
+
+### SongSwipeAdd (struct)
+
+Declared: `Views/Shared/ToolbarChrome.swift:54`
+
+Used by 3 files: `Views/Album/AlbumDetailView.swift` 1, `Views/History/HistorySongSection.swift` 1, `Views/Settings/ArchiveView.swift` 1
+
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+
+- `let title: String` (Views/Shared/ToolbarChrome.swift:55)
+- `let icon: String` (Views/Shared/ToolbarChrome.swift:56)
+- `let tint: Color` (Views/Shared/ToolbarChrome.swift:57)
+- `let perform: () -> Void` (Views/Shared/ToolbarChrome.swift:58)
+- `static func playAfter(_ perform: () -> Void) -> SongSwipeAdd` (Views/Shared/ToolbarChrome.swift:60)
 
 ### StatNumber (struct)
 
@@ -1422,65 +1437,65 @@ Uses: AppRouter, Design, Design.Page, Design.Shared, Design.Space, Notice, Toast
 
 ### TopBarButton (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:85`
+Declared: `Views/Shared/ToolbarChrome.swift:107`
 
 Used by 14 files: `Views/Album/AlbumDetailView.swift` 8, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/LyricsPane.swift` 3, `Views/Search/SearchView.swift` 2, `Views/Settings/ModulesView.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `let systemName: String` (Views/Shared/ToolbarChrome.swift:86)
-- `let label: String` (Views/Shared/ToolbarChrome.swift:87)
-- `var look: TopBarLook` (Views/Shared/ToolbarChrome.swift:88)
-- `var tint: Color` (Views/Shared/ToolbarChrome.swift:89)
-- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:90)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:92)
+- `let systemName: String` (Views/Shared/ToolbarChrome.swift:108)
+- `let label: String` (Views/Shared/ToolbarChrome.swift:109)
+- `var look: TopBarLook` (Views/Shared/ToolbarChrome.swift:110)
+- `var tint: Color` (Views/Shared/ToolbarChrome.swift:111)
+- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:112)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:114)
 
 ### TopBarCheckmark (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:127`
+Declared: `Views/Shared/ToolbarChrome.swift:149`
 
 Used by 3 files: `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `let label: String` (Views/Shared/ToolbarChrome.swift:128)
-- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:129)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:131)
+- `let label: String` (Views/Shared/ToolbarChrome.swift:150)
+- `let action: () -> Void` (Views/Shared/ToolbarChrome.swift:151)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:153)
 
 ### TopBarLook (enum)
 
-Declared: `Views/Shared/ToolbarChrome.swift:72`
+Declared: `Views/Shared/ToolbarChrome.swift:94`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
 Cases: system, plain, clearGlass, blueGlass, sliding
 
 ### TopBarMenu (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:116`
+Declared: `Views/Shared/ToolbarChrome.swift:138`
 
 Used by 8 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/LibraryChangesView.swift` 2, `Views/History/PlaylistHistoryView.swift` 2, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryListsView.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `let systemName: String` (Views/Shared/ToolbarChrome.swift:117)
-- `let label: String` (Views/Shared/ToolbarChrome.swift:118)
-- `let content: () -> Content` (Views/Shared/ToolbarChrome.swift:119)
-- `var body: some View` (Views/Shared/ToolbarChrome.swift:121)
+- `let systemName: String` (Views/Shared/ToolbarChrome.swift:139)
+- `let label: String` (Views/Shared/ToolbarChrome.swift:140)
+- `let content: () -> Content` (Views/Shared/ToolbarChrome.swift:141)
+- `var body: some View` (Views/Shared/ToolbarChrome.swift:143)
 
 ### TopBarSize (enum)
 
-Declared: `Views/Shared/ToolbarChrome.swift:63`
+Declared: `Views/Shared/ToolbarChrome.swift:85`
 
 Used by 7 files: `Debug/CornersView.swift` 2, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Search/SearchView.swift` 1, `Views/Shared/SwipePager.swift` 2, `Views/Social/SocialChatPage.swift` 3, `Views/Social/SocialProfile.swift` 2, `Views/Stats/StatsGraph.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker, TrailingSwipeMarker.View
 
-- `static let glass: CGFloat` (Views/Shared/ToolbarChrome.swift:64)
-- `static let gap: CGFloat` (Views/Shared/ToolbarChrome.swift:65)
-- `static func cluster(_ slots: Int) -> CGFloat` (Views/Shared/ToolbarChrome.swift:67)
+- `static let glass: CGFloat` (Views/Shared/ToolbarChrome.swift:86)
+- `static let gap: CGFloat` (Views/Shared/ToolbarChrome.swift:87)
+- `static func cluster(_ slots: Int) -> CGFloat` (Views/Shared/ToolbarChrome.swift:89)
 
 ### TopController (enum)
 
@@ -1545,41 +1560,41 @@ Uses: TrailingSwipeMarker.View
 
 ### TrailingSwipeMarker (struct)
 
-Declared: `Views/Shared/ToolbarChrome.swift:44`
+Declared: `Views/Shared/ToolbarChrome.swift:66`
 
 Used by 1 files: `Views/Stats/HorizontalPageSwipe.swift` 1
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView
 
-- `func makeUIView(context: Context) -> View` (Views/Shared/ToolbarChrome.swift:51)
-- `func updateUIView(_ view: View, context: Context)` (Views/Shared/ToolbarChrome.swift:53)
+- `func makeUIView(context: Context) -> View` (Views/Shared/ToolbarChrome.swift:73)
+- `func updateUIView(_ view: View, context: Context)` (Views/Shared/ToolbarChrome.swift:75)
 
 ### TrailingSwipeMarker.View (class)
 
-Declared: `Views/Shared/ToolbarChrome.swift:45`
+Declared: `Views/Shared/ToolbarChrome.swift:67`
 
 Used by 136 files: `App/BackroomApp.swift` 2, `App/ContentView.swift` 8, `Debug/CornersView.swift` 10, `Debug/FreezeLog.swift` 2, `Debug/MenuLabView.swift` 2, `Debug/ScreenPictureSections.swift` 2, `Views/Album/AlbumActionMenu.swift` 27, `Views/Album/AlbumActionRow.swift` 22, `Views/Album/AlbumArtistsPopover.swift` 2, `Views/Album/AlbumBackdrop.swift` 5, `Views/Album/AlbumDetailPieces.swift` 11, `Views/Album/AlbumDetailView.swift` 41, `Views/Album/AlbumDrawClock.swift` 3, `Views/Album/AlbumEditPanel.swift` 10, `Views/Album/AlbumEditPieces.swift` 3, `Views/Album/AlbumMergerView.swift` 11, `Views/Album/AlbumPageLink.swift` 6, `Views/Album/AlbumRowDownloads.swift` 27, `Views/Album/AlbumSongRow.swift` 7, `Views/Album/AlbumZoomPush.swift` 15, `Views/Album/LocalAlbumView.swift` 12, `Views/Album/OnlineAlbumView.swift` 8, `Views/Album/SongVideoSwitch.swift` 3, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 8, `Views/Artist/ArtistPhotoView.swift` 2, `Views/Artist/ArtistSectionHeader.swift` 5, `Views/Artist/ArtistShelves.swift` 4, `Views/Artist/OnlineArtistView.swift` 35, `Views/Create/CreateView.swift` 18, `Views/Create/ReportSheet.swift` 2, `Views/History/HistoryPieces.swift` 7, `Views/History/HistorySessionPlays.swift` 5, `Views/History/HistorySongSection.swift` 3, `Views/History/LibraryChangesView.swift` 10, `Views/History/PlaylistHistoryView.swift` 11, `Views/History/SessionDetailView.swift` 9, `Views/History/SessionsHeader.swift` 5, `Views/Library/FavoritesView.swift` 3, `Views/Library/LibraryAlbumOrdering.swift` 12, `Views/Library/LibraryHome.swift` 37, `Views/Library/LibraryJump.swift` 1, `Views/Library/LibraryListsView.swift` 12, `Views/Library/LibraryPins.swift` 8, `Views/Library/LibraryView.swift` 14, `Views/Library/LocalArtistCatalogView.swift` 11, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PinHistoryView.swift` 5, `Views/Library/PlaylistsView.swift` 15, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 11, `Views/Lyrics/LyricsPopovers.swift` 9, `Views/MCUIHost/BackroomAccessories.swift` 9, `Views/MCUIHost/BackroomController.swift` 2, `Views/MCUIHost/MCUIMount.swift` 1, `Views/NowPlaying/AnimatedArtworkBackground.swift` 2, `Views/NowPlaying/ChoreographedBackdrop.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 8, `Views/NowPlaying/ListFadeMask.swift` 2, `Views/NowPlaying/MarqueeText.swift` 2, `Views/NowPlaying/NativeBackdrop.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 6, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 5, `Views/NowPlaying/NowPlayingView.swift` 22, `Views/NowPlaying/PlaybackMenuContent.swift` 4, `Views/NowPlaying/PopupBar.swift` 4, `Views/NowPlaying/PressStyles.swift` 6, `Views/NowPlaying/QueueListView.swift` 10, `Views/NowPlaying/SongCommentsViews.swift` 26, `Views/NowPlaying/TrackDestination.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/NowPlaying/TransitionVisibility.swift` 5, `Views/NowPlaying/UpNextList.swift` 9, `Views/Onboarding/OnboardingView.swift` 23, `Views/Onboarding/Tips.swift` 11, `Views/Onboarding/Tour.swift` 7, `Views/QueueTab/DuplicatesView.swift` 19, `Views/QueueTab/QueueFileRows.swift` 5, `Views/QueueTab/QueueTabView.swift` 13, `Views/Search/PullDownToOpen.swift` 2, `Views/Search/SearchView.swift` 27, `Views/Settings/ArchiveView.swift` 5, `Views/Settings/ArtworkManagerView.swift` 5, `Views/Settings/BackendSettingsView.swift` 15, `Views/Settings/DirectoryListingView.swift` 2, `Views/Settings/ImportLibraryView.swift` 10, `Views/Settings/LegalView.swift` 4, `Views/Settings/ModulesView.swift` 11, `Views/Settings/RoadmapView.swift` 3, `Views/Settings/SettingRow.swift` 13, `Views/Settings/TrimManagerView.swift` 7, `Views/Shared/AnimatedCover.swift` 5, `Views/Shared/ArrowPopover.swift` 8, `Views/Shared/ArtworkView.swift` 17, `Views/Shared/AvatarImage.swift` 6, `Views/Shared/BackroomWatermark.swift` 2, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/HandIcons.swift` 3, `Views/Shared/IconBox.swift` 4, `Views/Shared/LoadingRingView.swift` 9, `Views/Shared/MessageBar.swift` 3, `Views/Shared/PagerArrow.swift` 2, `Views/Shared/ScreenMark.swift` 3, `Views/Shared/SheetHeights.swift` 14, `Views/Shared/SongMenu.swift` 4, `Views/Shared/SongPages.swift` 3, `Views/Shared/StatsLook.swift` 24, `Views/Shared/SwipeDeckCard.swift` 4, `Views/Shared/SwipePager.swift` 18, `Views/Shared/TabBarStripBlocker.swift` 1, `Views/Shared/Theme.swift` 2, `Views/Shared/Toast.swift` 8, `Views/Shared/TrailingFade.swift` 2, `Views/Shared/UniversalButton.swift` 17, `Views/Shared/VideoHoldMenu.swift` 2, `Views/Social/PastRecapSync.swift` 2, `Views/Social/SocialChatPage.swift` 10, `Views/Social/SocialInbox.swift` 11, `Views/Social/SocialPictureOpen.swift` 6, `Views/Social/SocialProfile.swift` 57, `Views/Social/SocialProfileCode.swift` 20, `Views/Social/SocialRecapReveal.swift` 11, `Views/Social/SocialSample.swift` 6, `Views/Social/SocialSettings.swift` 4, `Views/Social/SocialView.swift` 21, `Views/Social/SocialZoom.swift` 5, `Views/Social/SongShareSheet.swift` 14, `Views/Stats/HorizontalPageSwipe.swift` 3, `Views/Stats/RadioView.swift` 29, `Views/Stats/StatsGraph.swift` 7, `Views/Stats/StatsPageDots.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 13, `Views/Trackers/HomeExploreView.swift` 6, `Vitrine/VitrineFullscreenPlayer.swift` 5, `Vitrine/VitrineNowPlayingAdapter.swift` 2
 
-Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, PlainMenuTintModifier, SettingsTopBarButton, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView
+Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFieldBox, GlassSearchField, GlassSwitcher, HomePage, HomePage.TopButton, ModSettings, Palette, PlainMenuTintModifier, SettingsTopBarButton, SongSwipeAdd, TopBarButton, TopBarCheckmark, TopBarLook, TopBarMenu, TopBarSize, TouchlessRepresentable, TouchlessView
 
-- `static func isInside(_ root: UIView) -> Bool` (Views/Shared/ToolbarChrome.swift:46)
+- `static func isInside(_ root: UIView) -> Bool` (Views/Shared/ToolbarChrome.swift:68)
 
 ## Extensions here of types from elsewhere
 
 ### Button (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:114`, `Views/Shared/ToolbarChrome.swift:148`
+Extended in: `Views/Shared/HandIcons.swift:114`, `Views/Shared/ToolbarChrome.swift:170`
 
 - `init(_ titleKey: LocalizedStringKey, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:115)
 - `init<S: StringProtocol>(_ title: S, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:120)
-- `init(_ titleKey: LocalizedStringKey, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:149)
-- `init<S: StringProtocol>(_ title: S, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:154)
+- `init(_ titleKey: LocalizedStringKey, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:171)
+- `init<S: StringProtocol>(_ title: S, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:176)
 
 ### Color (a system type)
 
-Extended in: `Views/Shared/Theme.swift:40`
+Extended in: `Views/Shared/Theme.swift:41`
 
-- `init(hex: UInt, alpha: Double = 1)` (Views/Shared/Theme.swift:41)
+- `init(hex: UInt, alpha: Double = 1)` (Views/Shared/Theme.swift:42)
 
 ### ContentUnavailableView (a system type)
 
@@ -1615,12 +1630,12 @@ Extended in: `Views/Shared/HandIcons.swift:44`, `Views/Shared/HandIcons.swift:62
 
 ### Label (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:103`, `Views/Shared/ToolbarChrome.swift:137`
+Extended in: `Views/Shared/HandIcons.swift:103`, `Views/Shared/ToolbarChrome.swift:159`
 
 - `init(_ titleKey: LocalizedStringKey, icon name: String)` (Views/Shared/HandIcons.swift:104)
 - `init<S: StringProtocol>(_ title: S, icon name: String)` (Views/Shared/HandIcons.swift:109)
-- `init(_ titleKey: LocalizedStringKey, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:138)
-- `init<S: StringProtocol>(_ title: S, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:143)
+- `init(_ titleKey: LocalizedStringKey, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:160)
+- `init<S: StringProtocol>(_ title: S, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:165)
 
 ### Menu (a system type)
 
@@ -1656,7 +1671,7 @@ Extended in: `Views/Shared/HandIcons.swift:91`
 
 ### View (a system type)
 
-Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:69`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:52`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:56`, `Views/Shared/ToolbarChrome.swift:185`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
+Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.swift:3`, `Views/Shared/ArtworkView.swift:113`, `Views/Shared/ArtworkView.swift:119`, `Views/Shared/IconBox.swift:28`, `Views/Shared/LoadingRingView.swift:69`, `Views/Shared/ScreenMark.swift:3`, `Views/Shared/SheetHeights.swift:3`, `Views/Shared/SongMenu.swift:22`, `Views/Shared/SwipeDeckCard.swift:3`, `Views/Shared/SwipePager.swift:267`, `Views/Shared/SwipePager.swift:516`, `Views/Shared/Theme.swift:53`, `Views/Shared/Toast.swift:253`, `Views/Shared/ToolbarChrome.swift:9`, `Views/Shared/ToolbarChrome.swift:78`, `Views/Shared/ToolbarChrome.swift:207`, `Views/Shared/UniversalButton.swift:136`, `Views/Shared/VideoHoldMenu.swift:3`
 
 - `func animatedCover(album: String?, artist: String?, side: CGFloat, fit: PictureFit = .alone, fetch: Bool = false, active: Bool = true, paused: Bool = false, nowPlaying: Bool = false, storeID: String? = nil) -> some View` (Views/Shared/AnimatedCover.swift:21)
 - `func arrowPopoverStyle(width: CGFloat? = nil, padding: CGFloat = 16) -> some View` (Views/Shared/ArrowPopover.swift:8)
@@ -1678,17 +1693,17 @@ Extended in: `Views/Shared/AnimatedCover.swift:13`, `Views/Shared/ArrowPopover.s
 - `func swipeDeckCard(onDecide: (Bool) -> Void) -> some View` (Views/Shared/SwipeDeckCard.swift:4)
 - `func pageSwipeShift(_ state: PageSwipeState, side: CGFloat = 0, axis: Axis = .horizontal) -> some View` (Views/Shared/SwipePager.swift:268)
 - `func tabBarFollowsShownPage(_ page: Int) -> some View` (Views/Shared/SwipePager.swift:517)
-- `func seeThrough(_ color: Color) -> some View` (Views/Shared/Theme.swift:53)
+- `func seeThrough(_ color: Color) -> some View` (Views/Shared/Theme.swift:54)
 - `func toastTopBar() -> some View` (Views/Shared/Toast.swift:254)
 - `func toastTopBarHidden(_ hidden: Bool) -> some View` (Views/Shared/Toast.swift:258)
 - `func toast(_ message: Binding<Notice?>, icon: String = Toast.warning) -> some View` (Views/Shared/Toast.swift:262)
 - `func plainMenuTint() -> some View` (Views/Shared/ToolbarChrome.swift:10)
 - `func controlAccent() -> some View` (Views/Shared/ToolbarChrome.swift:14)
 - `func deleteSwipeAction(enabled: Bool = true, _ action: () -> Void) -> some View` (Views/Shared/ToolbarChrome.swift:18)
-- `func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color, _ action: () -> Void) -> some View` (Views/Shared/ToolbarChrome.swift:31)
-- `func hidesToolbarBackground() -> some View` (Views/Shared/ToolbarChrome.swift:57)
-- `func topBarPictureGlass() -> some View` (Views/Shared/ToolbarChrome.swift:188)
-- `func glassCardSurface(tint: Color? = nil, cornerRadius: CGFloat = 14) -> some View` (Views/Shared/ToolbarChrome.swift:195)
+- `func songSwipeActions(add: SongSwipeAdd?, delete: (() -> Void)?) -> some View` (Views/Shared/ToolbarChrome.swift:31)
+- `func hidesToolbarBackground() -> some View` (Views/Shared/ToolbarChrome.swift:79)
+- `func topBarPictureGlass() -> some View` (Views/Shared/ToolbarChrome.swift:210)
+- `func glassCardSurface(tint: Color? = nil, cornerRadius: CGFloat = 14) -> some View` (Views/Shared/ToolbarChrome.swift:217)
 - `func universalButtonRow() -> some View` (Views/Shared/UniversalButton.swift:137)
 - `func floatingUniversalButton(_ title: String, role: ButtonRole? = nil, action: () -> Void) -> some View` (Views/Shared/UniversalButton.swift:141)
 - `func floatingUniversalButton(_ title: String, and second: String, action: () -> Void, secondAction: () -> Void) -> some View` (Views/Shared/UniversalButton.swift:152)
@@ -1721,14 +1736,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
-- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### addToLibrary (2 types)
@@ -1791,7 +1806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### barHeight (2 types)
 
-- GlassField: `Views/Shared/ToolbarChrome.swift:204`
+- GlassField: `Views/Shared/ToolbarChrome.swift:226`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
 
 ### caption (4 types)
@@ -1841,7 +1856,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### count (19 types)
 
@@ -1954,7 +1969,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### filled (3 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:295`
-- GlassFieldBox: `Views/Shared/ToolbarChrome.swift:210`
+- GlassFieldBox: `Views/Shared/ToolbarChrome.swift:232`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:227`
 
 ### finish (9 types)
@@ -2049,14 +2064,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:65`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:87`
 
 ### glass (4 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:12`
 - BottomStack: `Core/Shared/BottomStack.swift:73`
 - LoadingRing: `Core/Shared/LoadingRing.swift:38`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:64`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:86`
 
 ### grab (2 types)
 
@@ -2073,7 +2088,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:36`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:7`
-- GlassField: `Views/Shared/ToolbarChrome.swift:202`
+- GlassField: `Views/Shared/ToolbarChrome.swift:224`
 - PageCard: `Views/Shared/SwipePager.swift:282`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:32`
 
@@ -2090,7 +2105,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
-### icon (19 types)
+### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
@@ -2106,6 +2121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerArrow: `Views/Shared/PagerArrow.swift:4`
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
 - StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
@@ -2114,7 +2130,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### inset (2 types)
 
-- GlassField: `Views/Shared/ToolbarChrome.swift:203`
+- GlassField: `Views/Shared/ToolbarChrome.swift:225`
 - TileGrid: `Views/Shared/StatsLook.swift:128`
 
 ### item (20 types)
@@ -2182,9 +2198,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### landed (2 types)
 
@@ -2231,7 +2247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### listFirstBoxTop (2 types)
 
 - Design.Shared: `Core/Shared/Design.swift:484`
-- GlassField: `Views/Shared/ToolbarChrome.swift:206`
+- GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### load (17 types)
 
@@ -2258,8 +2274,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:19`
 - PictureCard: `Views/Shared/ArtworkView.swift:68`
 - PictureColumnCard: `Views/Shared/ArtworkView.swift:87`
-- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:77`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:88`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:99`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:110`
 
 ### makeBody (7 types)
 
@@ -2365,7 +2381,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### onSelect (2 types)
 
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:170`
-- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:242`
+- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:264`
 
 ### open (9 types)
 
@@ -2382,7 +2398,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### options (3 types)
 
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:394`
-- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:239`
+- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:261`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:29`
 
 ### padding (3 types)
@@ -2443,6 +2459,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeState: `Views/Shared/SwipePager.swift:191`
 - Song: `Backend/Models/Models.swift:43`
 
+### perform (2 types)
+
+- HistorySongAction: `Views/History/HistorySongSection.swift:27`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:58`
+
 ### picture (5 types)
 
 - FLACTags: `Core/AudioFiles/FLACTags.swift:47`
@@ -2469,6 +2490,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:106`
 - SocialFlow: `Views/Social/SocialProfile.swift:895`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:51`
+
+### playAfter (2 types)
+
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1132`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:60`
 
 ### prepare (7 types)
 
@@ -2799,8 +2825,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### systemName (3 types)
 
 - IconBox: `Views/Shared/IconBox.swift:13`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:86`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:117`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:108`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:139`
 
 ### tabBar (2 types)
 
@@ -2817,6 +2843,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - SheetSpike: `Debug/LaunchHooks.swift:499`
+
+### tint (2 types)
+
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:57`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:111`
 
 ### tip (2 types)
 
@@ -2841,7 +2872,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:28`
 - FileTags: `Core/Library/FileTags.swift:9`
 - MediaItem: `Core/Models/MusicModels.swift:32`
-- Palette: `Views/Shared/Theme.swift:13`
+- Palette: `Views/Shared/Theme.swift:14`
 
 ### trailing (8 types)
 

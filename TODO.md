@@ -190,6 +190,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Chrome (Dec 14, branch claude/bugs-chrome; phone checks in docs/maintainability-map/mac-owed.md)
 - [ ] Commit bd0b346 (Trackers on Library's grid) changed one setup line of scripts/tests/tile-grid-one-path.test.sh with no `Test-edit:` trailer, so tdd-check fails on it; no force push (manager, Dec 14): fix it when the branches are merged.
 - [ ] (?) Not done: the floating arrow (owner to say which screen) and the universal button's clipped press swell (needs the phone's "row unclip" log line).
+## Song row swipes (Dec 14, branch claude/build-dec14)
+- [ ] (?) Owner to check on phone (written on Linux, not compiled): song rows swipe left to add (Play After on albums and playlists, Add Back in playlist History, Recover in Deleted Songs) and right to delete (album, playlist, Deleted Songs, Up Next); one shared `songSwipeActions`. On album pages inside a pager (artist section shelf, regular/deluxe) the page swipe may take a row's right swipe; checks in docs/maintainability-map/mac-owed.md.
+
 ## Stats and Weekly Recap (Dec 14, branch claude/bugs-stats-recap; phone checks in docs/maintainability-map/mac-owed.md)
 - [ ] (?) "Session location title shows the wrong place" (owner, Dec 14): the place now has its own line with a location icon under the date title, but why the name was wrong is not found. Places come from the nearest town in Resources/PlaceNames.tsv by straight distance (PlaceNames.nearest); a session that ended elsewhere shows "start to end". Needs the owner's real town and the name shown (Settings › Debug › Share Screen Pictures, or the History folder's session file) to tell a missing town from a bad pick.
 
