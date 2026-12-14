@@ -20,13 +20,6 @@ struct HomeExploreView: View {
     @State private var showSettings = false
     @State private var loads = Newest()
 
-    /// The Library grid's fixed tile columns; artist cards share the album
-    /// tile's exact sizing (169 / 12 / 12).
-    private let trackerColumns: [GridItem] = [
-        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
-        GridItem(.fixed(169), spacing: MediaGrid.gap, alignment: .leading),
-    ]
-
     private var matches: [Artist] {
         query.trimmingCharacters(in: .whitespaces).isEmpty
             ? artists
@@ -58,13 +51,11 @@ struct HomeExploreView: View {
                 }
             }
             .background(Color.black)
+            .navigationTitle("Trackers")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    PageTitleText(text: "Trackers")
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
+                    SettingsTopBarButton { showSettings = true }
                 }
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
@@ -83,43 +74,35 @@ struct HomeExploreView: View {
             }
         }
         .tint(nil)
-        // Pinned top search (navigation-bar drawer, always visible): the
-        // iOS 26 bottom placement crowds the tab bar + mini-player stack
-        // and overlaps it — no shipped app puts a bottom field in the same
-        // view as a tab bar. Top drawer is the reference app's pattern.
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
     }
 
     /// The grid is just artists: no rail, no hero. One list serves both
     /// states, keyed on `isSearching`.
     private var gallery: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
-                        Text("No artists matched “\(query)”.")
-                            .font(.system(size: Design.TextSize.subheadline))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, Design.Page.side)
-                    } else {
-                        sectionHeader(isSearching ? "Results" : "All Artists")
-                            // Library's gap above "Recently Added": 30.33pt from the rule to
-                            // the cap top; here it measured 14.67 from the search field.
-                            .padding(.top, Design.Trackers.exploreSectionTop)
-                        LazyVGrid(columns: trackerColumns, spacing: MediaGrid.gap) {
-                            ForEach(matches) { artist in
-                                NavigationLink(value: artist) {
-                                    ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
-                                .plainMenuTint()
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
+                    Text("No artists matched “\(query)”.")
+                        .font(.system(size: Design.TextSize.subheadline))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, Design.Page.side)
+                } else {
+                    sectionHeader(isSearching ? "Results" : "All Artists")
+                        // Library's gap above "Recently Added": 30.33pt from the rule to
+                        // the cap top; here it measured 14.67 from the search field.
+                        .padding(.top, Design.Trackers.exploreSectionTop)
+                    TileGridView {
+                        ForEach(matches) { artist in
+                            NavigationLink(value: artist) {
+                                ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                             }
+                            .buttonStyle(.plain)
+                            .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
+                            .plainMenuTint()
                         }
-                        .padding(.horizontal, Design.Trackers.exploreGridSide)
                     }
                 }
-                .padding(.bottom, Design.Trackers.scrollBottom)
             }
+            .padding(.bottom, Design.Trackers.scrollBottom)
         }
     }
 
@@ -157,45 +140,21 @@ struct HomeExploreView: View {
 
 // MARK: - Cards
 
-/// A standard artist card, mirroring LibraryView's album cell exactly —
-/// 169pt art (the grid's fixed two-column tile, +1pt rounder corner as
-/// measured there), the 1px inside hairline (Theme.artworkOutline at the
-/// art's own size — see how the Library/genre grids apply it), 13pt medium
-/// white title and 13pt #828287 subtitle at the same 7/2pt tops.
 private struct ArtistCard: View {
     let artist: Artist
     let imageURL: URL?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ArtworkView(url: imageURL, size: 169)
-            ArtistNameRow(artist: artist)
-                .padding(.top, Design.Trackers.artistCardNameTop)
-            Text(artist.isLinkWorking ? "Links work" : "Links partial")
-                .font(.footnote)
-                .foregroundStyle(Palette.gridSubtitle)
-                .lineLimit(1)
-                .padding(.top, Design.Space.xxs)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .contentShape(Rectangle())
-    }
-}
-
-private struct ArtistNameRow: View {
-    let artist: Artist
-
-    var body: some View {
-        HStack(spacing: Design.Trackers.artistNameRowGap) {
-            Text(artist.name)
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.white)
-                .lineLimit(1)
+        let side = TileGrid.side()
+        GridTile(title: artist.name, subtitle: artist.isLinkWorking ? "Links work" : "Links partial", side: side) {
+            ArtworkView(url: imageURL, size: side)
+        } badge: {
             if artist.isBest {
                 Image(icon: "star.fill")
                     .font(.caption2)
                     .foregroundStyle(.yellow)
             }
         }
+        .frame(width: side, alignment: .leading)
     }
 }

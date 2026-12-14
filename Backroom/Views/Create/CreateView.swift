@@ -369,7 +369,7 @@ private struct PlaceholderArt: View {
 }
 
 /// Signed in: your drops as Library → Playlists' tile grid (same columns,
-/// margins and type), "New Drop" first. Account actions sit top-left.
+/// margins and type); New Drop floats above the music bar. Account actions sit top-left.
 private struct CreateDropsView: View {
     @ObservedObject private var service = CreateService.shared
     @State private var drops: [CreateService.Drop] = []
@@ -389,7 +389,6 @@ private struct CreateDropsView: View {
     var body: some View {
         ScrollView {
             LazyVGrid(columns: columns, spacing: Design.Create.dropTileBottom) {
-                newDropTile
                 ForEach(drops) { drop in
                     NavigationLink(value: drop) { dropCell(drop) }
                         .buttonStyle(.plain)
@@ -398,6 +397,7 @@ private struct CreateDropsView: View {
             .padding(.horizontal, Design.Create.dropsSide)
             .padding(.top, Design.Create.dropsTop)
         }
+        .floatingHalfUniversalButton("New Drop") { newTitle = ""; naming = true }
         .toast($error)
         .navigationTitle("Create")
         .navigationBarTitleDisplayMode(.large)
@@ -453,27 +453,6 @@ private struct CreateDropsView: View {
             await avatar.remove()
             if avatar.failed { error = "Couldn't remove your photo." }
         }
-    }
-
-    private var newDropTile: some View {
-        Button { newTitle = ""; naming = true } label: {
-            VStack(spacing: 0) {
-                RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
-                    .fill(Palette.controlBackground)
-                    .frame(width: Design.Create.dropTileSize, height: Design.Create.dropTileSize)
-                    .overlay(Image(icon: "plus")
-                        .font(.system(size: Design.Create.newDropIconSize, weight: .semibold))
-                        .foregroundStyle(Palette.pillIcon))
-                Text("New Drop")
-                    .font(.system(size: Design.TextSize.footnote, weight: .semibold))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .padding(.top, Design.Space.m)
-                Text(" ").font(.system(size: Design.TextSize.footnote)).padding(.top, Design.Space.xxs)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .buttonStyle(.plain)
     }
 
     private func dropCell(_ drop: CreateService.Drop) -> some View {

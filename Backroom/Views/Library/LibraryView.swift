@@ -51,6 +51,7 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
 
     @Published private(set) var scrolledAway = false
     @Published private(set) var searchCovering = false
+    private var home = HomeChrome()
 
     var hidden: Bool { scrolledAway }
 
@@ -59,7 +60,18 @@ final class LibraryChromeState: ObservableObject, @unchecked Sendable {
         withAnimation(.easeOut(duration: 0.2)) { searchCovering = newValue }
     }
 
-    func setHidden(_ newValue: Bool, duration: Double) {
+    func setHidden(_ newValue: Bool, on place: HomeScroll, duration: Double) {
+        home.scrolled(place, away: newValue)
+        publish(duration)
+    }
+
+    func show(_ place: HomeScroll, duration: Double) {
+        home.show(place)
+        publish(duration)
+    }
+
+    private func publish(_ duration: Double) {
+        let newValue = home.hidden
         guard newValue != scrolledAway else { return }
         withAnimation(.easeOut(duration: duration)) { scrolledAway = newValue }
     }
@@ -77,7 +89,8 @@ private struct LibraryTitleItem: View {
     let zoomGrid: AlbumZoomGrid
 
     var body: some View {
-        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges)
+        SlidingPageTitle(swipe: .library, title: title, fadesChanges: fadesChanges,
+                         holdsWidthOf: HomePage.shown.map(\.title) + ["Inbox"])
             .albumZoomAnchor(id: Self.zoomID, in: zoomGrid)
             .opacity(chrome.hidden ? 0 : 1)
             .opacity(chrome.searchCovering ? 0 : 1)
@@ -96,16 +109,16 @@ private struct LibraryToastBar: View {
     }
 }
 
-private struct LibraryTitleScrollFade: ViewModifier {
-    let chrome: LibraryChromeState
-    let trigger: CGFloat
-    let seconds: Double
+struct HomeScrollFade: ViewModifier {
+    let place: HomeScroll
+    static let trigger = Design.Library.homeFadeTrigger
+    static let seconds = 0.15
 
     func body(content: Content) -> some View {
         content.onScrollGeometryChange(for: CGFloat.self) {
             $0.contentOffset.y + $0.contentInsets.top
         } action: { _, offset in
-            chrome.setHidden(offset > trigger, duration: seconds)
+            LibraryChromeState.shared.setHidden(offset > Self.trigger, on: place, duration: Self.seconds)
         }
     }
 }
@@ -155,7 +168,9 @@ private struct HomeTopBarButtons: View {
     @ViewBuilder
     private func shown(_ button: HomePage.TopButton) -> some View {
         switch button {
-        case .favorites, .settings:
+        case .settings:
+            SettingsTopBarButton(look: .sliding) { open(button) }
+        case .favorites:
             TopBarButton(systemName: button.symbol(favorites: LibraryState.shared.favorites.count) ?? "",
                          label: button.label, look: .sliding) { open(button) }
         #if DEBUG
@@ -212,8 +227,7 @@ struct LibraryView: View {
     private let chrome = LibraryChromeState.shared
     @State private var albumPendingDeletion: LocalAlbum?
     @State private var importNotice: Notice?
-    private let fadeTriggerPts: CGFloat = 4
-    private let fadeSeconds = 0.15
+    private let fadeSeconds = HomeScrollFade.seconds
     private let pullSearchDistance: CGFloat = 60
     @Environment(\.scenePhase) private var scenePhase
     @ObservedObject private var pinEdit = PinEditMode.shared
@@ -233,7 +247,7 @@ struct LibraryView: View {
                     libraryScroll
                 case .social:
                     #if DEBUG
-                    SocialView().modifier(fadesTitle)
+                    SocialView()
                     #endif
                 }
             }
@@ -248,8 +262,11 @@ struct LibraryView: View {
                 TouchLog.log("library page \(HomePage.shown[libraryPage])")
                 SocialInboxState.shared.close()
                 #endif
-                chrome.setHidden(false, duration: fadeSeconds)
+                showChrome()
             }
+            #if DEBUG
+            .onChange(of: socialInbox.open) { showChrome() }
+            #endif
             .onReceive(AppRouter.shared.tappedAgain.filter { $0 == .library }) { _ in tappedAgain() }
             .modifier(LibraryJumpDestination())
             #if DEBUG
@@ -291,6 +308,15 @@ struct LibraryView: View {
             #endif
         }
         .tint(nil)
+    }
+
+    private func showChrome() {
+        #if DEBUG
+        let inboxOpen = SocialInboxState.shared.open
+        #else
+        let inboxOpen = false
+        #endif
+        chrome.show(HomeScroll.shown(HomePage.shown[libraryPage], inboxOpen: inboxOpen), duration: fadeSeconds)
     }
 
     private static func pageTitle(_ index: Int) -> String {
@@ -337,12 +363,8 @@ struct LibraryView: View {
         .scrollBounceBehavior(.always, axes: .vertical)
         .background(Color.black)
         .ignoresSafeArea(.keyboard)
-        .modifier(fadesTitle)
+        .modifier(HomeScrollFade(place: .library))
         .screenMark(.libraryHome)
-    }
-
-    private var fadesTitle: LibraryTitleScrollFade {
-        LibraryTitleScrollFade(chrome: chrome, trigger: fadeTriggerPts, seconds: fadeSeconds)
     }
 
     @State private var showFavorites = false

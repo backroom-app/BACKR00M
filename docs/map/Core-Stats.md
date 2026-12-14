@@ -298,11 +298,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
 - StatsDay: `Core/Stats/PlayStats.swift:108`
 
-### seconds (10 types)
+### seconds (11 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
+- HomeScrollFade: `Views/Library/LibraryView.swift:115`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`

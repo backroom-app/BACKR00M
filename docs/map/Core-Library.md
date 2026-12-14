@@ -1,10 +1,10 @@
 # Core-Library
 
-Folder `Backroom/Core/Library`: 27 files, 57 types, 237 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Library`: 27 files, 59 types, 242 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Backend-State (23), Views-Library (21), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1), Views-Settings (1).
+Its types are used from: Backend-Library (33), Backend-State (23), Views-Library (23), Views-Album (6), Backend-History (4), Views-Shared (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-QueueTab (1), Views-Settings (1).
 
 ## Files
 
@@ -18,7 +18,7 @@ Its types are used from: Backend-Library (33), Backend-State (23), Views-Library
 - `Core/Library/FavoritesFile.swift`: FavoritesFile
 - `Core/Library/FileTags.swift`: FileTags
 - `Core/Library/FirstScan.swift`: FirstScan
-- `Core/Library/HomePage.swift`: HomePage, HomePage.TabTapAgain, HomePage.TopButton
+- `Core/Library/HomePage.swift`: HomeChrome, HomePage, HomePage.TabTapAgain, HomePage.TopButton, HomeScroll
 - `Core/Library/LibraryArchive.swift`: ArchivedSong, EmptiedFolder, LibraryArchive, LibraryImport
 - `Core/Library/LibraryHit.swift`: LibraryHit
 - `Core/Library/LibraryImportWords.swift`: LibraryImport (extension)
@@ -299,13 +299,26 @@ Used by 1 files: `Backend/Library/MediaLibrary.swift` 1
 
 - `mutating func loaded(scannedOnce: Bool) -> Bool` (Core/Library/FirstScan.swift:6)
 
+### HomeChrome (struct)
+
+Declared: `Core/Library/HomePage.swift:87`
+
+Used by 1 files: `Views/Library/LibraryView.swift` 1
+
+Uses: FavoriteSymbol, HomePage, HomePage.TabTapAgain, HomePage.TopButton, HomeScroll
+
+- `private(set) var shown: HomeScroll` (Core/Library/HomePage.swift:88)
+- `var hidden: Bool` (Core/Library/HomePage.swift:91)
+- `mutating func scrolled(_ place: HomeScroll, away isAway: Bool)` (Core/Library/HomePage.swift:93)
+- `mutating func show(_ place: HomeScroll)` (Core/Library/HomePage.swift:97)
+
 ### HomePage (enum)
 
 Declared: `Core/Library/HomePage.swift:1`
 
-Used by 5 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 20, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
+Used by 6 files: `App/ContentView.swift` 1, `Core/Support/NamedScreen.swift` 1, `Views/Library/LibraryView.swift` 22, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1
 
-Uses: FavoriteSymbol
+Uses: FavoriteSymbol, HomeChrome, HomeScroll
 
 Cases: library, social
 
@@ -323,7 +336,7 @@ Declared: `Core/Library/HomePage.swift:58`
 
 Used by: no other file.
 
-Uses: FavoriteSymbol, HomePage.TopButton
+Uses: FavoriteSymbol, HomeChrome, HomePage.TopButton, HomeScroll
 
 Cases: openSearch, toggleInbox, nothing
 
@@ -331,14 +344,26 @@ Cases: openSearch, toggleInbox, nothing
 
 Declared: `Core/Library/HomePage.swift:17`
 
-Used by 2 files: `Views/Library/LibraryView.swift` 5, `Views/Social/SocialProfile.swift` 1
+Used by 3 files: `Views/Library/LibraryView.swift` 5, `Views/Shared/ToolbarChrome.swift` 2, `Views/Social/SocialProfile.swift` 1
 
-Uses: FavoriteSymbol, HomePage.TabTapAgain
+Uses: FavoriteSymbol, HomeChrome, HomePage.TabTapAgain, HomeScroll
 
 Cases: finishEditing, favorites, settings, findFriends, profile
 
 - `var label: String` (Core/Library/HomePage.swift:20)
 - `func symbol(favorites: Int) -> String?` (Core/Library/HomePage.swift:30)
+
+### HomeScroll (enum)
+
+Declared: `Core/Library/HomePage.swift:76`
+
+Used by 1 files: `Views/Library/LibraryView.swift` 4
+
+Uses: FavoriteSymbol, HomeChrome, HomePage, HomePage.TabTapAgain, HomePage.TopButton
+
+Cases: library, social, inbox
+
+- `static func shown(_ page: HomePage, inboxOpen: Bool) -> HomeScroll` (Core/Library/HomePage.swift:79)
 
 ### LibraryArchive (struct)
 
@@ -928,7 +953,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:184`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -1070,6 +1095,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions: `Core/History/PlaySessions.swift:60`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
+### hidden (5 types)
+
+- BottomStack.Layer: `Core/Shared/BottomStack.swift:47`
+- HomeChrome: `Core/Library/HomePage.swift:91`
+- LibraryChromeState: `Views/Library/LibraryView.swift:56`
+- StatsChromeState: `Views/Stats/RadioView.swift:11`
+- ToastTopBarHiding: `Views/Shared/Toast.swift:224`
+
 ### home (2 types)
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:153`
@@ -1128,7 +1161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (15 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
@@ -1199,9 +1232,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
 
 ### lane (3 types)
 
@@ -1348,10 +1381,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
-- SocialPage: `Views/Social/SocialView.swift:66`
-- SocialPageHost: `Views/Social/SocialView.swift:133`
-- SocialRoute: `Views/Social/SocialView.swift:117`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
+- SocialPage: `Views/Social/SocialView.swift:68`
+- SocialPageHost: `Views/Social/SocialView.swift:135`
+- SocialRoute: `Views/Social/SocialView.swift:119`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 
@@ -1388,7 +1421,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pillHeight (2 types)
 
-- Design.Create: `Core/Shared/Design.swift:188`
+- Design.Create: `Core/Shared/Design.swift:187`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
 ### plan (3 types)
@@ -1532,38 +1565,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - EmailCode: `Core/Create/EmailCode.swift:4`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
-### shown (24 types)
+### show (5 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
-- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
-- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
-- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
-- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
-- HistoryPreview: `Core/History/HistoryPreview.swift:4`
-- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
-- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
-- PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
-- ScreenFacts: `Debug/ScreenFacts.swift:7`
-- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
-- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
-- SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- Toast.Item: `Views/Shared/Toast.swift:22`
-- TopController: `Views/Shared/ShareKit.swift:72`
+- HomeChrome: `Core/Library/HomePage.swift:97`
+- LibraryChromeState: `Views/Library/LibraryView.swift:68`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
+- SongComments: `Views/NowPlaying/SongComments.swift:154`
+- Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
 ### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:139`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

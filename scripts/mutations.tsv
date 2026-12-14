@@ -579,6 +579,7 @@ Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() 
 Backroom/Core/Shared/Picture.swift	return side / 2	return side / 3	PictureNestTests	rule: Every picture ... is a rounded square (the owner's one exception, Dec 14: a profile picture in a top bar is a circle)
 Backroom/Core/Shared/ChatGap.swift	return previous == fromMe ? gap : gap * 2	return previous == fromMe ? gap : gap	ChatGapTests	chat: a sender change doubles the gap
 Backroom/Core/Shared/ChatGap.swift	guard let previous else { return 0 }	guard let previous else { return gap }	ChatGapTests	chat: the first message has no gap
+Backroom/Core/Library/HomePage.swift	var hidden: Bool { away.contains(shown) }	var hidden: Bool { !away.isEmpty }	HomeChromeTests	owner: a page scrolled off screen hides the top bar on the shown page
 Backroom/Core/Downloads/DownloadJobSnapshot.swift	($0.rank, $0.title, $0.id) < ($1.rank, $1.title, $1.id)	($0.title, $0.rank, $0.id) < ($1.title, $1.rank, $1.id)	DownloadJobRowsTests	downloads: the job log lists running, then failed, then finished songs
 Backroom/Core/Shared/LRUCache.swift	evicted.append(victim)	_ = victim	LRUCacheTests	set names the keys it evicted
 Backroom/Core/Shared/LRUCache.swift	evicted = keys.filter { $0 != newest }	evicted = []	LRUCacheTests	a clear-when-full cache names what it dropped
