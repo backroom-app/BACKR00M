@@ -295,6 +295,7 @@ scripts/tests/drop-upload.test.sh
 scripts/tests/create-drop-wheel.test.sh
 scripts/tests/initial-letter.test.sh
 scripts/tests/top-bar-picture-circle.test.sh
+scripts/tests/chat-song-hold.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
