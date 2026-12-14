@@ -10,7 +10,7 @@ if ! grep -q 'Picture.corner(TopBarSize.glass, .topBar)' Backroom/Views/Shared/T
   fail=1
 fi
 for file pattern in \
-  Backroom/Views/Social/SocialProfile.swift 'SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass, fit: .topBar)' \
+  Backroom/Views/Social/SocialProfile.swift 'SocialAvatar(person: me, side: TopBarSize.glass, fit: .topBar)' \
   Backroom/Views/Social/SocialChatPage.swift 'SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar)'; do
   if ! grep -qF -- "$pattern" $file; then
     print -r -- "FAIL $file: its top-bar picture is drawn round ($pattern)"
