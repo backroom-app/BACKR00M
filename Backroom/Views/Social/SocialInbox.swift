@@ -4,11 +4,14 @@ import SwiftUI
 struct SocialInbox: View {
     @State private var opened: SocialReply?
     @State private var recapShown = false
+    @State private var recapSeen = false
+
+    private var focusingRecap: Bool { SocialSample.recap.card.isReady && !recapSeen }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Button { recapShown = true } label: { SocialRecapCard(recap: SocialSample.recap) }
+                Button { recapSeen = true; recapShown = true } label: { SocialRecapCard(recap: SocialSample.recap) }
                     .buttonStyle(.plain)
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
@@ -22,6 +25,8 @@ struct SocialInbox: View {
                             .buttonStyle(.plain)
                     }
                 }
+                .opacity(focusingRecap ? 0.25 : 1)
+                .animation(.easeOut(duration: 0.6), value: focusingRecap)
             }
         }
         .background(Color.black)
