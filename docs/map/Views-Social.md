@@ -1518,7 +1518,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:267`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:73`
 
-### favorites (6 types)
+### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
@@ -1526,6 +1526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
 ### fit (5 types)
 

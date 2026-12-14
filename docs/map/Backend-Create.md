@@ -557,7 +557,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
-### favorites (6 types)
+### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
@@ -565,6 +565,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
 ### fields (3 types)
 
@@ -574,7 +575,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### handle (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:115`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (2 types)
@@ -762,11 +763,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:123`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:49`
 
-### session (3 types)
+### session (4 types)
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:205`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
 ### signOut (2 types)
 

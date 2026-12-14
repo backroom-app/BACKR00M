@@ -1,10 +1,10 @@
 # Backend-Import
 
-Folder `Backroom/Backend/Import`: 6 files, 12 types, 29 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Import`: 7 files, 14 types, 30 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (19), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (21), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
-Its types are used from: Views-Settings (7), Views-Search (1).
+Its types are used from: Views-Settings (8), Views-Search (1).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Views-Settings (7), Views-Search (1).
 - `Backend/Import/LibraryImporter.swift`: LibraryImporter, LibraryImporter.Phase, LibraryImporter.Summary
 - `Backend/Import/WebSessionImport/SoundCloudSession.swift`: SoundCloudSession, SoundCloudSession.Outcome
 - `Backend/Import/WebSessionImport/SpotifySession.swift`: SpotifySession, SpotifySession.Outcome
+- `Backend/Import/WebSessionImport/TidalSession.swift`: TidalSession, TidalSession.Outcome
 - `Backend/Import/WebSessionImport/YouTubeMusicSession.swift`: WebSessionImport, WebViewHandle, YouTubeMusicSession
 
 ## Types
@@ -118,6 +119,26 @@ Uses: ImportedList, SpotifyLibrary
 
 Cases: anonymous, lists, failed
 
+### TidalSession (enum)
+
+Declared: `Backend/Import/WebSessionImport/TidalSession.swift:3`
+
+Used by 1 files: `Views/Settings/ExportifyImportView.swift` 1
+
+Uses: ImportedList, TidalLibrary
+
+- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/TidalSession.swift:37)
+
+### TidalSession.Outcome (enum)
+
+Declared: `Backend/Import/WebSessionImport/TidalSession.swift:7`
+
+Used by: not traced (another type has the same name).
+
+Uses: ImportedList, TidalLibrary
+
+Cases: anonymous, lists, failed
+
 ### WebSessionImport (enum)
 
 Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:23`
@@ -184,7 +205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:142`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:151`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)
@@ -231,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfilePage: `Views/Social/SocialProfile.swift:442`
 - SocialSample: `Views/Social/SocialSample.swift:183`
 
-### read (14 types)
+### read (15 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -244,6 +265,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
@@ -298,12 +320,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### total (4 types)
+### total (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
 ### view (4 types)
 

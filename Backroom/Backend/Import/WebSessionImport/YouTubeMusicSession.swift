@@ -68,7 +68,7 @@ enum WebSessionImport {
 
     private static let spotifyHook = """
     (function () {
-      if (window.__backroomHook || !/(^|\\.)spotify\\.com$/.test(location.hostname)) return;
+      if (window.__backroomHook || !/(^|\\.)(spotify|tidal)\\.com$/.test(location.hostname)) return;
       window.__backroomHook = true;
       const send = value => { try { window.webkit.messageHandlers.backroomToken.postMessage(value); } catch (e) {} };
       const grab = headers => {
@@ -94,7 +94,7 @@ enum WebSessionImport {
 
     static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle) {
         switch site {
-        case .spotify:
+        case .spotify, .tidal:
             configuration.userContentController.add(handle, name: tokenMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         case .soundcloud:
@@ -113,14 +113,14 @@ enum WebSessionImport {
     static func loggedIn(site: WebImportSite, in view: WKWebView) async -> Bool {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.isLoggedIn(view)
-        case .exportify, .tuneMyMusic, .spotify, .soundcloud: false
+        case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: false
         }
     }
 
     static func read(site: WebImportSite, in view: WKWebView, progress: @escaping (String) -> Void) async -> [ImportedList]? {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.read(view, progress: progress)
-        case .exportify, .tuneMyMusic, .spotify, .soundcloud: nil
+        case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: nil
         }
     }
 }
