@@ -365,7 +365,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archivedInfo (3 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:795`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:506`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:511`
 - LibraryState: `Backend/State/LibraryState.swift:884`
 
 ### audioGone (2 types)
@@ -396,7 +396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### emptyArchive (2 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:798`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:514`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:519`
 
 ### favorite (2 types)
 
@@ -639,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -756,7 +756,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Artwork/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`

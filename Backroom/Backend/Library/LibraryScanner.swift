@@ -194,14 +194,19 @@ enum LibraryScanner {
         }
 
         let artBefore = byPath.mapValues { $0.item.artworkURL }
-        if ArtworkStore.reconcileArtwork(&byPath) { changed = true }
+        for (path, slot) in Covers.settle(byPath.mapValues { CoverSlot(item: $0.item, originalCover: $0.originalCover) }) {
+            guard var entry = byPath[path] else { continue }
+            entry.originalCover = slot.originalCover
+            byPath[path] = entry.with(item: slot.item)
+            changed = true
+        }
         for (path, entry) in byPath where artBefore[path] != entry.item.artworkURL {
             commitUpserts[path] = entry
         }
 
         if changed || oldEntries.isEmpty {
             await DatabaseStore.commitScanResults(removed: plan.removedPaths, upserted: commitUpserts)
-            ArtworkStore.removeUnreferencedArtwork()
+            Covers.sweepUnheld()
         }
         return byPath.values.map(\.item)
     }
@@ -260,7 +265,7 @@ enum LibraryScanner {
     /// on first cover extraction) so the album-art cache is always visible.
     static func ensureVisibleFolder() {
         let fm = FileManager.default
-        ArtworkStore.ensureFolderExists()
+        Covers.makeFolder()
         let marker = folder.appendingPathComponent("Add music here.txt")
         guard !fm.fileExists(atPath: marker.path) else { return }
         let text = """
