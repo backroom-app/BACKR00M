@@ -289,7 +289,7 @@ struct ArtistCatalogView: View {
             }
         }
         apply(batch)
-        DatabaseStore.saveLinkCacheEntry(
+        LibraryState.keepTrackerLinks(
             artistID: artist.id,
             resolved: resolvedURLs.mapValues(\.absoluteString),
             failed: failedTrackIDs
@@ -311,7 +311,7 @@ struct ArtistCatalogView: View {
         resolvedEraNames = []
         checkingComplete = false
         regroup()
-        DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
+        LibraryState.keepTrackerLinks(artistID: artist.id, resolved: [:], failed: [])
         linkPass += 1
     }
 
@@ -319,7 +319,7 @@ struct ArtistCatalogView: View {
     /// artist skips re-checking: the resolve pass only touches rows with
     /// no cached answer. Tracker edits (new songs) still resolve normally.
     private func hydrateLinkCache() {
-        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
+        let cache = LibraryState.trackerLinks(for: artist.id)
         for (stableID, urlString) in cache.resolved {
             if let url = URL(string: urlString) {
                 resolvedURLs[stableID] = url

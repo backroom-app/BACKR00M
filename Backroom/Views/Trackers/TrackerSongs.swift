@@ -26,7 +26,7 @@ enum TrackerSongs {
     static func playable(for artist: Artist) async -> [MediaItem] {
         guard let response = try? await TrackerAPI.shared.fetchTracker(for: artist) else { return [] }
         let rows = await Work.background { CatalogRegroup.rows(from: response) }
-        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
+        let cache = LibraryState.trackerLinks(for: artist.id)
         var resolved = cache.resolved.compactMapValues { URL(string: $0) }
         var failed = Set(cache.failed)
         if !rows.contains(where: { resolved[$0.track.stableID] != nil }) {
@@ -34,9 +34,9 @@ enum TrackerSongs {
             for (id, url) in await resolve(Array(unchecked)) {
                 if let url { resolved[id] = url } else { failed.insert(id) }
             }
-            DatabaseStore.saveLinkCacheEntry(artistID: artist.id,
-                                             resolved: resolved.mapValues(\.absoluteString),
-                                             failed: failed)
+            LibraryState.keepTrackerLinks(artistID: artist.id,
+                                          resolved: resolved.mapValues(\.absoluteString),
+                                          failed: failed)
         }
         var seen: Set<String> = []
         let items = rows.compactMap { row -> MediaItem? in
