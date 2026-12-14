@@ -174,9 +174,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - SongShown: `Core/SongState/SongState.swift:38`
 
-### download (4 types)
+### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:77`, `Views/Settings/ExportifyImportView.swift:96`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`

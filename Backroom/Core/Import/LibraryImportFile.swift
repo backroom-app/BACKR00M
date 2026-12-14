@@ -44,9 +44,9 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .spotify:
             [
-                "Copy a playlist's link in Spotify (Share › Copy Link) and tap Paste Playlist Link. This needs your Spotify Client ID and Secret in Settings › Credentials, and works for public playlists.",
-                "For everything at once, ask Spotify for your data (spotify.com › Account › Privacy › Download your data). When the email comes, choose YourLibrary.json and the Playlist files with Choose Export File.",
-                "A CSV from Exportify or TuneMyMusic works too.",
+                "Tap Import from Spotify, sign in on Exportify's page, and tap Export on a playlist (or Export All, which includes Liked Songs). Backroom catches the file and starts the import.",
+                "Or copy a playlist's link in Spotify (Share › Copy Link) and tap Paste Playlist Link. This needs your Spotify Client ID and Secret in Settings › Credentials, and works for public playlists.",
+                "Or ask Spotify for your data (spotify.com › Account › Privacy › Download your data) and choose YourLibrary.json and the Playlist files with Choose Export File. A CSV from Exportify or TuneMyMusic works too.",
             ]
         case .appleMusic:
             [
@@ -66,6 +66,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    var readsExportify: Bool { self == .spotify }
     var readsLink: Bool { self == .spotify }
     var readsPhone: Bool { self == .appleMusic }
 }

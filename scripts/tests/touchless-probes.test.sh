@@ -18,6 +18,7 @@ TAKES_TOUCHES = {
     "SkipSwipeAnchor": ("Views/NowPlaying/LNPopupSkipInstaller.swift", "holds the Now Playing skip swipe"),
     "TrackTitleLabel": ("Views/Album/AlbumSongRow.swift", "a UILabel, which takes no touches itself"),
     "AppleBackdropView": ("Views/NowPlaying/AppleBackdropView.swift", "the Metal backdrop drawn behind Now Playing"),
+    "ExportifyWebView": ("Views/Settings/ExportifyImportView.swift", "the Exportify page the user drives"),
     "LoopingVideoView": ("Views/Shared/AnimatedCover.swift", "a moving cover's player"),
 }
 
