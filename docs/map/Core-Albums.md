@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Albums`: 2 files, 5 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State (2), Backend-Clean (1), Core-SongState (1).
+Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State (2), Backend-Clean (1), Core-SongState (1), Views-Album (1).
 
 ## Files
 
@@ -42,7 +42,7 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 3
+Used by 5 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 11, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 3, `Views/Album/LocalAlbumView.swift` 2
 
 Uses: SameRecordings
 

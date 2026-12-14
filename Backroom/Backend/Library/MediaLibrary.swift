@@ -662,8 +662,6 @@ final class MediaLibrary: ObservableObject {
 }
 
 extension MediaLibrary {
-    typealias DuplicateCopy = VersionDuplicates.Copy
-
     private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
         let title = track.title.tagFolded
         let artist = track.artistName.tagFolded
@@ -691,10 +689,6 @@ extension MediaLibrary {
             }
             return entries
         }
-    }
-
-    func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
-        LibraryState.shared.copies(of: tracks)
     }
 
     func checkDuplicateSounds(of tracks: [MediaItem]) async -> Bool {
