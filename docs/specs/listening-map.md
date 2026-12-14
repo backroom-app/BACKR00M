@@ -29,6 +29,7 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
   - If downloads are declined: a fixed speed the user sets (for example 75 mph).
   - Worldwide: packs come from OpenStreetMap for every country. Large countries are split by state or province (US, Canada, Australia, Germany...); small countries are one pack.
   - Units and defaults follow the region (mph or km/h; default limits by road type per country).
+  - Leaving a region: GPS keeps recording; that stretch has no marks until the new region's pack arrives (ask, or auto-download with a Wi-Fi-only option). Marks are worked out from the saved trail after the fact, so once the pack lands the missed stretch is filled in. Unused packs are removed after 90 days; Settings lists them.
   - VPN-proof: the region is chosen from GPS against a small bundled region-border file, never from the IP address, locale or timezone. Test this: an IP or locale for one country with GPS in another must pick the GPS region.
 - On the timeline: over-limit stretches get a red tick. Tapping one shows "82 in a 55, during <song>".
 - Needs background location ("Always" permission). Say plainly what that costs in battery.
