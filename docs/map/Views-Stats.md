@@ -213,7 +213,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`

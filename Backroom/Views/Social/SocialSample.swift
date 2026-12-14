@@ -78,7 +78,8 @@ struct SocialRecap {
     var tracks: [SocialRecapTrack] = []
     var artists: [SocialRecapArtist] = []
     var sign = SocialSign(emoji: "🦉", title: "Night Owl", detail: "62% of your listening was after 11 PM")
-    var weekStarted = Date().addingTimeInterval(-8 * 86_400)
+    var weekStarted = Calendar.current.date(byAdding: .day, value: -7,
+                                            to: Calendar.current.dateInterval(of: .weekOfYear, for: Date())?.start ?? Date()) ?? Date()
 
     var card: WeeklyRecapCard { WeeklyRecapCard.of(started: weekStarted, now: Date()) }
 }
