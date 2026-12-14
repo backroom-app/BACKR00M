@@ -136,10 +136,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:36`
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:69`
 
-### notice (2 types)
+### notice (3 types)
 
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:52`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
 ### played (2 types)
 

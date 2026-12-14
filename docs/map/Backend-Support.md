@@ -522,7 +522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -682,7 +682,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
-- PlaySessions: `Core/History/PlaySessions.swift:60`
+- PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
 ### hits (5 types)
@@ -936,7 +936,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:158`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -1023,7 +1023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
