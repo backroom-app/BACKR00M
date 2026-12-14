@@ -21,9 +21,12 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 
 ## Speeding marks (a toggle, off by default)
 - Speed comes from GPS (CLLocation.speed), sampled while you move.
-- Speed limit: Apple gives apps no speed limits.
-  - The user is asked once: "Use OpenStreetMap to find speed limits?" If yes, rough road positions are sent to look up `maxspeed`; results are cached on the phone.
-  - If no: a fixed speed the user sets (for example 75 mph).
+- Speed limit: Apple gives apps no speed limits. Maximum privacy: never send a road or position.
+  - When speeding marks are turned on, ask once to download the state's speed-limit pack ("Download Florida's speed limits, about N MB?"). The pack is built ahead of time from OpenStreetMap `maxspeed` plus road type. The server only learns which state was asked for.
+  - Matching GPS points to roads (map matching) and the limit lookup both run on the phone.
+  - Roads with no posted limit: a default by road type (interstate 70, residential 25, and so on, per state).
+  - Entering a state with no pack: ask before downloading it. Packs refresh now and then, by state.
+  - If downloads are declined: a fixed speed the user sets (for example 75 mph).
 - On the timeline: over-limit stretches get a red tick. Tapping one shows "82 in a 55, during <song>".
 - Needs background location ("Always" permission). Say plainly what that costs in battery.
 
