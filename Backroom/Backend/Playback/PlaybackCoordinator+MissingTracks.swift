@@ -15,8 +15,8 @@ extension PlaybackCoordinator {
 
     static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem? {
         let files = library.filter { $0.source.isLocalFile }
-        let found = LibraryTwin.matches(OfflineDownloadManager.twinSong(track),
-                                        in: files.map(OfflineDownloadManager.twinSong),
+        let found = LibraryTwin.matches(AlbumDownloads.twinSong(track),
+                                        in: files.map(AlbumDownloads.twinSong),
                                         title: DownloadNames.sanitizedDownloadTitle,
                                         version: TrackerTakes.versionNumber,
                                         editionKey: AlbumEditionKey.key)

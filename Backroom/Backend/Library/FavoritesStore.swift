@@ -27,7 +27,7 @@ final class FavoritesStore: ObservableObject {
     var storedItems: [MediaItem] { storedItemShelf.value }
 
     init(_ write: borrowing LibraryWrite,
-         libraryCopy: (MediaItem) -> URL? = { OfflineDownloadManager.libraryURL(forRemoteID: $0.id) }) {
+         libraryCopy: (MediaItem) -> URL? = { AlbumDownloads.libraryCopy(of: $0) }) {
         let ids: Set<String>
         let movedIDs: Bool
         if let keys = Self.savedIDs.value {

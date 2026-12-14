@@ -2633,9 +2633,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - DimPressStyle: `Views/NowPlaying/PressStyles.swift:36`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:16`
 
-### progress (11 types)
+### progress (12 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:127`
+- AlbumDownloads: `Backend/Downloads/DownloadsForOthers.swift:21`
 - DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:11`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 4 files, 11 types, 30 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (5), Backend-Library (5), Core-SongState (1), Views-QueueTab (1).
+Its types are used from: Views-Album (8), Backend-Downloads (6), Backend-Library (4), Core-SongState (1), Views-QueueTab (1).
 
 ## Files
 
@@ -124,7 +124,7 @@ Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:105`
 
-Used by 2 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1
+Used by 2 files: `Backend/Downloads/DownloadsForOthers.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, MediaItem, TrackDownloadStatus
 
@@ -161,6 +161,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:527`
+
+### countsAsDuplicate (2 types)
+
+- AlbumDownloads: `Backend/Downloads/DownloadsForOthers.swift:13`
+- DownloadedVideos: `Core/Downloads/AlbumDownloadSummary.swift:110`
 
 ### error (5 types)
 
@@ -260,9 +265,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
-### progress (11 types)
+### progress (12 types)
 
 - AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:127`
+- AlbumDownloads: `Backend/Downloads/DownloadsForOthers.swift:21`
 - DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:11`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
