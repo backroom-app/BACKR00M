@@ -1028,7 +1028,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:127`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
-- Covers: `Backend/Artwork/Covers.swift:221`
+- Covers: `Backend/Artwork/Covers.swift:224`
 
 ### file (7 types)
 
@@ -1224,7 +1224,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:72`
+- Covers: `Backend/Artwork/Covers.swift:75`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
@@ -1253,7 +1253,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
-- Covers: `Backend/Artwork/Covers.swift:153`
+- Covers: `Backend/Artwork/Covers.swift:156`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### notes (3 types)
@@ -1305,7 +1305,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:119`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
-- Covers: `Backend/Artwork/Covers.swift:53`
+- Covers: `Backend/Artwork/Covers.swift:56`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:13`
 
@@ -1615,7 +1615,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:22`
+- CoverColors: `Backend/Artwork/CoverColors.swift:22`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

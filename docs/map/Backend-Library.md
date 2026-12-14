@@ -1,14 +1,13 @@
 # Backend-Library
 
-Folder `Backroom/Backend/Library`: 16 files, 35 types, 342 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Library`: 15 files, 34 types, 337 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (13), Backend-Work (11), Core-Models (8), Backend-Artwork (7), Core-Stats (7), Backend-Albums (6), Core-Shared (6), Backend-Downloads (5), Backend-Playback (5), Core-Albums (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
+Uses types from: Core-Library (32), Backend-SavedData (14), Backend-State (13), Backend-Work (10), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Artwork (6), Core-Shared (6), Backend-Downloads (5), Backend-Playback (5), Core-Albums (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (18), Backend-State (16), Backend-Downloads (10), Views-Library (9), Backend-Artwork (5), Backend-Albums (4), Backend-History (4), Backend-Search (4), Views-QueueTab (4), Backend-Support (3), Debug (3), Views-NowPlaying (3), Backend-Create (2), Backend-Playback (2), Backend-SavedData (2), Views-Artist (2), Views-Settings (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Views-Album (18), Backend-State (16), Backend-Downloads (10), Views-Library (7), Backend-Artwork (5), Backend-Albums (4), Backend-History (4), Backend-Search (4), Views-QueueTab (4), Backend-Support (3), Debug (3), Views-NowPlaying (3), Backend-Create (2), Backend-Playback (2), Backend-SavedData (2), Views-Artist (2), Views-Settings (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
-- `Backend/Library/CoverColors.swift`: CoverColors
 - `Backend/Library/DatabaseStore.swift`: DatabaseStore, DatabaseStore.LinkCache, DatabaseStore.MergeMember, DatabaseStore.MergeRecord, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, MediaItem (extension)
 - `Backend/Library/FavoritesStore.swift`: FavoritesFile (extension), FavoritesStore
 - `Backend/Library/LibraryAlbumIndex.swift`: LibraryAlbumIndex
@@ -37,20 +36,6 @@ Uses: AlbumEditionKey, AutoLibraryDownloader, Covers, DatabaseStore, DatabaseSto
 
 - `mutating func set(_ line: String?, for batch: UUID)` (Backend/Library/OfflineDownloadManager.swift:9)
 - `var shown: String?` (Backend/Library/OfflineDownloadManager.swift:15)
-
-### CoverColors (class)
-
-Declared: `Backend/Library/CoverColors.swift:4`
-
-Used by 2 files: `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/Library/LibraryListsView.swift` 1
-
-Uses: CoverShade, Covers, Store, StoreGone, StorePolicy, Work
-
-- `static let shared` (Backend/Library/CoverColors.swift:5)
-- `private(set) var version` (Backend/Library/CoverColors.swift:7)
-- `func shade(for url: URL?) -> CoverShade?` (Backend/Library/CoverColors.swift:17)
-- `func warm(_ urls: [URL?])` (Backend/Library/CoverColors.swift:22)
-- `nonisolated static func read(_ path: String) -> CoverShade?` (Backend/Library/CoverColors.swift:45)
 
 ### DatabaseStore (enum)
 
@@ -1323,19 +1308,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:39`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
 
-### read (10 types)
-
-- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
-- CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:45`
-- FLACTags: `Core/AudioFiles/FLACTags.swift:53`
-- KeychainStore: `Backend/Support/KeychainStore.swift:114`
-- LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
-- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- Work.Lane: `Backend/Work/Work.swift:56`
-
 ### ready (5 types)
 
 - CatalogRegroup.Output: `Views/Trackers/ArtistCatalogRegroup.swift:29`
@@ -1516,12 +1488,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shade (3 types)
-
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
-- CoverColors: `Backend/Library/CoverColors.swift:17`
-- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
-
 ### shelf (4 types)
 
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:55`
@@ -1672,7 +1638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Artwork/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
@@ -1701,13 +1667,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:675`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
-
-### warm (4 types)
-
-- ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:22`
-- SocialPlay: `Views/Social/SocialSample.swift:93`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### year (10 types)
 

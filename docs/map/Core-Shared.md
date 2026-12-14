@@ -1808,7 +1808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
-- Covers: `Backend/Artwork/Covers.swift:153`
+- Covers: `Backend/Artwork/Covers.swift:156`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### move (6 types)

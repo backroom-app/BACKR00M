@@ -69,7 +69,7 @@ Backroom/Backend/LastFM/ScrobbleService.swift	158	Combine,Foundation	NEAR
 Backroom/Backend/Library/AlbumOrder.swift	248	CoreGraphics,Foundation	NEAR
 Backroom/Backend/Library/ArchiveTitle.swift	22	Foundation	FOUNDATION
 Backroom/Backend/Library/ArtistCredits.swift	28	Foundation	FOUNDATION
-Backroom/Backend/Library/CoverColors.swift	68	UIKit	UI
+Backroom/Backend/Artwork/CoverColors.swift	68	UIKit	UI
 Backroom/Backend/Library/DatabaseStore.swift	709	TrackerKit,Combine,Foundation	OTHER
 Backroom/Backend/Library/FavoritesFile.swift	35	Foundation	FOUNDATION
 Backroom/Backend/Library/FavoritesStore.swift	115	Combine,Foundation	NEAR
