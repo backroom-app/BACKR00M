@@ -785,7 +785,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:43`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:45`
 
 ### outcome (4 types)
 
@@ -799,7 +799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Mark: `Backend/Support/Lantern.swift:64`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:56`
 
-### read (14 types)
+### read (15 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -812,6 +812,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
@@ -873,7 +874,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:179`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:188`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -1040,12 +1041,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
 
-### total (4 types)
+### total (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
 ### user (3 types)
 

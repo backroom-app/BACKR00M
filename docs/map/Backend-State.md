@@ -468,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:25`
 - LibraryWriter: `Backend/State/LibraryState.swift:73`
 
-### favorites (6 types)
+### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
@@ -476,6 +476,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
 ### files (3 types)
 
@@ -576,7 +577,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:316`
 - LibraryWriter: `Backend/State/LibraryState.swift:89`
 
-### playlists (8 types)
+### playlists (9 types)
 
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
@@ -585,6 +586,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:71`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
 
 ### positions (2 types)

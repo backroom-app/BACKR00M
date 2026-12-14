@@ -21,11 +21,18 @@ struct ExportifyImportSheet: View {
     }
 
     private func readSpotify(_ token: String) {
-        guard site == .spotify, reading == nil, token != lastToken else { return }
+        guard site == .spotify || site == .tidal, reading == nil, token != lastToken else { return }
         lastToken = token
         Task {
-            let outcome = await SpotifySession.read(token: token) { reading = $0 }
-            switch outcome {
+            if site == .tidal {
+                switch await TidalSession.read(token: token, progress: { reading = $0 }) {
+                case .anonymous: reading = nil
+                case .failed: finish(nil)
+                case .lists(let lists): finish(lists)
+                }
+                return
+            }
+            switch await SpotifySession.read(token: token, progress: { reading = $0 }) {
             case .anonymous: reading = nil
             case .failed: finish(nil)
             case .lists(let lists): finish(lists)
