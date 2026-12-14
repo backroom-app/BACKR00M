@@ -102,6 +102,10 @@ enum PlaySessions {
         }
     }
 
+    static func cover<Play>(_ plays: [Play], album: (Play) -> String?) -> Play? {
+        plays.first
+    }
+
     static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String? {
         if let inside = sessions.first(where: { $0.start < range.end && $0.end >= range.start }) { return inside.id }
         func distance(_ session: PlaySession<Play>) -> TimeInterval {
