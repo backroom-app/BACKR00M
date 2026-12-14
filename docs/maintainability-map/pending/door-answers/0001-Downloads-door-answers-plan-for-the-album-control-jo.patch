@@ -1,0 +1,44 @@
+From 8bf127af67a8c35463cdb4cfaf4e27950e8be909 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 13 Dec 2026 00:23:05 +0000
+Subject: [PATCH 1/2] Downloads door answers: plan for the album control, job
+ rows and launch start
+
+No-test: a plan note, no code
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../pending/door-answers.md                   | 21 +++++++++++++++++++
+ 1 file changed, 21 insertions(+)
+ create mode 100644 docs/maintainability-map/pending/door-answers.md
+
+diff --git a/docs/maintainability-map/pending/door-answers.md b/docs/maintainability-map/pending/door-answers.md
+new file mode 100644
+index 00000000..8751acba
+--- /dev/null
++++ b/docs/maintainability-map/pending/door-answers.md
+@@ -0,0 +1,21 @@
++# Downloads door answers (helper-door-answers)
++
++Screens ask the Downloads door (`AlbumDownloads`, Backend/Downloads/Downloads.swift) for an answer instead of working the Core rules.
++
++1. `static func control(_ items: [MediaItem], started: AlbumDownloadPhase?) -> AlbumDownloadAnswer`
++   One Core value (Core/Downloads/AlbumDownloadSummary.swift): `shown` phase, `fraction`, real `phase`, `tap` (start, cancel or confirm remove) and `settles(from:to:)` (the started look ends).
++   Callers: AlbumDownloadHost, DockedDownloadButton, DockedDownloadGlyph (Views/Album/AlbumRowDownloads.swift) and AlbumDetailView's menu (Download only while idle) and both tap switches.
++   Not forwarding: the door reads each song's shown status from LibraryState itself and folds four Core rules (shown, fraction, phase, tap) into one answer; screens no longer hold statuses to feed Core.
++   Taps stay in the view: start and cancel also move the view's own started phase (animations), so the view switches on `control.tap` and calls its own begin / cancel / confirm.
++
++2. `static func jobRows(title: (String) -> String) -> [DownloadJobRows.Row]`
++   Caller: QueueTabView's Downloads section.
++   Not forwarding: the door takes the jobs from its own state; the screen hands only a title lookup and gets the ordered rows.
++
++3. `static func startAtLaunch()` (replaces `resumeAtLaunch() async`)
++   Caller: ContentView's launch task, right after `MusicBackend.warmUp()` (which no longer starts AutoLibraryDownloader).
++   Not forwarding: one launch call starts Auto Download's watchers and resumes the saved batches (two insides), in the same order as before.
++
++4. AlbumPresentation's `DownloadPlan.isPreviewOnly(track)`: `Song.previewOnly` is written and never read; the row's status from the door is already `.skipped` for a preview-only video. The field and both writes go; no door call needed.
++
++Song (Backend/Models/Models.swift) is a display model, so no signature takes it: callers pass `songs.compactMap(\.item)`.
+-- 
+2.43.0
+
