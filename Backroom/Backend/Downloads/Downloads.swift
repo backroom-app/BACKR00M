@@ -173,7 +173,7 @@ enum AlbumDownloads {
     }
 
     nonisolated private static func snapshots(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> [String: DownloadJobSnapshot] {
-        jobs.mapValues { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) }
+        jobs.mapValues { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, failure: $0.failure) }
     }
 
     static var jobs: [String: DownloadJobSnapshot] {

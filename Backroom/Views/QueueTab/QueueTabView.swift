@@ -100,7 +100,7 @@ struct QueueTabView: View {
     private static let finishedDownloadsShown = 20
 
     private func rank(_ progress: DownloadJobSnapshot) -> Int {
-        if progress.error != nil { return 1 }
+        if progress.failure != nil { return 1 }
         return progress.isCompleted ? 2 : 0
     }
 
@@ -222,7 +222,7 @@ private struct DownloadProgressMark: View {
     let progress: DownloadJobSnapshot
 
     var body: some View {
-        if progress.error != nil {
+        if progress.failure != nil {
             Text("Failed")
         } else if progress.isCompleted {
             Image(icon: "checkmark")
