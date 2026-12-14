@@ -1,0 +1,6 @@
+test: scripts/tests/album-dock-handoff.test.sh
+time: 2026-12-14T20:43:08Z
+tree: d5aa8fbb1f9a5a3744703a13bc48df974890fada
+exit: 1
+failure:
+FAIL docking or undocking animates the toolbar items in (the Share and More group and the glass pop in with the system zoom)
