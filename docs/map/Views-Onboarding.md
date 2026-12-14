@@ -567,7 +567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (7 types)
+### next (8 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -576,6 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - TourController: `Views/Onboarding/Tour.swift:116`
+- YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### onClose (4 types)
 
@@ -651,7 +652,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:67`
+- ImportService: `Core/Import/LibraryImportFile.swift:76`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### symbol (3 types)

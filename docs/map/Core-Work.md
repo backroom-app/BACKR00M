@@ -111,7 +111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
-### next (7 types)
+### next (8 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -120,8 +120,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - TourController: `Views/Onboarding/Tour.swift:116`
+- YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
-### run (12 types)
+### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
@@ -135,3 +136,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`

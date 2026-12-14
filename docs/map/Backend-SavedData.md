@@ -282,7 +282,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
-### read (10 types)
+### read (12 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -293,7 +293,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21`
 - Work.Lane: `Backend/Work/Work.swift:56`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77`
 
 ### reload (3 types)
 

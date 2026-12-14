@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-557 values, 1454 uses.
+557 values, 1455 uses.
 
 ## Shared values
 
@@ -43,7 +43,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 65 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
-| `Design.Space.s` | 6 | 62 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.s` | 6 | 63 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 101 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -1453,8 +1453,9 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ExportifyImportSheet** (`Settings/ExportifyImportView.swift`)
 
-- padding 12: `Design.Space.l` (line 20)
-- padding 6: `Design.Space.s` (line 21)
+- padding 6: `Design.Space.s` (line 35)
+- padding 12: `Design.Space.l` (line 41)
+- padding 6: `Design.Space.s` (line 42)
 
 **ImportServiceIcon** (`Settings/ImportLibraryView.swift`)
 

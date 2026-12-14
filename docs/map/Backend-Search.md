@@ -839,8 +839,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:58`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:18`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:79`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### albumID (5 types)
 
@@ -1168,7 +1168,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (16 types)
+### items (17 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -1186,6 +1186,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+- YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
 ### keys (6 types)
 
@@ -1434,7 +1435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:155`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:165`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -1536,7 +1537,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songs (23 types)
+### songs (24 types)
 
 - Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
@@ -1561,6 +1562,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListener: `Views/Social/SocialSample.swift:157`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+- YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`
 
 ### sourceLabel (2 types)
 

@@ -572,6 +572,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
+### handle (2 types)
+
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:80`
+- SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
+
 ### item (20 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
