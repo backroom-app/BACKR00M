@@ -4,7 +4,7 @@ Folder `Backroom/Core/Stats`: 2 files, 11 types, 52 members (not private). Writt
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5).
+Its types are used from: Backend-History (11), Backend-Library (7), Views-Stats (3).
 
 ## Files
 
@@ -17,7 +17,7 @@ Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History 
 
 Declared: `Core/Stats/PlayStats.swift:67`
 
-Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 4
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1
 
 Uses: ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -32,7 +32,7 @@ Uses: ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, Stats
 
 Declared: `Core/Stats/PlayStats.swift:52`
 
-Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 2
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1
 
 Uses: AlbumStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -70,7 +70,7 @@ Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, SongStats, StatsDay, StatsR
 
 Declared: `Core/Stats/PlayStats.swift:60`
 
-Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 1, `Views/Stats/RadioView.swift` 2
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1
 
 Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -83,7 +83,7 @@ Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, StatsDay, Stat
 
 Declared: `Core/Stats/PlayStats.swift:99`
 
-Used by 3 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 6
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/StatsDaily.swift` 2
 
 Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -112,7 +112,7 @@ Used by 1 files: `Views/Stats/StatsGraph.swift` 5
 
 Declared: `Core/Stats/PlayStats.swift:93`
 
-Used by 2 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/StatsGraph.swift` 1
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/StatsDaily.swift` 2
 
 Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -136,7 +136,7 @@ Cases: minutes, streams
 
 Declared: `Core/Stats/PlayStats.swift:76`
 
-Used by 2 files: `Backend/Library/PlayHistoryStore.swift` 2, `Views/Stats/RadioView.swift` 8
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/Library/PlayHistoryStore.swift` 2
 
 Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsWindow
 

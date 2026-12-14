@@ -71,10 +71,10 @@ struct RadioView: View {
     }
 
     @State private var page: Page = .overview
-    @State private var summary = StatsSummary.empty
+    @State private var summary = PlayHistory.Totals.empty
     @State private var talliedWindow: StatsWindow?
     @State private var summaryVersion = 0
-    @State private var days: [StatsDay] = []
+    @State private var days: [PlayHistory.Day] = []
     @State private var window: StatsWindow = .months1
     @State private var artistsLayout: PageLayout = .grid
     @State private var albumsLayout: PageLayout = .grid
@@ -135,7 +135,7 @@ struct RadioView: View {
     }
 
     @ViewBuilder
-    private func currentPage(_ summary: StatsSummary, _ page: Page) -> some View {
+    private func currentPage(_ summary: PlayHistory.Totals, _ page: Page) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             switch page {
             case .overview: overviewPage(summary)
@@ -397,7 +397,7 @@ struct RadioView: View {
 
     /// Page 1: the four totals, then every recently played song
     /// newest-first in the search-row format.
-    private func overviewPage(_ summary: StatsSummary) -> some View {
+    private func overviewPage(_ summary: PlayHistory.Totals) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.historyRowGap) {
                 overviewHeader(summary)
                 if history.isEmpty {
@@ -421,7 +421,7 @@ struct RadioView: View {
 
     /// Page 1 totals in the ranked pages' compact header language — all
     /// four in one row.
-    private func overviewHeader(_ summary: StatsSummary) -> some View {
+    private func overviewHeader(_ summary: PlayHistory.Totals) -> some View {
         StatNumberRow(numbers: [("\(summary.totalStreams)", "Scrobbles"), ("\(summary.uniqueArtists)", "Artists"),
                                 ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
             .padding(.horizontal, Design.Page.side)
@@ -432,7 +432,7 @@ struct RadioView: View {
     /// Page 2: artists ordered by scrobbles — the library-style grid by
     /// default, list on the switcher.
     @ViewBuilder
-    private func artistsPage(_ summary: StatsSummary) -> some View {
+    private func artistsPage(_ summary: PlayHistory.Totals) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $artistsLayout)
                 graphBlock(.artists)
@@ -448,7 +448,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func artistsGrid(top: [ArtistStats]) -> some View {
+    private func artistsGrid(top: [PlayHistory.TopArtist]) -> some View {
         let cell = TileGrid.side()
         return TileGridView {
             ForEach(Array(top.prefix(60))) { artist in
@@ -461,7 +461,7 @@ struct RadioView: View {
         }
     }
 
-    private func artistsList(top: [ArtistStats]) -> some View {
+    private func artistsList(top: [PlayHistory.TopArtist]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { artist in
                 NavigationLink(value: artist.artistName) {
@@ -490,7 +490,7 @@ struct RadioView: View {
     }
     /// Page 3: identical treatment for albums (grid by default).
     @ViewBuilder
-    private func albumsPage(_ summary: StatsSummary) -> some View {
+    private func albumsPage(_ summary: PlayHistory.Totals) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $albumsLayout)
                 graphBlock(.albums)
@@ -506,7 +506,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func albumsGrid(top: [AlbumStats]) -> some View {
+    private func albumsGrid(top: [PlayHistory.TopAlbum]) -> some View {
         let cell = TileGrid.side()
         return TileGridView {
             ForEach(Array(top.prefix(60))) { stat in
@@ -526,11 +526,11 @@ struct RadioView: View {
         }
     }
 
-    private func albumGridTile(stat: AlbumStats, cell: CGFloat) -> some View {
+    private func albumGridTile(stat: PlayHistory.TopAlbum, cell: CGFloat) -> some View {
         ArtworkGridTile(url: stat.artworkURL, title: stat.albumTitle, subtitle: "\(stat.playCount) scrobbles", side: cell)
     }
 
-    private func albumsList(top: [AlbumStats]) -> some View {
+    private func albumsList(top: [PlayHistory.TopAlbum]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(top.prefix(60))) { stat in
                 Group {
@@ -550,7 +550,7 @@ struct RadioView: View {
         }
     }
 
-    private func albumListRow(stat: AlbumStats, linked: Bool) -> some View {
+    private func albumListRow(stat: PlayHistory.TopAlbum, linked: Bool) -> some View {
         HStack(spacing: Design.Space.l) {
             ArtworkView(url: stat.artworkURL, size: 56)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
@@ -575,7 +575,7 @@ struct RadioView: View {
 
     /// Page 4: identical treatment for songs — but the list first.
     @ViewBuilder
-    private func songsPage(_ summary: StatsSummary) -> some View {
+    private func songsPage(_ summary: PlayHistory.Totals) -> some View {
             VStack(alignment: .leading, spacing: Design.Stats.rankedPageGap) {
                 rankedHeader(layout: $songsLayout)
                 graphBlock(.songs)
@@ -591,7 +591,7 @@ struct RadioView: View {
             .padding(.bottom, Design.Page.barRoom)
     }
 
-    private func songsList(top: [SongStats]) -> some View {
+    private func songsList(top: [PlayHistory.TopSong]) -> some View {
         let queue = Array(top.prefix(50)).map(\.track)
         return VStack(spacing: 0) {
             ForEach(Array(top.prefix(50))) { row in
@@ -633,7 +633,7 @@ struct RadioView: View {
         }
     }
 
-    private func songsGrid(top: [SongStats]) -> some View {
+    private func songsGrid(top: [PlayHistory.TopSong]) -> some View {
         let cell = TileGrid.side()
         let queue = Array(top.prefix(60)).map(\.track)
         return TileGridView {
@@ -692,7 +692,7 @@ struct RadioView: View {
             .padding(.horizontal, Design.Page.side)
     }
 
-    private func exportStatsCard(_ summary: StatsSummary) {
+    private func exportStatsCard(_ summary: PlayHistory.Totals) {
         let topArtistsText = summary.topArtists.prefix(5).enumerated()
             .map { "\($0.offset + 1). \($0.element.artistName) (\($0.element.minutes)m / \($0.element.playCount)x)" }
             .joined(separator: "\n")

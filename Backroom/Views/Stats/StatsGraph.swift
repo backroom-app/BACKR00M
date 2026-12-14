@@ -5,10 +5,10 @@ enum StatsGraphKind {
 }
 
 struct StatsGraphView: View {
-    let days: [StatsDay]
+    let days: [PlayHistory.Day]
     let kind: StatsGraphKind
     let window: StatsWindow
-    var onHold: ((StatsDay) -> Void)?
+    var onHold: ((PlayHistory.Day) -> Void)?
 
     @State private var held: Int?
     @State private var barsTop: CGFloat = 0
@@ -38,7 +38,7 @@ struct StatsGraphView: View {
         return minutes >= 60 ? "\(minutes / 60) hr \(minutes % 60) min" : "\(minutes) min"
     }
 
-    private static func dateText(_ day: StatsDay) -> String {
+    private static func dateText(_ day: PlayHistory.Day) -> String {
         let style = Date.FormatStyle().weekday(.abbreviated).month(.abbreviated).day()
         let short = Date.FormatStyle().month(.abbreviated).day()
         guard day.end > day.start else { return day.start.formatted(style) }
@@ -118,8 +118,8 @@ struct StatsGraphView: View {
         let isArtist: Bool
     }
 
-    private func rows(for day: StatsDay) -> [CardRow] {
-        let lists: [(list: [StatsRanked], kind: String)]
+    private func rows(for day: PlayHistory.Day) -> [CardRow] {
+        let lists: [(list: [PlayHistory.Ranked], kind: String)]
         switch kind {
         case .overview:
             let picks = [(day.artists, "artist"), (day.albums, "album"), (day.songs, "song")]
@@ -138,7 +138,7 @@ struct StatsGraphView: View {
         }
     }
 
-    private func card(for day: StatsDay, width: CGFloat) -> some View {
+    private func card(for day: PlayHistory.Day, width: CGFloat) -> some View {
         let barX = StatsGraphHold.center(of: day.id, width: width, count: days.count)
         let left = StatsGraphHold.cardLeft(center: barX, width: width, card: Self.cardWidth, overhang: StatsLook.gutter / 2)
         let topLimit = (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + TopBarSize.glass
@@ -163,7 +163,7 @@ struct StatsGraphView: View {
         .allowsHitTesting(false)
     }
 
-    private func cardBody(for day: StatsDay) -> some View {
+    private func cardBody(for day: PlayHistory.Day) -> some View {
         VStack(alignment: .leading, spacing: Design.Stats.cardLineGap) {
             HStack(spacing: Design.Space.xs) {
                 Text(Self.duration(day.seconds))

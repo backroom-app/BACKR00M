@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/History`: 10 files, 19 types, 142 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (49), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-SavedData (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (49), Core-Stats (11), Core-Shared (6), Backend-Library (4), Backend-SavedData (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
+Its types are used from: Views-History (14), Views-Stats (3), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -12,7 +12,7 @@ Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1
 - `Backend/History/HistoryHash.swift`: HistoryHash
 - `Backend/History/HistoryStore.swift`: HistoryStore, HistoryStore.Outcome, HistoryStore.UndoOffer, PlayHistoryEntry (extension)
 - `Backend/History/LibraryLedger.swift`: LibraryLedger, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryLedger.Walk
-- `Backend/History/PlayHistory.swift`: PlayHistory
+- `Backend/History/PlayHistory.swift`: PlayHistory, PlayHistory (extension)
 - `Backend/History/PlaylistDiff.swift`: PlaylistDiff, VersionComparison
 - `Backend/History/PlaylistMerge.swift`: PlaylistMerge, PlaylistMerge.Outcome
 - `Backend/History/SessionPlaceFinder.swift`: SessionPlaceFinder
@@ -208,11 +208,11 @@ Cases: complete, needs, broken
 
 ### PlayHistory (class)
 
-Declared: `Backend/History/PlayHistory.swift:7`
+Declared: `Backend/History/PlayHistory.swift:7`; extended: `Backend/History/PlayHistory.swift:78`
 
-Used by 5 files: `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 6 files: `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 18, `Views/Stats/StatsGraph.swift` 7
 
-Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, Work
+Uses: AlbumStats, ArtistStats, Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, SongStats, StatsDaily, StatsDay, StatsRanked, StatsSummary, StatsWindow, Work
 
 - `static let shared` (Backend/History/PlayHistory.swift:8)
 - `private(set) var playsVersion` (Backend/History/PlayHistory.swift:10)

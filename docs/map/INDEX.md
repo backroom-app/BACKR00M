@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 7 (total 15)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 0 (total 8)
 
 # Code map
 
@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 9 | 27 | 143 | CatalogMerge, AlbumEditions, AppleArtistPage, ArtistPhotoRules, ApplePageCard, LibraryTwin |
 | [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 26 | 73 | 748 | Design, SongLength, Notice, FavoriteSymbol, Hashing, ShareText |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
-| [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 2 | 11 | 52 | StatsWindow, StatsDay, AlbumStats, ArtistStats, SongStats, StatsRanked |
+| [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 2 | 11 | 52 | StatsWindow, AlbumStats, ArtistStats, SongStats, StatsDay, StatsRanked |
 | [Core-Store](Core-Store.md) | `Backroom/Core/Store` | 2 | 2 | 7 | StableJSON, SealedPlace |
 | [Core-Support](Core-Support.md) | `Backroom/Core/Support` | 4 | 11 | 32 | AddressCheck, SafeLog, TagText, NamedScreen, ScreenMark, ScreenAction |
 | [Core-Tracker](Core-Tracker.md) | `Backroom/Core/Tracker` | 2 | 2 | 25 | TrackerRules, TrackerTakes |
