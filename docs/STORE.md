@@ -18,7 +18,7 @@ Every cache in the app goes through `Store<Key, Value>` in `Backroom/Backend/Sto
 - `put(value, for:)`, `invalidate(key)` (memory now, disk in order), `invalidateAll()` (every key, memory now, disk in order), `flush()` (waits for queued writes).
 
 ## Memory only, any thread: `Shelf`
-`Shelf<Key, Value>` (Backend/Store/Cache.swift) holds values that are not Codable (pictures, frames, decoded sound) or are read off the main thread, in memory only, behind one lock: `value`, `peek`, `put(_:for:cost:)`, `update(_:cost:_:)` (read and write in one locked step), `value(_:orMake:)`, `remove`, `removeAll`, `removeAll(where:)`. Size, cost and eviction (`.leastRecent`, `.oldestAdded`, `.everything`) come from the shared `LRUCache`; each shelf shows in Settings › Debug's cache rows.
+`Shelf<Key, Value>` (Backend/Store/Cache.swift) holds values that are not Codable (pictures, frames, decoded sound) or are read off the main thread, in memory only, behind one lock: `value`, `peek`, `put(_:for:cost:)`, `update(_:cost:_:)` (read and write in one locked step), `value(_:orMake:)`, `remove`, `removeAll`, `removeAll(where:)`. Size, cost and eviction (`.leastRecent`, `.oldestAdded`, `.everything`) come from the shared `LRUCache`; each shelf shows in Settings › Debug's cache rows. A shelf made with `dropped:` is told each key that leaves it (eviction, `remove`, `removeAll`, `removeAll(where:)`) after it lets go of its lock; ImageStore keeps its size index (which sizes of a picture are held) that way, and a size the index lists but the shelf no longer has is a miss that the draw path drops before trying the next size (`SizePick`, Core/Artwork).
 
 ## Not found: `CacheMisses`
 `CacheMisses` (Core/Shared/StoreLookup.swift) is the one "already tried" rule: `mayTry`, `missed`, `found`, `forgetAll` (for "try again when the app comes back" or "when the library changes"). Its wait doubles from 30 s to 15 min by default; `growth: .flat`, `freeMisses` (misses that wait nothing), `startsOverAfterWait` (a served bench starts the count again), `limit` (a full list forgets everything), `CacheMisses.flat(_:after:startsOver:limit:)` and `CacheMisses.untilForgotten` cover the other rules.
@@ -55,7 +55,7 @@ Caches can be thrown away; the owner's library extras, playlists, history, favor
 - Writes land in the order they were made, so no flush is needed between two saved files. `Work.io.flushBlocking()` waits for every queued write; only the app going to the background uses it. The scan commit awaits `Work.io.flush()` instead, so no thread blocks while the database saves. `reload()` and `remove()` wait only for this file's write in progress, never the whole lane: `reload()` keeps a not-yet-written value and otherwise re-reads the file, `remove()` drops the queued value and deletes the file.
 
 ## Moved
-Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Link Cache, Merge Groups, Silence Cache, settings.json (`FileDefaults`).
+Playlists, Play History, Favorites, Scrobble Queue, Modules, Artwork Registry, Artwork Choices, Tag Overrides, Merge Groups, settings.json (`FileDefaults`).
 
 ## Not moved
 `Library Database.json`: its writes are tied to `mirrorLock`, the index rebuild and change notifications in `DatabaseStore`; move it with that code, not on its own. Other baseline lines in `scripts/one-file-store.baseline` are blobs inside settings.json, sidecars or non-Documents files.

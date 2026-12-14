@@ -128,9 +128,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
-- ImageStore: `Backend/Artwork/ImageStore.swift:174`
+- ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
-- Store: `Backend/Store/Cache.swift:95`
+- Store: `Backend/Store/Cache.swift:96`
 
 ### chosen (2 types)
 
@@ -146,7 +146,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### invalidate (2 types)
 
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:16`
-- Store: `Backend/Store/Cache.swift:179`
+- Store: `Backend/Store/Cache.swift:180`
 
 ### item (20 types)
 
@@ -158,7 +158,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -195,10 +195,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### put (5 types)
 
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:18`
-- ImageStore: `Backend/Artwork/ImageStore.swift:227`
-- Shelf: `Backend/Store/Cache.swift:303`
+- ImageStore: `Backend/Artwork/ImageStore.swift:200`
+- Shelf: `Backend/Store/Cache.swift:345`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
-- Store: `Backend/Store/Cache.swift:163`
+- Store: `Backend/Store/Cache.swift:164`
 
 ### query (2 types)
 
@@ -222,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:142`
+- Store: `Backend/Store/Cache.swift:143`
 
 ### run (12 types)
 
@@ -258,7 +258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:485`
-- LibraryState: `Backend/State/LibraryState.swift:310`
+- LibraryState: `Backend/State/LibraryState.swift:312`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`

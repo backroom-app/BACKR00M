@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:365`
+- LibraryState: `Backend/State/LibraryState.swift:367`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -200,7 +200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:154`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:60`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:67`
 
 ### follow (15 types)
 
@@ -260,7 +260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:70`
-- Covers: `Backend/Artwork/Covers.swift:59`
+- Covers: `Backend/Artwork/Covers.swift:67`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 
@@ -268,7 +268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:45`
+- CoverColors: `Backend/Library/CoverColors.swift:80`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -289,8 +289,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:385`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:459`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
@@ -305,7 +305,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
-### saved (10 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -317,6 +317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### sheet (3 types)
 
@@ -341,7 +342,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:349`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:347`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`

@@ -15,7 +15,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Song state: `Backroom/Backend/State/LibraryStateShown.swift` — folders: `Backroom/Core/SongState`, `Backroom/Backend/State/LibraryStateShown.swift` — what a song is and its state, read by every screen through LibraryState.shown (one song or a list) and audioGone(of:); SongShown is what it hands back, SongShown.make, .list and .State are insides (library writer)
 - Library: `Backroom/Backend/State/LibraryState.swift` — folders: `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library` — the songs, albums, playlists, favorites and queue, changed only through apply (library writer)
 - Covers: `Backroom/Backend/Artwork/Covers.swift` — folders: `Backroom/Backend/Artwork`, `Backroom/Core/Artwork` — which picture a song shows and the picture itself (cache writer)
-- Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set; two kinds of cache, one file: `Store` (Codable values, main actor, one load per key, optional disk) and `Shelf` (memory only, any thread, any value: pictures, frames, decoded sound), both on the one LRUCache (Core/Shared) (cache writer)
+- Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set; two kinds of cache, one file: `Store` (Codable values, main actor, one load per key, optional disk) and `Shelf` (memory only, any thread, any value: pictures, frames, decoded sound), both on the one LRUCache (Core/Shared); a Shelf made with `dropped:` is told each key that leaves it (eviction, remove, removeAll, removeAll(where:)), after it lets go of its lock, and the callback never calls back into the Shelf (cache writer)
 - Threads: `Backroom/Backend/Work/Work.swift` — folders: `Backroom/Backend/Work`, `Backroom/Core/Work` — work off the main thread, and late answers dropped (threads writer)
 - Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift` — saving songs to the phone and whether they are saved (threads writer)
 
@@ -30,10 +30,10 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Not seen by the map
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
+- Covers: a cover replaced in place through Covers.keep / keepPicked keeps its old sort color (Covers.sortColor) until the colors cache forgets it (known edge, as before the door).
 - Covers: ArtworkLoader (Views/Shared/ArtworkView.swift) still loads the full-size cover and bakes the bar picture in a screen file; it moves behind Covers.
 
 - Covers: a moving cover is picked two ways: by song (Covers.motion, motionNow) and by album title and artist (Covers.albumMotion, albumMotionNow). Now Playing's tall cover (NowPlayingView), the flight video (FlightVideo, NativeMorphDriver) and AnimatedCover still pick by title and artist though they have a song: the open Blue/Green self-titled bug. They move to the song path in their own commit; albumMotion stays for album pages and should be keyed by album id where one exists.
-- Cache: ImageStore (Backend/Artwork) keeps its own memory LRU by byte cost; it moves onto the shared LRUCache later (reviewer, Dec 12).
 - Covers: Now Playing's backdrop textures (AppleBackdropView.BackdropTextures) still use ImageStore and ImageKey. Plan: a generation raised where BackdropEngine wipes its palette lists, key backdrop-<key>-<generation>, saved through Covers.made; do it after an iPhone build confirms the engine path (reviewer, Dec 12).
 
 ## Parked

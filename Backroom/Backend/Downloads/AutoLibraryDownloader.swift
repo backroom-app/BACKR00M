@@ -11,7 +11,7 @@ final class AutoLibraryDownloader {
     private let kicks = Work.debounce(after: .milliseconds(1500))
     private var bag = Set<AnyCancellable>()
     private var started = false
-    private var skipUntilRetry = Set<String>()
+    private var skipUntilRetry = CacheMisses.untilForgotten
 
     private static let minFreeBytes: Int64 = 2_000_000_000
 
@@ -46,7 +46,7 @@ final class AutoLibraryDownloader {
     }
 
     private func retryAll() {
-        skipUntilRetry.removeAll()
+        skipUntilRetry.forgetAll()
         kick()
     }
 
@@ -107,7 +107,7 @@ final class AutoLibraryDownloader {
             guard !attempted.isEmpty else { return }
             await MediaLibrary.shared.refresh(forceScan: true)
             if Task.isCancelled { return }
-            for item in attempted where !hasLocalCopy(item) { skipUntilRetry.insert(item.id) }
+            for item in attempted where !hasLocalCopy(item) { skipUntilRetry.missed(item.id, now: Date()) }
         }
     }
 
@@ -127,7 +127,7 @@ final class AutoLibraryDownloader {
     private func wantsDownload(_ item: MediaItem, optedOut: Set<String>) -> Bool {
         item.source.isStream
             && !item.isMusicVideo
-            && !skipUntilRetry.contains(item.id)
+            && skipUntilRetry.mayTry(item.id, now: Date())
             && !OfflineDownloadManager.isRemovedFromLibrary(item.id)
             && !optedOut.contains(item.id)
             && !OfflineDownloadManager.shared.isDownloading(item.id)

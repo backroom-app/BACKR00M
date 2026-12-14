@@ -662,10 +662,7 @@ final class MediaLibrary: ObservableObject {
 }
 
 extension MediaLibrary {
-    struct DuplicateCopy: Sendable, Equatable {
-        let sourceID: String
-        let albumTitle: String
-    }
+    typealias DuplicateCopy = VersionDuplicates.Copy
 
     private nonisolated static func duplicateKey(of track: MediaItem) -> String? {
         let title = track.title.tagFolded
@@ -697,8 +694,7 @@ extension MediaLibrary {
     }
 
     func duplicateCopies(of tracks: [MediaItem]) -> [String: [DuplicateCopy]] {
-        guard !isScanning, hasScannedOnce else { return [:] }
-        return albumIndex.copies(of: tracks) { SameRecording.known($0, $1) == true }
+        LibraryState.shared.copies(of: tracks)
     }
 
     func checkDuplicateSounds(of tracks: [MediaItem]) async -> Bool {
@@ -714,8 +710,8 @@ extension MediaLibrary {
         return found
     }
 
-    func duplicateRecordings() -> [[String]] {
-        guard !isScanning, hasScannedOnce else { return [] }
+    func duplicateRecordings() -> SameRecordings? {
+        guard !isScanning, hasScannedOnce else { return nil }
         return albumIndex.recordings { SameRecording.known($0, $1) == true }
     }
 
