@@ -601,7 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:85`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:305`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:304`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
@@ -761,7 +761,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### localURL (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:122`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:121`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:30`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:44`
 

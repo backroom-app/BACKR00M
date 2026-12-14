@@ -148,12 +148,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LastFMSettings: `Backend/LastFM/LastFMSettings.swift:11`
 - LastFMSettings.Keys: `Backend/LastFM/LastFMSettings.swift:22`
 
-### error (5 types)
+### error (3 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:199`
 - Notice: `Core/Shared/Notice.swift:20`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
 
 ### errorDescription (8 types)
