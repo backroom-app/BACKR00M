@@ -74,3 +74,12 @@ final class PlayHistory {
         return await Work.background(.utility) { SessionArtists.artists(in: session, entries: entries) }
     }
 }
+
+extension PlayHistory {
+    typealias Totals = StatsSummary
+    typealias Day = StatsDay
+    typealias Ranked = StatsRanked
+    typealias TopArtist = ArtistStats
+    typealias TopSong = SongStats
+    typealias TopAlbum = AlbumStats
+}

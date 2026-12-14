@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 7 (total 15)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 0 (total 8)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -437,15 +437,15 @@ Not counted (from `docs/API.md`): `CredentialsFile.name`, `CredentialsFile.forma
 
 Front door `Backroom/Backend/History/PlayHistory.swift`; folders `Backroom/Backend/History/PlayHistory.swift`, `Backroom/Backend/History/StatsDaily.swift`, `Backroom/Backend/Library/PlayHistoryStore.swift`, `Backroom/Core/Library/PlayHistoryList.swift`, `Backroom/Core/Stats`: the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides (Duet helper, Dec 14).
 
-Loose ends: 7 (7 of them in screen files, 2 files).
+Loose ends: 0 (0 of them in screen files, 0 files).
 
 ### Front door
 
 Types: PlayHistory
 
-Used by 5 files: `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+Used by 6 files: `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`, `Views/Stats/StatsGraph.swift`
 
-- PlayHistory: `static let shared` (line 8); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+- PlayHistory: `static let shared` (line 8); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`, `Views/Stats/StatsGraph.swift`
 - PlayHistory: `private(set) var playsVersion` (line 10); called from `Views/History/HistorySessionPlays.swift`, `Views/Stats/RadioView.swift`
 - PlayHistory: `init(store: PlayHistoryStore, sessions: HistoryStore)` (line 17); called from `Views/Stats/RadioView.swift`
 - PlayHistory: `var isEmpty: Bool` (line 25); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
@@ -455,12 +455,12 @@ Used by 5 files: `Views/History/HistorySessionPlays.swift`, `Views/History/Sessi
 - PlayHistory: `func playStats(_ window: StatsWindow) async -> PlayStats` (line 50); called from `Views/Stats/RadioView.swift`
 - PlayHistory: `func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry>` (line 59); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`
 - PlayHistory: `func artistNames() async -> [String]` (line 65); called from `Views/History/HistorySessionPlays.swift`
-- PlayHistory: `func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)]` (line 71); called from `Views/History/SessionDetailView.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+- PlayHistory: `func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)]` (line 71); called from `Views/History/SessionDetailView.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`, `Views/Stats/StatsGraph.swift`
 
 ### Loose ends
 
-- `Views/Stats/RadioView.swift` (5): AlbumStats, ArtistStats, SongStats, StatsDay, StatsSummary
-- `Views/Stats/StatsGraph.swift` (2): StatsDay, StatsRanked
+None.
+
 
 Not counted (from `docs/API.md`): `PlayCount`, `StatsGraphHold`: plain value rules: what counts as a play (Core/Library/PlayHistoryList.swift, which playback, History's session page and the stats look share; Library lists it as a shared rule too) and where a held History graph bar and its card sit (Core/Stats, Foundation only); neither holds plays (Duet helper, Dec 14; for the reviewer)
 
