@@ -10,7 +10,7 @@ struct SongShown: Equatable, Sendable {
     enum Copy: Equatable, Sendable {
         case single
         case sameAlbum
-        case otherAlbums([String])
+        case otherAlbums([VersionDuplicates.Copy])
     }
 
     struct NowPlaying: Equatable, Sendable {
@@ -104,6 +104,6 @@ struct SongShown: Equatable, Sendable {
 
     private static func copy(_ id: String, _ state: State) -> Copy {
         guard let others = state.copies[id] else { return .single }
-        return others.isEmpty ? .sameAlbum : .otherAlbums(others.map(\.albumTitle))
+        return others.isEmpty ? .sameAlbum : .otherAlbums(others)
     }
 }

@@ -4,7 +4,7 @@ Folder `Backroom/Debug`: 16 files, 27 types, 121 members (not private). Written 
 
 Uses types from: Views-Shared (18), Views-Social (16), Backend-State (10), Backend-Work (8), Backend-Search (7), Core-Support (6), Views-Album (5), App (4), Views-NowPlaying (4), Backend-Library (3), Backend-Support (3), Core-Models (3), Views-Library (3), Core-Library (2), Core-Shared (2), Views-Settings (2), Backend-Albums (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Core-Create (1), Views-History (1), Views-Onboarding (1).
 
-Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Backend-Library (5), Views-Library (5), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Backend-Artwork (3), Views-Settings (3), Views-Stats (3), Backend-Albums (2), Backend-Search (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-History (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-State (1), Backend-Store (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
+Its types are used from: Views-Album (12), App (11), Views-NowPlaying (7), Views-Library (5), Backend-Library (4), Views-MCUIHost (4), Views-Onboarding (4), Views-Search (4), Views-Settings (3), Views-Stats (3), Backend-Artwork (2), Views-Artist (2), Views-Lyrics (2), Views-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Search (1), Backend-State (1), Backend-Support (1), Backend-Work (1), Views-Trackers (1).
 
 ## Files
 
@@ -101,7 +101,7 @@ Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSectio
 
 Declared: `Debug/FreezeLog.swift:17`
 
-Used by 6 files: `Backend/Albums/AlbumQuality.swift` 6, `Backend/Artwork/AnimatedArtworkService.swift` 6, `Backend/History/HistoryStore.swift` 3, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Search/AlbumFactsStore.swift` 7, `Backend/Store/StoreDisk.swift` 3
+Used by: not traced (another type has the same name).
 
 Uses: DatabaseStore, FreezeEntry, FreezeLogSections, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
 
@@ -116,7 +116,7 @@ Declared: `Debug/FreezeLog.swift:116`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: DatabaseStore, FreezeEntry, FreezeLog, FreezeLog.Saved, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
+Uses: DatabaseStore, FreezeEntry, FreezeLog, HangStack, ListActionSection, Locked, ScreenFacts, SearchService.Section, ShareKit, TouchLog, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Debug/FreezeLog.swift:119)
 
@@ -470,8 +470,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
 ### count (19 types)
 
@@ -487,7 +487,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -498,7 +498,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
-- SelectionMark: `Views/Trackers/ArtistCatalogView.swift:782`
+- SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
 ### limit (9 types)
@@ -622,7 +622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1086`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1085`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -686,7 +686,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
-### saved (10 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -698,6 +698,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### screen (2 types)
 
@@ -751,7 +752,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -807,6 +808,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:494`
+- LibraryState: `Backend/State/LibraryState.swift:496`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

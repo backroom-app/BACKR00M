@@ -86,8 +86,9 @@ struct SongShownTests {
         let copies = [single.id: [VersionDuplicates.Copy(sourceID: album.id, albumTitle: "Album")],
                       album.id: [VersionDuplicates.Copy(sourceID: single.id, albumTitle: "Single")]]
         let state = SongShown.State(library: [single.id, album.id], copies: copies)
-        #expect(shown(single, saved: true, state).copy == .otherAlbums(["Album"]), "the single names the album it is also on")
-        #expect(shown(album, saved: true, state).copy == .otherAlbums(["Single"]), "the album names the single")
+        #expect(shown(single, saved: true, state).copy == .otherAlbums([.init(sourceID: album.id, albumTitle: "Album")]),
+                "the single names the album it is also on and the copy there")
+        #expect(shown(album, saved: true, state).copy == .otherAlbums([.init(sourceID: single.id, albumTitle: "Single")]), "the album names the single")
     }
 
     @Test func regularEditionSavedThroughItsDeluxeTwin() {

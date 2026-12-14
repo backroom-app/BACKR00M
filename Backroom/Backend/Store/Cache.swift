@@ -71,6 +71,7 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
     private var asks = NewestByKey<Key>()
     private var notSaved: Set<Key> = []
     private var restores = NewestByKey<Key>()
+    private var adoptions: [URL: Task<Void, Never>] = [:]
     private let disk: StoreDisk<Key, Value>
     private var hits = 0
     private var misses = 0
@@ -200,6 +201,41 @@ final class Store<Key: StoreKey, Value: Codable & Sendable> {
         Work.io.write { disk.removeAll() }
     }
 
+    func adopt<Old: Decodable & Sendable>(_ file: URL,
+                                          backup: URL,
+                                          as _: Old.Type,
+                                          entries: @escaping @Sendable (Old) -> [Key: Value]) async {
+        let running = adoptions[file] ?? Task { await moveIn(file, backup, entries) }
+        adoptions[file] = running
+        await running.value
+    }
+
+    private func moveIn<Old: Decodable & Sendable>(_ file: URL,
+                                                   _ backup: URL,
+                                                   _ entries: @escaping @Sendable (Old) -> [Key: Value]) async {
+        let found = await Work.io.read { () -> [Key: Value] in
+            guard let data = try? Data(contentsOf: file),
+                  let old = try? JSONDecoder().decode(Old.self, from: data) else { return [:] }
+            return entries(old)
+        }
+        let now = Date()
+        var saving: [Key: Value] = [:]
+        for (key, value) in found where memory.peek(key) == nil {
+            restores.forget(key)
+            notSaved.remove(key)
+            memory.set(Entry(value: value, stamped: now), for: key)
+            if policy.persistence == .disk, policy.shouldSave(value) { saving[key] = value }
+        }
+        let disk = disk
+        let held = saving
+        Work.io.write {
+            let failed = held.filter { !disk.write($0.value, key: $0.key, savedAt: now) }
+            guard failed.isEmpty else { return }
+            try? FileManager.default.removeItem(at: file)
+            try? FileManager.default.removeItem(at: backup)
+        }
+    }
+
     private func isFresh(_ entry: Entry) -> Bool {
         policy.isFresh(entry.value, Date().timeIntervalSince(entry.stamped))
     }
@@ -276,9 +312,15 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
 
     let name: String
     private let held: Locked<Held>
+    private let dropped: (@Sendable (Key) -> Void)?
 
-    init(_ name: String, limit: Int, costLimit: Int? = nil, eviction: LRUCache<Key, Value>.Eviction = .leastRecent) {
+    init(_ name: String,
+         limit: Int,
+         costLimit: Int? = nil,
+         eviction: LRUCache<Key, Value>.Eviction = .leastRecent,
+         dropped: (@Sendable (Key) -> Void)? = nil) {
         self.name = name
+        self.dropped = dropped
         held = Locked(Held(memory: LRUCache(limit: limit, costLimit: costLimit, eviction: eviction)))
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -301,11 +343,11 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     }
 
     func put(_ value: Value, for key: Key, cost: Int = 0) {
-        held.withLock { $0.memory.set(value, for: key, cost: cost) }
+        tell(held.withLock { $0.memory.set(value, for: key, cost: cost) })
     }
 
     func update(_ key: Key, cost: Int = 0, _ change: (Value?) -> Value) {
-        held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) }
+        tell(held.withLock { $0.memory.set(change($0.memory.peek(key)), for: key, cost: cost) })
     }
 
     func value(_ key: Key, orMake make: () -> Value?) -> Value? {
@@ -316,19 +358,29 @@ final class Shelf<Key: Hashable & Sendable, Value: Sendable>: Sendable {
     }
 
     func remove(_ key: Key) {
-        held.withLock { $0.memory.removeValue(forKey: key) }
+        let left = held.withLock { $0.memory.removeValue(forKey: key) }
+        if left { tell([key]) }
     }
 
     func removeAll() {
-        held.withLock { $0.memory.removeAll() }
+        tell(held.withLock { held in
+            let gone = dropped == nil ? [] : held.memory.keys
+            held.memory.removeAll()
+            return gone
+        })
     }
 
     func removeAll(where shouldRemove: (Key, Value) -> Bool) {
-        held.withLock { $0.memory.removeAll(where: shouldRemove) }
+        tell(held.withLock { $0.memory.removeAll(where: shouldRemove) })
     }
 
     var count: Int {
         held.withLock { $0.memory.count }
+    }
+
+    private func tell(_ gone: [Key]) {
+        guard let dropped else { return }
+        for key in gone { dropped(key) }
     }
 
     private var row: CacheRow {
