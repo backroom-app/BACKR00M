@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 (total 8)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 7 (total 15)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -164,7 +164,7 @@ Used by 74 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Art
 
 Not counted (from `docs/API.md`): `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments`: the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 Not counted (from `docs/API.md`): `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey`: plain value rules every screen shares, not the library's state
-Not counted (from `docs/API.md`): `PlayHistoryStore`, `PlayHistoryEntry`: History's (parked)
+Not counted (from `docs/API.md`): `PlayHistoryStore`, `PlayHistoryEntry`: Play history's insides; Play history's folders list their two files, so the map counts them there (Duet helper, Dec 14)
 Not counted (from `docs/API.md`): `LibraryPin`, `LibraryPinKind`, `LibraryPinList`: Core value rules for the home pins (limit 8, pin, unpin, reorder, history); the pins themselves are a home-layout setting, not library data (reviewer, Dec 12)
 Not counted (from `docs/API.md`): `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader`: Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
 Not counted (from `docs/API.md`): `PageDotsPlacement`: where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
@@ -433,9 +433,39 @@ None.
 
 Not counted (from `docs/API.md`): `CredentialsFile.name`, `CredentialsFile.format`: the sealed secrets file's name and format, used only by KeychainStore: sealing (CryptoKit's SymmetricKey and AES) is allowed only in KeychainStore and CredentialsFile (.swiftlint.yml, Tests/MustNotCompile), so the door cannot forward the format without naming the key type; sealed-store-not-in-documents.sh reads `CredentialsFile.name` in KeychainStore (Duet helper, Dec 14; for the reviewer)
 
+## Play history
+
+Front door `Backroom/Backend/History/PlayHistory.swift`; folders `Backroom/Backend/History/PlayHistory.swift`, `Backroom/Backend/History/StatsDaily.swift`, `Backroom/Backend/Library/PlayHistoryStore.swift`, `Backroom/Core/Library/PlayHistoryList.swift`, `Backroom/Core/Stats`: the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides (Duet helper, Dec 14).
+
+Loose ends: 7 (7 of them in screen files, 2 files).
+
+### Front door
+
+Types: PlayHistory
+
+Used by 5 files: `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+
+- PlayHistory: `static let shared` (line 8); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+- PlayHistory: `private(set) var playsVersion` (line 10); called from `Views/History/HistorySessionPlays.swift`, `Views/Stats/RadioView.swift`
+- PlayHistory: `init(store: PlayHistoryStore, sessions: HistoryStore)` (line 17); called from `Views/Stats/RadioView.swift`
+- PlayHistory: `var isEmpty: Bool` (line 25); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`, `Views/Library/LibraryAlbumOrdering.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+- PlayHistory: `var recentPlays: [PlayHistoryEntry]` (line 30); called from `Views/NowPlaying/NativeNowPlaying.swift`
+- PlayHistory: `func clearRecentPlays()` (line 35); called from `Views/NowPlaying/NativeNowPlaying.swift`
+- PlayHistory: `func albumPlays() -> [String: Int]` (line 39); called from `Views/Library/LibraryAlbumOrdering.swift`
+- PlayHistory: `func playStats(_ window: StatsWindow) async -> PlayStats` (line 50); called from `Views/Stats/RadioView.swift`
+- PlayHistory: `func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry>` (line 59); called from `Views/History/HistorySessionPlays.swift`, `Views/History/SessionDetailView.swift`
+- PlayHistory: `func artistNames() async -> [String]` (line 65); called from `Views/History/HistorySessionPlays.swift`
+- PlayHistory: `func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)]` (line 71); called from `Views/History/SessionDetailView.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/Stats/RadioView.swift`
+
+### Loose ends
+
+- `Views/Stats/RadioView.swift` (5): AlbumStats, ArtistStats, SongStats, StatsDay, StatsSummary
+- `Views/Stats/StatsGraph.swift` (2): StatsDay, StatsRanked
+
+Not counted (from `docs/API.md`): `PlayCount`, `StatsGraphHold`: plain value rules: what counts as a play (Core/Library/PlayHistoryList.swift, which playback, History's session page and the stats look share; Library lists it as a shared rule too) and where a held History graph bar and its card sit (Core/Stats, Foundation only); neither holds plays (Duet helper, Dec 14; for the reviewer)
+
 ## Parked
 
 Not counted:
 
 - Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
-- Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
