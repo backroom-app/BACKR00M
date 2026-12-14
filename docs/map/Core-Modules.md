@@ -199,7 +199,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### link (8 types)
+### link (9 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
@@ -209,6 +209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:216`
+- WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### moduleID (4 types)
 

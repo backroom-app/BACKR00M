@@ -1796,7 +1796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:45`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:52`
 
-### artist (24 types)
+### artist (25 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -1804,6 +1804,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
@@ -1826,7 +1827,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1788`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -2213,9 +2214,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:22`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:40`
 
-### isFresh (3 types)
+### isFresh (4 types)
 
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:127`
+- DescriptionSource: `Core/Search/DescriptionSource.swift:19`
 - SongComment: `Views/NowPlaying/SongComments.swift:16`
 - StorePolicy: `Backend/Store/Cache.swift:15`
 
@@ -2392,10 +2394,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:116`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:207`
 
-### note (6 types)
+### note (7 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
+- DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -2718,7 +2721,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

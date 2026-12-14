@@ -167,7 +167,7 @@ Uses: DiskSpace, LibraryScanner, StorageBreakdown, StorageCategory, Store, Store
 
 Declared: `Backend/Support/BoundedFetch.swift:3`
 
-Used by 3 files: `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 1
+Used by 3 files: `Backend/Artwork/ArtworkDownload.swift` 1, `Backend/Playback/RangedDownload.swift` 1, `Backend/Search/ArtistPhotos.swift` 2
 
 Uses: BoundedIntake, Locked
 
@@ -470,8 +470,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:40`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
-### answer (2 types)
+### answer (3 types)
 
+- ArtistPhotos: `Backend/Search/ArtistPhotos.swift:130`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - Store: `Backend/Store/Cache.swift:123`
 
@@ -774,10 +775,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:25`
 - Lantern.Pass: `Backend/Support/Lantern.swift:21`
 
-### note (6 types)
+### note (7 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
+- DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -931,7 +933,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

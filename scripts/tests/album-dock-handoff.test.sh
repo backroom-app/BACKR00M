@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-detail=Backroom/Views/Album/AlbumDetailView.swift
+app=$PWD/Backroom
+detail=$app/Views/Album/AlbumDetailView.swift
 fail=0
 settled=$(sed -n '/private func flightSettled/,/^    }/p' $detail)
 print -r -- "$settled" | grep -q "withAnimation" && { print "FAIL landing fades dockLanded in with an animation, so the flying copy and the docked button show together for a moment: the handoff must be one instant swap"; fail=1 }

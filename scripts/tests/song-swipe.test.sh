@@ -1,11 +1,12 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 check=scripts/tests/song-swipe/check.py
+app=$PWD/Backroom
 python3 -I $check Backroom || { print "FAIL song-swipe: song rows swipe left to add to the queue and right to delete"; exit 1 }
 tmpdir=$(mktemp -d) || exit 1
 trap 'rm -rf "$tmpdir"' EXIT
 plant() {
-  rm -rf $tmpdir/root && mkdir -p $tmpdir/root && cp -R Backroom/Views $tmpdir/root/
+  rm -rf $tmpdir/root && mkdir -p $tmpdir/root && cp -R $app/Views $tmpdir/root/
   eval "$1"
   if python3 -I $check $tmpdir/root >/dev/null; then print -r -- "FAIL song-swipe: planted bug passed: $2"; exit 1; fi
 }
