@@ -9,5 +9,8 @@ print -r -- 'view.evaluateJavaScript("document.cookie")' > "$tmpdir/App/Views/B.
 guard && { print "FAIL: a script run in a view not caught"; exit 1 }
 print -r -- 'config.userContentController.addUserScript(x)' > "$tmpdir/App/Views/B.swift"
 guard && { print "FAIL: an injected user script not caught"; exit 1 }
+print -r -- 'final class Tap: NSObject, WKScriptMessageHandler {}' > "$tmpdir/App/Views/B.swift"
+guard && { print "FAIL: a script message handler outside the folder not caught"; exit 1 }
+rm "$tmpdir/App/Views/B.swift"
 "$here/../web-session-one-path.sh" || { print "FAIL: the app runs page scripts outside WebSessionImport"; exit 1 }
 print "web-session-one-path: ok"

@@ -1074,7 +1074,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
-### items (17 types)
+### items (18 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -1091,6 +1091,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
+- SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
@@ -1297,7 +1298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryView: `Views/History/PlaylistHistoryView.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:62`
 
-### playlists (7 types)
+### playlists (8 types)
 
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
@@ -1305,6 +1306,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:277`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
 
 ### plays (12 types)

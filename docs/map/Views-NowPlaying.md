@@ -2185,6 +2185,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
+### host (2 types)
+
+- NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
+
 ### install (5 types)
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -2403,7 +2408,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:39`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:41`
 
 ### offset (6 types)
 
@@ -2639,7 +2644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (12 types)
+### read (13 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -2649,10 +2654,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:62`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:118`
 
 ### run (13 types)
 
@@ -2668,7 +2674,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:50`
 
 ### saturation (2 types)
 

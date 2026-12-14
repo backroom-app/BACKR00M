@@ -2157,7 +2157,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (17 types)
+### items (18 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -2174,6 +2174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
+- SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
@@ -2597,7 +2598,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:50`
 
 ### save (10 types)
 
@@ -2857,7 +2858,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:35`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:37`
 
 ### to (2 types)
 

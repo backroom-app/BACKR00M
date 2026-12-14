@@ -1162,7 +1162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (17 types)
+### items (18 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -1179,6 +1179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
+- SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
@@ -1452,7 +1453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
 
-### playlists (7 types)
+### playlists (8 types)
 
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
@@ -1460,6 +1461,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:277`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
 
 ### plays (12 types)
@@ -1688,7 +1690,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:32`
 - Palette: `Views/Shared/Theme.swift:14`
 
-### tracks (17 types)
+### tracks (18 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -1707,6 +1709,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 
 ### value (17 types)
 

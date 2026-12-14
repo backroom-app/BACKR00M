@@ -239,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:50`
 
 ### send (5 types)
 
@@ -254,10 +254,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - EmailCode: `Core/Create/EmailCode.swift:4`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
-### site (2 types)
+### site (3 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:99`
 
 ### song (21 types)
 
