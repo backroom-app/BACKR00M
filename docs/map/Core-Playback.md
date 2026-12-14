@@ -138,7 +138,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### notice (2 types)
 
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:52`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 
 ### played (2 types)

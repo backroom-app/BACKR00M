@@ -1,0 +1,64 @@
+rule	file	baseline_line	current_line	text	kind	note
+no_delayed_call	Backroom/Backend/Modules/ModuleEngine.swift	183	167	DispatchQueue.main.asyncAfter(deadline: .now() + max(0, ms) / 1000, execute: work)	other	a module script's own setTimeout: the script asks for that time
+no_timer	Backroom/Backend/Playback/PlaybackCoordinator.swift	149	116	private var tickTimer: Timer?	other	the 0.2 s play-position clock for the scrubber and session saves
+no_timer	Backroom/Backend/Playback/PlaybackCoordinator.swift	1623	1305	tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in	other	the 0.2 s play-position clock for the scrubber and session saves
+no_timer	Backroom/Backend/Playback/PlaybackCoordinator.swift	1623	1305	tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in	other	the 0.2 s play-position clock for the scrubber and session saves
+no_delayed_call	Backroom/App/ContentView.swift	425	480	DispatchQueue.main.asyncAfter(deadline: .now() + delay) {	timing-bug	backstop: menu heal and transition capture 2 s and 6 s after Now Playing closes; the settle edge already heals, these cover wedges after it; left: no later signal, phone-only
+no_delayed_call	Backroom/Views/Album/AlbumDetailView.swift	1532	1606	DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { snapFlash = false }	debug	Debug snapshot flash (and another helper owns this file)
+no_delayed_call	Backroom/Views/NowPlaying/NativeMorphDriver.swift	612	612	DispatchQueue.main.asyncAfter(deadline: .now() + wait) {	visual	waits for the close-bounce spring to settle on the capsule
+no_delayed_call	Backroom/Views/NowPlaying/NativeMorphDriver.swift	631	631	DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {	visual	0.12 s overlap so the art overlay leaves after the in-view art shows
+no_delayed_call	Backroom/Views/NowPlaying/NowPlayingView.swift	1549	1560	DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {	other	timeout: drop the skip pose when no track lands in 2.5 s
+no_delayed_call	Backroom/Views/NowPlaying/NowPlayingProgressBars.swift	1912	-	DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {	gone	text no longer in the file: drop the entry
+no_delayed_call	Backroom/Views/NowPlaying/PopupTransition.swift	1489	1189	DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {	debug	frame capture flush, runs only with -AMR-capture
+no_timer	Backroom/Views/Onboarding/Tips.swift	214	-	private var timer: Timer?	gone	text no longer in the file: drop the entry
+no_timer	Backroom/Views/Onboarding/Tips.swift	219	-	let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in	gone	text no longer in the file: drop the entry
+no_task_sleep	Backroom/Backend/Artwork/LyricClipRenderer.swift	324	325	try? await Task.sleep(nanoseconds: 5_000_000)	timing-bug	polls isReadyForMoreMediaData every 5 ms; real signal is requestMediaDataWhenReady; left: a KVO wait hangs if the writer fails, needs the frame loop rewritten and a phone run
+no_task_sleep	Backroom/Backend/Artwork/LyricVideoRenderer.swift	195	99	try? await Task.sleep(nanoseconds: 5_000_000)	timing-bug	polls isReadyForMoreMediaData every 5 ms; real signal is requestMediaDataWhenReady; left: same as LyricClipRenderer, plus cancellation inside the wait
+no_task_sleep	Backroom/Backend/Artwork/LyricVideoRenderer.swift	903	684	try? await Task.sleep(nanoseconds: 100_000_000)	other	bounded 3 s poll for a motion cover reader's first sample; AVAssetReader has no ready signal
+no_task_sleep	Backroom/Backend/Artwork/ArtworkStore.swift	193	-	try? await Task.sleep(nanoseconds: 400_000_000)	other	network retry backoff (3 tries, 0.4 s): done (helper-fixed-waits), moved to Work.retry; drop the entry
+no_task_sleep	Backroom/Backend/Playback/PlaybackCoordinator.swift	197	-	try? await Task.sleep(nanoseconds: 300_000_000)	timing-bug	done (helper-fixed-waits): 0.3 s after becoming active before reading the system volume; now the outputVolume observation restarts with .initial; drop the entry
+no_task_sleep	Backroom/Backend/Playback/PlaybackCoordinator.swift	938	700	else { try? await Task.sleep(nanoseconds: UInt64(n) * 2_000_000_000) }	other	backoff after a failed preload cache before the next try
+no_task_sleep	Backroom/Backend/Support/WorkActivity.swift	280	279	if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }	other	throttle: publish the activity list at most every publishEvery
+no_task_sleep	Backroom/App/BackroomApp.swift	214	239	try? await Task.sleep(for: .seconds(2))	debug	tour at launch only with AMR_TOUR (Debug)
+no_task_sleep	Backroom/App/ContentView.swift	221	241	try? await Task.sleep(nanoseconds: 50_000_000)	visual	50 ms so the Library draws its first frame before Now Playing is built
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	95	112,128	try? await Task.sleep(nanoseconds: 4_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	100	117	try? await Task.sleep(nanoseconds: 3_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	111	112,128	try? await Task.sleep(nanoseconds: 4_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	115	132,136	try? await Task.sleep(nanoseconds: 1_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	117	134	try? await Task.sleep(nanoseconds: 200_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	119	132,136	try? await Task.sleep(nanoseconds: 1_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	125	142,258	try? await Task.sleep(nanoseconds: 5_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	133	150,155,217,234,367	try? await Task.sleep(nanoseconds: 1_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	138	150,155,217,234,367	try? await Task.sleep(nanoseconds: 1_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	166	183	try? await Task.sleep(nanoseconds: 1_200_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	176	192	try? await Task.sleep(nanoseconds: 2_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	201	150,155,217,234,367	try? await Task.sleep(nanoseconds: 1_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	215	230,245,374	try? await Task.sleep(nanoseconds: 2_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	219	150,155,217,234,367	try? await Task.sleep(nanoseconds: 1_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	230	230,245,374	try? await Task.sleep(nanoseconds: 2_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	244	142,258	try? await Task.sleep(nanoseconds: 5_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	253	267	try? await Task.sleep(nanoseconds: 3_000_000_000) // modules warm up	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	260	274,286	try? await Task.sleep(nanoseconds: 100_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	272	274,286	try? await Task.sleep(nanoseconds: 100_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	287	301	try? await Task.sleep(nanoseconds: 9_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	356	150,155,217,234,367	try? await Task.sleep(nanoseconds: 1_500_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	363	230,245,374	try? await Task.sleep(nanoseconds: 2_000_000_000)	debug	Debug launch hook
+no_task_sleep	Backroom/Debug/LaunchHooks.swift	371	382	try? await Task.sleep(nanoseconds: UInt64(stop.delay * 1_000_000_000))	debug	Debug launch hook
+no_task_sleep	Backroom/Views/Album/AlbumDetailView.swift	591	759	try? await Task.sleep(nanoseconds: 1_500_000_000)	visual	1.5 s estimating beat of the download ring (and another helper owns this file)
+no_task_sleep	Backroom/Views/Album/AlbumDetailView.swift	1047	372	try? await Task.sleep(for: .seconds(1.2))	visual	1.2 s check after Add to Library (and another helper owns this file)
+no_task_sleep	Backroom/Views/Shared/ArtworkView.swift	179	216	try? await Task.sleep(nanoseconds: 200_000_000)	timing-bug	polls 6 s for a cover file a scan writes later; left: covers are written by several writers with no shared written signal
+no_task_sleep	Backroom/Views/Shared/ArtworkView.swift	204	-	try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))	other	remote cover retry backoff 0.5/1/1.5 s: done (helper-fixed-waits), moved to Work.retry; drop the entry
+no_task_sleep	Backroom/Views/Shared/ArtworkView.swift	260	-	try? await Task.sleep(nanoseconds: 400_000_000)	other	remote cover retry backoff (3 tries, 0.4 s): done (helper-fixed-waits), moved to Work.retry; drop the entry
+no_task_sleep	Backroom/Views/NowPlaying/NativeBackdrop.swift	108	108	try? await Task.sleep(nanoseconds: 5_000_000_000)	debug	Debug backdrop experiment (#if DEBUG)
+no_task_sleep	Backroom/Views/NowPlaying/NativeBackdrop.swift	112	112	try? await Task.sleep(nanoseconds: 3_000_000_000)	debug	Debug backdrop experiment (#if DEBUG)
+no_task_sleep	Backroom/Views/NowPlaying/NativeBackdrop.swift	116	116	try? await Task.sleep(nanoseconds: 6_000_000_000)	debug	Debug backdrop experiment (#if DEBUG)
+no_task_sleep	Backroom/Views/NowPlaying/NativeBackdrop.swift	305	299	try? await Task.sleep(nanoseconds: 1_000_000_000)	debug	Debug backdrop experiment (#if DEBUG)
+no_task_sleep	Backroom/Views/NowPlaying/NowPlayingView.swift	324	327	try? await Task.sleep(nanoseconds: 140_000_000)	visual	140 ms press pulse on the transport buttons
+no_task_sleep	Backroom/Views/NowPlaying/NowPlayingView.swift	1010	1033	try? await Task.sleep(nanoseconds: 16_000_000)	visual	one frame (16 ms) so the shadow fade runs in its own transaction
+no_task_sleep	Backroom/Views/NowPlaying/MarqueeText.swift	2192	89	try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))	visual	marquee pause before each scroll
+no_task_sleep	Backroom/Views/NowPlaying/PopupTransition.swift	477	173	try? await Task.sleep(nanoseconds: 250_000_000)	timing-bug	orphan overlay sweep 250 ms after a cancelled open; left: a late announce has no signal of its own, phone-only
+no_task_sleep	Backroom/Views/Stats/RadioView.swift	324	268	try? await Task.sleep(nanoseconds: 600_000_000)	other	debounce: same window re-tallied at most every 0.6 s
+no_task_sleep	Backroom/Views/Search/SearchView.swift	174	191	try? await Task.sleep(for: .milliseconds(500))	other	typing pause: 0.5 s without a keystroke is what "paused" means
+no_task_sleep	Backroom/Views/Search/SearchView.swift	181	202	try? await Task.sleep(for: .seconds(1))	debug	AMR_SHOW=recents hook
+no_task_sleep	Backroom/Views/Onboarding/Tour.swift	136	145	try? await Task.sleep(for: .milliseconds(420))	visual	press animation on the spotlight
+no_task_sleep	Backroom/Views/Onboarding/Tour.swift	141	151	try? await Task.sleep(for: .milliseconds(550))	timing-bug	waits 0.55 s for the step's tab switch or popup flight to land before measuring; left: each step needs its own landing signal
