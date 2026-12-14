@@ -53,7 +53,9 @@ final class SessionPlaceFinder: NSObject, CLLocationManagerDelegate {
         let asked = steps.located(at: date)
         guard !asked.isEmpty else { return }
         Task {
-            let name = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
+            let bundled = await Work.background(.utility) { PlaceNames.nearest(latitude: latitude, longitude: longitude) }
+            let geocoded = await PlaceLookupStore.shared.name(latitude: latitude, longitude: longitude)
+            let name = PlaceLookup.name(geocoded: geocoded, bundled: bundled, allowed: ModSettings.shared.placeLookup)
             guard let name, ModSettings.shared.sessionPlaces else { return }
             for each in asked {
                 SessionRecorder.shared.place(SessionPlace(name: name, at: date), end: each.end, for: each.id)

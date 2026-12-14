@@ -1,8 +1,8 @@
 # Backend-History
 
-Folder `Backroom/Backend/History`: 10 files, 19 types, 142 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/History`: 11 files, 20 types, 144 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (49), Backend-SavedData (6), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (51), Backend-SavedData (7), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
 
@@ -12,6 +12,7 @@ Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1
 - `Backend/History/HistoryHash.swift`: HistoryHash
 - `Backend/History/HistoryStore.swift`: HistoryStore, HistoryStore.Outcome, HistoryStore.UndoOffer, PlayHistoryEntry (extension)
 - `Backend/History/LibraryLedger.swift`: LibraryLedger, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryLedger.Walk
+- `Backend/History/PlaceLookupStore.swift`: PlaceLookupStore
 - `Backend/History/PlayHistory.swift`: PlayHistory
 - `Backend/History/PlaylistDiff.swift`: PlaylistDiff, VersionComparison
 - `Backend/History/PlaylistMerge.swift`: PlaylistMerge, PlaylistMerge.Outcome
@@ -206,6 +207,17 @@ Uses: HistoryHash, ItemDelta, LibraryHeads, LibraryIndex, LibraryLedger.Forgotte
 
 Cases: complete, needs, broken
 
+### PlaceLookupStore (class)
+
+Declared: `Backend/History/PlaceLookupStore.swift:5`
+
+Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 1
+
+Uses: ModSettings, PlaceLookup, SavedFile
+
+- `static let shared` (Backend/History/PlaceLookupStore.swift:6)
+- `func name(latitude: Double, longitude: Double) async -> String?` (Backend/History/PlaceLookupStore.swift:10)
+
 ### PlayHistory (class)
 
 Declared: `Backend/History/PlayHistory.swift:7`
@@ -271,14 +283,14 @@ Declared: `Backend/History/SessionPlaceFinder.swift:5`
 
 Used by 2 files: `Backend/History/SessionRecorder.swift` 2, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: ModSettings, PlaceNames, SessionPlace, SessionPlaceSteps, SessionPlaceSteps.Access, SessionRecorder, Toast, Work
+Uses: ModSettings, PlaceLookup, PlaceLookupStore, PlaceNames, SessionPlace, SessionPlaceSteps, SessionPlaceSteps.Access, SessionRecorder, Toast, Work
 
 - `static let shared` (Backend/History/SessionPlaceFinder.swift:6)
 - `func switched(_ on: Bool)` (Backend/History/SessionPlaceFinder.swift:24)
 - `func find(end: Bool, for id: UUID)` (Backend/History/SessionPlaceFinder.swift:28)
-- `nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation])` (Backend/History/SessionPlaceFinder.swift:64)
-- `nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error)` (Backend/History/SessionPlaceFinder.swift:72)
-- `nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager)` (Backend/History/SessionPlaceFinder.swift:81)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation])` (Backend/History/SessionPlaceFinder.swift:66)
+- `nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: any Error)` (Backend/History/SessionPlaceFinder.swift:74)
+- `nonisolated func locationManagerDidChangeAuthorization(_ manager: CLLocationManager)` (Backend/History/SessionPlaceFinder.swift:83)
 
 ### SessionRecorder (class)
 
