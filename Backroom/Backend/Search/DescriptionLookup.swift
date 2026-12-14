@@ -15,21 +15,19 @@ enum DescriptionLookup {
         discardAfter: 90 * 24 * 60 * 60
     ))
 
-    static func album(title: String, artist: String, apple: String?) async -> DescriptionSource.Pick? {
-        if let pick = DescriptionSource.pick(apple: apple, wikipedia: nil) { return pick }
+    static func album(title: String, artist: String) async -> String? {
         let key = "album|" + CatalogMerge.folded("\(title)|\(artist)")
         let found = try? await saved.value(key, subject: title) { _ in
             WikipediaFind(text: try await ArtistPhotos.wikipediaText(album: title, artist: artist))
         }
-        return DescriptionSource.pick(apple: nil, wikipedia: found?.text)
+        return DescriptionSource.note(wikipedia: found?.text)
     }
 
-    static func artist(_ name: String, apple: String?) async -> DescriptionSource.Pick? {
-        if let pick = DescriptionSource.pick(apple: apple, wikipedia: nil) { return pick }
+    static func artist(_ name: String) async -> String? {
         let key = "artist|" + CatalogMerge.folded(name)
         let found = try? await saved.value(key, subject: name) { _ in
             WikipediaFind(text: try await ArtistPhotos.wikipediaText(artist: name))
         }
-        return DescriptionSource.pick(apple: nil, wikipedia: found?.text)
+        return DescriptionSource.note(wikipedia: found?.text)
     }
 }

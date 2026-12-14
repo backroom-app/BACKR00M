@@ -146,6 +146,7 @@ struct AlbumDetailView: View {
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
     @State private var tallURL: URL?
+    @State private var wikiNote: String?
     @ObservedObject private var modSettings = ModSettings.shared
     @State private var listReady = false
     @Environment(\.albumOpensWithZoom) private var opensWithZoom
@@ -613,6 +614,14 @@ struct AlbumDetailView: View {
                 .albumListRow()
             }
             .listSectionSpacing(0)
+            if let wikiNote {
+                Section {
+                    AlbumDescription(text: wikiNote)
+                        .padding(.horizontal, Design.Page.side)
+                        .padding(.top, Design.Album.descriptionTop)
+                }
+                .albumListRow()
+            }
             }
         .listStyle(.plain)
         .scrollContentBackground(.hidden)
@@ -633,6 +642,9 @@ struct AlbumDetailView: View {
         // The title's top pad hands the 6.67 back so nothing below moves.
         .contentMargins(.top, Design.Album.albumScrollContentTop, for: .scrollContent)
         .task(id: "\(album.title)|\(album.artists)|\(modSettings.animatedCovers)|\(isPlaylist)") { await loadTallCover() }
+        .task(id: "\(album.title)|\(album.artists)|\(isPlaylist)") {
+            wikiNote = isPlaylist ? nil : await DescriptionLookup.album(title: album.title, artist: album.artists)
+        }
         .scrollBounceBehavior(.always, axes: .vertical)
         .scrollEdgeEffectStyle(.soft, for: .top)
     }
