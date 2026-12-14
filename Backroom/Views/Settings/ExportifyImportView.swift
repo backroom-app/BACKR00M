@@ -8,20 +8,38 @@ struct ExportifyImportSheet: View {
     @State private var batches: [[ImportedList]] = []
     @State private var handle = WebViewHandle()
     @State private var reading: String?
+    @State private var lastToken: String?
+
+    private func finish(_ lists: [ImportedList]?) {
+        guard let lists else {
+            reading = nil
+            Toast.show("Couldn't read your library. Close this and try the export file instead.")
+            return
+        }
+        dismiss()
+        onLists(lists)
+    }
+
+    private func readSpotify(_ token: String) {
+        guard site == .spotify, reading == nil, token != lastToken else { return }
+        lastToken = token
+        Task {
+            let outcome = await SpotifySession.read(token: token) { reading = $0 }
+            switch outcome {
+            case .anonymous: reading = nil
+            case .failed: finish(nil)
+            case .lists(let lists): finish(lists)
+            }
+        }
+    }
 
     private func readSession(_ view: WKWebView) {
-        guard site.readsSession, reading == nil else { return }
+        guard site.readsSession, site != .spotify, reading == nil else { return }
         Task {
             guard await WebSessionImport.loggedIn(site: site, in: view) else { return }
             reading = "Signed in. Reading your library…"
             let lists = await WebSessionImport.read(site: site, in: view) { reading = $0 }
-            guard let lists else {
-                reading = nil
-                Toast.show("Couldn't read your library. Close this and try the export file instead.")
-                return
-            }
-            dismiss()
-            onLists(lists)
+            finish(lists)
         }
     }
 
@@ -40,7 +58,7 @@ struct ExportifyImportSheet: View {
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, Design.Space.l)
                         .padding(.bottom, Design.Space.s)
-                    ExportifyWebView(address: site.address, handle: handle, onLoaded: { view in readSession(view) }) { data, name in
+                    ExportifyWebView(address: site.address, site: site, handle: handle, onLoaded: { view in readSession(view) }) { data, name in
                         Task {
                             let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
                             guard !lists.isEmpty else {
@@ -70,6 +88,7 @@ struct ExportifyImportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
         }
+        .onAppear { handle.onToken = { readSpotify($0) } }
         .fittedSheetHeights(content: .greatestFiniteMagnitude)
         .preferredColorScheme(.dark)
     }
@@ -77,6 +96,7 @@ struct ExportifyImportSheet: View {
 
 struct ExportifyWebView: UIViewRepresentable {
     let address: URL
+    let site: WebImportSite
     let handle: WebViewHandle
     let onLoaded: (WKWebView) -> Void
     let onFile: (Data, String) -> Void
@@ -86,6 +106,7 @@ struct ExportifyWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.websiteDataStore = .nonPersistent()
+        WebSessionImport.configure(configuration, site: site, handle: handle)
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         handle.view = view

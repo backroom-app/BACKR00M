@@ -61,6 +61,7 @@ private struct ImportServiceView: View {
     @ObservedObject private var importer = LibraryImporter.shared
     @State private var reading = false
     @State private var showWebSite = false
+    @State private var showFallback = false
 
     private static let largestFile = 20_000_000
 
@@ -84,6 +85,10 @@ private struct ImportServiceView: View {
                         Button("Import from \(service.rawValue)") { showWebSite = true }
                             .buttonStyle(.universal)
                     }
+                    if service.fallbackSite != nil {
+                        Button("Use Exportify") { showFallback = true }
+                            .buttonStyle(.universal)
+                    }
                     if service.readsDeezerProfile {
                         Button("Paste Profile Link") { importDeezer() }
                             .buttonStyle(.universal)
@@ -104,6 +109,9 @@ private struct ImportServiceView: View {
         .hidesToolbarBackground()
         .sheet(isPresented: $showWebSite) {
             if let site = service.webSite { ExportifyImportSheet(site: site) { importer.start($0) } }
+        }
+        .sheet(isPresented: $showFallback) {
+            if let site = service.fallbackSite { ExportifyImportSheet(site: site) { importer.start($0) } }
         }
     }
 
