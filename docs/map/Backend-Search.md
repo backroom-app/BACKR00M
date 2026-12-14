@@ -1017,7 +1017,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### filled (3 types)
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:295`
-- GlassFieldBox: `Views/Shared/ToolbarChrome.swift:210`
+- GlassFieldBox: `Views/Shared/ToolbarChrome.swift:232`
 - SearchHTTP: `Backend/Search/SearchProvider.swift:227`
 
 ### find (3 types)

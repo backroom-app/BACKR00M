@@ -294,7 +294,7 @@ private struct UpNextSource: Equatable {
 }
 
 /// Interactive wrapper around `UpNextRow` providing:
-/// 1. Swipe-left to reveal a red trash action and remove the row from Up Next.
+/// 1. Swipe-right to reveal a red trash action and remove the row from Up Next.
 /// 2. Vertical drag on the trailing `line.3.horizontal` handle to reorder rows
 ///    in place while preserving 100% of the traced `UpNextRow` pixel geometry.
 ///
@@ -357,15 +357,15 @@ private struct UpNextInteractiveRow: View {
 
     private func openReveal() {
         withAnimation(.spring(response: 0.28, dampingFraction: 0.82)) {
-            swipeX = -deleteRevealWidth
+            swipeX = deleteRevealWidth
             swipedOpen = true
         }
         onOpenChange(true)
     }
 
     var body: some View {
-        ZStack(alignment: .trailing) {
-            if swipeX < -4 || swipedOpen {
+        ZStack(alignment: .leading) {
+            if swipeX > 4 || swipedOpen {
                 Button(role: .destructive) {
                     withAnimation(.easeOut(duration: 0.18)) {
                         swipeX = 0
@@ -381,7 +381,7 @@ private struct UpNextInteractiveRow: View {
                         .background(Capsule().fill(Color(hex: 0xFF3B30)))
                 }
                 .buttonStyle(.plain)
-                .padding(.trailing, Design.Space.xxxl)
+                .padding(.leading, Design.Space.xxxl)
                 .transition(.opacity)
             }
 
@@ -442,9 +442,8 @@ private struct UpNextInteractiveRow: View {
                             lastNonTap = Date()
                         }
                         guard abs(value.translation.width) > abs(value.translation.height) * 1.2 else { return }
-                        let base: CGFloat = swipedOpen ? -deleteRevealWidth : 0
-                        let next = base + value.translation.width
-                        swipeX = min(0, max(-140, next))
+                        let base: CGFloat = swipedOpen ? deleteRevealWidth : 0
+                        swipeX = SongSwipe.deleteReveal(base: base, travel: value.translation.width, reach: 140)
                     }
                     .onEnded { value in
                         // A reorder owned this touch — land shut, never open.
@@ -462,7 +461,7 @@ private struct UpNextInteractiveRow: View {
                         // the finger was still down and felt out of control.
                         // A far swipe lands on the open reveal; the red trash
                         // button is the only thing that deletes.
-                        if swipeX < -deleteRevealWidth * 0.5 || value.translation.width < -100 {
+                        if SongSwipe.deleteOpens(offset: swipeX, travel: value.translation.width, reveal: deleteRevealWidth) {
                             openReveal()
                         } else {
                             closeReveal()

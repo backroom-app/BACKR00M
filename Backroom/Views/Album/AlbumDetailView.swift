@@ -1518,10 +1518,10 @@ struct AlbumDetailView: View {
         .alignmentGuide(.listRowSeparatorTrailing) { d in
             dividerStyle == .full ? d.width : d.width - 20.33
         }
-        .deleteSwipeAction(enabled: rowsSwipe) {
+        .songSwipeActions(add: queueSwipe(for: song), delete: rowsSwipe ? {
             TrackSwipeTip().invalidate(reason: .actionPerformed)
             songPendingDeletion = song
-        }
+        } : nil)
         // Monochrome row menus (setting-gated). Role-destructive entries
         // keep system red — role wins over tint.
         .plainMenuTint()
@@ -1539,6 +1539,13 @@ struct AlbumDetailView: View {
         } else if let editCart, editCart.reordering {
             editCart.onReorder(ids)
         }
+    }
+
+    private func queueSwipe(for song: Song) -> SongSwipeAdd? {
+        guard !song.pending,
+              let item = song.item ?? song.sourceID.flatMap({ FavoritesStore.shared.item(forSourceID: $0) })
+        else { return nil }
+        return .playAfter { MusicBackend.shared.player.playAfter(SongVideoChoice.shared.queue([item]).items) }
     }
 
     // MARK: - song row actions (long-press)

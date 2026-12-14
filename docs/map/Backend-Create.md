@@ -482,6 +482,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:14`
 - SocialPerson: `Views/Social/SocialSample.swift:13`
 
+### choose (2 types)
+
+- AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
+
 ### code (3 types)
 
 - AppleStorefront: `Backend/Search/AppleStorefront.swift:4`, `Backend/Search/AppleStorefront.swift:6`

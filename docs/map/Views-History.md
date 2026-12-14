@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (26), Views-Shared (24), Core-Shared (16), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (26), Views-Shared (25), Core-Shared (16), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -84,7 +84,7 @@ Declared: `Views/History/HistorySongSection.swift:22`
 
 Used by 1 files: `Views/History/PlaylistHistoryView.swift` 2
 
-Uses: HistoryPreview, HistorySongLine, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongLine, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, SongSwipeAdd, TrailingSwipeMarker.View
 
 - `let title: String` (Views/History/HistorySongSection.swift:23)
 - `let short: String` (Views/History/HistorySongSection.swift:24)
@@ -98,7 +98,7 @@ Declared: `Views/History/HistorySongSection.swift:3`
 
 Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 5, `Views/History/SessionDetailView.swift` 4
 
-Uses: HistoryPreview, HistorySongAction, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongMark, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, SongSwipeAdd, TrailingSwipeMarker.View
 
 - `let id: String` (Views/History/HistorySongSection.swift:4)
 - `var detail: String?` (Views/History/HistorySongSection.swift:5)
@@ -109,7 +109,7 @@ Declared: `Views/History/HistorySongSection.swift:8`
 
 Used by 1 files: `Views/History/PlaylistHistoryView.swift` 1
 
-Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongRow, HistorySongSection, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, SongSwipeAdd, TrailingSwipeMarker.View
 
 - `let icon: String` (Views/History/HistorySongSection.swift:9)
 - `let tone: Color` (Views/History/HistorySongSection.swift:10)
@@ -137,7 +137,7 @@ Declared: `Views/History/HistorySongSection.swift:30`
 
 Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1
 
-Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongRow, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, TrailingSwipeMarker.View
+Uses: HistoryPreview, HistorySongAction, HistorySongLine, HistorySongMark, HistorySongRow, MediaItem, OperationText, Palette, SearchService.Section, ShowAllButton, SongSwipeAdd, TrailingSwipeMarker.View
 
 - `let title: String` (Views/History/HistorySongSection.swift:31)
 - `let lines: [HistorySongLine]` (Views/History/HistorySongSection.swift:32)
@@ -315,14 +315,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
-- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### added (4 types)
@@ -464,7 +464,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShowAllButton: `Views/History/HistoryPieces.swift:69`
 - SongComments: `Views/NowPlaying/SongComments.swift:85`
 
-### icon (19 types)
+### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
@@ -480,6 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerArrow: `Views/Shared/PagerArrow.swift:4`
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
 - StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
@@ -557,9 +558,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### line (2 types)
 
@@ -616,6 +617,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
+
+### perform (2 types)
+
+- HistorySongAction: `Views/History/HistorySongSection.swift:27`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:58`
 
 ### playlistID (6 types)
 

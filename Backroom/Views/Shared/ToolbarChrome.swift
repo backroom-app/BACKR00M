@@ -28,16 +28,38 @@ extension View {
         .background { if enabled { TrailingSwipeMarker() } }
     }
 
-    func iconSwipeAction(_ title: String, icon: String, edge: HorizontalEdge, tint: Color,
-                         _ action: @escaping () -> Void) -> some View {
-        swipeActions(edge: edge) {
-            Button(action: action) {
-                Label(title, icon: icon)
-                    .labelStyle(.iconOnly)
+    func songSwipeActions(add: SongSwipeAdd?, delete: (() -> Void)?) -> some View {
+        swipeActions(edge: .trailing) {
+            if let add {
+                Button(action: add.perform) {
+                    Label(add.title, icon: add.icon)
+                        .labelStyle(.iconOnly)
+                }
+                .tint(add.tint)
             }
-            .tint(tint)
         }
-        .background { if edge == .trailing { TrailingSwipeMarker() } }
+        .swipeActions(edge: .leading) {
+            if let delete {
+                Button(role: .destructive, action: delete) {
+                    Label("Delete", icon: "trash")
+                        .labelStyle(.iconOnly)
+                }
+                .tint(.red)
+            }
+        }
+        .background { if add != nil { TrailingSwipeMarker() } }
+    }
+}
+
+struct SongSwipeAdd {
+    let title: String
+    let icon: String
+    let tint: Color
+    let perform: () -> Void
+
+    static func playAfter(_ perform: @escaping () -> Void) -> SongSwipeAdd {
+        SongSwipeAdd(title: "Play After", icon: "text.line.last.and.arrowtriangle.forward",
+                     tint: Palette.queueSwipe, perform: perform)
     }
 }
 

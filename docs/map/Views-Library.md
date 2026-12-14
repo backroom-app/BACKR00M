@@ -944,7 +944,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:65`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:87`
 
 ### grab (2 types)
 
@@ -1097,7 +1097,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### onSelect (2 types)
 
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:170`
-- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:242`
+- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:264`
 
 ### open (9 types)
 
