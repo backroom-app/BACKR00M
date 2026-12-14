@@ -546,6 +546,7 @@ enum Design {
         static let podiumSignCorner: CGFloat = 22
         static let podiumSignGap: CGFloat = 14
         static let podiumSignInset: CGFloat = 14
+        static let pictureOpenSide: CGFloat = 342
         static let profileAvatar: CGFloat = 84
         static let rankWidth: CGFloat = 30
         static let reactionCover: CGFloat = 58
