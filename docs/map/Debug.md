@@ -609,7 +609,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 
-### link (8 types)
+### link (9 types)
 
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:31`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:98`
@@ -619,6 +619,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:216`
+- WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
 ### log (5 types)
 
@@ -638,10 +639,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### note (6 types)
+### note (7 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
+- DescriptionSource: `Core/Search/DescriptionSource.swift:23`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:60`
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
@@ -742,8 +744,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### summary (4 types)
+### summary (5 types)
 
+- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:307`
 - LibraryOperation: `Core/History/HistoryModels.swift:97`
 - PlayStats: `Core/Stats/PlayStats.swift:114`

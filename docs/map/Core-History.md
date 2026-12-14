@@ -762,7 +762,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:24`
 - ItemDelta: `Core/History/HistoryModels.swift:41`
 
-### artist (24 types)
+### artist (25 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -770,6 +770,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
 - ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
@@ -792,7 +793,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1788`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1398,7 +1399,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -1511,8 +1512,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:55`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:86`
 
-### summary (4 types)
+### summary (5 types)
 
+- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:307`
 - LibraryOperation: `Core/History/HistoryModels.swift:97`
 - PlayStats: `Core/Stats/PlayStats.swift:114`
