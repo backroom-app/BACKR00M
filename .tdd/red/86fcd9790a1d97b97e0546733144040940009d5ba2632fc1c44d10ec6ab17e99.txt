@@ -1,0 +1,6 @@
+test: scripts/tests/resume-activates-session.test.sh
+time: 2026-12-14T18:47:46Z
+tree: 99991ad45392bfa4b2b8e3f3bb558f233cb1297b
+exit: 1
+failure:
+FAIL Play (the lock screen, headphones, the app) makes the audio session active again before the player starts: after an interruption that ends without 'should resume' (a call, Siri, another app's audio), iOS leaves it inactive and Play did nothing (owner, Dec 14: play/pause sometimes doesn't work from the lock screen)
