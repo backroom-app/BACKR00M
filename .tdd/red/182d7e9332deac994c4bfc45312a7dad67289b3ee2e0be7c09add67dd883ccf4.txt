@@ -1,0 +1,22 @@
+test: Tests/BackroomCoreTests/SessionCoverTests.swift
+time: 2026-12-14T18:58:50Z
+tree: deb739bf30e3642cb7bb32a28f45f63a1c7f2b03
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 18:58:48.841
+Test Suite 'Selected tests' passed at 2026-12-14 18:58:48.842
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionCoverTests started.
+◇ Test mostPlayedAlbum() started.
+✘ Test mostPlayedAlbum() recorded an issue at SessionCoverTests.swift:14:9: Expectation failed: (PlaySessions.cover(plays, album: \.album)?.album → "Blonde") == "Igor"
+↳ the session picture is the album played most in it (owner, Dec 14)
+✘ Test mostPlayedAlbum() recorded an issue at SessionCoverTests.swift:15:9: Expectation failed: (PlaySessions.cover(plays, album: \.album)?.name → "a") == "b"
+↳ it shows the newest play of that album
+✘ Test mostPlayedAlbum() recorded an issue at SessionCoverTests.swift:19:9: Expectation failed: (PlaySessions.cover(loose, album: \.album)?.album → nil) == "Igor"
+↳ songs with no album never win over an album
+✘ Test mostPlayedAlbum() failed after 0.001 seconds with 3 issues.
+✘ Suite SessionCoverTests failed after 0.003 seconds with 3 issues.
+✘ Test run with 1 test in 1 suite failed after 0.003 seconds with 3 issues.

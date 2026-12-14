@@ -227,11 +227,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (3 types)
+### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
 ### removeAll (6 types)
 

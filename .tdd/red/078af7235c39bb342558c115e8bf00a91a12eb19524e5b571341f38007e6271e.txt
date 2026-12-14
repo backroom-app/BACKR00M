@@ -1,0 +1,11 @@
+test: scripts/tests/place-lookup-consent.test.sh
+time: 2026-12-14T19:31:42Z
+tree: feb5ec99e20a01118639ec663b547b656c3ecafb
+exit: 1
+failure:
+FAIL Apple place-name lookups are off until the user agrees (ModSettings.placeLookup, default off; owner, Dec 14)
+FAIL each Stats open is counted in saved settings and PlaceLookup.asks decides whether this open asks (the second, once)
+FAIL opening the Stats tab counts the open and shows the consent prompt when PlaceLookup says so
+FAIL the consent prompt asks in plain words: Send your location to Apple for more accurate place names?
+FAIL the consent prompt has Allow and Don't Allow, each saved as the answer
+FAIL Settings has a switch for Apple place-name lookups with its description (SettingRow)

@@ -88,6 +88,7 @@ struct HistorySessionPlays<Row: View>: View {
             }
             header(session, open: open)
         }
+        .padding(.top, session.id == listing?.sessions.first?.id ? 0 : Design.Stats.sessionGap)
         .id(Self.anchor(session.id))
         .onAppear { if session.id == listing?.sessions.prefix(shown).last?.id { shown += Self.page } }
         if open {
@@ -106,7 +107,7 @@ struct HistorySessionPlays<Row: View>: View {
                 }
             } label: {
                 HStack(spacing: Design.Space.l) {
-                    ArtworkView(url: session.plays.first?.item.artworkURL, size: Design.Stats.sessionArt)
+                    ArtworkView(url: PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName } }?.item.artworkURL, size: Design.Stats.sessionArt)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(isNow ? "Listening Now" : listing?.titles[session.id] ?? "")
                             .font(.body.weight(.semibold))
@@ -116,6 +117,12 @@ struct HistorySessionPlays<Row: View>: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if let place = listing?.places[session.id] {
+                            Label(place, icon: "location.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
                         if let continued = listing?.continued[session.id] {
                             Label(continued, icon: "arrow.clockwise")
                                 .font(.subheadline)

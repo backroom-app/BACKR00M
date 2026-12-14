@@ -4,7 +4,7 @@ Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 112 members (not private)
 
 Uses types from: Core-Shared (19), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
-Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (5), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Stats (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (5), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
@@ -18,7 +18,7 @@ Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (5), Views
 
 Declared: `Views/Onboarding/Tour.swift:11`
 
-Used by 10 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Debug/ScreenFacts+Current.swift` 1, `Views/Library/LibraryJump.swift` 2, `Views/Library/LibraryView.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/Toast.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/StatsPageDots.swift` 1
+Used by 11 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Debug/ScreenFacts+Current.swift` 1, `Views/Library/LibraryJump.swift` 2, `Views/Library/LibraryView.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/Toast.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1
 
 Uses: AppTab, Design, Design.Onboarding, Design.Page, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TourStep, TrailingSwipeMarker.View
 
@@ -567,14 +567,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (7 types)
+### next (6 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
-- SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
 
 ### onClose (4 types)

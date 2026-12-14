@@ -43,14 +43,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### backupURL (3 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:86`, `Backend/SavedData/AppDataRegistry.swift:285`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:87`, `Backend/SavedData/AppDataRegistry.swift:286`
 - SavedFile: `Backend/SavedData/SavedFile.swift:70`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -60,6 +60,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### live (3 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:17`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:18`
 - SealedPlace: `Core/Store/SealedPlace.swift:6`
 - SocialPerson: `Views/Social/SocialSample.swift:12`

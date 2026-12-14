@@ -275,7 +275,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### changes (4 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:210`, `Backend/SavedData/AppDataRegistry.swift:287`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
@@ -292,7 +292,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### dimmed (3 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:142`
+- ArtworkView: `Views/Shared/ArtworkView.swift:146`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:12`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:143`
 
@@ -441,7 +441,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:139`
+- ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

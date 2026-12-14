@@ -134,12 +134,17 @@ extension ArtworkView {
     }
 }
 
+enum ArtworkBlank {
+    case note, question
+}
+
 struct ArtworkView: View {
     let url: URL?
     let size: CGFloat
     var fit: PictureFit = .alone
     var keepsOnDisk: Bool = false
     var dimmed: Bool = false
+    var blank: ArtworkBlank = .note
 
     @State private var loadedImage: UIImage?
     @State private var remoteImage: UIImage?
@@ -234,11 +239,19 @@ struct ArtworkView: View {
         .id(url)
     }
 
-    private var placeholder: some View {
-        Palette.controlBackground
-            .overlay(Image(icon: "music.note")
-                .font(.system(size: size * Design.Shared.placeholderNoteShare))
-                .foregroundStyle(.white.opacity(0.4)))
+    @ViewBuilder private var placeholder: some View {
+        switch blank {
+        case .note:
+            Palette.controlBackground
+                .overlay(Image(icon: "music.note")
+                    .font(.system(size: size * Design.Shared.placeholderNoteShare))
+                    .foregroundStyle(.white.opacity(0.4)))
+        case .question:
+            Palette.controlBackground
+                .overlay(Text("?")
+                    .font(.system(size: size * Design.Shared.placeholderNoteShare, weight: .bold))
+                    .foregroundStyle(.white.opacity(0.4)))
+        }
     }
 }
 

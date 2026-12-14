@@ -74,6 +74,13 @@ private struct AlbumBackdropContent: View {
     let url: URL?
     @State private var blurred: UIImage?
 
+    static let base = Color(hex: 0x323232)
+    static let shade = LinearGradient(stops: [
+        .init(color: .black.opacity(0.00), location: 0),
+        .init(color: .black.opacity(0.10), location: 0.55),
+        .init(color: .black.opacity(0.20), location: 1.0)
+    ], startPoint: .top, endPoint: .bottom)
+
     init(url: URL?) {
         self.url = url
         _blurred = State(initialValue: AlbumBackdropBlur.cached(url))
@@ -81,7 +88,7 @@ private struct AlbumBackdropContent: View {
 
     var body: some View {
         ZStack {
-            Color(hex: 0x323232)
+            Self.base
             Color.clear
                 .frame(width: Design.Album.backdropCanvasSide, height: Design.Album.backdropCanvasSide)
                 .overlay {
@@ -97,11 +104,7 @@ private struct AlbumBackdropContent: View {
                 .scaleEffect(2.6)
                 .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 .clipped()
-            LinearGradient(stops: [
-                .init(color: .black.opacity(0.00), location: 0),
-                .init(color: .black.opacity(0.10), location: 0.55),
-                .init(color: .black.opacity(0.20), location: 1.0)
-            ], startPoint: .top, endPoint: .bottom)
+            Self.shade
         }
         .task(id: url) {
             if let hit = AlbumBackdropBlur.cached(url) {

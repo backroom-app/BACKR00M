@@ -1,0 +1,10 @@
+test: scripts/tests/session-places.test.sh
+time: 2026-12-14T19:32:44Z
+tree: 941a08992225fe2284ee0e9672d26f02653c4ae1
+exit: 1
+failure:
+FAIL PlaceLookupStore.name checks the user's consent (ModSettings.placeLookup) before anything else, so nothing is sent while it is off (owner, Dec 14)
+FAIL PlaceLookupStore.name does not look the place up with Apple when allowed
+FAIL looked-up names are not kept per rounded coordinate (PlaceLookup.key)
+FAIL looked-up names are not saved (SavedFile Place Names.json)
+FAIL a session's name is not picked by PlaceLookup.name (Apple's name while allowed, else the bundled town)

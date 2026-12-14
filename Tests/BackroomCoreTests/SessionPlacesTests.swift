@@ -30,7 +30,7 @@ struct SessionPlacesTests {
         let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Backroom/Resources/PlaceNames.tsv").path
         if let real = try? String(contentsOfFile: path, encoding: .utf8) {
             #expect(PlaceNames.nearest(latitude: 40.7081, longitude: -73.9571, in: real) == "Williamsburg", "the app's place list knows Williamsburg, Brooklyn")
-            #expect(PlaceNames.nearest(latitude: 35.6595, longitude: 139.7005, in: real) == "Shibuya", "the app's place list knows Shibuya")
+            #expect(PlaceNames.nearest(latitude: 35.6604, longitude: 139.7114, in: real) == "Shibuya", "the app's place list knows Shibuya")
             #expect(PlaceNames.nearest(latitude: 30.2672, longitude: -97.7431, in: real) == "Austin", "the app's place list knows Austin")
             #expect(PlaceNames.nearest(latitude: 30, longitude: -40, in: real) == nil, "the middle of the Atlantic has no name")
             let lines = real.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
@@ -41,6 +41,7 @@ struct SessionPlacesTests {
             }
             #expect(good, "every line of the app's place list is a name, a latitude and a longitude")
             #expect(lines.count > 30_000, "the app's place list covers the world's towns")
+            #expect(PlaceNames.nearest(latitude: 27.58, longitude: -82.42, in: real) == "Ellenton", "Parrish, FL (not in GeoNames) is named after its nearest listed town, Ellenton, not Ruskin")
         } else {
             Issue.record("the app has no place list at \(path)")
         }
@@ -74,7 +75,11 @@ struct SessionPlacesTests {
         let listing = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
                                            key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil, places: true))
         #expect(listing.continued[child.id.uuidString]?.hasPrefix("Resumed from Williamsburg, ") == true, "the session list follows the place switch")
-        #expect(listing.titles[child.id.uuidString] == "Shibuya", "the session list names a session after its place with the switch on")
+        #expect(listing.titles[child.id.uuidString] == HistoryText.day(start.addingTimeInterval(7200)), "the session list titles a session by its date, also with places on (the place gets its own line)")
+        #expect(listing.places[child.id.uuidString] == "Shibuya", "with places on, the session's place shows on its own line, next to a location icon (owner, Dec 14)")
+        let off = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
+                                       key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil, places: false))
+        #expect(off.places.isEmpty, "with places off no session shows a place")
 
         var tracker = SessionTracker()
         let snapshot = PlayerSnapshot(queue: ["a", "b"], listOrder: [], position: 0, elapsed: 0, shuffled: false,

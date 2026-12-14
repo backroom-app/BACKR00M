@@ -19,7 +19,9 @@ grep -qF 'folds.isOpen(' $plays || { print -r -- "FAIL sessions do not open and 
 grep -qF 'await plays.sessions(key)' $plays || { print -r -- "FAIL the session list does not ask PlayHistory.sessions"; fail=1 }
 grep -qF 'PlaySessions.listing(' $h/PlayHistory.swift || { print -r -- "FAIL sessions are not grouped by PlaySessions"; fail=1 }
 grep -qF 'places: mod.sessionPlaces' $plays || { print -r -- "FAIL session names ignore the place switch"; fail=1 }
-grep -qE 'statsGraph|Show Graph|toggleGraph' $radio && { print -r -- "FAIL Stats still has a graph switch in the top bar"; fail=1 }
+grep -qE '@State private var graphShown = false$' $radio || { print -r -- "FAIL the Stats chart is not hidden until asked for (graphShown starts false)"; fail=1 }
+grep -qF 'TopBarButton(systemName: "chart.bar", label: graphShown ? "Hide Chart" : "Show Chart", action: toggleGraph)' $radio || { print -r -- "FAIL Stats has no chart button in the top bar to show and hide the chart"; fail=1 }
+[[ $(grep -c 'StatsGraphView(' $radio) -eq $(grep -A1 -E 'if graphShown \{' $radio | grep -c 'StatsGraphView(') ]] || { print -r -- "FAIL a Stats chart shows without the chart button (every StatsGraphView sits right under if graphShown {)"; fail=1 }
 grep -qF 'onHold:' $radio || { print -r -- "FAIL holding the Stats graph does not move History"; fail=1 }
 grep -qF 'PlaySessions.jump(' $plays || { print -r -- "FAIL History does not jump to the held day's session"; fail=1 }
 grep -qF 'proxy.scrollTo(' $plays || { print -r -- "FAIL History does not scroll to the held day"; fail=1 }
