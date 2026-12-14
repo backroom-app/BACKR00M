@@ -215,7 +215,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:50`
+- Covers: `Backend/Artwork/Covers.swift:75`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
@@ -252,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:70`
-- Covers: `Backend/Artwork/Covers.swift:59`
+- Covers: `Backend/Artwork/Covers.swift:84`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 
@@ -271,7 +271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:347`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:352`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`

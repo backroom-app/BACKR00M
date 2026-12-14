@@ -1808,7 +1808,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:251`
 - BarWatch: `Core/Shared/BarMotion.swift:59`
-- Covers: `Backend/Artwork/Covers.swift:131`
+- Covers: `Backend/Artwork/Covers.swift:156`
 - Toast: `Views/Shared/Toast.swift:10`
 
 ### move (6 types)
@@ -1990,7 +1990,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

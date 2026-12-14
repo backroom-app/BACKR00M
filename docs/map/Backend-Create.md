@@ -535,10 +535,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - FLACTags: `Core/AudioFiles/FLACTags.swift:46`
 - SocialFriends: `Backend/Create/SocialFriends.swift:126`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- CoverSlot: `Backend/Artwork/Covers.swift:23`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
@@ -787,7 +788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:22`
+- CoverColors: `Backend/Artwork/CoverColors.swift:22`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

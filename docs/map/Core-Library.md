@@ -4,7 +4,7 @@ Folder `Backroom/Core/Library`: 27 files, 57 types, 239 members (not private). W
 
 Uses types from: Core-Models (10), Core-Shared (6), Core-History (1).
 
-Its types are used from: Backend-Library (33), Views-Library (25), Backend-State (14), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Artwork (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (32), Views-Library (25), Backend-State (14), Views-Album (6), Backend-History (4), Views-Social (3), Backend-Albums (2), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Debug (2), Views-History (2), Views-NowPlaying (2), Views-Search (2), Views-Settings (2), Views-Shared (2), Views-Stats (2), App (1), Backend-Downloads (1), Backend-SavedData (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-QueueTab (1).
 
 ## Files
 
@@ -62,7 +62,7 @@ Declared: `Core/Library/AlbumOrder.swift:122`; extended: `Core/Library/AlbumOrde
 
 Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/State/LibraryState.swift` 1, `Views/Library/LibraryListsView.swift` 4
 
-Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverColors, CoverShade, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
+Uses: AlbumSort, AlbumSortChoice, AlbumSortKeys, ArtistCredits, CoverShade, Covers, DragEdgeScroller, FrameDriver, LibraryAlbumsTools, LibraryState, LocalAlbum, PageSwipeHaptic, PendingAlbumMerge, PlayHistory, ReorderDrag, ReorderGrid, ReorderLock, TopBarButton, TopBarCheckmark, TopBarMenu, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
 - `static func titleBefore(_ l: String, _ r: String) -> Bool` (Core/Library/AlbumOrder.swift:123)
 - `static func arrange<T>(_ recent: [T], sort: AlbumSort, flipped: Bool = false, saved: [String], resolve: (String) -> String = { $0 }, keys: (T) -> AlbumSortKeys) -> [T]` (Core/Library/AlbumOrder.swift:127)
@@ -202,7 +202,7 @@ Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, 
 
 Declared: `Core/Library/AlbumOrder.swift:61`
 
-Used by 1 files: `Backend/Library/CoverColors.swift` 4
+Used by 1 files: `Backend/Artwork/CoverColors.swift` 4
 
 Uses: AlbumOrder, AlbumOrder.DropZone, AlbumOrder.Slots, AlbumSort, AlbumSortChoice, AlbumSortKeys
 
@@ -899,7 +899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### byteSize (2 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:30`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:456`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:461`
 
 ### canPin (2 types)
 
@@ -1033,7 +1033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### filename (3 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:29`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:455`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:460`
 - TagOverrideMatch: `Backend/Library/TagOverrideMatch.swift:4`
 
 ### frames (5 types)
@@ -1079,7 +1079,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### identityKey (2 types)
 
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:233`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:238`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:17`
 
 ### ids (5 types)
@@ -1105,10 +1105,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:782`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- CoverSlot: `Backend/Artwork/Covers.swift:23`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`
@@ -1272,7 +1273,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### modifiedDate (2 types)
 
 - ArchivedSong: `Core/Library/LibraryArchive.swift:31`
-- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:457`
+- LibraryScanner.ArchivedAudioFile: `Backend/Library/LibraryScanner.swift:462`
 
 ### move (6 types)
 
@@ -1523,7 +1524,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### shade (3 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
-- CoverColors: `Backend/Library/CoverColors.swift:17`
+- CoverColors: `Backend/Artwork/CoverColors.swift:17`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### shortest (2 types)
@@ -1539,7 +1540,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
+- Covers: `Backend/Artwork/Covers.swift:29`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -1634,7 +1635,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### toParse (2 types)
 
-- LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:242`
+- LibraryScanner.ScanPlan: `Backend/Library/LibraryScanner.swift:247`
 - ScanDiff.Plan: `Core/Library/ScanDiff.swift:11`
 
 ### tone (5 types)
@@ -1699,7 +1700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Artwork/CoverColors.swift:7`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`

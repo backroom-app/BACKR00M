@@ -194,7 +194,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (4 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:390`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:394`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - SongShown: `Core/SongState/SongState.swift:38`
 
