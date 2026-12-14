@@ -271,10 +271,11 @@ enum SocialSample {
 struct SocialAvatar: View {
     let person: SocialPerson
     let side: CGFloat
+    var fit: PictureFit = .person
 
     var body: some View {
-        AvatarImage(path: person.avatarPath, side: side) {
-            InitialPicture(name: person.name, fill: person.color.gradient, side: side)
+        AvatarImage(path: person.avatarPath, side: side, fit: fit) {
+            InitialPicture(name: person.name, fill: person.color.gradient, side: side, fit: fit)
         }
     }
 }
