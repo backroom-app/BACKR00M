@@ -24,10 +24,6 @@ enum LibraryMirrors {
         feeds += more
     }
 
-    static func watch(_ manager: OfflineDownloadManager) {
-        feed(manager.$jobs) { .downloads($0) }
-    }
-
     static func watch(_ player: PlaybackCoordinator) {
         feed(player.$queue.combineLatest(player.$queuePosition)) { .queue($0.0, position: $0.1) }
     }
