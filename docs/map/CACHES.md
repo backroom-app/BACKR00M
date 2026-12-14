@@ -2,7 +2,7 @@
 
 Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/Store/Cache.swift`), the picture cache (`ImageStore`), and each `CacheMisses` rule (`Backroom/Core/Shared/StoreLookup.swift`) that says when a miss is tried again. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read from the declarations by patterns, not a compiler: sizes and ages are worked out from the numbers and constants they name, a freshness or save rule is shown as written, and what happens on a miss is read from the calls on the cache in its own file.
 
-40 caches, 16 miss rules.
+41 caches, 16 miss rules.
 
 ## Caches
 
@@ -48,6 +48,7 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | SoundMatchTries (Store `tries`) | `Backend/Albums/AlbumVersions.swift:133` | String → Int | 2000 in memory | saved in Caches/SoundMatchTries, deleted after 30 days; never goes stale | worked out again by the caller and put back |
 | StreamLengths (Shelf `lengths`) | `Backend/Playback/StreamAssetLoader.swift:107` | String → Head | 64 in memory, oldest added dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | TrackerLinks (Store `links`) | `Backend/Tracker/TrackerLinks.swift:13` | String → Saved | 20 in memory | saved in Caches/TrackerLinks, kept until its version changes; never goes stale | worked out again by the caller and put back |
+| WikipediaDescriptions (Store `saved`) | `Backend/Search/DescriptionLookup.swift:9` | String → WikipediaFind | 200 in memory | saved in Caches/WikipediaDescriptions, deleted after 90 days; fresh while `DescriptionSource.isFresh(found: find.text != nil, age: age)`; saved only when `true` | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 
 ## Miss rules (`CacheMisses`)
 
@@ -66,6 +67,6 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | `cacheTries` | `Backend/Playback/PlaybackCoordinator.swift:89` | never tried again until forgotten (`found`, `forgetAll`); the first 2 misses wait nothing |
 | `cacheRefused` | `Backend/Playback/PlaybackCoordinator.swift:90` | never tried again until forgotten (`found`, `forgetAll`) |
 | `coverMisses` | `Backend/Search/AlbumFactsStore.swift:67` | waits 30 seconds after a miss, doubling up to 15 minutes |
-| `factsMisses` | `Backend/Search/AlbumFactsStore.swift:136` | waits 30 seconds after a miss, doubling up to 15 minutes |
+| `factsMisses` | `Backend/Search/AlbumFactsStore.swift:142` | waits 30 seconds after a miss, doubling up to 15 minutes |
 | `bench()` | `Backend/Search/SearchProvider.swift:50` | waits 1 minute after a miss; the first 2 misses wait nothing; the count starts again once a wait is served |
 | `misses` | `Backend/Search/SearchProvider.swift:121` | waits 30 seconds after a miss, doubling up to 15 minutes |
