@@ -148,7 +148,7 @@ struct SocialRecapCard: View {
                 Text(recap.days)
                     .font(PictureCardLook.recap.detail)
                     .foregroundStyle(Palette.secondaryText)
-                Text("Your week is ready")
+                Text(recap.card.title)
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
                 Text("See your album of the week")
