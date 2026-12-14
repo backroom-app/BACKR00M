@@ -145,6 +145,8 @@ struct AlbumDetailView: View {
     @State private var discBackdropTops = DiscBackdropTops()
     @State private var songPendingDeletion: Song?
     @State private var arrived = false
+    @State private var tallURL: URL?
+    @ObservedObject private var modSettings = ModSettings.shared
     @State private var listReady = false
     @Environment(\.albumOpensWithZoom) private var opensWithZoom
     @Environment(\.albumBuiltBeforeOpen) private var builtBeforeOpen
@@ -245,6 +247,8 @@ struct AlbumDetailView: View {
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
         _songs = State(initialValue: Song.rows(album.songs))
+        _tallURL = State(initialValue: ModSettings.shared.animatedCovers && onDeleteSong == nil
+            ? Covers.albumMotionNow(albumTitle: album.title, artist: album.artists, type: "tall") : nil)
     }
 
     /// Album vs playlist mode: playlists remove rows through the owner
@@ -628,6 +632,7 @@ struct AlbumDetailView: View {
         // with the cover's left/right edges already exact at 68.00/321.67.
         // The title's top pad hands the 6.67 back so nothing below moves.
         .contentMargins(.top, Design.Album.albumScrollContentTop, for: .scrollContent)
+        .task(id: "\(album.title)|\(album.artists)|\(modSettings.animatedCovers)|\(isPlaylist)") { await loadTallCover() }
         .scrollBounceBehavior(.always, axes: .vertical)
         .scrollEdgeEffectStyle(.soft, for: .top)
     }
@@ -862,16 +867,23 @@ struct AlbumDetailView: View {
 
     // MARK: - header (identical in both traces)
 
-    private func header(light: Bool) -> some View {
-        VStack(spacing: 0) {
-            artwork(light: light)
-                .albumDrawMark("artwork", generation: drawGeneration)
-                .frame(maxWidth: .infinity)
-                .overlay { shelfArrows }
+    private func loadTallCover() async {
+        guard modSettings.animatedCovers, !isPlaylist else {
+            if tallURL != nil { withAnimation(.smooth(duration: 0.45)) { tallURL = nil } }
+            return
+        }
+        let found = await Covers.albumMotion(albumTitle: album.title, artist: album.artists, type: "tall")
+        guard !Task.isCancelled, found != tallURL else { return }
+        withAnimation(.smooth(duration: 0.45)) { tallURL = found }
+    }
+
+    private var headerLayout: AlbumHeaderLayout {
+        .choose(hasTallCover: tallURL != nil, animatedCoversOn: modSettings.animatedCovers, isPlaylist: isPlaylist)
+    }
+
+    private func titleBlock(light: Bool) -> some View {
+        Group {
             if let trailing = headerTrailing {
-                // Album name / artist VStack in an HStack with the trailing
-                // download icon (owner: download lives here, under the art —
-                // nowhere in the library rows). Balancer keeps text centered.
                 HStack(spacing: 0) {
                     Color.clear.frame(width: Design.Control.tap)
                     VStack(spacing: 0) {
@@ -891,6 +903,48 @@ struct AlbumDetailView: View {
                 }
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
+            }
+        }
+    }
+
+    private func tallHeader(url: URL) -> some View {
+        let width = UIScreen.main.bounds.width
+        let height = AlbumHeaderLayout.coverHeight(width: width, titleBlockHeight: Design.Album.tallTitleBlock)
+        let total = height + topBarBottom
+        let fade = AlbumHeaderLayout.fadeStart(coverHeight: total) / total
+        return ZStack(alignment: .bottom) {
+            FrameVideoView(url: url, paused: !shownInPager)
+                .id(url)
+                .frame(width: width, height: total)
+                .clipped()
+                .overlay {
+                    LinearGradient(colors: [.clear, .black.opacity(Design.Album.tallScrimOpacity)],
+                                   startPoint: .center, endPoint: .bottom)
+                }
+                .mask {
+                    LinearGradient(stops: [.init(color: .black, location: fade), .init(color: .clear, location: 1)],
+                                   startPoint: .top, endPoint: .bottom)
+                }
+                .allowsHitTesting(false)
+            titleBlock(light: false)
+                .padding(.bottom, Design.Album.tallTitleBottom)
+        }
+        .frame(width: width, height: total)
+        .padding(.top, -(topBarBottom + Design.Album.albumScrollContentTop))
+        .transition(.opacity)
+    }
+
+    private func header(light: Bool) -> some View {
+        VStack(spacing: 0) {
+            if !light, headerLayout == .fullBleed, let tallURL {
+                tallHeader(url: tallURL)
+                    .albumDrawMark("artwork", generation: drawGeneration)
+            } else {
+                artwork(light: light)
+                    .albumDrawMark("artwork", generation: drawGeneration)
+                    .frame(maxWidth: .infinity)
+                    .overlay { shelfArrows }
+                titleBlock(light: light)
             }
             pillsRow
             descriptionBlock
