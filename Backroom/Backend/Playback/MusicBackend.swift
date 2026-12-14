@@ -17,7 +17,7 @@ final class MusicBackend {
         player.streamGaveUp = { PlaybackResolver.shared.streamFailed($0) }
         player.animatedArtworkProvider = Self.lockScreenArtwork
         player.onPlaybackStarted = Self.playbackStarted
-        LibraryMirrors.watch(player)
+        LibraryState.follow(player)
         LyricLockScreenService.shared.follow(player)
     }
 

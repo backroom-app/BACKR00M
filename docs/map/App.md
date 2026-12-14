@@ -20,7 +20,7 @@ Declared: `App/BackroomApp.swift:306`
 
 Used by: no other file.
 
-Uses: AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
+Uses: AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryState, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
 - `static func run()` (App/BackroomApp.swift:307)
 
@@ -42,7 +42,7 @@ Declared: `App/BackroomApp.swift:5`
 
 Used by: no other file.
 
-Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
+Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryState, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
 - `init()` (App/BackroomApp.swift:11)
 - `var body: some Scene` (App/BackroomApp.swift:184)
@@ -74,7 +74,7 @@ Declared: `App/BackroomApp.swift:400`
 
 Used by 1 files: `Debug/FreezeLog.swift` 1
 
-Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
+Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryState, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
 - `static func install()` (App/BackroomApp.swift:406)
 - `static func capture() -> [String]` (App/BackroomApp.swift:416)
@@ -85,7 +85,7 @@ Declared: `App/BackroomApp.swift:351`
 
 Used by 7 files: `App/ContentView.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumZoomPush.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 4, `Views/Trackers/HomeExploreView.swift` 2
 
-Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
+Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LibraryState, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkAlert, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
 - `static let signposter` (App/BackroomApp.swift:352)
 - `static func mark(_ milestone: String)` (App/BackroomApp.swift:378)
