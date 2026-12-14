@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 22 · Downloads 24 (total 59)
+Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 24 (total 37)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -303,7 +303,7 @@ Not seen by the map (written by hand in `docs/API.md`):
 
 Front door `Backroom/Backend/Work/Work.swift`; folders `Backroom/Backend/Work`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
 
-Loose ends: 22 (1 of them in screen files, 22 files).
+Loose ends: 0 (0 of them in screen files, 0 files).
 
 ### Front door
 
@@ -334,28 +334,10 @@ Used by 86 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 
 ### Loose ends
 
-- `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
-- `Backend/Artwork/ImageStore.swift` (1): Locked
-- `Backend/Artwork/LyricVideoRenderer.swift` (1): Locked
-- `Backend/Artwork/LyricVideoStore.swift` (1): Locked
-- `Backend/Library/DatabaseStore.swift` (1): Locked
-- `Backend/Library/MediaLibrary.swift` (1): Locked
-- `Backend/Library/OfflineDownloadManager.swift` (1): Locked
-- `Backend/Modules/ModuleEngine.swift` (1): Locked
-- `Backend/Playback/NetworkPath.swift` (1): Locked
-- `Backend/Playback/RangedDownload.swift` (1): Locked
-- `Backend/Playback/StreamAssetLoader.swift` (1): Locked
-- `Backend/SavedData/AppDataRegistry.swift` (1): Locked
-- `Backend/SavedData/SavedFile.swift` (1): Locked
-- `Backend/SavedData/SavedFolder.swift` (1): Locked
-- `Backend/Store/Cache.swift` (1): Locked
-- `Backend/Support/BoundedFetch.swift` (1): Locked
-- `Backend/Support/KeychainStore.swift` (1): Locked
-- `Backend/Support/WorkActivity.swift` (1): Locked
-- `Debug/FreezeLog.swift` (1): Locked
-- `Debug/ScreenPictures.swift` (1): Locked
-- `Debug/TouchLog.swift` (1): Locked
-- `Views/NowPlaying/BackdropEngine.swift` (1): Locked
+None.
+
+
+Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.swift) that one-work.sh tells every file to hold shared state in; a file using it follows the threads rule rather than reaching past the door (Duet writer, Dec 14; for the reviewer)
 
 ## Downloads
 
