@@ -40,57 +40,48 @@ private struct SocialPicturesOpen: ViewModifier {
         let from: CGRect
     }
 
-    private static let side = Design.Social.pictureOpenSide
     private static let dim = 0.85
     @State private var shown: Shown?
+    @State private var grown = false
 
     func body(content: Content) -> some View {
         content
             .environment(\.socialPictureOpen) { person, from in
-                withAnimation(.spring(PageSwipeLanding.settleSpring)) { shown = Shown(person: person, from: from) }
+                grown = false
+                shown = Shown(person: person, from: from)
+                Task { @MainActor in
+                    withAnimation(.spring(PageSwipeLanding.settleSpring)) { grown = true }
+                }
             }
             .overlay {
                 GeometryReader { proxy in
-                    opened(in: proxy.frame(in: .global))
+                    if let shown {
+                        opened(shown, in: proxy.frame(in: .global))
+                    }
                 }
                 .ignoresSafeArea()
                 .allowsHitTesting(shown != nil)
             }
     }
 
-    private func opened(in page: CGRect) -> some View {
-        ZStack {
-            if let shown {
-                Color.black.opacity(Self.dim)
-                    .transition(.opacity)
-                picture(shown, in: page)
-            }
+    private func opened(_ shown: Shown, in page: CGRect) -> some View {
+        let from = shown.from.isNull ? CGRect(x: page.midX, y: page.midY, width: 0, height: 0) : shown.from
+        let side = grown ? Design.Social.pictureOpenSide : from.width
+        return ZStack {
+            Color.black.opacity(grown ? Self.dim : 0)
+            SocialAvatar(person: shown.person, side: side)
+                .position(x: grown ? page.width / 2 : from.midX - page.minX,
+                          y: grown ? page.height / 2 : from.midY - page.minY)
         }
         .frame(width: page.width, height: page.height)
         .contentShape(Rectangle())
         .onTapGesture {
-            withAnimation(.spring(PageSwipeLanding.settleSpring)) { shown = nil }
+            withAnimation(.spring(PageSwipeLanding.settleSpring)) {
+                grown = false
+            } completion: {
+                self.shown = nil
+            }
         }
-    }
-
-    private func picture(_ shown: Shown, in page: CGRect) -> some View {
-        let side = Self.side
-        let still = PictureFlight(scale: 1, shift: .zero)
-        let start = shown.from.isNull ? still : PictureFlight(scale: shown.from.width / side,
-                                                               shift: CGSize(width: shown.from.midX - page.midX, height: shown.from.midY - page.midY))
-        return SocialAvatar(person: shown.person, side: Design.Social.pictureOpenSide)
-            .transition(.modifier(active: start, identity: still))
-    }
-}
-
-private struct PictureFlight: ViewModifier {
-    let scale: CGFloat
-    let shift: CGSize
-
-    func body(content: Content) -> some View {
-        content
-            .scaleEffect(scale)
-            .offset(shift)
     }
 }
 #endif
