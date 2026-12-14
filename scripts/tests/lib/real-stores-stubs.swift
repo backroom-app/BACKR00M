@@ -18,6 +18,7 @@ enum AlbumDownloads {
     static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL? { nil }
     nonisolated static func addedToLibrary(ids: Set<String>) {}
     nonisolated static func removedFromLibrary(ids: Set<String>) {}
+    nonisolated static func libraryCopy(of item: MediaItem) -> URL? { nil }
 }
 
 final class SavedFile<Value>: @unchecked Sendable {

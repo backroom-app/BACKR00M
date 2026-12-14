@@ -722,7 +722,7 @@ extension MediaLibrary {
         let videos = AlbumDownloads.downloadedVideoIDs()
         var entries: [VersionDuplicates.Entry] = []
         for album in albums {
-            for track in album.tracks where DownloadedVideos.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
+            for track in album.tracks where AlbumDownloads.countsAsDuplicate(isVideo: track.isMusicVideo || videos.contains(track.id)) {
                 if let key = Self.duplicateKey(of: track) {
                     entries.append(.init(albumID: album.id, albumTitle: album.title, trackID: track.id, key: key,
                                          path: track.source.localFileURL?.path))

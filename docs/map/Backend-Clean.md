@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Clean`: 5 files, 17 types, 64 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
+Uses types from: Core-Clean (19), Core-Models (3), Backend-Create (2), Backend-Downloads (2), Backend-Work (2), Backend-Duplicates (1), Backend-Library (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
 Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
@@ -64,21 +64,21 @@ Declared: `Backend/Clean/CleanPipeline.swift:35`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
 - `let row: CleanMapRow` (Backend/Clean/CleanPipeline.swift:36)
 - `let offset: Double` (Backend/Clean/CleanPipeline.swift:37)
 
 ### CleanFadeCheck (enum)
 
-Declared: `Backend/Clean/CleanPipeline.swift:219`
+Declared: `Backend/Clean/CleanPipeline.swift:216`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
-- `static let longest` (Backend/Clean/CleanPipeline.swift:220)
-- `static func valid(_ fades: [CleanFade]) -> Bool` (Backend/Clean/CleanPipeline.swift:222)
+- `static let longest` (Backend/Clean/CleanPipeline.swift:217)
+- `static func valid(_ fades: [CleanFade]) -> Bool` (Backend/Clean/CleanPipeline.swift:219)
 
 ### CleanFailure (enum)
 
@@ -86,7 +86,7 @@ Declared: `Backend/Clean/CleanPipeline.swift:4`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 2
 
-Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
 Cases: noFile, unreadable, noModel, splitFailed, noListener, nothingHeard, stopped
 
@@ -174,7 +174,7 @@ Declared: `Backend/Clean/CleanPipeline.swift:41`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 1
 
-Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
 - `static let trustedAfter` (Backend/Clean/CleanPipeline.swift:42)
 - `static func titleKey(for track: MediaItem) -> String` (Backend/Clean/CleanPipeline.swift:44)
@@ -373,7 +373,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### longest (4 types)
 
-- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:220`
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:217`
 - EmailCode: `Core/Create/EmailCode.swift:5`
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`

@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 19 (total 32)
+Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 14 (total 27)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -343,13 +343,13 @@ Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.sw
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 19 (11 of them in screen files, 15 files).
+Loose ends: 14 (11 of them in screen files, 10 files).
 
 ### Front door
 
 Types: AlbumDownloads, AlbumDownloads.Place
 
-Used by 25 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+Used by 28 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Downloads/DownloadsForOthers.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 
 - AlbumDownloads: `static func isStream(_ item: MediaItem) -> Bool` (line 6); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/MediaLibrary.swift`, `Views/Library/LocalArtistCatalogView.swift`
 - AlbumDownloads: `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (line 10); called from `Backend/Create/CreateService.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/QueueTab/QueueTabView.swift`
@@ -376,17 +376,12 @@ Used by 25 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - AlbumDownloads: `static func matchFromLibrary(for item: MediaItem) async -> URL?` (line 120); called from `Backend/Playback/PlaybackCoordinator+StreamURL.swift`
 - AlbumDownloads: `nonisolated static func removedFromLibrary(ids: Set<String>)` (line 129); called from `Backend/State/LibraryState.swift`
 - AlbumDownloads: `nonisolated static func addedToLibrary(ids: Set<String>)` (line 134); called from `Backend/State/LibraryState.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 138); called from `Backend/Clean/CleanPipeline.swift`, `Views/Album/AlbumRowDownloads.swift`
+- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 138); called from `Backend/Downloads/DownloadsForOthers.swift`, `Views/Album/AlbumRowDownloads.swift`
 - AlbumDownloads: `static var batchLine: String?` (line 144); called from `Views/QueueTab/QueueTabView.swift`
 - AlbumDownloads: `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (line 148); called from `Views/QueueTab/QueueTabView.swift`
 
 ### Loose ends
 
-- `Backend/Clean/CleanPipeline.swift` (1): OfflineDownloadManager
-- `Backend/Library/FavoritesStore.swift` (1): OfflineDownloadManager
-- `Backend/Library/MediaLibrary.swift` (1): DownloadedVideos
-- `Backend/Playback/MusicBackend.swift` (1): AutoLibraryDownloader
-- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (1): OfflineDownloadManager
 - `Backend/State/LibraryMirrors.swift` (1): OfflineDownloadManager
 - `Backend/State/LibraryState.swift` (2): OfflineDownloadManager, OfflineDownloadManager.JobProgress
 - `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager

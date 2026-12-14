@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 9 files, 27 types, 143 members (not private). Wri
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (24), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (24), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -228,7 +228,7 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Search/CatalogIdentity.swift:212`
 
-Used by 2 files: `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1
+Used by 3 files: `Backend/Downloads/DownloadsForOthers.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, RecordingPick, RecordingPick.Result, SongVideoPairs
 

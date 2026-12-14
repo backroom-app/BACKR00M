@@ -169,10 +169,7 @@ enum CleanPipeline {
         if let saved = AlbumDownloads.savedFile(for: track) { return saved }
         send(.prepend(.download))
         send(.start(.download))
-        let manager = OfflineDownloadManager.shared
-        let watch = manager.$jobs
-            .compactMap { $0[track.id]?.progress }
-            .removeDuplicates()
+        let watch = AlbumDownloads.progress(of: track.id)
             .receive(on: RunLoop.main)
             .sink { value in MainActor.assumeIsolated { send(.progress(.download, value)) } }
         defer { watch.cancel() }
