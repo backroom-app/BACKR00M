@@ -1,4 +1,4 @@
-# Hand-off: Duet writer, library, threads, downloads and covers (Dec 14)
+# Hand-off: Duet writer, library, threads, downloads, covers, saved data and play history (Dec 14)
 
 Read with: docs/API.md, docs/maintainability-map/mac-owed.md (every "Duet writer" and "Duet helper" line), docs/map/INDEX.md, docs/maintainability-map/pending/downloads-screens/README.md.
 
@@ -21,7 +21,9 @@ Read with: docs/API.md, docs/maintainability-map/mac-owed.md (every "Duet writer
 | Downloads | 24 | 0 |
 | Covers | 3 | 2 |
 | Song state, Cache | 0 | 0 |
-| Total | 84 | 8 |
+| Saved data (un-parked) | 8 | 0 |
+| Play history (un-parked) | 16 | 0 |
+| Total (five + new two) | 84 (+24) | 8 |
 
 Left on purpose:
 - ArtworkStore.swift names DatabaseStore, LibraryScanner, MediaLibrary (cover cleanup under the write lock; a test guards against taking it twice, not safe to move blind).
@@ -35,7 +37,14 @@ Left on purpose:
 - Covers: helper branch duet/cov. The artwork pass takes plain `CoverSlot` values, CoverColors moved to Backend/Artwork (reached as `Covers.colors`), API.md adds CoverShade to the AlbumOrder not-counted line (reviewer call).
 - API.md "Not counted" additions marked "(Duet writer/helper, Dec 14; for the reviewer)": Library Core sort/list rules and two constants, Locked, CoverShade.
 
+## Second round (helpers on Opus, merged)
+- Downloads reviewer leftovers done: `DownloadFailure` is a struct (kind + words), `JobProgress` and `DownloadJobSnapshot` keep only `failure`; `DownloadJobRows` (Core) orders the Queue log with DownloadJobRowsTests and two new mutation rows; the Queue tab asks `AlbumDownloads.jobRows`.
+- Mutations red: it was the LRUCache cost survivor, already killed by 2099b6a5 and green since; every mutations.tsv row still matches (mutations-rows.sh passes). Watch the first Mutations run after this lands.
+- Saved data and Play history moved from Parked into the jobs list in API.md and brought to 0: typealiases on the doors (SavedFolder, SavedFolderRead, PlayHistory.Totals/Day/Ranked/TopArtist/TopSong/TopAlbum), `SavedFiles.onReload(of:)` replaces DatabaseStore's DecodedLibraryReset. New Not counted lines (reviewer): CredentialsFile.name/.format, PlayCount and StatsGraphHold for Play history.
+
 ## Look at first when it builds
+- Generic inference through the new typealiases (`SavedFolder<...>`, `SavedFolderRead<[String: Entry]>`).
+- `DownloadFailure.Kind` changes inside OfflineDownloadManager's task group tuple.
 - Downloads redraw now relies on views reading `LibraryState.downloads` through AlbumDownloads; check an album whose songs are all saved updates its mark after one is removed.
 - Generic where-clauses on `LibraryState.followDownloads` / `LibraryMirrors.watchDownloads`; overloads `phase(of:)`/`phase(_:)`, `fraction(of:)`/`fraction(_:)`.
 - `DatabaseStore.mutate { entries in ... }` in ArtworkStore.applyArtworkPass writes `entries[path]` (needs the named parameter to be inout).
