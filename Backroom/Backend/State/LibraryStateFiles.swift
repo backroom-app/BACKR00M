@@ -37,6 +37,14 @@ extension LibraryState {
         DatabaseStore.saveLinkCacheEntry(artistID: artistID, resolved: resolved, failed: failed)
     }
 
+    func waitUntilLoaded() async {
+        await MediaLibrary.shared.ready()
+    }
+
+    var albumsInOrder: [LocalAlbum] {
+        MediaLibrary.shared.albums
+    }
+
     static func startMirrors() {
         LibraryMirrors.start()
     }
