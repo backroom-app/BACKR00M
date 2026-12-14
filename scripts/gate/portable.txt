@@ -18,6 +18,7 @@ scripts/delete-all-floating.sh
 scripts/swipe-delete-destructive.sh
 scripts/delete-swipe-one-way.sh
 scripts/tests/delete-swipe.test.sh
+scripts/tests/song-swipe.test.sh
 scripts/no-press-shrink.sh
 scripts/tests/no-press-shrink.test.sh
 scripts/settings-dropdown-chevron.sh
