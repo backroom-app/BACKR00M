@@ -510,7 +510,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:397`
-- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
@@ -676,7 +676,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
 - ShareKit: `Views/Shared/ShareKit.swift:11`, `Views/Shared/ShareKit.swift:27`
 - SheetSpike: `Debug/LaunchHooks.swift:406`
-- TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:259`
+- TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:254`
 
 ### record (6 types)
 
@@ -726,7 +726,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:675`
+- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
@@ -740,7 +740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
 - SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:296`
+- SocialStampView: `Views/Social/SocialSample.swift:297`
 
 ### start (24 types)
 
@@ -764,7 +764,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:308`
+- SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`

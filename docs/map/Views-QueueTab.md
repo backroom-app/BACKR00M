@@ -148,7 +148,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
-- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- InitialLetter: `Core/Shared/InitialLetter.swift:11`
 - ItemDelta: `Core/History/HistoryModels.swift:21`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
@@ -183,7 +183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
-- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialChips: `Views/Social/SocialProfile.swift:866`
 - SocialListener: `Views/Social/SocialSample.swift:153`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`

@@ -884,7 +884,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:397`
-- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
@@ -1073,7 +1073,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
-- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
@@ -1087,7 +1087,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:254`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:11`
 - PinnedTile: `Views/Library/LibraryHome.swift:327`
-- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:211`
+- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:206`
 
 ### onDelete (4 types)
 
@@ -1183,7 +1183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
 - ShareKit: `Views/Shared/ShareKit.swift:11`, `Views/Shared/ShareKit.swift:27`
 - SheetSpike: `Debug/LaunchHooks.swift:406`
-- TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:259`
+- TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:254`
 
 ### raised (2 types)
 
@@ -1251,7 +1251,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:675`
+- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
@@ -1270,7 +1270,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
-- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- InitialLetter: `Core/Shared/InitialLetter.swift:11`
 - ItemDelta: `Core/History/HistoryModels.swift:21`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
@@ -1302,13 +1302,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:142`
-- SocialCover: `Views/Social/SocialSample.swift:283`
+- SocialCover: `Views/Social/SocialSample.swift:284`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:27`
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:186`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
@@ -1318,7 +1318,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:6`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:81`
-- SocialFlow: `Views/Social/SocialProfile.swift:881`
+- SocialFlow: `Views/Social/SocialProfile.swift:885`
 
 ### stop (8 types)
 
@@ -1349,7 +1349,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### titleOnly (3 types)

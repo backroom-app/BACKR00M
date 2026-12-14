@@ -529,7 +529,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:28`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:368`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:355`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:149`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
@@ -571,7 +571,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:97`
 - ScreenFacts: `Debug/ScreenFacts+Current.swift:6`
 - SheetSpike: `Debug/LaunchHooks.swift:397`
-- SocialGhost: `Views/Social/SocialProfile.swift:295`
+- SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
 - TourController: `Views/Onboarding/Tour.swift:95`
@@ -745,7 +745,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
-- AvatarPicture: `Views/Shared/AvatarImage.swift:57`
+- AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:211`
@@ -979,13 +979,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:142`
-- SocialCover: `Views/Social/SocialSample.swift:283`
+- SocialCover: `Views/Social/SocialSample.swift:284`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:27`
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:186`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
@@ -1018,7 +1018,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:308`
+- SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
@@ -1066,7 +1066,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
-- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:206`
+- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`

@@ -107,7 +107,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HangStack: `App/BackroomApp.swift:406`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
-- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
+- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 
 ### mark (4 types)
 
@@ -149,5 +149,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
