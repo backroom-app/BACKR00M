@@ -185,8 +185,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cover (7 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
-- PlaySessions: `Core/History/PlaySessions.swift:105`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:172`
+- PlaySessions: `Core/History/PlaySessions.swift:108`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:178`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -212,7 +212,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:271`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
-- SocialProfile: `Views/Social/SocialSample.swift:115`
+- SocialProfile: `Views/Social/SocialSample.swift:118`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### isFavorite (2 types)

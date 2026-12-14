@@ -740,7 +740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (17 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
@@ -798,7 +798,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:85`, `Views/Social/SocialSample.swift:101`
+- SocialPlay: `Views/Social/SocialSample.swift:88`, `Views/Social/SocialSample.swift:104`
 
 ### player (16 types)
 
@@ -821,7 +821,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:151`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
@@ -975,8 +975,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
-- SocialChartSong: `Views/Social/SocialSample.swift:142`
-- SocialCover: `Views/Social/SocialSample.swift:283`
+- SocialChartSong: `Views/Social/SocialSample.swift:145`
+- SocialCover: `Views/Social/SocialSample.swift:286`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:27`
 - SocialReaction: `Views/Social/SocialSample.swift:45`
@@ -1043,7 +1043,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
