@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-554 values, 1445 uses.
+554 values, 1439 uses.
 
 ## Shared values
 
@@ -41,7 +41,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Space.xxs` | 2 | 66 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.xxs` | 2 | 65 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -58,7 +58,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Corner.small` | 6 | 0 | unused |
 | `Design.Corner.medium` | 8 | 0 | unused |
 | `Design.Corner.large` | 10 | 1 | NowPlaying |
-| `Design.Corner.card` | 12 | 8 | Create, Library, NowPlaying, Search |
+| `Design.Corner.card` | 12 | 7 | Create, Library, NowPlaying, Search |
 
 ### TextSize
 
@@ -66,7 +66,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 |---|---|---|---|
 | `Design.TextSize.caption2` | 11 | 12 | Artist, Lyrics, NowPlaying, Stats, Trackers |
 | `Design.TextSize.caption` | 12 | 22 | Album, Artist, Library, Lyrics, NowPlaying, Trackers |
-| `Design.TextSize.footnote` | 13 | 29 | Album, Artist, Create, Library, Lyrics, NowPlaying, Search, Stats |
+| `Design.TextSize.footnote` | 13 | 27 | Album, Artist, Create, Library, Lyrics, NowPlaying, Search, Stats |
 | `Design.TextSize.subheadline` | 15 | 15 | Album, Artist, Library, Lyrics, Search, Stats, Trackers |
 | `Design.TextSize.callout` | 16 | 9 | Album, Artist, Library, Trackers |
 | `Design.TextSize.body` | 17 | 11 | Library, Lyrics, NowPlaying, Search, Trackers |
@@ -520,7 +520,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Create
 
-14 values of its own (`Design.Create`).
+13 values of its own (`Design.Create`).
 
 **ArtMarquee** (`Create/CreateView.swift`)
 
@@ -538,28 +538,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **CreateDropView** (`Create/CreateView.swift`)
 
-- spacing 8: `Design.Space.m` (line 562)
-- padding 6: `Design.Space.s` (line 567)
+- spacing 8: `Design.Space.m` (line 541)
+- padding 6: `Design.Space.s` (line 546)
 
 **CreateDropsView** (`Create/CreateView.swift`)
 
 - spacing 12: `Design.Space.l` (line 385)
 - spacing 12: `Design.Space.l` (line 386)
 - spacing 18: `Design.Create.dropTileBottom` (line 391)
-- padding 21.33: `Design.Create.dropsSide` (line 398)
-- padding 18.33: `Design.Create.dropsTop` (line 399)
-- corner 12: `Design.Corner.card` (line 461)
-- size 169: `Design.Create.dropTileSize` (line 463)
-- size 169: `Design.Create.dropTileSize` (line 463)
-- font 34: `Design.Create.newDropIconSize` (line 465)
-- font 13: `Design.TextSize.footnote` (line 468)
-- padding 8: `Design.Space.m` (line 471)
-- font 13: `Design.TextSize.footnote` (line 472)
-- font 2: `Design.Space.xxs` (line 472)
-- font 13: `Design.TextSize.footnote` (line 483)
-- padding 8: `Design.Space.m` (line 486)
-- font 13: `Design.TextSize.footnote` (line 488)
-- padding 2: `Design.Space.xxs` (line 491)
+- padding 21.33: `Design.Create.dropsSide` (line 397)
+- padding 18.33: `Design.Create.dropsTop` (line 398)
+- font 13: `Design.TextSize.footnote` (line 462)
+- padding 8: `Design.Space.m` (line 465)
+- font 13: `Design.TextSize.footnote` (line 467)
+- padding 2: `Design.Space.xxs` (line 470)
 
 **CreateSignInView** (`Create/CreateView.swift`)
 
@@ -610,7 +602,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Library
 
-31 values of its own (`Design.Library`).
+32 values of its own (`Design.Library`).
 
 **FavoritesView** (`Library/FavoritesView.swift`)
 
@@ -662,22 +654,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 - constant 12: `Design.Space.l` (line 5)
 
+**HomeScrollFade** (`Library/LibraryView.swift`)
+
+- other 4: `Design.Library.homeFadeTrigger` (line 114)
+
 **LibraryView** (`Library/LibraryView.swift`)
 
-- spacing 6: `Design.Space.s` (line 369)
-- font 44: `Design.Library.emptyAlbumsIcon` (line 371)
-- padding 8: `Design.Space.m` (line 373)
-- spacing 14: `Design.Library.importButtonGap` (line 381)
-- spacing 14: `Design.Library.importButtonGap` (line 382)
-- size 146: `Design.Library.emptyButtonWidth` (line 385)
-- size 21: `Design.Library.emptyButtonHeight` (line 385)
-- size 146: `Design.Library.emptyButtonWidth` (line 390)
-- size 21: `Design.Library.emptyButtonHeight` (line 390)
-- size 21: `Design.Library.emptyButtonHeight` (line 396)
-- other 21: `Design.Library.emptyButtonHeight` (line 397)
-- padding 18: `Design.Library.emptyButtonsTop` (line 402)
-- padding 120: `Design.Library.emptyStateTop` (line 405)
-- padding 32: `Design.Page.messageSide` (line 406)
+- spacing 6: `Design.Space.s` (line 389)
+- font 44: `Design.Library.emptyAlbumsIcon` (line 391)
+- padding 8: `Design.Space.m` (line 393)
+- spacing 14: `Design.Library.importButtonGap` (line 401)
+- spacing 14: `Design.Library.importButtonGap` (line 402)
+- size 146: `Design.Library.emptyButtonWidth` (line 405)
+- size 21: `Design.Library.emptyButtonHeight` (line 405)
+- size 146: `Design.Library.emptyButtonWidth` (line 410)
+- size 21: `Design.Library.emptyButtonHeight` (line 410)
+- size 21: `Design.Library.emptyButtonHeight` (line 416)
+- other 21: `Design.Library.emptyButtonHeight` (line 417)
+- padding 18: `Design.Library.emptyButtonsTop` (line 422)
+- padding 120: `Design.Library.emptyStateTop` (line 425)
+- padding 32: `Design.Page.messageSide` (line 426)
 
 **ArtistTabBar** (`Library/LocalArtistCatalogView.swift`)
 
@@ -1530,15 +1526,15 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 298)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 299)
-- constant 90: `Design.Shared.artworkBarPixels` (line 338)
+- constant 90: `Design.Shared.artworkBarPixels` (line 283)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 284)
+- constant 90: `Design.Shared.artworkBarPixels` (line 323)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 167)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 182)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 261)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 152)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 167)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 246)
 
 **View** (`Shared/ArtworkView.swift`)
 
@@ -1686,7 +1682,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SlidingPageTitle** (`Shared/SwipePager.swift`)
 
-- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 432)
+- constant 28: `Design.Shared.slidingTitleEdgeFade` (line 433)
 
 **ToastCard** (`Shared/Toast.swift`)
 
@@ -1744,6 +1740,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 6: `Design.Space.s` (line 138)
 - padding 6: `Design.Space.s` (line 138)
 - spacing 8: `Design.Space.m` (line 155)
+- spacing 8: `Design.Space.m` (line 166)
 
 ### Social
 
@@ -1969,28 +1966,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialChatRow** (`Social/SocialView.swift`)
 
-- spacing 12: `Design.Space.l` (line 279)
-- spacing 2: `Design.Space.xxs` (line 282)
-- padding 8: `Design.Space.m` (line 300)
+- spacing 12: `Design.Space.l` (line 281)
+- spacing 2: `Design.Space.xxs` (line 284)
+- padding 8: `Design.Space.m` (line 302)
 
 **SocialFeed** (`Social/SocialView.swift`)
 
-- padding 8: `Design.Space.m` (line 202)
+- padding 8: `Design.Space.m` (line 204)
 
 **SocialNotesRow** (`Social/SocialView.swift`)
 
-- constant 84: `Design.Social.noteSide` (line 232)
-- constant 32: `Design.Social.noteAvatar` (line 233)
-- constant 10: `Design.Social.noteHang` (line 234)
-- padding 2: `Design.Space.xxs` (line 245)
-- corner 2: `Design.Space.xxs` (line 246)
-- padding 4: `Design.Space.xs` (line 248)
-- padding 8: `Design.Space.m` (line 270)
+- constant 84: `Design.Social.noteSide` (line 234)
+- constant 32: `Design.Social.noteAvatar` (line 235)
+- constant 10: `Design.Social.noteHang` (line 236)
+- padding 2: `Design.Space.xxs` (line 247)
+- corner 2: `Design.Space.xxs` (line 248)
+- padding 4: `Design.Space.xs` (line 250)
+- padding 8: `Design.Space.m` (line 272)
 
 **View** (`Social/SocialView.swift`)
 
-- spacing 8: `Design.Space.m` (line 312)
-- padding 24: `Design.Space.xxxl` (line 317)
+- spacing 8: `Design.Space.m` (line 314)
+- padding 24: `Design.Space.xxxl` (line 319)
 
 **BackroomShareTile** (`Social/SongShareSheet.swift`)
 
@@ -2230,6 +2227,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - `Design.Corner.small`
 - `Design.Corner.medium`
 - `Design.TextSize.largeTitle`
+- `Design.Create.dropTileSize`
 - `Design.Settings.directoryRowInsetV`
 - `Design.Settings.directoryRowLeading`
 - `Design.Shared.artworkViewPadding`

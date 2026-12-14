@@ -48,9 +48,9 @@ Uses: CreateService, Notice, SearchService.Section, TrailingSwipeMarker.View
 
 ### DropUpload (from Core-Create)
 
-Extended in: `Views/Create/CreateView.swift:512`
+Extended in: `Views/Create/CreateView.swift:491`
 
-- `static let types: [UTType]` (Views/Create/CreateView.swift:513)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:492)
 
 ## Same name in several places
 
