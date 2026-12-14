@@ -487,6 +487,10 @@ final class AnimatedArtworkService {
         }
     }
 
+    func appleAlbumID(album: String, artist: String) async -> String? {
+        await resolveAppleAlbumID(album: album, artist: artist)
+    }
+
     private func resolveAppleAlbumID(album albumTitle: String, artist artistName: String) async -> String? {
         let key = AlbumLinkKey(album: albumTitle, artist: artistName)
         let term = key.raw
