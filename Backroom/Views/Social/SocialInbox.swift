@@ -140,13 +140,8 @@ struct SocialRecapCard: View {
     let recap: SocialRecap
 
     var body: some View {
-        PictureCard(look: .recap, fill: .color(recap.card.isReady ? recap.song.colors.first ?? .black : Palette.controlBackground)) {
-            if recap.card.isReady {
-                SocialCover(song: recap.song, side: PictureCardLook.recap.side, fit: .card)
-                    .blur(radius: 8)
-            } else {
-                ArtworkView(url: nil, size: PictureCardLook.recap.side, fit: .card, blank: .question)
-            }
+        PictureCard(look: .recap, fill: .color(Palette.controlBackground)) {
+            ArtworkView(url: nil, size: PictureCardLook.recap.side, fit: .card, blank: .question)
         } content: {
             VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
                 Text(recap.card.title)
