@@ -349,8 +349,8 @@ struct AlbumDetailView: View {
         if justAddedToLibrary {
             docked(2, TopBarButton(systemName: "checkmark", label: "Added to Library") {})
         } else if onDownloadAlbum != nil {
-            docked(2, DockedDownloadButton(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
-                switch AlbumDownloadSummary.tap(phase) {
+            docked(2, DockedDownloadButton(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { tap in
+                switch tap {
                 case .confirmRemove: confirmRemoveDownload = true
                 case .start: beginAlbumDownload()
                 case .cancel: cancelAlbumDownload()
@@ -635,7 +635,7 @@ struct AlbumDetailView: View {
     @ViewBuilder
     private var albumMenuContent: some View {
         ControlGroup {
-            if onDownloadAlbum != nil, AlbumDownloadSummary.shown(started: downloadPhase, downloadStatuses) == .idle {
+            if onDownloadAlbum != nil, AlbumDownloads.control(songs.compactMap(\.item), started: downloadPhase).shown == .idle {
                 Button {
                     beginAlbumDownload()
                 } label: {
@@ -726,10 +726,6 @@ struct AlbumDetailView: View {
     }
 
     // MARK: - album download state
-
-    private var downloadStatuses: [TrackDownloadStatus] {
-        AlbumRowDownload.statuses(songs)
-    }
 
     /// "Remove Download" behind the checkmark: delete this album's offline
     /// copies and forget their index entries so every row streams again.
@@ -1210,8 +1206,8 @@ struct AlbumDetailView: View {
                 // The reference app's third circle is stateful: arrow -> spinning ring ->
                 // ring + square (live progress) -> checkmark. Same 48pt
                 // circle in every state, so the row never shifts.
-                AlbumDownloadHost(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { phase in
-                    switch AlbumDownloadSummary.tap(phase) {
+                AlbumDownloadHost(songs: songs, phase: downloadPhase, onSettled: endAlbumDownload) { tap in
+                    switch tap {
                     case .confirmRemove: confirmRemoveDownload = true
                     case .start: beginAlbumDownload()
                     case .cancel: cancelAlbumDownload()

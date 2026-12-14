@@ -115,7 +115,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:145`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`

@@ -699,6 +699,10 @@ final class OfflineDownloadManager: ObservableObject {
                        keepLatestOnly: Bool = true,
                        resuming resumeID: UUID? = nil,
                        automatic: Bool = false) async {
+        if resumeID == nil, let refusal = DownloadPlan.loneRefusal(items, automatic: automatic) {
+            Toast.show(refusal)
+            return
+        }
         let asked = DownloadPlan.songs(TrackerTakes.filterLatestVersions(items, latestOnly: keepLatestOnly && ModSettings.shared.downloadLatestVersion))
         let starts = Set(DownloadPlan.starting(asked.map(\.id), running: Set(running.keys)))
         var taken = Set<String>()

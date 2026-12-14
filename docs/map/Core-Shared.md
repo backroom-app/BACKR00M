@@ -1228,7 +1228,7 @@ Cases: sha1, sha256, sha384, sha512, md5
 
 Declared: `Core/Shared/Notice.swift:3`
 
-Used by 20 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 4, `Core/History/OperationText.swift` 1, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/Toast.swift` 3, `Views/Stats/RadioView.swift` 2
+Used by 20 files: `Backend/Create/CreateService.swift` 4, `Backend/History/HistoryStore.swift` 6, `Backend/History/PlaylistMerge.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/DropUpload.swift` 3, `Core/Downloads/DownloadPlan.swift` 5, `Core/History/OperationText.swift` 1, `Core/Library/LibraryImportWords.swift` 1, `Core/Playback/PlainReason.swift` 4, `Views/Create/CreateView.swift` 9, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/Toast.swift` 3, `Views/Stats/RadioView.swift` 2
 
 Uses: ErrorNotice
 
@@ -1441,14 +1441,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:25`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:19`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:48`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:41`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -1969,8 +1969,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shown (24 types)
+### shown (25 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:102`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
@@ -1985,7 +1986,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:205`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -2076,8 +2077,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Search: `Core/Shared/Design.swift:456`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
-### tap (2 types)
+### tap (3 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:112`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:48`
 - Design.Control: `Core/Shared/Design.swift:19`
 

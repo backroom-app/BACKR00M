@@ -268,7 +268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1086`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1085`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -366,7 +366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracked (2 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:74`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:215`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:206`
 
 ### update (3 types)
 

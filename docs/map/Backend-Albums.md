@@ -186,7 +186,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:145`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -294,7 +294,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:65`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 

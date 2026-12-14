@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/QueueTab`: 3 files, 9 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (17), Core-Shared (10), Views-Settings (4), Backend-Support (3), Core-Downloads (3), Backend-Duplicates (2), Backend-Library (2), Backend-State (2), Backend-Work (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Library (1), Core-Models (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (17), Core-Shared (10), Views-Settings (4), Backend-Support (3), Backend-Duplicates (2), Backend-Library (2), Backend-State (2), Backend-Work (2), Core-Downloads (2), Core-Duplicates (2), Views-Album (2), Backend-Albums (1), Backend-Artwork (1), Backend-Clean (1), Backend-Downloads (1), Core-Library (1), Core-Models (1), Views-NowPlaying (1).
 
 Its types are used from: App (1).
 
@@ -106,7 +106,7 @@ Declared: `Views/QueueTab/QueueTabView.swift:3`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ActivityFeed, AlbumDownloads, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadBatchSnapshot, DownloadJobRows, DownloadJobSnapshot, DownloadRing, LibraryState, QueueFileRows, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
+Uses: ActivityFeed, AlbumDownloads, AppStorageSizes, CleanLibrary, Design, Design.Page, Design.Space, DestructiveButton, DownloadBatchSnapshot, DownloadJobSnapshot, DownloadRing, LibraryState, QueueFileRows, StatNumber, StatsLook, StatsRow, StatsSectionTitle, StatsShareBar, StorageBreakdown, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/QueueTab/QueueTabView.swift:11)
 
@@ -163,14 +163,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (23 types)
 
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:16`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:38`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:61`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`

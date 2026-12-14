@@ -705,14 +705,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:25`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:19`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:48`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:41`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -775,8 +775,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (14 types)
 
-- Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1720`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -997,7 +997,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### header (4 types)
 
-- AlbumSection: `Backend/Models/Models.swift:132`
+- AlbumSection: `Backend/Models/Models.swift:131`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:68`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:82`
 - PlaySession: `Core/History/PlaySessions.swift:5`
@@ -1354,8 +1354,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
 - SessionIndex: `Core/History/ListeningSession.swift:84`
 
-### shown (24 types)
+### shown (25 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:102`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
@@ -1370,7 +1371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:205`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -1425,14 +1426,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (23 types)
 
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:16`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:38`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:61`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`

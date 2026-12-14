@@ -845,8 +845,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (14 types)
 
-- Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1720`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -992,7 +992,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### from (3 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:95`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:86`
 - ArtistMenu: `Views/Library/LibraryPins.swift:173`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:4`
 
@@ -1013,7 +1013,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:145`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -1064,7 +1064,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:63`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -1282,8 +1282,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChromeState: `Views/Library/LibraryView.swift:62`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
-### shown (24 types)
+### shown (25 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:102`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
@@ -1298,7 +1299,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:205`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -1336,7 +1337,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### slots (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:149`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:140`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:81`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 
@@ -1349,7 +1350,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:312`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:204`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:142`
 - SocialCover: `Views/Social/SocialSample.swift:283`
@@ -1395,7 +1396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:542`
+- ContentView: `App/ContentView.swift:541`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

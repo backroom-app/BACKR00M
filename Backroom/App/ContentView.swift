@@ -215,8 +215,7 @@ struct ContentView: View {
             // One system music library auth prompt at launch + flush any Last.fm
             // scrobbles cached while the app was closed.
             await MusicBackend.shared.warmUp()
-            // Finish any album download the app was killed in the middle of.
-            Task { await AlbumDownloads.resumeAtLaunch() }
+            AlbumDownloads.startAtLaunch()
             // Hands-off launch hooks (AMR_* variables, -AMR-* arguments): nothing
             // runs unless one is set. Kept last in this task: `-AMR-cycle` ends it.
             await LaunchHooks.runPlayerProbes(

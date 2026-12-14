@@ -129,7 +129,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isOffline (2 types)
 
 - PlainReason: `Core/Playback/PlainReason.swift:24`
-- Song: `Backend/Models/Models.swift:61`
+- Song: `Backend/Models/Models.swift:60`
 
 ### mayPreload (2 types)
 
@@ -138,7 +138,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### notice (2 types)
 
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:43`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 
 ### played (2 types)

@@ -1,15 +1,9 @@
 import SwiftUI
 
-@MainActor
-enum AlbumRowDownload {
-    static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
-        LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
-    }
-}
-
 struct AlbumDownloadHost: View {
     #if DEBUG
-    private static func trace(phase: AlbumDownloadPhase?, shown: AlbumDownloadPhase, statuses: [TrackDownloadStatus], songs: [Song]) -> String {
+    private static func trace(phase: AlbumDownloadPhase?, shown: AlbumDownloadPhase, songs: [Song]) -> String {
+        let statuses = LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
         let offline = statuses.filter { $0 == .offline }.count
         let running = statuses.filter(\.isDownloading).count
         let missing = statuses.filter { $0 == .notDownloaded || $0.isFailed }.count
@@ -22,20 +16,19 @@ struct AlbumDownloadHost: View {
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
-    let action: (AlbumDownloadPhase) -> Void
+    let action: (AlbumDownloadTap) -> Void
 
     var body: some View {
-        let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
-        AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
-            action(shown)
+        let answer = AlbumDownloads.control(songs.compactMap(\.item), started: phase)
+        AlbumDownloadControl(phase: answer.shown, fraction: answer.fraction) {
+            action(answer.tap)
         }
-        .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-            if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+        .onChange(of: answer.phase) { old, new in
+            if AlbumDownloadAnswer.settles(phase, from: old, to: new) { onSettled() }
         }
         #if DEBUG
-        .task(id: Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs)) {
-            TouchLog.log(Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs))
+        .task(id: Self.trace(phase: phase, shown: answer.shown, songs: songs)) {
+            TouchLog.log(Self.trace(phase: phase, shown: answer.shown, songs: songs))
         }
         #endif
     }
@@ -45,14 +38,13 @@ struct DockedDownloadButton: View {
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
-    let action: (AlbumDownloadPhase) -> Void
+    let action: (AlbumDownloadTap) -> Void
 
     var body: some View {
-        let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
-        TopBarButton(systemName: Self.symbol(shown), label: "Download") { action(shown) }
-            .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-                if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+        let answer = AlbumDownloads.control(songs.compactMap(\.item), started: phase)
+        TopBarButton(systemName: Self.symbol(answer.shown), label: "Download") { action(answer.tap) }
+            .onChange(of: answer.phase) { old, new in
+                if AlbumDownloadAnswer.settles(phase, from: old, to: new) { onSettled() }
             }
     }
 
@@ -70,8 +62,7 @@ struct DockedDownloadGlyph: View {
     let phase: AlbumDownloadPhase?
 
     var body: some View {
-        let shown = AlbumDownloadSummary.shown(started: phase, AlbumRowDownload.statuses(songs))
-        Image(icon: DockedDownloadButton.symbol(shown))
+        Image(icon: DockedDownloadButton.symbol(AlbumDownloads.control(songs.compactMap(\.item), started: phase).shown))
     }
 }
 
