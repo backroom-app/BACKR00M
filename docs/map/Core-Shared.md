@@ -1616,12 +1616,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumEditions: `Core/Search/CatalogIdentity.swift:197`
 - ListRowIDs: `Core/Shared/PagerPages.swift:16`
 
-### error (5 types)
+### error (3 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:199`
 - Notice: `Core/Shared/Notice.swift:20`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
 
 ### finish (9 types)
@@ -1835,7 +1833,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
-- DownloadFailure: `Core/Downloads/DownloadPlan.swift:7`
+- DownloadFailure: `Core/Downloads/DownloadPlan.swift:13`
 - InitialLetter: `Core/Shared/InitialLetter.swift:4`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
@@ -1982,7 +1980,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shown (24 types)
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -1991,6 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -2079,7 +2078,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:278`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:277`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`

@@ -28,7 +28,6 @@ final class OfflineDownloadManager: ObservableObject {
         var progress: Double
         var isCompleted: Bool
         var localURL: URL?
-        var error: String?
         var failure: DownloadFailure?
     }
 
@@ -496,8 +495,8 @@ final class OfflineDownloadManager: ObservableObject {
             if Self.isRemovedFromLibrary(item.id) || error.isCancellation {
                 clearJobs([item.id])
             } else {
-                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false, error: error.localizedDescription,
-                                                failure: Self.failureKind(error)))
+                setJob(id: item.id, JobProgress(progress: 0, isCompleted: false,
+                                                failure: DownloadFailure(kind: Self.failureKind(error), words: error.localizedDescription)))
             }
             return nil
         }
@@ -667,7 +666,7 @@ final class OfflineDownloadManager: ObservableObject {
 
     func isDownloading(_ id: String) -> Bool {
         guard let job = state(for: id) else { return false }
-        return !job.isCompleted && job.error == nil
+        return !job.isCompleted && job.failure == nil
     }
 
     @discardableResult
@@ -720,9 +719,9 @@ final class OfflineDownloadManager: ObservableObject {
         var completed = 0
         var succeeded = 0
         var failedIDs: Set<String> = []
-        var failures: [DownloadFailure] = []
+        var failures: [DownloadFailure.Kind] = []
         batchStatus.set("Downloading \(label) (0/\(items.count))…", for: batchID)
-        await withTaskGroup(of: (id: String, failure: DownloadFailure?).self) { group in
+        await withTaskGroup(of: (id: String, failure: DownloadFailure.Kind?).self) { group in
             var upcoming = items.makeIterator()
             for _ in 0..<Self.downloadConcurrency {
                 guard let item = upcoming.next() else { break }
@@ -843,14 +842,14 @@ final class OfflineDownloadManager: ObservableObject {
         return entries
     }
 
-    private nonisolated static func failureKind(_ error: any Error) -> DownloadFailure {
+    private nonisolated static func failureKind(_ error: any Error) -> DownloadFailure.Kind {
         let raised = error as NSError
         let kind = DownloadFailure.of(domain: raised.domain, code: raised.code)
         guard kind == .notFound, let under = raised.userInfo[NSUnderlyingErrorKey] as? NSError else { return kind }
         return DownloadFailure.of(domain: under.domain, code: under.code)
     }
 
-    private static func tellMissed(_ failures: [DownloadFailure], automatic: Bool) {
+    private static func tellMissed(_ failures: [DownloadFailure.Kind], automatic: Bool) {
         let streaming = !ModuleRoles.active(.streaming, in: ModuleRegistry.shared.installed).isEmpty
         let outOfSpace = failures.filter { $0 == .outOfSpace }.count
         guard let text = DownloadPlan.notice(failed: failures.count, outOfSpace: outOfSpace,
@@ -862,7 +861,7 @@ final class OfflineDownloadManager: ObservableObject {
         Toast.show(text, action: Toast.Action(title: "Modules") { HostedSheet.present(ModulesView().fittedSheetHeights()) })
     }
 
-    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> DownloadFailure? {
+    private func downloadOne(_ item: MediaItem, resolvedURLs: [String: URL], writes: DownloadBatchWrites) async -> DownloadFailure.Kind? {
         let hint: URL?
         if case .catalogTrack(_, let trackID, _) = item.source {
             hint = resolvedURLs[trackID] ?? resolvedURLs[item.id]
@@ -870,7 +869,7 @@ final class OfflineDownloadManager: ObservableObject {
             hint = resolvedURLs[item.id]
         }
         guard await download(item, resolvedStreamURL: hint, refreshAfter: false, writes: writes) == nil else { return nil }
-        return state(for: item.id)?.failure ?? .notFound
+        return state(for: item.id)?.failure?.kind ?? .notFound
     }
 
     private func updateProgress(id: String, fraction: Double) {

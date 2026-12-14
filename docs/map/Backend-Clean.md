@@ -588,9 +588,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 
-### words (4 types)
+### words (5 types)
 
 - CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadFailure: `Core/Downloads/DownloadPlan.swift:11`
 - LyricLine: `Core/Models/MusicModels.swift:166`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`

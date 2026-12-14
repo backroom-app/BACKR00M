@@ -1,10 +1,14 @@
 import Combine
 import Foundation
 
+struct DownloadFailure: Equatable, Sendable {
+    var words: String
+}
+
 struct DownloadJobSnapshot: Equatable, Sendable {
     var progress: Double
     var isCompleted = false
-    var error: String?
+    var failure: DownloadFailure?
 }
 
 enum OfflineDownloadManager {

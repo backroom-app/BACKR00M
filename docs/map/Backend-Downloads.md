@@ -113,7 +113,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:617`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:616`
 
 ### countsAsDuplicate (2 types)
 
@@ -128,21 +128,22 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:85`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:305`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:304`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:90`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:674`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:673`
 
-### failure (4 types)
+### failure (5 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
+- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
+- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 
 ### file (7 types)
 
@@ -164,7 +165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isPreviewOnly (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:71`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:26`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:32`
 
 ### isStream (2 types)
 
@@ -174,7 +175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### jobs (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:179`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:35`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:34`
 
 ### phase (9 types)
 
@@ -233,7 +234,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 
-### shown (24 types)
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -242,6 +243,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -319,4 +321,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### twinSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/DownloadsForOthers.swift:9`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:273`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:272`

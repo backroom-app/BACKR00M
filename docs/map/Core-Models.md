@@ -366,7 +366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remoteIDs (2 types)
 
 - MediaItem: `Core/Models/MusicModels.swift:147`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:174`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:173`
 
 ### source (5 types)
 
@@ -454,9 +454,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:168`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:99`
 
-### words (4 types)
+### words (5 types)
 
 - CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadFailure: `Core/Downloads/DownloadPlan.swift:11`
 - LyricLine: `Core/Models/MusicModels.swift:166`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`

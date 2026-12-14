@@ -88,29 +88,13 @@ struct QueueTabView: View {
         }
     }
 
-    private var downloadRows: [(id: String, progress: DownloadJobSnapshot)] {
-        let rows = AlbumDownloads.jobs
-            .map { (id: $0.key, progress: $0.value, rank: rank($0.value), title: title($0.key)) }
-            .sorted { ($0.rank, $0.title) < ($1.rank, $1.title) }
-        let open = rows.filter { $0.rank < 2 }
-        let done = rows.filter { $0.rank == 2 }.prefix(Self.finishedDownloadsShown)
-        return (open + done).map { (id: $0.id, progress: $0.progress) }
-    }
-
-    private static let finishedDownloadsShown = 20
-
-    private func rank(_ progress: DownloadJobSnapshot) -> Int {
-        if progress.error != nil { return 1 }
-        return progress.isCompleted ? 2 : 0
-    }
-
     private func title(_ songID: String) -> String {
         state.song(songID)?.title ?? "Song"
     }
 
     @ViewBuilder
     private var downloadsSection: some View {
-        let rows = downloadRows
+        let rows = DownloadJobRows.shown(AlbumDownloads.jobs) { title($0) }
         if AlbumDownloads.batchLine != nil || !pending.isEmpty || !rows.isEmpty {
             section("Downloads") {
                 if let status = AlbumDownloads.batchLine {
@@ -124,7 +108,7 @@ struct QueueTabView: View {
                 }
                 ForEach(rows, id: \.id) { row in
                     StatsRow(title: title(row.id), detail: state.song(row.id)?.artistName) {
-                        DownloadProgressMark(progress: row.progress)
+                        DownloadProgressMark(progress: row.job)
                     }
                 }
             }
@@ -222,7 +206,7 @@ private struct DownloadProgressMark: View {
     let progress: DownloadJobSnapshot
 
     var body: some View {
-        if progress.error != nil {
+        if progress.failure != nil {
             Text("Failed")
         } else if progress.isCompleted {
             Image(icon: "checkmark")
