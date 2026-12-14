@@ -692,7 +692,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fileURL (4 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:94`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
@@ -911,13 +911,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:15`
 - Store: `Backend/Store/Cache.swift:163`
 
-### remember (5 types)
+### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:73`
+- WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
 ### remove (14 types)
 

@@ -421,7 +421,7 @@ Extended in: `Backend/Create/SocialSongFinder.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### artist (22 types)
+### artist (23 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -432,6 +432,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -526,7 +527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:271`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
-- SocialProfile: `Views/Social/SocialSample.swift:118`
+- SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### fields (3 types)
@@ -547,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:100`
+- SocialPlay: `Views/Social/SocialSample.swift:101`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
@@ -637,13 +638,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### remember (5 types)
+### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:73`
+- WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
 ### remove (14 types)
 
@@ -700,7 +702,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
 - SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:299`
+- SocialStampView: `Views/Social/SocialSample.swift:300`
 
 ### startedAt (3 types)
 
@@ -788,7 +790,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
 - CoverColors: `Backend/Library/CoverColors.swift:22`
-- SocialPlay: `Views/Social/SocialSample.swift:96`
+- SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### wordCount (3 types)

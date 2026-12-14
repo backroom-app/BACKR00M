@@ -168,34 +168,6 @@ Extended in: `Core/Models/MusicModels.swift:16`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### album (25 types)
-
-- ActivityScan: `Backend/Support/WorkActivity.swift:54`
-- AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:720`
-- ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
-- CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:320`
-- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:305`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
-- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:239`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
-- ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:318`
-- ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/SongState/SongState.swift:34`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:6`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
-
 ### albumArtist (3 types)
 
 - ScrobbleItem: `Core/Models/MusicModels.swift:184`
@@ -221,7 +193,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Copy: `Core/Albums/VersionDuplicates.swift:14`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:6`
 
-### artist (22 types)
+### artist (23 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -232,6 +204,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -403,7 +376,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### time (18 types)
+### time (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -412,10 +385,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:155`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
