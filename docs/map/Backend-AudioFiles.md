@@ -252,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
 
-### read (14 types)
+### read (15 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -265,6 +265,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`

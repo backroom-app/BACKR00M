@@ -111,7 +111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:525`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
-### offset (6 types)
+### offset (7 types)
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
@@ -119,6 +119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
 ### onEdges (2 types)
 

@@ -177,12 +177,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:162`, `Views/Settings/ExportifyImportView.swift:181`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:169`, `Views/Settings/ExportifyImportView.swift:188`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
-### favorites (6 types)
+### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
@@ -190,6 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
 ### isFavorite (2 types)
 

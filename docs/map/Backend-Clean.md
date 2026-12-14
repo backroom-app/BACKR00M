@@ -417,7 +417,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### offset (6 types)
+### offset (7 types)
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
@@ -425,8 +425,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
-### read (14 types)
+### read (15 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -439,6 +440,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`

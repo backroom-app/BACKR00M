@@ -537,7 +537,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlanner: `Core/Clean/CleanPlan.swift:86`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
-### offset (6 types)
+### offset (7 types)
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
@@ -545,6 +545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
 ### plan (4 types)
 
@@ -628,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:82`
+- ImportService: `Core/Import/LibraryImportFile.swift:85`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### unclear (4 types)

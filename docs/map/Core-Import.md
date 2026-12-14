@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 7 files, 23 types, 89 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 8 files, 26 types, 106 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Models (1).
 
-Its types are used from: Backend-Import (19), Views-Settings (8), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
+Its types are used from: Backend-Import (21), Views-Settings (8), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
 
 ## Files
 
@@ -14,6 +14,7 @@ Its types are used from: Backend-Import (19), Views-Settings (8), Backend-Search
 - `Core/Import/LibraryImportFile.swift`: ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 - `Core/Import/WebSession/SoundCloudLibrary.swift`: SoundCloudLibrary, SoundCloudLibrary.Entry, SoundCloudLibrary.Page, SoundCloudLibrary.Playlist, SoundCloudLibrary.PlaylistObject
 - `Core/Import/WebSession/SpotifyLibrary.swift`: SpotifyLibrary, SpotifyLibrary.Page, SpotifyLibrary.Playlist
+- `Core/Import/WebSession/TidalLibrary.swift`: TidalLibrary, TidalLibrary.Page, TidalLibrary.Playlist
 - `Core/Import/WebSession/YouTubeMusicLibrary.swift`: YouTubeMusicLibrary, YouTubeMusicLibrary.Page, YouTubeMusicLibrary.Playlist
 
 ## Types
@@ -79,13 +80,13 @@ Uses: ImportedList, LibraryImportFile
 
 ### ImportMatch (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:307`
+Declared: `Core/Import/LibraryImportFile.swift:316`
 
 Used by 2 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Create/SocialSongFind.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 
-- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:308)
+- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:317)
 
 ### ImportPlaylist (struct)
 
@@ -103,7 +104,7 @@ Uses: MediaItem
 
 ### ImportService (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:54`
+Declared: `Core/Import/LibraryImportFile.swift:57`
 
 Used by 2 files: `Backend/Import/ImportAppIcons.swift` 4, `Views/Settings/ImportLibraryView.swift` 3
 
@@ -111,21 +112,21 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportedList, ImportedSong, Libra
 
 Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, amazonMusic, soundcloud
 
-- `var id: String` (Core/Import/LibraryImportFile.swift:63)
-- `var appStoreID: String` (Core/Import/LibraryImportFile.swift:65)
-- `init?(appStoreID: String)` (Core/Import/LibraryImportFile.swift:77)
-- `var steps: [String]` (Core/Import/LibraryImportFile.swift:82)
-- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:121)
-- `var fallbackSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:130)
-- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:131)
-- `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:132)
-- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:133)
+- `var id: String` (Core/Import/LibraryImportFile.swift:66)
+- `var appStoreID: String` (Core/Import/LibraryImportFile.swift:68)
+- `init?(appStoreID: String)` (Core/Import/LibraryImportFile.swift:80)
+- `var steps: [String]` (Core/Import/LibraryImportFile.swift:85)
+- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:129)
+- `var fallbackSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:139)
+- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:140)
+- `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:141)
+- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:142)
 
 ### ImportedList (struct)
 
 Declared: `Core/Import/LibraryImportFile.swift:10`
 
-Used by 10 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1
+Used by 11 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/TidalSession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile, WebImportSite
 
@@ -136,7 +137,7 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, Libr
 
 Declared: `Core/Import/LibraryImportFile.swift:3`
 
-Used by 11 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 2, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 2, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Core/Import/ImportBatch.swift` 3, `Core/Import/WebSession/SoundCloudLibrary.swift` 8, `Core/Import/WebSession/SpotifyLibrary.swift` 3, `Core/Import/WebSession/YouTubeMusicLibrary.swift` 4, `Views/Social/SocialSample.swift` 2
+Used by 12 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 2, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 2, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Core/Import/ImportBatch.swift` 3, `Core/Import/WebSession/SoundCloudLibrary.swift` 8, `Core/Import/WebSession/SpotifyLibrary.swift` 3, `Core/Import/WebSession/TidalLibrary.swift` 5, `Core/Import/WebSession/YouTubeMusicLibrary.swift` 4, `Views/Social/SocialSample.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, LibraryImportFile, WebImportSite
 
@@ -147,17 +148,17 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, Libr
 
 ### LibraryImportFile (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:136`
+Declared: `Core/Import/LibraryImportFile.swift:145`
 
 Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Import/ImportCapture.swift` 2, `Views/Settings/ImportLibraryView.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, WebImportSite
 
-- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:142)
-- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:153)
-- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:159)
-- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:179)
-- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:298)
+- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:151)
+- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:162)
+- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:168)
+- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:188)
+- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:307)
 
 ### SoundCloudLibrary (enum)
 
@@ -267,6 +268,50 @@ Uses: ImportedSong
 - `let id: String` (Core/Import/WebSession/SpotifyLibrary.swift:5)
 - `let name: String` (Core/Import/WebSession/SpotifyLibrary.swift:6)
 
+### TidalLibrary (enum)
+
+Declared: `Core/Import/WebSession/TidalLibrary.swift:3`
+
+Used by 1 files: `Backend/Import/WebSessionImport/TidalSession.swift` 14
+
+Uses: ImportedSong
+
+- `static let host` (Core/Import/WebSession/TidalLibrary.swift:15)
+- `static let sessionAddress` (Core/Import/WebSession/TidalLibrary.swift:16)
+- `static let trackLimit` (Core/Import/WebSession/TidalLibrary.swift:17)
+- `static let playlistLimit` (Core/Import/WebSession/TidalLibrary.swift:18)
+- `static func session(_ data: Data) -> (user: String, country: String)?` (Core/Import/WebSession/TidalLibrary.swift:20)
+- `static func favoritesAddress(user: String, country: String, offset: Int) -> URL?` (Core/Import/WebSession/TidalLibrary.swift:38)
+- `static func playlistsAddress(user: String, country: String, offset: Int) -> URL?` (Core/Import/WebSession/TidalLibrary.swift:43)
+- `static func itemsAddress(playlist: String, country: String, offset: Int) -> URL?` (Core/Import/WebSession/TidalLibrary.swift:48)
+- `static func nextOffset(offset: Int, total: Int, limit: Int) -> Int?` (Core/Import/WebSession/TidalLibrary.swift:53)
+- `static func favorites(_ data: Data) -> Page<ImportedSong>?` (Core/Import/WebSession/TidalLibrary.swift:57)
+- `static func playlistTracks(_ data: Data) -> Page<ImportedSong>?` (Core/Import/WebSession/TidalLibrary.swift:62)
+- `static func playlists(_ data: Data) -> Page<Playlist>?` (Core/Import/WebSession/TidalLibrary.swift:71)
+
+### TidalLibrary.Page (struct)
+
+Declared: `Core/Import/WebSession/TidalLibrary.swift:9`
+
+Used by: not traced (another type has the same name).
+
+Uses: ImportedSong
+
+- `var items: [Item]` (Core/Import/WebSession/TidalLibrary.swift:10)
+- `var total: Int` (Core/Import/WebSession/TidalLibrary.swift:11)
+- `var offset: Int` (Core/Import/WebSession/TidalLibrary.swift:12)
+
+### TidalLibrary.Playlist (struct)
+
+Declared: `Core/Import/WebSession/TidalLibrary.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: ImportedSong
+
+- `let id: String` (Core/Import/WebSession/TidalLibrary.swift:5)
+- `let title: String` (Core/Import/WebSession/TidalLibrary.swift:6)
+
 ### WebImportSite (enum)
 
 Declared: `Core/Import/LibraryImportFile.swift:15`
@@ -275,13 +320,13 @@ Used by 2 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 3, 
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile
 
-Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud
+Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal
 
 - `var readsSession: Bool` (Core/Import/LibraryImportFile.swift:17)
 - `var address: URL` (Core/Import/LibraryImportFile.swift:19)
-- `var title: String` (Core/Import/LibraryImportFile.swift:29)
-- `var tip: String?` (Core/Import/LibraryImportFile.swift:39)
-- `var note: String` (Core/Import/LibraryImportFile.swift:43)
+- `var title: String` (Core/Import/LibraryImportFile.swift:30)
+- `var tip: String?` (Core/Import/LibraryImportFile.swift:41)
+- `var note: String` (Core/Import/LibraryImportFile.swift:45)
 
 ### YouTubeMusicLibrary (enum)
 
@@ -326,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:113`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:120`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### artist (25 types)
@@ -381,13 +426,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
-### host (3 types)
+### favorites (7 types)
+
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
+- LibraryState: `Backend/State/LibraryState.swift:273`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
+- SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
+- SocialProfile: `Views/Social/SocialSample.swift:119`
+- SongShown.State: `Core/SongState/SongState.swift:23`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
+
+### host (4 types)
 
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
-### items (19 types)
+### items (20 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -406,6 +462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongPages: `Views/Shared/SongPages.swift:4`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
@@ -435,7 +492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:142`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:151`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### merge (4 types)
@@ -467,7 +524,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:43`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:45`
+
+### offset (7 types)
+
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
+- CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
+- CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
+- LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:12`
 
 ### open (9 types)
 
@@ -496,7 +563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:167`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:66`
 
-### playlists (8 types)
+### playlists (9 types)
 
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
@@ -505,7 +572,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:71`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:18`
+
+### playlistsAddress (2 types)
+
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:17`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:43`
 
 ### reset (2 types)
 
@@ -526,7 +599,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:179`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:188`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -546,6 +619,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
 - SavedFile: `Backend/SavedData/SavedFile.swift:94`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
+
+### session (4 types)
+
+- CreateService: `Backend/Create/CreateService.swift:93`
+- HistoryStore: `Backend/History/HistoryStore.swift:563`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:205`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
 ### songCount (3 types)
 
@@ -584,7 +664,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:82`
+- ImportService: `Core/Import/LibraryImportFile.swift:85`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### storeID (3 types)
@@ -597,7 +677,15 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:39`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:41`
+
+### total (5 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- LibraryImport: `Core/Library/LibraryArchive.swift:35`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 
 ### tracks (18 types)
 
