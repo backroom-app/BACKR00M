@@ -133,11 +133,7 @@ enum AlbumFactsStore {
             apple = await AppleSearchSuggestions.shared.albumFacts(albumID: albumID)
         }
         guard !Task.isCancelled else { return nil }
-        var fetched = apple ?? AppleSearchSuggestions.AlbumFacts()
-        if let pick = await DescriptionLookup.album(title: album.title, artist: album.artistName, apple: fetched.notes) {
-            fetched.notes = pick.text
-        }
-        guard !Task.isCancelled, apple != nil || fetched.notes != nil else { return nil }
+        guard !Task.isCancelled, let fetched = apple else { return nil }
         save(fetched, title: album.title, artist: album.artistName)
         await applyArtwork(fetched, title: album.title, artist: album.artistName)
         return fetched
