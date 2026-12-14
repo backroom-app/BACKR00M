@@ -1,0 +1,18 @@
+test: Tests/BackroomCoreTests/SessionPlacesTests.swift
+time: 2026-12-14T19:06:25Z
+tree: 906710b05f1c6dfa2310ea3e52bbca34805474f8
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 19:06:23.334
+Test Suite 'Selected tests' passed at 2026-12-14 19:06:23.336
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite SessionPlacesTests started.
+◇ Test places() started.
+✘ Test places() recorded an issue at SessionPlacesTests.swift:78:9: Expectation failed: (listing.places[child.id.uuidString] → nil) == "Shibuya"
+↳ with places on, the session's place shows on its own line, next to a location icon (owner, Dec 14)
+✘ Test places() failed after 0.898 seconds with 1 issue.
+✘ Suite SessionPlacesTests failed after 0.898 seconds with 1 issue.
+✘ Test run with 1 test in 1 suite failed after 0.899 seconds with 1 issue.

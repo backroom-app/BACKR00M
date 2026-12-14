@@ -571,7 +571,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -713,7 +713,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
 - SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:297`
+- SocialStampView: `Views/Social/SocialSample.swift:301`
 
 ### start (24 types)
 
@@ -778,7 +778,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### watch (8 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`

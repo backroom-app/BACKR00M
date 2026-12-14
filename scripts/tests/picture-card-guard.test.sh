@@ -13,7 +13,7 @@ check() {
   cp "$tmpdir/saved" "$tmpdir/$file"
 }
 check Backroom/Views/Social/SocialChatPage.swift 'fit: .card' 'fit: .person' scripts/picture-card-guard.py "guard missed art in a picture card that left the card rule"
-check Backroom/Views/Social/SocialInbox.swift 'side: PictureCardLook.recap.side, fit: .card' 'side: PictureCardLook.recap.side' scripts/picture-card-guard.py "guard missed art in a picture card with no fit"
+check Backroom/Views/Social/SocialInbox.swift 'size: PictureCardLook.recap.side, fit: .card' 'size: PictureCardLook.recap.side' scripts/picture-card-guard.py "guard missed art in a picture card with no fit"
 check Backroom/Views/Settings/SettingRow.swift '{ .card }' '{ .person }' scripts/picture-card-guard.py "guard missed list-box row art that left the card rule"
 check Backroom/Views/Social/SongShareSheet.swift '.picture(Self.coverSide, .card)' '.picture(Self.coverSide, .inCard(corner: 26, inset: 8))' scripts/picture-card-guard.py "guard missed a hand-set box corner (.inCard)"
 check Backroom/Views/Library/PlaylistsView.swift ', style: .continuous' '' scripts/continuous-corners.py "guard missed a plain (non-squircle) rounded corner"

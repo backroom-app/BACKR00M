@@ -434,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
@@ -491,7 +491,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:148`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:151`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`

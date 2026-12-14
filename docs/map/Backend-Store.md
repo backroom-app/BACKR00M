@@ -172,7 +172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -382,6 +382,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### write (3 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:230`, `Backend/SavedData/AppDataRegistry.swift:290`
 - StoreDisk: `Backend/Store/StoreDisk.swift:33`
 - Work.Lane: `Backend/Work/Work.swift:39`

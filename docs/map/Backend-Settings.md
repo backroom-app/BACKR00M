@@ -1,10 +1,10 @@
 # Backend-Settings
 
-Folder `Backroom/Backend/Settings`: 2 files, 4 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Settings`: 2 files, 4 types, 57 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-SavedData (3), Core-Models (1).
+Uses types from: Backend-SavedData (3), Core-History (1), Core-Models (1).
 
-Its types are used from: Views-Social (6), Views-Library (5), Views-Settings (5), Backend-Library (4), Backend-Playback (4), Views-Album (4), Backend-Artwork (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-Search (2), Views-Artist (2), Views-History (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Backend-History (1), Debug (1), Views-Create (1), Views-Search (1), Views-Trackers (1).
+Its types are used from: Views-Social (6), Views-Library (5), Views-Settings (5), Backend-Library (4), Backend-Playback (4), Views-Album (4), Backend-Artwork (3), Backend-Lyrics (3), Backend-Modules (3), Views-Onboarding (3), Views-Shared (3), App (2), Backend-Downloads (2), Backend-History (2), Backend-Search (2), Views-Artist (2), Views-History (2), Views-NowPlaying (2), Backend-Albums (1), Backend-Clean (1), Backend-Duplicates (1), Debug (1), Views-Create (1), Views-Search (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -53,28 +53,33 @@ Uses: FileDefaults, SavedFile, SavedFileFormat, SavedFileUnreadable
 
 Declared: `Backend/Settings/ModSettings.swift:6`
 
-Used by 34 files: `App/ContentView.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 6, `Backend/Clean/CleanJobs.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/History/SessionPlaceFinder.swift` 6, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Create/CreateView.swift` 7, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 4, `Views/Settings/ModulesView.swift` 2, `Views/Settings/SettingRow.swift` 1, `Views/Shared/Theme.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Shared/UniversalButton.swift` 3, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SongShareSheet.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 2
+Used by 36 files: `App/ContentView.swift` 2, `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/LyricVideoStore.swift` 6, `Backend/Clean/CleanJobs.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 3, `Backend/History/PlaceLookupStore.swift` 2, `Backend/History/SessionPlaceFinder.swift` 7, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 5, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Create/CreateView.swift` 7, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/Onboarding/Tips.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 4, `Views/Settings/ModulesView.swift` 2, `Views/Settings/SettingRow.swift` 1, `Views/Shared/Theme.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Shared/UniversalButton.swift` 3, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SongShareSheet.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 2
 
-Uses: FileDefaults, MediaItem
+Uses: FileDefaults, MediaItem, PlaceLookup
 
 - `static let shared` (Backend/Settings/ModSettings.swift:7)
-- `var animatedCovers: Bool` (Backend/Settings/ModSettings.swift:25)
-- `var fetchOfflineLyrics: Bool` (Backend/Settings/ModSettings.swift:28)
-- `var cleanAhead: Bool` (Backend/Settings/ModSettings.swift:31)
-- `var sessionPlaces: Bool` (Backend/Settings/ModSettings.swift:34)
-- `var speedAndSleep: Bool` (Backend/Settings/ModSettings.swift:37)
-- `var lockScreenLyrics: Bool` (Backend/Settings/ModSettings.swift:40)
-- `var pinAnimatedArtwork: Bool` (Backend/Settings/ModSettings.swift:46)
-- `var pinnedArtworkTrack: MediaItem?` (Backend/Settings/ModSettings.swift:53)
-- `var accentColor: Color` (Backend/Settings/ModSettings.swift:63)
-- `var downloadLatestVersion: Bool` (Backend/Settings/ModSettings.swift:77)
-- `var autoDownloadLibrary: Bool` (Backend/Settings/ModSettings.swift:80)
-- `var preloadWindow: Int` (Backend/Settings/ModSettings.swift:83)
-- `static let preloadChoices` (Backend/Settings/ModSettings.swift:90)
-- `var preloadWifiOnly: Bool` (Backend/Settings/ModSettings.swift:91)
-- `var pinnedArtworkLabel: String?` (Backend/Settings/ModSettings.swift:98)
-- `nonisolated static var accent: Color` (Backend/Settings/ModSettings.swift:103)
-- `static var themePink: Color` (Backend/Settings/ModSettings.swift:115)
+- `var animatedCovers: Bool` (Backend/Settings/ModSettings.swift:28)
+- `var fetchOfflineLyrics: Bool` (Backend/Settings/ModSettings.swift:31)
+- `var cleanAhead: Bool` (Backend/Settings/ModSettings.swift:34)
+- `var sessionPlaces: Bool` (Backend/Settings/ModSettings.swift:37)
+- `var speedAndSleep: Bool` (Backend/Settings/ModSettings.swift:40)
+- `var placeLookup: Bool` (Backend/Settings/ModSettings.swift:43)
+- `private(set) var placeLookupAnswered: Bool` (Backend/Settings/ModSettings.swift:49)
+- `private(set) var statsOpens: Int` (Backend/Settings/ModSettings.swift:52)
+- `func statsOpened() -> Bool` (Backend/Settings/ModSettings.swift:56)
+- `func answerPlaceLookup(_ allowed: Bool)` (Backend/Settings/ModSettings.swift:61)
+- `var lockScreenLyrics: Bool` (Backend/Settings/ModSettings.swift:65)
+- `var pinAnimatedArtwork: Bool` (Backend/Settings/ModSettings.swift:71)
+- `var pinnedArtworkTrack: MediaItem?` (Backend/Settings/ModSettings.swift:78)
+- `var accentColor: Color` (Backend/Settings/ModSettings.swift:88)
+- `var downloadLatestVersion: Bool` (Backend/Settings/ModSettings.swift:102)
+- `var autoDownloadLibrary: Bool` (Backend/Settings/ModSettings.swift:105)
+- `var preloadWindow: Int` (Backend/Settings/ModSettings.swift:108)
+- `static let preloadChoices` (Backend/Settings/ModSettings.swift:115)
+- `var preloadWifiOnly: Bool` (Backend/Settings/ModSettings.swift:116)
+- `var pinnedArtworkLabel: String?` (Backend/Settings/ModSettings.swift:123)
+- `nonisolated static var accent: Color` (Backend/Settings/ModSettings.swift:128)
+- `static var themePink: Color` (Backend/Settings/ModSettings.swift:140)
 
 ### ModSettings.Key (enum)
 
@@ -82,7 +87,7 @@ Declared: `Backend/Settings/ModSettings.swift:9`
 
 Used by: not traced (another type has the same name).
 
-Uses: FileDefaults, MediaItem
+Uses: FileDefaults, MediaItem, PlaceLookup
 
 - `static let lockScreenLyrics` (Backend/Settings/ModSettings.swift:10)
 - `static let pinAnimatedArtwork` (Backend/Settings/ModSettings.swift:11)
@@ -97,6 +102,9 @@ Uses: FileDefaults, MediaItem
 - `static let cleanAhead` (Backend/Settings/ModSettings.swift:20)
 - `static let byPlace` (Backend/Settings/ModSettings.swift:21)
 - `static let speedAndSleep` (Backend/Settings/ModSettings.swift:22)
+- `static let placeLookup` (Backend/Settings/ModSettings.swift:23)
+- `static let placeLookupAnswered` (Backend/Settings/ModSettings.swift:24)
+- `static let statsOpens` (Backend/Settings/ModSettings.swift:25)
 
 ## Same name in several places
 
@@ -104,28 +112,28 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### accent (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:103`
+- ModSettings: `Backend/Settings/ModSettings.swift:128`
 - Palette: `Views/Shared/Theme.swift:4`
 
 ### accentColor (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:63`
+- ModSettings: `Backend/Settings/ModSettings.swift:88`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:13`
 
 ### animatedCovers (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:25`
+- ModSettings: `Backend/Settings/ModSettings.swift:28`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:18`
 
 ### autoDownloadLibrary (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:80`
+- ModSettings: `Backend/Settings/ModSettings.swift:105`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:15`
 
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:31`
+- ModSettings: `Backend/Settings/ModSettings.swift:34`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
 ### data (5 types)
@@ -143,12 +151,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### downloadLatestVersion (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:77`
+- ModSettings: `Backend/Settings/ModSettings.swift:102`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:14`
 
 ### fetchOfflineLyrics (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:28`
+- ModSettings: `Backend/Settings/ModSettings.swift:31`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:19`
 
 ### keys (6 types)
@@ -162,7 +170,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lockScreenLyrics (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:40`
+- ModSettings: `Backend/Settings/ModSettings.swift:65`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:10`
 
 ### object (3 types)
@@ -173,22 +181,32 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### pinAnimatedArtwork (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:46`
+- ModSettings: `Backend/Settings/ModSettings.swift:71`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:11`
 
 ### pinnedArtworkTrack (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:53`
+- ModSettings: `Backend/Settings/ModSettings.swift:78`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:12`
+
+### placeLookup (2 types)
+
+- ModSettings: `Backend/Settings/ModSettings.swift:43`
+- ModSettings.Key: `Backend/Settings/ModSettings.swift:23`
+
+### placeLookupAnswered (2 types)
+
+- ModSettings: `Backend/Settings/ModSettings.swift:49`
+- ModSettings.Key: `Backend/Settings/ModSettings.swift:24`
 
 ### preloadWifiOnly (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:91`
+- ModSettings: `Backend/Settings/ModSettings.swift:116`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:17`
 
 ### preloadWindow (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:83`
+- ModSettings: `Backend/Settings/ModSettings.swift:108`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:16`
 
 ### reload (3 types)
@@ -213,8 +231,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### speedAndSleep (2 types)
 
-- ModSettings: `Backend/Settings/ModSettings.swift:37`
+- ModSettings: `Backend/Settings/ModSettings.swift:40`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:22`
+
+### statsOpens (2 types)
+
+- ModSettings: `Backend/Settings/ModSettings.swift:52`
+- ModSettings.Key: `Backend/Settings/ModSettings.swift:25`
 
 ### wrappedValue (3 types)
 

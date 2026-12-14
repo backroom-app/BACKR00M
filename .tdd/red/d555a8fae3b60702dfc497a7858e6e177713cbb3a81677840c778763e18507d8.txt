@@ -1,0 +1,12 @@
+test: scripts/tests/place-lookup-privacy.test.sh
+time: 2026-12-14T19:34:40Z
+tree: 387aea8bf97277dc0e2dc26c56f4b0a81c1a564a
+exit: 1
+failure:
+FAIL docs/legal/PRIVACY.md says the exact location is only sent to Apple if you allow it (owner, Dec 14)
+FAIL docs/legal/PRIVACY.md still says the location is never sent anywhere, which is no longer true once the Apple lookup is allowed
+FAIL website/privacy.html says the exact location is only sent to Apple if you allow it (owner, Dec 14)
+FAIL website/privacy.html still says the location is never sent anywhere, which is no longer true once the Apple lookup is allowed
+FAIL the Name Sessions by Place description still says the location never leaves the iPhone; with Apple lookups allowed it does
+FAIL CLAUDE.md's session-places rule names the Apple lookup (PlaceLookup, PlaceLookupStore) and the cities1000 list
+FAIL CLAUDE.md still says no CLGeocoder lookups at all

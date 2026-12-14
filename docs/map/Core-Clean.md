@@ -500,7 +500,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
@@ -531,10 +531,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:13`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:8`
 
-### merged (2 types)
+### merged (3 types)
 
 - ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### offset (6 types)
 
@@ -545,11 +546,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
 
-### plan (3 types)
+### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
 ### ring (3 types)
 

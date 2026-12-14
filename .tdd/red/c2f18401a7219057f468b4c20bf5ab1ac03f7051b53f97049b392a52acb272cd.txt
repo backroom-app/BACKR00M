@@ -1,0 +1,8 @@
+test: scripts/tests/recap-sync-merge.test.sh
+time: 2026-12-14T19:46:27Z
+tree: eb7dbbef020011c6fce88256913db9935e75009c
+exit: 1
+failure:
+FAIL Past Recaps from the phone and from the cloud merge in Core by id, newest first, no doubles (PastRecaps.merged; owner, Dec 14)
+FAIL which phone recaps still go up to the cloud is decided in Core (PastRecaps.unsent)
+FAIL the Past Recaps merge has no tests (PastRecapsSyncTests)

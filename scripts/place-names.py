@@ -17,7 +17,7 @@ def rows(source):
 
 def main():
     if len(sys.argv) != 2:
-        print("usage: python3 scripts/place-names.py cities15000.txt (from download.geonames.org/export/dump, CC BY 4.0)")
+        print("usage: python3 scripts/place-names.py cities1000.txt (from download.geonames.org/export/dump, CC BY 4.0)")
         return 2
     places = sorted(set(rows(sys.argv[1])), key=lambda p: (p[1], p[2], p[0]))
     out = Path(__file__).resolve().parent.parent / "Backroom/Resources/PlaceNames.tsv"

@@ -17,7 +17,10 @@ receive them.
 Name Sessions by Place is on unless you turn it off: the first time you listen, the app asks to use your
 location while it is open. It names each listening session after the nearest town (and the town where it
 ended, when that is another one), found on your device in a list kept in the app (place names from
-GeoNames, CC BY 4.0). Your exact location is never stored or sent anywhere. The town's name is saved
+GeoNames, CC BY 4.0). If you allow it ("Send your location to Apple for more accurate place names?", or Look
+Up Place Names with Apple in Settings), the place where a session started is sent to Apple to get a more exact
+town name, and that name is kept on your device for nearby sessions. Your exact location is only sent to Apple if
+you allow it, and it is never stored. The town's name is saved
 with each session in the app's files (the History folder), which you can see in the Files app and which
 goes into your device backups. You can turn it off in Settings or in your device's location settings.
 

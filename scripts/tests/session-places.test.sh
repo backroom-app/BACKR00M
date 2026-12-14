@@ -49,7 +49,15 @@ EOF
 )
 [[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
-grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named"; fail=1 }
+store=$h/PlaceLookupStore.swift
+grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -vxF $store | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named somewhere other than PlaceLookupStore (the one Apple lookup, behind the user's consent)"; fail=1 }
+lookup=$(awk '/    func name\(latitude: Double, longitude: Double\) async -> String\? \{/,/^    }$/' $store 2>/dev/null)
+first=$(print -r -- "$lookup" | sed -n 2p | sed 's/^ *//')
+[[ $first == 'guard ModSettings.shared.placeLookup else { return nil }' ]] || { print -r -- "FAIL PlaceLookupStore.name checks the user's consent (ModSettings.placeLookup) before anything else, so nothing is sent while it is off (owner, Dec 14)"; fail=1 }
+print -r -- "$lookup" | grep -qF 'Self.geocode(' || { print -r -- "FAIL PlaceLookupStore.name does not look the place up with Apple when allowed"; fail=1 }
+grep -qF 'PlaceLookup.key(latitude: latitude, longitude: longitude)' $store 2>/dev/null || { print -r -- "FAIL looked-up names are not kept per rounded coordinate (PlaceLookup.key)"; fail=1 }
+grep -qE 'SavedFile<\[String: String\]>\("Place Names.json"' $store 2>/dev/null || { print -r -- "FAIL looked-up names are not saved (SavedFile Place Names.json)"; fail=1 }
+grep -qF 'PlaceLookup.name(geocoded: geocoded, bundled: bundled, allowed: ModSettings.shared.placeLookup)' $finder || { print -r -- "FAIL a session's name is not picked by PlaceLookup.name (Apple's name while allowed, else the bundled town)"; fail=1 }
 grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -r -- "FAIL sessions never ask for their place"; fail=1 }
 grep -n 'sessionPlaces' $h/SessionRecorder.swift | grep -q . && { print -r -- "FAIL SessionRecorder reads the place switch before asking for a place: SessionPlaceSteps.find, through the finder, is the one place the switch is decided (review N5b)"; fail=1 }
 grep -qF 'places: mod.sessionPlaces' $app/Views/History/HistorySessionPlays.swift || { print -r -- "FAIL the session list ignores the place switch"; fail=1 }
