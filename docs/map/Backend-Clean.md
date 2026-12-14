@@ -303,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### file (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:68`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
@@ -369,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:819`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:268`
+- LibraryState: `Backend/State/LibraryState.swift:270`
 
 ### longest (4 types)
 

@@ -8,7 +8,7 @@ enum LibraryMirrors {
     static func start() {
         _ = FavoritesStore.shared
         _ = PlaylistStore.shared
-        _ = OfflineDownloadManager.shared
+        AlbumDownloads.mirrorJobs()
     }
 
     private static func feed<P: Publisher>(
@@ -24,8 +24,10 @@ enum LibraryMirrors {
         feeds += more
     }
 
-    static func watch(_ manager: OfflineDownloadManager) {
-        feed(manager.$jobs) { .downloads($0) }
+    static func watchDownloads<J: Publisher, L: Publisher>(_ jobs: J, line: L)
+    where J.Output == [String: DownloadJobSnapshot], J.Failure == Never, L.Output == String?, L.Failure == Never {
+        feed(jobs) { .downloads($0) }
+        feed(line) { .downloadLine($0) }
     }
 
     static func watch(_ player: PlaybackCoordinator) {

@@ -1,8 +1,13 @@
 import Combine
 import Foundation
 
+struct DownloadJobSnapshot: Equatable, Sendable {
+    var progress: Double
+    var isCompleted = false
+    var error: String?
+}
+
 enum OfflineDownloadManager {
-    struct JobProgress: Equatable, Sendable { var progress: Double }
     enum Place { case favorites }
     static let shared = Downloads()
     nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL? { nil }

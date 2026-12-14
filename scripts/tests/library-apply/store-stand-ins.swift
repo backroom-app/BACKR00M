@@ -7,8 +7,13 @@ enum AlbumDownloads {
     nonisolated static func removedFromLibrary(ids: Set<String>) { cancelled.append(ids.sorted()) }
 }
 
+struct DownloadJobSnapshot: Equatable, Sendable {
+    var progress: Double
+    var isCompleted = false
+    var error: String?
+}
+
 enum OfflineDownloadManager {
-    struct JobProgress: Equatable, Sendable { var progress: Double }
 }
 
 @MainActor

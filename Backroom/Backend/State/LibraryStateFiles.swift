@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 extension LibraryState {
@@ -42,5 +43,10 @@ extension LibraryState {
 
     static func follow(_ player: PlaybackCoordinator) {
         LibraryMirrors.watch(player)
+    }
+
+    static func followDownloads<J: Publisher, L: Publisher>(_ jobs: J, line: L)
+    where J.Output == [String: DownloadJobSnapshot], J.Failure == Never, L.Output == String?, L.Failure == Never {
+        LibraryMirrors.watchDownloads(jobs, line: line)
     }
 }

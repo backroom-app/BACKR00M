@@ -89,9 +89,7 @@ final class OfflineDownloadManager: ObservableObject {
         }
     }
 
-    private init() {
-        LibraryMirrors.watch(self)
-    }
+    private init() {}
 
     nonisolated static func recordRemap(remoteID: String, localURL: URL) {
         guard !remoteID.isEmpty else { return }
