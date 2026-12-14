@@ -1,0 +1,7 @@
+test: scripts/tests/chat-my-bubble-accent.test.sh
+time: 2026-12-14T18:32:09Z
+tree: d6237babfe6447796648d9d21d1c6a1417e3a043
+exit: 1
+failure:
+FAIL my chat bubbles are filled with the app's accent color, like the universal button (ModSettings.accent under the glass) (owner, Dec 14)
+FAIL my chat bubbles no longer use the white-tinted glass
