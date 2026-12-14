@@ -420,7 +420,6 @@ struct AlbumDetailView: View {
             AlbumDockFlight(homeRow: homeRow, slots: slots, dockFrames: dockFrames, target: flight,
                             pillTitle: dockOnEditSide ? "Edit" : nil,
                             home: homePoint, onSettled: flightSettled) { flyerGlyph($0) }
-                .transition(.opacity)
         }
     }
 
@@ -441,7 +440,9 @@ struct AlbumDetailView: View {
 
     private func flightSettled(_ end: CGFloat) {
         if end == 1, wheelDocked {
-            withAnimation(.smooth(duration: 0.25)) { dockLanded = true }
+            var swap = Transaction()
+            swap.disablesAnimations = true
+            withTransaction(swap) { dockLanded = true }
         }
         if end == 0, !wheelDocked { flightLive = false }
     }
