@@ -948,15 +948,15 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialRepliedCard (struct)
 
-Declared: `Views/Social/SocialChatPage.swift:185`
+Declared: `Views/Social/SocialChatPage.swift:184`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
 Uses: Design, Design.Control, Design.Social, Design.Space, MediaItem, PageSwipeDrag, PageSwipeLanding, Palette, PictureCard, PictureCardLook, SocialAvatar, SocialChatPage, SocialComposer, SocialCover, SocialMessage, SocialMessageRow, SocialPerson, SocialPersonTitle, SocialPlay, SocialSample, SocialSentSongCard, SocialSong, SongOutbox, TileGrid, TopBarSize, TrailingSwipeMarker.View
 
-- `let song: SocialSong` (Views/Social/SocialChatPage.swift:186)
-- `let person: SocialPerson` (Views/Social/SocialChatPage.swift:187)
-- `var body: some View` (Views/Social/SocialChatPage.swift:189)
+- `let song: SocialSong` (Views/Social/SocialChatPage.swift:185)
+- `let person: SocialPerson` (Views/Social/SocialChatPage.swift:186)
+- `var body: some View` (Views/Social/SocialChatPage.swift:188)
 
 ### SocialReply (enum)
 
@@ -1789,7 +1789,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:59`
 - SocialProfileTap: `Views/Social/SocialView.swift:158`
 - SocialReaction: `Views/Social/SocialSample.swift:44`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:187`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:186`
 - SocialShareProfileButton: `Views/Social/SocialProfileCode.swift:21`
 - SongSendFace: `Views/Social/SongShareSheet.swift:163`
 
@@ -1989,7 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:186`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:185`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
