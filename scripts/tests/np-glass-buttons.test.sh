@@ -22,7 +22,7 @@ plain "$(block $np/NowPlayingView.swift 'private var titleActions')" "Now Playin
 [[ $(block $np/NowPlayingView.swift 'private var titleActions' | grep -cF '.playerGlyph(in: Circle())') -ge 2 ]] || { print -r -- "FAIL: both Now Playing's star and ••• are plain glyphs (.playerGlyph(in: Circle()))"; fail=1 }
 plain "$(awk '/^struct SongCommentCountButton/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np/SongCommentsViews.swift)" "the comment button"
 need "$(awk '/^struct SongCommentTimeButton/ { inside = 1 } inside { print } inside && /^}$/ { exit }' $np/SongCommentsViews.swift)" '.playerGlass(in: Capsule(), on: attached != nil)' "the comment bar's time button"
-need "$(block $np/SongCommentsViews.swift 'private var composer: some View')" '.playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous))' "the add-comment bar"
+need "$(block $np/SongCommentsViews.swift 'private var composer: some View')" 'MessageBar(placeholder:' "the add-comment bar (the Messages bar, MessageBar; owner, Dec 14)"
 flat=$(for f in $np/QueueListView.swift $np/SongCommentsViews.swift $np/NowPlayingView.swift $np/PlaybackMenuContent.swift; do
   awk -v f="$f" '/func chipLook\(\)/ { skip = 1 } !skip && !/opacity\(glow\)/ && /\.background\((Circle|Capsule|RoundedRectangle)\([^)]*\)\.fill\(\.white\.opacity/ { print f ":" NR ": " $0 } skip && /^    }$/ { skip = 0 }' "$f"
 done)
