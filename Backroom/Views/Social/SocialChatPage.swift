@@ -25,10 +25,16 @@ extension SocialSample {
 
 struct SocialPersonTitle: View {
     let person: SocialPerson
+    var anchored = false
 
     var body: some View {
         HStack(spacing: Design.Space.m) {
-            SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar)
+            if anchored {
+                SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar)
+                    .socialZoomAnchor(person, side: TopBarSize.glass)
+            } else {
+                SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar)
+            }
             Text(person.name).font(.headline).foregroundStyle(.white)
         }
     }
@@ -91,13 +97,12 @@ struct SocialChatPage: View {
     }
 
     @ViewBuilder private var header: some View {
-        let title = SocialPersonTitle(person: person)
         if fromProfile {
-            title
+            SocialPersonTitle(person: person)
                 .contentShape(Rectangle())
                 .highPriorityGesture(TapGesture().onEnded { dismiss() })
         } else {
-            title.opensProfile(person, fromChat: true)
+            SocialPersonTitle(person: person, anchored: true).opensProfileWithZoom(person, page: .person(person, fromChat: true))
         }
     }
 
