@@ -21,7 +21,7 @@ struct PlaceLookupTests {
 
     @Test func cacheKeyIsTheRoundedCoordinate() {
         #expect(PlaceLookup.key(latitude: 27.5891, longitude: -82.4263) == "27.59,-82.43", "rounded to two decimals, about a kilometer")
-        #expect(PlaceLookup.key(latitude: 27.5891, longitude: -82.4263) == PlaceLookup.key(latitude: 27.5849, longitude: -82.4251), "nearby fixes share one cached name")
+        #expect(PlaceLookup.key(latitude: 27.5891, longitude: -82.4263) == PlaceLookup.key(latitude: 27.5860, longitude: -82.4251), "nearby fixes share one cached name")
         #expect(PlaceLookup.key(latitude: -0.001, longitude: 0.001) == "0.00,0.00", "no negative zero splits one place into two keys")
     }
 }
