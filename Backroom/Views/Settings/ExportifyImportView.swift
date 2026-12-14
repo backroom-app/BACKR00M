@@ -2,19 +2,20 @@ import SwiftUI
 import WebKit
 
 struct ExportifyImportSheet: View {
+    let site: WebImportSite
     let onLists: ([ImportedList]) -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         NavigationStack {
             VStack(spacing: 0) {
-                Text("Exportify is a free third-party tool; Backroom only receives the file you export.")
+                Text(site.note)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, Design.Space.l)
                     .padding(.bottom, Design.Space.s)
-                ExportifyWebView { data, name in
+                ExportifyWebView(address: site.address) { data, name in
                     Task {
                         let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
                         guard !lists.isEmpty else {
@@ -26,7 +27,7 @@ struct ExportifyImportSheet: View {
                     }
                 }
             }
-            .navigationTitle("Spotify")
+            .navigationTitle(site.title)
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
         }
@@ -36,7 +37,7 @@ struct ExportifyImportSheet: View {
 }
 
 struct ExportifyWebView: UIViewRepresentable {
-    static let address = URL(string: "https://exportify.app")!
+    let address: URL
     let onFile: (Data, String) -> Void
 
     func makeCoordinator() -> Catcher { Catcher(onFile: onFile) }
@@ -47,7 +48,7 @@ struct ExportifyWebView: UIViewRepresentable {
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.isOpaque = false
-        view.load(URLRequest(url: Self.address))
+        view.load(URLRequest(url: address))
         return view
     }
 

@@ -58,6 +58,13 @@ struct ImportCaptureTests {
         #expect(ImportCapture.lists(Data(), fileName: "x.zip").isEmpty)
     }
 
+    @Test func everyServiceButWhichSite() {
+        #expect(ImportService.spotify.webSite == .exportify)
+        #expect(ImportService.appleMusic.webSite == nil)
+        #expect(ImportService.tidal.webSite == .tuneMyMusic && ImportService.youtubeMusic.webSite == .tuneMyMusic)
+        #expect(ImportService.deezer.steps.first?.contains("Import from Deezer") == true)
+    }
+
     @Test func spotifyStepsStartWithTheButton() {
         #expect(ImportService.spotify.steps.first?.contains("Import from Spotify") == true)
     }
