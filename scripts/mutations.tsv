@@ -582,3 +582,6 @@ Backroom/Core/History/PlaySessions.swift	if key.places, let header = session.hea
 Backroom/Core/Stats/WeeklyRecapCard.swift	now < due else { return .ready }	now < due.addingTimeInterval(-86_400) else { return .ready }	WeeklyRecapCardTests	owner: the recap is ready only after a full week
 Backroom/Core/Stats/WeeklyRecapNotice.swift	guard !list.contains(where: { $0.id == recap.id }) else { return list }	guard list.isEmpty || !list.isEmpty else { return list }	WeeklyRecapNoticeTests	owner: one past recap per week
 Backroom/Core/Stats/WeeklyRecapNotice.swift	now < ready else { return nil }	now < ready || true else { return nil }	WeeklyRecapNoticeTests	owner: a recap already ready schedules no notice
+Backroom/Core/History/PlaceLookup.swift	!answered && statsOpens == askOnStatsOpen	!answered && statsOpens >= askOnStatsOpen	PlaceLookupTests	rule: Session places: the consent asks the second time Stats opens, only once
+Backroom/Core/History/PlaceLookup.swift	guard allowed, let geocoded	guard let geocoded	PlaceLookupTests	rule: Session places: Apple's name only while the user allowed it
+Backroom/Core/History/PlaceLookup.swift	let lat = (latitude * 100).rounded() / 100 + 0	let lat = (latitude * 100).rounded() / 100	PlaceLookupTests	place cache: no negative zero
