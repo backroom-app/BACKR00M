@@ -1,0 +1,10 @@
+test: scripts/tests/top-bar-picture-circle.test.sh
+time: 2026-12-14T18:26:35Z
+tree: 32fd30bde562d3ff6114741f5db0d7bf92b70170
+exit: 1
+failure:
+FAIL a profile picture in a top bar is a circle (owner, Dec 14: the one exception to rounded squares): Picture.corner(side, .topBar) is half the side
+FAIL the glass behind the Social top-bar picture (topBarPictureGlass) takes the same circle, Picture.corner(TopBarSize.glass, .topBar)
+FAIL Backroom/Views/Social/SocialProfile.swift: its top-bar picture is drawn round (SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass, fit: .topBar))
+FAIL Backroom/Views/Social/SocialChatPage.swift: its top-bar picture is drawn round (SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar))
+FAIL Backroom/Views/Shared/AvatarImage.swift: profile pictures take their shape from the caller's fit (.person, or .topBar in a top bar), not a fixed .person

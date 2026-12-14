@@ -9,6 +9,11 @@ struct PictureNestTests {
         #expect(near(Picture.boxCorner(height: 33.32), 16.66, within: 0.01) && near(Picture.boxCorner(height: 60), 26, within: 0.01), "a box takes Apple's 26, or a pill when it is shorter than 52")
     }
 
+    @Test func topBarPictureIsACircle() {
+        #expect(near(Picture.corner(32, .topBar), 16, within: 0.01), "a top-bar profile picture is a circle: its corner is half its side, \(Picture.corner(32, .topBar))")
+        #expect(Picture.corner(32, .topBar) > Picture.corner(32, .person), "only the top bar's picture is round; others keep the profile corner")
+    }
+
     private func card(_ name: String, _ side: CGFloat, padding: CGFloat, picture: CGFloat, container: CGFloat) {
         let nest = Picture.card(side)
         #expect(near(nest.padding, padding, within: 0.01) && near(nest.picture, picture, within: 0.01) && near(nest.container, container, within: 0.01),

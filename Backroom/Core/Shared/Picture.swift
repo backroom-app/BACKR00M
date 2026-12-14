@@ -6,6 +6,7 @@ enum PictureFit: Hashable, Sendable {
     case inCard(corner: CGFloat, inset: CGFloat)
     case cell
     case person
+    case topBar
     case card
 }
 
@@ -29,6 +30,8 @@ enum Picture {
             return 0
         case .person:
             return side * Design.Shared.pictureCornerCap
+        case .topBar:
+            return side / 2
         case .card:
             return card(side).picture
         }

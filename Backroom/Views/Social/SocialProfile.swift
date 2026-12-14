@@ -95,7 +95,7 @@ struct SocialMeButton: View {
     @Environment(\.socialPush) private var push
 
     var body: some View {
-        Button { push(.me) } label: { SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass).topBarPictureGlass() }
+        Button { push(.me) } label: { SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass, fit: .topBar).topBarPictureGlass() }
             .buttonStyle(.plain)
             .task(id: account.socialUserID) { await photo.refresh() }
             .accessibilityLabel("Your profile")
