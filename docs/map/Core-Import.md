@@ -100,7 +100,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:712`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:711`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -108,7 +108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:280`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:410`
-- LibraryState: `Backend/State/LibraryState.swift:305`
+- LibraryState: `Backend/State/LibraryState.swift:308`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -188,16 +188,16 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reset (2 types)
 
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:231`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:230`
 
 ### rows (19 types)
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
-- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:83`
+- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:385`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:459`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
@@ -228,19 +228,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:943`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryState.swift:948`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`

@@ -302,16 +302,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### action (21 types)
 
-- ActionPill: `Views/Album/AlbumActionRow.swift:159`
+- ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:25`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
-- CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:77`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:48`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -398,7 +398,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -463,11 +463,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### icon (18 types)
 
-- ActionPill: `Views/Album/AlbumActionRow.swift:156`
+- ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:193`
 - ChangeCover: `Views/History/LibraryChangesView.swift:401`
-- CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:136`
 - FilterPill: `Views/History/SessionsHeader.swift:56`
 - FriendSymbol: `Views/Social/SocialProfile.swift:6`
 - HistorySongAction: `Views/History/HistorySongSection.swift:25`
@@ -659,7 +659,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:298`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`

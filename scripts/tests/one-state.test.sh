@@ -45,6 +45,12 @@ DatabaseStore.deleteFromDatabase(itemIDs: ids)
   mv $kept $probe_root/Backroom/$file
   [[ $code -ne 0 ]] || { print -r -- "one-state guard let an exact copy of a pinned write through in $file: $line"; exit 1 }
 done
+for snippet in 'func probe() { LibraryState.shared.apply(.downloadLine(nil)) }' \
+  'let probe: (String?) -> LibraryChange = { .downloadLine($0) }' \
+  'func probe() { LibraryState.shared.apply(.downloads([:])) }'; do
+  probe_run scripts/one-state.sh ZZStateProbe.swift "$snippet"
+  [[ $code -ne 0 ]] || { print -r -- "one-state guard let download jobs reach LibraryState outside the downloads door: $snippet"; exit 1 }
+done
 probe_run scripts/one-state.sh ZZStateFine.swift 'func probe() { LibraryState.shared.apply(.favorite("x", true)) }'
 [[ $code -eq 0 ]] || { print "one-state guard flagged LibraryState.apply"; exit 1 }
 scripts/one-state.sh || exit 1
