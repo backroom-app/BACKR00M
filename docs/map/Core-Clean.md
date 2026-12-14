@@ -529,10 +529,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:13`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:8`
 
-### merged (2 types)
+### merged (3 types)
 
 - ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### offset (6 types)
 

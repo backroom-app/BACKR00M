@@ -34,4 +34,18 @@ enum PastRecaps {
         guard !list.contains(where: { $0.id == recap.id }) else { return list }
         return ([recap] + list).sorted { $0.readyAt > $1.readyAt }
     }
+
+    static func merged(_ local: [PastRecap], _ remote: [PastRecap]) -> [PastRecap] {
+        var seen = Set<String>()
+        var out: [PastRecap] = []
+        for recap in local + remote where seen.insert(recap.id).inserted {
+            out.append(recap)
+        }
+        return out.sorted { $0.readyAt != $1.readyAt ? $0.readyAt > $1.readyAt : $0.id > $1.id }
+    }
+
+    static func unsent(_ local: [PastRecap], remote: [PastRecap]) -> [PastRecap] {
+        let there = Set(remote.map(\.id))
+        return local.filter { !there.contains($0.id) }
+    }
 }
