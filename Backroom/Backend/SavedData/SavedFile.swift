@@ -1,6 +1,15 @@
 import Foundation
 import os
 
+typealias SavedFolder<Value: Codable & Sendable> = SavedFolderFiles<Value>
+
+enum SavedFolderRead<Value: Sendable>: Sendable {
+    case missing
+    case found(Value)
+    case unreadable
+    case unreachable
+}
+
 struct SavedFileFormat<Value>: Sendable {
     var encode: @Sendable (Value) throws -> Data
     var decode: @Sendable (Data) throws -> Value

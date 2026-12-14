@@ -193,7 +193,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
 - LibraryWriter: `Backend/State/LibraryState.swift:90`
-- SavedFile: `Backend/SavedData/SavedFile.swift:114`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
 
 ### set (11 types)
 

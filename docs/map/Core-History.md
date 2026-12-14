@@ -1155,7 +1155,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:114`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### numbers (2 types)
