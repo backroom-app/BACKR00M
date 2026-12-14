@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 1 · Saved data 0 · Play history 0 (total 9)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 · Play history 0 (total 8)
 
 # Code map
 
@@ -27,7 +27,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-AudioFiles](Backend-AudioFiles.md) | `Backroom/Backend/AudioFiles` | 3 | 5 | 39 | AudioFileFormat, AudioSpecs, SilenceTrimmer |
 | [Backend-Clean](Backend-Clean.md) | `Backroom/Backend/Clean` | 5 | 17 | 64 | CleanLibrary, CleanAudio, CleanJobs, CleanRecord, StereoAudio, VocalSplitter |
 | [Backend-Create](Backend-Create.md) | `Backroom/Backend/Create` | 4 | 26 | 156 | CreateService, SocialFriends, OwnAvatar, AccountStorage, CleanMapRow, SocialSongFinder |
-| [Backend-Downloads](Backend-Downloads.md) | `Backroom/Backend/Downloads` | 4 | 4 | 48 | AlbumDownloads, AutoLibraryDownloader, OwnCopies |
+| [Backend-Downloads](Backend-Downloads.md) | `Backroom/Backend/Downloads` | 4 | 4 | 49 | AlbumDownloads, AutoLibraryDownloader, OwnCopies |
 | [Backend-Duplicates](Backend-Duplicates.md) | `Backroom/Backend/Duplicates` | 2 | 3 | 24 | DuplicateLibrary, SongCopies |
 | [Backend-History](Backend-History.md) | `Backroom/Backend/History` | 10 | 19 | 142 | HistoryStore, PlayHistory, PlaylistDiff, SessionRecorder, HistoryHash, LibraryLedger |
 | [Backend-Import](Backend-Import.md) | `Backroom/Backend/Import` | 2 | 4 | 13 | ImportAppIcons, LibraryImporter |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-459 files, 1368 types, 7426 members, 767 names declared in several places.
+459 files, 1368 types, 7427 members, 767 names declared in several places.
 
 ## Same name in several places, most first
 

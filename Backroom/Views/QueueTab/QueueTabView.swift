@@ -94,7 +94,7 @@ struct QueueTabView: View {
 
     @ViewBuilder
     private var downloadsSection: some View {
-        let rows = DownloadJobRows.shown(AlbumDownloads.jobs) { title($0) }
+        let rows = AlbumDownloads.jobRows { title($0) }
         if AlbumDownloads.batchLine != nil || !pending.isEmpty || !rows.isEmpty {
             section("Downloads") {
                 if let status = AlbumDownloads.batchLine {
