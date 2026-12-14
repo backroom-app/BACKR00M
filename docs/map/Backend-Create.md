@@ -574,8 +574,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### handle (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:80`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:100`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
+
+### isSignedIn (2 types)
+
+- CreateService: `Backend/Create/CreateService.swift:164`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:22`
 
 ### item (20 types)
 
@@ -839,7 +844,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:61`
 - OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:11`
 
-### tracks (17 types)
+### tracks (18 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -858,6 +863,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 
 ### userID (3 types)
 

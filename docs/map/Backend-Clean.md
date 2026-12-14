@@ -426,7 +426,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:12`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:44`
 
-### read (12 types)
+### read (13 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -436,10 +436,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:62`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:118`
 
 ### record (6 types)
 
@@ -498,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:50`
 
 ### sampleRate (3 types)
 
