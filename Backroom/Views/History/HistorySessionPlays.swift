@@ -106,7 +106,7 @@ struct HistorySessionPlays<Row: View>: View {
                 }
             } label: {
                 HStack(spacing: Design.Space.l) {
-                    ArtworkView(url: session.plays.first?.item.artworkURL, size: Design.Stats.sessionArt)
+                    ArtworkView(url: PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName } }?.item.artworkURL, size: Design.Stats.sessionArt)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(isNow ? "Listening Now" : listing?.titles[session.id] ?? "")
                             .font(.body.weight(.semibold))
