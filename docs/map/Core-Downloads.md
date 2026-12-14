@@ -1,16 +1,15 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 5 files, 12 types, 33 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 4 files, 11 types, 30 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (8), Views-Album (8), Backend-Downloads (5), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1), Views-QueueTab (1).
+Its types are used from: Views-Album (8), Backend-Downloads (5), Backend-Library (5), Core-SongState (1), Views-QueueTab (1).
 
 ## Files
 
 - `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadedVideos, TrackDownloadStatus
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
-- `Core/Downloads/DownloadNames.swift`: DownloadNames
 - `Core/Downloads/DownloadPlan.swift`: DownloadFailure, DownloadPlan, DownloadResume
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
 
@@ -85,16 +84,6 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, 
 - `var progress: Double` (Core/Downloads/AlbumDownloadSummary.swift:11)
 - `var isCompleted: Bool` (Core/Downloads/AlbumDownloadSummary.swift:12)
 - `var error: String?` (Core/Downloads/AlbumDownloadSummary.swift:13)
-
-### DownloadNames (enum)
-
-Declared: `Core/Downloads/DownloadNames.swift:3`
-
-Used by 6 files: `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 7, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/Tracker/TrackerRules.swift` 1, `Core/Tracker/TrackerTakes.swift` 1
-
-- `static func sanitizedDownloadTitle(_ raw: String) -> String` (Core/Downloads/DownloadNames.swift:9)
-- `static func artistFolderName(_ raw: String, appFolders: [String]) -> String` (Core/Downloads/DownloadNames.swift:30)
-- `static func sanitizePathComponent(_ raw: String) -> String` (Core/Downloads/DownloadNames.swift:36)
 
 ### DownloadPlan (enum)
 
