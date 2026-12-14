@@ -2266,7 +2266,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
-- SessionFolds: `Core/History/PlaySessions.swift:158`
+- SessionFolds: `Core/History/PlaySessions.swift:165`
 
 ### isPlaying (9 types)
 

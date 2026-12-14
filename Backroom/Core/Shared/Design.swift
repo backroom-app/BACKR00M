@@ -595,6 +595,7 @@ enum Design {
         static let periodPillPadX: CGFloat = 12
         static let rankedPageGap: CGFloat = 14
         static let sessionArt: CGFloat = 56
+        static let sessionGap: CGFloat = 10
     }
 
     enum Trackers {

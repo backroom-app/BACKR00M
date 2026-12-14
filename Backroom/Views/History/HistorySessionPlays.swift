@@ -88,6 +88,7 @@ struct HistorySessionPlays<Row: View>: View {
             }
             header(session, open: open)
         }
+        .padding(.top, session.id == listing?.sessions.first?.id ? 0 : Design.Stats.sessionGap)
         .id(Self.anchor(session.id))
         .onAppear { if session.id == listing?.sessions.prefix(shown).last?.id { shown += Self.page } }
         if open {
