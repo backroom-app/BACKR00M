@@ -20,17 +20,8 @@ final class DownloadAccessoryIDs: ObservableObject {
             TouchLog.log(String(format: "album build accessory ids %.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000))
         }
         #endif
-        let manager = OfflineDownloadManager.shared
-        let saved = Set(OfflineDownloadManager.loadRemap().keys)
-        ids = saved.union(Self.ids(manager.jobs))
-        subscription = manager.$jobs
-            .map { saved.union(Self.ids($0)) }
-            .removeDuplicates()
+        subscription = AlbumDownloads.accessoryIDs()
             .sink { [weak self] in self?.ids = $0 }
-    }
-
-    private static func ids(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> Set<String> {
-        Set(jobs.filter { $0.value.error == nil }.keys)
     }
 }
 
@@ -46,7 +37,6 @@ struct AlbumDownloadHost: View {
     }
     #endif
 
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
@@ -70,7 +60,6 @@ struct AlbumDownloadHost: View {
 }
 
 struct DockedDownloadButton: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
@@ -95,7 +84,6 @@ struct DockedDownloadButton: View {
 }
 
 struct DockedDownloadGlyph: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
 
@@ -299,7 +287,6 @@ struct RowDownloadMark: View {
 }
 
 private struct RowDownloadLive: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let item: MediaItem
 
     var body: some View {

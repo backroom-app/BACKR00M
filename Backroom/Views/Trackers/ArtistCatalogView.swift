@@ -42,7 +42,6 @@ struct ArtistCatalogView: View {
     /// URL to play, and the REQ is that nothing on screen can be unplayable.
     @State private var checkingComplete = false
     @State private var linkPass = 0
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// This artist's own search. The trackers run to thousands of rows (Kanye
     /// mints 9,587), so finding one song is scrolling — unless the field is
     /// pinned above the list, which is what this is: it filters the rows this
