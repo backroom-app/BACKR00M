@@ -260,47 +260,54 @@ enum AddToPlaylist {
 struct MosaicArtworkView: View {
     let items: [MediaItem]
     let size: CGFloat
+    @ObservedObject private var mod = ModSettings.shared
 
-    /// First four unique artwork URLs (preserving order).
-    private var distinctURLs: [URL] {
+    /// The first song of each of the first four unique artwork URLs (preserving order).
+    private var distinct: [MediaItem] {
         var seen = Set<String>()
-        var out: [URL] = []
+        var out: [MediaItem] = []
         for item in items {
             guard let url = item.artworkURL else { continue }
-            if seen.insert(url.absoluteString).inserted { out.append(url) }
+            if seen.insert(url.absoluteString).inserted { out.append(item) }
             if out.count == 4 { break }
         }
         return out
     }
 
+    private var animates: Bool { mod.animatedCovers }
+
     var body: some View {
-        let urls = distinctURLs
+        let covers = distinct
         Group {
-            switch urls.count {
+            switch covers.count {
             case 0, 1:
-                ArtworkView(url: urls.first, size: size, fit: .cell)
+                if let item = covers.first {
+                    cell(item, w: size, h: size)
+                } else {
+                    ArtworkView(url: nil, size: size, fit: .cell)
+                }
             case 2:
                 HStack(spacing: 0) {
-                    cell(urls[0], w: size / 2, h: size)
-                    cell(urls[1], w: size / 2, h: size)
+                    cell(covers[0], w: size / 2, h: size)
+                    cell(covers[1], w: size / 2, h: size)
                 }
             case 3:
                 HStack(spacing: 0) {
-                    cell(urls[0], w: size / 2, h: size)
+                    cell(covers[0], w: size / 2, h: size)
                     VStack(spacing: 0) {
-                        cell(urls[1], w: size / 2, h: size / 2)
-                        cell(urls[2], w: size / 2, h: size / 2)
+                        cell(covers[1], w: size / 2, h: size / 2)
+                        cell(covers[2], w: size / 2, h: size / 2)
                     }
                 }
             default:
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
-                        cell(urls[0], w: size / 2, h: size / 2)
-                        cell(urls[1], w: size / 2, h: size / 2)
+                        cell(covers[0], w: size / 2, h: size / 2)
+                        cell(covers[1], w: size / 2, h: size / 2)
                     }
                     HStack(spacing: 0) {
-                        cell(urls[2], w: size / 2, h: size / 2)
-                        cell(urls[3], w: size / 2, h: size / 2)
+                        cell(covers[2], w: size / 2, h: size / 2)
+                        cell(covers[3], w: size / 2, h: size / 2)
                     }
                 }
             }
@@ -308,9 +315,11 @@ struct MosaicArtworkView: View {
         .picture(size)
     }
 
-    /// A cover cropped to a w×h quadrant of the tile.
-    private func cell(_ url: URL, w: CGFloat, h: CGFloat) -> some View {
-        ArtworkView(url: url, size: max(w, h), fit: .cell)
+    /// A cover cropped to a w×h part of the tile, with its album's moving cover when it has one.
+    private func cell(_ item: MediaItem, w: CGFloat, h: CGFloat) -> some View {
+        let side = max(w, h)
+        return ArtworkView(url: item.artworkURL, size: side, fit: .cell)
+            .animatedCover(album: animates ? item.albumTitle : nil, artist: item.coverArtist, side: side, fit: .cell)
             .frame(width: w, height: h)
             .clipped()
     }
