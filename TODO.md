@@ -397,3 +397,6 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 
 ## Place names (Dec 14, branch claude/bugs-stats-recap)
 - [ ] (?) Owner to check on phone (written on Linux, not compiled): the second time you open Stats, one prompt asks "Send your location to Apple for more accurate place names?" and never again; with Allow, a session in Parrish, FL is named Parrish; with Don't Allow (or Settings › Look Up Place Names with Apple off) it is named Ellenton, the nearest town in the bundled list (GeoNames has no Parrish, FL), and nothing is sent.
+
+## Notifications sync (Dec 14, branch claude/bugs-stats-recap)
+- [ ] (?) Migration 20261214120000 (the existing notifications table takes the phone's Past Recaps: client_id, ready_at, payload, kind past_recap, own rows only) was tested on a local Postgres only. Apply after the earlier migrations, only with the owner's OK; until then the app's sync fails quietly and Past Recaps stay on the phone. Server-made reactions and recaps are read-only for now: the app does not show them yet (Inbox is still sample data in Debug).
