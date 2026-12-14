@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 8 · Covers 2 · Cache 0 · Threads 0 · Downloads 14 (total 24)
+Loose ends: Song state 0 · Library 7 · Covers 2 · Cache 0 · Threads 0 · Downloads 14 (total 23)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -31,7 +31,7 @@ None.
 
 Front door `Backroom/Backend/State/LibraryState.swift`; folders `Backroom/Backend/State`, `Backroom/Backend/Library`, `Backroom/Core/Library`: the songs, albums, playlists, favorites and queue, changed only through apply (library writer).
 
-Loose ends: 8 (0 of them in screen files, 4 files).
+Loose ends: 7 (0 of them in screen files, 3 files).
 
 ### Front door
 
@@ -159,7 +159,6 @@ Used by 73 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Art
 ### Loose ends
 
 - `Backend/Artwork/ArtworkStore.swift` (3): DatabaseStore, LibraryScanner, MediaLibrary
-- `Backend/Artwork/CoverColors.swift` (1): CoverShade
 - `Backend/Downloads/AutoLibraryDownloader.swift` (1): MediaLibrary
 - `Debug/LibraryWriteProbes.swift` (3): FavoritesFile, LibraryShelf, SavedRead
 
@@ -170,7 +169,7 @@ Not counted (from `docs/API.md`): `LibraryPin`, `LibraryPinKind`, `LibraryPinLis
 Not counted (from `docs/API.md`): `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader`: Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
 Not counted (from `docs/API.md`): `PageDotsPlacement`: where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
 Not counted (from `docs/API.md`): `VersionedMemo`: the shared memo rule CLAUDE.md names for "did the list change" memos
-Not counted (from `docs/API.md`): `AlbumSort`, `AlbumSortChoice`, `AlbumSortKeys`, `AlbumOrder`, `LibrarySongSort`, `LibraryArtistRow`, `LibraryLists`, `ArchiveTitle`: Core value rules for sorting and listing albums, songs and artists and for matching an archived file's name; Foundation only, they hold no library state and take the albums they order as arguments (Duet writer, Dec 14; for the reviewer)
+Not counted (from `docs/API.md`): `AlbumSort`, `AlbumSortChoice`, `AlbumSortKeys`, `AlbumOrder`, `LibrarySongSort`, `LibraryArtistRow`, `LibraryLists`, `ArchiveTitle`, `CoverShade`: Core value rules for sorting and listing albums, songs and artists and for matching an archived file's name, and the cover color an album sorts by (CoverShade, in AlbumOrder.swift, which Covers' CoverColors caches; Duet helper, Dec 14); Foundation only, they hold no library state and take the albums they order as arguments (Duet writer, Dec 14; for the reviewer)
 Not counted (from `docs/API.md`): `FavoritesFile.name`, `LibraryScanner.supportedExtensions`: constants: the favorites file's name the saved-data launch check lists and the song file types Storage counts as music; a file that uses only these goes through the door (Duet writer, Dec 14; for the reviewer)
 
 ## Covers
