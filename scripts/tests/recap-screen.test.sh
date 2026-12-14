@@ -1,0 +1,8 @@
+#!/bin/zsh
+cd "${0:A:h}/../.."
+f=Backroom/Views/Social/SocialRecapReveal.swift
+fail=0
+body=$(sed -e 's#//.*##' $f)
+[[ $body == *'SwipePager('*'axis: .vertical'* ]] || { print -r -- "FAIL the weekly recap pages forward and back with a vertical swipe (SwipePager, axis .vertical; owner, Dec 14: TikTok-style)"; fail=1 }
+[[ $body == *'onTapGesture { advance() }'* ]] && { print -r -- "FAIL the weekly recap still moves on by tapping anywhere; pages are swiped"; fail=1 }
+exit $fail
