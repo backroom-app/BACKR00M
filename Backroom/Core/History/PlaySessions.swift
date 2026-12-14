@@ -45,10 +45,11 @@ enum PlaySessions {
         let shown = order(filter(grouped, artist: key.artist), by: key.order)
         let byID = Dictionary(all.map { ($0.id, $0) }) { first, _ in first }
         var titles: [String: String] = [:]
-        let places: [String: String] = [:]
+        var places: [String: String] = [:]
         var continued: [String: String] = [:]
         for session in shown {
             titles[session.id] = HistoryText.day(session.start, calendar: calendar)
+            if key.places, let header = session.header, let place = SessionCalendar.place(header) { places[session.id] = place }
             if let header = session.header,
                let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }, places: key.places) {
                 continued[session.id] = line
