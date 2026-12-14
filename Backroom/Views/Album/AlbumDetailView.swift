@@ -428,12 +428,20 @@ struct AlbumDetailView: View {
         if !wheelDocked, midY < topBarBottom {
             dockFace = wheelFace
             flightLive = true
-            dockLanded = false
-            wheelDocked = true
+            var swap = Transaction()
+            swap.disablesAnimations = true
+            withTransaction(swap) {
+                dockLanded = false
+                wheelDocked = true
+            }
             flight = 1
         } else if wheelDocked, midY > topBarBottom + 12 {
-            dockLanded = false
-            wheelDocked = false
+            var swap = Transaction()
+            swap.disablesAnimations = true
+            withTransaction(swap) {
+                dockLanded = false
+                wheelDocked = false
+            }
             flight = 0
         }
     }
