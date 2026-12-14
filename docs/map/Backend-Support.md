@@ -683,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
 - SearchService.Section: `Backend/Search/SearchService.swift:14`
 
-### icon (19 types)
+### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
@@ -699,6 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerArrow: `Views/Shared/PagerArrow.swift:4`
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
+- SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
 - StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`

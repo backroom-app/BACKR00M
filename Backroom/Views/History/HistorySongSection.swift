@@ -87,7 +87,8 @@ struct HistorySongSection: View {
                 .contextMenu {
                     Button(action.title, icon: action.icon) { action.perform() }
                 }
-                .iconSwipeAction(action.short, icon: action.icon, edge: .leading, tint: action.tone) { action.perform() }
+                .songSwipeActions(add: SongSwipeAdd(title: action.short, icon: action.icon, tint: action.tone,
+                                                    perform: { action.perform() }), delete: nil)
         } else {
             content
         }
