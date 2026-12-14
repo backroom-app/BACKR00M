@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:369`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -164,13 +164,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:40`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:63`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:87`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`

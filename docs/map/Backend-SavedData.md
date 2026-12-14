@@ -365,7 +365,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracked (2 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:74`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:245`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:233`
 
 ### update (3 types)
 
