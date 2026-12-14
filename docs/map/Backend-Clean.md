@@ -262,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:30`
+- ModSettings: `Backend/Settings/ModSettings.swift:33`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
 ### clear (5 types)

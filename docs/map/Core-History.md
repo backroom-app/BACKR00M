@@ -4,7 +4,7 @@ Folder `Backroom/Core/History`: 12 files, 49 types, 243 members (not private). W
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-History (49), Views-History (26), Backend-Library (2), Backend-State (1), Core-Library (1), Views-Social (1).
+Its types are used from: Backend-History (49), Views-History (26), Backend-Library (2), Backend-Settings (1), Backend-State (1), Core-Library (1), Views-Social (1).
 
 ## Files
 
@@ -247,7 +247,7 @@ Uses: LibraryOperation, Notice, OperationSummary
 
 Declared: `Core/History/PlaceLookup.swift:3`
 
-Used by: no other file.
+Used by 1 files: `Backend/Settings/ModSettings.swift` 1
 
 - `static let askOnStatsOpen` (Core/History/PlaceLookup.swift:4)
 - `static func asks(statsOpens: Int, answered: Bool) -> Bool` (Core/History/PlaceLookup.swift:6)
