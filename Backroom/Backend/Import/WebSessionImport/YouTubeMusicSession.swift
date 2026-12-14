@@ -4,16 +4,67 @@ import WebKit
 final class WebViewHandle: NSObject, WKScriptMessageHandler {
     weak var view: WKWebView?
     var onToken: ((String) -> Void)?
+    var onSoundCloud: ((String, String) -> Void)?
+    private var soundCloud: (auth: String, client: String)?
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == WebSessionImport.tokenMessage, let header = message.body as? String,
-              let token = SpotifyLibrary.bearer(from: header) else { return }
-        onToken?(token)
+        if message.name == WebSessionImport.tokenMessage, let header = message.body as? String, let token = SpotifyLibrary.bearer(from: header) {
+            onToken?(token)
+        } else if message.name == WebSessionImport.soundCloudMessage, let body = message.body as? [String: Any],
+                  let auth = (body["auth"] as? String).flatMap(SoundCloudLibrary.authorization(from:)),
+                  let client = (body["client"] as? String).flatMap(SoundCloudLibrary.clientID),
+                  soundCloud?.auth != auth || soundCloud?.client != client {
+            soundCloud = (auth, client)
+            onSoundCloud?(auth, client)
+        }
     }
 }
 
 enum WebSessionImport {
     static let tokenMessage = "backroomToken"
+    static let soundCloudMessage = "backroomSoundCloud"
+
+    private static let soundCloudHook = """
+    (function () {
+      if (window.__backroomHook || !/(^|\\.)soundcloud\\.com$/.test(location.hostname)) return;
+      window.__backroomHook = true;
+      const state = {auth: null, client: null};
+      const push = () => { try { window.webkit.messageHandlers.backroomSoundCloud.postMessage({auth: state.auth, client: state.client}); } catch (e) {} };
+      const pick = headers => {
+        if (!headers) return null;
+        if (typeof Headers !== 'undefined' && headers instanceof Headers) return headers.get('authorization');
+        if (Array.isArray(headers)) { const hit = headers.find(p => String(p[0]).toLowerCase() === 'authorization'); return hit && hit[1]; }
+        for (const key in headers) if (key.toLowerCase() === 'authorization') return headers[key];
+        return null;
+      };
+      const look = (address, auth) => {
+        try {
+          const url = new URL(String(address), location.href);
+          if (url.hostname !== 'api-v2.soundcloud.com') return;
+          const client = url.searchParams.get('client_id');
+          let changed = false;
+          if (client && client !== state.client) { state.client = client; changed = true; }
+          if (auth && /^OAuth /.test(auth) && auth !== state.auth) { state.auth = auth; changed = true; }
+          if (changed && state.auth && state.client) push();
+        } catch (e) {}
+      };
+      const realFetch = window.fetch;
+      window.fetch = function (input, init) {
+        try {
+          const request = typeof Request !== 'undefined' && input instanceof Request;
+          look(request ? input.url : input, pick(init && init.headers) || (request ? pick(input.headers) : null));
+        } catch (e) {}
+        return realFetch.apply(this, arguments);
+      };
+      const realOpen = XMLHttpRequest.prototype.open;
+      const realSet = XMLHttpRequest.prototype.setRequestHeader;
+      XMLHttpRequest.prototype.open = function (method, address) { this.__backroomAddress = address; return realOpen.apply(this, arguments); };
+      XMLHttpRequest.prototype.setRequestHeader = function (key, value) {
+        try { if (String(key).toLowerCase() === 'authorization') look(this.__backroomAddress, value); } catch (e) {}
+        return realSet.apply(this, arguments);
+      };
+    })();
+    """
 
     private static let spotifyHook = """
     (function () {
@@ -42,9 +93,16 @@ enum WebSessionImport {
     """
 
     static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle) {
-        guard site == .spotify else { return }
-        configuration.userContentController.add(handle, name: tokenMessage)
-        configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        switch site {
+        case .spotify:
+            configuration.userContentController.add(handle, name: tokenMessage)
+            configuration.userContentController.addUserScript(WKUserScript(source: spotifyHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        case .soundcloud:
+            configuration.userContentController.add(handle, name: soundCloudMessage)
+            configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        case .exportify, .tuneMyMusic, .youtubeMusic:
+            break
+        }
     }
 
     static func run(_ script: String, _ arguments: [String: Any], in view: WKWebView) async -> String? {
@@ -55,14 +113,14 @@ enum WebSessionImport {
     static func loggedIn(site: WebImportSite, in view: WKWebView) async -> Bool {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.isLoggedIn(view)
-        case .exportify, .tuneMyMusic, .spotify: false
+        case .exportify, .tuneMyMusic, .spotify, .soundcloud: false
         }
     }
 
     static func read(site: WebImportSite, in view: WKWebView, progress: @escaping (String) -> Void) async -> [ImportedList]? {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.read(view, progress: progress)
-        case .exportify, .tuneMyMusic, .spotify: nil
+        case .exportify, .tuneMyMusic, .spotify, .soundcloud: nil
         }
     }
 }

@@ -1019,13 +1019,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:91`
 - LibraryPins: `Views/Library/LibraryPins.swift:23`
 
-### entries (6 types)
+### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
+- SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
 ### entry (2 types)
@@ -1162,7 +1163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (18 types)
+### items (19 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -1179,6 +1180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
+- SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
@@ -1444,13 +1446,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenedPlay: `Core/History/SessionArtists.swift:5`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:6`
 
-### playlist (6 types)
+### playlist (7 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:39`
 - OnlinePlaylistView: `Views/Library/OnlinePlaylistView.swift:18`
 - OperationSummary: `Core/History/HistoryModels.swift:78`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:16`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:93`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
 
 ### playlists (8 types)
@@ -1619,7 +1622,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
-### songs (24 types)
+### songs (25 types)
 
 - Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
@@ -1642,6 +1645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:866`
 - SocialListener: `Views/Social/SocialSample.swift:157`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:111`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`

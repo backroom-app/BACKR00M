@@ -2185,9 +2185,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:74`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:56`
 
-### host (2 types)
+### host (3 types)
 
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 
 ### install (5 types)
@@ -2332,11 +2333,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:144`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:20`
 
-### likes (3 types)
+### likes (4 types)
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
 - SongComments: `Views/NowPlaying/SongComments.swift:138`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
 ### load (17 types)
 
@@ -2408,7 +2410,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:41`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:43`
 
 ### offset (6 types)
 
@@ -2644,7 +2646,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (13 types)
+### read (14 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -2654,11 +2656,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:62`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:118`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
 
 ### run (13 types)
 
@@ -2674,7 +2677,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:50`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:108`
 
 ### saturation (2 types)
 

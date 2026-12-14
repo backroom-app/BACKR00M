@@ -13,8 +13,8 @@ struct ImportedList: Equatable, Sendable {
 }
 
 enum WebImportSite: Sendable {
-    case exportify, tuneMyMusic, youtubeMusic, spotify
-    var readsSession: Bool { self == .youtubeMusic || self == .spotify }
+    case exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud
+    var readsSession: Bool { self != .exportify && self != .tuneMyMusic }
 
     var address: URL {
         switch self {
@@ -22,6 +22,7 @@ enum WebImportSite: Sendable {
         case .tuneMyMusic: URL(string: "https://www.tunemymusic.com")!
         case .youtubeMusic: URL(string: "https://music.youtube.com")!
         case .spotify: URL(string: "https://open.spotify.com")!
+        case .soundcloud: URL(string: "https://soundcloud.com")!
         }
     }
 
@@ -31,6 +32,7 @@ enum WebImportSite: Sendable {
         case .tuneMyMusic: "TuneMyMusic"
         case .youtubeMusic: "YouTube Music"
         case .spotify: "Spotify"
+        case .soundcloud: "SoundCloud"
         }
     }
 
@@ -42,6 +44,7 @@ enum WebImportSite: Sendable {
         switch self {
         case .exportify: "Exportify is a free third-party tool; Backroom only receives the file you export."
         case .tuneMyMusic: "TuneMyMusic is a third-party tool; Backroom only receives the file you export."
+        case .soundcloud: "Sign in on SoundCloud's own page. Backroom then reads your likes and playlists once, on this phone only, and forgets the sign-in when this closes."
         case .spotify: "Sign in on Spotify's own page. Backroom then reads your playlists and liked songs once, on this phone only, and forgets the sign-in when this closes."
         case .youtubeMusic: "Sign in on YouTube Music's own page. Backroom then reads your playlists and liked songs once, on this phone only, and forgets the sign-in when this closes."
         }
@@ -102,7 +105,12 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
                 "Or tap Import from Deezer and export your playlists to a file on TuneMyMusic's page (free up to 500 tracks). Backroom catches the file and starts the import.",
                 "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
             ]
-        case .tidal, .amazonMusic, .soundcloud:
+        case .soundcloud:
+            [
+                "Tap Import from SoundCloud and sign in on its page. Backroom reads your likes and playlists by itself and starts the import.",
+                "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
+            ]
+        case .tidal, .amazonMusic:
             [
                 "Tap Import from \(rawValue), sign in to \(rawValue) on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
                 "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
@@ -115,6 +123,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         case .spotify: .spotify
         case .appleMusic: nil
         case .youtubeMusic: .youtubeMusic
+        case .soundcloud: .soundcloud
         default: .tuneMyMusic
         }
     }

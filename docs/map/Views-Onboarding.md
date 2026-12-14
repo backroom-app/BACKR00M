@@ -434,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### configure (2 types)
 
 - AppTips: `Views/Onboarding/Tips.swift:221`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:44`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:95`
 
 ### current (18 types)
 
@@ -572,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (9 types)
+### next (10 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -580,6 +580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
+- SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
 - TourController: `Views/Onboarding/Tour.swift:116`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
@@ -658,7 +659,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:79`
+- ImportService: `Core/Import/LibraryImportFile.swift:82`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### symbol (3 types)
