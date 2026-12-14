@@ -63,21 +63,17 @@ struct SocialRecapReveal: View {
                 }
                 .buttonStyle(.glassPill)
             }
-            if let hint {
-                Text(hint).font(.footnote).foregroundStyle(.white.opacity(0.7))
+            if !revealed {
+                Text("Tap to reveal").font(.footnote).foregroundStyle(.white.opacity(0.7))
+            } else if page < SocialRecapPage.allCases.count - 1 {
+                Image(icon: "chevron.up")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.white.opacity(0.7))
+                    .accessibilityLabel("Swipe up for more")
             }
         }
         .padding(.horizontal, TileGrid.inset)
         .padding(.bottom, Design.Space.l)
-    }
-
-    private var hint: String? {
-        guard revealed else { return "Tap to reveal" }
-        switch SocialRecapPage(rawValue: page) ?? .album {
-        case .album: return "Swipe up for your top tracks"
-        case .tracks: return "Swipe up for your top artists"
-        case .artists: return nil
-        }
     }
 }
 
