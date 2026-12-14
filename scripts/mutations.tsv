@@ -579,3 +579,4 @@ Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() 
 Backroom/Core/History/PlaySessions.swift	titles[session.id] = HistoryText.day(session.start, calendar: calendar)	titles[session.id] = session.header?.origin?.name ?? HistoryText.day(session.start, calendar: calendar)	HistorySessionsTests	owner: session title is its date, not its album
 Backroom/Core/History/PlaySessions.swift	counts[key, default: 0] += 1	counts[key, default: 0] = 1	SessionCoverTests	owner: session picture is the most-played album
 Backroom/Core/History/PlaySessions.swift	if key.places, let header = session.header	if let header = session.header	SessionPlacesTests	session places only with the Name Sessions by Place switch on
+Backroom/Core/Stats/WeeklyRecapCard.swift	now < due else { return .ready }	now <= first else { return .ready }	WeeklyRecapCardTests	owner: the recap is ready only after a full week
