@@ -17,6 +17,8 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 ## Timeline
 - A floating glass bar at the bottom. Scrubbing it draws the path forward or back from the start or the end.
 - The range is the past month by default. An arrow picker above it (like Stats' range picker) switches to past year or all time. Not a paid feature.
+- The timeline's right end is now (live): the path keeps drawing as you move.
+- No music playing: the path still draws from GPS, as a thin grey dashed line ("no music"). It is never filled with the last thing you played, whether the gap is an hour or a month.
 - Overlapping paths: the days being scrubbed to are drawn on top, so a one-off trip stands out from routine routes.
 
 ## Speeding marks (a toggle, off by default)
