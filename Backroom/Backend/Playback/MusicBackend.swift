@@ -67,7 +67,6 @@ final class MusicBackend {
     }
 
     func warmUp() async {
-        LibraryScanner.ensureVisibleFolder()
         ModuleRegistry.shared.warmUp()
         await scrobbleService.flushCache()
         player.warmPreloads()

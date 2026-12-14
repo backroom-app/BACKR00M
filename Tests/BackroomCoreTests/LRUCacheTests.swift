@@ -64,4 +64,45 @@ struct LRUCacheTests {
         cache.set(4, for: "c", cost: 4)
         #expect(cache.peek("a") == nil && cache.count == 2, "the cache still drops the oldest once it really is over its cost")
     }
+
+    @Test func setTellsWhichKeysWereEvicted() {
+        var cache = LRUCache<String, Int>(limit: 2)
+        let first = cache.set(1, for: "a")
+        #expect(first.isEmpty, "a write that fits evicts nothing")
+        cache.set(2, for: "b")
+        let over = cache.set(3, for: "c")
+        #expect(over == ["a"], "a write past the limit names the key it evicted")
+        let again = cache.set(4, for: "c")
+        #expect(again.isEmpty, "rewriting a held key evicts nothing")
+    }
+
+    @Test func setNamesEveryEvictedKeyByCost() {
+        var cache = LRUCache<String, Int>(limit: 100, costLimit: 10)
+        cache.set(1, for: "a", cost: 4)
+        cache.set(2, for: "b", cost: 4)
+        let room = cache.set(3, for: "c", cost: 9)
+        #expect(Set(room) == ["a", "b"], "every key dropped to make room is named")
+        let big = cache.set(9, for: "big", cost: 11)
+        #expect(big == ["c", "big"], "a value over the whole limit is named as evicted too")
+    }
+
+    @Test func clearWhenFullNamesEverythingItDropped() {
+        var cache = LRUCache<String, Int>(limit: 2, eviction: .everything)
+        cache.set(1, for: "a")
+        cache.set(2, for: "b")
+        let dropped = cache.set(3, for: "c")
+        #expect(Set(dropped) == ["a", "b"], "a clear-when-full cache names every key it dropped, not the new one")
+    }
+
+    @Test func removalsTellWhatLeft() {
+        var cache = LRUCache<String, Int>(limit: 10)
+        cache.set(1, for: "a")
+        cache.set(2, for: "b")
+        let held = cache.removeValue(forKey: "a")
+        #expect(held, "removing a held key says it left")
+        let missing = cache.removeValue(forKey: "a")
+        #expect(!missing, "removing a missing key says nothing left")
+        let filtered = cache.removeAll(where: { key, _ in key == "b" })
+        #expect(filtered == ["b"], "a filtered removal names the keys it removed")
+    }
 }

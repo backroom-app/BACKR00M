@@ -78,8 +78,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
-- LibraryFiles: `Backend/State/LibraryState.swift:777`
-- LibraryState: `Backend/State/LibraryState.swift:828`
+- LibraryFiles: `Backend/State/LibraryState.swift:781`
+- LibraryState: `Backend/State/LibraryState.swift:854`
 
 ### archiveCount (2 types)
 
@@ -89,13 +89,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archived (2 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:80`
-- LibraryFiles: `Backend/State/LibraryState.swift:780`
+- LibraryFiles: `Backend/State/LibraryState.swift:784`
 
 ### automatic (3 types)
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:527`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:538`
 
 ### bitrate (3 types)
 
@@ -152,7 +152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:56`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:88`
 
-### groups (7 types)
+### groups (8 types)
 
 - AlbumSection: `Backend/Models/Models.swift:146`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
@@ -161,6 +161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
 
 ### ids (5 types)
 
@@ -177,14 +178,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:6`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:11`
 
-### keep (6 types)
+### keep (8 types)
 
-- Covers: `Backend/Artwork/Covers.swift:162`, `Backend/Artwork/Covers.swift:170`
+- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
 ### keeping (2 types)
 

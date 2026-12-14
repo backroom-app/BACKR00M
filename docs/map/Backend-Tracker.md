@@ -1,14 +1,15 @@
 # Backend-Tracker
 
-Folder `Backroom/Backend/Tracker`: 2 files, 1 types, 1 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Tracker`: 3 files, 3 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Downloads (1), Core-Search (1), Core-Shared (1), Core-Support (1).
+Uses types from: Backend-Store (2), Core-Downloads (1), Core-Search (1), Core-Shared (1), Core-Support (1).
 
-Its types are used from: Views-Trackers (1).
+Its types are used from: Views-Trackers (3).
 
 ## Files
 
 - `Backend/Tracker/TrackerArtistMatch.swift`: TrackerArtistMatch
+- `Backend/Tracker/TrackerLinks.swift`: TrackerLinks, TrackerLinks.Saved
 - `Backend/Tracker/TrackerRules.swift`: TrackerRules (extension)
 
 ## Types
@@ -22,6 +23,31 @@ Used by 1 files: `Views/Trackers/TrackerArtistPhotos.swift` 1
 Uses: CatalogMerge, Design.Artist
 
 - `static func pick(_ name: String, in artists: [Artist]) -> Artist?` (Backend/Tracker/TrackerArtistMatch.swift:7)
+
+### TrackerLinks (enum)
+
+Declared: `Backend/Tracker/TrackerLinks.swift:4`
+
+Used by 2 files: `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/TrackerSongs.swift` 2
+
+Uses: Store, StorePolicy
+
+- `static func saved(for artistID: String) async -> Saved` (Backend/Tracker/TrackerLinks.swift:21)
+- `static func keep(resolved: [String: URL], failed: Set<String>, for artistID: String) async` (Backend/Tracker/TrackerLinks.swift:26)
+- `static func forget(_ artistID: String) async` (Backend/Tracker/TrackerLinks.swift:31)
+
+### TrackerLinks.Saved (struct)
+
+Declared: `Backend/Tracker/TrackerLinks.swift:5`
+
+Used by: not traced (another type has the same name).
+
+Uses: Store, StorePolicy
+
+- `var resolved: [String: String]` (Backend/Tracker/TrackerLinks.swift:6)
+- `var failed: [String]` (Backend/Tracker/TrackerLinks.swift:7)
+- `var urls: [String: URL]` (Backend/Tracker/TrackerLinks.swift:9)
+- `var failedIDs: Set<String>` (Backend/Tracker/TrackerLinks.swift:10)
 
 ## Extensions here of types from elsewhere
 
@@ -41,6 +67,37 @@ Extended in: `Backend/Tracker/TrackerRules.swift:4`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### failed (6 types)
+
+- CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
+- LibraryImport: `Core/Library/LibraryArchive.swift:37`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
+
+### forget (8 types)
+
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
+
+### keep (8 types)
+
+- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
+- ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
+- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
+
 ### keeps (2 types)
 
 - SessionTracker: `Core/History/ListeningSession.swift:117`
@@ -53,6 +110,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind: `Core/Create/SocialSongFind.swift:59`
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
+
+### resolved (4 types)
+
+- AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:102`, `Backend/Search/AlbumFactsStore.swift:106`
+- CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:9`
+- PrivateSymbol: `Backend/Support/PrivateSymbol.swift:20`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:6`
+
+### saved (11 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
+- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
+- FreezeLog: `Debug/FreezeLog.swift:66`
+- Lantern.Mark: `Backend/Support/Lantern.swift:47`
+- LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:53`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
+- SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### subtitle (18 types)
 
