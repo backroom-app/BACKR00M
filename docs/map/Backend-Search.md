@@ -1352,9 +1352,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineArtist: `Backend/Search/SearchProvider.swift:97`
 - OnlineVideo: `Backend/Search/SearchProvider.swift:107`
 
-### rank (5 types)
+### rank (6 types)
 
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:13`
 - SearchService: `Backend/Search/SearchService.swift:775`
 - SocialChartRow: `Views/Social/SocialProfile.swift:689`
 - SocialRank: `Views/Social/SocialProfile.swift:679`

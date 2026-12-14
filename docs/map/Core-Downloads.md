@@ -1,15 +1,16 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 4 files, 12 types, 32 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 5 files, 14 types, 37 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Downloads (8), Views-Album (5), Backend-Library (4), Backend-State (3), Views-QueueTab (2), Core-SongState (1).
+Its types are used from: Backend-Downloads (8), Views-Album (5), Backend-Library (4), Backend-State (3), Views-QueueTab (3), Core-SongState (1).
 
 ## Files
 
 - `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadedVideos, TrackDownloadStatus
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
+- `Core/Downloads/DownloadJobRows.swift`: DownloadJobRows, DownloadJobRows.Row
 - `Core/Downloads/DownloadPlan.swift`: DownloadFailure, DownloadFailure.Kind, DownloadPlan, DownloadResume
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
 
@@ -83,11 +84,34 @@ Uses: DownloadPlan, DownloadResume, MediaItem, Notice
 
 Cases: notFound, outOfSpace
 
+### DownloadJobRows (enum)
+
+Declared: `Core/Downloads/DownloadJobRows.swift:5`
+
+Used by 1 files: `Views/QueueTab/QueueTabView.swift` 1
+
+Uses: DownloadJobSnapshot
+
+- `static let finishedShown` (Core/Downloads/DownloadJobRows.swift:11)
+- `static func rank(_ job: DownloadJobSnapshot) -> Int` (Core/Downloads/DownloadJobRows.swift:13)
+- `static func shown(_ jobs: [String: DownloadJobSnapshot], title: (String) -> String) -> [Row]` (Core/Downloads/DownloadJobRows.swift:18)
+
+### DownloadJobRows.Row (struct)
+
+Declared: `Core/Downloads/DownloadJobRows.swift:6`
+
+Used by: not traced (another type has the same name).
+
+Uses: DownloadJobSnapshot
+
+- `let id: String` (Core/Downloads/DownloadJobRows.swift:7)
+- `let job: DownloadJobSnapshot` (Core/Downloads/DownloadJobRows.swift:8)
+
 ### DownloadJobSnapshot (struct)
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
-Used by 5 files: `Backend/Downloads/Downloads.swift` 4, `Backend/State/LibraryMirrors.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateFiles.swift` 1, `Views/QueueTab/QueueTabView.swift` 3
+Used by 6 files: `Backend/Downloads/Downloads.swift` 4, `Backend/State/LibraryMirrors.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateFiles.swift` 1, `Core/Downloads/DownloadJobRows.swift` 3, `Views/QueueTab/QueueTabView.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadFailure, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -305,7 +329,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
-### shown (24 types)
+### rank (6 types)
+
+- CoverShade: `Core/Library/AlbumOrder.swift:71`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:13`
+- SearchService: `Backend/Search/SearchService.swift:775`
+- SocialChartRow: `Views/Social/SocialProfile.swift:689`
+- SocialRank: `Views/Social/SocialProfile.swift:679`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
+
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -314,6 +347,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
