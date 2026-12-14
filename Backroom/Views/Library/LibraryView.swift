@@ -111,7 +111,7 @@ private struct LibraryToastBar: View {
 
 struct HomeScrollFade: ViewModifier {
     let place: HomeScroll
-    static let trigger: CGFloat = 4
+    static let trigger = Design.Library.homeFadeTrigger
     static let seconds = 0.15
 
     func body(content: Content) -> some View {
