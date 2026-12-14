@@ -32,6 +32,7 @@ enum PlaySessions {
         let key: Key
         let sessions: [PlaySession<Play>]
         let titles: [String: String]
+        let places: [String: String]
         let continued: [String: String]
         let heads: [String: Date]
         let currentID: String?
@@ -44,6 +45,7 @@ enum PlaySessions {
         let shown = order(filter(grouped, artist: key.artist), by: key.order)
         let byID = Dictionary(all.map { ($0.id, $0) }) { first, _ in first }
         var titles: [String: String] = [:]
+        let places: [String: String] = [:]
         var continued: [String: String] = [:]
         for session in shown {
             titles[session.id] = HistoryText.day(session.start, calendar: calendar)
@@ -52,7 +54,7 @@ enum PlaySessions {
                 continued[session.id] = line
             }
         }
-        return Listing(key: key, sessions: shown, titles: titles, continued: continued,
+        return Listing(key: key, sessions: shown, titles: titles, places: places, continued: continued,
                        heads: dayHeads(shown, order: key.order, calendar: calendar),
                        currentID: key.current?.id.uuidString)
     }
