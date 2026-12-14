@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Lyrics`: 5 files, 12 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (6), Backend-Store (4), Backend-SavedData (3), Backend-Settings (3), Core-Lyrics (3), Backend-Playback (2), Backend-Work (2), Core-Shared (2), Backend-Artwork (1), Backend-Library (1), Backend-Modules (1), Backend-State (1), Backend-Support (1), Core-Modules (1), Debug (1), Views-Shared (1).
+Uses types from: Core-Models (6), Backend-Store (4), Backend-Settings (3), Core-Lyrics (3), Backend-Playback (2), Backend-SavedData (2), Backend-Work (2), Core-Shared (2), Backend-Artwork (1), Backend-Library (1), Backend-Modules (1), Backend-State (1), Backend-Support (1), Core-Modules (1), Debug (1), Views-Shared (1).
 
 Its types are used from: Views-Lyrics (5), Backend-Playback (2), App (1), Backend-Artwork (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-Library (1), Backend-Modules (1), Views-MCUIHost (1), Views-NowPlaying (1), Views-Search (1), Vitrine (1).
 
@@ -39,7 +39,7 @@ Declared: `Backend/Lyrics/LyricsService.swift:4`
 
 Used by: no other file.
 
-Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService, LyricsService.Availability, LyricsService.GeniusMeanings, LyricsService.GeniusMeanings.Referent, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
+Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService, LyricsService.Availability, LyricsService.GeniusMeanings, LyricsService.GeniusMeanings.Referent, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
 - `let track: MediaItem` (Backend/Lyrics/LyricsService.swift:5)
 - `let lines: [String]` (Backend/Lyrics/LyricsService.swift:6)
@@ -90,7 +90,7 @@ Declared: `Backend/Lyrics/LyricsService.swift:10`
 
 Used by 13 files: `App/BackroomApp.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/AudioFiles/SilenceTrimmer.swift` 2, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricFileRead.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 3, `Views/Lyrics/AttachLyricsSheet.swift` 4, `Views/Lyrics/LyricsPane.swift` 13, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 3, `Views/Search/SearchView.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
-Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
+Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
 - `static let availability` (Backend/Lyrics/LyricsService.swift:29)
 - `static func lyrics(for track: MediaItem, onUpdate: ((Lyrics?) -> Void)? = nil) async -> Lyrics?` (Backend/Lyrics/LyricsService.swift:36)
@@ -125,7 +125,7 @@ Declared: `Backend/Lyrics/LyricsService.swift:25`
 
 Used by 1 files: `Views/MCUIHost/MCUIFeed.swift` 1
 
-Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.GeniusMeanings, LyricsService.GeniusMeanings.Referent, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
+Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.GeniusMeanings, LyricsService.GeniusMeanings.Referent, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
 - `private(set) var revision` (Backend/Lyrics/LyricsService.swift:26)
 
@@ -135,7 +135,7 @@ Declared: `Backend/Lyrics/LyricsService.swift:522`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.Availability, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
+Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.Availability, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
 - `static func annotated(_ lyrics: Lyrics, for track: MediaItem) async -> Lyrics?` (Backend/Lyrics/LyricsService.swift:536)
 - `nonisolated static func apply(_ referents: [Referent], to lyrics: Lyrics) -> Lyrics` (Backend/Lyrics/LyricsService.swift:575)
@@ -146,7 +146,7 @@ Declared: `Backend/Lyrics/LyricsService.swift:523`
 
 Used by: no other file.
 
-Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.Availability, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedFolder, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
+Uses: Activity, DatabaseStore, FileDefaults, LRCParser, LibraryState, LyricFileRead, LyricIndexEntry, LyricLine, LyricLookup, LyricOutcome, LyricSidecar, LyricsService.Availability, MediaItem, ModSettings, ModuleRank, ModuleRegistry, SavedFile, SavedMoveLog, Store, StoreLookup, StorePolicy, TTMLParser, TagLyrics, TouchLog, Work
 
 - `let fragment: String` (Backend/Lyrics/LyricsService.swift:524)
 - `let meaning: String` (Backend/Lyrics/LyricsService.swift:525)
@@ -274,7 +274,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:40`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:56`
 

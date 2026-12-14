@@ -1677,7 +1677,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### addToLibrary (2 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:453`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:452`
 - NativeDotsMenu: `Views/Shared/NativeDotsMenu.swift:15`
 
 ### art (4 types)
@@ -2181,7 +2181,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:65`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -2512,8 +2512,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:94`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:111`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:140`
 
 ### scale (2 types)
 
@@ -2812,8 +2812,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/SavedData/SavedFile.swift:90`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:107`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:35`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`

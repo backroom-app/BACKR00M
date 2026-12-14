@@ -8,7 +8,7 @@ final class HistoryChunks<Entry: Codable & Sendable & Equatable> {
     private var landing: [String: Task<Void, Never>] = [:]
 
     init(directory: URL) {
-        folder = SavedFolder(directory: directory)
+        folder = SavedFolder<[String: Entry]>(directory: directory)
     }
 
     func peek(_ file: String) -> [String: Entry]? {
@@ -65,7 +65,7 @@ final class HistoryChunks<Entry: Codable & Sendable & Equatable> {
         replace(file, with: [:])
     }
 
-    private func land(_ file: String, _ read: SavedFolder<[String: Entry]>.Read) {
+    private func land(_ file: String, _ read: SavedFolderRead<[String: Entry]>) {
         landing[file] = nil
         guard cached[file] == nil else { return }
         var payload: [String: Entry] = [:]

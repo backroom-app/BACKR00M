@@ -435,7 +435,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:40`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:56`
 
@@ -453,7 +453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:148`
 - Shelf: `Backend/Store/Cache.swift:322`, `Backend/Store/Cache.swift:326`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 

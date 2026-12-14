@@ -4,7 +4,7 @@ tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT
 app=$PWD/Backroom
 fail=0
 store=$app/Backend/Search/AlbumFactsStore.swift
-grep -v '^import os$' $app/Backend/SavedData/SavedFile.swift > $tmpdir/SavedFile.swift
+grep -vE '^import os$|^typealias SavedFolder<' $app/Backend/SavedData/SavedFile.swift > $tmpdir/SavedFile.swift
 { print -r -- 'import Foundation'; sed -n '/^final class FileDefaults/,/^}$/p' $app/Backend/Settings/FileDefaults.swift } > $tmpdir/FileDefaults.swift
 {
   print -r -- 'import Foundation'

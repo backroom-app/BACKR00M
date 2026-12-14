@@ -1906,7 +1906,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:148`
 - Shelf: `Backend/Store/Cache.swift:322`, `Backend/Store/Cache.swift:326`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
@@ -2120,8 +2120,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/SavedData/SavedFile.swift:90`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:107`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:35`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
