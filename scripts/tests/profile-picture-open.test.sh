@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-open=Backroom/Views/Social/SocialPictureOpen.swift
+open=$app/Views/Social/SocialPictureOpen.swift
 if [[ ! -f $open ]] || ! grep -q 'SocialAvatar(person: shown.person, side: Design.Social.pictureOpenSide)' $open; then
   print -r -- "FAIL tapping the picture on someone's profile opens it at Now Playing's art size (Design.Social.pictureOpenSide), not full screen (owner, Dec 14)"
   fail=1
