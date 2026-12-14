@@ -850,7 +850,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOrder: `Core/Library/AlbumOrder.swift:127`, `Views/Library/LibraryAlbumOrdering.swift:5`, `Views/Library/LibraryAlbumOrdering.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:30`
 
-### artist (22 types)
+### artist (23 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -861,6 +861,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -1022,7 +1023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:271`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
-- SocialProfile: `Views/Social/SocialSample.swift:118`
+- SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### filePath (2 types)
@@ -1117,7 +1118,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:100`
+- SocialPlay: `Views/Social/SocialSample.swift:101`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
@@ -1163,7 +1164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (13 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
@@ -1281,7 +1282,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
-- SocialChartSong: `Views/Social/SocialSample.swift:146`
+- SocialChartSong: `Views/Social/SocialSample.swift:147`
 
 ### moved (7 types)
 
@@ -1393,11 +1394,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Create: `Core/Shared/Design.swift:188`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:5`
 
-### plan (3 types)
+### plan (4 types)
 
 - CleanPlanner: `Core/Clean/CleanPlan.swift:42`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
 ### playedAt (2 types)
 
@@ -1421,15 +1423,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 
-### plays (10 types)
+### plays (11 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:26`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:148`
-- SocialListener: `Views/Social/SocialSample.swift:154`
+- SocialChartSong: `Views/Social/SocialSample.swift:149`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialRecap: `Views/Social/SocialSample.swift:76`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:59`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
@@ -1611,7 +1614,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialListener: `Views/Social/SocialSample.swift:157`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 

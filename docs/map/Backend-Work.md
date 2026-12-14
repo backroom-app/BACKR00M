@@ -199,6 +199,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### write (3 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:229`, `Backend/SavedData/AppDataRegistry.swift:289`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:230`, `Backend/SavedData/AppDataRegistry.swift:290`
 - StoreDisk: `Backend/Store/StoreDisk.swift:32`
 - Work.Lane: `Backend/Work/Work.swift:39`
