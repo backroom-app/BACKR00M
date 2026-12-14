@@ -178,14 +178,13 @@ struct SocialRecapPodium: View {
         let medal = SocialMedal.colors[rank]
         return VStack(spacing: Design.Space.xs) {
             ArtistPhotoView(name: artist.name, size: side)
-                .padding(Design.Space.xs)
-                .background(medal, in: RoundedRectangle(cornerRadius: Picture.ring(around: side, padding: Design.Space.xs, .person), style: .continuous))
                 .overlay(alignment: .bottom) {
                     Text("\(rank + 1)")
                         .font(.headline.weight(.black))
-                        .foregroundStyle(SocialMedal.stage)
+                        .foregroundStyle(.white)
                         .frame(width: Design.Social.podiumBadge, height: Design.Social.podiumBadge)
-                        .background(Circle().fill(medal))
+                        .background(Circle().fill(SocialMedal.stage))
+                        .overlay(Circle().strokeBorder(medal, lineWidth: Design.Social.podiumBadgeBorder))
                         .alignmentGuide(.bottom) { $0[.bottom] - 14 }
                 }
                 .padding(.bottom, Design.Social.podiumMedalBottom)
