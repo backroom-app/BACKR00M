@@ -29,7 +29,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-Create](Backend-Create.md) | `Backroom/Backend/Create` | 4 | 26 | 156 | CreateService, SocialFriends, OwnAvatar, AccountStorage, CleanMapRow, SocialSongFinder |
 | [Backend-Downloads](Backend-Downloads.md) | `Backroom/Backend/Downloads` | 3 | 4 | 35 | AlbumDownloads, AutoLibraryDownloader, OwnCopies |
 | [Backend-Duplicates](Backend-Duplicates.md) | `Backroom/Backend/Duplicates` | 2 | 3 | 24 | DuplicateLibrary, SongCopies |
-| [Backend-History](Backend-History.md) | `Backroom/Backend/History` | 10 | 19 | 142 | HistoryStore, PlayHistory, PlaylistDiff, SessionRecorder, HistoryHash, LibraryLedger |
+| [Backend-History](Backend-History.md) | `Backroom/Backend/History` | 11 | 20 | 144 | HistoryStore, PlayHistory, PlaylistDiff, SessionRecorder, HistoryHash, LibraryLedger |
 | [Backend-Import](Backend-Import.md) | `Backroom/Backend/Import` | 2 | 4 | 13 | ImportAppIcons, LibraryImporter |
 | [Backend-LastFM](Backend-LastFM.md) | `Backroom/Backend/LastFM` | 3 | 8 | 41 | LastFMClient, LastFMSettings, ScrobbleService, FMResponse |
 | [Backend-Library](Backend-Library.md) | `Backroom/Backend/Library` | 16 | 35 | 343 | LocalAlbum, DatabaseStore, OfflineDownloadManager, MediaLibrary, PlaylistStore, LibraryScanner |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-461 files, 1370 types, 7427 members, 767 names declared in several places.
+462 files, 1371 types, 7429 members, 767 names declared in several places.
 
 ## Same name in several places, most first
 
