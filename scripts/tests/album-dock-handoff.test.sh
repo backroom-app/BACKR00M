@@ -11,5 +11,6 @@ print -r -- "$layer" | grep -q "!dockLanded" || { print "FAIL the flying copies 
 sed -n '/private var dockedWheelItems/,/^    }/p' $detail | grep -q "sharedBackgroundVisibility(dockLanded" || { print "FAIL the docked glass is not tied to landing"; fail=1 }
 sed -n '/private func docked</,/^    }/p' $detail | grep -q "hiddenUntil(dockLanded)" || { print "FAIL the docked content is not tied to landing"; fail=1 }
 sed -n '/private var headerTrailingMenu/,/^    }/p' $detail | grep -q "dockLanded" && { print "FAIL the Share and More group changes with landing: the toolbar items must not change after the buttons land"; fail=1 }
+sed -n '/private func updateWheelDock/,/^    }/p' $detail | grep -c "disablesAnimations" | grep -qx 2 || { print "FAIL docking or undocking animates the toolbar items in (the Share and More group and the glass pop in with the system zoom)"; fail=1 }
 [[ $fail -eq 0 ]] || exit 1
 print "ok"
