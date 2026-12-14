@@ -4,6 +4,7 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 
 ## Opening it
 - A map icon in the toolbar opens a full-screen map with floating Liquid Glass controls.
+- Its top bar: Back, the title, and a "..." menu (not a gear: the gear is only for Settings on the 5 main tabs' top screens). The "..." menu holds the map's own options: colour by Artist/Album, speeding marks on/off with the fixed speed, and the speed-limit packs.
 
 ## The path
 - The path is everywhere you went, from the phone's own location (CoreLocation). A VPN doesn't affect it.
