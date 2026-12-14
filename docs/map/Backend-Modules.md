@@ -283,7 +283,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### albumArtistName (5 types)
 
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:90`
+- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:87`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:26`
 - FileTags: `Core/Library/FileTags.swift:7`
 - MediaItem: `Core/Models/MusicModels.swift:27`
@@ -303,7 +303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artistName (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:70`
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:86`
 - ArtistStats: `Core/Stats/PlayStats.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
 - FileTags: `Core/Library/FileTags.swift:5`
@@ -512,7 +512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:232`
-- LibraryState: `Backend/State/LibraryState.swift:910`
+- LibraryState: `Backend/State/LibraryState.swift:905`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -555,8 +555,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### search (8 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
-- LibraryFiles: `Backend/State/LibraryState.swift:796`
-- LibraryState: `Backend/State/LibraryState.swift:961`
+- LibraryFiles: `Backend/State/LibraryState.swift:791`
+- LibraryState: `Backend/State/LibraryState.swift:956`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`

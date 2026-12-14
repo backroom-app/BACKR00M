@@ -26,20 +26,17 @@ struct LocalArtistSections: Equatable, Sendable, Codable {
     let sections: [LocalArtistSection]
     let albums: [String: AlbumMatch]
 
-    static func build(artist: String, lookup: LibraryArtistLookup, index: ArtistSongIndex,
+    static func build(artist: String, found: [(song: MediaItem, album: LocalAlbum)],
                       version: Int) -> LocalArtistSections {
-        let found = index.songs(by: artist, primary: ArtistCredits.primary(artist))
         var matches: [String: AlbumMatch] = [:]
-        var lastOwner: Int?
-        for position in found where lookup.albumOfSong[position] != lastOwner {
-            let owner = lookup.albumOfSong[position]
-            lastOwner = owner
-            let album = lookup.albums[owner]
+        var lastOwner: String?
+        for (_, album) in found where album.id != lastOwner {
+            lastOwner = album.id
             if matches[album.title] == nil {
                 matches[album.title] = AlbumMatch(id: album.id, group: ArtistAlbumGroup.of(album, artist: artist))
             }
         }
-        let tracks = found.map { lookup.songs[$0] }
+        let tracks = found.map(\.song)
         return LocalArtistSections(version: version, tracks: tracks,
                                    sections: sections(from: tracks, albums: matches), albums: matches)
     }
@@ -150,11 +147,6 @@ struct LibraryArtistLookup: Sendable {
         named = ArtistSongIndex.positions(of: libraryArtists)
     }
 
-    @MainActor
-    static func make(_ state: LibraryState) -> LibraryArtistLookup {
-        LibraryArtistLookup(albums: state.albumIDs.compactMap { state.album($0) }) { state.song($0.id) }
-    }
-
     func matchIndex() -> ArtistSongIndex {
         ArtistSongIndex(songs.indices.map {
             ArtistSongIndex.Song(libraryArtist: libraryArtists[$0], artistName: songs[$0].artistName,
@@ -185,9 +177,7 @@ enum LocalArtistSectionsCache {
         let id = key(artist, version, "")
         if let hit = store.cached(id).value { return hit }
         let started = CFAbsoluteTimeGetCurrent()
-        let memo = LibraryListsMemo.shared
-        let built = LocalArtistSections.build(artist: artist, lookup: memo.artistLookup(state),
-                                              index: memo.artistIndex(state), version: version)
+        let built = LocalArtistSections.build(artist: artist, found: state.songs(creditedTo: artist), version: version)
         store.put(built, for: id)
         log(built, started, cached: false)
         return built
@@ -205,10 +195,9 @@ enum LocalArtistSectionsCache {
             log(hit, started, cached: true)
             return hit
         }
-        let lookup = LibraryListsMemo.shared.artistLookup(state)
-        let index = LibraryListsMemo.shared.artistIndex(state)
+        let found = state.songs(creditedTo: artist)
         let built = await Work.background {
-            LocalArtistSections.build(artist: artist, lookup: lookup, index: index, version: version)
+            LocalArtistSections.build(artist: artist, found: found, version: version)
         }
         store.put(built, for: id)
         log(built, started, cached: false)

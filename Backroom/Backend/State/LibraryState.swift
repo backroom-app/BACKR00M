@@ -330,11 +330,6 @@ final class LibraryState {
         favorites.contains(FavoritesStore.stableKey(songID))
     }
 
-    var recentAlbums: [LocalAlbum] {
-        let list = albumIDs.compactMap { albums[$0] }
-        return LibraryLists.newestFirst(list) { $0.tracks }.map { list[$0] }
-    }
-
     var favoriteSongs: [MediaItem] {
         var listed = Set<String>()
         var result: [MediaItem] = []
