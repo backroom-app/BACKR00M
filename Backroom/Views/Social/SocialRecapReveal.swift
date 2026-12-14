@@ -59,7 +59,7 @@ struct SocialRecapReveal: View {
         VStack(spacing: Design.Space.l) {
             if revealed {
                 ShareLink(item: ShareText.card(recap.song.title, recap.song.artist)) {
-                    Text("Share").frame(maxWidth: .infinity)
+                    Label("Share", icon: "square.and.arrow.up").frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassPill)
             }
