@@ -866,8 +866,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
 - SocialSong: `Views/Social/SocialSample.swift:20`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
@@ -1257,7 +1257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QualityTip: `Views/Onboarding/Tips.swift:93`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
-- SocialMessageRow: `Views/Social/SocialChatPage.swift:135`
+- SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
 - TourStep: `Views/Onboarding/Tour.swift:34`
@@ -1314,7 +1314,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
-- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
@@ -1437,9 +1437,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:71`
 - DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:36`
 - SearchService: `Backend/Search/SearchService.swift:775`
-- SocialChartRow: `Views/Social/SocialProfile.swift:689`
-- SocialRank: `Views/Social/SocialProfile.swift:679`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
+- SocialChartRow: `Views/Social/SocialProfile.swift:693`
+- SocialRank: `Views/Social/SocialProfile.swift:683`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:745`
 
 ### rebased (3 types)
 
@@ -1552,7 +1552,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:675`
+- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
 - SongComments: `Views/NowPlaying/SongComments.swift:98`
 - SongRow: `Views/Album/AlbumSongRow.swift:10`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
@@ -1571,7 +1571,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
-- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- InitialLetter: `Core/Shared/InitialLetter.swift:11`
 - ItemDelta: `Core/History/HistoryModels.swift:21`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
@@ -1611,7 +1611,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
-- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialChips: `Views/Social/SocialProfile.swift:866`
 - SocialListener: `Views/Social/SocialSample.swift:153`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
@@ -1713,7 +1713,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:369`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:356`
 - StorePolicy: `Backend/Store/Cache.swift:13`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:4`
 
