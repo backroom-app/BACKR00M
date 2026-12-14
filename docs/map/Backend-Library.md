@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Library`: 16 files, 35 types, 342 members (not private)
 
 Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (12), Backend-Work (11), Core-Models (8), Backend-Artwork (7), Core-Stats (7), Backend-Albums (6), Core-Shared (6), Backend-Downloads (5), Backend-Playback (5), Core-Albums (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (14), Backend-State (13), Backend-Downloads (11), Views-Library (8), Backend-Artwork (6), Backend-Albums (4), Backend-History (4), Backend-Search (4), Views-QueueTab (4), Backend-Support (3), Debug (3), Views-NowPlaying (3), Backend-Create (2), Backend-Playback (2), Backend-SavedData (2), Views-Artist (2), Views-Settings (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1).
+Its types are used from: Views-Album (14), Backend-State (13), Backend-Downloads (11), Views-Library (8), Backend-Artwork (6), Backend-Albums (4), Backend-History (4), Backend-Search (4), Backend-Support (3), Debug (3), Views-NowPlaying (3), Backend-Create (2), Backend-Playback (2), Backend-SavedData (2), Views-Artist (2), Views-QueueTab (2), Views-Settings (2), App (1), Backend-Clean (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1).
 
 ## Files
 
@@ -492,7 +492,7 @@ Uses: DatabaseStore, LibraryScanner, MainQueueFilePresenter, MediaLibrary, Music
 
 Declared: `Backend/Library/OfflineDownloadManager.swift:24`
 
-Used by 5 files: `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Downloads/Downloads.swift` 24, `Backend/Downloads/DownloadsForOthers.swift` 5, `Backend/Downloads/OwnCopies.swift` 10, `Views/QueueTab/QueueTabView.swift` 4
+Used by 4 files: `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Downloads/Downloads.swift` 24, `Backend/Downloads/DownloadsForOthers.swift` 5, `Backend/Downloads/OwnCopies.swift` 10
 
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
@@ -568,7 +568,7 @@ Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, Database
 
 Declared: `Backend/Library/OfflineDownloadManager.swift:27`
 
-Used by 2 files: `Backend/Downloads/Downloads.swift` 1, `Views/QueueTab/QueueTabView.swift` 3
+Used by 1 files: `Backend/Downloads/Downloads.swift` 1
 
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 

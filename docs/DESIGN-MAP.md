@@ -1359,16 +1359,16 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **QueueTabView** (`QueueTab/QueueTabView.swift`)
 
-- padding 8: `Design.Space.m` (line 25)
-- padding 60: `Design.Page.barRoom` (line 26)
-- spacing 14: `Design.QueueTab.queueSectionGap` (line 55)
-- spacing 28: `Design.QueueTab.queueStorageStatGap` (line 57)
-- padding 40: `Design.QueueTab.queueTabViewLeadingPadding` (line 73)
-- spacing 4: `Design.Space.xs` (line 142)
-- spacing 4: `Design.Space.xs` (line 158)
-- spacing 14: `Design.QueueTab.queueSectionGap` (line 181)
-- spacing 12: `Design.Space.l` (line 183)
-- spacing 4: `Design.Space.xs` (line 215)
+- padding 8: `Design.Space.m` (line 24)
+- padding 60: `Design.Page.barRoom` (line 25)
+- spacing 14: `Design.QueueTab.queueSectionGap` (line 54)
+- spacing 28: `Design.QueueTab.queueStorageStatGap` (line 56)
+- padding 40: `Design.QueueTab.queueTabViewLeadingPadding` (line 72)
+- spacing 4: `Design.Space.xs` (line 141)
+- spacing 4: `Design.Space.xs` (line 157)
+- spacing 14: `Design.QueueTab.queueSectionGap` (line 180)
+- spacing 12: `Design.Space.l` (line 182)
+- spacing 4: `Design.Space.xs` (line 214)
 
 ### Search
 

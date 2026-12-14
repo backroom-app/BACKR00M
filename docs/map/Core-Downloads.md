@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 4 files, 11 types, 30 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (6), Backend-Library (4), Backend-State (3), Core-SongState (1), Views-QueueTab (1).
+Its types are used from: Views-Album (8), Backend-Downloads (6), Backend-Library (4), Backend-State (3), Views-QueueTab (2), Core-SongState (1).
 
 ## Files
 
@@ -77,7 +77,7 @@ Cases: notFound, outOfSpace
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Backend/State/LibraryMirrors.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateFiles.swift` 1
+Used by 5 files: `Backend/Downloads/Downloads.swift` 4, `Backend/State/LibraryMirrors.swift` 1, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateFiles.swift` 1, `Views/QueueTab/QueueTabView.swift` 3
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 

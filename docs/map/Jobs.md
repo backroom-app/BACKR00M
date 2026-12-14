@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 5 (total 18)
+Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 3 (total 16)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -85,7 +85,7 @@ Used by 74 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Art
 - LibraryState: `var playlistIDs: [String]` (line 275); called from `Backend/History/HistoryStore.swift`, `Views/Library/LibraryHome.swift`, `Views/Library/PlaylistsView.swift`, `Views/QueueTab/QueueTabView.swift`
 - LibraryState: `var playlistNames: [String: String]` (line 276); called from `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryHome.swift`, `Views/Library/LibraryPins.swift`, `Views/Library/PinHistoryView.swift`, `Views/Library/PlaylistsView.swift`
 - LibraryState: `var playlists: [String: [String]]` (line 277); called from `Backend/Create/CreateService.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/History/HistoryStore.swift`, `Backend/Import/LibraryImporter.swift`, `Backend/Library/PlaylistStore.swift`, `Debug/LibraryWriteProbes.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryHome.swift`
-- LibraryState: `var downloads: [String: DownloadJobSnapshot]` (line 278); called from `Backend/Downloads/Downloads.swift`, `Backend/State/LibraryMirrors.swift`, `Views/QueueTab/QueueTabView.swift`
+- LibraryState: `var downloads: [String: DownloadJobSnapshot]` (line 278); called from `Backend/Downloads/Downloads.swift`, `Backend/State/LibraryMirrors.swift`
 - LibraryState: `var downloadLine: String?` (line 279); called from `Backend/Downloads/Downloads.swift`, `Backend/State/LibraryMirrors.swift`
 - LibraryState: `var queue: [String]` (line 280); called from `App/ContentView.swift`, `Backend/Create/CreateService.swift`, `Backend/History/HistoryStore.swift`, `Backend/Lyrics/LyricsService.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryMirrors.swift`, `Debug/LaunchHooks.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/History/PlaylistHistoryView.swift`, `Views/Library/LibraryHome.swift`, `Views/Library/LibraryListsView.swift`, `Views/MCUIHost/BackroomAccessories.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/NowPlaying/QueueListView.swift`, `Views/NowPlaying/UpNextList.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Settings/DirectoryListingView.swift`, `Views/Settings/TrimManagerView.swift`, `Views/Stats/RadioView.swift`
 - LibraryState: `var queuePosition: Int` (line 281); called from `App/ContentView.swift`, `Backend/Create/CreateService.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryMirrors.swift`, `Views/MCUIHost/BackroomAccessories.swift`, `Views/NowPlaying/NativeNowPlaying.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/NowPlaying/QueueListView.swift`, `Views/NowPlaying/UpNextList.swift`
@@ -344,7 +344,7 @@ Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.sw
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 5 (5 of them in screen files, 4 files).
+Loose ends: 3 (3 of them in screen files, 3 files).
 
 ### Front door
 
@@ -378,7 +378,7 @@ Used by 29 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - AlbumDownloads: `nonisolated static func removedFromLibrary(ids: Set<String>)` (line 128); called from `Backend/State/LibraryState.swift`
 - AlbumDownloads: `nonisolated static func addedToLibrary(ids: Set<String>)` (line 133); called from `Backend/State/LibraryState.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 - AlbumDownloads: `static func mirrorJobs()` (line 141); called from `Backend/State/LibraryMirrors.swift`
-- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 152); called from `Backend/Downloads/DownloadsForOthers.swift`, `Backend/State/LibraryMirrors.swift`, `Views/Album/AlbumRowDownloads.swift`
+- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 152); called from `Backend/Downloads/DownloadsForOthers.swift`, `Backend/State/LibraryMirrors.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/QueueTab/QueueTabView.swift`
 - AlbumDownloads: `static var batchLine: String?` (line 158); called from `Views/QueueTab/QueueTabView.swift`
 - AlbumDownloads: `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (line 162); called from `Views/QueueTab/QueueTabView.swift`
 
@@ -387,7 +387,6 @@ Used by 29 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - `Views/Album/AlbumDetailView.swift` (1): AlbumDownloadSummary
 - `Views/Album/AlbumPresentation.swift` (1): DownloadPlan
 - `Views/Album/AlbumRowDownloads.swift` (1): AlbumDownloadSummary
-- `Views/QueueTab/QueueTabView.swift` (2): OfflineDownloadManager, OfflineDownloadManager.JobProgress
 
 ## Parked
 
