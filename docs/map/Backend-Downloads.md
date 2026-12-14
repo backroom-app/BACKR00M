@@ -1,8 +1,8 @@
 # Backend-Downloads
 
-Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 39 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (10), Core-Downloads (5), Backend-State (4), Core-Models (3), Backend-Settings (2), Backend-Work (2), Backend-Support (1), Core-Library (1), Core-Support (1), Debug (1), Views-Album (1).
+Uses types from: Backend-Library (10), Core-Downloads (5), Backend-State (4), Core-Models (3), Backend-Settings (2), Backend-Work (2), Backend-Support (1), Core-Library (1), Core-Shared (1), Core-Support (1), Debug (1), Views-Album (1).
 
 Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback (3), Backend-Clean (2), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
 
@@ -49,8 +49,9 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadAccessoryIDs, DownloadBa
 - `nonisolated static func addedToLibrary(ids: Set<String>)` (Backend/Downloads/Downloads.swift:134)
 - `static func mirror(_ manager: OfflineDownloadManager)` (Backend/Downloads/Downloads.swift:138)
 - `static var jobs: [String: DownloadJobSnapshot]` (Backend/Downloads/Downloads.swift:156)
-- `static var batchLine: String?` (Backend/Downloads/Downloads.swift:160)
-- `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (Backend/Downloads/Downloads.swift:164)
+- `nonisolated static func forget(ids: [String], moved: [URL]) -> [MediaItem]` (Backend/Downloads/Downloads.swift:161)
+- `static var batchLine: String?` (Backend/Downloads/Downloads.swift:169)
+- `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (Backend/Downloads/Downloads.swift:173)
 
 ### AlbumDownloads.Place (enum)
 
@@ -68,7 +69,7 @@ Declared: `Backend/Downloads/AutoLibraryDownloader.swift:6`
 
 Used by 3 files: `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/MusicBackend.swift` 1
 
-Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore, Work
+Uses: AlbumDownloads, CacheMisses, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore, Work
 
 - `static let shared` (Backend/Downloads/AutoLibraryDownloader.swift:7)
 - `func start()` (Backend/Downloads/AutoLibraryDownloader.swift:20)
@@ -77,14 +78,14 @@ Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLib
 
 ### DownloadAccessoryIDs (class)
 
-Declared: `Backend/Downloads/Downloads.swift:172`
+Declared: `Backend/Downloads/Downloads.swift:181`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
 
-- `private(set) var ids: Set<String>` (Backend/Downloads/Downloads.swift:173)
-- `init()` (Backend/Downloads/Downloads.swift:176)
+- `private(set) var ids: Set<String>` (Backend/Downloads/Downloads.swift:182)
+- `init()` (Backend/Downloads/Downloads.swift:185)
 
 ### OwnCopies (enum)
 
@@ -110,8 +111,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
 ### deleteAlbum (2 types)
 
@@ -121,14 +122,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:307`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:64`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:676`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:687`
 
 ### failure (5 types)
 
@@ -148,6 +149,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
+### forget (9 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:161`
+- AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:342`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
+- NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
+
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
@@ -160,7 +173,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:219`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:22`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:47`
-- DownloadAccessoryIDs: `Backend/Downloads/Downloads.swift:173`
+- DownloadAccessoryIDs: `Backend/Downloads/Downloads.swift:182`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:38`
 
 ### isStream (2 types)
@@ -189,7 +202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -198,11 +211,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:318`
-- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- Shelf: `Backend/Store/Cache.swift:360`
+- StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
-### saved (10 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -214,6 +227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### start (24 types)
 
@@ -226,7 +240,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

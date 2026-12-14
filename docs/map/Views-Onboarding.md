@@ -433,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -488,10 +488,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:29`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:22`
-- Covers: `Backend/Artwork/Covers.swift:35`
+- Covers: `Backend/Artwork/Covers.swift:43`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Artwork/ImageStore.swift:60`
-- ImageStore: `Backend/Artwork/ImageStore.swift:185`
+- ImageStore: `Backend/Artwork/ImageStore.swift:146`
 - LongPressTip: `Views/Onboarding/Tips.swift:80`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:43`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:73`
@@ -591,7 +591,6 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rules (14 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:26`
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:296`
 - LongPressTip: `Views/Onboarding/Tips.swift:77`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:40`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:70`
@@ -602,6 +601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:19`
 - QualityTip: `Views/Onboarding/Tips.swift:91`
 - QueueSwipeTip: `Views/Onboarding/Tips.swift:33`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:11`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:98`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:84`
 
@@ -631,7 +631,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`

@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/History`: 10 files, 19 types, 142 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (49), Backend-SavedData (6), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (49), Backend-SavedData (6), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Views-Shared (1).
 
 Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
 
@@ -57,7 +57,7 @@ Declared: `Backend/History/HistoryStore.swift:6`
 
 Used by 9 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/SessionRecorder.swift` 3, `Backend/Library/PlaylistStore.swift` 3, `Views/History/HistoryPieces.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/LibraryChangesView.swift` 3, `Views/History/PlaylistHistoryView.swift` 4, `Views/History/SessionDetailView.swift` 2, `Views/Stats/RadioView.swift` 1
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 - `static let shared` (Backend/History/HistoryStore.swift:7)
 - `static let folderName` (Backend/History/HistoryStore.swift:10)
@@ -104,7 +104,7 @@ Declared: `Backend/History/HistoryStore.swift:19`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, HistoryStore.UndoOffer, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, HistoryChunks, HistoryHash, HistorySchema, HistoryStore.UndoOffer, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 Cases: done, nothing, failed
 
@@ -116,7 +116,7 @@ Declared: `Backend/History/HistoryStore.swift:13`
 
 Used by: no other file.
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 - `let id: UUID` (Backend/History/HistoryStore.swift:14)
 - `let text: Notice` (Backend/History/HistoryStore.swift:15)
@@ -467,14 +467,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:10`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:5`
 
-### forget (6 types)
+### forget (9 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:161`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
 ### header (4 types)
 
@@ -500,8 +503,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isLoaded (4 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
-- LibraryFiles: `Backend/State/LibraryState.swift:781`
-- LibraryState: `Backend/State/LibraryState.swift:810`
+- LibraryFiles: `Backend/State/LibraryState.swift:783`
+- LibraryState: `Backend/State/LibraryState.swift:814`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -519,7 +522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -545,9 +548,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:50`
+- Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:247`
+- ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
@@ -562,7 +565,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
-- LibraryFiles: `Backend/State/LibraryState.swift:783`
+- LibraryFiles: `Backend/State/LibraryState.swift:785`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
 
 ### matches (4 types)
@@ -606,10 +609,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### none (3 types)
+### none (4 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### operation (4 types)
@@ -641,8 +645,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LRUCache: `Core/Shared/LRUCache.swift:34`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Shelf: `Backend/Store/Cache.swift:299`
-- Store: `Backend/Store/Cache.swift:101`
+- Shelf: `Backend/Store/Cache.swift:341`
+- Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
 ### place (9 types)
@@ -675,7 +679,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -684,8 +688,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:318`
-- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- Shelf: `Backend/Store/Cache.swift:360`
+- StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
 ### removeSnapshot (2 types)
@@ -734,11 +738,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:97`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:158`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
-- Store: `Backend/Store/Cache.swift:142`
+- Store: `Backend/Store/Cache.swift:143`
 
 ### restoring (2 types)
 
-- Store: `Backend/Store/Cache.swift:146`
+- Store: `Backend/Store/Cache.swift:147`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:57`
 
 ### revert (2 types)
@@ -759,7 +763,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger.Forgotten: `Backend/History/LibraryLedger.swift:25`
 - LibraryOperation: `Core/History/HistoryModels.swift:95`
 
-### saved (10 types)
+### saved (11 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
@@ -771,6 +775,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
 - SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
 ### session (3 types)
 
@@ -831,7 +836,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:280`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -858,4 +863,4 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
 - SavedFile: `Backend/SavedData/SavedFile.swift:103`
-- Shelf: `Backend/Store/Cache.swift:307`
+- Shelf: `Backend/Store/Cache.swift:349`
