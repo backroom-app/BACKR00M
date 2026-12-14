@@ -1,8 +1,8 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 25 files, 72 types, 745 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 26 files, 73 types, 748 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (44), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Backend-Artwork (11), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (6), Core-Library (6), Backend-Store (4), Backend-Create (3), Backend-Library (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (49), Views-Library (44), Views-Social (33), Views-Settings (31), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Backend-Artwork (11), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Library (6), Backend-Search (6), Core-Library (6), Backend-Store (4), Backend-Create (3), Backend-Playback (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Tracker (2), Core-Create (2), Core-Tracker (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -14,6 +14,7 @@ Its types are used from: Views-Shared (58), Views-Album (50), Views-NowPlaying (
 - `Core/Shared/ClipRelease.swift`: ClipRelease, ClipRelease.Link
 - `Core/Shared/DebugLog.swift`: no types
 - `Core/Shared/Design.swift`: Design, Design.Album, Design.Artist, Design.Card, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Lyrics, Design.NowPlaying, Design.Onboarding, Design.Page, Design.QueueTab, Design.Search, Design.Settings, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+- `Core/Shared/DownloadNames.swift`: DownloadNames
 - `Core/Shared/ErrorNotice.swift`: ErrorNotice
 - `Core/Shared/FavoriteSymbol.swift`: FavoriteSymbol
 - `Core/Shared/Hashing.swift`: Hashing, ModuleHash
@@ -1060,6 +1061,16 @@ Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Librar
 - `static let trackSeparatorLeading: CGFloat` (Core/Shared/Design.swift:619)
 - `static let versionBannerArt: CGFloat` (Core/Shared/Design.swift:620)
 - `static let versionBannerTop: CGFloat` (Core/Shared/Design.swift:621)
+
+### DownloadNames (enum)
+
+Declared: `Core/Shared/DownloadNames.swift:3`
+
+Used by 6 files: `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 7, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/Tracker/TrackerRules.swift` 1, `Core/Tracker/TrackerTakes.swift` 1
+
+- `static func sanitizedDownloadTitle(_ raw: String) -> String` (Core/Shared/DownloadNames.swift:9)
+- `static func artistFolderName(_ raw: String, appFolders: [String]) -> String` (Core/Shared/DownloadNames.swift:30)
+- `static func sanitizePathComponent(_ raw: String) -> String` (Core/Shared/DownloadNames.swift:36)
 
 ### ErrorNotice (enum)
 

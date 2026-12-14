@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 24 (total 37)
+Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 19 (total 32)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -343,7 +343,7 @@ Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.sw
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 24 (11 of them in screen files, 18 files).
+Loose ends: 19 (11 of them in screen files, 15 files).
 
 ### Front door
 
@@ -384,14 +384,11 @@ Used by 25 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 
 - `Backend/Clean/CleanPipeline.swift` (1): OfflineDownloadManager
 - `Backend/Library/FavoritesStore.swift` (1): OfflineDownloadManager
-- `Backend/Library/LibraryScanner.swift` (1): DownloadNames
-- `Backend/Library/MediaLibrary.swift` (2): DownloadNames, DownloadedVideos
+- `Backend/Library/MediaLibrary.swift` (1): DownloadedVideos
 - `Backend/Playback/MusicBackend.swift` (1): AutoLibraryDownloader
-- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (2): DownloadNames, OfflineDownloadManager
+- `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` (1): OfflineDownloadManager
 - `Backend/State/LibraryMirrors.swift` (1): OfflineDownloadManager
 - `Backend/State/LibraryState.swift` (2): OfflineDownloadManager, OfflineDownloadManager.JobProgress
-- `Backend/Tracker/TrackerRules.swift` (1): DownloadNames
-- `Core/Tracker/TrackerTakes.swift` (1): DownloadNames
 - `Views/Album/AlbumActionRow.swift` (1): OfflineDownloadManager
 - `Views/Album/AlbumDetailView.swift` (1): AlbumDownloadSummary
 - `Views/Album/AlbumPresentation.swift` (1): DownloadPlan

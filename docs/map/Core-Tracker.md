@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Tracker`: 2 files, 2 types, 25 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Downloads (1), Core-Models (1), Core-Shared (1), Core-Support (1).
+Uses types from: Core-Shared (2), Core-Models (1), Core-Support (1).
 
 Its types are used from: Views-Trackers (6), Backend-Artwork (1), Backend-Library (1), Backend-Playback (1), Views-Album (1).
 
