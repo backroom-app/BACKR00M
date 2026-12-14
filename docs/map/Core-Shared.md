@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Shared`: 28 files, 75 types, 754 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Shared (65), Views-Album (50), Views-NowPlaying (50), Views-Library (44), Views-Social (36), Views-Settings (34), Views-Artist (19), Views-Onboarding (19), Views-History (16), Views-Trackers (16), Views-Stats (15), Backend-Artwork (11), Views-Lyrics (11), Views-Search (11), Views-QueueTab (10), Views-Create (7), Backend-History (6), Backend-Search (6), Core-Library (6), Backend-Library (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Shared (62), Views-NowPlaying (49), Views-Album (47), Views-Library (39), Views-Social (34), Views-Settings (33), Views-Onboarding (17), Views-Artist (16), Views-History (15), Views-Stats (14), Views-Trackers (14), Backend-Artwork (11), Views-Lyrics (10), Views-Search (10), Views-QueueTab (8), Views-Create (7), Backend-History (6), Backend-Search (6), Core-Library (6), Backend-Library (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Backend-Tracker (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -326,7 +326,7 @@ Declared: `Core/Shared/Design.swift:65`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let actionCircle: CGFloat` (Core/Shared/Design.swift:66)
 - `static let actionCircleGlyph: CGFloat` (Core/Shared/Design.swift:67)
@@ -428,7 +428,7 @@ Declared: `Core/Shared/Design.swift:161`
 
 Used by 8 files: `Backend/Search/SpotifyClient.swift` 2, `Backend/Tracker/TrackerArtistMatch.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 6, `Views/Artist/OnlineArtistView.swift` 30, `Views/Library/LibraryPins.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1, `Views/Trackers/HomeExploreView.swift` 4, `Views/Trackers/TrackerSongs.swift` 2
 
-Uses: Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let avatarSide: CGFloat` (Core/Shared/Design.swift:162)
 - `static let avatarTop: CGFloat` (Core/Shared/Design.swift:163)
@@ -455,7 +455,7 @@ Declared: `Core/Shared/Design.swift:39`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let chipArt: CGFloat` (Core/Shared/Design.swift:40)
 - `static let recapArt: CGFloat` (Core/Shared/Design.swift:41)
@@ -467,7 +467,7 @@ Declared: `Core/Shared/Design.swift:18`
 
 Used by 22 files: `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumDetailView.swift` 8, `Views/Album/LocalAlbumView.swift` 5, `Views/Album/SongVideoSwitch.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/OnlineArtistView.swift` 2, `Views/History/HistorySessionPlays.swift` 2, `Views/Library/LibraryHome.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PinHistoryView.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 4, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 8, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupBar.swift` 4, `Views/NowPlaying/QueueListView.swift` 2, `Views/NowPlaying/SongCommentsViews.swift` 4, `Views/Search/SearchView.swift` 6, `Views/Shared/MessageBar.swift` 1, `Views/Shared/ToolbarChrome.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: Design.Artist, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let tap: CGFloat` (Core/Shared/Design.swift:19)
 - `static let small: CGFloat` (Core/Shared/Design.swift:20)
@@ -478,7 +478,7 @@ Declared: `Core/Shared/Design.swift:45`
 
 Used by 5 files: `Views/Create/CreateView.swift` 3, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Search/SearchView.swift` 2
 
-Uses: Design.Artist, Design.Control, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let small: CGFloat` (Core/Shared/Design.swift:46)
 - `static let medium: CGFloat` (Core/Shared/Design.swift:47)
@@ -491,7 +491,7 @@ Declared: `Core/Shared/Design.swift:182`
 
 Used by 1 files: `Views/Create/CreateView.swift` 16
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let artMarqueeSide: CGFloat` (Core/Shared/Design.swift:183)
 - `static let cardPadding: CGFloat` (Core/Shared/Design.swift:184)
@@ -513,7 +513,7 @@ Declared: `Core/Shared/Design.swift:198`
 
 Used by 6 files: `Core/Library/PageDotsPlacement.swift` 1, `Views/Library/FavoritesView.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryView.swift` 12, `Views/Library/LocalArtistCatalogView.swift` 14, `Views/Library/PlaylistsView.swift` 11
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let homeFadeTrigger: CGFloat` (Core/Shared/Design.swift:199)
 - `static let addPlaylistArt: CGFloat` (Core/Shared/Design.swift:200)
@@ -554,7 +554,7 @@ Declared: `Core/Shared/Design.swift:23`
 
 Used by 6 files: `Backend/Artwork/LyricClipRenderer.swift` 9, `Backend/Artwork/LyricVideoStore.swift` 2, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumSongRow.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 3
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let hairline: CGFloat` (Core/Shared/Design.swift:24)
 
@@ -564,7 +564,7 @@ Declared: `Core/Shared/Design.swift:11`
 
 Used by 25 files: `Core/Shared/BottomStack.swift` 2, `Core/Shared/Picture.swift` 2, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumMergerView.swift` 1, `Views/Artist/ArtistShelves.swift` 1, `Views/History/LibraryChangesView.swift` 2, `Views/History/PlaylistHistoryView.swift` 2, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryListsView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/PlaylistsView.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/QueueTab/DuplicatesView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/LegalView.swift` 1, `Views/Settings/ModulesView.swift` 1, `Views/Settings/RoadmapView.swift` 1, `Views/Settings/TrimManagerView.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Shared/UniversalButton.swift` 1, `Views/Social/SocialProfile.swift` 2
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let side: CGFloat` (Core/Shared/Design.swift:12)
 - `static let boxGap: CGFloat` (Core/Shared/Design.swift:13)
@@ -577,7 +577,7 @@ Declared: `Core/Shared/Design.swift:233`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let attachLyricsEditorMinHeight: CGFloat` (Core/Shared/Design.swift:234)
 - `static let lyricOffsetValueSize: CGFloat` (Core/Shared/Design.swift:235)
@@ -603,7 +603,7 @@ Declared: `Core/Shared/Design.swift:253`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let airplayFont: CGFloat` (Core/Shared/Design.swift:254)
 - `static let artistRowHeight: CGFloat` (Core/Shared/Design.swift:255)
@@ -754,7 +754,7 @@ Declared: `Core/Shared/Design.swift:398`
 
 Used by 3 files: `Views/Onboarding/OnboardingView.swift` 29, `Views/Onboarding/Tips.swift` 6, `Views/Onboarding/Tour.swift` 12
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let barGap: CGFloat` (Core/Shared/Design.swift:399)
 - `static let buttonSide: CGFloat` (Core/Shared/Design.swift:400)
@@ -797,7 +797,7 @@ Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Librar
 
 Declared: `Core/Shared/Design.swift:4`
 
-Used by 28 files: `Views/Album/AlbumDetailView.swift` 10, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/ArtistSectionHeader.swift` 2, `Views/Artist/OnlineArtistView.swift` 24, `Views/History/HistorySessionPlays.swift` 4, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 2, `Views/Library/LibraryView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 6, `Views/Library/PinHistoryView.swift` 4, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 2, `Views/Onboarding/OnboardingView.swift` 5, `Views/Onboarding/Tour.swift` 2, `Views/QueueTab/DuplicatesView.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Shared/SongPages.swift` 2, `Views/Shared/StatsLook.swift` 2, `Views/Shared/Toast.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 6, `Views/Stats/RadioView.swift` 27, `Views/Trackers/ArtistCatalogView.swift` 9, `Views/Trackers/HomeExploreView.swift` 2
+Used by: not traced (another type has the same name).
 
 Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
@@ -812,7 +812,7 @@ Declared: `Core/Shared/Design.swift:437`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let duplicateEmptyInset: CGFloat` (Core/Shared/Design.swift:438)
 - `static let duplicateReviewInset: CGFloat` (Core/Shared/Design.swift:439)
@@ -827,7 +827,7 @@ Declared: `Core/Shared/Design.swift:446`
 
 Used by 2 files: `Views/Search/SearchView.swift` 15, `Views/Social/SocialProfile.swift` 2
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let chevronSize: CGFloat` (Core/Shared/Design.swift:447)
 - `static let featureSubtitleSize: CGFloat` (Core/Shared/Design.swift:448)
@@ -848,7 +848,7 @@ Declared: `Core/Shared/Design.swift:461`
 
 Used by: not traced (another type has the same name).
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let accountAvatarSize: CGFloat` (Core/Shared/Design.swift:462)
 - `static let accountGap: CGFloat` (Core/Shared/Design.swift:463)
@@ -867,7 +867,7 @@ Declared: `Core/Shared/Design.swift:474`
 
 Used by 15 files: `Backend/Artwork/NowPlayingArtwork.swift` 1, `Core/Shared/InitialLetter.swift` 1, `Core/Shared/Picture.swift` 9, `Views/NowPlaying/NativeMorphDriver.swift` 1, `Views/NowPlaying/PopupTransition.swift` 1, `Views/Shared/ArrowPopover.swift` 3, `Views/Shared/ArtworkView.swift` 7, `Views/Shared/BackroomWatermark.swift` 1, `Views/Shared/ExplicitBadge.swift` 2, `Views/Shared/HandIcons.swift` 1, `Views/Shared/LoadingRingView.swift` 6, `Views/Shared/StatsLook.swift` 3, `Views/Shared/SwipePager.swift` 2, `Views/Shared/Toast.swift` 6, `Views/Shared/ToolbarChrome.swift` 11
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Social, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let watermarkTracking: CGFloat` (Core/Shared/Design.swift:475)
 - `static let albumHeaderArtSide: CGFloat` (Core/Shared/Design.swift:476)
@@ -915,7 +915,7 @@ Declared: `Core/Shared/Design.swift:516`
 
 Used by 9 files: `Views/Shared/PictureCardLooks.swift` 7, `Views/Social/SocialChatPage.swift` 5, `Views/Social/SocialInbox.swift` 5, `Views/Social/SocialPictureOpen.swift` 1, `Views/Social/SocialProfile.swift` 19, `Views/Social/SocialProfileCode.swift` 8, `Views/Social/SocialRecapReveal.swift` 12, `Views/Social/SocialView.swift` 3, `Views/Social/SongShareSheet.swift` 16
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Space, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let backroomShareTileCorner: CGFloat` (Core/Shared/Design.swift:517)
 - `static let backroomShareTileGap: CGFloat` (Core/Shared/Design.swift:518)
@@ -984,7 +984,7 @@ Declared: `Core/Shared/Design.swift:27`
 
 Used by 75 files: `Core/Library/PageDotsPlacement.swift` 1, `Core/NowPlaying/NowPlayingPlacement.swift` 1, `Core/Shared/BottomStack.swift` 5, `Debug/CornersView.swift` 6, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailPieces.swift` 4, `Views/Album/AlbumDetailView.swift` 10, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumEditPieces.swift` 1, `Views/Album/AlbumMergerView.swift` 6, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 9, `Views/Artist/ArtistSectionHeader.swift` 2, `Views/Artist/OnlineArtistView.swift` 36, `Views/Create/CreateView.swift` 12, `Views/History/HistorySessionPlays.swift` 6, `Views/History/SessionDetailView.swift` 1, `Views/History/SessionsHeader.swift` 1, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryHome.swift` 6, `Views/Library/LibraryListsView.swift` 5, `Views/Library/LibraryView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 8, `Views/Library/PinHistoryView.swift` 5, `Views/Library/PlaylistsView.swift` 8, `Views/Lyrics/AttachLyricsSheet.swift` 2, `Views/Lyrics/LyricsPane.swift` 7, `Views/Lyrics/LyricsPopovers.swift` 4, `Views/NowPlaying/CleanSongSheet.swift` 6, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 5, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 3, `Views/NowPlaying/SongCommentsViews.swift` 24, `Views/NowPlaying/UpNextList.swift` 2, `Views/Onboarding/OnboardingView.swift` 12, `Views/Onboarding/Tips.swift` 2, `Views/Onboarding/Tour.swift` 3, `Views/QueueTab/DuplicatesView.swift` 10, `Views/QueueTab/QueueFileRows.swift` 1, `Views/QueueTab/QueueTabView.swift` 5, `Views/Search/SearchView.swift` 15, `Views/Settings/ArtworkManagerView.swift` 7, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/ExportifyImportView.swift` 2, `Views/Settings/ImportLibraryView.swift` 2, `Views/Settings/LegalView.swift` 2, `Views/Settings/ModulesView.swift` 9, `Views/Settings/RoadmapView.swift` 1, `Views/Settings/SettingRow.swift` 3, `Views/Settings/TrimManagerView.swift` 1, `Views/Shared/ArrowPopover.swift` 3, `Views/Shared/MessageBar.swift` 4, `Views/Shared/PictureCardLooks.swift` 13, `Views/Shared/SheetHeights.swift` 1, `Views/Shared/StatsLook.swift` 11, `Views/Shared/SwipeDeckCard.swift` 3, `Views/Shared/Toast.swift` 2, `Views/Shared/ToolbarChrome.swift` 5, `Views/Shared/UniversalButton.swift` 4, `Views/Social/SocialChatPage.swift` 6, `Views/Social/SocialInbox.swift` 14, `Views/Social/SocialProfile.swift` 32, `Views/Social/SocialProfileCode.swift` 5, `Views/Social/SocialRecapReveal.swift` 11, `Views/Social/SocialSettings.swift` 2, `Views/Social/SocialView.swift` 10, `Views/Social/SongShareSheet.swift` 9, `Views/Stats/RadioView.swift` 22, `Views/Stats/StatsGraph.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 9, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Stats, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Stats, Design.TextSize, Design.Trackers
 
 - `static let xxs: CGFloat` (Core/Shared/Design.swift:28)
 - `static let xs: CGFloat` (Core/Shared/Design.swift:29)
@@ -1002,7 +1002,7 @@ Declared: `Core/Shared/Design.swift:579`
 
 Used by 5 files: `Views/History/HistorySessionPlays.swift` 3, `Views/Shared/PictureCardLooks.swift` 2, `Views/Stats/RadioView.swift` 16, `Views/Stats/StatsGraph.swift` 7, `Views/Stats/StatsPageDots.swift` 7
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.TextSize, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.TextSize, Design.Trackers
 
 - `static let cardLineGap: CGFloat` (Core/Shared/Design.swift:580)
 - `static let cardNoteFont: CGFloat` (Core/Shared/Design.swift:581)
@@ -1035,7 +1035,7 @@ Declared: `Core/Shared/Design.swift:52`
 
 Used by 25 files: `Views/Album/AlbumDetailPieces.swift` 4, `Views/Album/AlbumDetailView.swift` 9, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/OnlineArtistView.swift` 15, `Views/Create/CreateView.swift` 2, `Views/Library/FavoritesView.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 3, `Views/Library/PlaylistsView.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1, `Views/Lyrics/LyricsPane.swift` 5, `Views/Lyrics/LyricsPopovers.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 2, `Views/NowPlaying/NowPlayingProgressBars.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 2, `Views/NowPlaying/QueueListView.swift` 6, `Views/NowPlaying/TrackInfoPopoverView.swift` 1, `Views/NowPlaying/UpNextList.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Stats/RadioView.swift` 11, `Views/Stats/StatsGraph.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 16, `Views/Trackers/HomeExploreView.swift` 3
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.Trackers
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.Trackers
 
 - `static let caption2: CGFloat` (Core/Shared/Design.swift:53)
 - `static let caption: CGFloat` (Core/Shared/Design.swift:54)
@@ -1054,7 +1054,7 @@ Declared: `Core/Shared/Design.swift:606`
 
 Used by 2 files: `Views/Trackers/ArtistCatalogView.swift` 25, `Views/Trackers/HomeExploreView.swift` 5
 
-Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Page, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize
+Uses: Design.Artist, Design.Control, Design.Corner, Design.Create, Design.Library, Design.Line, Design.List, Design.Onboarding, Design.Search, Design.Shared, Design.Social, Design.Space, Design.Stats, Design.TextSize
 
 - `static let eraArtistTop: CGFloat` (Core/Shared/Design.swift:607)
 - `static let eraCountTop: CGFloat` (Core/Shared/Design.swift:608)
@@ -2067,10 +2067,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:48`
 - Design.Control: `Core/Shared/Design.swift:19`
 
-### tip (2 types)
+### tip (3 types)
 
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
 
 ### trailing (8 types)
 

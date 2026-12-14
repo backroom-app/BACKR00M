@@ -186,9 +186,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
 
-### profile (3 types)
+### profile (4 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
+- DeezerClient: `Backend/Import/DeezerClient.swift:7`
 - SocialProfilePage: `Views/Social/SocialProfile.swift:442`
 - SocialSample: `Views/Social/SocialSample.swift:183`
 

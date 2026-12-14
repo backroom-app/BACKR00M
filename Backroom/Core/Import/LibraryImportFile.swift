@@ -24,6 +24,10 @@ enum WebImportSite: Sendable {
 
     var title: String { self == .exportify ? "Spotify" : "TuneMyMusic" }
 
+    var tip: String? {
+        self == .tuneMyMusic ? "Free TuneMyMusic exports up to 500 tracks; pick a few playlists per export. Each export you make here is added to the same import, without doubles." : nil
+    }
+
     var note: String {
         switch self {
         case .exportify: "Exportify is a free third-party tool; Backroom only receives the file you export."
@@ -79,7 +83,13 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
                 "Or go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
                 "Open the download in Files, then choose music library songs.csv with Choose Export File.",
             ]
-        case .tidal, .deezer, .amazonMusic, .soundcloud:
+        case .deezer:
+            [
+                "Copy your Deezer profile link (Profile › Share › Copy Link) and tap Paste Profile Link. Public playlists and loved tracks come over with no limit.",
+                "Or tap Import from Deezer and export your playlists to a file on TuneMyMusic's page (free up to 500 tracks). Backroom catches the file and starts the import.",
+                "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
+            ]
+        case .tidal, .amazonMusic, .soundcloud:
             [
                 "Tap Import from \(rawValue), sign in to \(rawValue) on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
                 "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
@@ -95,6 +105,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         }
     }
     var readsLink: Bool { self == .spotify }
+    var readsDeezerProfile: Bool { self == .deezer }
     var readsPhone: Bool { self == .appleMusic }
 }
 

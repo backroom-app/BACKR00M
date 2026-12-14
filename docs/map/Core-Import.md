@@ -1,18 +1,65 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 3 files, 8 types, 31 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 4 files, 12 types, 43 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Search (2), Core-Models (1).
 
-Its types are used from: Backend-Import (6), Views-Settings (6), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
+Its types are used from: Backend-Import (8), Views-Settings (8), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
 
 ## Files
 
+- `Core/Import/ImportBatch.swift`: DeezerProfile, DeezerProfile.Page, DeezerProfile.Playlist, ImportBatch
 - `Core/Import/ImportCapture.swift`: ImportCapture
 - `Core/Import/ImportPlaylist.swift`: ImportPlaylist
 - `Core/Import/LibraryImportFile.swift`: ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 
 ## Types
+
+### DeezerProfile (enum)
+
+Declared: `Core/Import/ImportBatch.swift:30`
+
+Used by 2 files: `Backend/Import/DeezerClient.swift` 7, `Views/Settings/ImportLibraryView.swift` 1
+
+Uses: ImportBatch, ImportedList, ImportedSong
+
+- `static let apiHost` (Core/Import/ImportBatch.swift:41)
+- `static func userID(_ link: String) -> String?` (Core/Import/ImportBatch.swift:43)
+- `static func playlists(_ data: Data) -> Page<Playlist>?` (Core/Import/ImportBatch.swift:54)
+- `static func tracks(_ data: Data) -> Page<ImportedSong>?` (Core/Import/ImportBatch.swift:64)
+
+### DeezerProfile.Page (struct)
+
+Declared: `Core/Import/ImportBatch.swift:31`
+
+Used by: not traced (another type has the same name).
+
+Uses: DeezerProfile.Playlist, ImportBatch, ImportedList, ImportedSong
+
+- `var items: [Item]` (Core/Import/ImportBatch.swift:32)
+- `var next: URL?` (Core/Import/ImportBatch.swift:33)
+
+### DeezerProfile.Playlist (struct)
+
+Declared: `Core/Import/ImportBatch.swift:36`
+
+Used by: no other file.
+
+Uses: ImportBatch, ImportedList, ImportedSong
+
+- `let id: String` (Core/Import/ImportBatch.swift:37)
+- `let title: String` (Core/Import/ImportBatch.swift:38)
+
+### ImportBatch (enum)
+
+Declared: `Core/Import/ImportBatch.swift:3`
+
+Used by 1 files: `Views/Settings/ExportifyImportView.swift` 2
+
+Uses: DeezerProfile, DeezerProfile.Playlist, ImportedList, ImportedSong
+
+- `static func merge(_ batches: [[ImportedList]]) -> [ImportedList]` (Core/Import/ImportBatch.swift:4)
+- `static func songCount(_ lists: [ImportedList]) -> Int` (Core/Import/ImportBatch.swift:21)
 
 ### ImportCapture (enum)
 
@@ -29,13 +76,13 @@ Uses: ImportedList, LibraryImportFile
 
 ### ImportMatch (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:272`
+Declared: `Core/Import/LibraryImportFile.swift:283`
 
 Used by 2 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Create/SocialSongFind.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
 
-- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:273)
+- `static func best(_ song: ImportedSong, among candidates: [(title: String, artist: String)]) -> Int?` (Core/Import/LibraryImportFile.swift:284)
 
 ### ImportPlaylist (struct)
 
@@ -53,7 +100,7 @@ Uses: MediaItem
 
 ### ImportService (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:35`
+Declared: `Core/Import/LibraryImportFile.swift:39`
 
 Used by 2 files: `Backend/Import/ImportAppIcons.swift` 4, `Views/Settings/ImportLibraryView.swift` 3
 
@@ -61,19 +108,20 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportedList, ImportedSong, Libra
 
 Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, amazonMusic, soundcloud
 
-- `var id: String` (Core/Import/LibraryImportFile.swift:44)
-- `var appStoreID: String` (Core/Import/LibraryImportFile.swift:46)
-- `init?(appStoreID: String)` (Core/Import/LibraryImportFile.swift:58)
-- `var steps: [String]` (Core/Import/LibraryImportFile.swift:63)
-- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:90)
-- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:97)
-- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:98)
+- `var id: String` (Core/Import/LibraryImportFile.swift:48)
+- `var appStoreID: String` (Core/Import/LibraryImportFile.swift:50)
+- `init?(appStoreID: String)` (Core/Import/LibraryImportFile.swift:62)
+- `var steps: [String]` (Core/Import/LibraryImportFile.swift:67)
+- `var webSite: WebImportSite?` (Core/Import/LibraryImportFile.swift:100)
+- `var readsLink: Bool` (Core/Import/LibraryImportFile.swift:107)
+- `var readsDeezerProfile: Bool` (Core/Import/LibraryImportFile.swift:108)
+- `var readsPhone: Bool` (Core/Import/LibraryImportFile.swift:109)
 
 ### ImportedList (struct)
 
 Declared: `Core/Import/LibraryImportFile.swift:10`
 
-Used by 5 files: `Backend/Import/LibraryImporter.swift` 6, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 1, `Views/Settings/ImportLibraryView.swift` 1
+Used by 7 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 1
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile, WebImportSite
 
@@ -84,7 +132,7 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, Libr
 
 Declared: `Core/Import/LibraryImportFile.swift:3`
 
-Used by 5 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Views/Social/SocialSample.swift` 2
+Used by 6 files: `Backend/Create/SocialSongFinder.swift` 3, `Backend/Import/LibraryImporter.swift` 5, `Backend/Search/SpotifyClient.swift` 2, `Core/Create/SocialSongFind.swift` 14, `Core/Import/ImportBatch.swift` 3, `Views/Social/SocialSample.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, LibraryImportFile, WebImportSite
 
@@ -95,17 +143,17 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, Libr
 
 ### LibraryImportFile (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:101`
+Declared: `Core/Import/LibraryImportFile.swift:112`
 
 Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Import/ImportCapture.swift` 2, `Views/Settings/ImportLibraryView.swift` 2
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, WebImportSite
 
-- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:107)
-- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:118)
-- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:124)
-- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:144)
-- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:263)
+- `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:118)
+- `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:129)
+- `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:135)
+- `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:155)
+- `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:274)
 
 ### WebImportSite (enum)
 
@@ -119,7 +167,8 @@ Cases: exportify, tuneMyMusic
 
 - `var address: URL` (Core/Import/LibraryImportFile.swift:18)
 - `var title: String` (Core/Import/LibraryImportFile.swift:25)
-- `var note: String` (Core/Import/LibraryImportFile.swift:27)
+- `var tip: String?` (Core/Import/LibraryImportFile.swift:27)
+- `var note: String` (Core/Import/LibraryImportFile.swift:31)
 
 ## Same name in several places
 
@@ -128,7 +177,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:40`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:58`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:18`
 
 ### artist (25 types)
@@ -167,6 +216,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
+### items (16 types)
+
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
+- AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
+- ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
+- EraActionRow: `Views/Album/AlbumActionRow.swift:50`
+- HistoryStore: `Backend/History/HistoryStore.swift:370`
+- LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
+- PickListPopover: `Views/Shared/ArrowPopover.swift:43`
+- PlaylistState: `Core/History/HistoryModels.swift:9`
+- ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:79`
+- ShareKit: `Views/Shared/ShareKit.swift:55`
+- ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
+- SongPages: `Views/Shared/SongPages.swift:4`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+
 ### keep (8 types)
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
@@ -181,8 +249,25 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:107`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:118`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
+
+### merge (4 types)
+
+- CatalogMerge: `Backend/Search/CatalogMerge.swift:9`
+- ImportBatch: `Core/Import/ImportBatch.swift:4`
+- LibraryWriter: `Backend/State/LibraryState.swift:72`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:21`
+
+### next (7 types)
+
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
+- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
+- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
+- NewestAnswer: `Core/Work/Newest.swift:15`
+- NewestAnswerByKey: `Core/Work/Newest.swift:42`
+- ScreenSettle: `Core/Support/NamedScreen.swift:155`
+- TourController: `Views/Onboarding/Tour.swift:116`
 
 ### note (8 types)
 
@@ -193,7 +278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:31`
 
 ### open (9 types)
 
@@ -206,6 +291,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
 - SocialPush: `Views/Social/SocialView.swift:101`
 - SocialRoute: `Views/Social/SocialView.swift:121`
+
+### playlists (6 types)
+
+- DeezerProfile: `Core/Import/ImportBatch.swift:54`
+- LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
+- LibraryOperation: `Core/History/HistoryModels.swift:96`
+- LibraryState: `Backend/State/LibraryState.swift:277`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:10`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 
 ### reset (2 types)
 
@@ -226,7 +320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:144`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:155`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -246,6 +340,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
 - SavedFile: `Backend/SavedData/SavedFile.swift:94`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
+
+### songCount (3 types)
+
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
+- ImportBatch: `Core/Import/ImportBatch.swift:21`
+- OperationText: `Core/History/OperationText.swift:8`
 
 ### songs (23 types)
 
@@ -276,7 +376,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:63`
+- ImportService: `Core/Import/LibraryImportFile.swift:67`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### storeID (3 types)
@@ -284,3 +384,35 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:496`
 - ApplePageCard: `Core/Search/ArtistPage.swift:9`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:7`
+
+### tip (3 types)
+
+- LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
+- SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
+
+### tracks (17 types)
+
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
+- AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
+- CreateService: `Backend/Create/CreateService.swift:508`
+- CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- DeezerProfile: `Core/Import/ImportBatch.swift:64`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
+- LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
+- LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
+- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
+- ScanProgressList: `Core/Library/ScanProgressList.swift:27`
+- SearchService: `Backend/Search/SearchService.swift:366`
+- SocialRecap: `Views/Social/SocialSample.swift:78`
+- SocialRecapArtist: `Views/Social/SocialSample.swift:64`
+
+### userID (3 types)
+
+- DeezerProfile: `Core/Import/ImportBatch.swift:43`
+- SocialFriends: `Backend/Create/SocialFriends.swift:223`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:83`

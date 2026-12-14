@@ -525,11 +525,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch.Verdict: `Backend/Albums/SoundMatch.swift:34`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:71`
 
-### items (15 types)
+### items (16 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`

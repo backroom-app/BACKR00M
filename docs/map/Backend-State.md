@@ -546,9 +546,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown: `Core/SongState/SongState.swift:48`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
-### merge (3 types)
+### merge (4 types)
 
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:9`
+- ImportBatch: `Core/Import/ImportBatch.swift:4`
 - LibraryWriter: `Backend/State/LibraryState.swift:72`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:21`
 
@@ -575,8 +576,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:316`
 - LibraryWriter: `Backend/State/LibraryState.swift:89`
 
-### playlists (5 types)
+### playlists (6 types)
 
+- DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
 - LibraryState: `Backend/State/LibraryState.swift:277`

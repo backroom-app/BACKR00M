@@ -62,7 +62,7 @@ struct ImportCaptureTests {
         #expect(ImportService.spotify.webSite == .exportify)
         #expect(ImportService.appleMusic.webSite == nil)
         #expect(ImportService.tidal.webSite == .tuneMyMusic && ImportService.youtubeMusic.webSite == .tuneMyMusic)
-        #expect(ImportService.deezer.steps.first?.contains("Import from Deezer") == true)
+        #expect(ImportService.tidal.steps.first?.contains("Import from Tidal") == true)
     }
 
     @Test func spotifyStepsStartWithTheButton() {

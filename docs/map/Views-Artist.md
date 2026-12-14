@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Artist`: 6 files, 14 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (19), Backend-Search (18), Views-Shared (16), Views-Library (7), Views-Album (6), Core-Search (5), Backend-State (4), Core-Artist (4), Backend-Artwork (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Core-Support (2), Debug (2), Core-Album (1).
+Uses types from: Backend-Search (18), Core-Shared (16), Views-Shared (16), Views-Library (7), Views-Album (6), Core-Search (5), Backend-State (4), Core-Artist (4), Backend-Artwork (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Core-Support (2), Debug (2), Core-Album (1).
 
 Its types are used from: Views-Library (11), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -23,7 +23,7 @@ Declared: `Views/Artist/AppleSeeAllViews.swift:95`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 2
 
-Uses: AddToPlaylist, AddressCheck, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Artist, Design.Control, Design.Page, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TopSongsSeeAllView, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AddressCheck, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Artist, Design.Control, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TopSongsSeeAllView, TrailingSwipeMarker.View
 
 - `let title: String` (Views/Artist/AppleSeeAllViews.swift:96)
 - `var artist: String` (Views/Artist/AppleSeeAllViews.swift:97)
@@ -36,7 +36,7 @@ Declared: `Views/Artist/ArtistSectionHeader.swift:3`
 
 Used by 1 files: `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: ArtistSectionHeader, Design, Design.Page, Design.Space, Palette, TrailingSwipeMarker.View
+Uses: ArtistSectionHeader, Design, Design.Space, Palette, TrailingSwipeMarker.View
 
 - `let text: String` (Views/Artist/ArtistSectionHeader.swift:4)
 - `var body: some View` (Views/Artist/ArtistSectionHeader.swift:6)
@@ -47,7 +47,7 @@ Declared: `Views/Artist/OnlineArtistView.swift:1148`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AddressCheck, AlbumDescription, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, Design, Design.Artist, Design.Control, Design.Page, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDescription, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, Design, Design.Artist, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
 - `let url: URL` (Views/Artist/OnlineArtistView.swift:1149)
 - `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1150)
@@ -86,7 +86,7 @@ Declared: `Views/Artist/ArtistSectionHeader.swift:14`
 
 Used by 2 files: `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: ArtistEraTitle, Design, Design.Page, Design.Space, Palette, TrailingSwipeMarker.View
+Uses: ArtistEraTitle, Design, Design.Space, Palette, TrailingSwipeMarker.View
 
 - `let title: String` (Views/Artist/ArtistSectionHeader.swift:15)
 - `let subtitle: String?` (Views/Artist/ArtistSectionHeader.swift:16)
@@ -179,7 +179,7 @@ Declared: `Views/Artist/OnlineArtistView.swift:16`
 
 Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/ArtistShelves.swift` 2, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Search/SearchView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AlbumDescription, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistMotionHeader, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, Design, Design.Artist, Design.Control, Design.Page, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
+Uses: AddToPlaylist, AddressCheck, AlbumDescription, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistMotionHeader, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, Design, Design.Artist, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
 - `let artist: OnlineArtist` (Views/Artist/OnlineArtistView.swift:17)
 - `init(artist: OnlineArtist)` (Views/Artist/OnlineArtistView.swift:62)
@@ -191,7 +191,7 @@ Declared: `Views/Artist/AppleSeeAllViews.swift:17`
 
 Used by 1 files: `Views/Artist/OnlineArtistView.swift` 1
 
-Uses: AddToPlaylist, AddressCheck, AppleCardsSeeAllView, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Artist, Design.Control, Design.Page, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AddressCheck, AppleCardsSeeAllView, ApplePageCard, ArtistAlbumIndex, ArtworkView, ClipRelease.Link, Design, Design.Artist, Design.Control, Design.Space, Design.TextSize, ExplicitBadge, LibraryState, MediaItem, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, SongShown, StartPlayback, TrailingSwipeMarker.View
 
 - `let artistName: String` (Views/Artist/AppleSeeAllViews.swift:18)
 - `let songs: [MediaItem]` (Views/Artist/AppleSeeAllViews.swift:19)
@@ -504,13 +504,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### tracks (16 types)
+### tracks (17 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
+- DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
