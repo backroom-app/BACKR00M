@@ -577,3 +577,5 @@ Backroom/Core/Work/Debounce.swift	guard !Task.isCancelled, self?.turn == mine el
 Backroom/Core/Work/Retry.swift	do { try await sleep(wait) } catch { return false }	try? await sleep(wait)	RetryTests	threads: a cancelled wait stops the retries
 Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() {	RetryTests	threads: one try after each wait
 Backroom/Core/Shared/Picture.swift	return side / 2	return side / 3	PictureNestTests	rule: Every picture ... is a rounded square (the owner's one exception, Dec 14: a profile picture in a top bar is a circle)
+Backroom/Core/Shared/ChatGap.swift	return previous == fromMe ? gap : gap * 2	return previous == fromMe ? gap : gap	ChatGapTests	chat: a sender change doubles the gap
+Backroom/Core/Shared/ChatGap.swift	guard let previous else { return 0 }	guard let previous else { return gap }	ChatGapTests	chat: the first message has no gap
