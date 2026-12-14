@@ -6,7 +6,7 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 - A map icon in the toolbar opens a full-screen map with floating Liquid Glass controls.
 - Its top bar: Back, the title, and a "..." menu (not a gear: the gear is only for Settings on the 5 main tabs' top screens). The "..." menu holds:
   - "Colour paths by Artist / Album" (a visual choice, so it lives here).
-  - "Network activity": a plain log of everything the map sent off the phone. For example: "Backroom sent 1 request to <pack server>: downloaded Florida speed limits (12 MB), Dec 14", or "Backroom sent 23 requests to Apple for place names this month". Counts per destination, newest first.
+  - "Network activity": a plain log of everything the map sent off the phone. For example: "Backroom sent 1 request to Cloudflare: downloaded Florida speed limits (12 MB), Dec 14", or "Backroom sent 23 requests to Apple for place names this month". Counts per destination, newest first.
 - Speeding marks are turned on and off only by the switch on the timeline panel.
 - Speed-limit packs are managed automatically in the background (download, refresh, cleanup); the Network activity log is how the user sees them.
 
@@ -43,3 +43,7 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 
 ## Privacy
 - Location history stays on the phone. Network lookups (place names, speed limits) only happen if the user allows them, asked in plain words, and can be turned off in Settings.
+
+## Hosting
+- Speed-limit packs: static files on Cloudflare (R2 behind the CDN), one file per region, versioned. Per-request logging off. The app sends no user ID, account or cookie with a pack download.
+- Region-border file and town list ship inside the app.
