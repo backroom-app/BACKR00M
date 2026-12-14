@@ -107,7 +107,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:46`
 - PictureNest: `Core/Shared/Picture.swift:13`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:25`
-- View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
+- View: `Views/Shared/ArtworkView.swift:120`, `Views/Shared/ArtworkView.swift:124`
 
 ### read (10 types)
 
