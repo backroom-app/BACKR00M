@@ -224,17 +224,11 @@ struct ArtworkView: View {
                 if remoteImage != nil { remoteImage = Covers.image(url, pixels: need)?.uiImage }
                 return
             }
-            for attempt in 0..<4 {
-                if attempt > 0 {
-                    try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
-                }
+            _ = await Work.retry(waits: [.milliseconds(500), .milliseconds(1000), .milliseconds(1500)]) {
                 let img = await Covers.load(url, pixels: need, keepsOnDisk: keepsOnDisk)?.uiImage
-                guard !Task.isCancelled else { return }
-                if let img {
-                    remoteImage = img
-                    return
-                }
-                remoteImage = nil
+                guard !Task.isCancelled else { return true }
+                remoteImage = img
+                return img != nil
             }
         }
         .id(url)
@@ -256,13 +250,12 @@ enum ArtworkLoader {
     static func uiImage(from url: URL?) async -> UIImage? {
         guard let url else { return nil }
         if url.isFileURL { return await Covers.load(url, pixels: 1400)?.uiImage }
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-            }
-            if let image = await Covers.load(url, pixels: 1400, keepsOnDisk: true)?.uiImage { return image }
+        var loaded: UIImage?
+        _ = await Work.retry(waits: [.milliseconds(400), .milliseconds(400)]) {
+            loaded = await Covers.load(url, pixels: 1400, keepsOnDisk: true)?.uiImage
+            return loaded != nil
         }
-        return nil
+        return loaded
     }
 
     /// Popup-bar art: the raw cover baked to a 90px square with the traced
