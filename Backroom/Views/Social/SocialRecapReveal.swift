@@ -37,8 +37,15 @@ struct SocialRecapReveal: View {
         .animation(.smooth(duration: 0.45), value: step)
     }
 
-    private var background: Color {
-        step == .artists ? SocialMedal.stage : (recap.song.colors.first ?? .black)
+    private var background: some View {
+        ZStack {
+            AlbumBackdrop.base
+            LinearGradient(colors: recap.song.colors, startPoint: .topLeading, endPoint: .bottomTrailing)
+                .blur(radius: 80)
+                .saturation(2.2)
+                .colorMultiply(Palette.albumArtworkMultiplier)
+            AlbumBackdrop.shade
+        }
     }
 
     private func advance() {
