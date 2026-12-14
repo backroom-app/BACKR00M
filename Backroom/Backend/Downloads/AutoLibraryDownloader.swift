@@ -88,7 +88,7 @@ final class AutoLibraryDownloader {
     }
 
     private func run() async {
-        await MediaLibrary.shared.ready()
+        await LibraryState.shared.waitUntilLoaded()
         while ModSettings.shared.autoDownloadLibrary, !Task.isCancelled {
             let pending = pendingItems()
             guard !pending.isEmpty else { return }
@@ -105,7 +105,7 @@ final class AutoLibraryDownloader {
                 if Task.isCancelled { break }
             }
             guard !attempted.isEmpty else { return }
-            await MediaLibrary.shared.refresh(forceScan: true)
+            await LibraryState.shared.rescan()
             if Task.isCancelled { return }
             for item in attempted where !hasLocalCopy(item) { skipUntilRetry.insert(item.id) }
         }
@@ -143,7 +143,7 @@ final class AutoLibraryDownloader {
                   !hasLocalCopy(item) else { return }
             pending.append(item)
         }
-        for album in MediaLibrary.shared.albums { album.tracks.forEach(consider) }
+        for album in LibraryState.shared.albumsInOrder { album.tracks.forEach(consider) }
         for playlist in PlaylistStore.shared.playlists { playlist.items.forEach(consider) }
         return pending
     }
