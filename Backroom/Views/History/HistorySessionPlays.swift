@@ -146,7 +146,6 @@ struct HistorySessionPlays<Row: View>: View {
         .padding(.horizontal, Design.Page.side)
         .contextMenu {
             if let id = session.header?.id {
-                Button("Show Session", icon: "info.circle") { opened = id }
                 if !isNow {
                     Button("Resume Session", icon: "play.fill") { resume(id) }
                     Button("Delete Session", icon: "trash", role: .destructive) { history.deleteSession(id) }
