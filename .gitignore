@@ -27,3 +27,6 @@ api_*__*
 
 # Local Claude Code settings (per machine)
 .claude/settings.local.json
+
+# Captured network traffic: never commit
+/*__*.[0-9]*
