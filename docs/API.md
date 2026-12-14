@@ -1,6 +1,6 @@
 # Jobs and their front doors
 
-The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being untangled now; everything else is parked.
+The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being untangled now; everything else is parked. Once the five reached zero loose ends, Saved data and then Play history moved up from Parked into the list (Duet helper, Dec 14).
 
 ## Rules
 - A job lives in its folders. One file in them, named for the job, is the front door: the only functions the rest of the app may call. The other files are its insides; keep them private or fileprivate wherever Swift allows.
@@ -18,11 +18,13 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set; two kinds of cache, one file: `Store` (Codable values, main actor, one load per key, optional disk) and `Shelf` (memory only, any thread, any value: pictures, frames, decoded sound), both on the one LRUCache (Core/Shared) (cache writer)
 - Threads: `Backroom/Backend/Work/Work.swift` — folders: `Backroom/Backend/Work`, `Backroom/Core/Work` — work off the main thread, and late answers dropped (threads writer)
 - Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift` — saving songs to the phone and whether they are saved (threads writer)
+- Saved data: `Backroom/Backend/SavedData/SavedFile.swift` — folders: `Backroom/Backend/SavedData` — the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile); the first parked job taken up after the five reached zero (Duet helper, Dec 14)
+- Play history: `Backroom/Backend/History/PlayHistory.swift` — folders: `Backroom/Backend/History/PlayHistory.swift`, `Backroom/Backend/History/StatsDaily.swift`, `Backroom/Backend/Library/PlayHistoryStore.swift`, `Backroom/Core/Library/PlayHistoryList.swift`, `Backroom/Core/Stats` — the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides (Duet helper, Dec 14)
 
 ## Not counted
 - Library: `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments` — the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
 - Library: `AlbumEditionKey`, `LibraryAlbumIndex.artistKeys`, `ArtistCredits`, `PlayCount`, `UserPlaylist`, `HomePage`, `SongKey` — plain value rules every screen shares, not the library's state
-- Library: `PlayHistoryStore`, `PlayHistoryEntry` — History's (parked)
+- Library: `PlayHistoryStore`, `PlayHistoryEntry` — Play history's insides; Play history's folders list their two files, so the map counts them there (Duet helper, Dec 14)
 - Library: `LibraryPin`, `LibraryPinKind`, `LibraryPinList` — Core value rules for the home pins (limit 8, pin, unpin, reorder, history); the pins themselves are a home-layout setting, not library data (reviewer, Dec 12)
 - Library: `LibraryHomeShelves`, `LibraryHomeShelves.PlaylistsHeader` — Core rule for which Library home shelves show; holds no library state (reviewer, Dec 12)
 - Library: `PageDotsPlacement` — where the page dots sit; its file is in Core/Library but it holds no library state (reviewer, Dec 12)
@@ -30,6 +32,8 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Library: `AlbumSort`, `AlbumSortChoice`, `AlbumSortKeys`, `AlbumOrder`, `LibrarySongSort`, `LibraryArtistRow`, `LibraryLists`, `ArchiveTitle`, `CoverShade` — Core value rules for sorting and listing albums, songs and artists and for matching an archived file's name, and the cover color an album sorts by (CoverShade, in AlbumOrder.swift, which Covers' CoverColors caches; Duet helper, Dec 14); Foundation only, they hold no library state and take the albums they order as arguments (Duet writer, Dec 14; for the reviewer)
 - Library: `FavoritesFile.name`, `LibraryScanner.supportedExtensions` — constants: the favorites file's name the saved-data launch check lists and the song file types Storage counts as music; a file that uses only these goes through the door (Duet writer, Dec 14; for the reviewer)
 - Threads: `Locked` — the one lock (Backend/Work/Locked.swift) that one-work.sh tells every file to hold shared state in; a file using it follows the threads rule rather than reaching past the door (Duet writer, Dec 14; for the reviewer)
+- Saved data: `CredentialsFile.name`, `CredentialsFile.format` — the sealed secrets file's name and format, used only by KeychainStore: sealing (CryptoKit's SymmetricKey and AES) is allowed only in KeychainStore and CredentialsFile (.swiftlint.yml, Tests/MustNotCompile), so the door cannot forward the format without naming the key type; sealed-store-not-in-documents.sh reads `CredentialsFile.name` in KeychainStore (Duet helper, Dec 14; for the reviewer)
+- Play history: `PlayCount`, `StatsGraphHold` — plain value rules: what counts as a play (Core/Library/PlayHistoryList.swift, which playback, History's session page and the stats look share; Library lists it as a shared rule too) and where a held History graph bar and its card sit (Core/Stats, Foundation only); neither holds plays (Duet helper, Dec 14; for the reviewer)
 
 ## Not seen by the map
 - Covers: the views' own retry loops around Covers.load move to CacheMisses in a later slice: ArtworkView (4 tries), ArtworkLoader.uiImage (3 tries), ContentView's music-bar art (20 tries).
@@ -41,8 +45,6 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
-Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
-Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers
 - Waiting a set time: `Work.debounce(after:)` (a `Debounce`: the last call runs after a quiet period, an overtaken or cancelled call never runs) and `Work.retry(waits:_:)` (tries again after each wait, stops on success) are the only waits; `Task.sleep` stays banned outside Work. Neither is for waiting until something happens: use the real signal or `Work.value(of:within:)`.

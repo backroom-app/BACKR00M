@@ -1,6 +1,15 @@
 import Foundation
 import os
 
+typealias SavedFolder<Value: Codable & Sendable> = SavedFolderFiles<Value>
+
+enum SavedFolderRead<Value: Sendable>: Sendable {
+    case missing
+    case found(Value)
+    case unreadable
+    case unreachable
+}
+
 struct SavedFileFormat<Value>: Sendable {
     var encode: @Sendable (Value) throws -> Data
     var decode: @Sendable (Data) throws -> Value
@@ -41,6 +50,14 @@ enum SavedMoveLog {
 
 enum SavedFiles {
     static let log = Logger(subsystem: "backroom", category: "SavedFile")
+
+    private static let reloadHooks = Locked<[SavedReloadHook]>([])
+
+    static func onReload(of name: String, _ body: @escaping @Sendable () -> Void) {
+        let hook = SavedReloadHook(body)
+        reloadHooks.withLock { $0.append(hook) }
+        AppDataRegistry.live.watch(hook, as: name)
+    }
 
     static func report(_ short: String, _ detail: String) {
         log.error("\(detail, privacy: .private)")
@@ -260,5 +277,17 @@ extension SavedFile: AppDataFile {
                 s.isLoaded = false
             }
         }
+    }
+}
+
+private final class SavedReloadHook: AppDataFile {
+    private let body: @Sendable () -> Void
+
+    init(_ body: @escaping @Sendable () -> Void) {
+        self.body = body
+    }
+
+    func reloadFromDisk() {
+        body()
     }
 }

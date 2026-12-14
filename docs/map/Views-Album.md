@@ -1912,7 +1912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:65`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -1943,7 +1943,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:114`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### onAddToPlaylist (7 types)
@@ -2259,8 +2259,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:94`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:111`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:140`
 
 ### saved (10 types)
 

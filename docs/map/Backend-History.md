@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/History`: 10 files, 19 types, 142 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (49), Backend-SavedData (6), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
+Uses types from: Core-History (49), Core-Stats (11), Core-Shared (6), Backend-Library (4), Backend-SavedData (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Backend-Settings (1), Debug (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
+Its types are used from: Views-History (14), Views-Stats (3), Backend-Library (1), Backend-Playback (1), Views-Library (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -12,7 +12,7 @@ Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1
 - `Backend/History/HistoryHash.swift`: HistoryHash
 - `Backend/History/HistoryStore.swift`: HistoryStore, HistoryStore.Outcome, HistoryStore.UndoOffer, PlayHistoryEntry (extension)
 - `Backend/History/LibraryLedger.swift`: LibraryLedger, LibraryLedger.Forgotten, LibraryLedger.Rebuilt, LibraryLedger.Recorded, LibraryLedger.Walk
-- `Backend/History/PlayHistory.swift`: PlayHistory
+- `Backend/History/PlayHistory.swift`: PlayHistory, PlayHistory (extension)
 - `Backend/History/PlaylistDiff.swift`: PlaylistDiff, VersionComparison
 - `Backend/History/PlaylistMerge.swift`: PlaylistMerge, PlaylistMerge.Outcome
 - `Backend/History/SessionPlaceFinder.swift`: SessionPlaceFinder
@@ -27,7 +27,7 @@ Declared: `Backend/History/HistoryChunks.swift:4`
 
 Used by 1 files: `Backend/History/HistoryStore.swift` 10
 
-Uses: SavedFolder, SavedFolder.Read
+Uses: SavedFolderRead
 
 - `nonisolated let folder: SavedFolder<[String: Entry]>` (Backend/History/HistoryChunks.swift:5)
 - `init(directory: URL)` (Backend/History/HistoryChunks.swift:10)
@@ -57,7 +57,7 @@ Declared: `Backend/History/HistoryStore.swift:6`
 
 Used by 9 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/SessionRecorder.swift` 3, `Backend/Library/PlaylistStore.swift` 3, `Views/History/HistoryPieces.swift` 2, `Views/History/HistorySessionPlays.swift` 1, `Views/History/LibraryChangesView.swift` 3, `Views/History/PlaylistHistoryView.swift` 4, `Views/History/SessionDetailView.swift` 2, `Views/Stats/RadioView.swift` 1
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolderRead, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 - `static let shared` (Backend/History/HistoryStore.swift:7)
 - `static let folderName` (Backend/History/HistoryStore.swift:10)
@@ -104,7 +104,7 @@ Declared: `Backend/History/HistoryStore.swift:19`
 
 Used by: not traced (another type has the same name).
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, HistoryStore.UndoOffer, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, HistoryStore.UndoOffer, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolderRead, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 Cases: done, nothing, failed
 
@@ -116,7 +116,7 @@ Declared: `Backend/History/HistoryStore.swift:13`
 
 Used by: no other file.
 
-Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolder, SavedFolder.Read, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
+Uses: AppDataRegistry, DatabaseStore, FreezeLog.Saved, HistoryChunks, HistoryHash, HistorySchema, LibraryFiles, LibraryHeads, LibraryIndex, LibraryLedger, LibraryLedger.Rebuilt, LibraryMonth, LibraryOperation, LibraryState, ListenedPlay, ListeningSession, MediaItem, NamedSnapshot, Notice, OperationText, PlayHistoryEntry, PlaylistChangeInput, PlaylistDiff, PlaylistMerge, PlaylistState, PlaylistStore, RevisionHeader, RevisionItems, SavedFile, SavedFolderRead, SessionCalendar, SessionHeader, SessionIndex, SessionTracker, UserPlaylist, Work
 
 - `let id: UUID` (Backend/History/HistoryStore.swift:14)
 - `let text: Notice` (Backend/History/HistoryStore.swift:15)
@@ -208,11 +208,11 @@ Cases: complete, needs, broken
 
 ### PlayHistory (class)
 
-Declared: `Backend/History/PlayHistory.swift:7`
+Declared: `Backend/History/PlayHistory.swift:7`; extended: `Backend/History/PlayHistory.swift:78`
 
-Used by 5 files: `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 6 files: `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryAlbumOrdering.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 18, `Views/Stats/StatsGraph.swift` 7
 
-Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, Work
+Uses: AlbumStats, ArtistStats, Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, SongStats, StatsDaily, StatsDay, StatsRanked, StatsSummary, StatsWindow, Work
 
 - `static let shared` (Backend/History/PlayHistory.swift:8)
 - `private(set) var playsVersion` (Backend/History/PlayHistory.swift:10)
@@ -551,7 +551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:65`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -683,8 +683,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/SavedData/SavedFile.swift:123`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:140`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:144`
 - Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
@@ -859,5 +859,5 @@ Names declared here that other types declare too. Check whether one of them alre
 ### update (3 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
-- SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- SavedFile: `Backend/SavedData/SavedFile.swift:120`
 - Shelf: `Backend/Store/Cache.swift:307`

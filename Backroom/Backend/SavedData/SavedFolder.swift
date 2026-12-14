@@ -1,6 +1,6 @@
 import Foundation
 
-final class SavedFolder<Value: Codable & Sendable>: Sendable {
+final class SavedFolderFiles<Value: Codable & Sendable>: Sendable {
     private enum Change {
         case save(Value)
         case remove
@@ -30,12 +30,7 @@ final class SavedFolder<Value: Codable & Sendable>: Sendable {
         directory.appendingPathComponent(name)
     }
 
-    enum Read: Sendable {
-        case missing
-        case found(Value)
-        case unreadable
-        case unreachable
-    }
+    typealias Read = SavedFolderRead<Value>
 
     func value(_ name: String) -> Value? {
         if case .found(let value) = read(name) { return value }
