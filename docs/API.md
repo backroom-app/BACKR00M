@@ -1,6 +1,6 @@
 # Jobs and their front doors
 
-The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being untangled now; everything else is parked.
+The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being untangled now; everything else is parked. Once the five reached zero loose ends, Saved data moved up from Parked into the list (Duet helper, Dec 14); Play history is next.
 
 ## Rules
 - A job lives in its folders. One file in them, named for the job, is the front door: the only functions the rest of the app may call. The other files are its insides; keep them private or fileprivate wherever Swift allows.
@@ -18,6 +18,7 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 - Cache: `Backroom/Backend/Store/Cache.swift` — folders: `Backroom/Backend/Store` — keeps, reads, expires and throws away fetched answers, and remembers misses; a miss waits through CacheMisses (Core/Shared/StoreLookup.swift, beside StoreLookup), never a store's own tried set; two kinds of cache, one file: `Store` (Codable values, main actor, one load per key, optional disk) and `Shelf` (memory only, any thread, any value: pictures, frames, decoded sound), both on the one LRUCache (Core/Shared) (cache writer)
 - Threads: `Backroom/Backend/Work/Work.swift` — folders: `Backroom/Backend/Work`, `Backroom/Core/Work` — work off the main thread, and late answers dropped (threads writer)
 - Downloads: `Backroom/Backend/Downloads/Downloads.swift` — folders: `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift` — saving songs to the phone and whether they are saved (threads writer)
+- Saved data: `Backroom/Backend/SavedData/SavedFile.swift` — folders: `Backroom/Backend/SavedData` — the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile); the first parked job taken up after the five reached zero (Duet helper, Dec 14)
 
 ## Not counted
 - Library: `DatabaseStore.folder`, `DatabaseStore.localID`, `DatabaseStore.overrideKey`, `DatabaseStore.canonicalOverrideKey`, `DatabaseStore.canonicalLocalPath`, `DatabaseStore.rebasedToDocuments` — the path and id helpers CLAUDE.md names as the one way; a file that uses only these of DatabaseStore goes through the door
@@ -42,7 +43,6 @@ The owner (Dec 12): "Maybe if we have a folder per job." Five areas are being un
 ## Parked
 Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.
 Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.
-Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).
 
 ## Threads: the answers
 - Waiting a set time: `Work.debounce(after:)` (a `Debounce`: the last call runs after a quiet period, an overtaken or cancelled call never runs) and `Work.retry(waits:_:)` (tries again after each wait, stops on success) are the only waits; `Task.sleep` stays banned outside Work. Neither is for waiting until something happens: use the real signal or `Work.value(of:within:)`.

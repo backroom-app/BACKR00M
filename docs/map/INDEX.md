@@ -1,8 +1,8 @@
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 (total 8)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 8 (total 16)
 
 # Code map
 
-Loose ends per job, from the jobs in `docs/API.md` (6 jobs, 6 front doors built; parked, not counted: Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.; Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.; Saved data (front door `Backroom/Backend/SavedData/SavedFile.swift`, folder `Backroom/Backend/SavedData`): the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile).). Each job's front door and loose ends are on [Jobs.md](Jobs.md).
+Loose ends per job, from the jobs in `docs/API.md` (7 jobs, 7 front doors built; parked, not counted: Network, Lyrics, History, Import, Search, Modules, Clean, Social, Playback: touched only where one of the five needs it.; Play history (front door `Backroom/Backend/History/PlayHistory.swift`, folders that file and `Backroom/Core/Stats`): the plays Stats, History's sessions, Most Listened and Now Playing's history read (playsVersion, albumPlays, playStats, sessions); PlayHistoryStore and PlayHistoryEntry are its insides.). Each job's front door and loose ends are on [Jobs.md](Jobs.md).
 
 Every type and every non-private function and property in `Backroom/`, by folder, with who uses what. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read the folder's page before writing something new: what you need may already exist under another name. `network.html` draws the folders and the lines between them; `map.json` holds the same data.
 
