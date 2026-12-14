@@ -2,7 +2,7 @@
 
 Folder `Backroom/App`: 3 files, 7 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-NowPlaying (14), Debug (11), Views-Onboarding (10), Views-Shared (6), Views-Social (4), Backend-Support (3), Backend-Work (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Views-Album (2), Views-Library (2), Backend-Create (1), Backend-Downloads (1), Backend-Library (1), Backend-Lyrics (1), Backend-Modules (1), Backend-SavedData (1), Core-Artwork (1), Core-Library (1), Views-Create (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Stats (1), Views-Trackers (1).
+Uses types from: Views-NowPlaying (14), Debug (11), Views-Onboarding (10), Views-Shared (7), Views-Social (4), Backend-Support (3), Backend-Work (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Views-Album (2), Views-Library (2), Backend-Create (1), Backend-Downloads (1), Backend-Library (1), Backend-Lyrics (1), Backend-Modules (1), Backend-SavedData (1), Core-Artwork (1), Core-Library (1), Views-Create (1), Views-MCUIHost (1), Views-QueueTab (1), Views-Stats (1), Views-Trackers (1).
 
 Its types are used from: Debug (4), Views-Trackers (2), Backend-Library (1), Backend-Playback (1), Views-Album (1), Views-NowPlaying (1), Views-Onboarding (1), Views-Settings (1).
 
@@ -30,7 +30,7 @@ Declared: `App/ContentView.swift:6`
 
 Used by 2 files: `Debug/LaunchHooks.swift` 1, `Views/Onboarding/Tour.swift` 3
 
-Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, ArtworkLoader, CenteredIconTipStyle, ContentView, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, PastRecapSync, PictureAddress, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
+Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, ArtworkLoader, BackroomWatermark, CenteredIconTipStyle, ContentView, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, PastRecapSync, PictureAddress, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
 
 Cases: home, radio, library, create, queue
 
@@ -63,10 +63,10 @@ Declared: `App/ContentView.swift:34`
 
 Used by 2 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 4
 
-Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, ArtworkLoader, CenteredIconTipStyle, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, PastRecapSync, PictureAddress, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
+Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, ArtworkLoader, BackroomWatermark, CenteredIconTipStyle, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, PastRecapSync, PictureAddress, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
 
-- `var body: some View` (App/ContentView.swift:336)
-- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:554)
+- `var body: some View` (App/ContentView.swift:337)
+- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:555)
 
 ### HangStack (enum)
 
@@ -139,7 +139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:554`
+- ContentView: `App/ContentView.swift:555`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
