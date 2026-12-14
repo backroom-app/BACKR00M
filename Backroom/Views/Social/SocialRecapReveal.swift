@@ -6,35 +6,36 @@ enum SocialMedal {
     static let stage = Color(hex: 0x120F16)
 }
 
-enum SocialRecapStep: Int, CaseIterable {
-    case hidden, album, tracks, artists
-
-    var next: SocialRecapStep? { SocialRecapStep(rawValue: rawValue + 1) }
+enum SocialRecapPage: Int, CaseIterable {
+    case album, tracks, artists
 }
 
 struct SocialRecapReveal: View {
     let recap: SocialRecap
-    @State private var step = SocialRecapStep.hidden
+    @State private var revealed = false
+    @State private var page = 0
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
             background.ignoresSafeArea()
-            switch step {
-            case .hidden, .album: SocialRecapAlbum(recap: recap, landed: step == .album)
-            case .tracks: SocialRecapTracks(recap: recap)
-            case .artists: SocialRecapPodium(recap: recap)
+            SwipePager(count: SocialRecapPage.allCases.count, page: $page, axis: .vertical, enabled: revealed) { index in
+                switch SocialRecapPage(rawValue: index) ?? .album {
+                case .album:
+                    SocialRecapAlbum(recap: recap, landed: revealed)
+                        .contentShape(Rectangle())
+                        .onTapGesture { reveal() }
+                case .tracks: SocialRecapTracks(recap: recap)
+                case .artists: SocialRecapPodium(recap: recap)
+                }
             }
         }
-        .contentShape(Rectangle())
-        .onTapGesture { advance() }
         .overlay(alignment: .topLeading) {
             TopBarButton(systemName: "xmark", label: "Close", look: .clearGlass) { dismiss() }
                 .padding(.horizontal, TileGrid.inset)
         }
         .overlay(alignment: .bottom) { footer }
         .preferredColorScheme(.dark)
-        .animation(.smooth(duration: 0.45), value: step)
     }
 
     private var background: some View {
@@ -48,15 +49,15 @@ struct SocialRecapReveal: View {
         }
     }
 
-    private func advance() {
-        guard let next = step.next else { return }
-        if next == .album { Haptics.success() }
-        withAnimation(next == .album ? .spring(response: 0.7, dampingFraction: 0.55) : .smooth(duration: 0.45)) { step = next }
+    private func reveal() {
+        guard !revealed else { return }
+        Haptics.success()
+        withAnimation(.spring(response: 0.7, dampingFraction: 0.55)) { revealed = true }
     }
 
     @ViewBuilder private var footer: some View {
         VStack(spacing: Design.Space.l) {
-            if step != .hidden {
+            if revealed {
                 ShareLink(item: ShareText.card(recap.song.title, recap.song.artist)) {
                     Text("Share").frame(maxWidth: .infinity)
                 }
@@ -71,11 +72,11 @@ struct SocialRecapReveal: View {
     }
 
     private var hint: String? {
-        switch step {
-        case .hidden: "Tap to reveal"
-        case .album: "Tap for your top tracks"
-        case .tracks: "Tap for your top artists"
-        case .artists: nil
+        guard revealed else { return "Tap to reveal" }
+        switch SocialRecapPage(rawValue: page) ?? .album {
+        case .album: return "Swipe up for your top tracks"
+        case .tracks: return "Swipe up for your top artists"
+        case .artists: return nil
         }
     }
 }
