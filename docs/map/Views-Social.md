@@ -1,8 +1,8 @@
 # Views-Social
 
-Folder `Backroom/Views/Social`: 9 files, 101 types, 344 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Social`: 9 files, 100 types, 343 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (60), Core-Shared (33), Backend-Create (18), Backend-Settings (5), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Core-Create (1), Core-Import (1), Views-Onboarding (1).
+Uses types from: Views-Shared (61), Core-Shared (33), Backend-Create (18), Backend-Settings (5), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Core-Create (1), Core-Import (1), Core-Stats (1), Views-Album (1), Views-Onboarding (1).
 
 Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings (1), Views-Shared (1).
 
@@ -12,7 +12,7 @@ Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings 
 - `Views/Social/SocialInbox.swift`: SocialInbox, SocialReactionRow, SocialRecapCard, SocialReply, View (extension)
 - `Views/Social/SocialProfile.swift`: FriendSymbol, SocialChartRow, SocialChips, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialGhost, SocialIcon, SocialIconButton, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageTitle, SocialPerson (extension), SocialProfileHeader, SocialProfilePage, SocialRank, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialTop50Page, SocialTopArtistsPage, View (extension)
 - `Views/Social/SocialProfileCode.swift`: BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, ProfileQR, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialShareProfileButton
-- `Views/Social/SocialRecapReveal.swift`: SocialConfetti, SocialMedal, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapStep, SocialRecapTracks
+- `Views/Social/SocialRecapReveal.swift`: SocialMedal, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks
 - `Views/Social/SocialSample.swift`: SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialProfile (extension), SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSong (extension), SocialStamp, SocialStampView
 - `Views/Social/SocialSettings.swift`: SocialFavoriteFourPage, SocialFriendRequests, SocialMessagesFrom, SocialSettingsSections, SocialSettingsSync
 - `Views/Social/SocialView.swift`: EnvironmentValues (extension), SocialChatRow, SocialFeed, SocialInboxState, SocialNotesRow, SocialPage, SocialPageHost, SocialProfileTap, SocialPush, SocialRoute, SocialRouteDestination, SocialSheetPush, SocialSoon, SocialView, View (extension)
@@ -97,15 +97,15 @@ Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCod
 
 ### SocialAvatar (struct)
 
-Declared: `Views/Social/SocialSample.swift:271`
+Declared: `Views/Social/SocialSample.swift:274`
 
 Used by 6 files: `Debug/CornersView.swift` 2, `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfile.swift` 7, `Views/Social/SocialView.swift` 2, `Views/Social/SongShareSheet.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let person: SocialPerson` (Views/Social/SocialSample.swift:272)
-- `let side: CGFloat` (Views/Social/SocialSample.swift:273)
-- `var body: some View` (Views/Social/SocialSample.swift:275)
+- `let person: SocialPerson` (Views/Social/SocialSample.swift:275)
+- `let side: CGFloat` (Views/Social/SocialSample.swift:276)
+- `var body: some View` (Views/Social/SocialSample.swift:278)
 
 ### SocialChartRow (struct)
 
@@ -123,17 +123,17 @@ Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design
 
 ### SocialChartSong (struct)
 
-Declared: `Views/Social/SocialSample.swift:141`
+Declared: `Views/Social/SocialSample.swift:144`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let song: SocialSong` (Views/Social/SocialSample.swift:142)
-- `let move: Int?` (Views/Social/SocialSample.swift:143)
-- `let listeners: [SocialPerson]` (Views/Social/SocialSample.swift:144)
-- `let plays: Int` (Views/Social/SocialSample.swift:145)
-- `var id: String` (Views/Social/SocialSample.swift:146)
+- `let song: SocialSong` (Views/Social/SocialSample.swift:145)
+- `let move: Int?` (Views/Social/SocialSample.swift:146)
+- `let listeners: [SocialPerson]` (Views/Social/SocialSample.swift:147)
+- `let plays: Int` (Views/Social/SocialSample.swift:148)
+- `var id: String` (Views/Social/SocialSample.swift:149)
 
 ### SocialChatPage (struct)
 
@@ -166,7 +166,7 @@ Declared: `Views/Social/SocialSample.swift:32`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let person: SocialPerson` (Views/Social/SocialSample.swift:33)
 - `let preview: String` (Views/Social/SocialSample.swift:34)
@@ -197,29 +197,18 @@ Uses: Design, Design.Control, Design.Social, Design.Space, MediaItem, PageSwipeD
 - `let send: () -> Void` (Views/Social/SocialChatPage.swift:122)
 - `var body: some View` (Views/Social/SocialChatPage.swift:124)
 
-### SocialConfetti (struct)
-
-Declared: `Views/Social/SocialRecapReveal.swift:112`
-
-Used by: no other file.
-
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapStep, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
-
-- `let colors: [Color]` (Views/Social/SocialRecapReveal.swift:113)
-- `var body: some View` (Views/Social/SocialRecapReveal.swift:116)
-
 ### SocialCover (struct)
 
-Declared: `Views/Social/SocialSample.swift:282`
+Declared: `Views/Social/SocialSample.swift:285`
 
-Used by 6 files: `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialInbox.swift` 3, `Views/Social/SocialProfile.swift` 3, `Views/Social/SocialRecapReveal.swift` 2, `Views/Social/SocialSettings.swift` 1, `Views/Social/SocialView.swift` 1
+Used by 6 files: `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialInbox.swift` 2, `Views/Social/SocialProfile.swift` 3, `Views/Social/SocialRecapReveal.swift` 2, `Views/Social/SocialSettings.swift` 1, `Views/Social/SocialView.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let song: SocialSong` (Views/Social/SocialSample.swift:283)
-- `let side: CGFloat` (Views/Social/SocialSample.swift:284)
-- `var fit: PictureFit` (Views/Social/SocialSample.swift:285)
-- `var body: some View` (Views/Social/SocialSample.swift:287)
+- `let song: SocialSong` (Views/Social/SocialSample.swift:286)
+- `let side: CGFloat` (Views/Social/SocialSample.swift:287)
+- `var fit: PictureFit` (Views/Social/SocialSample.swift:288)
+- `var body: some View` (Views/Social/SocialSample.swift:290)
 
 ### SocialFaces (struct)
 
@@ -356,9 +345,9 @@ Declared: `Views/Social/SocialInbox.swift:4`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Social/SocialInbox.swift:8)
+- `var body: some View` (Views/Social/SocialInbox.swift:12)
 
 ### SocialInboxState (class)
 
@@ -423,17 +412,17 @@ Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCod
 
 ### SocialListener (struct)
 
-Declared: `Views/Social/SocialSample.swift:149`
+Declared: `Views/Social/SocialSample.swift:152`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let person: SocialPerson` (Views/Social/SocialSample.swift:150)
-- `let plays: Int` (Views/Social/SocialSample.swift:151)
-- `let time: String` (Views/Social/SocialSample.swift:152)
-- `let songs: [SocialSong]` (Views/Social/SocialSample.swift:153)
-- `var id: String` (Views/Social/SocialSample.swift:154)
+- `let person: SocialPerson` (Views/Social/SocialSample.swift:153)
+- `let plays: Int` (Views/Social/SocialSample.swift:154)
+- `let time: String` (Views/Social/SocialSample.swift:155)
+- `let songs: [SocialSong]` (Views/Social/SocialSample.swift:156)
+- `var id: String` (Views/Social/SocialSample.swift:157)
 
 ### SocialListenersPage (struct)
 
@@ -499,7 +488,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:4`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 1
 
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapStep, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, SwipePager, TileGrid, TrailingSwipeMarker.View
 
 - `static let colors: [Color]` (Views/Social/SocialRecapReveal.swift:5)
 - `static let stage` (Views/Social/SocialRecapReveal.swift:6)
@@ -587,7 +576,7 @@ Declared: `Views/Social/SocialSample.swift:25`
 
 Used by 2 files: `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialView.swift` 5
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let person: SocialPerson` (Views/Social/SocialSample.swift:26)
 - `let song: SocialSong` (Views/Social/SocialSample.swift:27)
@@ -652,7 +641,7 @@ Declared: `Views/Social/SocialSample.swift:9`; extended: `Views/Social/SocialPro
 
 Used by 5 files: `Views/Social/SocialChatPage.swift` 6, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfileCode.swift` 5, `Views/Social/SocialView.swift` 5, `Views/Social/SongShareSheet.swift` 6
 
-Uses: ArtistPhotoView, AvatarImage, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, ImportedSong, InitialPicture, LibrarySectionHeader, MediaItem, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, PictureFit, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChatSummary, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialNote, SocialPageHost, SocialPageTitle, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SocialTop50Page, SocialTopArtistsPage, StartPlayback, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View
+Uses: ArtistPhotoView, AvatarImage, CreateService, Design, Design.List, Design.Search, Design.Social, Design.Space, ErrorNotice, FileDefaults, FileStorage, FriendSymbol, GlassField, GridTile, Haptics, HomePage, HomePage.TopButton, ImportedSong, InitialPicture, LibrarySectionHeader, MediaItem, MusicBackend, OwnAvatar, Palette, PickList, PickListPopover, PictureCard, PictureCardLook, PictureFit, SafeLog, SearchService.Section, SocialAvatar, SocialChartRow, SocialChartSong, SocialChatSummary, SocialChips, SocialCover, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialFriends, SocialFriends.Friendship, SocialFriends.Person, SocialGhost, SocialIcon, SocialIconButton, SocialListener, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMedal, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialNote, SocialPageHost, SocialPageTitle, SocialPlay, SocialProfile, SocialProfileHeader, SocialProfilePage, SocialRank, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolPage, SocialSettingsSync, SocialShareProfileButton, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SocialTop50Page, SocialTopArtistsPage, StartPlayback, TileGrid, TileLabel, TopBarButton, TopBarSize, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `static func myself(photo: String?) -> SocialPerson` (Views/Social/SocialProfile.swift:85)
 - `let name: String` (Views/Social/SocialSample.swift:10)
@@ -675,34 +664,34 @@ Uses: Design, Design.Control, Design.Social, Design.Space, MediaItem, PageSwipeD
 
 ### SocialPlay (enum)
 
-Declared: `Views/Social/SocialSample.swift:84`
+Declared: `Views/Social/SocialSample.swift:87`
 
 Used by 5 files: `Views/Social/SocialChatPage.swift` 2, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfile.swift` 5, `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialView.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `static func play(_ song: SocialSong)` (Views/Social/SocialSample.swift:85)
-- `static func warm(_ songs: [SocialSong]) async` (Views/Social/SocialSample.swift:93)
-- `static func item(for song: SocialSong) async -> MediaItem?` (Views/Social/SocialSample.swift:97)
-- `static func play(_ item: MediaItem)` (Views/Social/SocialSample.swift:101)
+- `static func play(_ song: SocialSong)` (Views/Social/SocialSample.swift:88)
+- `static func warm(_ songs: [SocialSong]) async` (Views/Social/SocialSample.swift:96)
+- `static func item(for song: SocialSong) async -> MediaItem?` (Views/Social/SocialSample.swift:100)
+- `static func play(_ item: MediaItem)` (Views/Social/SocialSample.swift:104)
 
 ### SocialProfile (struct)
 
-Declared: `Views/Social/SocialSample.swift:110`; extended: `Views/Social/SocialSample.swift:131`
+Declared: `Views/Social/SocialSample.swift:113`; extended: `Views/Social/SocialSample.swift:134`
 
 Used by 2 files: `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialProfileCode.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let person: SocialPerson` (Views/Social/SocialSample.swift:111)
-- `let knownFor: String` (Views/Social/SocialSample.swift:112)
-- `let shared: [SocialPerson]` (Views/Social/SocialSample.swift:113)
-- `let sharedMore: Int` (Views/Social/SocialSample.swift:114)
-- `let favorites: [SocialSong]` (Views/Social/SocialSample.swift:115)
-- `let isFriend: Bool` (Views/Social/SocialSample.swift:116)
-- `var liveID: String?` (Views/Social/SocialSample.swift:117)
-- `var opensSchool` (Views/Social/SocialSample.swift:118)
-- `init(live person: SocialFriends.Person)` (Views/Social/SocialSample.swift:132)
+- `let person: SocialPerson` (Views/Social/SocialSample.swift:114)
+- `let knownFor: String` (Views/Social/SocialSample.swift:115)
+- `let shared: [SocialPerson]` (Views/Social/SocialSample.swift:116)
+- `let sharedMore: Int` (Views/Social/SocialSample.swift:117)
+- `let favorites: [SocialSong]` (Views/Social/SocialSample.swift:118)
+- `let isFriend: Bool` (Views/Social/SocialSample.swift:119)
+- `var liveID: String?` (Views/Social/SocialSample.swift:120)
+- `var opensSchool` (Views/Social/SocialSample.swift:121)
+- `init(live person: SocialFriends.Person)` (Views/Social/SocialSample.swift:135)
 
 ### SocialProfileCodeCard (struct)
 
@@ -797,7 +786,7 @@ Declared: `Views/Social/SocialSample.swift:43`
 
 Used by 1 files: `Views/Social/SocialInbox.swift` 2
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let person: SocialPerson` (Views/Social/SocialSample.swift:44)
 - `let song: SocialSong` (Views/Social/SocialSample.swift:45)
@@ -811,7 +800,7 @@ Declared: `Views/Social/SocialSample.swift:51`
 
 Used by: no other file.
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let title: String` (Views/Social/SocialSample.swift:52)
 - `let reactions: [SocialReaction]` (Views/Social/SocialSample.swift:53)
@@ -819,15 +808,15 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialReactionRow (struct)
 
-Declared: `Views/Social/SocialInbox.swift:170`
+Declared: `Views/Social/SocialInbox.swift:176`
 
 Used by: no other file.
 
-Uses: Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
 
-- `let reaction: SocialReaction` (Views/Social/SocialInbox.swift:171)
-- `static let cover: CGFloat` (Views/Social/SocialInbox.swift:172)
-- `var body: some View` (Views/Social/SocialInbox.swift:174)
+- `let reaction: SocialReaction` (Views/Social/SocialInbox.swift:177)
+- `static let cover: CGFloat` (Views/Social/SocialInbox.swift:178)
+- `var body: some View` (Views/Social/SocialInbox.swift:180)
 
 ### SocialRecap (struct)
 
@@ -835,7 +824,7 @@ Declared: `Views/Social/SocialSample.swift:73`
 
 Used by 2 files: `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialRecapReveal.swift` 4
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let days: String` (Views/Social/SocialSample.swift:74)
 - `let song: SocialSong` (Views/Social/SocialSample.swift:75)
@@ -844,6 +833,8 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 - `var tracks: [SocialRecapTrack]` (Views/Social/SocialSample.swift:78)
 - `var artists: [SocialRecapArtist]` (Views/Social/SocialSample.swift:79)
 - `var sign` (Views/Social/SocialSample.swift:80)
+- `var weekStarted` (Views/Social/SocialSample.swift:81)
+- `var card: WeeklyRecapCard` (Views/Social/SocialSample.swift:83)
 
 ### SocialRecapAlbum (struct)
 
@@ -851,7 +842,7 @@ Declared: `Views/Social/SocialRecapReveal.swift:76`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialMedal, SocialRecap, SocialRecapPodium, SocialRecapReveal, SocialRecapStep, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, SwipePager, TileGrid, TrailingSwipeMarker.View
 
 - `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:77)
 - `let landed: Bool` (Views/Social/SocialRecapReveal.swift:78)
@@ -863,55 +854,53 @@ Declared: `Views/Social/SocialSample.swift:62`
 
 Used by: no other file.
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let name: String` (Views/Social/SocialSample.swift:63)
 - `let tracks: Int` (Views/Social/SocialSample.swift:64)
 
 ### SocialRecapCard (struct)
 
-Declared: `Views/Social/SocialInbox.swift:139`
+Declared: `Views/Social/SocialInbox.swift:149`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapReveal, SocialReply, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
 
-- `let recap: SocialRecap` (Views/Social/SocialInbox.swift:140)
-- `var body: some View` (Views/Social/SocialInbox.swift:142)
+- `let recap: SocialRecap` (Views/Social/SocialInbox.swift:150)
+- `var body: some View` (Views/Social/SocialInbox.swift:152)
 
-### SocialRecapPodium (struct)
-
-Declared: `Views/Social/SocialRecapReveal.swift:165`
-
-Used by 1 files: `Debug/CornersView.swift` 1
-
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapReveal, SocialRecapStep, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
-
-- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:166)
-- `var body: some View` (Views/Social/SocialRecapReveal.swift:168)
-
-### SocialRecapReveal (struct)
-
-Declared: `Views/Social/SocialRecapReveal.swift:15`
-
-Used by 1 files: `Views/Social/SocialInbox.swift` 1
-
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapStep, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
-
-- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:16)
-- `var body: some View` (Views/Social/SocialRecapReveal.swift:20)
-
-### SocialRecapStep (enum)
+### SocialRecapPage (enum)
 
 Declared: `Views/Social/SocialRecapReveal.swift:9`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, TileGrid, TopBarButton, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-Cases: hidden, album, tracks, artists
+Cases: album, tracks, artists
 
-- `var next: SocialRecapStep?` (Views/Social/SocialRecapReveal.swift:12)
+### SocialRecapPodium (struct)
+
+Declared: `Views/Social/SocialRecapReveal.swift:134`
+
+Used by 1 files: `Debug/CornersView.swift` 1
+
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapReveal, SocialRecapTracks, SwipePager, TileGrid, TrailingSwipeMarker.View
+
+- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:135)
+- `var body: some View` (Views/Social/SocialRecapReveal.swift:137)
+
+### SocialRecapReveal (struct)
+
+Declared: `Views/Social/SocialRecapReveal.swift:13`
+
+Used by 1 files: `Views/Social/SocialInbox.swift` 1
+
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapTracks, SwipePager, TileGrid, TrailingSwipeMarker.View
+
+- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:14)
+- `var body: some View` (Views/Social/SocialRecapReveal.swift:18)
 
 ### SocialRecapTrack (struct)
 
@@ -919,21 +908,21 @@ Declared: `Views/Social/SocialSample.swift:57`
 
 Used by: no other file.
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let song: SocialSong` (Views/Social/SocialSample.swift:58)
 - `let plays: Int` (Views/Social/SocialSample.swift:59)
 
 ### SocialRecapTracks (struct)
 
-Declared: `Views/Social/SocialRecapReveal.swift:142`
+Declared: `Views/Social/SocialRecapReveal.swift:111`
 
 Used by: no other file.
 
-Uses: ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialConfetti, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPodium, SocialRecapReveal, SocialRecapStep, TileGrid, TopBarButton, TrailingSwipeMarker.View
+Uses: AlbumBackdrop, ArtistPhotoView, Design, Design.Social, Design.Space, Haptics, Palette, ShareText, SocialCover, SocialMedal, SocialRecap, SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:143)
-- `var body: some View` (Views/Social/SocialRecapReveal.swift:145)
+- `let recap: SocialRecap` (Views/Social/SocialRecapReveal.swift:112)
+- `var body: some View` (Views/Social/SocialRecapReveal.swift:114)
 
 ### SocialReference (enum)
 
@@ -941,7 +930,7 @@ Declared: `Views/Social/SocialSample.swift:4`
 
 Used by: no other file.
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `static let stills` (Views/Social/SocialSample.swift:5)
 - `static let decisions` (Views/Social/SocialSample.swift:6)
@@ -960,15 +949,15 @@ Uses: Design, Design.Control, Design.Social, Design.Space, MediaItem, PageSwipeD
 
 ### SocialReply (enum)
 
-Declared: `Views/Social/SocialInbox.swift:33`
+Declared: `Views/Social/SocialInbox.swift:43`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Social, Design.Space, Haptics, Palette, PictureCard, PictureCardLook, SheetBottomStack, SocialAvatar, SocialComposer, SocialCover, SocialInbox, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialReaction, SocialReactionRow, SocialRecap, SocialRecapCard, SocialRecapReveal, SocialSample, SocialSong, SocialStamp, SocialStampView, TileGrid, TrailingSwipeMarker.View
 
 Cases: note, reaction
 
-- `var id: String` (Views/Social/SocialInbox.swift:37)
+- `var id: String` (Views/Social/SocialInbox.swift:47)
 
 ### SocialRoute (class)
 
@@ -994,60 +983,60 @@ Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, Favorit
 
 ### SocialSample (enum)
 
-Declared: `Views/Social/SocialSample.swift:163`; extended: `Views/Social/SocialChatPage.swift:14`
+Declared: `Views/Social/SocialSample.swift:166`; extended: `Views/Social/SocialChatPage.swift:14`
 
-Used by 6 files: `Debug/CornersView.swift` 15, `Views/Social/SocialInbox.swift` 3, `Views/Social/SocialProfile.swift` 16, `Views/Social/SocialSettings.swift` 5, `Views/Social/SocialView.swift` 7, `Views/Social/SongShareSheet.swift` 2
+Used by 6 files: `Debug/CornersView.swift` 15, `Views/Social/SocialInbox.swift` 4, `Views/Social/SocialProfile.swift` 16, `Views/Social/SocialSettings.swift` 5, `Views/Social/SocialView.swift` 7, `Views/Social/SongShareSheet.swift` 2
 
-Uses: AvatarImage, Design, Design.Control, Design.Social, Design.Space, ImportedSong, InitialPicture, MediaItem, PageSwipeDrag, PageSwipeLanding, Palette, PictureCard, PictureCardLook, PictureFit, SocialAvatar, SocialChartSong, SocialChatPage, SocialChatSummary, SocialComposer, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialMessage, SocialMessageRow, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialRepliedCard, SocialSchoolArtist, SocialSentSongCard, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SongOutbox, StartPlayback, TileGrid, TopBarSize, TrailingSwipeMarker.View
+Uses: AvatarImage, Design, Design.Control, Design.Social, Design.Space, ImportedSong, InitialPicture, MediaItem, PageSwipeDrag, PageSwipeLanding, Palette, PictureCard, PictureCardLook, PictureFit, SocialAvatar, SocialChartSong, SocialChatPage, SocialChatSummary, SocialComposer, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialMessage, SocialMessageRow, SocialNote, SocialPerson, SocialPersonTitle, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialRepliedCard, SocialSchoolArtist, SocialSentSongCard, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, SongOutbox, StartPlayback, TileGrid, TopBarSize, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `static func messages(with person: SocialPerson) -> [SocialMessage]` (Views/Social/SocialChatPage.swift:15)
-- `static let me` (Views/Social/SocialSample.swift:164)
-- `static let myFriends` (Views/Social/SocialSample.swift:165)
-- `static let nora` (Views/Social/SocialSample.swift:166)
-- `static let eli` (Views/Social/SocialSample.swift:167)
-- `static let friends: Set<SocialPerson>` (Views/Social/SocialSample.swift:168)
-- `static let school` (Views/Social/SocialSample.swift:169)
-- `static let schools` (Views/Social/SocialSample.swift:170)
-- `static let defaultFavorites` (Views/Social/SocialSample.swift:171)
-- `static var pickable: [SocialSong]` (Views/Social/SocialSample.swift:172)
-- `static let schoolSize` (Views/Social/SocialSample.swift:173)
-- `static let week` (Views/Social/SocialSample.swift:174)
-- `static let hotToGo` (Views/Social/SocialSample.swift:175)
-- `static let pinkPony` (Views/Social/SocialSample.swift:176)
-- `static let femininomenon` (Views/Social/SocialSample.swift:177)
-- `static func profile(_ person: SocialPerson) -> SocialProfile` (Views/Social/SocialSample.swift:179)
-- `static let top50` (Views/Social/SocialSample.swift:188)
-- `static let artists` (Views/Social/SocialSample.swift:198)
-- `static let maya` (Views/Social/SocialSample.swift:216)
-- `static let jordan` (Views/Social/SocialSample.swift:217)
-- `static let priya` (Views/Social/SocialSample.swift:218)
-- `static let sam` (Views/Social/SocialSample.swift:219)
-- `static let leo` (Views/Social/SocialSample.swift:220)
-- `static let ava` (Views/Social/SocialSample.swift:221)
-- `static let birds` (Views/Social/SocialSample.swift:223)
-- `static let notLikeUs` (Views/Social/SocialSample.swift:224)
-- `static let saturn` (Views/Social/SocialSample.swift:225)
-- `static let tooSweet` (Views/Social/SocialSample.swift:226)
-- `static let goodLuck` (Views/Social/SocialSample.swift:227)
-- `static let espresso` (Views/Social/SocialSample.swift:228)
-- `static let sos` (Views/Social/SocialSample.swift:229)
-- `static let notes` (Views/Social/SocialSample.swift:231)
-- `static let chats` (Views/Social/SocialSample.swift:240)
-- `static var unread: Int` (Views/Social/SocialSample.swift:249)
-- `static let recap` (Views/Social/SocialSample.swift:251)
-- `static let reactionDays` (Views/Social/SocialSample.swift:258)
+- `static let me` (Views/Social/SocialSample.swift:167)
+- `static let myFriends` (Views/Social/SocialSample.swift:168)
+- `static let nora` (Views/Social/SocialSample.swift:169)
+- `static let eli` (Views/Social/SocialSample.swift:170)
+- `static let friends: Set<SocialPerson>` (Views/Social/SocialSample.swift:171)
+- `static let school` (Views/Social/SocialSample.swift:172)
+- `static let schools` (Views/Social/SocialSample.swift:173)
+- `static let defaultFavorites` (Views/Social/SocialSample.swift:174)
+- `static var pickable: [SocialSong]` (Views/Social/SocialSample.swift:175)
+- `static let schoolSize` (Views/Social/SocialSample.swift:176)
+- `static let week` (Views/Social/SocialSample.swift:177)
+- `static let hotToGo` (Views/Social/SocialSample.swift:178)
+- `static let pinkPony` (Views/Social/SocialSample.swift:179)
+- `static let femininomenon` (Views/Social/SocialSample.swift:180)
+- `static func profile(_ person: SocialPerson) -> SocialProfile` (Views/Social/SocialSample.swift:182)
+- `static let top50` (Views/Social/SocialSample.swift:191)
+- `static let artists` (Views/Social/SocialSample.swift:201)
+- `static let maya` (Views/Social/SocialSample.swift:219)
+- `static let jordan` (Views/Social/SocialSample.swift:220)
+- `static let priya` (Views/Social/SocialSample.swift:221)
+- `static let sam` (Views/Social/SocialSample.swift:222)
+- `static let leo` (Views/Social/SocialSample.swift:223)
+- `static let ava` (Views/Social/SocialSample.swift:224)
+- `static let birds` (Views/Social/SocialSample.swift:226)
+- `static let notLikeUs` (Views/Social/SocialSample.swift:227)
+- `static let saturn` (Views/Social/SocialSample.swift:228)
+- `static let tooSweet` (Views/Social/SocialSample.swift:229)
+- `static let goodLuck` (Views/Social/SocialSample.swift:230)
+- `static let espresso` (Views/Social/SocialSample.swift:231)
+- `static let sos` (Views/Social/SocialSample.swift:232)
+- `static let notes` (Views/Social/SocialSample.swift:234)
+- `static let chats` (Views/Social/SocialSample.swift:243)
+- `static var unread: Int` (Views/Social/SocialSample.swift:252)
+- `static let recap` (Views/Social/SocialSample.swift:254)
+- `static let reactionDays` (Views/Social/SocialSample.swift:261)
 
 ### SocialSchoolArtist (struct)
 
-Declared: `Views/Social/SocialSample.swift:157`
+Declared: `Views/Social/SocialSample.swift:160`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 2
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let name: String` (Views/Social/SocialSample.swift:158)
-- `let listeners: [SocialListener]` (Views/Social/SocialSample.swift:159)
-- `var id: String` (Views/Social/SocialSample.swift:160)
+- `let name: String` (Views/Social/SocialSample.swift:161)
+- `let listeners: [SocialListener]` (Views/Social/SocialSample.swift:162)
+- `var id: String` (Views/Social/SocialSample.swift:163)
 
 ### SocialSchoolArtistRow (struct)
 
@@ -1148,7 +1137,7 @@ Declared: `Views/Social/SocialSample.swift:67`
 
 Used by: no other file.
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let emoji: String` (Views/Social/SocialSample.swift:68)
 - `let title: String` (Views/Social/SocialSample.swift:69)
@@ -1156,19 +1145,19 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialSong (struct)
 
-Declared: `Views/Social/SocialSample.swift:18`; extended: `Views/Social/SocialSample.swift:106`, `Views/Social/SocialSample.swift:121`
+Declared: `Views/Social/SocialSample.swift:18`; extended: `Views/Social/SocialSample.swift:109`, `Views/Social/SocialSample.swift:124`
 
 Used by 5 files: `Views/Social/SocialChatPage.swift` 3, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialSettings.swift` 1, `Views/Social/SocialView.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `let title: String` (Views/Social/SocialSample.swift:19)
 - `let artist: String` (Views/Social/SocialSample.swift:20)
 - `let colors: [Color]` (Views/Social/SocialSample.swift:21)
 - `var id: String` (Views/Social/SocialSample.swift:22)
-- `var asked: ImportedSong` (Views/Social/SocialSample.swift:107)
-- `init(_ song: SocialFriends.Song)` (Views/Social/SocialSample.swift:122)
-- `var backend: SocialFriends.Song` (Views/Social/SocialSample.swift:128)
+- `var asked: ImportedSong` (Views/Social/SocialSample.swift:110)
+- `init(_ song: SocialFriends.Song)` (Views/Social/SocialSample.swift:125)
+- `var backend: SocialFriends.Song` (Views/Social/SocialSample.swift:131)
 
 ### SocialSoon (struct)
 
@@ -1187,21 +1176,21 @@ Declared: `Views/Social/SocialSample.swift:39`
 
 Used by 1 files: `Views/Social/SocialInbox.swift` 1
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStampView, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
 - `static let picks: [String]` (Views/Social/SocialSample.swift:40)
 
 ### SocialStampView (struct)
 
-Declared: `Views/Social/SocialSample.swift:295`
+Declared: `Views/Social/SocialSample.swift:298`
 
 Used by 1 files: `Views/Social/SocialInbox.swift` 3
 
-Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, StartPlayback, TrailingSwipeMarker.View
+Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
-- `let stamp: String` (Views/Social/SocialSample.swift:296)
-- `let font: Font` (Views/Social/SocialSample.swift:297)
-- `var body: some View` (Views/Social/SocialSample.swift:299)
+- `let stamp: String` (Views/Social/SocialSample.swift:299)
+- `let font: Font` (Views/Social/SocialSample.swift:300)
+- `var body: some View` (Views/Social/SocialSample.swift:302)
 
 ### SocialTop50Page (struct)
 
@@ -1295,9 +1284,9 @@ Extended in: `Views/Social/SocialView.swift:110`
 
 ### View (a system type)
 
-Extended in: `Views/Social/SocialInbox.swift:45`, `Views/Social/SocialProfile.swift:664`, `Views/Social/SocialView.swift:167`, `Views/Social/SocialView.swift:309`
+Extended in: `Views/Social/SocialInbox.swift:55`, `Views/Social/SocialProfile.swift:664`, `Views/Social/SocialView.swift:167`, `Views/Social/SocialView.swift:309`
 
-- `func socialReply(_ reply: Binding<SocialReply?>) -> some View` (Views/Social/SocialInbox.swift:46)
+- `func socialReply(_ reply: Binding<SocialReply?>) -> some View` (Views/Social/SocialInbox.swift:56)
 - `func socialPageTitle(_ title: String, subtitle: String) -> some View` (Views/Social/SocialProfile.swift:665)
 - `func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View` (Views/Social/SocialView.swift:168)
 - `func pushesSocialPagesFromSheet() -> some View` (Views/Social/SocialView.swift:172)
@@ -1367,7 +1356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialSample: `Views/Social/SocialSample.swift:198`
+- SocialSample: `Views/Social/SocialSample.swift:201`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
@@ -1390,12 +1379,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:45`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:74`
 
-### card (4 types)
+### card (5 types)
 
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:100`
 - Design.Corner: `Core/Shared/Design.swift:49`
 - Picture: `Core/Shared/Picture.swift:41`
 - ShareText: `Core/Shared/ShareText.swift:4`
+- SocialRecap: `Views/Social/SocialSample.swift:83`
 
 ### close (5 types)
 
@@ -1415,10 +1405,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:141`
 - TileLabel: `Views/Shared/StatsLook.swift:203`
 
-### colors (4 types)
+### colors (3 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:302`, `Backend/Artwork/ImageStore.swift:306`
-- SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
 - SocialSong: `Views/Social/SocialSample.swift:21`
 
@@ -1431,8 +1420,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cover (7 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
-- PlaySessions: `Core/History/PlaySessions.swift:105`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:172`
+- PlaySessions: `Core/History/PlaySessions.swift:108`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:178`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShown: `Core/SongState/SongState.swift:39`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
@@ -1503,19 +1492,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:271`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
-- SocialProfile: `Views/Social/SocialSample.swift:115`
+- SocialProfile: `Views/Social/SocialSample.swift:118`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
 ### fit (3 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:155`
+- ArtworkView: `Views/Shared/ArtworkView.swift:159`
 - PictureEdge: `Views/Shared/ArtworkView.swift:121`
-- SocialCover: `Views/Social/SocialSample.swift:285`
+- SocialCover: `Views/Social/SocialSample.swift:288`
 
 ### font (3 types)
 
 - IconBox: `Views/Shared/IconBox.swift:15`
-- SocialStampView: `Views/Social/SocialSample.swift:297`
+- SocialStampView: `Views/Social/SocialSample.swift:300`
 - TileLabel: `Views/Shared/StatsLook.swift:202`
 
 ### fromChat (4 types)
@@ -1577,7 +1566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFriend (2 types)
 
-- SocialProfile: `Views/Social/SocialSample.swift:116`
+- SocialProfile: `Views/Social/SocialSample.swift:119`
 - SongComment: `Views/NowPlaying/SongComments.swift:6`
 
 ### item (20 types)
@@ -1592,7 +1581,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:97`
+- SocialPlay: `Views/Social/SocialSample.swift:100`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
@@ -1656,8 +1645,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listeners (2 types)
 
-- SocialChartSong: `Views/Social/SocialSample.swift:144`
-- SocialSchoolArtist: `Views/Social/SocialSample.swift:159`
+- SocialChartSong: `Views/Social/SocialSample.swift:147`
+- SocialSchoolArtist: `Views/Social/SocialSample.swift:162`
 
 ### live (3 types)
 
@@ -1711,23 +1700,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:62`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
-- SocialChartSong: `Views/Social/SocialSample.swift:143`
-
-### next (7 types)
-
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
-- MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
-- NewestAnswer: `Core/Work/Newest.swift:15`
-- NewestAnswerByKey: `Core/Work/Newest.swift:42`
-- ScreenSettle: `Core/Support/NamedScreen.swift:155`
-- SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:116`
+- SocialChartSong: `Views/Social/SocialSample.swift:146`
 
 ### notes (3 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
 - SocialNotesRow: `Views/Social/SocialView.swift:229`
-- SocialSample: `Views/Social/SocialSample.swift:231`
+- SocialSample: `Views/Social/SocialSample.swift:234`
 
 ### onPlay (4 types)
 
@@ -1776,17 +1755,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### person (18 types)
 
-- SocialAvatar: `Views/Social/SocialSample.swift:272`
+- SocialAvatar: `Views/Social/SocialSample.swift:275`
 - SocialChatPage: `Views/Social/SocialChatPage.swift:38`
 - SocialChatSummary: `Views/Social/SocialSample.swift:33`
-- SocialListener: `Views/Social/SocialSample.swift:150`
+- SocialListener: `Views/Social/SocialSample.swift:153`
 - SocialLiveFriendButton: `Views/Social/SocialProfile.swift:560`
 - SocialLiveProfile: `Views/Social/SocialProfile.swift:536`
 - SocialMessageButton: `Views/Social/SocialProfile.swift:546`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:136`
 - SocialNote: `Views/Social/SocialSample.swift:26`
 - SocialPersonTitle: `Views/Social/SocialChatPage.swift:27`
-- SocialProfile: `Views/Social/SocialSample.swift:111`
+- SocialProfile: `Views/Social/SocialSample.swift:114`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:72`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:59`
 - SocialProfileTap: `Views/Social/SocialView.swift:156`
@@ -1812,7 +1791,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:85`, `Views/Social/SocialSample.swift:101`
+- SocialPlay: `Views/Social/SocialSample.swift:88`, `Views/Social/SocialSample.swift:104`
 
 ### plays (10 types)
 
@@ -1821,8 +1800,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:145`
-- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialChartSong: `Views/Social/SocialSample.swift:148`
+- SocialListener: `Views/Social/SocialSample.swift:154`
 - SocialRecap: `Views/Social/SocialSample.swift:76`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:59`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
@@ -1836,7 +1815,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
 - SocialProfilePage: `Views/Social/SocialProfile.swift:439`
-- SocialSample: `Views/Social/SocialSample.swift:179`
+- SocialSample: `Views/Social/SocialSample.swift:182`
 
 ### rank (5 types)
 
@@ -1850,11 +1829,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:77`
-- SocialRecapCard: `Views/Social/SocialInbox.swift:140`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:166`
-- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:16`
-- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:143`
-- SocialSample: `Views/Social/SocialSample.swift:251`
+- SocialRecapCard: `Views/Social/SocialInbox.swift:150`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:135`
+- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:14`
+- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:112`
+- SocialSample: `Views/Social/SocialSample.swift:254`
 
 ### row (6 types)
 
@@ -1982,8 +1961,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:243`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
-- SocialChartSong: `Views/Social/SocialSample.swift:142`
-- SocialCover: `Views/Social/SocialSample.swift:283`
+- SocialChartSong: `Views/Social/SocialSample.swift:145`
+- SocialCover: `Views/Social/SocialSample.swift:286`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
 - SocialNote: `Views/Social/SocialSample.swift:27`
 - SocialReaction: `Views/Social/SocialSample.swift:45`
@@ -2017,7 +1996,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
-- SocialListener: `Views/Social/SocialSample.swift:153`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 
@@ -2034,7 +2013,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
 - SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:296`
+- SocialStampView: `Views/Social/SocialSample.swift:299`
 
 ### start (24 types)
 
@@ -2107,7 +2086,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
@@ -2119,7 +2098,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### toggle (4 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:106`
-- SessionFolds: `Core/History/PlaySessions.swift:169`
+- SessionFolds: `Core/History/PlaySessions.swift:172`
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 
@@ -2155,13 +2134,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### unread (2 types)
 
 - SocialInboxState: `Views/Social/SocialView.swift:8`
-- SocialSample: `Views/Social/SocialSample.swift:249`
+- SocialSample: `Views/Social/SocialSample.swift:252`
 
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
 - CoverColors: `Backend/Library/CoverColors.swift:22`
-- SocialPlay: `Views/Social/SocialSample.swift:93`
+- SocialPlay: `Views/Social/SocialSample.swift:96`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 
 ### width (7 types)

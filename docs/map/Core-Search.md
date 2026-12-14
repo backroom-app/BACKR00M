@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialSample: `Views/Social/SocialSample.swift:198`
+- SocialSample: `Views/Social/SocialSample.swift:201`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
@@ -639,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
-- PlaySessions: `Core/History/PlaySessions.swift:60`
+- PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
 ### groups (8 types)

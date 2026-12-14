@@ -1,15 +1,16 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 2 files, 11 types, 52 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 3 files, 12 types, 56 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5).
+Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5), Views-Social (1).
 
 ## Files
 
 - `Core/Stats/PlayStats.swift`: AlbumStats, ArtistStats, PlayStats, PlayedStats, PlayedStats (extension), SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 - `Core/Stats/StatsGraphHold.swift`: StatsGraphHold
+- `Core/Stats/WeeklyRecapCard.swift`: WeeklyRecapCard
 
 ## Types
 
@@ -166,6 +167,19 @@ Cases: days7, months1, months3, months6, months12, lifetime
 - `var shortLabel: String` (Core/Stats/PlayStats.swift:22)
 - `func cutoff(from now: Date) -> Date?` (Core/Stats/PlayStats.swift:33)
 
+### WeeklyRecapCard (enum)
+
+Declared: `Core/Stats/WeeklyRecapCard.swift:3`
+
+Used by 1 files: `Views/Social/SocialSample.swift` 2
+
+Cases: waiting, ready
+
+- `static let notice` (Core/Stats/WeeklyRecapCard.swift:7)
+- `static func of(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapCard` (Core/Stats/WeeklyRecapCard.swift:9)
+- `var title: String` (Core/Stats/WeeklyRecapCard.swift:16)
+- `var isReady: Bool` (Core/Stats/WeeklyRecapCard.swift:23)
+
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
@@ -223,7 +237,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialSample: `Views/Social/SocialSample.swift:198`
+- SocialSample: `Views/Social/SocialSample.swift:201`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
@@ -273,6 +287,25 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
 
+### notice (3 types)
+
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:52`
+- PlayFailureReport: `Core/Playback/PlainReason.swift:6`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
+
+### of (10 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- DownloadFailure: `Core/Downloads/DownloadPlan.swift:7`
+- InitialLetter: `Core/Shared/InitialLetter.swift:4`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
+
 ### playCount (4 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:72`
@@ -287,8 +320,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:145`
-- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialChartSong: `Views/Social/SocialSample.swift:148`
+- SocialListener: `Views/Social/SocialSample.swift:154`
 - SocialRecap: `Views/Social/SocialSample.swift:76`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:59`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
@@ -333,7 +366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
-- SocialListener: `Views/Social/SocialSample.swift:153`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 
