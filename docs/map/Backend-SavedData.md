@@ -4,14 +4,14 @@ Folder `Backroom/Backend/SavedData`: 4 files, 12 types, 58 members (not private)
 
 Uses types from: Backend-Work (5), Core-Store (3), Backend-Library (2), Backend-Support (2), Core-Library (1), Core-Shared (1), Debug (1).
 
-Its types are used from: Backend-Library (14), Backend-History (6), Backend-Support (4), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), App (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Backend-Store (1), Debug (1), Views-Library (1).
+Its types are used from: Backend-Library (13), Backend-History (4), Backend-Support (4), Backend-Settings (3), Backend-Artwork (2), Backend-Lyrics (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), App (1), Backend-AudioFiles (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Backend-Store (1), Debug (1), Views-Library (1).
 
 ## Files
 
 - `Backend/SavedData/AppDataRegistry.swift`: AppDataFile, AppDataRegistry, AppDataRegistry.Change, AppDataRegistry.Kind
 - `Backend/SavedData/CredentialsFile.swift`: CredentialsFile
-- `Backend/SavedData/SavedFile.swift`: SavedFile, SavedFile (extension), SavedFileFormat, SavedFileFormat (extension), SavedFileUnreadable, SavedFiles, SavedMoveLog
-- `Backend/SavedData/SavedFolder.swift`: SavedFolder, SavedFolder.Read
+- `Backend/SavedData/SavedFile.swift`: SavedFile, SavedFile (extension), SavedFileFormat, SavedFileFormat (extension), SavedFileUnreadable, SavedFiles, SavedFolderRead, SavedMoveLog
+- `Backend/SavedData/SavedFolder.swift`: SavedFolderFiles
 
 ## Types
 
@@ -91,96 +91,96 @@ Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
 
 ### SavedFile (class)
 
-Declared: `Backend/SavedData/SavedFile.swift:53`; extended: `Backend/SavedData/SavedFile.swift:254`
+Declared: `Backend/SavedData/SavedFile.swift:62`; extended: `Backend/SavedData/SavedFile.swift:263`
 
 Used by 17 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/AudioFiles/SilenceTrimmer.swift` 1, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 5, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Views/Library/LibraryPins.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolderFiles, SavedFolderRead, SavedMoveLog, StableJSON, TouchLog, Work
 
-- `let url: URL` (Backend/SavedData/SavedFile.swift:69)
-- `let backupURL: URL` (Backend/SavedData/SavedFile.swift:70)
-- `convenience init(_ name: String, format: SavedFileFormat<Value>)` (Backend/SavedData/SavedFile.swift:76)
-- `init(url: URL, backupURL: URL, format: SavedFileFormat<Value>, registry: AppDataRegistry = .live)` (Backend/SavedData/SavedFile.swift:81)
-- `var value: Value?` (Backend/SavedData/SavedFile.swift:90)
-- `func save(_ value: Value)` (Backend/SavedData/SavedFile.swift:94)
-- `func update(default empty: () -> Value, _ body: (inout Value) -> Void)` (Backend/SavedData/SavedFile.swift:103)
-- `func reload()` (Backend/SavedData/SavedFile.swift:114)
-- `func remove()` (Backend/SavedData/SavedFile.swift:123)
-- `func reloadFromDisk()` (Backend/SavedData/SavedFile.swift:255)
+- `let url: URL` (Backend/SavedData/SavedFile.swift:78)
+- `let backupURL: URL` (Backend/SavedData/SavedFile.swift:79)
+- `convenience init(_ name: String, format: SavedFileFormat<Value>)` (Backend/SavedData/SavedFile.swift:85)
+- `init(url: URL, backupURL: URL, format: SavedFileFormat<Value>, registry: AppDataRegistry = .live)` (Backend/SavedData/SavedFile.swift:90)
+- `var value: Value?` (Backend/SavedData/SavedFile.swift:99)
+- `func save(_ value: Value)` (Backend/SavedData/SavedFile.swift:103)
+- `func update(default empty: () -> Value, _ body: (inout Value) -> Void)` (Backend/SavedData/SavedFile.swift:112)
+- `func reload()` (Backend/SavedData/SavedFile.swift:123)
+- `func remove()` (Backend/SavedData/SavedFile.swift:132)
+- `func reloadFromDisk()` (Backend/SavedData/SavedFile.swift:264)
 
 ### SavedFileFormat (struct)
 
-Declared: `Backend/SavedData/SavedFile.swift:4`; extended: `Backend/SavedData/SavedFile.swift:9`, `Backend/SavedData/SavedFile.swift:16`
+Declared: `Backend/SavedData/SavedFile.swift:13`; extended: `Backend/SavedData/SavedFile.swift:18`, `Backend/SavedData/SavedFile.swift:25`
 
 Used by 7 files: `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/SavedData/CredentialsFile.swift` 4, `Backend/SavedData/SavedFolder.swift` 2, `Backend/Settings/FileDefaults.swift` 1, `Backend/State/LibraryShelf.swift` 1, `Debug/LibraryWriteProbes.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileUnreadable, SavedFiles, SavedFolderFiles, SavedFolderRead, SavedMoveLog, StableJSON, TouchLog, Work
 
-- `var encode: (Value) throws -> Data` (Backend/SavedData/SavedFile.swift:5)
-- `var decode: (Data) throws -> Value` (Backend/SavedData/SavedFile.swift:6)
-- `static var json: SavedFileFormat<Value>` (Backend/SavedData/SavedFile.swift:10)
-- `static func json<Stored: Codable & Sendable>( as stored: Stored.Type, save: (Value) -> Stored, load: (Stored) -> Value ) -> SavedFileFormat<Value>` (Backend/SavedData/SavedFile.swift:17)
+- `var encode: (Value) throws -> Data` (Backend/SavedData/SavedFile.swift:14)
+- `var decode: (Data) throws -> Value` (Backend/SavedData/SavedFile.swift:15)
+- `static var json: SavedFileFormat<Value>` (Backend/SavedData/SavedFile.swift:19)
+- `static func json<Stored: Codable & Sendable>( as stored: Stored.Type, save: (Value) -> Stored, load: (Stored) -> Value ) -> SavedFileFormat<Value>` (Backend/SavedData/SavedFile.swift:26)
 
 ### SavedFileUnreadable (struct)
 
-Declared: `Backend/SavedData/SavedFile.swift:28`
+Declared: `Backend/SavedData/SavedFile.swift:37`
 
 Used by 3 files: `Backend/Library/FavoritesStore.swift` 1, `Backend/SavedData/CredentialsFile.swift` 2, `Backend/Settings/FileDefaults.swift` 2
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFiles, SavedFolderFiles, SavedFolderRead, SavedMoveLog, StableJSON, TouchLog, Work
 
 ### SavedFiles (enum)
 
-Declared: `Backend/SavedData/SavedFile.swift:42`
+Declared: `Backend/SavedData/SavedFile.swift:51`
 
 Used by 6 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 4, `Backend/SavedData/SavedFolder.swift` 6, `Backend/Store/StoreDisk.swift` 1, `Backend/Support/KeychainStore.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFolderFiles, SavedFolderRead, SavedMoveLog, StableJSON, TouchLog, Work
 
-- `static let log` (Backend/SavedData/SavedFile.swift:43)
-- `static func report(_ short: String, _ detail: String)` (Backend/SavedData/SavedFile.swift:45)
+- `static let log` (Backend/SavedData/SavedFile.swift:52)
+- `static func report(_ short: String, _ detail: String)` (Backend/SavedData/SavedFile.swift:54)
 
-### SavedFolder (class)
+### SavedFolderFiles (class)
 
 Declared: `Backend/SavedData/SavedFolder.swift:3`
 
-Used by 4 files: `Backend/History/HistoryChunks.swift` 3, `Backend/History/HistoryStore.swift` 3, `Backend/Library/LibraryScanner.swift` 1, `Backend/Lyrics/LyricsService.swift` 1
+Used by 1 files: `Backend/SavedData/SavedFile.swift` 1
 
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
+Uses: Activity, Locked, SavedFileFormat, SavedFiles, SavedFolderRead, Work
 
 - `init(directory: URL, format: SavedFileFormat<Value> = .json)` (Backend/SavedData/SavedFolder.swift:24)
 - `func url(_ name: String) -> URL` (Backend/SavedData/SavedFolder.swift:29)
-- `func value(_ name: String) -> Value?` (Backend/SavedData/SavedFolder.swift:40)
-- `func read(_ name: String) -> Read` (Backend/SavedData/SavedFolder.swift:45)
-- `func load(_ name: String) async -> Value?` (Backend/SavedData/SavedFolder.swift:70)
-- `func loadRead(_ name: String) async -> Read` (Backend/SavedData/SavedFolder.swift:74)
-- `func revise(_ name: String, _ change: (Value?) -> Value?)` (Backend/SavedData/SavedFolder.swift:78)
-- `func setAsideIfUnreadable(_ name: String)` (Backend/SavedData/SavedFolder.swift:95)
-- `func names() -> [String]` (Backend/SavedData/SavedFolder.swift:119)
-- `func exists(_ name: String) -> Bool` (Backend/SavedData/SavedFolder.swift:136)
-- `func save(_ value: Value, as name: String)` (Backend/SavedData/SavedFolder.swift:145)
-- `func remove(_ name: String)` (Backend/SavedData/SavedFolder.swift:149)
-- `func removeAll()` (Backend/SavedData/SavedFolder.swift:153)
+- `func value(_ name: String) -> Value?` (Backend/SavedData/SavedFolder.swift:35)
+- `func read(_ name: String) -> Read` (Backend/SavedData/SavedFolder.swift:40)
+- `func load(_ name: String) async -> Value?` (Backend/SavedData/SavedFolder.swift:65)
+- `func loadRead(_ name: String) async -> Read` (Backend/SavedData/SavedFolder.swift:69)
+- `func revise(_ name: String, _ change: (Value?) -> Value?)` (Backend/SavedData/SavedFolder.swift:73)
+- `func setAsideIfUnreadable(_ name: String)` (Backend/SavedData/SavedFolder.swift:90)
+- `func names() -> [String]` (Backend/SavedData/SavedFolder.swift:114)
+- `func exists(_ name: String) -> Bool` (Backend/SavedData/SavedFolder.swift:131)
+- `func save(_ value: Value, as name: String)` (Backend/SavedData/SavedFolder.swift:140)
+- `func remove(_ name: String)` (Backend/SavedData/SavedFolder.swift:144)
+- `func removeAll()` (Backend/SavedData/SavedFolder.swift:148)
 
-### SavedFolder.Read (enum)
+### SavedFolderRead (enum)
 
-Declared: `Backend/SavedData/SavedFolder.swift:33`
+Declared: `Backend/SavedData/SavedFile.swift:6`
 
-Used by 3 files: `Backend/History/HistoryChunks.swift` 1, `Backend/History/HistoryStore.swift` 1, `Backend/SavedData/SavedFile.swift` 2
+Used by 3 files: `Backend/History/HistoryChunks.swift` 1, `Backend/History/HistoryStore.swift` 1, `Backend/SavedData/SavedFolder.swift` 1
 
-Uses: Activity, Locked, SavedFileFormat, SavedFiles, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolderFiles, SavedMoveLog, StableJSON, TouchLog, Work
 
 Cases: missing, found, unreadable, unreachable
 
 ### SavedMoveLog (enum)
 
-Declared: `Backend/SavedData/SavedFile.swift:31`
+Declared: `Backend/SavedData/SavedFile.swift:40`
 
 Used by 5 files: `Backend/Library/FavoritesStore.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/PlaybackSessionStore.swift` 2, `Backend/Search/AlbumFactsStore.swift` 1
 
-Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, StableJSON, TouchLog, Work
+Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFile, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolderFiles, SavedFolderRead, StableJSON, TouchLog, Work
 
-- `static func log(_ old: String, _ file: String, ok: Bool)` (Backend/SavedData/SavedFile.swift:34)
+- `static func log(_ old: String, _ file: String, ok: Bool)` (Backend/SavedData/SavedFile.swift:43)
 
 ## Same name in several places
 
@@ -189,7 +189,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### backupURL (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:86`, `Backend/SavedData/AppDataRegistry.swift:285`
-- SavedFile: `Backend/SavedData/SavedFile.swift:70`
+- SavedFile: `Backend/SavedData/SavedFile.swift:79`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
 ### changes (4 types)
@@ -202,7 +202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### exists (2 types)
 
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:237`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:136`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:131`
 
 ### fileURL (4 types)
 
@@ -257,7 +257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
 - LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:65`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
 - SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
@@ -268,8 +268,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1086`
-- SavedFiles: `Backend/SavedData/SavedFile.swift:43`
-- SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
+- SavedFiles: `Backend/SavedData/SavedFile.swift:52`
+- SavedMoveLog: `Backend/SavedData/SavedFile.swift:43`
 - TouchLog: `Debug/TouchLog.swift:49`
 
 ### names (6 types)
@@ -278,7 +278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:114`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
 ### read (10 types)
@@ -290,7 +290,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:40`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - Work.Lane: `Backend/Work/Work.swift:56`
 
@@ -298,12 +298,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FileDefaults: `Backend/Settings/FileDefaults.swift:57`
 - LibraryWriter: `Backend/State/LibraryState.swift:90`
-- SavedFile: `Backend/SavedData/SavedFile.swift:114`
+- SavedFile: `Backend/SavedData/SavedFile.swift:123`
 
 ### reloadFromDisk (2 types)
 
 - AppDataFile: `Backend/SavedData/AppDataRegistry.swift:4`
-- SavedFile: `Backend/SavedData/SavedFile.swift:255`
+- SavedFile: `Backend/SavedData/SavedFile.swift:264`
 
 ### remove (14 types)
 
@@ -316,8 +316,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:72`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
-- SavedFile: `Backend/SavedData/SavedFile.swift:123`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
+- SavedFile: `Backend/SavedData/SavedFile.swift:132`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:144`
 - Shelf: `Backend/Store/Cache.swift:318`
 - StoreDisk: `Backend/Store/StoreDisk.swift:53`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
@@ -327,7 +327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
 - LRUCache: `Core/Shared/LRUCache.swift:52`, `Core/Shared/LRUCache.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:148`
 - Shelf: `Backend/Store/Cache.swift:322`, `Backend/Store/Cache.swift:326`
 - StoreDisk: `Backend/Store/StoreDisk.swift:57`
 
@@ -335,7 +335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:482`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
-- SavedFiles: `Backend/SavedData/SavedFile.swift:45`
+- SavedFiles: `Backend/SavedData/SavedFile.swift:54`
 
 ### revert (2 types)
 
@@ -352,8 +352,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeychainStore: `Backend/Support/KeychainStore.swift:127`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:74`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:61`
-- SavedFile: `Backend/SavedData/SavedFile.swift:94`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:145`
+- SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:140`
 
 ### snapshot (4 types)
 
@@ -370,7 +370,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### update (3 types)
 
 - HistoryChunks: `Backend/History/HistoryChunks.swift:41`
-- SavedFile: `Backend/SavedData/SavedFile.swift:103`
+- SavedFile: `Backend/SavedData/SavedFile.swift:112`
 - Shelf: `Backend/Store/Cache.swift:307`
 
 ### value (16 types)
@@ -379,8 +379,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:22`
-- SavedFile: `Backend/SavedData/SavedFile.swift:90`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
+- SavedFile: `Backend/SavedData/SavedFile.swift:99`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:35`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
 - Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`

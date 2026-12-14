@@ -452,7 +452,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### exists (2 types)
 
 - LibraryChangeDetailView.Side: `Views/History/LibraryChangesView.swift:237`
-- SavedFolder: `Backend/SavedData/SavedFolder.swift:136`
+- SavedFolderFiles: `Backend/SavedData/SavedFolder.swift:131`
 
 ### expanded (4 types)
 

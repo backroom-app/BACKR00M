@@ -623,8 +623,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1086`
-- SavedFiles: `Backend/SavedData/SavedFile.swift:43`
-- SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
+- SavedFiles: `Backend/SavedData/SavedFile.swift:52`
+- SavedMoveLog: `Backend/SavedData/SavedFile.swift:43`
 - TouchLog: `Debug/TouchLog.swift:49`
 
 ### moved (7 types)

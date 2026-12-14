@@ -136,7 +136,7 @@ final class HistoryStore {
     }
 
     nonisolated private static func read(_ month: String, _ files: LibraryFiles) -> LibraryMonth? {
-        func value<Entry>(_ read: SavedFolder<[String: Entry]>.Read) -> [String: Entry]? {
+        func value<Entry>(_ read: SavedFolderRead<[String: Entry]>) -> [String: Entry]? {
             switch read {
             case .found(let saved): saved
             case .missing: [:]

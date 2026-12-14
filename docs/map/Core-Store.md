@@ -39,7 +39,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### backupURL (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:86`, `Backend/SavedData/AppDataRegistry.swift:285`
-- SavedFile: `Backend/SavedData/SavedFile.swift:70`
+- SavedFile: `Backend/SavedData/SavedFile.swift:79`
 - SealedPlace: `Core/Store/SealedPlace.swift:14`
 
 ### folder (8 types)
