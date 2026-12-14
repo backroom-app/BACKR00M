@@ -1,0 +1,9 @@
+test: scripts/tests/place-lookup-rules.test.sh
+time: 2026-12-14T19:30:33Z
+tree: feabd4d61555ebf850f7dcaac6729aac517573f8
+exit: 1
+failure:
+FAIL the place-name consent is asked the second time Stats opens, never the first and never after an answer (PlaceLookup.asks, Core; owner, Dec 14)
+FAIL which place name a session gets is decided in Core (PlaceLookup.name: Apple's name only while allowed, else the bundled town)
+FAIL looked-up names are kept per rounded coordinate (PlaceLookup.key)
+FAIL PlaceLookup has no tests (Tests/BackroomCoreTests/PlaceLookupTests.swift)

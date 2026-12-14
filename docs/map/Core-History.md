@@ -1,6 +1,6 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 11 files, 48 types, 239 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 12 files, 49 types, 243 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-History (49), Views-History (26), Backend-Libra
 - `Core/History/HistoryText.swift`: HistoryText
 - `Core/History/ListeningSession.swift`: ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionOrigin.Kind, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 - `Core/History/OperationText.swift`: OperationText
+- `Core/History/PlaceLookup.swift`: PlaceLookup
 - `Core/History/PlaceNames.swift`: PlaceNames
 - `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
 - `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
@@ -241,6 +242,17 @@ Uses: LibraryOperation, Notice, OperationSummary
 - `static func undoneNote(_ kind: LibraryOperation.Kind) -> String` (Core/History/OperationText.swift:71)
 - `static func counts(_ summary: OperationSummary) -> String?` (Core/History/OperationText.swift:84)
 - `static func detail(_ summary: OperationSummary) -> [String]` (Core/History/OperationText.swift:91)
+
+### PlaceLookup (enum)
+
+Declared: `Core/History/PlaceLookup.swift:3`
+
+Used by: no other file.
+
+- `static let askOnStatsOpen` (Core/History/PlaceLookup.swift:4)
+- `static func asks(statsOpens: Int, answered: Bool) -> Bool` (Core/History/PlaceLookup.swift:6)
+- `static func name(geocoded: String?, bundled: String?, allowed: Bool) -> String?` (Core/History/PlaceLookup.swift:10)
+- `static func key(latitude: Double, longitude: Double) -> String` (Core/History/PlaceLookup.swift:15)
 
 ### PlaceNames (enum)
 
