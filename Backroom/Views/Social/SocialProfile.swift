@@ -92,11 +92,13 @@ extension SocialPerson {
 struct SocialMeButton: View {
     @ObservedObject private var account = CreateService.shared
     @ObservedObject private var photo = OwnAvatar.shared
-    @Environment(\.socialPush) private var push
 
     var body: some View {
-        Button { push(.me) } label: { SocialAvatar(person: .myself(photo: photo.path), side: TopBarSize.glass, fit: .topBar).topBarPictureGlass() }
-            .buttonStyle(.plain)
+        let me = SocialPerson.myself(photo: photo.path)
+        SocialAvatar(person: me, side: TopBarSize.glass, fit: .topBar)
+            .socialZoomAnchor(me, side: TopBarSize.glass)
+            .topBarPictureGlass()
+            .opensProfileWithZoom(me, page: .me)
             .task(id: account.socialUserID) { await photo.refresh() }
             .accessibilityLabel("Your profile")
     }
