@@ -322,7 +322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:94`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:384`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 
@@ -358,7 +358,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
-- WheelCart: `Views/Album/AlbumActionRow.swift:205`
+- WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
 ### letter (2 types)
 
@@ -369,7 +369,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:819`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:268`
+- LibraryState: `Backend/State/LibraryState.swift:270`
 
 ### longest (4 types)
 
@@ -391,7 +391,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
 ### message (21 types)
 
@@ -466,7 +466,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### right (2 types)
 
 - StereoAudio: `Backend/Clean/CleanAudio.swift:8`
-- WheelCart: `Views/Album/AlbumActionRow.swift:207`
+- WheelCart: `Views/Album/AlbumActionRow.swift:206`
 
 ### ring (3 types)
 
@@ -526,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:298`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -589,9 +589,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 
-### words (4 types)
+### words (5 types)
 
 - CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:20`
 - LyricLine: `Core/Models/MusicModels.swift:166`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`

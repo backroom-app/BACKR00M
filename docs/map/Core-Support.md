@@ -168,9 +168,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
-### error (5 types)
+### error (4 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:199`
 - Notice: `Core/Shared/Notice.swift:20`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
@@ -235,6 +234,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### target (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:181`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:151`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
 - ScreenRoute: `Core/Support/NamedScreen.swift:93`
