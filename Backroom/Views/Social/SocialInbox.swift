@@ -5,6 +5,7 @@ struct SocialInbox: View {
     @State private var opened: SocialReply?
     @State private var recapShown = false
     @State private var recapSeen = false
+    @Namespace private var recapZoom
 
     private var focusingRecap: Bool { SocialSample.recap.card.isReady && !recapSeen }
 
@@ -13,6 +14,7 @@ struct SocialInbox: View {
             LazyVStack(alignment: .leading, spacing: 0) {
                 Button { recapSeen = true; recapShown = true } label: { SocialRecapCard(recap: SocialSample.recap) }
                     .buttonStyle(.plain)
+                    .matchedTransitionSource(id: "recap", in: recapZoom)
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
                         .font(.subheadline.weight(.semibold))
@@ -31,7 +33,10 @@ struct SocialInbox: View {
         }
         .background(Color.black)
         .socialReply($opened)
-        .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
+        .navigationDestination(isPresented: $recapShown) {
+            SocialRecapReveal(recap: SocialSample.recap)
+                .navigationTransition(.zoom(sourceID: "recap", in: recapZoom))
+        }
     }
 }
 

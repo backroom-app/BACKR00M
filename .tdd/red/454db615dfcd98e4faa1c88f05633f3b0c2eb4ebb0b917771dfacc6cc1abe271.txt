@@ -1,0 +1,8 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:15:57Z
+tree: 9debd4428b4d9e567769bd8a6eda73c3bf8f1bcd
+exit: 1
+failure:
+FAIL the recap closes with an X; it has a back button (owner, Dec 14)
+FAIL the recap opens as a full-screen cover; it is pushed and goes back like an album opened from Library
+FAIL the recap is not pushed with a zoom from its card
