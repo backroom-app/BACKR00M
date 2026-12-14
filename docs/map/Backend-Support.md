@@ -454,7 +454,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:720`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:712`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -466,7 +466,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:267`
+- LocalAlbumView: `Views/Album/LocalAlbumView.swift:259`
 - OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:239`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
@@ -660,14 +660,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### forget (6 types)
+### forget (8 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:112`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:47`
 
 ### free (2 types)
 

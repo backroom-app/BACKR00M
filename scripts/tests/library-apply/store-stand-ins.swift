@@ -5,6 +5,21 @@ enum AlbumDownloads {
     nonisolated static func addedToLibrary(ids: Set<String>) { uncancelled.append(ids.sorted()) }
     nonisolated(unsafe) static var cancelled: [[String]] = []
     nonisolated static func removedFromLibrary(ids: Set<String>) { cancelled.append(ids.sorted()) }
+    nonisolated(unsafe) static var forgotten: [(ids: [String], moved: [String])] = []
+    static func forget(ids: [String], moved: [URL]) { forgotten.append((ids, moved.map(\.lastPathComponent))) }
+}
+
+@MainActor
+final class EmptiedFolderPrompt {
+    static let shared = EmptiedFolderPrompt()
+    var offered: [String] = []
+    func offer(_ folders: [EmptiedFolder]) { offered += folders.map(\.name) }
+}
+
+enum Covers {
+    static func albumKey(for item: MediaItem) -> String? {
+        item.albumTitle.map { $0.lowercased() + "\0" + (item.albumArtistName ?? item.artistName).lowercased() }
+    }
 }
 
 enum OfflineDownloadManager {
