@@ -1,13 +1,14 @@
 # Views-Social
 
-Folder `Backroom/Views/Social`: 11 files, 101 types, 343 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Social`: 12 files, 102 types, 344 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (68), Core-Shared (36), Backend-Create (18), Backend-Settings (6), Views-Library (5), Backend-Search (3), Core-Library (3), Core-Models (3), Core-Stats (3), Backend-Playback (2), Core-Support (2), Views-Album (2), Views-Artist (2), Backend-Artwork (1), Backend-Support (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Views-Onboarding (1).
+Uses types from: Views-Shared (69), Core-Shared (36), Backend-Create (19), Backend-Settings (6), Views-Library (5), Backend-Search (3), Core-Library (3), Core-Models (3), Core-Stats (3), Backend-Playback (2), Backend-Support (2), Core-Support (2), Views-Album (2), Views-Artist (2), Backend-Artwork (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Views-Onboarding (1).
 
-Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings (1), Views-Shared (1).
+Its types are used from: Debug (16), Views-Library (5), App (4), Views-Settings (1), Views-Shared (1).
 
 ## Files
 
+- `Views/Social/PastRecapSync.swift`: PastRecapSync
 - `Views/Social/SocialChatPage.swift`: SocialChatPage, SocialMessage, SocialMessageRow, SocialPersonTitle, SocialRepliedCard, SocialSample (extension)
 - `Views/Social/SocialInbox.swift`: SocialInbox, SocialReactionRow, SocialRecapCard, SocialReply, View (extension)
 - `Views/Social/SocialPictureOpen.swift`: EnvironmentValues (extension), View (extension)
@@ -86,6 +87,16 @@ Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design
 
 - `static func icon(_ state: SocialFriends.State) -> String` (Views/Social/SocialProfile.swift:6)
 - `static func label(_ state: SocialFriends.State) -> String` (Views/Social/SocialProfile.swift:14)
+
+### PastRecapSync (struct)
+
+Declared: `Views/Social/PastRecapSync.swift:3`
+
+Used by 1 files: `App/ContentView.swift` 1
+
+Uses: CreateService, TrailingSwipeMarker.View, WeeklyRecapNotifier
+
+- `var body: some View` (Views/Social/PastRecapSync.swift:6)
 
 ### ProfileQR (enum)
 
@@ -1343,7 +1354,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomAnchorView: `Views/MCUIHost/BackroomAccessories.swift:160`
 - SocialZoom: `Views/Social/SocialZoom.swift:9`
 
-### artist (23 types)
+### artist (24 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -1355,6 +1366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -1815,11 +1827,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:89`, `Views/Social/SocialSample.swift:105`
 
-### plays (11 types)
+### plays (12 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:864`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1849,8 +1862,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRank: `Views/Social/SocialProfile.swift:683`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:745`
 
-### recap (7 types)
+### recap (8 types)
 
+- PastRecapRow: `Backend/Create/CreateService.swift:872`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:77`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:187`
@@ -2059,7 +2073,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:542`
+- ContentView: `App/ContentView.swift:543`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
@@ -2072,7 +2086,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### time (19 types)
+### time (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -2082,6 +2096,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`

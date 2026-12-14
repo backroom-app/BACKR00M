@@ -4,7 +4,7 @@ Folder `Backroom/Core/Stats`: 4 files, 15 types, 73 members (not private). Writt
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5), Backend-Support (3), Views-Social (3).
+Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5), Backend-Support (3), Views-Social (3), Backend-Create (1).
 
 ## Files
 
@@ -48,7 +48,7 @@ Uses: AlbumStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsR
 
 Declared: `Core/Stats/WeeklyRecapNotice.swift:23`
 
-Used by 2 files: `Backend/Support/WeeklyRecapNotifier.swift` 3, `Views/Social/SocialInbox.swift` 1
+Used by 3 files: `Backend/Create/CreateService.swift` 5, `Backend/Support/WeeklyRecapNotifier.swift` 3, `Views/Social/SocialInbox.swift` 1
 
 Uses: PastRecaps, WeeklyRecapCard, WeeklyRecapNotice
 
@@ -63,7 +63,7 @@ Uses: PastRecaps, WeeklyRecapCard, WeeklyRecapNotice
 
 Declared: `Core/Stats/WeeklyRecapNotice.swift:32`
 
-Used by 1 files: `Backend/Support/WeeklyRecapNotifier.swift` 1
+Used by 1 files: `Backend/Support/WeeklyRecapNotifier.swift` 3
 
 Uses: PastRecap, WeeklyRecapCard, WeeklyRecapNotice
 
@@ -255,7 +255,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
 
-### artist (23 types)
+### artist (24 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -267,6 +267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -397,11 +398,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayedStats: `Core/Stats/PlayStats.swift:4`
 - SongStats: `Core/Stats/PlayStats.swift:63`
 
-### plays (11 types)
+### plays (12 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:864`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -495,7 +497,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayStats: `Core/Stats/PlayStats.swift:114`
 - ScreenFacts: `Debug/ScreenFacts.swift:13`
 
-### time (19 types)
+### time (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -505,6 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`

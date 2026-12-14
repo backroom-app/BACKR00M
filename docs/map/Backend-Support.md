@@ -1,10 +1,10 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 12 files, 28 types, 162 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 12 files, 28 types, 163 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-SavedData (6), Backend-Create (4), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
+Uses types from: Backend-SavedData (6), Backend-Create (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1), Views-Social (1).
+Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -434,14 +434,15 @@ Cases: music, artwork, lyrics, caches, saved, clean, other
 
 Declared: `Backend/Support/WeeklyRecapNotifier.swift:4`
 
-Used by 1 files: `Views/Social/SocialInbox.swift` 4
+Used by 2 files: `Views/Social/PastRecapSync.swift` 1, `Views/Social/SocialInbox.swift` 4
 
-Uses: AppDataRegistry, DatabaseStore, PastRecap, PastRecaps, SavedFile, WeeklyRecapNotice
+Uses: AppDataRegistry, CreateService, DatabaseStore, PastRecap, PastRecaps, SavedFile, WeeklyRecapNotice
 
 - `static let pastFile` (Backend/Support/WeeklyRecapNotifier.swift:5)
 - `static var past: [PastRecap]` (Backend/Support/WeeklyRecapNotifier.swift:10)
 - `static func remember(_ recap: PastRecap)` (Backend/Support/WeeklyRecapNotifier.swift:12)
-- `static func schedule(started: Date) async` (Backend/Support/WeeklyRecapNotifier.swift:16)
+- `static func sync() async` (Backend/Support/WeeklyRecapNotifier.swift:17)
+- `static func schedule(started: Date) async` (Backend/Support/WeeklyRecapNotifier.swift:26)
 
 ## Extensions here of types from elsewhere
 
@@ -1007,7 +1008,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
 - SongCover: `Core/Artwork/SongCover.swift:96`
 
-### time (19 types)
+### time (20 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -1017,6 +1018,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
