@@ -1,0 +1,6 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:15:39Z
+tree: 29c717d5734fa228bb22678e753924efb80d239c
+exit: 1
+failure:
+FAIL the recap's Share button has no share icon (owner, Dec 14)
