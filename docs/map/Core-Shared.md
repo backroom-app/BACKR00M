@@ -1980,7 +1980,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shown (24 types)
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -1989,6 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

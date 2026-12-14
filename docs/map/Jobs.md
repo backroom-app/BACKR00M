@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 (total 8)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 1 (total 9)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -346,7 +346,7 @@ Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.sw
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 0 (0 of them in screen files, 0 files).
+Loose ends: 1 (1 of them in screen files, 1 files).
 
 ### Front door
 
@@ -365,7 +365,7 @@ Used by 30 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - AlbumDownloads: `static func fraction(_ items: [MediaItem]) -> Double` (line 44); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
 - AlbumDownloads: `nonisolated static func phase(of statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (line 50); called from `App/ContentView.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Search/SearchView.swift`
 - AlbumDownloads: `nonisolated static func fraction(of statuses: [TrackDownloadStatus]) -> Double` (line 54); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
-- AlbumDownloads: `nonisolated static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (line 58); called from `Backend/Create/CreateService.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `nonisolated static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (line 58); called from `Backend/Create/CreateService.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`
 - AlbumDownloads: `nonisolated static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (line 62); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Search/SearchView.swift`
 - AlbumDownloads: `nonisolated static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (line 66); called from `Views/Album/AlbumDetailView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Search/SearchView.swift`
 - AlbumDownloads: `nonisolated static func isPreviewOnly(_ item: MediaItem) -> Bool` (line 71); called from `Views/Album/AlbumPresentation.swift`
@@ -392,8 +392,7 @@ Used by 30 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 
 ### Loose ends
 
-None.
-
+- `Views/QueueTab/QueueTabView.swift` (1): DownloadJobRows
 
 ## Parked
 
