@@ -236,7 +236,7 @@ struct ArtworkView: View {
                 return img != nil
             }
         }
-        .id(url)
+        .id(PictureAddress.identity(url))
     }
 
     @ViewBuilder private var placeholder: some View {

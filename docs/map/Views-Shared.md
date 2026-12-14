@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Shared`: 30 files, 116 types, 463 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Artwork (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Social (69), Views-Album (65), Views-Library (53), Views-NowPlaying (43), Views-Settings (30), Views-Stats (26), Views-History (24), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (15), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -58,7 +58,7 @@ Declared: `Views/Shared/ArtworkView.swift:137`
 
 Used by: no other file.
 
-Uses: ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 Cases: note, question
 
@@ -84,7 +84,7 @@ Declared: `Views/Shared/ArtworkView.swift:262`
 
 Used by 6 files: `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/NowPlaying/AppleBackdropView.swift` 2, `Views/NowPlaying/PopupTransition.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
-Uses: ArtworkBlank, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `static func uiImage(from url: URL?) async -> UIImage?` (Views/Shared/ArtworkView.swift:263)
 - `static func barImage(from url: URL?, dimmed: Bool = false) async -> UIImage?` (Views/Shared/ArtworkView.swift:280)
@@ -97,7 +97,7 @@ Declared: `Views/Shared/ArtworkView.swift:141`; extended: `Views/Shared/ArtworkV
 
 Used by 32 files: `Debug/CornersView.swift` 1, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumMergerView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/AlbumZoomPush.swift` 1, `Views/Album/TagEditorPopoverView.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/ArtistPhotoView.swift` 1, `Views/Artist/OnlineArtistView.swift` 9, `Views/Create/CreateView.swift` 1, `Views/History/HistoryPieces.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Library/PlaylistsView.swift` 2, `Views/MCUIHost/BackroomController.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/UpNextList.swift` 1, `Views/QueueTab/DuplicatesView.swift` 2, `Views/Search/SearchView.swift` 3, `Views/Settings/ArtworkManagerView.swift` 2, `Views/Settings/ImportLibraryView.swift` 1, `Views/Settings/SettingRow.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialInbox.swift` 1, `Views/Social/SongShareSheet.swift` 2, `Views/Stats/RadioView.swift` 3, `Views/Stats/StatsGraph.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 3, `Views/Trackers/HomeExploreView.swift` 1
 
-Uses: ArtworkBlank, ArtworkLoader, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `init(cover: Covers.Shown, size: CGFloat, fit: PictureFit = .alone, keepsOnDisk: Bool = false)` (Views/Shared/ArtworkView.swift:132)
 - `let url: URL?` (Views/Shared/ArtworkView.swift:142)
@@ -151,7 +151,7 @@ Declared: `Views/Shared/ArtworkView.swift:3`
 
 Used by 4 files: `Views/Album/AlbumEditPanel.swift` 1, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/SettingRow.swift` 5, `Views/Settings/TrimManagerView.swift` 1
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 Cases: first, middle, last, only
 
@@ -856,7 +856,7 @@ Declared: `Views/Shared/ArtworkView.swift:18`
 
 Used by: no other file.
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let look: PictureCardLook` (Views/Shared/ArtworkView.swift:19)
 - `let place: BoxRowPlace` (Views/Shared/ArtworkView.swift:20)
@@ -869,7 +869,7 @@ Declared: `Views/Shared/ArtworkView.swift:67`
 
 Used by 4 files: `Views/Social/SocialChatPage.swift` 1, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let look: PictureCardLook` (Views/Shared/ArtworkView.swift:68)
 - `var trailing: CGFloat?` (Views/Shared/ArtworkView.swift:69)
@@ -884,7 +884,7 @@ Declared: `Views/Shared/ArtworkView.swift:52`
 
 Used by: no other file.
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let fill: PictureCardFill` (Views/Shared/ArtworkView.swift:53)
 - `let shape: PictureCardShape` (Views/Shared/ArtworkView.swift:54)
@@ -896,7 +896,7 @@ Declared: `Views/Shared/ArtworkView.swift:44`
 
 Used by: no other file.
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardLook, PictureCardShape, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 Cases: glass, tintedGlass, color, material, plain
 
@@ -935,7 +935,7 @@ Declared: `Views/Shared/ArtworkView.swift:35`
 
 Used by 1 files: `Views/Stats/StatsGraph.swift` 1
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureColumnCard, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `var side: CGFloat?` (Views/Shared/ArtworkView.swift:36)
 - `func path(in rect: CGRect) -> Path` (Views/Shared/ArtworkView.swift:38)
@@ -946,7 +946,7 @@ Declared: `Views/Shared/ArtworkView.swift:86`
 
 Used by 1 files: `Views/QueueTab/DuplicatesView.swift` 1
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnInset, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `let look: PictureCardLook` (Views/Shared/ArtworkView.swift:87)
 - `var fill: PictureCardFill` (Views/Shared/ArtworkView.swift:88)
@@ -959,7 +959,7 @@ Declared: `Views/Shared/ArtworkView.swift:97`
 
 Used by: no other file.
 
-Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
+Uses: ArtworkBlank, ArtworkLoader, ArtworkView, BoxRowPlace, CoverPicture, Covers, Design, Design.List, Design.Shared, ImagePayload, Palette, PictureAddress, PictureBoxRow, PictureCard, PictureCardBackground, PictureCardFill, PictureCardLook, PictureCardShape, PictureColumnCard, PictureFit, SongCover.Shown, TrailingSwipeMarker.View, Work
 
 - `func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize` (Views/Shared/ArtworkView.swift:98)
 - `func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ())` (Views/Shared/ArtworkView.swift:106)
@@ -2753,7 +2753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:543`
+- ContentView: `App/ContentView.swift:554`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

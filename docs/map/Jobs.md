@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 31 · Covers 3 · Cache 0 · Threads 22 · Downloads 13 (total 69)
+Loose ends: Song state 0 · Library 31 · Covers 5 · Cache 0 · Threads 22 · Downloads 13 (total 71)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.  A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -190,7 +190,7 @@ Not counted (from `docs/API.md`): `VersionedMemo`: the shared memo rule CLAUDE.m
 
 Front door `Backroom/Backend/Artwork/Covers.swift`; folders `Backroom/Backend/Artwork`, `Backroom/Core/Artwork`: which picture a song shows and the picture itself (cache writer).
 
-Loose ends: 3 (2 of them in screen files, 2 files).
+Loose ends: 5 (3 of them in screen files, 4 files).
 
 ### Front door
 
@@ -202,7 +202,7 @@ Used by 43 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 - CoverPicture: `init?(_ payload: ImagePayload?)` (line 8); called from `App/BackroomApp.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/SearchProvider.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/MCUIHost/BackroomController.swift`, `Views/NowPlaying/FlightVideo.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
 - CoverPicture: `init(made object: AnyObject, cost: Int)` (line 13); called from `App/BackroomApp.swift`, `Backend/Create/OwnAvatar.swift`, `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/SearchProvider.swift`, `Backend/Search/SearchService.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumBackdrop.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Album/AlbumZoomPush.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/MCUIHost/BackroomController.swift`, `Views/NowPlaying/FlightVideo.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/ArtworkManagerView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
 - CoverPicture: `var made: AnyObject` (line 17); called from `Views/Album/AlbumBackdrop.swift`, `Views/Shared/ArtworkView.swift`
-- Covers: `static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown` (line 22); called from `Backend/Library/LibraryScanner.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/BackendSettingsView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
+- Covers: `static func shown(for song: MediaItem, audioGone: Bool? = nil) -> SongCover.Shown` (line 22); called from `App/ContentView.swift`, `Backend/Library/LibraryScanner.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumEditPanel.swift`, `Views/Artist/OnlineArtistView.swift`, `Views/Library/PlaylistsView.swift`, `Views/NowPlaying/NowPlayingView.swift`, `Views/Settings/BackendSettingsView.swift`, `Views/Shared/AnimatedCover.swift`, `Views/Shared/ArtworkView.swift`
 - Covers: `static var colorsVersion: Int` (line 27); called from no caller found
 - Covers: `static func sortColor(for album: LocalAlbum) -> CoverShade?` (line 31); called from no caller found
 - Covers: `nonisolated static func listCover(_ songs: [MediaItem]) -> URL?` (line 35); called from `Views/Album/OnlineAlbumView.swift`, `Views/Artist/LocalArtistSections.swift`, `Views/Library/FavoritesView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Library/PlaylistsView.swift`
@@ -246,8 +246,10 @@ Used by 43 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 
 ### Loose ends
 
+- `App/ContentView.swift` (1): PictureAddress
 - `Backend/Library/LibraryScanner.swift` (1): ArtworkStore
 - `Views/NowPlaying/AppleBackdropView.swift` (2): ImageKey, ImageStore
+- `Views/Shared/ArtworkView.swift` (1): PictureAddress
 
 Not seen by the map (written by hand in `docs/API.md`):
 

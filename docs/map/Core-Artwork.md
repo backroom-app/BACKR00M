@@ -1,10 +1,10 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 6 files, 13 types, 90 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 6 files, 13 types, 91 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (22), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Shared (1), Views-Social (1).
+Its types are used from: Backend-Artwork (22), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
@@ -131,12 +131,13 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Artwork/PictureAddress.swift:3`
 
-Used by 3 files: `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 3
+Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 3, `Views/Shared/ArtworkView.swift` 1
 
 - `static func same(_ url: URL) -> URL` (Core/Artwork/PictureAddress.swift:4)
-- `static func side(_ url: URL) -> Int?` (Core/Artwork/PictureAddress.swift:9)
-- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:13)
-- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:20)
+- `static func identity(_ url: URL?) -> String` (Core/Artwork/PictureAddress.swift:9)
+- `static func side(_ url: URL) -> Int?` (Core/Artwork/PictureAddress.swift:13)
+- `static func pixels(_ wanted: Int, for url: URL) -> Int` (Core/Artwork/PictureAddress.swift:17)
+- `static func fetched(_ url: URL, pixels: Int) -> URL` (Core/Artwork/PictureAddress.swift:24)
 
 ### RegistryPrune (enum)
 
@@ -411,7 +412,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:10`
 - Covers: `Backend/Artwork/Covers.swift:39`
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
-- PictureAddress: `Core/Artwork/PictureAddress.swift:13`
+- PictureAddress: `Core/Artwork/PictureAddress.swift:17`
 
 ### rebased (3 types)
 
