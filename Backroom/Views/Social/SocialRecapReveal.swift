@@ -88,7 +88,6 @@ struct SocialRecapAlbum: View {
         GeometryReader { geo in
             let side = min(geo.size.width - TileGrid.inset * 4, 300)
             ZStack {
-                if landed { SocialConfetti(colors: recap.song.colors + [.white]) }
                 VStack(spacing: Design.Space.xxxl) {
                     Text("Your album of the week")
                         .font(.headline)
@@ -113,36 +112,6 @@ struct SocialRecapAlbum: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-    }
-}
-
-struct SocialConfetti: View {
-    let colors: [Color]
-    @State private var burst = false
-
-    var body: some View {
-        GeometryReader { geo in
-            ForEach(0..<28, id: \.self) { index in
-                let x = Self.unit(index, 1) * geo.size.width
-                let y = Self.unit(index, 2) * geo.size.height * 0.7 + geo.size.height * 0.05
-                let side = 8 + Self.unit(index, 3) * 12
-                RoundedRectangle(cornerRadius: index % 3 == 0 ? 3 : side / 2, style: .continuous)
-                    .fill(colors[index % colors.count])
-                    .frame(width: side, height: side)
-                    .rotationEffect(.degrees(Self.unit(index, 4) * 90))
-                    .scaleEffect(burst ? 1 : 0)
-                    .position(x: x, y: y)
-                    .animation(.spring(response: 0.5, dampingFraction: 0.5).delay(0.15 + Double(index % 5) * 0.04), value: burst)
-            }
-        }
-        .allowsHitTesting(false)
-        .onAppear { burst = true }
-    }
-
-    private static func unit(_ index: Int, _ salt: Int) -> CGFloat {
-        var value = UInt64(index &* 2_654_435_761 &+ salt &* 40503)
-        value = (value ^ (value >> 13)) &* 1_274_126_177
-        return CGFloat(value % 1000) / 1000
     }
 }
 
