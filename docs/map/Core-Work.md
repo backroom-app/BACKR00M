@@ -111,8 +111,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
 
-### next (6 types)
+### next (7 types)
 
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`

@@ -1074,11 +1074,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
-### items (15 types)
+### items (16 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
@@ -1295,8 +1296,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryView: `Views/History/PlaylistHistoryView.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:62`
 
-### playlists (5 types)
+### playlists (6 types)
 
+- DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
 - LibraryState: `Backend/State/LibraryState.swift:277`
@@ -1429,9 +1431,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryIndex: `Core/History/HistoryModels.swift:116`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:103`
 
-### songCount (2 types)
+### songCount (3 types)
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
+- ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
 ### songs (23 types)

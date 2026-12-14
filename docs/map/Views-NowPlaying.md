@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 715 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (50), Views-Shared (43), Backend-Playback (23), Backend-State (7), Backend-Work (7), Core-Models (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Core-NowPlaying (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
+Uses types from: Core-Shared (49), Views-Shared (43), Backend-Playback (23), Backend-State (7), Backend-Work (7), Core-Models (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Views-Library (4), Backend-Library (3), Core-NowPlaying (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
 Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
@@ -1373,7 +1373,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:128`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:129)
 - `let side: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:130)
@@ -1386,7 +1386,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:85`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:86)
 - `let time: TimeInterval` (Views/NowPlaying/SongCommentsViews.swift:87)
@@ -1400,7 +1400,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:39`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let anchorX: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:40)
 - `let top: CGFloat` (Views/NowPlaying/SongCommentsViews.swift:41)
@@ -1416,7 +1416,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:4`
 
 Used by 2 files: `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let isOn: Bool` (Views/NowPlaying/SongCommentsViews.swift:5)
 - `let action: () -> Void` (Views/NowPlaying/SongCommentsViews.swift:6)
@@ -1464,7 +1464,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:385`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `let comment: SongComment` (Views/NowPlaying/SongCommentsViews.swift:386)
 - `let parentID: String` (Views/NowPlaying/SongCommentsViews.swift:387)
@@ -1502,7 +1502,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:69`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingProgressBars.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTimeButton, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `func path(in rect: CGRect) -> Path` (Views/NowPlaying/SongCommentsViews.swift:70)
 
@@ -1512,7 +1512,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:354`
 
 Used by: no other file.
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongComments, SongCommentsPane, SongLength, TrailingSwipeMarker.View
 
 - `var clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:355)
 - `let version: String` (Views/NowPlaying/SongCommentsViews.swift:356)
@@ -1562,7 +1562,7 @@ Declared: `Views/NowPlaying/SongCommentsViews.swift:148`
 
 Used by 1 files: `Views/NowPlaying/QueueListView.swift` 1
 
-Uses: Design, Design.Control, Design.Corner, Design.Page, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongLength, TrailingSwipeMarker.View
+Uses: Design, Design.Control, Design.Corner, Design.Space, EqualizerBars, InitialPicture, ListFadeMask, MessageBar, Palette, PlaybackClock, SongComment, SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentSort, SongCommentTail, SongCommentTimeButton, SongComments, SongLength, TrailingSwipeMarker.View
 
 - `let clock: PlaybackClock` (Views/NowPlaying/SongCommentsViews.swift:149)
 - `var onSeek: (TimeInterval) -> Void` (Views/NowPlaying/SongCommentsViews.swift:150)
@@ -2403,7 +2403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:31`
 
 ### offset (6 types)
 

@@ -341,9 +341,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRank: `Views/Social/SocialProfile.swift:683`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:745`
 
-### songCount (2 types)
+### songCount (3 types)
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
+- ImportBatch: `Core/Import/ImportBatch.swift:21`
 - OperationText: `Core/History/OperationText.swift:8`
 
 ### songs (23 types)
