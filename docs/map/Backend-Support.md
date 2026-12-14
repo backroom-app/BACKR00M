@@ -775,7 +775,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:25`
 - Lantern.Pass: `Backend/Support/Lantern.swift:21`
 
-### note (7 types)
+### note (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
@@ -784,6 +784,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
 
 ### outcome (4 types)
 
@@ -867,7 +868,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:117`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:144`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`

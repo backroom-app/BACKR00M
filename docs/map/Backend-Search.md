@@ -836,10 +836,11 @@ Extended in: `Backend/Search/SearchProvider.swift:194`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### address (2 types)
+### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:39`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:40`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:18`
 
 ### albumID (5 types)
 
@@ -1431,7 +1432,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:117`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:144`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`

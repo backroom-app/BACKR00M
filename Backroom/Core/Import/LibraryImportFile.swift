@@ -12,6 +12,26 @@ struct ImportedList: Equatable, Sendable {
     var songs: [ImportedSong]
 }
 
+enum WebImportSite: Sendable {
+    case exportify, tuneMyMusic
+
+    var address: URL {
+        switch self {
+        case .exportify: URL(string: "https://exportify.app")!
+        case .tuneMyMusic: URL(string: "https://www.tunemymusic.com")!
+        }
+    }
+
+    var title: String { self == .exportify ? "Spotify" : "TuneMyMusic" }
+
+    var note: String {
+        switch self {
+        case .exportify: "Exportify is a free third-party tool; Backroom only receives the file you export."
+        case .tuneMyMusic: "TuneMyMusic is a third-party tool; Backroom only receives the file you export."
+        }
+    }
+}
+
 enum ImportService: String, CaseIterable, Identifiable, Sendable {
     case spotify = "Spotify"
     case appleMusic = "Apple Music"
@@ -55,18 +75,25 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
             ]
         case .youtubeMusic:
             [
-                "Go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
+                "Tap Import from YouTube Music, pick it as the source on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
+                "Or go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
                 "Open the download in Files, then choose music library songs.csv with Choose Export File.",
             ]
         case .tidal, .deezer, .amazonMusic, .soundcloud:
             [
-                "Open tunemymusic.com or soundiiz.com, sign in to \(rawValue) there, and export your playlists or library as a CSV file.",
-                "Save the file to Files, then choose it with Choose Export File.",
+                "Tap Import from \(rawValue), sign in to \(rawValue) on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
+                "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
             ]
         }
     }
 
-    var readsExportify: Bool { self == .spotify }
+    var webSite: WebImportSite? {
+        switch self {
+        case .spotify: .exportify
+        case .appleMusic: nil
+        default: .tuneMyMusic
+        }
+    }
     var readsLink: Bool { self == .spotify }
     var readsPhone: Bool { self == .appleMusic }
 }
