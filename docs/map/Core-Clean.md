@@ -281,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:364`
+- LibraryState: `Backend/State/LibraryState.swift:367`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -405,11 +405,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
-### failure (4 types)
+### failure (5 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
+- DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
 ### finish (9 types)
@@ -496,12 +497,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch.Verdict: `Backend/Albums/SoundMatch.swift:34`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:71`
 
-### kind (13 types)
+### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -605,7 +607,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
@@ -640,7 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:317`
+- LibraryState: `Backend/State/LibraryState.swift:320`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -654,7 +656,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### weight (3 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:28`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:371`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
 ### window (3 types)
@@ -669,9 +671,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 
-### words (4 types)
+### words (5 types)
 
 - CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:20`
 - LyricLine: `Core/Models/MusicModels.swift:166`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`

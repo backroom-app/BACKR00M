@@ -172,7 +172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:720`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:719`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:305`
+- LibraryState: `Backend/State/LibraryState.swift:308`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -334,7 +334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isStream (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:6`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:8`
 - TrackSource: `Core/Models/MusicModels.swift:71`
 
 ### lines (7 types)
@@ -426,7 +426,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### track (15 types)
 
-- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:74`
+- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
@@ -454,9 +454,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:168`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:99`
 
-### words (4 types)
+### words (5 types)
 
 - CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:20`
 - LyricLine: `Core/Models/MusicModels.swift:166`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`

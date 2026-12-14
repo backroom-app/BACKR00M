@@ -504,7 +504,7 @@ Backroom/Core/Shared/StoreLookup.swift	misses[key] = nil	misses[key] = misses[ke
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
 Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.owner == owner	NewestTests	threads: a late answer to an older ask counts
 Backroom/Core/Work/Newest.swift	return ticket.owner == owner && ticket.turn == turn	return ticket.turn == turn	NewestTests	threads: another counter's ticket counts
-Backroom/Core/Downloads/AlbumDownloadSummary.swift	if let error = job.error { return .failed(error) }	if let error = job.error { _ = error }	DownloadPhaseTests	downloads: a failed download shows as downloading
+Backroom/Core/Downloads/AlbumDownloadSummary.swift	if let failure = job.failure { return .failed(failure.words) }	if let failure = job.failure { _ = failure }	DownloadPhaseTests	downloads: a failed download shows as downloading
 Backroom/Core/Downloads/AlbumDownloadSummary.swift	if case .failed(let reason) = status { return reason }	if case .failed = status { return nil }	DownloadPhaseTests	downloads: an album with a failed song shows no failure mark
 Backroom/Core/Library/SongKey.swift	path.hasPrefix("/var/") ? "/private" + path : path	path	ScanDiffTests	one file read under /var and /private/var becomes two rows
 Backroom/Core/Library/SongKey.swift	let liveID = stable(id) == stable("local." + path) ? localID(path: live) : id	let liveID = id == "local." + path ? "local." + live : id	ScanDiffTests	a reinstalled row keeps the old install's id
@@ -576,3 +576,4 @@ Backroom/Core/Work/Debounce.swift	do { try await sleep(quiet) } catch { return }
 Backroom/Core/Work/Debounce.swift	guard !Task.isCancelled, self?.turn == mine else { return }	guard self != nil else { return }	DebounceTests	threads: an overtaken or cancelled call never runs
 Backroom/Core/Work/Retry.swift	do { try await sleep(wait) } catch { return false }	try? await sleep(wait)	RetryTests	threads: a cancelled wait stops the retries
 Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() {	RetryTests	threads: one try after each wait
+Backroom/Core/Downloads/DownloadJobSnapshot.swift	.sorted { ($0.rank, $0.title, $0.id) < ($1.rank, $1.title, $1.id) }	.sorted { ($0.title, $0.rank, $0.id) < ($1.title, $1.rank, $1.id) }	DownloadJobRowsTests	downloads: the job log lists running, then failed, then finished songs
