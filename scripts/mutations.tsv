@@ -585,3 +585,5 @@ Backroom/Core/Stats/WeeklyRecapNotice.swift	now < ready else { return nil }	now 
 Backroom/Core/History/PlaceLookup.swift	!answered && statsOpens == askOnStatsOpen	!answered && statsOpens >= askOnStatsOpen	PlaceLookupTests	rule: Session places: the consent asks the second time Stats opens, only once
 Backroom/Core/History/PlaceLookup.swift	guard allowed, let geocoded	guard let geocoded	PlaceLookupTests	rule: Session places: Apple's name only while the user allowed it
 Backroom/Core/History/PlaceLookup.swift	let lat = (latitude * 100).rounded() / 100 + 0	let lat = (latitude * 100).rounded() / 100	PlaceLookupTests	place cache: no negative zero
+Backroom/Core/Stats/WeeklyRecapNotice.swift	for recap in local + remote where seen.insert(recap.id).inserted {	for recap in remote + local where seen.insert(recap.id).inserted {	PastRecapsSyncTests	recap sync: the phone's copy wins
+Backroom/Core/Stats/WeeklyRecapNotice.swift	return local.filter { !there.contains($0.id) }	return local	PastRecapsSyncTests	recap sync: nothing goes up twice
