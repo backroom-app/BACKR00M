@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 31 · Covers 3 · Cache 0 · Threads 22 · Downloads 13 (total 69)
+Loose ends: Song state 0 · Library 31 · Covers 5 · Cache 0 · Threads 22 · Downloads 13 (total 71)
 
 # Code map
 
@@ -50,7 +50,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Album](Core-Album.md) | `Backroom/Core/Album` | 2 | 4 | 15 | AlbumShelfOrder, AlbumDockPath, AlbumShelf, PagerArrows |
 | [Core-Albums](Core-Albums.md) | `Backroom/Core/Albums` | 2 | 5 | 23 | SoundMatchLimits, VersionDuplicates, SameRecordings |
 | [Core-Artist](Core-Artist.md) | `Backroom/Core/Artist` | 3 | 7 | 13 | ArtistSectionOrder, ArtistShelf, ArtistMenuPlace, ArtistReleaseList, ArtistSongSource, ArtistShelfPage |
-| [Core-Artwork](Core-Artwork.md) | `Backroom/Core/Artwork` | 6 | 13 | 90 | ArtworkLimits, SongCover, PictureAddress, FolderTrim, RegistryPrune, SizePick |
+| [Core-Artwork](Core-Artwork.md) | `Backroom/Core/Artwork` | 6 | 13 | 91 | ArtworkLimits, PictureAddress, SongCover, FolderTrim, RegistryPrune, SizePick |
 | [Core-AudioFiles](Core-AudioFiles.md) | `Backroom/Core/AudioFiles` | 2 | 5 | 16 | FLACMetadata, FLACTags, FramedAudioCut |
 | [Core-Clean](Core-Clean.md) | `Backroom/Core/Clean` | 5 | 17 | 107 | CleanFade, CleanStep, CleanPlanner, CleanRun, HeardWord, WorkSafeWords |
 | [Core-Create](Core-Create.md) | `Backroom/Core/Create` | 5 | 7 | 41 | BackroomLink, EmailCode, PausingClock, SocialSongFind, DropUpload |
@@ -92,7 +92,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-475 files, 1389 types, 7496 members, 771 names declared in several places.
+475 files, 1389 types, 7497 members, 771 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -197,7 +197,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `pastedCover` (3): AlbumEdits (`Views/Album/AlbumEditPanel.swift:14`), Covers (`Backend/Artwork/Covers.swift:221`), ImageStore (`Backend/Artwork/ImageStore.swift:350`)
 - `phase` (3): AlbumDownloadSummary (`Core/Downloads/AlbumDownloadSummary.swift:60`), AlbumDownloads (`Backend/Downloads/Downloads.swift:37`), SearchGlassModel (`Views/Search/SearchGlassModel.swift:36`)
 - `photo` (3): ArtistPhotoRules (`Core/Search/ArtistPhotoRules.swift:138` +2), ArtistPhotos (`Backend/Search/ArtistPhotos.swift:30`), TrackerArtistPhotos (`Views/Trackers/TrackerArtistPhotos.swift:6`)
-- `pixels` (3): ArtworkCache (`Backend/Artwork/ArtworkCache.swift:10`), Covers (`Backend/Artwork/Covers.swift:39`), PictureAddress (`Core/Artwork/PictureAddress.swift:13`)
+- `pixels` (3): ArtworkCache (`Backend/Artwork/ArtworkCache.swift:10`), Covers (`Backend/Artwork/Covers.swift:39`), PictureAddress (`Core/Artwork/PictureAddress.swift:17`)
 - `placeSubviews` (3): PictureColumnInset (`Views/Shared/ArtworkView.swift:106`), SocialFlow (`Views/Social/SocialProfile.swift:895`), SongCommentBubbleLane (`Views/NowPlaying/SongCommentsViews.swift:51`)
 - `putBack` (3): ClipHold (`Core/Shared/ClipHold.swift:36`), ClipRelease (`Core/Shared/ClipRelease.swift:37`), RowUnclip.UnclipView (`Views/Album/AlbumActionRow.swift:471`)
 - `ready` (3): MediaLibrary (`Backend/Library/MediaLibrary.swift:122`), SocialSongFind (`Core/Create/SocialSongFind.swift:36` +1), SocialSongFinder (`Backend/Create/SocialSongFinder.swift:19`)
@@ -212,7 +212,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `settings` (3): ModuleEngine (`Backend/Modules/ModuleEngine.swift:745`), ModuleOrigin (`Core/Modules/ModuleMoves.swift:85`), SocialSettingsSync (`Views/Social/SocialSettings.swift:23`)
 - `size` (3): DuplicateText (`Views/QueueTab/DuplicatesView.swift:4`), InitialLetter (`Core/Shared/InitialLetter.swift:11`), StorageBreakdown (`Backend/Support/StorageBreakdown.swift:37`)
 - `sizeThatFits` (3): PictureColumnInset (`Views/Shared/ArtworkView.swift:98`), SocialFlow (`Views/Social/SocialProfile.swift:887`), SongCommentBubbleLane (`Views/NowPlaying/SongCommentsViews.swift:47`)
-- `subtitle` (3): AppleArtistPageFetch (`Backend/Search/CatalogProviders.swift:516`), ContentView (`App/ContentView.swift:543`), TrackerRules (`Backend/Tracker/TrackerRules.swift:19`)
+- `subtitle` (3): AppleArtistPageFetch (`Backend/Search/CatalogProviders.swift:516`), ContentView (`App/ContentView.swift:554`), TrackerRules (`Backend/Tracker/TrackerRules.swift:19`)
 - `tapped` (3): AlbumOpenClock (`Views/Album/AlbumZoomPush.swift:17`), AlbumSortChoice (`Core/Library/AlbumOrder.swift:54`), SheetSpike (`Debug/LaunchHooks.swift:489`)
 - `update` (3): HistoryChunks (`Backend/History/HistoryChunks.swift:41`), SavedFile (`Backend/SavedData/SavedFile.swift:103`), Shelf (`Backend/Store/Cache.swift:349`)
 - `versions` (3): AlbumVersions (`Backend/Albums/AlbumVersions.swift:14`), LibraryAlbumIndex (`Backend/Library/LibraryAlbumIndex.swift:42`), MediaLibrary (`Backend/Library/MediaLibrary.swift:129`)

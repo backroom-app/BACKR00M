@@ -6,6 +6,10 @@ enum PictureAddress {
         return url.deletingLastPathComponent().appendingPathComponent("picture")
     }
 
+    static func identity(_ url: URL?) -> String {
+        url.map { same($0).absoluteString } ?? ""
+    }
+
     static func side(_ url: URL) -> Int? {
         sized(url).map { max($0.width, $0.height) }
     }

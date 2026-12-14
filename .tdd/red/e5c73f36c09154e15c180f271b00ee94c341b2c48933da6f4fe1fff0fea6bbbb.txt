@@ -1,0 +1,10 @@
+test: scripts/tests/same-art-keeps-image.test.sh
+time: 2026-12-14T20:38:00Z
+tree: 5acb2fa11364d729e5330d12bb9c96514957fa51
+exit: 1
+failure:
+FAIL one picture has one identity across its sizes (PictureAddress.identity) (owner, Dec 14: a song change to the same art flashed the placeholder)
+FAIL ArtworkView keeps its image across a song change to the same picture (.id(PictureAddress.identity(url)), not .id(url))
+FAIL ArtworkView still resets on every new address (.id(url))
+FAIL PictureAddress.identity has no test
+FAIL the music bar keeps the art it shows when the next song has the same picture (barShown)
