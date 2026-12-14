@@ -1415,8 +1415,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:141`
 - TileLabel: `Views/Shared/StatsLook.swift:203`
 
-### colors (4 types)
+### colors (5 types)
 
+- Covers: `Backend/Artwork/Covers.swift:35`
 - ImageStore: `Backend/Artwork/ImageStore.swift:302`, `Backend/Artwork/ImageStore.swift:306`
 - SocialConfetti: `Views/Social/SocialRecapReveal.swift:113`
 - SocialMedal: `Views/Social/SocialRecapReveal.swift:5`
@@ -1549,7 +1550,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:29`
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:22`
-- Covers: `Backend/Artwork/Covers.swift:57`
+- Covers: `Backend/Artwork/Covers.swift:60`
 - DebugSnapshot: `Backend/Support/DebugSnapshot.swift:6`
 - ImagePayload: `Backend/Artwork/ImageStore.swift:60`
 - ImageStore: `Backend/Artwork/ImageStore.swift:185`
@@ -2160,7 +2161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:22`
+- CoverColors: `Backend/Artwork/CoverColors.swift:22`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

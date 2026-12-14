@@ -261,7 +261,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### prefetch (4 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:70`
-- Covers: `Backend/Artwork/Covers.swift:81`
+- Covers: `Backend/Artwork/Covers.swift:84`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:91`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:112`
 
@@ -269,7 +269,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
-- CoverColors: `Backend/Library/CoverColors.swift:45`
+- CoverColors: `Backend/Artwork/CoverColors.swift:45`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`

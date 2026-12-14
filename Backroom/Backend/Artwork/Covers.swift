@@ -31,6 +31,9 @@ enum Covers {
         return SongCover.known(SongCover.latest(song, in: { LibraryState.shared.song($0) }).artworkURL, audioGone: gone)
     }
 
+    /// Each saved cover's main color (Library's sort by color), kept in its own Store; screens observe it for `version`.
+    static var colors: CoverColors { CoverColors.shared }
+
     /// One cover per album disc for the songs given (by path); hands back only the songs whose cover or original cover changed.
     nonisolated static func settle(_ songs: [String: CoverSlot]) -> [String: CoverSlot] {
         ArtworkStore.reconcileArtwork(songs)

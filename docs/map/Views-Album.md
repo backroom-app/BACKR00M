@@ -1906,7 +1906,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:72`
+- Covers: `Backend/Artwork/Covers.swift:75`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
 - ImageStore: `Backend/Artwork/ImageStore.swift:247`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
@@ -2074,7 +2074,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pastedCover (3 types)
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
-- Covers: `Backend/Artwork/Covers.swift:235`
+- Covers: `Backend/Artwork/Covers.swift:238`
 - ImageStore: `Backend/Artwork/ImageStore.swift:360`
 
 ### path (9 types)
@@ -2291,7 +2291,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### settle (2 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:234`
-- Covers: `Backend/Artwork/Covers.swift:35`
+- Covers: `Backend/Artwork/Covers.swift:38`
 
 ### shelf (4 types)
 
