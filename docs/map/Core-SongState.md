@@ -269,9 +269,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Song: `Backend/Models/Models.swift:8`
 - SongShown: `Core/SongState/SongState.swift:37`
 
-### place (9 types)
+### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`

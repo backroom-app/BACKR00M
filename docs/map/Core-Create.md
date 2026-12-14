@@ -39,14 +39,14 @@ Used by 3 files: `Debug/CornersView.swift` 2, `Views/Shared/ShareKit.swift` 1, `
 
 ### DropUpload (enum)
 
-Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:512`
+Declared: `Core/Create/DropUpload.swift:4`; extended: `Views/Create/CreateView.swift:491`
 
 Used by: no other file.
 
 Uses: AlbumDetailView, AlbumMenuAction, AlbumPresentation, AppleSignInFlag, ArtworkView, CreateService, CreateService.AuthAction, CreateService.Drop, CreateView, Design, Design.Corner, Design.Create, Design.Space, Design.TextSize, EmailCode, FilePicker, IconBox, LegalAgreementText, MediaItem, ModSettings, MusicBackend, Notice, OwnAvatar, Palette, PausingClock, ReportSheet, SolidGlassButtonStyle, StartPlayback, TopBarMenu, TrailingSwipeMarker.View
 
 - `static func send(_ picked: [URL], with upload: (URL) async throws -> Void) async -> Notice?` (Core/Create/DropUpload.swift:5)
-- `static let types: [UTType]` (Views/Create/CreateView.swift:513)
+- `static let types: [UTType]` (Views/Create/CreateView.swift:492)
 
 ### EmailCode (enum)
 
@@ -270,7 +270,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:183`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`

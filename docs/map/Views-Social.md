@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Social`: 11 files, 101 types, 343 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (66), Core-Shared (35), Backend-Create (18), Backend-Settings (6), Backend-Search (3), Core-Library (3), Core-Models (3), Views-Library (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-Album (1), Views-Onboarding (1).
+Uses types from: Views-Shared (66), Core-Shared (35), Backend-Create (18), Backend-Settings (6), Views-Library (4), Backend-Search (3), Core-Library (3), Core-Models (3), Backend-Playback (2), Core-Support (2), Views-Artist (2), Backend-Artwork (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-Album (1), Views-Onboarding (1).
 
 Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings (1), Views-Shared (1).
 
@@ -154,14 +154,14 @@ Uses: ChatGap, Design, Design.Social, Design.Space, MediaItem, MessageBar, ModSe
 
 ### SocialChatRow (struct)
 
-Declared: `Views/Social/SocialView.swift:275`
+Declared: `Views/Social/SocialView.swift:277`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let chat: SocialChatSummary` (Views/Social/SocialView.swift:276)
-- `var body: some View` (Views/Social/SocialView.swift:278)
+- `let chat: SocialChatSummary` (Views/Social/SocialView.swift:278)
+- `var body: some View` (Views/Social/SocialView.swift:280)
 
 ### SocialChatSummary (struct)
 
@@ -236,13 +236,13 @@ Uses: CreateService, Design, Design.Space, FileDefaults, FileStorage, Palette, S
 
 ### SocialFeed (struct)
 
-Declared: `Views/Social/SocialView.swift:177`
+Declared: `Views/Social/SocialView.swift:179`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Social/SocialView.swift:190)
+- `var body: some View` (Views/Social/SocialView.swift:192)
 
 ### SocialFindButton (struct)
 
@@ -354,9 +354,9 @@ Uses: Design, Design.Social, Design.Space, Haptics, MessageBar, Palette, Picture
 
 Declared: `Views/Social/SocialView.swift:5`
 
-Used by 2 files: `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 5
+Used by 2 files: `Debug/ScreenLaunch.swift` 1, `Views/Library/LibraryView.swift` 6
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Social/SocialView.swift:6)
 - `private(set) var open` (Views/Social/SocialView.swift:7)
@@ -586,43 +586,43 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialNotesRow (struct)
 
-Declared: `Views/Social/SocialView.swift:228`
+Declared: `Views/Social/SocialView.swift:230`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let notes: [SocialNote]` (Views/Social/SocialView.swift:229)
-- `let onTap: (SocialNote) -> Void` (Views/Social/SocialView.swift:230)
-- `let onSoon: (SocialSoon) -> Void` (Views/Social/SocialView.swift:231)
-- `static let side: CGFloat` (Views/Social/SocialView.swift:232)
-- `static let avatar: CGFloat` (Views/Social/SocialView.swift:233)
-- `static let hang: CGFloat` (Views/Social/SocialView.swift:234)
-- `var body: some View` (Views/Social/SocialView.swift:236)
+- `let notes: [SocialNote]` (Views/Social/SocialView.swift:231)
+- `let onTap: (SocialNote) -> Void` (Views/Social/SocialView.swift:232)
+- `let onSoon: (SocialSoon) -> Void` (Views/Social/SocialView.swift:233)
+- `static let side: CGFloat` (Views/Social/SocialView.swift:234)
+- `static let avatar: CGFloat` (Views/Social/SocialView.swift:235)
+- `static let hang: CGFloat` (Views/Social/SocialView.swift:236)
+- `var body: some View` (Views/Social/SocialView.swift:238)
 
 ### SocialPage (enum)
 
-Declared: `Views/Social/SocialView.swift:53`
+Declared: `Views/Social/SocialView.swift:55`
 
 Used by 1 files: `Views/Social/SocialZoom.swift` 2
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
 Cases: me, person, live, link, chat, school, top50, topArtists, listeners
 
-- `var id: Self` (Views/Social/SocialView.swift:64)
-- `var page: some View` (Views/Social/SocialView.swift:66)
+- `var id: Self` (Views/Social/SocialView.swift:66)
+- `var page: some View` (Views/Social/SocialView.swift:68)
 
 ### SocialPageHost (struct)
 
-Declared: `Views/Social/SocialView.swift:132`
+Declared: `Views/Social/SocialView.swift:134`
 
 Used by 2 files: `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialZoom.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let page: SocialPage` (Views/Social/SocialView.swift:133)
-- `var body: some View` (Views/Social/SocialView.swift:136)
+- `let page: SocialPage` (Views/Social/SocialView.swift:135)
+- `var body: some View` (Views/Social/SocialView.swift:138)
 
 ### SocialPageTitle (struct)
 
@@ -749,27 +749,27 @@ Uses: ArtistPhotoView, CreateService, Design, Design.List, Design.Search, Design
 
 ### SocialProfileTap (struct)
 
-Declared: `Views/Social/SocialView.swift:155`
+Declared: `Views/Social/SocialView.swift:157`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let person: SocialPerson` (Views/Social/SocialView.swift:156)
-- `var fromChat` (Views/Social/SocialView.swift:157)
-- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:160)
+- `let person: SocialPerson` (Views/Social/SocialView.swift:158)
+- `var fromChat` (Views/Social/SocialView.swift:159)
+- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:162)
 
 ### SocialPush (struct)
 
-Declared: `Views/Social/SocialView.swift:98`
+Declared: `Views/Social/SocialView.swift:100`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let open: (SocialPage) -> Void` (Views/Social/SocialView.swift:99)
-- `func callAsFunction(_ page: SocialPage)` (Views/Social/SocialView.swift:101)
-- `static var root: SocialPush` (Views/Social/SocialView.swift:105)
+- `let open: (SocialPage) -> Void` (Views/Social/SocialView.swift:101)
+- `func callAsFunction(_ page: SocialPage)` (Views/Social/SocialView.swift:103)
+- `static var root: SocialPush` (Views/Social/SocialView.swift:107)
 
 ### SocialRank (struct)
 
@@ -939,15 +939,15 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialRepliedCard (struct)
 
-Declared: `Views/Social/SocialChatPage.swift:183`
+Declared: `Views/Social/SocialChatPage.swift:182`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
 Uses: ChatGap, Design, Design.Social, Design.Space, MediaItem, MessageBar, ModSettings, PageSwipeDrag, PageSwipeLanding, Palette, PictureCard, PictureCardLook, SocialAvatar, SocialChatPage, SocialCover, SocialMessage, SocialMessageRow, SocialPerson, SocialPersonTitle, SocialPlay, SocialSample, SocialSentSongCard, SocialSong, SongOutbox, TileGrid, TopBarSize, TrailingSwipeMarker.View
 
-- `let song: SocialSong` (Views/Social/SocialChatPage.swift:184)
-- `let person: SocialPerson` (Views/Social/SocialChatPage.swift:185)
-- `var body: some View` (Views/Social/SocialChatPage.swift:187)
+- `let song: SocialSong` (Views/Social/SocialChatPage.swift:183)
+- `let person: SocialPerson` (Views/Social/SocialChatPage.swift:184)
+- `var body: some View` (Views/Social/SocialChatPage.swift:186)
 
 ### SocialReply (enum)
 
@@ -963,25 +963,25 @@ Cases: note, reaction
 
 ### SocialRoute (class)
 
-Declared: `Views/Social/SocialView.swift:115`
+Declared: `Views/Social/SocialView.swift:117`
 
 Used by 1 files: `Views/Social/SocialProfileCode.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `static let shared` (Views/Social/SocialView.swift:116)
-- `var page: SocialPage?` (Views/Social/SocialView.swift:117)
-- `func open(_ page: SocialPage)` (Views/Social/SocialView.swift:119)
+- `static let shared` (Views/Social/SocialView.swift:118)
+- `var page: SocialPage?` (Views/Social/SocialView.swift:119)
+- `func open(_ page: SocialPage)` (Views/Social/SocialView.swift:121)
 
 ### SocialRouteDestination (struct)
 
-Declared: `Views/Social/SocialView.swift:124`
+Declared: `Views/Social/SocialView.swift:126`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:127)
+- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:129)
 
 ### SocialSample (enum)
 
@@ -1125,13 +1125,13 @@ Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCod
 
 ### SocialSheetPush (struct)
 
-Declared: `Views/Social/SocialView.swift:143`
+Declared: `Views/Social/SocialView.swift:145`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:147)
+- `func body(content: Content) -> some View` (Views/Social/SocialView.swift:149)
 
 ### SocialSign (struct)
 
@@ -1163,14 +1163,14 @@ Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAv
 
 ### SocialSoon (struct)
 
-Declared: `Views/Social/SocialView.swift:304`
+Declared: `Views/Social/SocialView.swift:306`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialTop50Page, SocialTopArtistsPage, SocialView, SwipePager, TileGrid, TrailingSwipeMarker.View
 
-- `let title: String` (Views/Social/SocialView.swift:305)
-- `var id: String` (Views/Social/SocialView.swift:306)
+- `let title: String` (Views/Social/SocialView.swift:307)
+- `var id: String` (Views/Social/SocialView.swift:308)
 
 ### SocialStamp (enum)
 
@@ -1220,7 +1220,7 @@ Declared: `Views/Social/SocialView.swift:29`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
-Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SwipePager, TileGrid, TrailingSwipeMarker.View
+Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, FavoriteSymbol, GridTile, HomePage, HomeScrollFade, PageSwipeLanding, PageTitleSwipe, Palette, ShareText, SocialAvatar, SocialChatPage, SocialChatRow, SocialChatSummary, SocialCover, SocialFeed, SocialFriends, SocialFriends.Person, SocialInbox, SocialInboxState, SocialLinkProfile, SocialListenersPage, SocialLiveProfile, SocialMyProfile, SocialNote, SocialNotesRow, SocialPage, SocialPageHost, SocialPerson, SocialPlay, SocialProfilePage, SocialProfileTap, SocialPush, SocialReply, SocialRoute, SocialRouteDestination, SocialSample, SocialSchoolPage, SocialSheetPush, SocialSong, SocialSoon, SocialTop50Page, SocialTopArtistsPage, SwipePager, TileGrid, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Social/SocialView.swift:32)
 
@@ -1290,23 +1290,23 @@ Uses: ArtworkView, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, B
 
 ### EnvironmentValues (a system type)
 
-Extended in: `Views/Social/SocialPictureOpen.swift:4`, `Views/Social/SocialView.swift:110`, `Views/Social/SocialZoom.swift:4`
+Extended in: `Views/Social/SocialPictureOpen.swift:4`, `Views/Social/SocialView.swift:112`, `Views/Social/SocialZoom.swift:4`
 
 - `var socialPictureOpen: ((SocialPerson, CGRect) -> Void)?` (Views/Social/SocialPictureOpen.swift:5)
-- `var socialPush: SocialPush` (Views/Social/SocialView.swift:111)
+- `var socialPush: SocialPush` (Views/Social/SocialView.swift:113)
 - `var socialZoom: AlbumZoomGrid?` (Views/Social/SocialZoom.swift:5)
 
 ### View (a system type)
 
-Extended in: `Views/Social/SocialInbox.swift:45`, `Views/Social/SocialPictureOpen.swift:8`, `Views/Social/SocialProfile.swift:668`, `Views/Social/SocialView.swift:167`, `Views/Social/SocialView.swift:309`, `Views/Social/SocialZoom.swift:14`
+Extended in: `Views/Social/SocialInbox.swift:45`, `Views/Social/SocialPictureOpen.swift:8`, `Views/Social/SocialProfile.swift:668`, `Views/Social/SocialView.swift:169`, `Views/Social/SocialView.swift:311`, `Views/Social/SocialZoom.swift:14`
 
 - `func socialReply(_ reply: Binding<SocialReply?>) -> some View` (Views/Social/SocialInbox.swift:46)
 - `func picturesOpen() -> some View` (Views/Social/SocialPictureOpen.swift:9)
 - `func opensPicture(_ person: SocialPerson) -> some View` (Views/Social/SocialPictureOpen.swift:13)
 - `func socialPageTitle(_ title: String, subtitle: String) -> some View` (Views/Social/SocialProfile.swift:669)
-- `func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View` (Views/Social/SocialView.swift:168)
-- `func pushesSocialPagesFromSheet() -> some View` (Views/Social/SocialView.swift:172)
-- `func socialSoonSheet(_ soon: Binding<SocialSoon?>) -> some View` (Views/Social/SocialView.swift:310)
+- `func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View` (Views/Social/SocialView.swift:170)
+- `func pushesSocialPagesFromSheet() -> some View` (Views/Social/SocialView.swift:174)
+- `func socialSoonSheet(_ soon: Binding<SocialSoon?>) -> some View` (Views/Social/SocialView.swift:312)
 - `func socialZoomAnchor(_ person: SocialPerson, side: CGFloat) -> some View` (Views/Social/SocialZoom.swift:15)
 - `func opensProfileWithZoom(_ person: SocialPerson, page: SocialPage) -> some View` (Views/Social/SocialZoom.swift:19)
 
@@ -1314,7 +1314,7 @@ Extended in: `Views/Social/SocialInbox.swift:45`, `Views/Social/SocialPictureOpe
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### action (21 types)
+### action (22 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
@@ -1329,13 +1329,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:81`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### anchor (2 types)
@@ -1393,7 +1394,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### callAsFunction (2 types)
 
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:29`
-- SocialPush: `Views/Social/SocialView.swift:101`
+- SocialPush: `Views/Social/SocialView.swift:103`
 
 ### caption (4 types)
 
@@ -1512,12 +1513,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
 
-### fit (6 types)
+### fit (5 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:155`
+- ArtworkView: `Views/Shared/ArtworkView.swift:140`
 - AvatarImage: `Views/Shared/AvatarImage.swift:6`
 - InitialPicture: `Views/Shared/AvatarImage.swift:33`
-- PictureEdge: `Views/Shared/ArtworkView.swift:121`
 - SocialAvatar: `Views/Social/SocialSample.swift:274`
 - SocialCover: `Views/Social/SocialSample.swift:286`
 
@@ -1532,7 +1532,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLiveFriendButton: `Views/Social/SocialProfile.swift:565`
 - SocialMessageButton: `Views/Social/SocialProfile.swift:551`
 - SocialProfilePage: `Views/Social/SocialProfile.swift:443`
-- SocialProfileTap: `Views/Social/SocialView.swift:157`
+- SocialProfileTap: `Views/Social/SocialView.swift:159`
 
 ### icon (18 types)
 
@@ -1636,9 +1636,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
 
 ### landed (2 types)
 
@@ -1735,7 +1735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### notes (3 types)
 
 - AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
-- SocialNotesRow: `Views/Social/SocialView.swift:229`
+- SocialNotesRow: `Views/Social/SocialView.swift:231`
 - SocialSample: `Views/Social/SocialSample.swift:231`
 
 ### onPlay (4 types)
@@ -1749,7 +1749,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:362`
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:133`
-- SocialNotesRow: `Views/Social/SocialView.swift:230`
+- SocialNotesRow: `Views/Social/SocialView.swift:232`
 
 ### open (9 types)
 
@@ -1760,8 +1760,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
-- SocialPush: `Views/Social/SocialView.swift:99`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPush: `Views/Social/SocialView.swift:101`
+- SocialRoute: `Views/Social/SocialView.swift:121`
 
 ### page (12 types)
 
@@ -1771,10 +1771,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
-- SocialPage: `Views/Social/SocialView.swift:66`
-- SocialPageHost: `Views/Social/SocialView.swift:133`
-- SocialRoute: `Views/Social/SocialView.swift:117`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
+- SocialPage: `Views/Social/SocialView.swift:68`
+- SocialPageHost: `Views/Social/SocialView.swift:135`
+- SocialRoute: `Views/Social/SocialView.swift:119`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 
@@ -1798,9 +1798,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfile: `Views/Social/SocialSample.swift:111`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:72`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:59`
-- SocialProfileTap: `Views/Social/SocialView.swift:156`
+- SocialProfileTap: `Views/Social/SocialView.swift:158`
 - SocialReaction: `Views/Social/SocialSample.swift:44`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:185`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
 - SocialShareProfileButton: `Views/Social/SocialProfileCode.swift:21`
 - SongSendFace: `Views/Social/SongShareSheet.swift:163`
 
@@ -1819,7 +1819,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:313`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:85`, `Views/Social/SocialSample.swift:101`
 
@@ -1944,33 +1944,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsShareBar: `Views/Shared/StatsLook.swift:105`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
-### shown (24 types)
-
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
-- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
-- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
-- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
-- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
-- HistoryPreview: `Core/History/HistoryPreview.swift:4`
-- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
-- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
-- PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
-- ScreenFacts: `Debug/ScreenFacts.swift:7`
-- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
-- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
-- SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- Toast.Item: `Views/Shared/Toast.swift:22`
-- TopController: `Views/Shared/ShareKit.swift:72`
-
 ### sign (2 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
@@ -2000,7 +1973,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:183`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`

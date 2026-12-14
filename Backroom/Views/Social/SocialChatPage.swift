@@ -162,7 +162,6 @@ struct SocialMessageRow: View {
                         .accessibilityAddTraits(.isButton)
                         .contextMenu {
                             Button("Copy", icon: "doc.on.doc") { UIPasteboard.general.string = message.text }
-                            Button("Show Time", icon: "clock", action: onTap)
                         }
                 }
             }

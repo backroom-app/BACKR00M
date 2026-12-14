@@ -389,7 +389,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
 
 ### duration (13 types)
 
@@ -400,7 +400,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:9`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:30`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
@@ -477,7 +477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:52`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:23`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:182`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:23`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
@@ -501,7 +501,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:313`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:85`, `Views/Social/SocialSample.swift:101`
 
@@ -549,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:280`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:5`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
@@ -716,4 +716,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### volume (2 types)
 
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:55`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`

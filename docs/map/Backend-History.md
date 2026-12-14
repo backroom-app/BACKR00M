@@ -394,7 +394,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
-- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:79`
+- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
@@ -436,7 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
 
 ### days (4 types)
 
@@ -515,7 +515,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (15 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
@@ -649,9 +649,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
 
-### place (9 types)
+### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
@@ -726,7 +727,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### repeatMode (4 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:40`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:33`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:116`, `Backend/History/SessionRecorder.swift:124`
 

@@ -1,0 +1,26 @@
+test: Tests/BackroomCoreTests/HomeChromeTests.swift
+time: 2026-12-14T18:32:28Z
+tree: ae71f8d8008d143b998defeb6decec0a8ab27657
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 18:32:27.286
+Test Suite 'Selected tests' passed at 2026-12-14 18:32:27.287
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite HomeChromeTests started.
+◇ Test shownPlace() started.
+◇ Test eachPageKeepsItsOwnScroll() started.
+✔ Test shownPlace() passed after 0.001 seconds.
+✘ Test eachPageKeepsItsOwnScroll() recorded an issue at HomeChromeTests.swift:9:9: Expectation failed: !((chrome → HomeChrome(shown: BackroomCore.HomeScroll.social, away: true)).hidden → true → true)
+↳ Library scrolling off screen never hides the top bar on Social
+✘ Test eachPageKeepsItsOwnScroll() recorded an issue at HomeChromeTests.swift:11:9: Expectation failed: !((chrome → HomeChrome(shown: BackroomCore.HomeScroll.social, away: true)).hidden → true → true)
+↳ Inbox scrolled above never hides the top bar on the Social feed
+✘ Test eachPageKeepsItsOwnScroll() recorded an issue at HomeChromeTests.swift:15:9: Expectation failed: (chrome → HomeChrome(shown: BackroomCore.HomeScroll.library, away: false)).hidden → false
+↳ back on Library, which was scrolled away, the bar stays hidden
+✘ Test eachPageKeepsItsOwnScroll() recorded an issue at HomeChromeTests.swift:19:9: Expectation failed: (chrome → HomeChrome(shown: BackroomCore.HomeScroll.social, away: false)).hidden → false
+↳ Social is still scrolled away
+✘ Test eachPageKeepsItsOwnScroll() failed after 0.002 seconds with 4 issues.
+✘ Suite HomeChromeTests failed after 0.003 seconds with 4 issues.
+✘ Test run with 2 tests in 1 suite failed after 0.003 seconds with 4 issues.
