@@ -5,7 +5,8 @@ struct SocialInbox: View {
     @State private var opened: SocialReply?
     @State private var recapShown = false
     @State private var recapSeen = false
-    @Namespace private var recapZoom
+    @Environment(\.socialZoom) private var zoom
+    private static let recapAnchor = "social-recap"
 
     @State private var pastRecaps = WeeklyRecapNotifier.past
 
@@ -14,7 +15,11 @@ struct SocialInbox: View {
     private func openRecap() {
         let recap = SocialSample.recap
         recapSeen = true
-        recapShown = true
+        if let zoom, zoom.canCover {
+            zoom.open(id: Self.recapAnchor, title: "Weekly Recap", page: SocialRecapReveal(recap: recap))
+        } else {
+            recapShown = true
+        }
         guard recap.card.isReady else { return }
         WeeklyRecapNotifier.remember(PastRecap(id: WeeklyRecapNotice.weekID(started: recap.weekStarted),
                                                readyAt: recap.weekStarted, album: recap.song.title, artist: recap.song.artist,
@@ -25,9 +30,13 @@ struct SocialInbox: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Button { openRecap() } label: { SocialRecapCard(recap: SocialSample.recap) }
-                    .buttonStyle(.plain)
-                    .matchedTransitionSource(id: "recap", in: recapZoom)
+                recapCard
+                    .overlay {
+                        Color.clear
+                            .contentShape(Rectangle())
+                            .onTapGesture(perform: openRecap)
+                    }
+                    .accessibilityAddTraits(.isButton)
                 if !pastRecaps.isEmpty {
                     Text("Past Recaps")
                         .font(.subheadline.weight(.semibold))
@@ -72,7 +81,14 @@ struct SocialInbox: View {
         .task { await WeeklyRecapNotifier.schedule(started: SocialSample.recap.weekStarted) }
         .navigationDestination(isPresented: $recapShown) {
             SocialRecapReveal(recap: SocialSample.recap)
-                .navigationTransition(.zoom(sourceID: "recap", in: recapZoom))
+        }
+    }
+
+    @ViewBuilder private var recapCard: some View {
+        if let zoom {
+            SocialRecapCard(recap: SocialSample.recap).albumZoomAnchor(id: Self.recapAnchor, in: zoom)
+        } else {
+            SocialRecapCard(recap: SocialSample.recap)
         }
     }
 }
