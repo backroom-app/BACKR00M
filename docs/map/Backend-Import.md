@@ -1,16 +1,17 @@
 # Backend-Import
 
-Folder `Backroom/Backend/Import`: 3 files, 5 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Import`: 4 files, 8 types, 20 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (8), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (12), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
-Its types are used from: Views-Settings (3), Views-Search (1).
+Its types are used from: Views-Settings (5), Views-Search (1).
 
 ## Files
 
 - `Backend/Import/DeezerClient.swift`: DeezerClient
 - `Backend/Import/ImportAppIcons.swift`: ImportAppIcons
 - `Backend/Import/LibraryImporter.swift`: LibraryImporter, LibraryImporter.Phase, LibraryImporter.Summary
+- `Backend/Import/WebSessionImport/YouTubeMusicSession.swift`: WebSessionImport, WebViewHandle, YouTubeMusicSession
 
 ## Types
 
@@ -74,6 +75,39 @@ Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, I
 - `var total` (Backend/Import/LibraryImporter.swift:11)
 - `var missed: [ImportedSong]` (Backend/Import/LibraryImporter.swift:12)
 
+### WebSessionImport (enum)
+
+Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:8`
+
+Used by 1 files: `Views/Settings/ExportifyImportView.swift` 2
+
+Uses: ImportedList, ImportedSong, WebImportSite, WebViewHandle, YouTubeMusicLibrary, YouTubeMusicSession
+
+- `static func run(_ script: String, _ arguments: [String: Any], in view: WKWebView) async -> String?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9)
+- `static func loggedIn(site: WebImportSite, in view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:14)
+- `static func read(site: WebImportSite, in view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21)
+
+### WebViewHandle (class)
+
+Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:4`
+
+Used by 1 files: `Views/Settings/ExportifyImportView.swift` 2
+
+Uses: ImportedList, ImportedSong, WebImportSite, WebSessionImport, YouTubeMusicLibrary, YouTubeMusicSession
+
+- `weak var view: WKWebView?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5)
+
+### YouTubeMusicSession (enum)
+
+Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:29`
+
+Used by: no other file.
+
+Uses: ImportedList, ImportedSong, WebImportSite, WebSessionImport, WebViewHandle, YouTubeMusicLibrary
+
+- `static func isLoggedIn(_ view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:55)
+- `static func read(_ view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77)
+
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
@@ -91,7 +125,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:118`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:128`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)
@@ -138,12 +172,43 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfilePage: `Views/Social/SocialProfile.swift:442`
 - SocialSample: `Views/Social/SocialSample.swift:183`
 
+### read (12 types)
+
+- AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
+- CleanAudio: `Backend/Clean/CleanAudio.swift:26`
+- CoverColors: `Backend/Library/CoverColors.swift:80`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:53`
+- KeychainStore: `Backend/Support/KeychainStore.swift:114`
+- LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
+- SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- StoreDisk: `Backend/Store/StoreDisk.swift:20`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:21`
+- Work.Lane: `Backend/Work/Work.swift:56`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:77`
+
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1210`
+
+### run (13 types)
+
+- AMRFileListDump: `App/BackroomApp.swift:307`
+- BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:15`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
+- FrameDriver: `Views/Shared/SwipePager.swift:352`
+- PageSlideDriver: `Views/Shared/SwipePager.swift:155`
+- PausingClock: `Core/Create/PausingClock.swift:11`
+- Retry: `Core/Work/Retry.swift:6`
+- SongMenu: `Views/Shared/SongMenu.swift:10`
+- Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
 
 ### start (24 types)
 
@@ -178,3 +243,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+
+### view (4 types)
+
+- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:116`
+- BackroomAnchor: `Views/MCUIHost/BackroomAccessories.swift:156`
+- BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:51`
+- WebViewHandle: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5`

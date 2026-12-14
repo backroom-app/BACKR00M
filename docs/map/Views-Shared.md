@@ -1334,7 +1334,7 @@ Uses: ArtistPhotoView, ArtworkGridTile, ArtworkView, Design, Design.Shared, Desi
 
 Declared: `Views/Shared/Toast.swift:5`
 
-Used by 7 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Views/History/HistoryPieces.swift` 3, `Views/Settings/ExportifyImportView.swift` 2, `Views/Settings/ImportLibraryView.swift` 5
+Used by 7 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/StartPlayback.swift` 1, `Views/History/HistoryPieces.swift` 3, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 5
 
 Uses: AppRouter, Design, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
@@ -2157,7 +2157,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (16 types)
+### items (17 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -2175,6 +2175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
+- YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
 ### label (25 types)
 
@@ -2582,7 +2583,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
-### run (12 types)
+### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
@@ -2596,6 +2597,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
 
 ### save (10 types)
 
@@ -2855,7 +2857,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:35`
 
 ### to (2 types)
 

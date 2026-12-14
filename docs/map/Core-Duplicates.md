@@ -200,7 +200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 
-### next (7 types)
+### next (8 types)
 
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
@@ -209,6 +209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - TourController: `Views/Onboarding/Tour.swift:116`
+- YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### position (5 types)
 

@@ -1885,7 +1885,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
-### run (12 types)
+### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
@@ -1899,6 +1899,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:9`
 
 ### saved (11 types)
 
@@ -1990,7 +1991,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songs (23 types)
+### songs (24 types)
 
 - Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
@@ -2015,6 +2016,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListener: `Views/Social/SocialSample.swift:157`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
+- YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`
 
 ### spacing (3 types)
 

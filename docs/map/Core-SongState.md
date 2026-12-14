@@ -177,7 +177,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:96`, `Views/Settings/ExportifyImportView.swift:115`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:126`, `Views/Settings/ExportifyImportView.swift:145`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`

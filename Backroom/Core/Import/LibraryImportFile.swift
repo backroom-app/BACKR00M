@@ -13,16 +13,24 @@ struct ImportedList: Equatable, Sendable {
 }
 
 enum WebImportSite: Sendable {
-    case exportify, tuneMyMusic
+    case exportify, tuneMyMusic, youtubeMusic
+    var readsSession: Bool { self == .youtubeMusic }
 
     var address: URL {
         switch self {
         case .exportify: URL(string: "https://exportify.app")!
         case .tuneMyMusic: URL(string: "https://www.tunemymusic.com")!
+        case .youtubeMusic: URL(string: "https://music.youtube.com")!
         }
     }
 
-    var title: String { self == .exportify ? "Spotify" : "TuneMyMusic" }
+    var title: String {
+        switch self {
+        case .exportify: "Spotify"
+        case .tuneMyMusic: "TuneMyMusic"
+        case .youtubeMusic: "YouTube Music"
+        }
+    }
 
     var tip: String? {
         self == .tuneMyMusic ? "Free TuneMyMusic exports up to 500 tracks; pick a few playlists per export. Each export you make here is added to the same import, without doubles." : nil
@@ -32,6 +40,7 @@ enum WebImportSite: Sendable {
         switch self {
         case .exportify: "Exportify is a free third-party tool; Backroom only receives the file you export."
         case .tuneMyMusic: "TuneMyMusic is a third-party tool; Backroom only receives the file you export."
+        case .youtubeMusic: "Sign in on YouTube Music's own page. Backroom then reads your playlists and liked songs once, on this phone only, and forgets the sign-in when this closes."
         }
     }
 }
@@ -79,7 +88,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
             ]
         case .youtubeMusic:
             [
-                "Tap Import from YouTube Music, pick it as the source on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
+                "Tap Import from YouTube Music and sign in on its page. Backroom reads your playlists and Liked Music by itself and starts the import.",
                 "Or go to takeout.google.com, pick only YouTube and YouTube Music, and include music library songs.",
                 "Open the download in Files, then choose music library songs.csv with Choose Export File.",
             ]
@@ -101,6 +110,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .spotify: .exportify
         case .appleMusic: nil
+        case .youtubeMusic: .youtubeMusic
         default: .tuneMyMusic
         }
     }

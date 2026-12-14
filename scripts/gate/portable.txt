@@ -170,6 +170,8 @@ scripts/tile-grid-one-path.sh
 scripts/tests/tile-grid-one-path.test.sh
 scripts/one-song-length.sh
 scripts/tests/one-song-length.test.sh
+scripts/web-session-one-path.sh
+scripts/tests/web-session-one-path.test.sh
 scripts/description-one-path.sh
 scripts/tests/description-one-path.test.sh
 scripts/song-pages-one-path.sh
