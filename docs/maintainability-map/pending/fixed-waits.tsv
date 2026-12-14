@@ -1,0 +1,62 @@
+file	line	rule	kind	note	text
+Backend/Modules/ModuleEngine.swift	183	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + max(0, ms) / 1000, execute: work)
+Backend/Playback/PlaybackCoordinator.swift	149	no_timer	unsorted	visual or other: not read in the redo	private var tickTimer: Timer?
+Backend/Playback/PlaybackCoordinator.swift	1623	no_timer	unsorted	visual or other: not read in the redo	tickTimer = Timer.scheduledTimer(withTimeInterval: 0.2, repeats: true) { [weak self] _ in
+App/ContentView.swift	425	no_delayed_call	timing-bug	menu-heal backstop (2 s and 6 s)	DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+Views/Album/AlbumDetailView.swift	1532	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { snapFlash = false }
+Views/NowPlaying/NativeMorphDriver.swift	612	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + wait) {
+Views/NowPlaying/NativeMorphDriver.swift	631	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+Views/NowPlaying/NowPlayingView.swift	1549	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+Views/NowPlaying/NowPlayingProgressBars.swift	1912	no_delayed_call	timing-bug	drop once fixed	DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+Views/NowPlaying/PopupTransition.swift	1489	no_delayed_call	unsorted	visual or other: not read in the redo	DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+Views/Onboarding/Tips.swift	214	no_timer	timing-bug	tip poll timer; drop once fixed	private var timer: Timer?
+Views/Onboarding/Tips.swift	219	no_timer	timing-bug	tip poll timer; drop once fixed	let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in
+Backend/Artwork/LyricClipRenderer.swift	324	no_task_sleep	timing-bug	5 ms frame poll; needs a rewrite on the writer's finish signal	try? await Task.sleep(nanoseconds: 5_000_000)
+Backend/Artwork/LyricVideoRenderer.swift	195	no_task_sleep	timing-bug	5 ms frame poll; needs a rewrite on the writer's finish signal	try? await Task.sleep(nanoseconds: 5_000_000)
+Backend/Artwork/LyricVideoRenderer.swift	903	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 100_000_000)
+Backend/Artwork/ArtworkStore.swift	193	no_task_sleep	timing-bug	cover retry; Work.retry move owed by the covers writer	try? await Task.sleep(nanoseconds: 400_000_000)
+Backend/Playback/PlaybackCoordinator.swift	938	no_task_sleep	unsorted	visual or other: not read in the redo	else { try? await Task.sleep(nanoseconds: UInt64(n) * 2_000_000_000) }
+Backend/Support/WorkActivity.swift	280	no_task_sleep	unsorted	visual or other: not read in the redo	if wait > 0 { try? await Task.sleep(for: .seconds(wait)) }
+App/BackroomApp.swift	214	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(for: .seconds(2))
+App/ContentView.swift	221	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 50_000_000)
+Debug/LaunchHooks.swift	95	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 4_000_000_000)
+Debug/LaunchHooks.swift	100	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 3_000_000_000)
+Debug/LaunchHooks.swift	111	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 4_000_000_000)
+Debug/LaunchHooks.swift	115	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_000_000_000)
+Debug/LaunchHooks.swift	117	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 200_000_000)
+Debug/LaunchHooks.swift	119	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_000_000_000)
+Debug/LaunchHooks.swift	125	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 5_000_000_000)
+Debug/LaunchHooks.swift	133	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_500_000_000)
+Debug/LaunchHooks.swift	138	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_500_000_000)
+Debug/LaunchHooks.swift	166	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_200_000_000)
+Debug/LaunchHooks.swift	176	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 2_500_000_000)
+Debug/LaunchHooks.swift	201	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_500_000_000)
+Debug/LaunchHooks.swift	215	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 2_000_000_000)
+Debug/LaunchHooks.swift	219	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_500_000_000)
+Debug/LaunchHooks.swift	230	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 2_000_000_000)
+Debug/LaunchHooks.swift	244	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 5_000_000_000)
+Debug/LaunchHooks.swift	253	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 3_000_000_000) // modules warm up
+Debug/LaunchHooks.swift	260	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 100_000_000)
+Debug/LaunchHooks.swift	272	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 100_000_000)
+Debug/LaunchHooks.swift	287	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 9_000_000_000)
+Debug/LaunchHooks.swift	356	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_500_000_000)
+Debug/LaunchHooks.swift	363	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 2_000_000_000)
+Debug/LaunchHooks.swift	371	no_task_sleep	debug		try? await Task.sleep(nanoseconds: UInt64(stop.delay * 1_000_000_000))
+Views/Album/AlbumDetailView.swift	591	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 1_500_000_000)
+Views/Album/AlbumDetailView.swift	1047	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(for: .seconds(1.2))
+Views/Shared/ArtworkView.swift	179	no_task_sleep	timing-bug	cover-file wait (6 s); covers writer's file	try? await Task.sleep(nanoseconds: 200_000_000)
+Views/Shared/ArtworkView.swift	204	no_task_sleep	timing-bug	remote cover retry; Work.retry move owed by the covers writer	try? await Task.sleep(nanoseconds: UInt64(500_000_000 * attempt))
+Views/Shared/ArtworkView.swift	260	no_task_sleep	timing-bug	cover retry; Work.retry move owed by the covers writer	try? await Task.sleep(nanoseconds: 400_000_000)
+Views/NowPlaying/NativeBackdrop.swift	108	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 5_000_000_000)
+Views/NowPlaying/NativeBackdrop.swift	112	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 3_000_000_000)
+Views/NowPlaying/NativeBackdrop.swift	116	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 6_000_000_000)
+Views/NowPlaying/NativeBackdrop.swift	305	no_task_sleep	debug		try? await Task.sleep(nanoseconds: 1_000_000_000)
+Views/NowPlaying/NowPlayingView.swift	324	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 140_000_000)
+Views/NowPlaying/NowPlayingView.swift	1010	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 16_000_000)
+Views/NowPlaying/MarqueeText.swift	2192	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+Views/NowPlaying/PopupTransition.swift	477	no_task_sleep	timing-bug	250 ms orphan sweep	try? await Task.sleep(nanoseconds: 250_000_000)
+Views/Stats/RadioView.swift	324	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(nanoseconds: 600_000_000)
+Views/Search/SearchView.swift	174	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(for: .milliseconds(500))
+Views/Search/SearchView.swift	181	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(for: .seconds(1))
+Views/Onboarding/Tour.swift	136	no_task_sleep	unsorted	visual or other: not read in the redo	try? await Task.sleep(for: .milliseconds(420))
+Views/Onboarding/Tour.swift	141	no_task_sleep	timing-bug	0.55 s landing wait	try? await Task.sleep(for: .milliseconds(550))
