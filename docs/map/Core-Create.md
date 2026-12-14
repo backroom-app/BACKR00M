@@ -252,6 +252,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - EmailCode: `Core/Create/EmailCode.swift:4`
 - PlayCount: `Core/Library/PlayHistoryList.swift:15`
 
+### site (2 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:4`
+- ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
+
 ### song (21 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`

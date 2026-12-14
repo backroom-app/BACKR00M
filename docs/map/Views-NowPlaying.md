@@ -2394,7 +2394,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:116`
 - PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:207`
 
-### note (7 types)
+### note (8 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:136`
 - ArtworkDiary: `Backend/Artwork/ArtworkCache.swift:111`
@@ -2403,6 +2403,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
 
 ### offset (6 types)
 
