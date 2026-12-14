@@ -1,6 +1,6 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 4 files, 15 types, 71 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 4 files, 15 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1).
 
@@ -68,6 +68,8 @@ Used by 1 files: `Backend/Support/WeeklyRecapNotifier.swift` 1
 Uses: PastRecap, WeeklyRecapCard, WeeklyRecapNotice
 
 - `static func adding(_ recap: PastRecap, to list: [PastRecap]) -> [PastRecap]` (Core/Stats/WeeklyRecapNotice.swift:33)
+- `static func merged(_ local: [PastRecap], _ remote: [PastRecap]) -> [PastRecap]` (Core/Stats/WeeklyRecapNotice.swift:38)
+- `static func unsent(_ local: [PastRecap], remote: [PastRecap]) -> [PastRecap]` (Core/Stats/WeeklyRecapNotice.swift:47)
 
 ### PlayStats (struct)
 
@@ -350,6 +352,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:13`
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
+
+### merged (3 types)
+
+- ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### minutes (2 types)
 
