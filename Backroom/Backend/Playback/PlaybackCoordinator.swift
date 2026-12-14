@@ -945,6 +945,11 @@ final class PlaybackCoordinator: ObservableObject {
             resumeRestoredTrack()
             return
         }
+        do {
+            try configureAudioSession()
+        } catch {
+            Self.log.error("Resume could not activate the audio session: \(SafeLog.error(error), privacy: .public)")
+        }
         player.playImmediately(atRate: playbackRate)
         overlap?.incoming.playImmediately(atRate: playbackRate)
         updateNowPlayingInfo(rate: playbackRate)
