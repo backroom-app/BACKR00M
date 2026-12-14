@@ -1059,7 +1059,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:511`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:510`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -1081,7 +1081,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:523`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -1119,7 +1119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
-- DownloadFailure: `Core/Downloads/DownloadPlan.swift:7`
+- DownloadFailure: `Core/Downloads/DownloadPlan.swift:13`
 - InitialLetter: `Core/Shared/InitialLetter.swift:4`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
@@ -1283,7 +1283,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChromeState: `Views/Library/LibraryView.swift:62`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
-### shown (24 types)
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -1292,6 +1292,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`

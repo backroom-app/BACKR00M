@@ -409,7 +409,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:527`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -633,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:139`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
-### shown (24 types)
+### shown (25 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
@@ -642,6 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:29`
+- DownloadJobRows: `Core/Downloads/DownloadJobRows.swift:18`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -694,7 +695,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:63`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:87`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:36`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
