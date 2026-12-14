@@ -145,9 +145,6 @@ struct SocialRecapCard: View {
                 .blur(radius: 8)
         } content: {
             VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
-                Text(recap.days)
-                    .font(PictureCardLook.recap.detail)
-                    .foregroundStyle(Palette.secondaryText)
                 Text(recap.card.title)
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
