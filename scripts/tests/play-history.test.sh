@@ -25,7 +25,7 @@ grep -qF 'list.land(' $store || { print -r -- "FAIL PlayHistoryStore does not re
 door=$app/Backend/History/PlayHistory.swift
 grep -qF 'await history.playStats(' $app/Views/Stats/RadioView.swift || { print -r -- "FAIL Stats does not take its totals from PlayHistory.playStats"; fail=1 }
 body 'func playStats\(' $door | grep -qF 'await store.loaded()' || { print -r -- "FAIL Stats tallies before the saved history has loaded"; fail=1 }
-grep -qF 'PlayHistory.shared.albumPlays()' $app/Views/Library/LibraryAlbumOrdering.swift || { print -r -- "FAIL the Most Listened sort does not count plays through PlayHistory.albumPlays"; fail=1 }
+grep -qF 'PlayHistory.shared.albumPlays()' $app/Backend/State/LibraryStateLists.swift || { print -r -- "FAIL the Most Listened sort does not count plays through PlayHistory.albumPlays"; fail=1 }
 body 'func albumPlays\(' $door | grep -qF 'let version = playsVersion' || { print -r -- "FAIL the Most Listened sort does not redo itself when the saved history lands"; fail=1 }
 grep -qF 'watch = store.$statsRevision.sink' $door || { print -r -- "FAIL PlayHistory.playsVersion does not move when plays change or land"; fail=1 }
 nowplaying=$(awk '/^struct NowPlayingScreen: View \{$/ { on = 1 } on { print } on && /^}$/ { exit }' $app/Views/NowPlaying/NativeNowPlaying.swift)

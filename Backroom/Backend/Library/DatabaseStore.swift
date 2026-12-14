@@ -197,29 +197,6 @@ enum DatabaseStore {
         }
     }
 
-    static var linkCacheURL: URL {
-        folder.appendingPathComponent("Link Cache.json")
-    }
-
-    struct LinkCache: Codable, Sendable {
-        var resolved: [String: String]
-        var failed: [String]
-    }
-
-    private static let linkCacheFile = SavedFile<[String: LinkCache]>(linkCacheURL.lastPathComponent, format: .json)
-
-    static func loadLinkCache() -> [String: LinkCache] {
-        linkCacheFile.value ?? [:]
-    }
-
-    static func linkCacheEntry(for artistID: String) -> LinkCache {
-        loadLinkCache()[artistID] ?? LinkCache(resolved: [:], failed: [])
-    }
-
-    static func saveLinkCacheEntry(artistID: String, resolved: [String: String], failed: Set<String>) {
-        linkCacheFile.update(default: [:]) { $0[artistID] = LinkCache(resolved: resolved, failed: Array(failed)) }
-    }
-
     nonisolated static func mergeFields(title: String, artist: String?) -> TagOverride? {
         let cleanTitle = title.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !cleanTitle.isEmpty else { return nil }

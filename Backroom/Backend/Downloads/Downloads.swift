@@ -109,10 +109,6 @@ enum AlbumDownloads {
         await OwnCopies.remove(ids: ids)
     }
 
-    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
-        OwnCopies.deleteAlbum(album, files: files)
-    }
-
     nonisolated static func downloadedVideoIDs() -> Set<String> {
         OfflineDownloadManager.downloadedMusicVideoIDs()
     }
