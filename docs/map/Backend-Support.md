@@ -1,10 +1,10 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 11 files, 27 types, 158 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 12 files, 28 types, 162 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Create (4), Backend-SavedData (4), Backend-Work (4), Backend-Library (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
+Uses types from: Backend-SavedData (6), Backend-Create (4), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
 
-Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1), Views-Social (1).
 
 ## Files
 
@@ -18,6 +18,7 @@ Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Back
 - `Backend/Support/Lantern.swift`: Lantern, Lantern.Feature, Lantern.Mark, Lantern.Pass
 - `Backend/Support/PrivateSymbol.swift`: PrivateSymbol
 - `Backend/Support/StorageBreakdown.swift`: AppStorageSizes, StorageBreakdown, StorageBreakdown.Row, StorageCategory
+- `Backend/Support/WeeklyRecapNotifier.swift`: WeeklyRecapNotifier
 - `Backend/Support/WorkActivity.swift`: Activity, Activity.Snapshot, ActivityFeed, ActivityItem, ActivityItem.Key, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow
 
 ## Types
@@ -429,6 +430,19 @@ Cases: music, artwork, lyrics, caches, saved, clean, other
 
 - `var icon: String` (Backend/Support/StorageBreakdown.swift:12)
 
+### WeeklyRecapNotifier (enum)
+
+Declared: `Backend/Support/WeeklyRecapNotifier.swift:4`
+
+Used by 1 files: `Views/Social/SocialInbox.swift` 4
+
+Uses: AppDataRegistry, DatabaseStore, PastRecap, PastRecaps, SavedFile, WeeklyRecapNotice
+
+- `static let pastFile` (Backend/Support/WeeklyRecapNotifier.swift:5)
+- `static var past: [PastRecap]` (Backend/Support/WeeklyRecapNotifier.swift:10)
+- `static func remember(_ recap: PastRecap)` (Backend/Support/WeeklyRecapNotifier.swift:12)
+- `static func schedule(started: Date) async` (Backend/Support/WeeklyRecapNotifier.swift:16)
+
 ## Extensions here of types from elsewhere
 
 ### UIApplication (a system type)
@@ -449,34 +463,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
-
-### album (25 types)
-
-- ActivityScan: `Backend/Support/WorkActivity.swift:54`
-- AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:711`
-- ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
-- CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:6`
-- LibraryAlbumCell: `Views/Library/LibraryListsView.swift:248`
-- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
-- LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:280`
-- LibraryAlbumTile: `Views/Library/LibraryHome.swift:410`
-- LibraryState: `Backend/State/LibraryState.swift:308`
-- LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
-- LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
-- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
-- LocalAlbumView: `Views/Album/LocalAlbumView.swift:259`
-- OnlineAlbumMenu: `Views/Album/AlbumActionMenu.swift:314`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:239`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:274`
-- ScrobbleItem: `Core/Models/MusicModels.swift:183`
-- SearchService: `Backend/Search/SearchService.swift:318`
-- ShareText: `Core/Shared/ShareText.swift:6`
-- SongShown: `Core/SongState/SongState.swift:34`
-- StartPlayback: `Backend/Playback/StartPlayback.swift:6`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:32`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:127`
 
 ### allows (2 types)
 
@@ -522,7 +508,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:143`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -652,7 +638,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
@@ -685,7 +671,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
-- PlaySessions: `Core/History/PlaySessions.swift:60`
+- PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
 ### hits (5 types)
@@ -755,7 +741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
@@ -836,13 +822,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### remember (5 types)
+### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
+- WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
 ### resolved (4 types)
 
@@ -944,7 +931,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:139`
+- ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -1020,7 +1007,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
 - SongCover: `Core/Artwork/SongCover.swift:96`
 
-### time (18 types)
+### time (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -1029,10 +1016,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
@@ -1057,7 +1045,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### watch (8 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`

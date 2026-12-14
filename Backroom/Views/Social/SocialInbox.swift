@@ -4,12 +4,53 @@ import SwiftUI
 struct SocialInbox: View {
     @State private var opened: SocialReply?
     @State private var recapShown = false
+    @State private var recapSeen = false
+    @Namespace private var recapZoom
+
+    @State private var pastRecaps = WeeklyRecapNotifier.past
+
+    private var focusingRecap: Bool { SocialSample.recap.card.isReady && !recapSeen }
+
+    private func openRecap() {
+        let recap = SocialSample.recap
+        recapSeen = true
+        recapShown = true
+        guard recap.card.isReady else { return }
+        WeeklyRecapNotifier.remember(PastRecap(id: WeeklyRecapNotice.weekID(started: recap.weekStarted),
+                                               readyAt: recap.weekStarted, album: recap.song.title, artist: recap.song.artist,
+                                               plays: recap.plays, time: recap.time))
+        pastRecaps = WeeklyRecapNotifier.past
+    }
 
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
-                Button { recapShown = true } label: { SocialRecapCard(recap: SocialSample.recap) }
+                Button { openRecap() } label: { SocialRecapCard(recap: SocialSample.recap) }
                     .buttonStyle(.plain)
+                    .matchedTransitionSource(id: "recap", in: recapZoom)
+                if !pastRecaps.isEmpty {
+                    Text("Past Recaps")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(Palette.secondaryText)
+                        .padding(.horizontal, TileGrid.inset)
+                        .padding(.top, Design.Space.xl)
+                        .padding(.bottom, Design.Space.xs)
+                    ForEach(pastRecaps) { past in
+                        VStack(alignment: .leading, spacing: Design.Space.xxs) {
+                            Text("\(past.album) · \(past.artist)")
+                                .font(.body.weight(.semibold))
+                                .foregroundStyle(.white)
+                                .lineLimit(1)
+                            Text("Week of \(HistoryText.shortDay(past.readyAt)) · \(past.plays) plays · \(past.time)")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        .padding(.horizontal, TileGrid.inset)
+                        .padding(.vertical, Design.Space.s)
+                        .opacity(focusingRecap ? 0.25 : 1)
+                    }
+                }
                 ForEach(SocialSample.reactionDays) { day in
                     Text(day.title)
                         .font(.subheadline.weight(.semibold))
@@ -22,11 +63,17 @@ struct SocialInbox: View {
                             .buttonStyle(.plain)
                     }
                 }
+                .opacity(focusingRecap ? 0.25 : 1)
+                .animation(.easeOut(duration: 0.6), value: focusingRecap)
             }
         }
         .background(Color.black)
         .socialReply($opened)
-        .fullScreenCover(isPresented: $recapShown) { SocialRecapReveal(recap: SocialSample.recap) }
+        .task { await WeeklyRecapNotifier.schedule(started: SocialSample.recap.weekStarted) }
+        .navigationDestination(isPresented: $recapShown) {
+            SocialRecapReveal(recap: SocialSample.recap)
+                .navigationTransition(.zoom(sourceID: "recap", in: recapZoom))
+        }
     }
 }
 
@@ -140,15 +187,11 @@ struct SocialRecapCard: View {
     let recap: SocialRecap
 
     var body: some View {
-        PictureCard(look: .recap, fill: .color(recap.song.colors.first ?? .black)) {
-            SocialCover(song: recap.song, side: PictureCardLook.recap.side, fit: .card)
-                .blur(radius: 8)
+        PictureCard(look: .recap, fill: .color(Palette.controlBackground)) {
+            ArtworkView(url: nil, size: PictureCardLook.recap.side, fit: .card, blank: .question)
         } content: {
             VStack(alignment: .leading, spacing: PictureCardLook.recap.textGap) {
-                Text(recap.days)
-                    .font(PictureCardLook.recap.detail)
-                    .foregroundStyle(Palette.secondaryText)
-                Text("Your week is ready")
+                Text(recap.card.title)
                     .font(PictureCardLook.recap.title)
                     .foregroundStyle(.white)
                 Text("See your album of the week")

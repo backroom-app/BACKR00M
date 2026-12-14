@@ -1,0 +1,8 @@
+test: scripts/tests/notifications-table.test.sh
+time: 2026-12-14T19:48:14Z
+tree: f0dc87bb6e0b2104314a30839693fd733ff1fb07
+exit: 1
+failure:
+FAIL the existing notifications table takes the phone's recap rows, one per user and phone id (owner, Dec 14: reuse the table)
+FAIL a user adds only their own recap rows (row-level security on user_id = auth.uid())
+FAIL the notifications rules have no test in supabase/tests

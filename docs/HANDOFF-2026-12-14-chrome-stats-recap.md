@@ -1,0 +1,30 @@
+# Hand-off: chrome bugs and Stats / Weekly Recap (Dec 14)
+
+Two branches, both pushed; nothing compiled for iOS (Linux session). Phone checks for every item are in `docs/maintainability-map/mac-owed.md` ("Chrome writer" and "Stats writer" lines).
+
+## Done
+
+### claude/bugs-chrome (from df107c44, base branch merged up to bf702655+)
+- Pictures have no glass edge (`PictureEdge` gone; `scripts/one-picture.sh` refuses one).
+- Home top bar hides only for the shown page's own scroll (`HomeChrome`, Core/Library/HomePage.swift; Library, Social feed and Inbox each report theirs).
+- Social ↔ Inbox title holds the widest home title's width (`SlidingPageTitle(holdsWidthOf:)`; cause of the nudge not proven).
+- New Drop is a floating half-width universal button (`floatingHalfUniversalButton`).
+- Trackers' artists use Library's grid (`TileGridView` + `GridTile`), held by `tile-grid-one-path`.
+- Context menus never repeat the row's own tap (`scripts/menu-repeats-tap.py` + test); Show Session (History) and Show Time (chat bubbles) removed.
+- One gear for Settings in every top bar (`SettingsTopBarButton`, `scripts/one-settings-button.sh` + test): Stats and Trackers lost their •••.
+- Trackers' title is the system large title (collapses like Queue); its search sits on the page inside the stack (pinned drawer). Both unproven on the phone.
+
+### claude/bugs-stats-recap (on top of 1b9039e)
+- History sessions: date title, most-played album picture (`PlaySessions.cover`), twice the gap between sessions, place line with a location icon (`Listing.places`).
+- Recap card: `WeeklyRecapCard` (Core/Stats) countdown "N more days until weekly recap"; locked gray card with the "?" placeholder (`ArtworkView(blank: .question)`); no date, no album hint; Inbox fades around a ready, unopened recap.
+- Recap screen: album-page backdrop (`AlbumBackdrop.base` / `.shade`), no confetti, vertical `SwipePager` pages, chevron-up arrow under Share, share icon, zoom push with back button, medal border only around the number, 4th/5th stacked. Held by `scripts/tests/recap-screen.test.sh`.
+
+## Confirmed by the owner
+Nothing yet: every item waits for a phone check.
+
+## Next
+- Commit bd0b346 on claude/bugs-chrome lacks its `Test-edit:` trailer, so tdd-check fails on it; no force push (manager): fix when the branches are merged.
+- Floating arrow: the owner is to say which screen.
+- Universal button press swell clipped: needs the phone's "row unclip" line from amr-touch.log.
+- Session place showed Ruskin while the owner was in Parrish, FL: built Dec 14 (five commits from c84a5342 on claude/bugs-stats-recap). PlaceLookup (Core: asks on the second Stats open only, Apple's name only while allowed, cache key per rounded coordinate); the consent alert on the Stats tab and the "Look Up Place Names with Apple" switch (ModSettings.placeLookup, off until answered); PlaceLookupStore (the one CLGeocoder call, consent checked first, names cached in Place Names.json); the bundled list rebuilt from cities1000 (172,339 towns, 4 MB); CLAUDE.md, session-places.test.sh and the privacy text updated. GeoNames has no Parrish, FL in any city list, so without the Apple lookup a Parrish fix names Ellenton (nearer than Ruskin). Phone steps in docs/maintainability-map/mac-owed.md. Not compiled: CLGeocoder is deprecated on iOS 26 (warning only); move to MKReverseGeocodingRequest if the owner wants no warnings.
+- Recap notice and past recaps are built (local notice through `WeeklyRecapNotifier`, Past Recaps.json); cloud-synced notifications wait for the Social backend.

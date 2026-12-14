@@ -1,0 +1,7 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:14:56Z
+tree: 21063cc1359f738b9ea33656915d05f6ba4d959c
+exit: 1
+failure:
+FAIL the weekly recap pages forward and back with a vertical swipe (SwipePager, axis .vertical; owner, Dec 14: TikTok-style)
+FAIL the weekly recap still moves on by tapping anywhere; pages are swiped

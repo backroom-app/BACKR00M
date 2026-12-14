@@ -1,0 +1,20 @@
+test: Tests/BackroomCoreTests/WeeklyRecapCardTests.swift
+time: 2026-12-14T19:10:53Z
+tree: d68f55af505378519de959596587d202a7e6054b
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-14 19:10:51.991
+Test Suite 'Selected tests' passed at 2026-12-14 19:10:51.993
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite WeeklyRecapCardTests started.
+◇ Test countdown() started.
+✘ Test countdown() recorded an issue at WeeklyRecapCardTests.swift:17:9: Expectation failed: (WeeklyRecapCard.of(started: started, now: at(7, 16), calendar: Self.calendar) → .ready) == .waiting(daysLeft: 7)
+↳ the first day of the week has seven days to go
+✘ Test countdown() recorded an issue at WeeklyRecapCardTests.swift:18:9: Expectation failed: (WeeklyRecapCard.of(started: started, now: at(13, 23), calendar: Self.calendar) → .ready) == .waiting(daysLeft: 1)
+↳ the last day before the week is full has one to go
+✘ Test countdown() failed after 0.002 seconds with 2 issues.
+✘ Suite WeeklyRecapCardTests failed after 0.003 seconds with 2 issues.
+✘ Test run with 1 test in 1 suite failed after 0.004 seconds with 2 issues.

@@ -32,6 +32,7 @@ enum PlaySessions {
         let key: Key
         let sessions: [PlaySession<Play>]
         let titles: [String: String]
+        let places: [String: String]
         let continued: [String: String]
         let heads: [String: Date]
         let currentID: String?
@@ -44,15 +45,17 @@ enum PlaySessions {
         let shown = order(filter(grouped, artist: key.artist), by: key.order)
         let byID = Dictionary(all.map { ($0.id, $0) }) { first, _ in first }
         var titles: [String: String] = [:]
+        var places: [String: String] = [:]
         var continued: [String: String] = [:]
         for session in shown {
-            titles[session.id] = title(session, places: key.places, calendar: calendar)
+            titles[session.id] = HistoryText.day(session.start, calendar: calendar)
+            if key.places, let header = session.header, let place = SessionCalendar.place(header) { places[session.id] = place }
             if let header = session.header,
                let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }, places: key.places) {
                 continued[session.id] = line
             }
         }
-        return Listing(key: key, sessions: shown, titles: titles, continued: continued,
+        return Listing(key: key, sessions: shown, titles: titles, places: places, continued: continued,
                        heads: dayHeads(shown, order: key.order, calendar: calendar),
                        currentID: key.current?.id.uuidString)
     }
@@ -102,6 +105,18 @@ enum PlaySessions {
         }
     }
 
+    static func cover<Play>(_ plays: [Play], album: (Play) -> String?) -> Play? {
+        var counts: [String: Int] = [:]
+        var newest: [String: Int] = [:]
+        for (index, play) in plays.enumerated() {
+            guard let key = album(play) else { continue }
+            counts[key, default: 0] += 1
+            if newest[key] == nil { newest[key] = index }
+        }
+        let best = counts.max { a, b in a.value != b.value ? a.value < b.value : newest[a.key, default: 0] > newest[b.key, default: 0] }
+        return best.flatMap { newest[$0.key] }.map { plays[$0] } ?? plays.first
+    }
+
     static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String? {
         if let inside = sessions.first(where: { $0.start < range.end && $0.end >= range.start }) { return inside.id }
         func distance(_ session: PlaySession<Play>) -> TimeInterval {
@@ -121,11 +136,6 @@ enum PlaySessions {
             last = day
         }
         return heads
-    }
-
-    static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String {
-        if let header = session.header { return SessionCalendar.title(header, places: places, calendar: calendar) }
-        return "\(SessionCalendar.period(of: session.start, calendar: calendar).rawValue) Session"
     }
 
     private static func session(of moment: Date, in windows: [SessionHeader]) -> SessionHeader? {

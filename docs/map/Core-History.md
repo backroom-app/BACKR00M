@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 11 files, 48 types, 238 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 12 files, 49 types, 243 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-History (49), Views-History (26), Backend-Library (2), Backend-State (1), Core-Library (1).
+Its types are used from: Backend-History (51), Views-History (26), Backend-Library (2), Backend-Settings (1), Backend-State (1), Core-Library (1), Views-Social (1).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-History (49), Views-History (26), Backend-Libra
 - `Core/History/HistoryText.swift`: HistoryText
 - `Core/History/ListeningSession.swift`: ListeningSession, PlayerSnapshot, SessionCalendar, SessionCalendar.Period, SessionHeader, SessionIndex, SessionOrigin, SessionOrigin.Kind, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 - `Core/History/OperationText.swift`: OperationText
+- `Core/History/PlaceLookup.swift`: PlaceLookup
 - `Core/History/PlaceNames.swift`: PlaceNames
 - `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
 - `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
@@ -45,7 +46,7 @@ Uses: ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, LibraryMonth, Lib
 
 Declared: `Core/History/HistoryText.swift:3`
 
-Used by 5 files: `Core/History/PlaySessions.swift` 1, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 5
+Used by 6 files: `Core/History/PlaySessions.swift` 2, `Core/History/PlaylistHistoryModel.swift` 4, `Views/History/HistorySessionPlays.swift` 2, `Views/History/LibraryChangesView.swift` 5, `Views/History/SessionDetailView.swift` 5, `Views/Social/SocialInbox.swift` 1
 
 Uses: ListeningSession, OperationText, SessionCalendar, SessionHeader
 
@@ -242,6 +243,17 @@ Uses: LibraryOperation, Notice, OperationSummary
 - `static func counts(_ summary: OperationSummary) -> String?` (Core/History/OperationText.swift:84)
 - `static func detail(_ summary: OperationSummary) -> [String]` (Core/History/OperationText.swift:91)
 
+### PlaceLookup (enum)
+
+Declared: `Core/History/PlaceLookup.swift:3`
+
+Used by 3 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Settings/ModSettings.swift` 1
+
+- `static let askOnStatsOpen` (Core/History/PlaceLookup.swift:4)
+- `static func asks(statsOpens: Int, answered: Bool) -> Bool` (Core/History/PlaceLookup.swift:6)
+- `static func name(geocoded: String?, bundled: String?, allowed: Bool) -> String?` (Core/History/PlaceLookup.swift:10)
+- `static func key(latitude: Double, longitude: Double) -> String` (Core/History/PlaceLookup.swift:15)
+
 ### PlaceNames (enum)
 
 Declared: `Core/History/PlaceNames.swift:3`
@@ -272,17 +284,17 @@ Uses: HistoryText, ListenedPlay, PlaySessions, PlaySessions.Listing, SessionArti
 
 Declared: `Core/History/PlaySessions.swift:13`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 3, `Views/History/HistorySessionPlays.swift` 5, `Views/History/SessionsHeader.swift` 3
+Used by 3 files: `Backend/History/PlayHistory.swift` 3, `Views/History/HistorySessionPlays.swift` 6, `Views/History/SessionsHeader.swift` 3
 
 Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, SessionFolds, SessionHeader, SessionTracker
 
-- `static func listing<Play>(_ plays: [Play], headers: [SessionHeader], key: Key, calendar: Calendar = .current) -> Listing<Play>` (Core/History/PlaySessions.swift:40)
-- `static func group<Play>(_ plays: [Play], headers: [SessionHeader], gap: TimeInterval = SessionTracker.idleGap) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:60)
-- `static func filter<Play>(_ sessions: [PlaySession<Play>], artist: String?) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:88)
-- `static func order<Play>(_ sessions: [PlaySession<Play>], by order: Order) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:97)
-- `static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String?` (Core/History/PlaySessions.swift:105)
-- `static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order, calendar: Calendar = .current) -> [String: Date]` (Core/History/PlaySessions.swift:113)
-- `static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String` (Core/History/PlaySessions.swift:126)
+- `static func listing<Play>(_ plays: [Play], headers: [SessionHeader], key: Key, calendar: Calendar = .current) -> Listing<Play>` (Core/History/PlaySessions.swift:41)
+- `static func group<Play>(_ plays: [Play], headers: [SessionHeader], gap: TimeInterval = SessionTracker.idleGap) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:63)
+- `static func filter<Play>(_ sessions: [PlaySession<Play>], artist: String?) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:91)
+- `static func order<Play>(_ sessions: [PlaySession<Play>], by order: Order) -> [PlaySession<Play>]` (Core/History/PlaySessions.swift:100)
+- `static func cover<Play>(_ plays: [Play], album: (Play) -> String?) -> Play?` (Core/History/PlaySessions.swift:108)
+- `static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String?` (Core/History/PlaySessions.swift:120)
+- `static func dayHeads<Play>(_ sessions: [PlaySession<Play>], order: Order, calendar: Calendar = .current) -> [String: Date]` (Core/History/PlaySessions.swift:128)
 
 ### PlaySessions.Key (struct)
 
@@ -310,9 +322,10 @@ Uses: HistoryText, ListenedPlay, PlaySession, SessionArtists, SessionCalendar, S
 - `let key: Key` (Core/History/PlaySessions.swift:32)
 - `let sessions: [PlaySession<Play>]` (Core/History/PlaySessions.swift:33)
 - `let titles: [String: String]` (Core/History/PlaySessions.swift:34)
-- `let continued: [String: String]` (Core/History/PlaySessions.swift:35)
-- `let heads: [String: Date]` (Core/History/PlaySessions.swift:36)
-- `let currentID: String?` (Core/History/PlaySessions.swift:37)
+- `let places: [String: String]` (Core/History/PlaySessions.swift:35)
+- `let continued: [String: String]` (Core/History/PlaySessions.swift:36)
+- `let heads: [String: Date]` (Core/History/PlaySessions.swift:37)
+- `let currentID: String?` (Core/History/PlaySessions.swift:38)
 
 ### PlaySessions.Order (enum)
 
@@ -478,7 +491,7 @@ Uses: ListenedPlay, SessionHeader
 
 Declared: `Core/History/ListeningSession.swift:214`
 
-Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 2, `Views/History/SessionDetailView.swift` 4
+Used by 5 files: `Backend/History/HistoryStore.swift` 1, `Backend/History/LibraryLedger.swift` 1, `Core/History/HistoryText.swift` 2, `Core/History/PlaySessions.swift` 1, `Views/History/SessionDetailView.swift` 4
 
 Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionHeader, SessionIndex, SessionOrigin, SessionPlace, SessionPlay, SessionRepeat, SessionTracker
 
@@ -505,15 +518,15 @@ Cases: morning, afternoon, evening, lateNight
 
 ### SessionFolds (struct)
 
-Declared: `Core/History/PlaySessions.swift:151`
+Declared: `Core/History/PlaySessions.swift:161`
 
 Used by 1 files: `Views/History/HistorySessionPlays.swift` 1
 
 Uses: HistoryText, ListenedPlay, PlaySession, PlaySessions, PlaySessions.Listing, SessionArtists, SessionCalendar, SessionHeader, SessionTracker
 
-- `static func startsOpen(_ end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:154)
-- `func isOpen(_ id: String, end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:158)
-- `mutating func toggle(_ id: String)` (Core/History/PlaySessions.swift:162)
+- `static func startsOpen(_ end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:164)
+- `func isOpen(_ id: String, end: Date, now: Date, calendar: Calendar = .current) -> Bool` (Core/History/PlaySessions.swift:168)
+- `mutating func toggle(_ id: String)` (Core/History/PlaySessions.swift:172)
 
 ### SessionHeader (struct)
 
@@ -749,7 +762,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileTags: `Core/Library/FileTags.swift:24`
 - ItemDelta: `Core/History/HistoryModels.swift:41`
 
-### artist (22 types)
+### artist (23 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
@@ -760,6 +773,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -785,7 +799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialSample: `Views/Social/SocialSample.swift:198`
+- SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
@@ -834,7 +848,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### continued (2 types)
 
 - HistoryText: `Core/History/HistoryText.swift:58`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:35`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
 
 ### count (19 types)
 
@@ -863,6 +877,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationText: `Core/History/OperationText.swift:84`
 - PlayCount: `Core/Library/PlayHistoryList.swift:17`
 - SearchGenres: `Views/Search/SearchGenres.swift:22`
+
+### cover (7 types)
+
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- PlaySessions: `Core/History/PlaySessions.swift:108`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:215`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
+- SongShown: `Core/SongState/SongState.swift:39`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
 
 ### current (18 types)
 
@@ -971,7 +995,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### filter (2 types)
 
-- PlaySessions: `Core/History/PlaySessions.swift:88`
+- PlaySessions: `Core/History/PlaySessions.swift:91`
 - SongComments: `Views/NowPlaying/SongComments.swift:83`
 
 ### find (3 types)
@@ -994,7 +1018,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:11`
 - LocalArtistSections.AlbumMatch: `Views/Artist/LocalArtistSections.swift:19`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:554`
-- PlaySessions: `Core/History/PlaySessions.swift:60`
+- PlaySessions: `Core/History/PlaySessions.swift:63`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:50`
 
 ### header (4 types)
@@ -1007,7 +1031,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### heads (2 types)
 
 - LibraryHeads: `Core/History/HistoryModels.swift:127`
-- PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:37`
 
 ### heard (6 types)
 
@@ -1034,7 +1058,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ChoreographedBackdrop: `Views/NowPlaying/ChoreographedBackdrop.swift:17`
 - NowPlayingScreen: `Views/NowPlaying/NativeNowPlaying.swift:125`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:64`
-- SessionFolds: `Core/History/PlaySessions.swift:158`
+- SessionFolds: `Core/History/PlaySessions.swift:168`
 
 ### isPlaying (9 types)
 
@@ -1074,7 +1098,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
-- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
@@ -1166,7 +1190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:39`
 - StatNumberRow: `Views/Shared/StatsLook.swift:24`
 
-### of (9 types)
+### of (10 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -1177,6 +1201,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 
 ### oldName (2 types)
 
@@ -1202,7 +1227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:53`
 - ArtistSectionStore: `Views/Artist/ArtistShelves.swift:6`
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:6`
-- PlaySessions: `Core/History/PlaySessions.swift:97`
+- PlaySessions: `Core/History/PlaySessions.swift:100`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
 
@@ -1234,6 +1259,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsSongRow: `Views/Settings/SettingRow.swift:24`
 - SongShown: `Core/SongState/SongState.swift:42`
 - Toast: `Views/Shared/Toast.swift:63`
+
+### places (2 types)
+
+- PlaySessions.Key: `Core/History/PlaySessions.swift:28`
+- PlaySessions.Listing: `Core/History/PlaySessions.swift:35`
 
 ### played (2 types)
 
@@ -1271,15 +1301,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 
-### plays (10 types)
+### plays (11 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:145`
-- SocialListener: `Views/Social/SocialSample.swift:151`
+- SocialChartSong: `Views/Social/SocialSample.swift:149`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialRecap: `Views/Social/SocialSample.swift:76`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:59`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
@@ -1367,7 +1398,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:139`
+- ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -1422,7 +1453,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:866`
-- SocialListener: `Views/Social/SocialSample.swift:153`
+- SocialListener: `Views/Social/SocialSample.swift:157`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 
@@ -1438,7 +1469,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
 - SocialFriends: `Backend/Create/SocialFriends.swift:111`
 - SocialReaction: `Views/Social/SocialSample.swift:46`
-- SocialStampView: `Views/Social/SocialSample.swift:297`
+- SocialStampView: `Views/Social/SocialSample.swift:301`
 
 ### start (24 types)
 
@@ -1490,7 +1521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:24`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:51`
 
-### time (18 types)
+### time (19 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:37`
 - ActivityRow: `Backend/Support/WorkActivity.swift:208`
@@ -1499,10 +1530,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
@@ -1519,7 +1551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### toggle (4 types)
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:106`
-- SessionFolds: `Core/History/PlaySessions.swift:162`
+- SessionFolds: `Core/History/PlaySessions.swift:172`
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 

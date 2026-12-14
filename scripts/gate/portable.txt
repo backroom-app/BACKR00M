@@ -261,6 +261,12 @@ scripts/tests/session-page.test.sh
 scripts/one-toast.sh
 scripts/tests/one-toast.test.sh
 scripts/tests/session-places.test.sh
+scripts/tests/place-lookup-rules.test.sh
+scripts/tests/place-lookup-consent.test.sh
+scripts/tests/place-names-list.test.sh
+scripts/tests/place-lookup-privacy.test.sh
+scripts/tests/recap-sync-merge.test.sh
+scripts/tests/notifications-table.test.sh
 scripts/search-keeps-top-bar.sh
 scripts/tests/search-keeps-top-bar.test.sh
 scripts/tests/create-backdrop.test.sh
@@ -335,6 +341,7 @@ python3 scripts/selection-border-only.py
 scripts/tests/selection-border-only.test.sh
 scripts/tests/menu-repeats-tap.test.sh
 scripts/tests/one-settings-button.test.sh
+scripts/tests/recap-screen.test.sh
 scripts/tests/reaction-sheet.test.sh
 scripts/tests/play-failure-toast.test.sh
 scripts/tests/listener-facing-error.test.sh

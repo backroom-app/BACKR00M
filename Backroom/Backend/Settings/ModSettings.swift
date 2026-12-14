@@ -20,6 +20,9 @@ final class ModSettings: ObservableObject {
         static let cleanAhead = "AMRModCleanAhead"
         static let byPlace = "AMRModNameByPlace"
         static let speedAndSleep = "AMRModSpeedAndSleep"
+        static let placeLookup = "AMRModPlaceLookup"
+        static let placeLookupAnswered = "AMRModPlaceLookupAnswered"
+        static let statsOpens = "AMRStatsOpens"
     }
 
     @Published var animatedCovers: Bool {
@@ -36,6 +39,28 @@ final class ModSettings: ObservableObject {
     }
     @Published var speedAndSleep: Bool {
         didSet { defaults.set(speedAndSleep, forKey: Key.speedAndSleep) }
+    }
+    @Published var placeLookup: Bool {
+        didSet {
+            defaults.set(placeLookup, forKey: Key.placeLookup)
+            placeLookupAnswered = true
+        }
+    }
+    private(set) var placeLookupAnswered: Bool {
+        didSet { defaults.set(placeLookupAnswered, forKey: Key.placeLookupAnswered) }
+    }
+    private(set) var statsOpens: Int {
+        didSet { defaults.set(statsOpens, forKey: Key.statsOpens) }
+    }
+
+    func statsOpened() -> Bool {
+        statsOpens += 1
+        return PlaceLookup.asks(statsOpens: statsOpens, answered: placeLookupAnswered)
+    }
+
+    func answerPlaceLookup(_ allowed: Bool) {
+        placeLookup = allowed
+        placeLookupAnswered = true
     }
     @Published var lockScreenLyrics: Bool {
         didSet { defaults.set(lockScreenLyrics, forKey: Key.lockScreenLyrics) }
@@ -123,6 +148,9 @@ final class ModSettings: ObservableObject {
         cleanAhead = defaults.object(forKey: Key.cleanAhead) as? Bool ?? true
         sessionPlaces = defaults.object(forKey: Key.byPlace) as? Bool ?? true
         speedAndSleep = defaults.object(forKey: Key.speedAndSleep) as? Bool ?? false
+        placeLookup = defaults.object(forKey: Key.placeLookup) as? Bool ?? false
+        placeLookupAnswered = defaults.bool(forKey: Key.placeLookupAnswered)
+        statsOpens = defaults.integer(forKey: Key.statsOpens)
         // Default OFF: no pinned cover until the owner picks a track.
         pinAnimatedArtwork = defaults.bool(forKey: Key.pinAnimatedArtwork)
         accentColor = Self.accent
