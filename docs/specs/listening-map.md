@@ -27,6 +27,9 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
   - Roads with no posted limit: a default by road type (interstate 70, residential 25, and so on, per state).
   - Entering a state with no pack: ask before downloading it. Packs refresh now and then, by state.
   - If downloads are declined: a fixed speed the user sets (for example 75 mph).
+  - Worldwide: packs come from OpenStreetMap for every country. Large countries are split by state or province (US, Canada, Australia, Germany...); small countries are one pack.
+  - Units and defaults follow the region (mph or km/h; default limits by road type per country).
+  - VPN-proof: the region is chosen from GPS against a small bundled region-border file, never from the IP address, locale or timezone. Test this: an IP or locale for one country with GPS in another must pick the GPS region.
 - On the timeline: over-limit stretches get a red tick. Tapping one shows "82 in a 55, during <song>".
 - Needs background location ("Always" permission). Say plainly what that costs in battery.
 
