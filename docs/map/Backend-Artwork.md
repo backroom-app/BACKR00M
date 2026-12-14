@@ -963,7 +963,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
-- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:83`
+- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:385`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:459`
@@ -1012,7 +1012,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:486`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:232`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -1032,7 +1032,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:369`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`

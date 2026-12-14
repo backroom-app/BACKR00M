@@ -429,7 +429,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomHostedView: `Views/MCUIHost/BackroomAccessories.swift:176`
 - HistoryHash: `Backend/History/HistoryHash.swift:9`
-- ListActionSection: `Views/Album/AlbumActionRow.swift:84`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:83`
 - PictureCard: `Views/Shared/ArtworkView.swift:72`
 - PictureColumnCard: `Views/Shared/ArtworkView.swift:89`
 - SettingRow: `Views/Settings/SettingRow.swift:6`
@@ -480,7 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumSection: `Backend/Models/Models.swift:132`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:68`
-- ListActionSection: `Views/Album/AlbumActionRow.swift:83`
+- ListActionSection: `Views/Album/AlbumActionRow.swift:82`
 - PlaySession: `Core/History/PlaySessions.swift:5`
 
 ### isAvailable (3 types)
@@ -796,13 +796,13 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:40`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:63`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:87`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
