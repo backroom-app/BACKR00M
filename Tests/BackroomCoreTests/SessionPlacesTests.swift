@@ -30,7 +30,7 @@ struct SessionPlacesTests {
         let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("Backroom/Resources/PlaceNames.tsv").path
         if let real = try? String(contentsOfFile: path, encoding: .utf8) {
             #expect(PlaceNames.nearest(latitude: 40.7081, longitude: -73.9571, in: real) == "Williamsburg", "the app's place list knows Williamsburg, Brooklyn")
-            #expect(PlaceNames.nearest(latitude: 35.6595, longitude: 139.7005, in: real) == "Shibuya", "the app's place list knows Shibuya")
+            #expect(PlaceNames.nearest(latitude: 35.6604, longitude: 139.7114, in: real) == "Shibuya", "the app's place list knows Shibuya")
             #expect(PlaceNames.nearest(latitude: 30.2672, longitude: -97.7431, in: real) == "Austin", "the app's place list knows Austin")
             #expect(PlaceNames.nearest(latitude: 30, longitude: -40, in: real) == nil, "the middle of the Atlantic has no name")
             let lines = real.split(separator: "\n", omittingEmptySubsequences: false).dropLast()
@@ -41,6 +41,7 @@ struct SessionPlacesTests {
             }
             #expect(good, "every line of the app's place list is a name, a latitude and a longitude")
             #expect(lines.count > 30_000, "the app's place list covers the world's towns")
+            #expect(PlaceNames.nearest(latitude: 27.58, longitude: -82.42, in: real) == "Ellenton", "Parrish, FL (not in GeoNames) is named after its nearest listed town, Ellenton, not Ruskin")
         } else {
             Issue.record("the app has no place list at \(path)")
         }

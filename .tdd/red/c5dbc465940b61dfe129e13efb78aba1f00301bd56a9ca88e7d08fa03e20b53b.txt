@@ -1,0 +1,8 @@
+test: scripts/tests/place-names-list.test.sh
+time: 2026-12-14T19:33:45Z
+tree: e0fbf8d0ee32d82854ddeb672d762ec30beda5fd
+exit: 1
+failure:
+FAIL the bundled town list is GeoNames cities1000 (towns of 1,000 people and up): Ellenton, FL, the nearest listed town to Parrish, is in it (owner, Dec 14: a session in Parrish was named Ruskin; GeoNames has no Parrish, FL at all, so only the Apple lookup names it)
+FAIL the bundled town list has fewer than 100,000 towns; rebuild it from cities1000 with scripts/place-names.py
+FAIL scripts/place-names.py says to build the list from cities1000
