@@ -52,16 +52,19 @@ struct SocialChatPage: View {
 
     var body: some View {
         ScrollView {
-            LazyVStack(spacing: Design.Space.s) {
-                ForEach(messages) { message in
-                    if let day = message.day {
-                        Text(day)
-                            .font(.caption)
-                            .foregroundStyle(Palette.secondaryText)
-                            .padding(.top, Design.Space.l)
+            LazyVStack(spacing: 0) {
+                ForEach(Array(messages.enumerated()), id: \.element.id) { index, message in
+                    VStack(spacing: Design.Space.s) {
+                        if let day = message.day {
+                            Text(day)
+                                .font(.caption)
+                                .foregroundStyle(Palette.secondaryText)
+                                .padding(.top, Design.Space.l)
+                        }
+                        SocialMessageRow(message: message, person: person, reveal: reveal,
+                                         onTap: toggleTimes, onPlay: { SocialPlay.play($0) })
                     }
-                    SocialMessageRow(message: message, person: person, reveal: reveal,
-                                     onTap: toggleTimes, onPlay: { SocialPlay.play($0) })
+                    .padding(.top, ChatGap.above(fromMe: message.fromMe, after: sender(before: index), gap: Design.Space.s))
                 }
             }
             .padding(.horizontal, TileGrid.inset)
@@ -96,6 +99,10 @@ struct SocialChatPage: View {
         } else {
             title.opensProfile(person, fromChat: true)
         }
+    }
+
+    private func sender(before index: Int) -> Bool? {
+        messages.indices.contains(index - 1) ? messages[index - 1].fromMe : nil
     }
 
     private func toggleTimes() {
