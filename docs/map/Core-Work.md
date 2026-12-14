@@ -77,7 +77,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (8 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:75`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`

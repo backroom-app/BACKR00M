@@ -886,7 +886,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cancel (8 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:48`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:75`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
@@ -939,14 +939,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### download (4 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:85`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:305`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:63`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:90`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:674`
 
 ### duration (12 types)
@@ -1019,7 +1019,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### file (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:68`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:95`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
@@ -1168,7 +1168,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### jobs (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:152`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:179`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:35`
 
 ### label (25 types)
@@ -1523,9 +1523,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:6`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:279`
 
-### shown (23 types)
+### shown (24 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`

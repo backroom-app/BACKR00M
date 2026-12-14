@@ -1282,9 +1282,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryChromeState: `Views/Library/LibraryView.swift:62`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
-### shown (23 types)
+### shown (24 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 4 files, 11 types, 30 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (8), Backend-Downloads (6), Backend-Library (4), Backend-State (3), Views-QueueTab (2), Core-SongState (1).
+Its types are used from: Backend-Downloads (8), Views-Album (5), Backend-Library (4), Backend-State (3), Views-QueueTab (2), Core-SongState (1).
 
 ## Files
 
@@ -19,7 +19,7 @@ Its types are used from: Views-Album (8), Backend-Downloads (6), Backend-Library
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:3`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 1, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 8
+Used by 4 files: `Backend/Downloads/Downloads.swift` 9, `Views/Album/AlbumActionMenu.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 8
 
 Uses: AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -29,7 +29,7 @@ Cases: idle, estimating, downloading, downloaded
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:53`
 
-Used by 3 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumRowDownloads.swift` 8
+Used by 1 files: `Backend/Downloads/Downloads.swift` 8
 
 Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -44,7 +44,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, D
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
 
-Used by: no other file.
+Used by 1 files: `Backend/Downloads/Downloads.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -89,7 +89,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, 
 
 Declared: `Core/Downloads/DownloadPlan.swift:23`
 
-Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 10, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Views/Album/AlbumPresentation.swift` 2
+Used by 3 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 10, `Core/Downloads/AlbumDownloadSummary.swift` 1
 
 Uses: DownloadFailure, DownloadResume, MediaItem, Notice
 
@@ -135,7 +135,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSna
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:16`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
+Used by 4 files: `Backend/Downloads/Downloads.swift` 7, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem
 
@@ -186,7 +186,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:44`, `Backend/Downloads/Downloads.swift:54`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### isCompleted (2 types)
@@ -198,6 +198,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:668`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
+
+### isPreviewOnly (2 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:71`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:26`
 
 ### label (25 types)
 
@@ -258,7 +263,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:41`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`, `Backend/Downloads/Downloads.swift:50`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:64`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:88`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
@@ -280,9 +285,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
-### shown (23 types)
+### shown (24 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -337,14 +343,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 
-### started (4 types)
+### started (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:62`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
-### tap (2 types)
+### tap (3 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:54`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:66`
 - Design.Control: `Core/Shared/Design.swift:19`

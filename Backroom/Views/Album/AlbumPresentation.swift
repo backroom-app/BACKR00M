@@ -28,7 +28,7 @@ enum AlbumPresentation {
             // always shows the track artist.
             artists: row.artists,
             isMusicVideo: track.listsAsMusicVideo,
-            previewOnly: DownloadPlan.isPreviewOnly(track),
+            previewOnly: AlbumDownloads.isPreviewOnly(track),
             item: track
         )
     }
@@ -165,7 +165,7 @@ enum AlbumPresentation {
                 // compare against).
                 artists: artistLine.isEmpty ? nil : artistLine,
                 isMusicVideo: track.listsAsMusicVideo,
-                previewOnly: DownloadPlan.isPreviewOnly(track),
+                previewOnly: AlbumDownloads.isPreviewOnly(track),
                 coverInRow: true,
                 item: track
             )

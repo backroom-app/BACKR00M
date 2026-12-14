@@ -45,6 +45,33 @@ enum AlbumDownloads {
         AlbumDownloadSummary.fraction(statuses(items))
     }
 
+    /// The album mark's answers for statuses a screen already has (AlbumDownloadSummary, Core): the arrow, ring or
+    /// check, the ring's fraction, what a tap does, and when a started download has settled.
+    nonisolated static func phase(of statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        AlbumDownloadSummary.phase(statuses)
+    }
+
+    nonisolated static func fraction(of statuses: [TrackDownloadStatus]) -> Double {
+        AlbumDownloadSummary.fraction(statuses)
+    }
+
+    nonisolated static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        AlbumDownloadSummary.shown(started: started, statuses)
+    }
+
+    nonisolated static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase? {
+        AlbumDownloadSummary.started(started, from: old, to: new)
+    }
+
+    nonisolated static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap {
+        AlbumDownloadSummary.tap(phase)
+    }
+
+    /// A catalog music video that downloads only as Apple's 30-second preview (DownloadPlan, Core).
+    nonisolated static func isPreviewOnly(_ item: MediaItem) -> Bool {
+        DownloadPlan.isPreviewOnly(item)
+    }
+
     static func cancel(_ items: [MediaItem]) {
         let unfinished = zip(items, statuses(items)).filter { $0.1 != .offline }.map(\.0.id)
         OfflineDownloadManager.shared.cancel(ids: Set(unfinished))
