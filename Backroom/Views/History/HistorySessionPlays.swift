@@ -117,6 +117,12 @@ struct HistorySessionPlays<Row: View>: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
+                        if let place = listing?.places[session.id] {
+                            Label(place, icon: "location.fill")
+                                .font(.subheadline)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
                         if let continued = listing?.continued[session.id] {
                             Label(continued, icon: "arrow.clockwise")
                                 .font(.subheadline)
