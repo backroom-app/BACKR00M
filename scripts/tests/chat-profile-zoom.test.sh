@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-file=Backroom/Views/Social/SocialChatPage.swift
+file=$app/Views/Social/SocialChatPage.swift
 title=$(awk '/^struct SocialPersonTitle/,/^}/' $file)
 if ! print -r -- "$title" | grep -q '\.socialZoomAnchor(person, side: TopBarSize.glass)'; then
   print -r -- "FAIL the picture in the chat's top bar is the zoom anchor of that person's profile (owner, Dec 14: Messages → profile with the album-view animation)"

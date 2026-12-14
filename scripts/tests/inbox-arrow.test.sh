@@ -1,12 +1,13 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-arrow=Backroom/Views/Shared/PagerArrow.swift
+arrow=$app/Views/Shared/PagerArrow.swift
 if [[ ! -f $arrow ]] || ! grep -q '^struct PagerArrow: View' $arrow; then
   print -r -- "FAIL the album page's swipe arrow is one shared view, PagerArrow (Views/Shared/PagerArrow.swift)"
   fail=1
 fi
-album=Backroom/Views/Album/AlbumDetailView.swift
+album=$app/Views/Album/AlbumDetailView.swift
 if grep -q 'func shelfArrow' $album || ! grep -q 'PagerArrow(icon: "chevron.left")' $album || ! grep -q 'PagerArrow(icon: "chevron.right")' $album; then
   print -r -- "FAIL the album page draws its regular/deluxe arrows with PagerArrow, no arrow of its own"
   fail=1

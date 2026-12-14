@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-pc=Backroom/Backend/Playback/PlaybackCoordinator.swift
+pc=$app/Backend/Playback/PlaybackCoordinator.swift
 wire=$(awk '/private func wireRemoteCommandsIfNeeded\(\)/,/^    }$/' $pc)
 if ! print -r -- "$wire" | grep -q 'center.likeCommand.localizedTitle = "Favorite"' || ! print -r -- "$wire" | grep -q 'center.likeCommand.addTarget'; then
   print -r -- "FAIL the lock screen has a Favorite button (MPRemoteCommandCenter likeCommand, titled Favorite) (owner, Dec 14)"

@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-zoom=Backroom/Views/Social/SocialZoom.swift
+zoom=$app/Views/Social/SocialZoom.swift
 if [[ ! -f $zoom ]] || ! grep -q 'albumZoomAnchor(id: SocialZoom.anchor(person), in: zoom, side: side)' $zoom || ! grep -q 'zoom.open(id: SocialZoom.anchor(person), title: person.name, page: SocialPageHost(page: page))' $zoom; then
   print -r -- "FAIL a profile opens from its picture with the album page's own zoom (AlbumZoomGrid: albumZoomAnchor on the picture, open(id:title:page:)), no second transition (owner, Dec 14)"
   fail=1

@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-core=Backroom/Core/History/PlaceLookup.swift
+core=$app/Core/History/PlaceLookup.swift
 rules=$(cat $core 2>/dev/null)
 [[ $rules == *'static func asks(statsOpens: Int, answered: Bool) -> Bool'* && $rules == *'!answered && statsOpens == askOnStatsOpen'* && $rules == *'static let askOnStatsOpen = 2'* ]] \
   || { print -r -- "FAIL the place-name consent is asked the second time Stats opens, never the first and never after an answer (PlaceLookup.asks, Core; owner, Dec 14)"; fail=1 }

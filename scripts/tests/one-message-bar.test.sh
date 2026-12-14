@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
+app=$PWD/Backroom
 fail=0
-bar=Backroom/Views/Shared/MessageBar.swift
+bar=$app/Views/Shared/MessageBar.swift
 if [[ ! -f $bar ]] || ! grep -q '^struct MessageBar<Trailing: View>: View' $bar || ! grep -q '\.glassEffect(\.regular\.interactive(), in: \.capsule)' $bar; then
   print -r -- "FAIL the message bar is one shared view, MessageBar (Views/Shared/MessageBar.swift), with the Messages look (capsule, interactive glass) (owner, Dec 14)"
   fail=1
