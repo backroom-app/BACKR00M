@@ -146,10 +146,12 @@ struct SocialMessageRow: View {
                 if let song = message.repliedTo {
                     Button { onPlay(song) } label: { SocialRepliedCard(song: song, person: person) }
                         .buttonStyle(.plain)
+                        .songMenu(finding: { await SocialPlay.item(for: song) })
                 }
                 if let song = message.song {
                     Button { SocialPlay.play(song) } label: { SocialSentSongCard(item: song) }
                         .buttonStyle(.plain)
+                        .songMenu(song)
                 }
                 if !message.text.isEmpty {
                     Text(message.text)
