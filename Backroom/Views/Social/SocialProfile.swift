@@ -63,6 +63,7 @@ struct SocialProfileHeader<Info: View, Trailing: View>: View {
     var body: some View {
         HStack(spacing: Design.Space.l) {
             SocialAvatar(person: person, side: Design.Social.profileAvatar)
+                .opensPicture(person)
             VStack(alignment: .leading, spacing: Design.Space.xs) {
                 TileLabel(text: person.name, font: .title2.weight(.bold), color: .white)
                 info()
@@ -482,6 +483,7 @@ struct SocialProfilePage: View {
                 }
             }
         }
+        .picturesOpen()
     }
 
     @ViewBuilder private var info: some View {

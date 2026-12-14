@@ -1,0 +1,9 @@
+test: scripts/tests/profile-picture-open.test.sh
+time: 2026-12-14T18:37:10Z
+tree: 02666787370283e2cfe0abbf0cb4e8a9b45529a7
+exit: 1
+failure:
+FAIL tapping the picture on someone's profile opens it at Now Playing's art size (Design.Social.pictureOpenSide), not full screen (owner, Dec 14)
+FAIL the opened profile picture is as wide as Now Playing's playing art (342, the scrubber's width)
+FAIL the profile header's picture opens on tap (.opensPicture)
+FAIL someone's profile page shows the opened picture over itself (.picturesOpen())
