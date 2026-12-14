@@ -73,6 +73,15 @@ enum TopBarLook {
     case system, plain, clearGlass, blueGlass, sliding
 }
 
+struct SettingsTopBarButton: View {
+    var look: TopBarLook = .system
+    let action: () -> Void
+
+    var body: some View {
+        TopBarButton(systemName: HomePage.TopButton.settings.symbol(favorites: 0) ?? "", label: HomePage.TopButton.settings.label, look: look, action: action)
+    }
+}
+
 struct TopBarButton: View {
     let systemName: String
     let label: String

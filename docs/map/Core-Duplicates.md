@@ -218,33 +218,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
-### shown (24 types)
-
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
-- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
-- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
-- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
-- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
-- HistoryPreview: `Core/History/HistoryPreview.swift:4`
-- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
-- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
-- PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
-- ScreenFacts: `Debug/ScreenFacts.swift:7`
-- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
-- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
-- SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- Toast.Item: `Views/Shared/Toast.swift:22`
-- TopController: `Views/Shared/ShareKit.swift:72`
-
 ### trackID (6 types)
 
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:5`

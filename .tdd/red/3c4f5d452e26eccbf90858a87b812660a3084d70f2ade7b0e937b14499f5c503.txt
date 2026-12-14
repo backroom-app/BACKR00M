@@ -1,0 +1,25 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-14T18:25:10Z
+tree: b0be9944bcbe82e8456e49e9a310f4474ae2ff0c
+exit: 1
+failure:
+FAIL good pictures were flagged:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/good/Views/Shared/ArtworkView.swift	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect on the picture, no hand-drawn gradient line)
+FAIL a glass edge on pictures (edge) passed: the owner took the glass edge off every picture (Dec 14)
+
+FAIL a glass edge on pictures (drawn) passed: the owner took the glass edge off every picture (Dec 14)
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/drawn/Views/Shared/ArtworkView.swift	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect on the picture, no hand-drawn gradient line)
+FAIL a glass edge on pictures (warped) passed: the owner took the glass edge off every picture (Dec 14)
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/warped/Views/Shared/ArtworkView.swift	glass warps picture	PictureEdge's glass covers the whole picture and bends it: put the glass behind the picture (content.glassEffect)
+FAIL a glass edge on pictures (ring) passed: the owner took the glass edge off every picture (Dec 14)
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/ring/Views/Shared/ArtworkView.swift	glass over picture	PictureEdge lays a glass ring over the picture: put the glass behind it (content.glassEffect), like the Social top-bar picture of Dec 5
+FAIL a glass edge on pictures (overlay) passed: the owner took the glass edge off every picture (Dec 14)
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/overlay/Views/Shared/ArtworkView.swift	picture edge is not the approved one	PictureEdge is exactly the glass behind the picture (content.glassEffect with the picture's corner), with nothing laid over it and no drawn line
+FAIL a glass edge on pictures (stroke) passed: the owner took the glass edge off every picture (Dec 14)
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/stroke/Views/Shared/ArtworkView.swift	picture edge is not the approved one	PictureEdge is exactly the glass behind the picture (content.glassEffect with the picture's corner), with nothing laid over it and no drawn line

@@ -1,10 +1,10 @@
 # Views-Library
 
-Folder `Backroom/Views/Library`: 11 files, 57 types, 185 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Library`: 11 files, 58 types, 190 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (21), Views-Album (20), Backend-Playback (12), Views-Artist (11), Backend-Search (10), Backend-State (10), Backend-Library (7), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Settings (4), Core-Artist (4), Backend-Artwork (3), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (53), Core-Shared (44), Core-Library (23), Views-Album (20), Backend-Playback (12), Views-Artist (11), Backend-Search (10), Backend-State (10), Backend-Library (7), Core-Models (7), Backend-Settings (5), Debug (5), Views-NowPlaying (5), Views-Social (5), Core-Artist (4), Backend-Artwork (3), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (7), Views-Artist (7), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
+Its types are used from: Views-Album (7), Views-Artist (7), Views-NowPlaying (4), Views-Social (4), Debug (3), Views-Search (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-History (1), Views-Shared (1), Views-Trackers (1).
 
 ## Files
 
@@ -14,7 +14,7 @@ Its types are used from: Views-Album (7), Views-Artist (7), Views-NowPlaying (4)
 - `Views/Library/LibraryJump.swift`: LibraryJump, LibraryJumpDestination, NowPlayingClose
 - `Views/Library/LibraryListsView.swift`: FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsView, LibraryArtistsView, LibrarySongsView, MediaGrid
 - `Views/Library/LibraryPins.swift`: ArtistMenu, ArtistMenu.From, LibraryPins, PinEditMode, PinManageMenuItems, PinMenuItem, PinMenuItem.Spot, PlaylistMenu
-- `Views/Library/LibraryView.swift`: HomeUnread, LibraryChromeState, LibraryView
+- `Views/Library/LibraryView.swift`: HomeScrollFade, HomeUnread, LibraryChromeState, LibraryView
 - `Views/Library/LocalArtistCatalogView.swift`: ArtistAlbumGroup, ArtistAppleReleases, ArtistCustomGroup, ArtistCustomGroups, ArtistGroupAlbumChoice, ArtistPage, ArtistTabBar, ArtistYearIndex, LocalArtistCatalogView
 - `Views/Library/OnlinePlaylistView.swift`: OnlinePlaylistView
 - `Views/Library/PinHistoryView.swift`: PinHistoryView
@@ -28,7 +28,7 @@ Declared: `Views/Library/PlaylistsView.swift:212`
 
 Used by 19 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/FavoritesView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/MCUIHost/BackroomAccessories.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Shared/SongMenu.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
+Uses: AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
 
 - `static func present(_ items: [MediaItem], moveFrom: UUID? = nil)` (Views/Library/PlaylistsView.swift:213)
 - `static func presentNew()` (Views/Library/PlaylistsView.swift:217)
@@ -36,16 +36,16 @@ Uses: AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, A
 
 ### AddToPlaylistSheet (struct)
 
-Declared: `Views/Library/PlaylistsView.swift:321`
+Declared: `Views/Library/PlaylistsView.swift:330`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
 
-- `let items: [MediaItem]` (Views/Library/PlaylistsView.swift:322)
-- `let moveFrom: UUID?` (Views/Library/PlaylistsView.swift:323)
-- `init(items: [MediaItem], moveFrom: UUID? = nil)` (Views/Library/PlaylistsView.swift:328)
-- `var body: some View` (Views/Library/PlaylistsView.swift:339)
+- `let items: [MediaItem]` (Views/Library/PlaylistsView.swift:331)
+- `let moveFrom: UUID?` (Views/Library/PlaylistsView.swift:332)
+- `init(items: [MediaItem], moveFrom: UUID? = nil)` (Views/Library/PlaylistsView.swift:337)
+- `var body: some View` (Views/Library/PlaylistsView.swift:348)
 
 ### ArtistAlbumGroup (enum)
 
@@ -239,16 +239,29 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, 
 - `var hugs` (Views/Library/LibraryListsView.swift:300)
 - `var body: some View` (Views/Library/LibraryListsView.swift:304)
 
+### HomeScrollFade (struct)
+
+Declared: `Views/Library/LibraryView.swift:112`
+
+Used by 1 files: `Views/Social/SocialView.swift` 2
+
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SettingsTopBarButton, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+
+- `let place: HomeScroll` (Views/Library/LibraryView.swift:113)
+- `static let trigger` (Views/Library/LibraryView.swift:114)
+- `static let seconds` (Views/Library/LibraryView.swift:115)
+- `func body(content: Content) -> some View` (Views/Library/LibraryView.swift:117)
+
 ### HomeUnread (class)
 
-Declared: `Views/Library/LibraryView.swift:182`
+Declared: `Views/Library/LibraryView.swift:197`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeScrollFade, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SettingsTopBarButton, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
-- `static let shared` (Views/Library/LibraryView.swift:183)
-- `private(set) var count` (Views/Library/LibraryView.swift:184)
+- `static let shared` (Views/Library/LibraryView.swift:198)
+- `private(set) var count` (Views/Library/LibraryView.swift:199)
 
 ### LibraryAlbumCell (struct)
 
@@ -344,14 +357,15 @@ Declared: `Views/Library/LibraryView.swift:37`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeScrollFade, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SettingsTopBarButton, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LibraryView.swift:50)
 - `private(set) var scrolledAway` (Views/Library/LibraryView.swift:52)
 - `private(set) var searchCovering` (Views/Library/LibraryView.swift:53)
-- `var hidden: Bool` (Views/Library/LibraryView.swift:55)
-- `func setSearchCovering(_ newValue: Bool)` (Views/Library/LibraryView.swift:57)
-- `func setHidden(_ newValue: Bool, duration: Double)` (Views/Library/LibraryView.swift:62)
+- `var hidden: Bool` (Views/Library/LibraryView.swift:56)
+- `func setSearchCovering(_ newValue: Bool)` (Views/Library/LibraryView.swift:58)
+- `func setHidden(_ newValue: Bool, on place: HomeScroll, duration: Double)` (Views/Library/LibraryView.swift:63)
+- `func show(_ place: HomeScroll, duration: Double)` (Views/Library/LibraryView.swift:68)
 
 ### LibraryFavoritesTile (struct)
 
@@ -507,13 +521,13 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, 
 
 ### LibraryView (struct)
 
-Declared: `Views/Library/LibraryView.swift:193`
+Declared: `Views/Library/LibraryView.swift:208`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeScrollFade, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SettingsTopBarButton, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Library/LibraryView.swift:226)
+- `var body: some View` (Views/Library/LibraryView.swift:240)
 
 ### LocalArtistCatalogView (struct)
 
@@ -531,7 +545,7 @@ Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, Artist
 
 Declared: `Views/Library/LibraryListsView.swift:4`
 
-Used by 1 files: `Views/Trackers/HomeExploreView.swift` 3
+Used by: no other file.
 
 Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistsView, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MusicBackend, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View
 
@@ -543,11 +557,11 @@ Declared: `Views/Library/PlaylistsView.swift:260`
 
 Used by 3 files: `Views/History/LibraryChangesView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PinHistoryView.swift` 1
 
-Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
 
 - `let items: [MediaItem]` (Views/Library/PlaylistsView.swift:261)
 - `let size: CGFloat` (Views/Library/PlaylistsView.swift:262)
-- `var body: some View` (Views/Library/PlaylistsView.swift:276)
+- `var body: some View` (Views/Library/PlaylistsView.swift:279)
 
 ### NowPlayingClose (enum)
 
@@ -658,7 +672,7 @@ Declared: `Views/Library/PlaylistsView.swift:111`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 2
 
-Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, MosaicArtworkView, Palette, PlayingMark, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, MosaicArtworkView, Palette, PlayingMark, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
 
 - `let playlistID: UUID` (Views/Library/PlaylistsView.swift:112)
 - `var body: some View` (Views/Library/PlaylistsView.swift:124)
@@ -681,7 +695,7 @@ Declared: `Views/Library/PlaylistsView.swift:12`
 
 Used by 1 files: `Views/Library/LibraryHome.swift` 1
 
-Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AddToPlaylistSheet, AlbumDetailView, AlbumMenuAction, AlbumPresentation, ArtworkView, Covers, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, MosaicArtworkView, Palette, PlayingMark, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, SearchService.Section, StartPlayback, TopBarButton, TopController, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Library/PlaylistsView.swift:20)
 
@@ -854,7 +868,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:184`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -981,10 +995,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 
-### hidden (4 types)
+### hidden (5 types)
 
 - BottomStack.Layer: `Core/Shared/BottomStack.swift:47`
-- LibraryChromeState: `Views/Library/LibraryView.swift:55`
+- HomeChrome: `Core/Library/HomePage.swift:91`
+- LibraryChromeState: `Views/Library/LibraryView.swift:56`
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
@@ -1027,7 +1042,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (15 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
@@ -1109,7 +1124,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### onSelect (2 types)
 
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:170`
-- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:233`
+- GlassSwitcher: `Views/Shared/ToolbarChrome.swift:242`
 
 ### open (9 types)
 
@@ -1120,8 +1135,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
 - SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
-- SocialPush: `Views/Social/SocialView.swift:99`
-- SocialRoute: `Views/Social/SocialView.swift:119`
+- SocialPush: `Views/Social/SocialView.swift:101`
+- SocialRoute: `Views/Social/SocialView.swift:121`
 
 ### page (12 types)
 
@@ -1131,10 +1146,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
-- SocialPage: `Views/Social/SocialView.swift:66`
-- SocialPageHost: `Views/Social/SocialView.swift:133`
-- SocialRoute: `Views/Social/SocialView.swift:117`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
+- SocialPage: `Views/Social/SocialView.swift:68`
+- SocialPageHost: `Views/Social/SocialView.swift:135`
+- SocialRoute: `Views/Social/SocialView.swift:119`
 - SwipePager: `Views/Shared/SwipePager.swift:20`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:23`
 
@@ -1145,9 +1160,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PinManageMenuItems: `Views/Library/LibraryPins.swift:91`
 - PinMenuItem: `Views/Library/LibraryPins.swift:111`
 
-### place (9 types)
+### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
@@ -1226,43 +1242,38 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller.Probe: `Views/Library/LibraryAlbumOrdering.swift:297`
 - DragEdgeScroller.ProbeView: `Views/Library/LibraryAlbumOrdering.swift:309`
 
+### seconds (11 types)
+
+- AlbumStats: `Core/Stats/PlayStats.swift:73`
+- ArtistStats: `Core/Stats/PlayStats.swift:57`
+- BarWatch.Move: `Core/Shared/BarMotion.swift:44`
+- HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayedStats: `Core/Stats/PlayStats.swift:5`
+- SongStats: `Core/Stats/PlayStats.swift:64`
+- SoundMatch: `Backend/Albums/SoundMatch.swift:242`
+- SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:11`
+- StatsDay: `Core/Stats/PlayStats.swift:103`
+- StereoAudio: `Backend/Clean/CleanAudio.swift:12`
+- TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+
 ### setHidden (2 types)
 
-- LibraryChromeState: `Views/Library/LibraryView.swift:62`
+- LibraryChromeState: `Views/Library/LibraryView.swift:63`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
-### shown (24 types)
+### show (5 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
-- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
-- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
-- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
-- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
-- HistoryPreview: `Core/History/HistoryPreview.swift:4`
-- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
-- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
-- PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
-- ScreenFacts: `Debug/ScreenFacts.swift:7`
-- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
-- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
-- SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- Toast.Item: `Views/Shared/Toast.swift:22`
-- TopController: `Views/Shared/ShareKit.swift:72`
+- HomeChrome: `Core/Library/HomePage.swift:97`
+- LibraryChromeState: `Views/Library/LibraryView.swift:68`
+- LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:140`
+- SongComments: `Views/NowPlaying/SongComments.swift:154`
+- Toast: `Views/Shared/Toast.swift:31`, `Views/Shared/Toast.swift:35`
 
 ### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:139`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -1288,7 +1299,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:149`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
 ### song (21 types)
 
@@ -1308,7 +1319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:45`
 - SocialRecap: `Views/Social/SocialSample.swift:75`
 - SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:184`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:183`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`

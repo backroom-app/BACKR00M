@@ -701,7 +701,7 @@ Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, Li
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### action (21 types)
+### action (22 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
@@ -716,13 +716,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:81`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### active (3 types)
@@ -804,7 +805,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
-- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:79`
+- PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
@@ -842,7 +843,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:184`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -920,7 +921,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleTrack: `Backend/Modules/ModuleModels.swift:9`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:57`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:30`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:31`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
@@ -1043,13 +1044,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:52`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:23`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:182`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:22`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:23`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:94`
 - SongRow: `Views/Album/AlbumSongRow.swift:17`
 
 ### items (15 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:322`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
@@ -1111,9 +1112,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:78`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:119`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
 
 ### lastLive (2 types)
 
@@ -1221,9 +1222,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:63`
 - SessionHeader: `Core/History/ListeningSession.swift:54`
 
-### place (9 types)
+### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
@@ -1296,7 +1298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:280`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:96`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:5`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:18`
@@ -1317,7 +1319,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### repeatMode (4 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:40`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:32`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:33`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:116`, `Backend/History/SessionRecorder.swift:124`
 
@@ -1355,33 +1357,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
 - SessionIndex: `Core/History/ListeningSession.swift:84`
 
-### shown (24 types)
-
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
-- AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
-- AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
-- ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
-- BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
-- Covers: `Backend/Artwork/Covers.swift:22`
-- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
-- DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
-- HistoryPreview: `Core/History/HistoryPreview.swift:4`
-- HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
-- ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
-- LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
-- PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
-- ScreenFacts: `Debug/ScreenFacts.swift:7`
-- SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
-- SearchRepeat: `Core/Search/SearchRepeat.swift:6`
-- SocialSchoolList: `Views/Social/SocialProfile.swift:679`
-- SongComments: `Views/NowPlaying/SongComments.swift:98`
-- SongRow: `Views/Album/AlbumSongRow.swift:10`
-- SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:19`
-- Toast.Item: `Views/Shared/Toast.swift:22`
-- TopController: `Views/Shared/ShareKit.swift:72`
-
 ### shuffled (3 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:39`
@@ -1392,7 +1367,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:139`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`

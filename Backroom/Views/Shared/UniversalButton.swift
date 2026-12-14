@@ -161,6 +161,18 @@ extension View {
         })
     }
 
+    func floatingHalfUniversalButton(_ title: String, action: @escaping () -> Void) -> some View {
+        modifier(FloatingBottomRow(contentEndsAbove: false) {
+            HStack(spacing: Design.Space.m) {
+                Button(action: action) { Text(title) }
+                    .buttonStyle(.universal)
+                Color.clear
+                    .frame(height: 0)
+                    .allowsHitTesting(false)
+            }
+        })
+    }
+
     func floatingSheetButton(_ title: String, action: @escaping () -> Void) -> some View {
         modifier(FloatingBottomRow(contentEndsAbove: false, inSheet: true) {
             Button(action: action) { Text(title) }
