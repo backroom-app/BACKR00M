@@ -9,22 +9,29 @@ enum VersionDuplicates {
         var path: String? = nil
     }
 
-    struct Copy: Equatable {
+    struct Copy: Equatable, Sendable {
         let sourceID: String
         let albumTitle: String
     }
 
-    static func copies(_ entries: [Entry], release: [String: Int],
-                       titleBefore: (String, String) -> Bool,
-                       same: (String, String) -> Bool) -> [String: [Copy]] {
+    static func sameRecordings(_ entries: [Entry], release: [String: Int],
+                               titleBefore: (String, String) -> Bool,
+                               same: (String, String) -> Bool) -> SameRecordings {
+        let groups = recordings(entries, release: release, same: same)
+        return SameRecordings(groups: groups, copies: copies(in: groups, entries: entries, release: release, titleBefore: titleBefore))
+    }
+
+    static func copies(in groups: [[String]], entries: [Entry], release: [String: Int],
+                       titleBefore: (String, String) -> Bool) -> [String: [Copy]] {
+        let byID = Dictionary(entries.map { ($0.trackID, $0) }, uniquingKeysWith: { first, _ in first })
         var copies: [String: [Copy]] = [:]
-        for group in candidates(entries) {
-            let sorted = group.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
-            for entry in group {
+        for group in groups {
+            let sorted = group.compactMap { byID[$0] }.sorted { titleBefore($0.albumTitle, $1.albumTitle) }
+            for entry in sorted {
                 let others = sorted
-                    .filter { $0.albumID != entry.albumID && sameRecording(entry, $0, release: release, same: same) }
+                    .filter { $0.albumID != entry.albumID && !sameRelease(entry.albumID, $0.albumID, release) }
                     .map { Copy(sourceID: $0.trackID, albumTitle: $0.albumTitle) }
-                let twin = group.contains { $0.albumID == entry.albumID && sameRecording(entry, $0, release: release, same: same) }
+                let twin = sorted.contains { $0.trackID != entry.trackID && $0.albumID == entry.albumID }
                 if !others.isEmpty || twin { copies[entry.trackID] = others }
             }
         }
@@ -72,4 +79,11 @@ enum VersionDuplicates {
         guard let left = release[a] else { return false }
         return left == release[b]
     }
+}
+
+struct SameRecordings: Equatable, Sendable {
+    let groups: [[String]]
+    let copies: [String: [VersionDuplicates.Copy]]
+
+    static let none = SameRecordings(groups: [], copies: [:])
 }
