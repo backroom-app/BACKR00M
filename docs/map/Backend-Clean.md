@@ -321,7 +321,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fileURL (4 types)
 
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:94`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:383`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
@@ -329,7 +329,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### folder (8 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:53`
-- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:73`
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:74`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:19`
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:6`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:5`
