@@ -20,3 +20,6 @@ ota/Payload/
 # are captured third-party API responses. Local-only, never commit either.
 .mitmproxy/
 api_*__*
+
+# Captured network traffic: never commit
+/*__*.[0-9]*
