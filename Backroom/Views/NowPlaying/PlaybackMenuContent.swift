@@ -129,11 +129,9 @@ struct DotMenuButton: UIViewRepresentable {
             // The reference app's menu (screenshot 1.00.50), minus Create Station; View Credits, Share Lyrics and
             // Suggest Less have nothing behind them here yet.
             var strip: [UIMenuElement] = []
-            if let track {
-                let inLibrary = track.source.isLocalFile
-                strip.append(UIAction(title: "Add", image: UIImage.icon(systemName: "plus.circle.fill"),
-                                      attributes: inLibrary ? .disabled : []) { _ in
-                    LibraryState.shared.apply(.addedToLibrary([track])) })
+            if track != nil {
+                strip.append(UIAction(title: "Add", image: UIImage.icon(systemName: "plus.circle.fill")) { _ in
+                    self.onAddToPlaylist() })
             }
             strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
                                   image: UIImage.icon(systemName: FavoriteSymbol.action(self.favorited))) { _ in self.onToggleFavorite() })
@@ -144,9 +142,6 @@ struct DotMenuButton: UIViewRepresentable {
             let palette = UIMenu(options: .displayInline, children: strip)
             palette.preferredElementSize = .medium
             rows.append(palette)
-            rows.append(UIMenu(options: .displayInline, children: [
-                UIAction(title: "Add to Playlist", image: UIImage.icon(systemName: "text.badge.plus")) { _ in self.onAddToPlaylist() },
-            ]))
             if let nav = navRows?(), !nav.isEmpty {
                 rows.append(UIMenu(options: .displayInline, children: nav))
             }
