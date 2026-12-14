@@ -72,3 +72,30 @@ enum HomePage: Equatable {
         return count > 99 ? "99+" : "\(count)"
     }
 }
+
+enum HomeScroll: Hashable {
+    case library, social, inbox
+
+    static func shown(_ page: HomePage, inboxOpen: Bool) -> HomeScroll {
+        switch page {
+        case .library: .library
+        case .social: inboxOpen ? .inbox : .social
+        }
+    }
+}
+
+struct HomeChrome: Equatable {
+    private(set) var shown: HomeScroll = .library
+    private var away = false
+
+    var hidden: Bool { away }
+
+    mutating func scrolled(_ place: HomeScroll, away isAway: Bool) {
+        away = isAway
+    }
+
+    mutating func show(_ place: HomeScroll) {
+        shown = place
+        away = false
+    }
+}
