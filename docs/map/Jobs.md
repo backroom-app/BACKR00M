@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 1 (total 9)
+Loose ends: Song state 0 · Library 6 · Covers 2 · Cache 0 · Threads 0 · Downloads 0 · Saved data 0 (total 8)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -399,7 +399,7 @@ None.
 
 Front door `Backroom/Backend/SavedData/SavedFile.swift`; folders `Backroom/Backend/SavedData`: the owner's files in Documents (SavedFile, SavedFolder), the launch check of them (AppDataRegistry) and the sealed secrets file (CredentialsFile); the first parked job taken up after the five reached zero (Duet helper, Dec 14).
 
-Loose ends: 1 (0 of them in screen files, 1 files).
+Loose ends: 0 (0 of them in screen files, 0 files).
 
 ### Front door
 
@@ -428,7 +428,10 @@ Used by 25 files: `Backend/Artwork/ArtworkStore.swift`, `Backend/AudioFiles/Sile
 
 ### Loose ends
 
-- `Backend/Support/KeychainStore.swift` (1): CredentialsFile
+None.
+
+
+Not counted (from `docs/API.md`): `CredentialsFile.name`, `CredentialsFile.format`: the sealed secrets file's name and format, used only by KeychainStore: sealing (CryptoKit's SymmetricKey and AES) is allowed only in KeychainStore and CredentialsFile (.swiftlint.yml, Tests/MustNotCompile), so the door cannot forward the format without naming the key type; sealed-store-not-in-documents.sh reads `CredentialsFile.name` in KeychainStore (Duet helper, Dec 14; for the reviewer)
 
 ## Parked
 
