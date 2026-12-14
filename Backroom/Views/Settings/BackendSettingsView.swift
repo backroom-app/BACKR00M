@@ -165,7 +165,7 @@ struct BackendSettingsView: View {
             }
             SettingRow {
                 Toggle("Name Sessions by Place", isOn: $mod.sessionPlaces)
-                settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places are looked up in a list kept in the app (GeoNames, CC BY 4.0), so your location never leaves your iPhone.")
+                settingDescription("Names each listening session in History after where it started, and where it ended when that was somewhere else. Places come from a list kept in the app (GeoNames, CC BY 4.0), or from Apple when Look Up Place Names with Apple is on.")
             }
             .onChange(of: mod.sessionPlaces) { _, on in SessionPlaceFinder.shared.switched(on) }
             SettingRow {
