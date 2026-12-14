@@ -20,17 +20,8 @@ final class DownloadAccessoryIDs: ObservableObject {
             TouchLog.log(String(format: "album build accessory ids %.2f", (CFAbsoluteTimeGetCurrent() - started) * 1000))
         }
         #endif
-        let manager = OfflineDownloadManager.shared
-        let saved = Set(OfflineDownloadManager.loadRemap().keys)
-        ids = saved.union(Self.ids(manager.jobs))
-        subscription = manager.$jobs
-            .map { saved.union(Self.ids($0)) }
-            .removeDuplicates()
+        subscription = AlbumDownloads.accessoryIDs()
             .sink { [weak self] in self?.ids = $0 }
-    }
-
-    private static func ids(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> Set<String> {
-        Set(jobs.filter { $0.value.error == nil }.keys)
     }
 }
 
@@ -46,7 +37,6 @@ struct AlbumDownloadHost: View {
     }
     #endif
 
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
@@ -54,12 +44,12 @@ struct AlbumDownloadHost: View {
 
     var body: some View {
         let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
-        AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
+        let shown = AlbumDownloads.shown(started: phase, statuses)
+        AlbumDownloadControl(phase: shown, fraction: AlbumDownloads.fraction(of: statuses)) {
             action(shown)
         }
-        .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-            if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+        .onChange(of: AlbumDownloads.phase(of: statuses)) { old, new in
+            if AlbumDownloads.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
         }
         #if DEBUG
         .task(id: Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs)) {
@@ -70,7 +60,6 @@ struct AlbumDownloadHost: View {
 }
 
 struct DockedDownloadButton: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
     let onSettled: () -> Void
@@ -78,10 +67,10 @@ struct DockedDownloadButton: View {
 
     var body: some View {
         let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
+        let shown = AlbumDownloads.shown(started: phase, statuses)
         TopBarButton(systemName: Self.symbol(shown), label: "Download") { action(shown) }
-            .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-                if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+            .onChange(of: AlbumDownloads.phase(of: statuses)) { old, new in
+                if AlbumDownloads.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
             }
     }
 
@@ -95,12 +84,11 @@ struct DockedDownloadButton: View {
 }
 
 struct DockedDownloadGlyph: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let songs: [Song]
     let phase: AlbumDownloadPhase?
 
     var body: some View {
-        let shown = AlbumDownloadSummary.shown(started: phase, AlbumRowDownload.statuses(songs))
+        let shown = AlbumDownloads.shown(started: phase, AlbumRowDownload.statuses(songs))
         Image(icon: DockedDownloadButton.symbol(shown))
     }
 }
@@ -299,7 +287,6 @@ struct RowDownloadMark: View {
 }
 
 private struct RowDownloadLive: View {
-    @ObservedObject private var downloads = OfflineDownloadManager.shared
     let item: MediaItem
 
     var body: some View {
