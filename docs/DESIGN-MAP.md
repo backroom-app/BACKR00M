@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-553 values, 1442 uses.
+553 values, 1441 uses.
 
 ## Shared values
 
@@ -1774,39 +1774,38 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialInbox** (`Social/SocialInbox.swift`)
 
-- padding 16: `Design.Space.xl` (line 36)
-- padding 4: `Design.Space.xs` (line 37)
-- spacing 2: `Design.Space.xxs` (line 39)
-- padding 6: `Design.Space.s` (line 50)
-- padding 16: `Design.Space.xl` (line 59)
-- padding 4: `Design.Space.xs` (line 60)
+- padding 16: `Design.Space.xl` (line 45)
+- padding 4: `Design.Space.xs` (line 46)
+- spacing 2: `Design.Space.xxs` (line 48)
+- padding 6: `Design.Space.s` (line 59)
+- padding 16: `Design.Space.xl` (line 68)
+- padding 4: `Design.Space.xs` (line 69)
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 215)
-- spacing 12: `Design.Space.l` (line 218)
-- spacing 2: `Design.Space.xxs` (line 221)
-- padding 8: `Design.Space.m` (line 235)
+- constant 58: `Design.Social.reactionCover` (line 231)
+- spacing 12: `Design.Space.l` (line 234)
+- spacing 2: `Design.Space.xxs` (line 237)
+- padding 8: `Design.Space.m` (line 251)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 207)
+- padding 6: `Design.Space.s` (line 223)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
-- spacing 16: `Design.Space.xl` (line 105)
-- spacing 18: `Design.Social.sectionGap` (line 126)
-- other 200: `Design.Social.reactionSheetCover` (line 128)
-- font 68: `Design.Social.reactionSheetStamp` (line 131)
-- spacing 2: `Design.Space.xxs` (line 136)
-- spacing 16: `Design.Space.xl` (line 140)
-- font 48: `Design.Social.replyStamp` (line 143)
-- padding 12: `Design.Space.l` (line 153)
+- spacing 16: `Design.Space.xl` (line 121)
+- spacing 18: `Design.Social.sectionGap` (line 142)
+- other 200: `Design.Social.reactionSheetCover` (line 144)
+- font 68: `Design.Social.reactionSheetStamp` (line 147)
+- spacing 2: `Design.Space.xxs` (line 152)
+- spacing 16: `Design.Space.xl` (line 156)
+- font 48: `Design.Social.replyStamp` (line 159)
+- padding 12: `Design.Space.l` (line 169)
 
 **SocialPicturesOpen** (`Social/SocialPictureOpen.swift`)
 
-- other 342: `Design.Social.pictureOpenSide` (line 43)
-- other 342: `Design.Social.pictureOpenSide` (line 81)
+- other 342: `Design.Social.pictureOpenSide` (line 69)
 
 **SocialChartRow** (`Social/SocialProfile.swift`)
 
