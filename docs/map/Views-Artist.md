@@ -218,16 +218,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### action (21 types)
 
-- ActionPill: `Views/Album/AlbumActionRow.swift:159`
+- ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:53`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:25`
 - AlbumEditDot: `Views/Album/AlbumEditPanel.swift:295`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:155`
 - ArtistPlayButton: `Views/Shared/UniversalButton.swift:83`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:17`
-- CircleActionButton: `Views/Album/AlbumActionRow.swift:138`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
 - DestructiveButton: `Views/Shared/UniversalButton.swift:64`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:77`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:48`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
@@ -259,7 +259,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
-- LibraryState: `Backend/State/LibraryState.swift:264`, `Backend/State/LibraryStateLists.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -311,7 +311,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### build (2 types)
 
-- LazyMenuItems: `Views/Album/AlbumRowDownloads.swift:231`
+- LazyMenuItems: `Views/Album/AlbumRowDownloads.swift:201`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:29`
 
 ### cards (5 types)
@@ -324,7 +324,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### coverURL (2 types)
 
-- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
+- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:72`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:9`
 
 ### fallback (2 types)
@@ -430,7 +430,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:298`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -450,19 +450,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:943`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryState.swift:948`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -526,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:317`
+- LibraryState: `Backend/State/LibraryState.swift:320`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

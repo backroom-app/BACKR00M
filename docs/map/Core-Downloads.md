@@ -1,17 +1,18 @@
 # Core-Downloads
 
-Folder `Backroom/Core/Downloads`: 5 files, 12 types, 33 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Downloads`: 6 files, 15 types, 40 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (8), Views-Album (8), Backend-Downloads (5), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1), Views-QueueTab (1).
+Its types are used from: Backend-Library (8), Views-Album (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
-- `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadedVideos, TrackDownloadStatus
+- `Core/Downloads/AlbumDownloadSummary.swift`: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadedVideos, TrackDownloadStatus
 - `Core/Downloads/DownloadBatchSnapshot.swift`: DownloadBatchSnapshot
+- `Core/Downloads/DownloadJobSnapshot.swift`: DownloadFailure, DownloadJobRows, DownloadJobRows.Row, DownloadJobSnapshot, DownloadJobSnapshot.Failure
 - `Core/Downloads/DownloadNames.swift`: DownloadNames
-- `Core/Downloads/DownloadPlan.swift`: DownloadFailure, DownloadPlan, DownloadResume
+- `Core/Downloads/DownloadPlan.swift`: DownloadPlan, DownloadResume
 - `Core/Downloads/DownloadReuse.swift`: DownloadReuse
 
 ## Types
@@ -28,22 +29,22 @@ Cases: idle, estimating, downloading, downloaded
 
 ### AlbumDownloadSummary (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:53`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
 
 Used by 3 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumRowDownloads.swift` 8
 
 Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
-- `static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (Core/Downloads/AlbumDownloadSummary.swift:54)
-- `static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:66)
-- `static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:73)
-- `static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (Core/Downloads/AlbumDownloadSummary.swift:80)
-- `static func failure(_ statuses: [TrackDownloadStatus]) -> String?` (Core/Downloads/AlbumDownloadSummary.swift:84)
-- `static func fraction(_ statuses: [TrackDownloadStatus]) -> Double` (Core/Downloads/AlbumDownloadSummary.swift:89)
+- `static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (Core/Downloads/AlbumDownloadSummary.swift:48)
+- `static func phase(_ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:60)
+- `static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (Core/Downloads/AlbumDownloadSummary.swift:67)
+- `static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (Core/Downloads/AlbumDownloadSummary.swift:74)
+- `static func failure(_ statuses: [TrackDownloadStatus]) -> String?` (Core/Downloads/AlbumDownloadSummary.swift:78)
+- `static func fraction(_ statuses: [TrackDownloadStatus]) -> Double` (Core/Downloads/AlbumDownloadSummary.swift:83)
 
 ### AlbumDownloadTap (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:41`
 
 Used by: no other file.
 
@@ -64,27 +65,61 @@ Used by 2 files: `Backend/Downloads/Downloads.swift` 2, `Views/QueueTab/QueueTab
 
 ### DownloadFailure (enum)
 
-Declared: `Core/Downloads/DownloadPlan.swift:3`
+Declared: `Core/Downloads/DownloadJobSnapshot.swift:3`
 
 Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 8
 
-Uses: DownloadPlan, DownloadResume, MediaItem, Notice
+Uses: DownloadJobRows, DownloadJobSnapshot
 
 Cases: notFound, outOfSpace
 
-- `static func of(domain: String, code: Int) -> DownloadFailure` (Core/Downloads/DownloadPlan.swift:7)
+- `static func of(domain: String, code: Int) -> DownloadFailure` (Core/Downloads/DownloadJobSnapshot.swift:7)
+
+### DownloadJobRows (enum)
+
+Declared: `Core/Downloads/DownloadJobSnapshot.swift:28`
+
+Used by 1 files: `Views/QueueTab/QueueTabView.swift` 2
+
+Uses: DownloadFailure, DownloadJobSnapshot
+
+- `static let finishedShown` (Core/Downloads/DownloadJobSnapshot.swift:34)
+- `static func rank(_ job: DownloadJobSnapshot) -> Int` (Core/Downloads/DownloadJobSnapshot.swift:36)
+- `static func shown(_ jobs: [String: DownloadJobSnapshot], title: (String) -> String) -> [Row]` (Core/Downloads/DownloadJobSnapshot.swift:41)
+
+### DownloadJobRows.Row (struct)
+
+Declared: `Core/Downloads/DownloadJobSnapshot.swift:29`
+
+Used by: not traced (another type has the same name).
+
+Uses: DownloadFailure, DownloadJobSnapshot
+
+- `let id: String` (Core/Downloads/DownloadJobSnapshot.swift:30)
+- `let job: DownloadJobSnapshot` (Core/Downloads/DownloadJobSnapshot.swift:31)
 
 ### DownloadJobSnapshot (struct)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
+Declared: `Core/Downloads/DownloadJobSnapshot.swift:17`
 
-Used by 1 files: `Backend/Downloads/Downloads.swift` 4
+Used by 4 files: `Backend/Downloads/Downloads.swift` 5, `Backend/State/LibraryState.swift` 3, `Core/Downloads/AlbumDownloadSummary.swift` 3, `Views/QueueTab/QueueTabView.swift` 1
 
-Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
+Uses: DownloadFailure, DownloadJobRows
 
-- `var progress: Double` (Core/Downloads/AlbumDownloadSummary.swift:11)
-- `var isCompleted: Bool` (Core/Downloads/AlbumDownloadSummary.swift:12)
-- `var error: String?` (Core/Downloads/AlbumDownloadSummary.swift:13)
+- `var progress: Double` (Core/Downloads/DownloadJobSnapshot.swift:23)
+- `var isCompleted: Bool` (Core/Downloads/DownloadJobSnapshot.swift:24)
+- `var failure: Failure?` (Core/Downloads/DownloadJobSnapshot.swift:25)
+
+### DownloadJobSnapshot.Failure (struct)
+
+Declared: `Core/Downloads/DownloadJobSnapshot.swift:18`
+
+Used by: not traced (another type has the same name).
+
+Uses: DownloadFailure, DownloadJobRows
+
+- `var kind: DownloadFailure` (Core/Downloads/DownloadJobSnapshot.swift:19)
+- `var words: String` (Core/Downloads/DownloadJobSnapshot.swift:20)
 
 ### DownloadNames (enum)
 
@@ -98,28 +133,28 @@ Used by 6 files: `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/Medi
 
 ### DownloadPlan (enum)
 
-Declared: `Core/Downloads/DownloadPlan.swift:23`
+Declared: `Core/Downloads/DownloadPlan.swift:9`
 
 Used by 3 files: `Backend/Library/OfflineDownloadManager.swift` 10, `Core/Downloads/AlbumDownloadSummary.swift` 1, `Views/Album/AlbumPresentation.swift` 2
 
-Uses: DownloadFailure, DownloadResume, MediaItem, Notice
+Uses: DownloadResume, MediaItem, Notice
 
-- `static let previewText: Notice` (Core/Downloads/DownloadPlan.swift:24)
-- `static func isPreviewOnly(_ item: MediaItem) -> Bool` (Core/Downloads/DownloadPlan.swift:26)
-- `static func songs(_ items: [MediaItem]) -> [MediaItem]` (Core/Downloads/DownloadPlan.swift:30)
-- `static func starting(_ ids: [String], running: Set<String>) -> [String]` (Core/Downloads/DownloadPlan.swift:34)
-- `static func refusal(_ item: MediaItem) -> Notice?` (Core/Downloads/DownloadPlan.swift:39)
-- `static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume` (Core/Downloads/DownloadPlan.swift:43)
-- `static func offersModules(outOfSpace: Int) -> Bool` (Core/Downloads/DownloadPlan.swift:48)
-- `static func notice(failed: Int, outOfSpace: Int = 0, hasStreamingSource: Bool, automatic: Bool) -> Notice?` (Core/Downloads/DownloadPlan.swift:52)
+- `static let previewText: Notice` (Core/Downloads/DownloadPlan.swift:10)
+- `static func isPreviewOnly(_ item: MediaItem) -> Bool` (Core/Downloads/DownloadPlan.swift:12)
+- `static func songs(_ items: [MediaItem]) -> [MediaItem]` (Core/Downloads/DownloadPlan.swift:16)
+- `static func starting(_ ids: [String], running: Set<String>) -> [String]` (Core/Downloads/DownloadPlan.swift:20)
+- `static func refusal(_ item: MediaItem) -> Notice?` (Core/Downloads/DownloadPlan.swift:25)
+- `static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume` (Core/Downloads/DownloadPlan.swift:29)
+- `static func offersModules(outOfSpace: Int) -> Bool` (Core/Downloads/DownloadPlan.swift:34)
+- `static func notice(failed: Int, outOfSpace: Int = 0, hasStreamingSource: Bool, automatic: Bool) -> Notice?` (Core/Downloads/DownloadPlan.swift:38)
 
 ### DownloadResume (enum)
 
-Declared: `Core/Downloads/DownloadPlan.swift:17`
+Declared: `Core/Downloads/DownloadPlan.swift:3`
 
 Used by: no other file.
 
-Uses: DownloadFailure, DownloadPlan, MediaItem, Notice
+Uses: DownloadPlan, MediaItem, Notice
 
 Cases: drop, batch, favoritesSong
 
@@ -133,18 +168,18 @@ Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
 
 ### DownloadedVideos (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:105`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:99`
 
 Used by 2 files: `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, MediaItem, TrackDownloadStatus
 
-- `static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String>` (Core/Downloads/AlbumDownloadSummary.swift:106)
-- `static func countsAsDuplicate(isVideo: Bool) -> Bool` (Core/Downloads/AlbumDownloadSummary.swift:110)
+- `static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String>` (Core/Downloads/AlbumDownloadSummary.swift:100)
+- `static func countsAsDuplicate(isVideo: Bool) -> Bool` (Core/Downloads/AlbumDownloadSummary.swift:104)
 
 ### TrackDownloadStatus (enum)
 
-Declared: `Core/Downloads/AlbumDownloadSummary.swift:16`
+Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
 Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
 
@@ -152,11 +187,11 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSna
 
 Cases: offline, downloading, notDownloaded, failed, skipped
 
-- `var isDownloading: Bool` (Core/Downloads/AlbumDownloadSummary.swift:23)
-- `var isFailed: Bool` (Core/Downloads/AlbumDownloadSummary.swift:24)
-- `static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:26)
-- `static func of(id: String?, isLocal: Bool, skipped: Bool = false, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:35)
-- `static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:40)
+- `var isDownloading: Bool` (Core/Downloads/AlbumDownloadSummary.swift:17)
+- `var isFailed: Bool` (Core/Downloads/AlbumDownloadSummary.swift:18)
+- `static func make(isOffline: Bool, job: DownloadJobSnapshot?, skipped: Bool = false) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:20)
+- `static func of(id: String?, isLocal: Bool, skipped: Bool = false, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:29)
+- `static func of(item: MediaItem, job: (String) -> DownloadJobSnapshot?, saved: (String) -> Bool) -> TrackDownloadStatus` (Core/Downloads/AlbumDownloadSummary.swift:34)
 
 ## Same name in several places
 
@@ -173,37 +208,47 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:538`
 
-### error (5 types)
+### failure (5 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
-- Notice: `Core/Shared/Notice.swift:20`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
-- SafeLog: `Core/Support/SafeLog.swift:4`
-
-### failure (4 types)
-
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
+- DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
 ### fraction (4 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:89`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:83`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:45`
 - PagerProgress: `Views/Shared/SwipePager.swift:6`
 
 ### isCompleted (2 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:12`
+- DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:24`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:29`
 
 ### isDownloading (2 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:681`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:17`
+
+### kind (14 types)
+
+- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:23`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### label (25 types)
 
@@ -240,11 +285,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
 ### notice (2 types)
 
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:52`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 
 ### of (9 types)
@@ -252,29 +297,29 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
-- DownloadFailure: `Core/Downloads/DownloadPlan.swift:7`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:4`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 
 ### phase (9 types)
 
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:51`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:23`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:60`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:75`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:100`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
 ### progress (11 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:127`
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:11`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:97`
+- DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:28`
@@ -285,14 +330,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:12`
 - RowDownloadRing: `Views/Album/AlbumActionMenu.swift:135`
 
-### shown (23 types)
+### rank (6 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- CoverShade: `Core/Library/AlbumOrder.swift:71`
+- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:36`
+- SearchService: `Backend/Search/SearchService.swift:775`
+- SocialChartRow: `Views/Social/SocialProfile.swift:689`
+- SocialRank: `Views/Social/SocialProfile.swift:679`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:741`
+
+### shown (24 types)
+
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:67`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
 - BatchStatusLines: `Backend/Library/OfflineDownloadManager.swift:15`
 - Covers: `Backend/Artwork/Covers.swift:22`
+- DownloadJobRows: `Core/Downloads/DownloadJobSnapshot.swift:41`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:89`
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
@@ -300,7 +355,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibrarySongRow: `Views/Library/LibraryHome.swift:484`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:244`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ScreenFacts: `Debug/ScreenFacts.swift:7`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:17`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:6`
@@ -319,19 +374,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:943`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryState.swift:948`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -345,11 +400,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### started (4 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### tap (2 types)
 
-- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:54`
+- AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:48`
 - Design.Control: `Core/Shared/Design.swift:19`
+
+### words (5 types)
+
+- CleanListener: `Backend/Clean/CleanListener.swift:15`, `Backend/Clean/CleanListener.swift:22`, `Backend/Clean/CleanListener.swift:45`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:20`
+- LyricLine: `Core/Models/MusicModels.swift:166`
+- TimedLyricLine: `Core/Clean/CleanPlan.swift:14`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:16`
