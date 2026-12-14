@@ -286,6 +286,9 @@ struct LibraryView: View {
             .sheet(isPresented: $showLibraryImport) { ImportLibrarySheet() }
             .navigationDestination(isPresented: $pinEdit.showingHistory) { PinHistoryView() }
             .albumDeleteAlerts($albumPendingDeletion)
+            #if DEBUG
+            .environment(\.socialZoom, zoomGrid)
+            #endif
         }
         .tint(nil)
     }

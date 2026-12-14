@@ -33,7 +33,7 @@ if grep -rn 'NavigationLink' Backroom/Views/Social | grep -v 'SocialSettings.swi
   print -r -- "FAIL Social pages open through the push (SocialPage / SocialPageHost), so each page can push the next as a full page"; fail=1
 fi
 need Backroom/Views/Social/SocialView.swift 'highPriorityGesture\(TapGesture\(\)\.onEnded \{ push\(\.person\(' "tapping a picture or name pushes that profile"
-need Backroom/Views/Social/SocialView.swift 'navigationDestination\(item: \$next\) \{ SocialPageHost\(page: \$0\) \}' "every Social page can push the next one"
+need Backroom/Views/Social/SocialView.swift 'albumPageDestination\(item: \$next\) \{ SocialPageHost\(page: \$0\) \}' "every Social page can push the next one (a navigation push, or the album navigator's push when the page was opened by the album zoom)"
 need Backroom/Views/Library/LibraryView.swift 'SocialRouteDestination\(\)' "Social pages and profile links push on the Library's own stack"
 need Backroom/Views/Social/SocialProfileCode.swift 'SocialRoute\.shared\.open\(\.link\(' "a profile link pushes the profile as a page"
 for f in Backroom/Views/Social/SocialView.swift Backroom/Views/Social/SocialInbox.swift Backroom/Views/Social/SocialProfile.swift; do
