@@ -1,0 +1,6 @@
+test: scripts/tests/mosaic-motion.test.sh
+time: 2026-12-14T18:46:09Z
+tree: 67e33cee03f0fd6b27ad6360151d30d83c171cfe
+exit: 1
+failure:
+FAIL every cover in a playlist or Favorites picture (one or four) plays its album's moving cover through the album page's .animatedCover (owner, Dec 14)
