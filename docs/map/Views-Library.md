@@ -241,27 +241,27 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, 
 
 ### HomeScrollFade (struct)
 
-Declared: `Views/Library/LibraryView.swift:111`
+Declared: `Views/Library/LibraryView.swift:112`
 
 Used by 1 files: `Views/Social/SocialView.swift` 2
 
 Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
-- `let place: HomeScroll` (Views/Library/LibraryView.swift:112)
-- `static let trigger: CGFloat` (Views/Library/LibraryView.swift:113)
-- `static let seconds` (Views/Library/LibraryView.swift:114)
-- `func body(content: Content) -> some View` (Views/Library/LibraryView.swift:116)
+- `let place: HomeScroll` (Views/Library/LibraryView.swift:113)
+- `static let trigger` (Views/Library/LibraryView.swift:114)
+- `static let seconds` (Views/Library/LibraryView.swift:115)
+- `func body(content: Content) -> some View` (Views/Library/LibraryView.swift:117)
 
 ### HomeUnread (class)
 
-Declared: `Views/Library/LibraryView.swift:194`
+Declared: `Views/Library/LibraryView.swift:195`
 
 Used by 1 files: `App/ContentView.swift` 1
 
 Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeScrollFade, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
-- `static let shared` (Views/Library/LibraryView.swift:195)
-- `private(set) var count` (Views/Library/LibraryView.swift:196)
+- `static let shared` (Views/Library/LibraryView.swift:196)
+- `private(set) var count` (Views/Library/LibraryView.swift:197)
 
 ### LibraryAlbumCell (struct)
 
@@ -521,13 +521,13 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, 
 
 ### LibraryView (struct)
 
-Declared: `Views/Library/LibraryView.swift:205`
+Declared: `Views/Library/LibraryView.swift:206`
 
 Used by 1 files: `App/ContentView.swift` 1
 
 Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomeChrome, HomePage, HomePage.TopButton, HomeScroll, HomeScrollFade, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Library/LibraryView.swift:237)
+- `var body: some View` (Views/Library/LibraryView.swift:238)
 
 ### LocalArtistCatalogView (struct)
 
@@ -868,7 +868,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:196`
+- HomeUnread: `Views/Library/LibraryView.swift:197`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -1146,7 +1146,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:68`
 - SocialPageHost: `Views/Social/SocialView.swift:135`
 - SocialRoute: `Views/Social/SocialView.swift:119`
@@ -1163,7 +1163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
-- HomeScrollFade: `Views/Library/LibraryView.swift:112`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
@@ -1247,7 +1247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
-- HomeScrollFade: `Views/Library/LibraryView.swift:114`
+- HomeScrollFade: `Views/Library/LibraryView.swift:115`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -1327,7 +1327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:179`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
 ### song (21 types)
 

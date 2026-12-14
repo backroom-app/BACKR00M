@@ -272,7 +272,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
-- HomeScrollFade: `Views/Library/LibraryView.swift:112`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
