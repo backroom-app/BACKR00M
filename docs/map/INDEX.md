@@ -86,13 +86,13 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-QueueTab](Views-QueueTab.md) | `Backroom/Views/QueueTab` | 3 | 9 | 15 | DuplicatesView, QueueFileRows, QueueTabView, DuplicateCard, DuplicateCopyRow, DuplicateOfferSheet |
 | [Views-Search](Views-Search.md) | `Backroom/Views/Search` | 4 | 9 | 38 | KeyboardPeek, SearchGenres, SearchGlassInput, SearchGlassModel, SearchGlassPhase, SearchSession |
 | [Views-Settings](Views-Settings.md) | `Backroom/Views/Settings` | 10 | 20 | 48 | SettingsSongRow, BackendSettingsView, ImportLibrarySheet, RowChevron, SettingRow, ArchiveView |
-| [Views-Shared](Views-Shared.md) | `Backroom/Views/Shared` | 29 | 114 | 460 | Palette, ArtworkView, ShareKit, TopBarButton, TouchlessRepresentable, TouchlessView |
-| [Views-Social](Views-Social.md) | `Backroom/Views/Social` | 11 | 101 | 343 | SocialAvatar, SocialPerson, SocialCover, SocialSample, SocialPlay, SocialSong |
+| [Views-Shared](Views-Shared.md) | `Backroom/Views/Shared` | 30 | 115 | 462 | Palette, ArtworkView, ShareKit, TopBarButton, TouchlessRepresentable, TouchlessView |
+| [Views-Social](Views-Social.md) | `Backroom/Views/Social` | 11 | 102 | 344 | SocialAvatar, SocialPerson, SocialCover, SocialSample, SocialPlay, SocialSong |
 | [Views-Stats](Views-Stats.md) | `Backroom/Views/Stats` | 4 | 8 | 37 | StatsPageDots, HorizontalPageSwipe, RadioView, StatsGraphKind, StatsGraphView, StatsChromeState |
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-468 files, 1377 types, 7438 members, 767 names declared in several places.
+469 files, 1379 types, 7441 members, 767 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -537,11 +537,11 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `metadataPriority` (3): MediaItem (`Backend/Search/SearchProvider.swift:337`), OnlineAlbum (`Backend/Search/SearchProvider.swift:70`), SearchProviderID (`Backend/Search/SearchProvider.swift:21`)
 - `morph` (3): NativeMiniPlayer (`Views/NowPlaying/NativeNowPlaying.swift:39`), NativeNowPlayingPresenter (`Views/NowPlaying/NativeNowPlaying.swift:298`), NowPlayingAnimationController (`Views/NowPlaying/NativeNowPlaying.swift:245`)
 - `navRows` (3): DotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:67`), DotMenuButton.Coordinator (`Views/NowPlaying/PlaybackMenuContent.swift:116`), PlayerDotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:207`)
-- `notes` (3): AppleSearchSuggestions.AlbumFacts (`Backend/Search/AppleSearchSuggestions.swift:112`), SocialNotesRow (`Views/Social/SocialView.swift:231`), SocialSample (`Views/Social/SocialSample.swift:231`)
+- `notes` (3): AppleSearchSuggestions.AlbumFacts (`Backend/Search/AppleSearchSuggestions.swift:112`), SocialNotesRow (`Views/Social/SocialView.swift:245`), SocialSample (`Views/Social/SocialSample.swift:231`)
 - `number` (3): CatalogRow (`Core/Search/CatalogRow.swift:9`), Song (`Backend/Models/Models.swift:8`), SongShown (`Core/SongState/SongState.swift:37`)
 - `onPlayUpNext` (3): NowPlayingView (`Views/NowPlaying/NowPlayingView.swift:72`), QueueHeaderOverlay (`Views/NowPlaying/QueueListView.swift:54`), UpNextList (`Views/NowPlaying/UpNextList.swift:5`)
 - `onSettled` (3): AlbumDockFlight (`Views/Album/AlbumRowDownloads.swift:154`), AlbumDownloadHost (`Views/Album/AlbumRowDownloads.swift:24`), DockedDownloadButton (`Views/Album/AlbumRowDownloads.swift:47`)
-- `onTap` (3): AlbumEditDotLayer (`Views/Album/AlbumEditPanel.swift:362`), SocialMessageRow (`Views/Social/SocialChatPage.swift:133`), SocialNotesRow (`Views/Social/SocialView.swift:232`)
+- `onTap` (3): AlbumEditDotLayer (`Views/Album/AlbumEditPanel.swift:362`), SocialMessageRow (`Views/Social/SocialChatPage.swift:133`), SocialNotesRow (`Views/Social/SocialView.swift:246`)
 - `onToggleFavorite` (3): DotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:59`), DotMenuButton.Coordinator (`Views/NowPlaying/PlaybackMenuContent.swift:112`), PlayerDotMenuButton (`Views/NowPlaying/PlaybackMenuContent.swift:205`)
 - `operations` (3): LibraryIndex (`Core/History/HistoryModels.swift:114`), LibraryLedger.Forgotten (`Backend/History/LibraryLedger.swift:26`), LibraryMonth (`Core/History/HistoryModels.swift:134`)
 - `options` (3): ArtworkStore.DiscArtworkOptions (`Backend/Artwork/ArtworkStore.swift:394`), GlassSwitcher (`Views/Shared/ToolbarChrome.swift:239`), ModuleSetting (`Backend/Modules/ModuleModels.swift:29`)
