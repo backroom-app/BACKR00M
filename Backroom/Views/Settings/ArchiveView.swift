@@ -98,35 +98,9 @@ struct ArchiveView: View {
         .tag(file.id)
         .task(id: file.id) {
             if tags[file.id] == nil {
-                tags[file.id] = await archivedTrack(file)
+                tags[file.id] = await state.archivedSong(file)
             }
         }
-    }
-
-    private func archivedTrack(_ file: ArchivedSong) async -> MediaItem? {
-        let stem = file.url.deletingPathExtension().lastPathComponent
-        guard var item = await state.archivedInfo(file.url) else { return nil }
-        if item.artworkURL.map({ !FileManager.default.fileExists(atPath: $0.path) }) ?? true {
-            item.artworkURL = libraryArtwork(for: item, stem: stem)
-        }
-        return item
-    }
-
-    private var libraryAlbums: [LocalAlbum] { state.albumIDs.compactMap(state.album) }
-
-    private func libraryArtwork(for item: MediaItem, stem: String) -> URL? {
-        if let key = Covers.albumKey(for: item),
-           let art = libraryAlbums.first(where: { album in
-               album.tracks.contains { Covers.albumKey(for: $0) == key }
-           })?.artworkURL {
-            return art
-        }
-        return libraryAlbums.first { album in
-            album.tracks.contains {
-                ArchiveTitle.isSameSong(libraryTitle: $0.title, libraryArtist: $0.artistName, fileStem: stem,
-                                        savedTitle: item.title, savedArtist: item.artistName)
-            }
-        }?.artworkURL
     }
 
     private func reload() async {
