@@ -142,8 +142,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:815`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:742`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
 - SocialSong: `Views/Social/SocialSample.swift:20`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
@@ -246,7 +246,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
-- SocialChips: `Views/Social/SocialProfile.swift:862`
+- SocialChips: `Views/Social/SocialProfile.swift:866`
 - SocialListener: `Views/Social/SocialSample.swift:153`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`

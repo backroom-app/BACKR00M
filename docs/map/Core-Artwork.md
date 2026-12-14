@@ -4,7 +4,7 @@ Folder `Backroom/Core/Artwork`: 6 files, 13 types, 90 members (not private). Wri
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (22), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Shared (1).
+Its types are used from: Backend-Artwork (22), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Shared (1), Views-Social (1).
 
 ## Files
 
@@ -202,7 +202,7 @@ Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Shown
 
 Declared: `Core/Artwork/SongCover.swift:10`
 
-Used by 6 files: `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1
+Used by 7 files: `Backend/Artwork/Covers.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 1, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift` 1, `Backend/State/LibraryState.swift` 4, `Views/MCUIHost/BackroomController.swift` 1, `Views/Shared/ArtworkView.swift` 1, `Views/Social/SocialPictureOpen.swift` 4
 
 Uses: MediaItem, PictureAddress, SongCover.Art, SongCover.Facts
 
@@ -401,7 +401,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FLACTags: `Core/AudioFiles/FLACTags.swift:47`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:46`
-- PictureNest: `Core/Shared/Picture.swift:13`
+- PictureNest: `Core/Shared/Picture.swift:14`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:25`
 - View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
 
@@ -449,7 +449,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
-- InitialLetter: `Core/Shared/InitialLetter.swift:9`
+- InitialLetter: `Core/Shared/InitialLetter.swift:11`
 - ItemDelta: `Core/History/HistoryModels.swift:21`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
