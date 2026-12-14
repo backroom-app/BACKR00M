@@ -51,6 +51,14 @@ enum SavedMoveLog {
 enum SavedFiles {
     static let log = Logger(subsystem: "backroom", category: "SavedFile")
 
+    private static let reloadHooks = Locked<[SavedReloadHook]>([])
+
+    static func onReload(of name: String, _ body: @escaping @Sendable () -> Void) {
+        let hook = SavedReloadHook(body)
+        reloadHooks.withLock { $0.append(hook) }
+        AppDataRegistry.live.watch(hook, as: name)
+    }
+
     static func report(_ short: String, _ detail: String) {
         log.error("\(detail, privacy: .private)")
         #if DEBUG
@@ -269,5 +277,17 @@ extension SavedFile: AppDataFile {
                 s.isLoaded = false
             }
         }
+    }
+}
+
+private final class SavedReloadHook: AppDataFile {
+    private let body: @Sendable () -> Void
+
+    init(_ body: @escaping @Sendable () -> Void) {
+        self.body = body
+    }
+
+    func reloadFromDisk() {
+        body()
     }
 }
