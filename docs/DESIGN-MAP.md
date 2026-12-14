@@ -346,12 +346,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
-- constant 32: `Design.Control.small` (line 660)
-- size 32: `Design.Control.small` (line 675)
-- size 32: `Design.Control.small` (line 675)
-- font 18: `Design.Album.downloadGlyphSize` (line 684)
-- size 32: `Design.Control.small` (line 686)
-- size 32: `Design.Control.small` (line 686)
+- constant 32: `Design.Control.small` (line 652)
+- size 32: `Design.Control.small` (line 667)
+- size 32: `Design.Control.small` (line 667)
+- font 18: `Design.Album.downloadGlyphSize` (line 676)
+- size 32: `Design.Control.small` (line 678)
+- size 32: `Design.Control.small` (line 678)
 
 **SongVideoSwitchButton** (`Album/SongVideoSwitch.swift`)
 
@@ -622,7 +622,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibraryHome** (`Library/LibraryHome.swift`)
 
-- padding 8: `Design.Space.m` (line 222)
+- padding 8: `Design.Space.m` (line 220)
 
 **LibrarySectionHeader** (`Library/LibraryHome.swift`)
 
@@ -633,30 +633,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **LibrarySongRow** (`Library/LibraryHome.swift`)
 
-- spacing 12: `Design.Space.l` (line 492)
-- spacing 2: `Design.Space.xxs` (line 495)
-- spacing 6: `Design.Space.s` (line 496)
-- padding 4: `Design.Space.xs` (line 507)
+- spacing 12: `Design.Space.l` (line 490)
+- spacing 2: `Design.Space.xxs` (line 493)
+- spacing 6: `Design.Space.s` (line 494)
+- padding 4: `Design.Space.xs` (line 505)
 
 **LibraryAlbumCell** (`Library/LibraryListsView.swift`)
 
-- padding 7: `Design.Library.albumCellLabelTop` (line 340)
+- padding 7: `Design.Library.albumCellLabelTop` (line 268)
 
 **LibraryAlbumLabels** (`Library/LibraryListsView.swift`)
 
-- padding 2: `Design.Space.xxs` (line 360)
+- padding 2: `Design.Space.xxs` (line 288)
 
 **LibraryAlbumsView** (`Library/LibraryListsView.swift`)
 
-- padding 20: `Design.Page.side` (line 265)
-- padding 12: `Design.Space.l` (line 266)
-- padding 20: `Design.Page.side` (line 293)
-- padding 12: `Design.Space.l` (line 294)
+- padding 20: `Design.Page.side` (line 194)
+- padding 12: `Design.Space.l` (line 195)
+- padding 20: `Design.Page.side` (line 222)
+- padding 12: `Design.Space.l` (line 223)
 
 **LibraryArtistsView** (`Library/LibraryListsView.swift`)
 
-- spacing 12: `Design.Space.l` (line 172)
-- font 13: `Design.TextSize.footnote` (line 177)
+- spacing 12: `Design.Space.l` (line 106)
+- font 13: `Design.TextSize.footnote` (line 111)
 
 **MediaGrid** (`Library/LibraryListsView.swift`)
 
