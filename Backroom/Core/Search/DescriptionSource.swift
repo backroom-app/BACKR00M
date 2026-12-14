@@ -13,13 +13,6 @@ struct WikipediaText: Codable, Sendable, Equatable {
 }
 
 enum DescriptionSource {
-    enum Origin: String, Codable, Sendable { case apple, wikipedia }
-
-    struct Pick: Equatable, Sendable {
-        var text: String
-        var origin: Origin
-    }
-
     static let missStays: TimeInterval = 7 * 24 * 60 * 60
     static let foundStays: TimeInterval = 30 * 24 * 60 * 60
 
@@ -27,13 +20,10 @@ enum DescriptionSource {
         age < (found ? foundStays : missStays)
     }
 
-    static func pick(apple: String?, wikipedia: WikipediaText?) -> Pick? {
-        if let apple, !apple.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-            return Pick(text: apple, origin: .apple)
-        }
+    static func note(wikipedia: WikipediaText?) -> String? {
         guard let wikipedia, !wikipedia.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let link = wikipedia.link else { return nil }
-        return Pick(text: "\(escaped(wikipedia.text))\n\nFrom [Wikipedia](\(link.absoluteString))", origin: .wikipedia)
+        return "\(escaped(wikipedia.text))\n\nFrom [Wikipedia](\(link.absoluteString))"
     }
 
     private static func escaped(_ text: String) -> String {
