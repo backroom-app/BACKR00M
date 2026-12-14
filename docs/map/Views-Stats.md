@@ -157,14 +157,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:184`
+- HomeUnread: `Views/Library/LibraryView.swift:196`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -195,10 +195,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:78`
 - PageSwipeStart: `Views/Shared/PageSwipeLanding.swift:60`
 
-### hidden (4 types)
+### hidden (5 types)
 
 - BottomStack.Layer: `Core/Shared/BottomStack.swift:47`
-- LibraryChromeState: `Views/Library/LibraryView.swift:55`
+- HomeChrome: `Core/Library/HomePage.swift:91`
+- LibraryChromeState: `Views/Library/LibraryView.swift:56`
 - StatsChromeState: `Views/Stats/RadioView.swift:11`
 - ToastTopBarHiding: `Views/Shared/Toast.swift:224`
 
@@ -238,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### setHidden (2 types)
 
-- LibraryChromeState: `Views/Library/LibraryView.swift:62`
+- LibraryChromeState: `Views/Library/LibraryView.swift:63`
 - StatsChromeState: `Views/Stats/RadioView.swift:12`
 
 ### swipe (3 types)
