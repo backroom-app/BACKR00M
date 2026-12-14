@@ -1982,9 +1982,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shown (23 types)
+### shown (24 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:73`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
 - AlbumEditDotLayer: `Views/Album/AlbumEditPanel.swift:361`
 - AppleBackdropView.Coordinator: `Views/NowPlaying/AppleBackdropView.swift:125`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:21`
@@ -2088,9 +2089,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.Search: `Core/Shared/Design.swift:456`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
-### tap (2 types)
+### tap (3 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:54`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:66`
 - Design.Control: `Core/Shared/Design.swift:19`
 
 ### tip (2 types)

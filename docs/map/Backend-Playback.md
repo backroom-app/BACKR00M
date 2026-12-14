@@ -600,7 +600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### download (4 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:58`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:85`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:305`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
@@ -645,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### file (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:68`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:95`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`

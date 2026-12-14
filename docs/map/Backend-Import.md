@@ -112,7 +112,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:41`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:66`
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:36`, `Backend/Downloads/Downloads.swift:50`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:64`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:88`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`

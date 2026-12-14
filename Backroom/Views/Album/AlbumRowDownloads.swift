@@ -44,12 +44,12 @@ struct AlbumDownloadHost: View {
 
     var body: some View {
         let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
-        AlbumDownloadControl(phase: shown, fraction: AlbumDownloadSummary.fraction(statuses)) {
+        let shown = AlbumDownloads.shown(started: phase, statuses)
+        AlbumDownloadControl(phase: shown, fraction: AlbumDownloads.fraction(of: statuses)) {
             action(shown)
         }
-        .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-            if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+        .onChange(of: AlbumDownloads.phase(of: statuses)) { old, new in
+            if AlbumDownloads.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
         }
         #if DEBUG
         .task(id: Self.trace(phase: phase, shown: shown, statuses: statuses, songs: songs)) {
@@ -67,10 +67,10 @@ struct DockedDownloadButton: View {
 
     var body: some View {
         let statuses = AlbumRowDownload.statuses(songs)
-        let shown = AlbumDownloadSummary.shown(started: phase, statuses)
+        let shown = AlbumDownloads.shown(started: phase, statuses)
         TopBarButton(systemName: Self.symbol(shown), label: "Download") { action(shown) }
-            .onChange(of: AlbumDownloadSummary.phase(statuses)) { old, new in
-                if AlbumDownloadSummary.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
+            .onChange(of: AlbumDownloads.phase(of: statuses)) { old, new in
+                if AlbumDownloads.started(phase, from: old, to: new) == nil, phase != nil { onSettled() }
             }
     }
 
@@ -88,7 +88,7 @@ struct DockedDownloadGlyph: View {
     let phase: AlbumDownloadPhase?
 
     var body: some View {
-        let shown = AlbumDownloadSummary.shown(started: phase, AlbumRowDownload.statuses(songs))
+        let shown = AlbumDownloads.shown(started: phase, AlbumRowDownload.statuses(songs))
         Image(icon: DockedDownloadButton.symbol(shown))
     }
 }

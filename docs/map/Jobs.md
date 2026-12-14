@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 3 (total 16)
+Loose ends: Song state 0 · Library 10 · Covers 3 · Cache 0 · Threads 0 · Downloads 0 (total 13)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -344,13 +344,13 @@ Not counted (from `docs/API.md`): `Locked`: the one lock (Backend/Work/Locked.sw
 
 Front door `Backroom/Backend/Downloads/Downloads.swift`; folders `Backroom/Backend/Downloads`, `Backroom/Core/Downloads`, `Backroom/Backend/Library/OfflineDownloadManager.swift`: saving songs to the phone and whether they are saved (threads writer).
 
-Loose ends: 3 (3 of them in screen files, 3 files).
+Loose ends: 0 (0 of them in screen files, 0 files).
 
 ### Front door
 
 Types: AlbumDownloads, AlbumDownloads.Place
 
-Used by 29 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Downloads/DownloadsForOthers.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryMirrors.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+Used by 30 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Downloads/DownloadsForOthers.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`, `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryMirrors.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumPresentation.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/QueueTab/QueueTabView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 
 - AlbumDownloads: `static func isStream(_ item: MediaItem) -> Bool` (line 7); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/MediaLibrary.swift`, `Views/Library/LocalArtistCatalogView.swift`
 - AlbumDownloads: `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (line 11); called from `Backend/Create/CreateService.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/QueueTab/QueueTabView.swift`
@@ -361,32 +361,37 @@ Used by 29 files: `App/ContentView.swift`, `Backend/Clean/CleanJobs.swift`, `Bac
 - AlbumDownloads: `static func phase(_ items: [MediaItem]) -> AlbumDownloadPhase` (line 36); called from `App/ContentView.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Search/SearchView.swift`
 - AlbumDownloads: `static func failure(_ items: [MediaItem]) -> String?` (line 40); called from `Backend/Clean/CleanJobs.swift`, `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Trackers/ArtistCatalogView.swift`
 - AlbumDownloads: `static func fraction(_ items: [MediaItem]) -> Double` (line 44); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
-- AlbumDownloads: `static func cancel(_ items: [MediaItem])` (line 48); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static func download(_ items: [MediaItem], label: String) async` (line 58); called from `Backend/Clean/CleanPipeline.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL?` (line 63); called from `Backend/Library/FavoritesStore.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static func file(for item: MediaItem) async -> URL?` (line 68); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Views/Album/LocalAlbumView.swift`, `Views/QueueTab/QueueTabView.swift`
-- AlbumDownloads: `static func resumeAtLaunch() async` (line 73); called from `App/ContentView.swift`
-- AlbumDownloads: `nonisolated static func ownFile(id: String) -> URL?` (line 77); called from `Backend/Playback/PlaybackCoordinator+StreamURL.swift`
-- AlbumDownloads: `nonisolated static func ownFiles() -> [String: String]` (line 81); called from `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`
-- AlbumDownloads: `static func deleteOwnCopy(id: String)` (line 87); called from `Backend/Create/CreateService.swift`
-- AlbumDownloads: `static func hasOwnCopies(_ items: [MediaItem]) -> Bool` (line 99); called from `Views/Album/AlbumActionMenu.swift`
-- AlbumDownloads: `static func removeOwnCopies(_ items: [MediaItem]) async` (line 103); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`
-- AlbumDownloads: `static func removeOwnCopies(ids: [String]) async` (line 107); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`
-- AlbumDownloads: `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (line 111); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/LocalAlbumView.swift`
-- AlbumDownloads: `nonisolated static func downloadedVideoIDs() -> Set<String>` (line 115); called from `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`
-- AlbumDownloads: `static func matchFromLibrary(for item: MediaItem) async -> URL?` (line 119); called from `Backend/Playback/PlaybackCoordinator+StreamURL.swift`
-- AlbumDownloads: `nonisolated static func removedFromLibrary(ids: Set<String>)` (line 128); called from `Backend/State/LibraryState.swift`
-- AlbumDownloads: `nonisolated static func addedToLibrary(ids: Set<String>)` (line 133); called from `Backend/State/LibraryState.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
-- AlbumDownloads: `static func mirrorJobs()` (line 141); called from `Backend/State/LibraryMirrors.swift`
-- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 152); called from `Backend/Downloads/DownloadsForOthers.swift`, `Backend/State/LibraryMirrors.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/QueueTab/QueueTabView.swift`
-- AlbumDownloads: `static var batchLine: String?` (line 158); called from `Views/QueueTab/QueueTabView.swift`
-- AlbumDownloads: `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (line 162); called from `Views/QueueTab/QueueTabView.swift`
+- AlbumDownloads: `nonisolated static func phase(of statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (line 50); called from `App/ContentView.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `nonisolated static func fraction(of statuses: [TrackDownloadStatus]) -> Double` (line 54); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`
+- AlbumDownloads: `nonisolated static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase` (line 58); called from `Backend/Create/CreateService.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator+MissingTracks.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `nonisolated static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase?` (line 62); called from `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `nonisolated static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap` (line 66); called from `Views/Album/AlbumDetailView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Search/SearchView.swift`
+- AlbumDownloads: `nonisolated static func isPreviewOnly(_ item: MediaItem) -> Bool` (line 71); called from `Views/Album/AlbumPresentation.swift`
+- AlbumDownloads: `static func cancel(_ items: [MediaItem])` (line 75); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Downloads/AutoLibraryDownloader.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+- AlbumDownloads: `static func download(_ items: [MediaItem], label: String) async` (line 85); called from `Backend/Clean/CleanPipeline.swift`, `Backend/State/LibraryStateShown.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumDetailView.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/Album/LocalAlbumView.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/LocalArtistCatalogView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+- AlbumDownloads: `static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL?` (line 90); called from `Backend/Library/FavoritesStore.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+- AlbumDownloads: `static func file(for item: MediaItem) async -> URL?` (line 95); called from `Backend/Clean/CleanPipeline.swift`, `Backend/Create/CreateService.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/FavoritesStore.swift`, `Backend/Library/LibraryDisk.swift`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift`, `Backend/Playback/PlaybackCoordinator.swift`, `Backend/State/LibraryState.swift`, `Views/Album/LocalAlbumView.swift`, `Views/QueueTab/QueueTabView.swift`
+- AlbumDownloads: `static func resumeAtLaunch() async` (line 100); called from `App/ContentView.swift`
+- AlbumDownloads: `nonisolated static func ownFile(id: String) -> URL?` (line 104); called from `Backend/Playback/PlaybackCoordinator+StreamURL.swift`
+- AlbumDownloads: `nonisolated static func ownFiles() -> [String: String]` (line 108); called from `Backend/Library/MediaLibrary.swift`, `Backend/Models/SourceState.swift`
+- AlbumDownloads: `static func deleteOwnCopy(id: String)` (line 114); called from `Backend/Create/CreateService.swift`
+- AlbumDownloads: `static func hasOwnCopies(_ items: [MediaItem]) -> Bool` (line 126); called from `Views/Album/AlbumActionMenu.swift`
+- AlbumDownloads: `static func removeOwnCopies(_ items: [MediaItem]) async` (line 130); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`
+- AlbumDownloads: `static func removeOwnCopies(ids: [String]) async` (line 134); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/AlbumActionRow.swift`, `Views/Album/AlbumDetailView.swift`
+- AlbumDownloads: `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (line 138); called from `Views/Album/AlbumActionMenu.swift`, `Views/Album/LocalAlbumView.swift`
+- AlbumDownloads: `nonisolated static func downloadedVideoIDs() -> Set<String>` (line 142); called from `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`
+- AlbumDownloads: `static func matchFromLibrary(for item: MediaItem) async -> URL?` (line 146); called from `Backend/Playback/PlaybackCoordinator+StreamURL.swift`
+- AlbumDownloads: `nonisolated static func removedFromLibrary(ids: Set<String>)` (line 155); called from `Backend/State/LibraryState.swift`
+- AlbumDownloads: `nonisolated static func addedToLibrary(ids: Set<String>)` (line 160); called from `Backend/State/LibraryState.swift`, `Views/Album/AlbumActionMenu.swift`, `Views/Album/OnlineAlbumView.swift`, `Views/Library/OnlinePlaylistView.swift`, `Views/Search/SearchView.swift`, `Views/Trackers/ArtistCatalogView.swift`
+- AlbumDownloads: `static func mirrorJobs()` (line 168); called from `Backend/State/LibraryMirrors.swift`
+- AlbumDownloads: `static var jobs: [String: DownloadJobSnapshot]` (line 179); called from `Backend/Downloads/DownloadsForOthers.swift`, `Backend/State/LibraryMirrors.swift`, `Views/Album/AlbumRowDownloads.swift`, `Views/QueueTab/QueueTabView.swift`
+- AlbumDownloads: `static var batchLine: String?` (line 185); called from `Views/QueueTab/QueueTabView.swift`
+- AlbumDownloads: `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (line 189); called from `Views/QueueTab/QueueTabView.swift`
 
 ### Loose ends
 
-- `Views/Album/AlbumDetailView.swift` (1): AlbumDownloadSummary
-- `Views/Album/AlbumPresentation.swift` (1): DownloadPlan
-- `Views/Album/AlbumRowDownloads.swift` (1): AlbumDownloadSummary
+None.
+
 
 ## Parked
 
