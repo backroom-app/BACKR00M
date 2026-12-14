@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Onboarding](Core-Onboarding.md) | `Backroom/Core/Onboarding` | 1 | 1 | 2 | TipRule |
 | [Core-Playback](Core-Playback.md) | `Backroom/Core/Playback` | 3 | 8 | 28 | PlaybackRules, LoadingSong, ListenClock, ListenerFacingError, PlainReason, PlayFailureReport |
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 9 | 27 | 143 | CatalogMerge, AlbumEditions, AppleArtistPage, ArtistPhotoRules, ApplePageCard, AlbumArtistTarget |
-| [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 26 | 73 | 747 | Design, SongLength, Notice, CacheMisses, FavoriteSymbol, Hashing |
+| [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 27 | 74 | 749 | Design, SongLength, Notice, CacheMisses, FavoriteSymbol, Hashing |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
 | [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 4 | 15 | 73 | StatsWindow, PastRecap, StatsDay, AlbumStats, ArtistStats, SongStats |
 | [Core-Store](Core-Store.md) | `Backroom/Core/Store` | 2 | 2 | 7 | StableJSON, SealedPlace |
@@ -92,7 +92,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-476 files, 1390 types, 7500 members, 771 names declared in several places.
+477 files, 1391 types, 7502 members, 771 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -186,7 +186,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `find` (3): ArtistPageLink (`Backend/Search/SearchService.swift:877`), SessionPlaceFinder (`Backend/History/SessionPlaceFinder.swift:28`), SessionPlaceSteps (`Core/History/SessionPlaceSteps.swift:65`)
 - `found` (3): CacheMisses (`Core/Shared/StoreLookup.swift:75`), CleanText (`Core/Clean/CleanRun.swift:166`), StartPlayback (`Backend/Playback/StartPlayback.swift:26`)
 - `holds` (3): LibraryState (`Backend/State/LibraryState.swift:328`), NewestAnswer (`Core/Work/Newest.swift:20`), NewestAnswerByKey (`Core/Work/Newest.swift:48`)
-- `icon` (3): FriendSymbol (`Views/Social/SocialProfile.swift:6`), LibraryChangesView (`Views/History/LibraryChangesView.swift:209`), UIImage (`Views/Shared/HandIcons.swift:92` +1)
+- `icon` (3): FriendSymbol (`Views/Social/SocialProfile.swift:6`), LibraryChangesView (`Views/History/LibraryChangesView.swift:209`), UIImage (`Views/Shared/HandIcons.swift:94` +1)
 - `loaded` (3): FirstScan (`Core/Library/FirstScan.swift:6`), HistoryStore (`Backend/History/HistoryStore.swift:158`), PlayHistoryStore (`Backend/Library/PlayHistoryStore.swift:47`)
 - `mark` (3): AlbumDrawClock (`Views/Album/AlbumDrawClock.swift:41` +1), LaunchProbe (`App/BackroomApp.swift:378` +1), ToastPlacement (`Views/Shared/Toast.swift:164` +1)
 - `merged` (3): ArtistReleaseList (`Core/Artist/ArtistReleaseList.swift:10`), CleanPlanner (`Core/Clean/CleanPlan.swift:86`), PastRecaps (`Core/Stats/WeeklyRecapNotice.swift:38`)
@@ -261,7 +261,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `distinct` (2): AlbumEditions (`Core/Search/CatalogIdentity.swift:197`), ListRowIDs (`Core/Shared/PagerPages.swift:16`)
 - `double` (2): FileDefaults (`Backend/Settings/FileDefaults.swift:70`), LaunchHooks (`Debug/LaunchHooks.swift:38`)
 - `downloadSong` (2): AlbumDownloads (`Backend/Downloads/Downloads.swift:64`), OfflineDownloadManager (`Backend/Library/OfflineDownloadManager.swift:687`)
-- `drawn` (2): ArtistAlbumIndex (`Backend/Search/ArtistAlbumIndex.swift:48`), HandIcons (`Views/Shared/HandIcons.swift:16`)
+- `drawn` (2): ArtistAlbumIndex (`Backend/Search/ArtistAlbumIndex.swift:48`), HandIcons (`Views/Shared/HandIcons.swift:17`)
 - `drop` (2): AlbumEditCart (`Views/Album/AlbumEditPieces.swift:19`), LibraryPins (`Views/Library/LibraryPins.swift:62`)
 - `entries` (2): MediaLibrary.DuplicateCandidates (`Backend/Library/MediaLibrary.swift:684`), ZIPDirectory (`Core/Library/ZIPDirectory.swift:24`)
 - `error` (2): Notice (`Core/Shared/Notice.swift:20`), SafeLog (`Core/Support/SafeLog.swift:4`)

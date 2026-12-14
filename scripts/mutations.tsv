@@ -599,3 +599,4 @@ Backroom/Core/History/PlaceLookup.swift	let lat = (latitude * 100).rounded() / 1
 Backroom/Core/Stats/WeeklyRecapNotice.swift	for recap in local + remote where seen.insert(recap.id).inserted {	for recap in remote + local where seen.insert(recap.id).inserted {	PastRecapsSyncTests	recap sync: the phone's copy wins
 Backroom/Core/Stats/WeeklyRecapNotice.swift	return local.filter { !there.contains($0.id) }	return local	PastRecapsSyncTests	recap sync: nothing goes up twice
 Backroom/Core/Artwork/PictureAddress.swift	url.map { same($0).absoluteString } ?? ""	url.map { $0.absoluteString } ?? ""	PictureAddressTests	picture identity: every size of one cover is one picture
+Backroom/Core/Shared/HandIconSize.swift	size < plainFrom	size <= plainFrom	HandIconSizeTests	rule: Icons drawn big are plain SF Symbols from Now Playing's smallest transport size (owner, Dec 14)
