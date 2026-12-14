@@ -2,7 +2,7 @@
 cd "${0:A:h}/../.."
 grep -q "showSwipeTip: arrived && isFirstSection && index == 0 && rowsSwipe" Backroom/Views/Album/AlbumDetailView.swift \
   || { print "the swipe-to-delete tip shows on rows that can't be swiped (songs not in the library)"; exit 1 }
-grep -q "deleteSwipeAction(enabled: rowsSwipe)" Backroom/Views/Album/AlbumDetailView.swift \
+grep -q "delete: rowsSwipe ? {" Backroom/Views/Album/AlbumDetailView.swift \
   || { print "the swipe tip and the swipe action don't share one rule"; exit 1 }
 grep -q "TipParking.isParked(configuration.tip.id)" Backroom/Views/Onboarding/Tips.swift \
   || { print "a tip hidden because its target scrolled away counts as closed"; exit 1 }

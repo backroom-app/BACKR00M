@@ -158,7 +158,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### barHeight (2 types)
 
-- GlassField: `Views/Shared/ToolbarChrome.swift:204`
+- GlassField: `Views/Shared/ToolbarChrome.swift:226`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
 
 ### cancel (8 types)
@@ -260,5 +260,5 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:455`
+- Design.Search: `Core/Shared/Design.swift:458`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
