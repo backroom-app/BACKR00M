@@ -11,6 +11,16 @@ enum WeeklyRecapNotifier {
 
     static func remember(_ recap: PastRecap) {
         pastFile.update(default: []) { $0 = PastRecaps.adding(recap, to: $0) }
+        Task { @MainActor in await sync() }
+    }
+
+    @MainActor static func sync() async {
+        let service = CreateService.shared
+        guard service.isSignedIn, let remote = try? await service.pastRecaps() else { return }
+        let local = past
+        try? await service.savePastRecaps(PastRecaps.unsent(local, remote: remote))
+        let merged = PastRecaps.merged(local, remote)
+        if merged != local { pastFile.save(merged) }
     }
 
     static func schedule(started: Date) async {
