@@ -1,6 +1,6 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 4 files, 15 types, 70 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 4 files, 15 types, 71 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1).
 
@@ -46,28 +46,28 @@ Uses: AlbumStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsDay, StatsR
 
 ### PastRecap (struct)
 
-Declared: `Core/Stats/WeeklyRecapNotice.swift:21`
+Declared: `Core/Stats/WeeklyRecapNotice.swift:23`
 
 Used by 2 files: `Backend/Support/WeeklyRecapNotifier.swift` 3, `Views/Social/SocialInbox.swift` 1
 
-Uses: PastRecaps, WeeklyRecapNotice
+Uses: PastRecaps, WeeklyRecapCard, WeeklyRecapNotice
 
-- `let id: String` (Core/Stats/WeeklyRecapNotice.swift:22)
-- `let readyAt: Date` (Core/Stats/WeeklyRecapNotice.swift:23)
-- `let album: String` (Core/Stats/WeeklyRecapNotice.swift:24)
-- `let artist: String` (Core/Stats/WeeklyRecapNotice.swift:25)
-- `let plays: Int` (Core/Stats/WeeklyRecapNotice.swift:26)
-- `let time: String` (Core/Stats/WeeklyRecapNotice.swift:27)
+- `let id: String` (Core/Stats/WeeklyRecapNotice.swift:24)
+- `let readyAt: Date` (Core/Stats/WeeklyRecapNotice.swift:25)
+- `let album: String` (Core/Stats/WeeklyRecapNotice.swift:26)
+- `let artist: String` (Core/Stats/WeeklyRecapNotice.swift:27)
+- `let plays: Int` (Core/Stats/WeeklyRecapNotice.swift:28)
+- `let time: String` (Core/Stats/WeeklyRecapNotice.swift:29)
 
 ### PastRecaps (enum)
 
-Declared: `Core/Stats/WeeklyRecapNotice.swift:30`
+Declared: `Core/Stats/WeeklyRecapNotice.swift:32`
 
 Used by 1 files: `Backend/Support/WeeklyRecapNotifier.swift` 1
 
-Uses: PastRecap, WeeklyRecapNotice
+Uses: PastRecap, WeeklyRecapCard, WeeklyRecapNotice
 
-- `static func adding(_ recap: PastRecap, to list: [PastRecap]) -> [PastRecap]` (Core/Stats/WeeklyRecapNotice.swift:31)
+- `static func adding(_ recap: PastRecap, to list: [PastRecap]) -> [PastRecap]` (Core/Stats/WeeklyRecapNotice.swift:33)
 
 ### PlayStats (struct)
 
@@ -197,14 +197,15 @@ Cases: days7, months1, months3, months6, months12, lifetime
 
 Declared: `Core/Stats/WeeklyRecapCard.swift:3`
 
-Used by 1 files: `Views/Social/SocialSample.swift` 2
+Used by 2 files: `Core/Stats/WeeklyRecapNotice.swift` 3, `Views/Social/SocialSample.swift` 2
 
 Cases: waiting, ready
 
 - `static let notice` (Core/Stats/WeeklyRecapCard.swift:7)
-- `static func of(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapCard` (Core/Stats/WeeklyRecapCard.swift:9)
-- `var title: String` (Core/Stats/WeeklyRecapCard.swift:16)
-- `var isReady: Bool` (Core/Stats/WeeklyRecapCard.swift:23)
+- `static func readyAt(started: Date, calendar: Calendar = .current) -> Date?` (Core/Stats/WeeklyRecapCard.swift:9)
+- `static func of(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapCard` (Core/Stats/WeeklyRecapCard.swift:13)
+- `var title: String` (Core/Stats/WeeklyRecapCard.swift:19)
+- `var isReady: Bool` (Core/Stats/WeeklyRecapCard.swift:26)
 
 ### WeeklyRecapNotice (struct)
 
@@ -212,7 +213,7 @@ Declared: `Core/Stats/WeeklyRecapNotice.swift:3`
 
 Used by 2 files: `Backend/Support/WeeklyRecapNotifier.swift` 2, `Views/Social/SocialInbox.swift` 1
 
-Uses: PastRecap, PastRecaps
+Uses: PastRecap, PastRecaps, WeeklyRecapCard
 
 - `static let prefix` (Core/Stats/WeeklyRecapNotice.swift:4)
 - `let id: String` (Core/Stats/WeeklyRecapNotice.swift:6)
@@ -263,7 +264,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportedSong: `Core/Import/LibraryImportFile.swift:5`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -372,7 +373,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:35`, `Core/Downloads/AlbumDownloadSummary.swift:40`
-- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 
 ### plan (4 types)
 
@@ -392,7 +393,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:26`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -406,6 +407,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
 - StatsDay: `Core/Stats/PlayStats.swift:108`
+
+### readyAt (2 types)
+
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
 
 ### seconds (10 types)
 
@@ -489,7 +495,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLine: `Core/Models/MusicModels.swift:164`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
