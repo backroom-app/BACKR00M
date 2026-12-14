@@ -25,6 +25,19 @@ struct OnlineArtistView: View {
     @State private var page: AppleArtistPage?
     @State private var showFullBio = false
     @State private var photoCredit: String?
+    @State private var wikiBio: String?
+
+    private var shownBio: String? {
+        if let bio = page?.bio, !bio.isEmpty { return bio }
+        return wikiBio
+    }
+
+    private func bioText(_ bio: String) -> Text {
+        guard wikiBio != nil, page?.bio?.isEmpty != false,
+              let attributed = try? AttributedString(markdown: bio, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))
+        else { return Text(bio) }
+        return Text(attributed)
+    }
     @State private var similarExpanded = false
     @State private var pendingDelete: LocalAlbum?
     @State private var isLoading = true
@@ -926,7 +939,7 @@ struct OnlineArtistView: View {
         ZStack {
             if hasFooterContent {
                 VStack(alignment: .leading, spacing: Design.Space.m) {
-                    if let bio = page?.bio, !bio.isEmpty {
+                    if let bio = shownBio {
                         HStack {
                             Text("About \(artist.name)")
                                 .font(.system(size: Design.TextSize.title3, weight: .bold))
@@ -938,7 +951,7 @@ struct OnlineArtistView: View {
                         }
                         .padding(.horizontal, Design.Page.side)
                         .padding(.top, Design.Page.sectionTop)
-                        Text(bio)
+                        bioText(bio)
                             .font(.system(size: Design.TextSize.footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(showFullBio ? nil : 3)
@@ -970,11 +983,15 @@ struct OnlineArtistView: View {
             _ = await ArtistPhotos.photo(artist.name)
             photoCredit = ArtistPhotos.credit(artist.name)
         }
+        .task(id: "\(artist.name)|\(page?.bio?.isEmpty == false)") {
+            guard page?.bio?.isEmpty != false else { wikiBio = nil; return }
+            wikiBio = await DescriptionLookup.artist(artist.name, apple: nil)?.text
+        }
     }
 
     /// Footer renders when the page has a bio or any fact row to show.
     private var hasFooterContent: Bool {
-        if let bio = page?.bio, !bio.isEmpty { return true }
+        if shownBio != nil { return true }
         if page?.bornFacts.born != nil || page?.bornFacts.from != nil { return true }
         return topGenre != nil || photoCredit != nil
     }

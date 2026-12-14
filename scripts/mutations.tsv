@@ -601,3 +601,4 @@ Backroom/Core/Stats/WeeklyRecapNotice.swift	return local.filter { !there.contain
 Backroom/Core/Artwork/PictureAddress.swift	url.map { same($0).absoluteString } ?? ""	url.map { $0.absoluteString } ?? ""	PictureAddressTests	picture identity: every size of one cover is one picture
 Backroom/Core/Shared/HandIconSize.swift	size < plainFrom	size <= plainFrom	HandIconSizeTests	rule: Icons drawn big are plain SF Symbols from Now Playing's smallest transport size (owner, Dec 14)
 Backroom/Core/Album/AlbumHeaderLayout.swift	hasTallCover && animatedCoversOn && !isPlaylist	hasTallCover && animatedCoversOn	AlbumHeaderLayoutTests	conversion plant: album-header-layout
+Backroom/Core/Search/DescriptionSource.swift	return Pick(text: apple, origin: .apple)	return nil	DescriptionSourceTests	conversion plant: description-source order
