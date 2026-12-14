@@ -14,7 +14,6 @@ struct SocialRecapReveal: View {
     let recap: SocialRecap
     @State private var revealed = false
     @State private var page = 0
-    @Environment(\.dismiss) private var dismiss
 
     var body: some View {
         ZStack {
@@ -30,10 +29,7 @@ struct SocialRecapReveal: View {
                 }
             }
         }
-        .overlay(alignment: .topLeading) {
-            TopBarButton(systemName: "xmark", label: "Close", look: .clearGlass) { dismiss() }
-                .padding(.horizontal, TileGrid.inset)
-        }
+        .hidesToolbarBackground()
         .overlay(alignment: .bottom) { footer }
         .preferredColorScheme(.dark)
     }

@@ -8,4 +8,8 @@ body=$(sed -e 's#//.*##' $f)
 [[ $body == *'for your top'* ]] && { print -r -- "FAIL the recap still says where to go next in words; a swipe arrow under Share shows it (owner, Dec 14)"; fail=1 }
 [[ $body == *'Image(icon: "chevron.up")'* ]] || { print -r -- "FAIL no swipe arrow under the recap's Share button"; fail=1 }
 [[ $body == *'Label("Share", icon: "square.and.arrow.up")'* ]] || { print -r -- "FAIL the recap's Share button has no share icon (owner, Dec 14)"; fail=1 }
+[[ $body == *'"xmark"'* ]] && { print -r -- "FAIL the recap closes with an X; it has a back button (owner, Dec 14)"; fail=1 }
+inbox=$(sed -e 's#//.*##' Backroom/Views/Social/SocialInbox.swift)
+[[ $inbox == *'fullScreenCover(isPresented: $recapShown)'* ]] && { print -r -- "FAIL the recap opens as a full-screen cover; it is pushed and goes back like an album opened from Library"; fail=1 }
+[[ $inbox == *'navigationDestination(isPresented: $recapShown)'* && $inbox == *'navigationTransition(.zoom('* ]] || { print -r -- "FAIL the recap is not pushed with a zoom from its card"; fail=1 }
 exit $fail
