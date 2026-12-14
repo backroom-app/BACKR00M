@@ -115,7 +115,7 @@ struct SocialChatPage: View {
     }
 
     private var composer: some View {
-        SocialComposer(placeholder: "Message", draft: $draft, send: send)
+        MessageBar(placeholder: "Message", draft: $draft, send: send)
     }
 
     private func send() {
@@ -123,21 +123,6 @@ struct SocialChatPage: View {
         guard !text.isEmpty else { return }
         messages.append(SocialMessage(fromMe: true, text: text, time: "now"))
         draft = ""
-    }
-}
-
-struct SocialComposer: View {
-    let placeholder: String
-    @Binding var draft: String
-    let send: () -> Void
-
-    var body: some View {
-        TextField(placeholder, text: $draft)
-            .submitLabel(.send)
-            .onSubmit(send)
-            .padding(.horizontal, Design.Space.xl)
-            .frame(minHeight: Design.Control.tap)
-            .glassEffect(.regular.interactive(), in: .capsule)
     }
 }
 

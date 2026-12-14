@@ -1,0 +1,12 @@
+test: scripts/tests/one-message-bar.test.sh
+time: 2026-12-14T18:43:40Z
+tree: d8eb49180b9febe91eefcf1ae19f99a4c2ca0bfc
+exit: 1
+failure:
+FAIL the message bar is one shared view, MessageBar (Views/Shared/MessageBar.swift), with the Messages look (capsule, interactive glass) (owner, Dec 14)
+Backroom/Views/Social/SocialChatPage.swift:118:        SocialComposer(placeholder: "Message", draft: $draft, send: send)
+Backroom/Views/Social/SocialChatPage.swift:129:struct SocialComposer: View {
+Backroom/Views/Social/SongShareSheet.swift:59:                SocialComposer(placeholder: "Add a message", draft: $draft, send: sendNow)
+Backroom/Views/Social/SocialInbox.swift:110:                SocialComposer(placeholder: "Reply to \(person.firstName)…", draft: $draft, send: send)
+FAIL Messages, replies and the share sheet use MessageBar, not their own composer
+FAIL Now Playing's comment bar is the Messages bar (MessageBar), with no text field of its own

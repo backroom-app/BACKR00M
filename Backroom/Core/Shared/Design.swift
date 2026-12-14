@@ -269,7 +269,6 @@ enum Design {
         static let commentBubbleTrail: CGFloat = 13
         static let commentChipGap: CGFloat = 6
         static let commentChipsTop: CGFloat = 14
-        static let commentComposerCorner: CGFloat = 22
         static let commentComposerSlot: CGFloat = 60
         static let commentCountWidth: CGFloat = 64
         static let commentEmptyTop: CGFloat = 48

@@ -56,7 +56,7 @@ struct SongShareSheet: View {
                     .padding(.horizontal, Design.Page.side)
                     .padding(.top, Design.Social.songShareTilesTop)
             } else {
-                SocialComposer(placeholder: "Add a message", draft: $draft, send: sendNow)
+                MessageBar(placeholder: "Add a message", draft: $draft, send: sendNow)
                     .focused($typing)
                     .padding(.horizontal, Design.Page.side)
                     .padding(.top, Design.Social.songShareComposerTop)
