@@ -43,18 +43,18 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, MediaLibrary, ModS
 
 ### AudioImportPicker (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:415`
+Declared: `Views/Settings/BackendSettingsView.swift:419`
 
 Used by 1 files: `Views/Library/LibraryView.swift` 1
 
 Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
 
-- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:416)
-- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:419)
+- `var isPresented: Bool` (Views/Settings/BackendSettingsView.swift:420)
+- `func body(content: Content) -> some View` (Views/Settings/BackendSettingsView.swift:423)
 
 ### BackendSettingsView (struct)
 
-Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:313`
+Declared: `Views/Settings/BackendSettingsView.swift:11`; extended: `Views/Settings/BackendSettingsView.swift:317`
 
 Used by 3 files: `Views/Library/LibraryView.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Trackers/HomeExploreView.swift` 1
 
@@ -189,7 +189,7 @@ Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, Pict
 
 Declared: `Views/Settings/SettingRow.swift:3`
 
-Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 10
+Used by 2 files: `Debug/ScreenPictureSections.swift` 1, `Views/Settings/BackendSettingsView.swift` 11
 
 Uses: ArtworkView, BoxRowPlace, Design, Design.Space, ModSettings, Palette, PictureCardLook, PictureFit, RowChevron, SettingsArtRow, SettingsSongRow, TrailingSwipeMarker.View
 
@@ -358,12 +358,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### trailing (7 types)
+### trailing (8 types)
 
 - BottomStack.Insets: `Core/Shared/BottomStack.swift:12`
+- MessageBar: `Views/Shared/MessageBar.swift:7`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:21`
 - PictureCard: `Views/Shared/ArtworkView.swift:69`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:57`

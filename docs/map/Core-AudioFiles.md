@@ -105,7 +105,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FLACTags: `Core/AudioFiles/FLACTags.swift:47`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:46`
-- PictureNest: `Core/Shared/Picture.swift:13`
+- PictureNest: `Core/Shared/Picture.swift:14`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:25`
 - View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
 
