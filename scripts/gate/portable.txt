@@ -261,6 +261,7 @@ scripts/tests/session-page.test.sh
 scripts/one-toast.sh
 scripts/tests/one-toast.test.sh
 scripts/tests/session-places.test.sh
+scripts/tests/place-lookup-rules.test.sh
 scripts/search-keeps-top-bar.sh
 scripts/tests/search-keeps-top-bar.test.sh
 scripts/tests/create-backdrop.test.sh
