@@ -9,13 +9,19 @@ Main chat: session_017c3W6qyRrRaqpP6wzEsRrJ (two-line reports). Reviewer: sessio
 - API.md "Not counted": LibraryPin*, LibraryHomeShelves, PageDotsPlacement, VersionedMemo, each with a reason (reviewer allowed, by name only).
 - Counts: Library loose ends 74 -> 40. Song-state view files: no real ones left beyond LocalAlbumView's copies (the rest are album/catalog flags, Downloads door calls, the loading ring).
 
-## Batch 2 (this push)
+## Batch 2 (pushed 8a1ceb1d, gate 365/0)
 - Lists door (LibraryStateLists.swift, LibraryArtistIndex.swift): songs(sortedBy:), recentAlbums() (one folded answer), recentSongs(), albums(sortedBy:customOrder: [String]), artists(), songs(byArtist:), songs(creditedTo:); LibraryListsMemo deleted. MediaLibrary.recentAlbums now has no caller (fourth writer's file; recentIndices still used by LibraryFirstScreen). recentSongs() calls AlbumPresentation.canonicalOrder, declared in Views/Album: move it to Core.
 - Album removal: AlbumRemoval + removal(of:) + remove(_:as:) (deleteAlbum gone from Downloads); archivedSong replaces archivedInfo. Downloads count +1 until the downloads door offers one 'forget deleted album' call. Reviewer second round on remove(_:as:) was sent; check its answer.
 - CoverColors in LibraryListsView waits for the covers writer's colors version (asked). Reload Library waits for the fourth writer's reloadLibrary().
-- Library loose ends 40 -> 32.
+- Library loose ends 40 -> 28 after merging the other writers.
 
 ## Next
+0. Ready now (all landed, do these first):
+   - Fourth writer 9cb8c15d: SongShown.copy is .otherAlbums([VersionDuplicates.Copy]) with sourceID; move LocalAlbumView's duplicate rows (library.duplicateCopies, MediaLibrary.DuplicateCopy) onto shown(...).copy and delete the two-line bridge in MediaLibrary.swift in the same commit (fourth writer asked).
+   - QueueFileRows' regenerate() calls `await LibraryState.shared.reloadLibrary()`; delete its line in scripts/one-state.baseline.
+   - Spell EmptiedFolder (LibraryScanner.EmptiedFolder is gone).
+   - Covers cd934f47: LibraryState.albums(sortedBy: .color) reads Covers.colorsVersion and Covers.sortColor(for:); LibraryListsView drops @ObservedObject CoverColors.shared; then tell the covers writer (session_017c3W6pcFcJLKH8qEQBbq2k) so it deletes CoverColors' public shade/warm.
+   - Downloads writer (session_017c3W6rDZ9z88Kz7Dpgsw8Q) was asked for AlbumDownloads.forget(ids:moved:); switch LibraryState.remove onto it when it lands and drop the API.md 'Owed' line.
 1. When the fourth writer's note says the single same-recording grouping (VersionDuplicates.recordings per contentVersion, copies derived) is in: SongShown.copy reads it, LocalAlbumView's duplicate menus read shown.copy (drops MediaLibrary + DuplicateCopy). Build no second feeder.
 2. Reviewer open item: rows still being added need one input in the SongShown feeder.
 3. Left, not mine: BackroomApp LibraryMirrors (needs fourth writer: store builds into the door); ArtworkManagerView's disc-cover refresh (covers writer); Trackers' linkCacheEntry (cache writer, told); LibraryWriteProbes (must-not-compile probes, stay counted).
