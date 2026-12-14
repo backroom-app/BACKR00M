@@ -346,6 +346,11 @@ Uses: AccessoryCircle, AddToPlaylist, BackroomAnchor, BackroomAnchorView, Backro
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### anchor (2 types)
+
+- BackroomAnchorView: `Views/MCUIHost/BackroomAccessories.swift:160`
+- SocialZoom: `Views/Social/SocialZoom.swift:9`
+
 ### animator (2 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:102`
@@ -454,7 +459,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HangStack: `App/BackroomApp.swift:406`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
-- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:275`
+- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 
 ### isActive (5 types)
 
@@ -635,7 +640,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:654`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### time (18 types)
@@ -670,7 +675,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
-- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:206`
+- PlayerDotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:201`
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
