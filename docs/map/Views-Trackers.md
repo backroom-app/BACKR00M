@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (16), Views-Shared (9), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Views-Library (2), Backend-Downloads (1), Backend-Library (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Settings (1).
+Uses types from: Core-Shared (16), Views-Shared (11), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Backend-Downloads (1), Backend-Library (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
 
 Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
 
@@ -152,9 +152,9 @@ Declared: `Views/Trackers/HomeExploreView.swift:14`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Page, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, LaunchProbe, MediaGrid, ModuleRegistry, PageTitleText, Palette, TopBarButton, TrailingSwipeMarker.View
+Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Page, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, PageTitleText, TileGrid, TileGridView, TopBarButton, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Trackers/HomeExploreView.swift:40)
+- `var body: some View` (Views/Trackers/HomeExploreView.swift:33)
 
 ### SelectionMark (struct)
 

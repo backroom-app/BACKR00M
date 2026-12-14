@@ -1,0 +1,6 @@
+test: scripts/tests/tile-grid-one-path.test.sh
+time: 2026-12-14T18:40:20Z
+tree: b0968a95307f835ecf533a17623b5b4d9182c8e9
+exit: 1
+failure:
+FAIL: Trackers own grid not caught: Trackers uses Library's TileGridView (owner, Dec 14)
