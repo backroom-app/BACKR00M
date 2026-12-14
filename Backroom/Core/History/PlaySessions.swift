@@ -46,7 +46,7 @@ enum PlaySessions {
         var titles: [String: String] = [:]
         var continued: [String: String] = [:]
         for session in shown {
-            titles[session.id] = title(session, places: key.places, calendar: calendar)
+            titles[session.id] = HistoryText.day(session.start, calendar: calendar)
             if let header = session.header,
                let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }, places: key.places) {
                 continued[session.id] = line
@@ -121,11 +121,6 @@ enum PlaySessions {
             last = day
         }
         return heads
-    }
-
-    static func title<Play>(_ session: PlaySession<Play>, places: Bool, calendar: Calendar = .current) -> String {
-        if let header = session.header { return SessionCalendar.title(header, places: places, calendar: calendar) }
-        return "\(SessionCalendar.period(of: session.start, calendar: calendar).rawValue) Session"
     }
 
     private static func session(of moment: Date, in windows: [SessionHeader]) -> SessionHeader? {
