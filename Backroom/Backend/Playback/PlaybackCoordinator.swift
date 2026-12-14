@@ -3,6 +3,7 @@ import AVFoundation
 import Combine
 import Foundation
 import MediaPlayer
+import Observation
 import os
 import SwiftUI
 import UIKit
@@ -1426,6 +1427,7 @@ final class PlaybackCoordinator: ObservableObject {
 
     private func updateNowPlayingInfo(rate: Float, force: Bool = false) {
         guard let track = currentTrack else { return }
+        syncFavoriteCommand()
         let second = Int(currentTime)
         if !force, track.id == lastNPushTrackID, second == lastNPushSecond, rate == lastNPushRate { return }
         lastNPushSecond = second
@@ -1507,6 +1509,32 @@ final class PlaybackCoordinator: ObservableObject {
             }
             MainActor.assumeIsolated { self.seek(to: event.positionTime) }
             return .success
+        }
+        center.likeCommand.localizedTitle = "Favorite"
+        center.likeCommand.localizedShortTitle = "Favorite"
+        center.likeCommand.isEnabled = true
+        center.likeCommand.addTarget { [weak self] _ in
+            guard let self else { return .commandFailed }
+            return MainActor.assumeIsolated {
+                guard let track = self.currentTrack else { return .noActionableNowPlayingItem }
+                LibraryState.shared.apply(.favoriteToggled(track))
+                self.syncFavoriteCommand()
+                return .success
+            }
+        }
+        watchFavoritesForLockScreen()
+    }
+
+    private func syncFavoriteCommand() {
+        MPRemoteCommandCenter.shared().likeCommand.isActive = currentTrack.map { LibraryState.shared.isFavorite($0.id) } ?? false
+    }
+
+    private func watchFavoritesForLockScreen() {
+        withObservationTracking { _ = LibraryState.shared.favorites } onChange: {
+            Work.onMain { [weak self] in
+                self?.syncFavoriteCommand()
+                self?.watchFavoritesForLockScreen()
+            }
         }
     }
 }
