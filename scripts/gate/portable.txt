@@ -263,6 +263,7 @@ scripts/tests/one-toast.test.sh
 scripts/tests/session-places.test.sh
 scripts/tests/place-lookup-rules.test.sh
 scripts/tests/place-lookup-consent.test.sh
+scripts/tests/place-names-list.test.sh
 scripts/search-keeps-top-bar.sh
 scripts/tests/search-keeps-top-bar.test.sh
 scripts/tests/create-backdrop.test.sh
