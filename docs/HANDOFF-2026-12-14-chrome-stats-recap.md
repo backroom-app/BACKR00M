@@ -26,5 +26,10 @@ Nothing yet: every item waits for a phone check.
 - Commit bd0b346 on claude/bugs-chrome lacks its `Test-edit:` trailer, so tdd-check fails on it; no force push (manager): fix when the branches are merged.
 - Floating arrow: the owner is to say which screen.
 - Universal button press swell clipped: needs the phone's "row unclip" line from amr-touch.log.
-- Session place shows the wrong town: cause not found (nearest bundled town by straight distance); needs the owner's real town and the shown name.
-- Recap notification when ready (text in `WeeklyRecapCard.notice`), past recaps in notification history, cloud-synced notifications: need push and the Social backend.
+- Session place showed Ruskin while the owner was in Parrish, FL: the bundled list is GeoNames cities15000 (34,249 towns), which has Ruskin and not Parrish. The owner decided (Dec 14, via the manager), not built yet, on claude/bugs-stats-recap:
+  1. Ask once, in plain words: "Send your location to Apple for more accurate place names?" (Allow / Don't Allow), with a Settings switch (`SettingRow`) to change it later, off until the user agrees.
+  2. Allowed: reverse geocode the session's coordinates (CLGeocoder or MapKit, locality), cache the name per rounded coordinate in saved data (SavedFile), and send nothing while it is off.
+  3. Off, or the lookup fails: the bundled list, rebuilt from GeoNames cities1000 with `scripts/place-names.py` (about 140k towns, about +3 MB).
+  4. Update the CLAUDE.md session-places row, `scripts/tests/session-places.test.sh` (allow geocoding only behind the consent setting; prove red that it is never called while off), and the privacy text in docs/legal/PRIVACY.md and website/privacy.html ("exact location is only sent to Apple if you allow it").
+  Put the choice (geocoded name wins over the bundled nearest town; nothing asked while off) in Core with a red-proven test. Places are found in Backend/History/SessionPlaceFinder.swift (PlaceNames.nearest).
+- Recap notice and past recaps are built (local notice through `WeeklyRecapNotifier`, Past Recaps.json); cloud-synced notifications wait for the Social backend.
