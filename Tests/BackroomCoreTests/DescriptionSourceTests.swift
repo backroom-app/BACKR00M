@@ -8,26 +8,12 @@ struct DescriptionSourceTests {
         WikipediaText(text: text, title: title)
     }
 
-    @Test func appleComesFirst() {
-        let pick = DescriptionSource.pick(apple: "Apple says", wikipedia: wiki())
-        #expect(pick?.origin == .apple && pick?.text == "Apple says", "Apple's description wins when it has one")
-    }
-
-    @Test func wikipediaWhenAppleHasNone() {
-        for apple in [nil, "", "   \n"] as [String?] {
-            let pick = DescriptionSource.pick(apple: apple, wikipedia: wiki())
-            #expect(pick?.origin == .wikipedia, "no Apple text falls back to Wikipedia")
-        }
-        #expect(DescriptionSource.pick(apple: nil, wikipedia: nil) == nil, "neither source shows nothing")
-        #expect(DescriptionSource.pick(apple: nil, wikipedia: wiki("  ")) == nil, "an empty Wikipedia text shows nothing")
-    }
-
-    @Test func wikipediaTextIsCredited() {
-        let pick = DescriptionSource.pick(apple: nil, wikipedia: wiki("It has *stars*.", title: "More Chaos"))
-        #expect(pick?.text.contains("From [Wikipedia](https://en.wikipedia.org/wiki/More_Chaos)") == true, "a small credit with a link")
-        #expect(pick?.text.contains("\\*stars\\*") == true, "plain text is not read as markdown")
-        let apple = DescriptionSource.pick(apple: "Apple says", wikipedia: wiki())
-        #expect(apple?.text.contains("Wikipedia") == false, "Apple's text carries no Wikipedia credit")
+    @Test func wikipediaIsOnlyABottomNote() {
+        let note = DescriptionSource.note(wikipedia: wiki("It has *stars*.", title: "More Chaos"))
+        #expect(note?.contains("From [Wikipedia](https://en.wikipedia.org/wiki/More_Chaos)") == true, "a small credit with a link")
+        #expect(note?.contains("\\*stars\\*") == true, "plain text is not read as markdown")
+        #expect(DescriptionSource.note(wikipedia: nil) == nil, "no Wikipedia text shows no note")
+        #expect(DescriptionSource.note(wikipedia: wiki("  ")) == nil, "an empty Wikipedia text shows no note")
     }
 
     @Test func wikiLinkEncodesTitle() {
