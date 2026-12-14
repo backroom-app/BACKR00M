@@ -729,14 +729,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
-- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### active (3 types)
@@ -792,7 +792,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1718`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1725`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1137,9 +1137,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
 - StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:87`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:128`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:118`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### lastLive (2 types)
 

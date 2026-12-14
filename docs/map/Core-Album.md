@@ -110,7 +110,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:12`
 - BottomStack: `Core/Shared/BottomStack.swift:73`
 - LoadingRing: `Core/Shared/LoadingRing.swift:38`
-- TopBarSize: `Views/Shared/ToolbarChrome.swift:64`
+- TopBarSize: `Views/Shared/ToolbarChrome.swift:86`
 
 ### index (5 types)
 

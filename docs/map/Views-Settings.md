@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Settings`: 10 files, 20 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (31), Views-Shared (30), Backend-Search (11), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Core-Import (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-Work (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
+Uses types from: Core-Shared (31), Views-Shared (31), Backend-Search (11), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Core-Import (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Import (2), Backend-LastFM (2), Backend-Playback (2), Backend-Work (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
 
@@ -27,7 +27,7 @@ Declared: `Views/Settings/ArchiveView.swift:4`
 
 Used by 1 files: `Views/QueueTab/QueueFileRows.swift` 1
 
-Uses: ArchivedSong, BoxRowPlace, Design.List, LibraryState, MediaItem, ModSettings, SearchService.Section, SettingsSongRow, TrailingSwipeMarker.View
+Uses: ArchivedSong, BoxRowPlace, Design.List, LibraryState, MediaItem, ModSettings, SearchService.Section, SettingsSongRow, SongSwipeAdd, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/ArchiveView.swift:13)
 
@@ -310,7 +310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### link (8 types)
 
