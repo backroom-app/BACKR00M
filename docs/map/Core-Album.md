@@ -1,14 +1,15 @@
 # Core-Album
 
-Folder `Backroom/Core/Album`: 2 files, 4 types, 15 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Album`: 3 files, 5 types, 18 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (1).
 
-Its types are used from: Views-Album (4), Views-Artist (1).
+Its types are used from: Views-Album (5), Views-Artist (1).
 
 ## Files
 
 - `Core/Album/AlbumDockPath.swift`: AlbumDockPath
+- `Core/Album/AlbumHeaderLayout.swift`: AlbumHeaderLayout
 - `Core/Album/AlbumShelf.swift`: AlbumShelf, AlbumShelfOrder, PagerArrows
 
 ## Types
@@ -23,6 +24,18 @@ Used by 1 files: `Views/Album/AlbumRowDownloads.swift` 4
 - `static func point(from: CGPoint, to: CGPoint, progress: CGFloat) -> CGPoint` (Core/Album/AlbumDockPath.swift:8)
 - `static func glass(from start: CGSize, to end: CGSize, progress: CGFloat) -> CGSize` (Core/Album/AlbumDockPath.swift:12)
 - `static func labelShare(_ progress: CGFloat) -> CGFloat` (Core/Album/AlbumDockPath.swift:18)
+
+### AlbumHeaderLayout (enum)
+
+Declared: `Core/Album/AlbumHeaderLayout.swift:3`
+
+Used by 1 files: `Views/Album/AlbumDetailView.swift` 3
+
+Cases: square, fullBleed
+
+- `static func choose(hasTallCover: Bool, animatedCoversOn: Bool, isPlaylist: Bool) -> AlbumHeaderLayout` (Core/Album/AlbumHeaderLayout.swift:7)
+- `static func coverHeight(width: CGFloat, titleBlockHeight: CGFloat) -> CGFloat` (Core/Album/AlbumHeaderLayout.swift:11)
+- `static func fadeStart(coverHeight: CGFloat) -> CGFloat` (Core/Album/AlbumHeaderLayout.swift:15)
 
 ### AlbumShelf (struct)
 
@@ -90,6 +103,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:21`
 - TourController: `Views/Onboarding/Tour.swift:121`
+
+### choose (2 types)
+
+- AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
 
 ### entries (6 types)
 

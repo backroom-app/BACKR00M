@@ -127,6 +127,9 @@ enum Design {
         static let headerArtistHeight: CGFloat = 18
         static let headerArtistTop: CGFloat = 15.2
         static let headerBottomPad: CGFloat = 5.66
+        static let tallTitleBlock: CGFloat = 120
+        static let tallScrimOpacity: CGFloat = 0.45
+        static let tallTitleBottom: CGFloat = 12
         static let headerDividerTop: CGFloat = 17.19
         static let headerMetadataHeight: CGFloat = 8.5
         static let headerMetadataTop: CGFloat = 10.9

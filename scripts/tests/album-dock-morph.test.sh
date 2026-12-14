@@ -11,8 +11,8 @@ print -r -- "$flyer" | grep -q "scaleEffect" && { print "the flying glass is sca
 flight=$(sed -n '/^struct AlbumDockFlight/,/^}/p' $pieces)
 print -r -- "$flight" | grep -q "logicallyComplete" && { print "the flying glass is taken away while its spring is still moving, so the glass vanishes just before it settles"; exit 1 }
 print -r -- "$flight" | grep -q "completionCriteria: .removed" || { print "the flight doesn't run its spring to the end before handing over to the top bar"; exit 1 }
-grep -q "AlbumDockFlight(.*\.transition(.opacity)\|\.transition(.opacity)" <(sed -n '/private var flightLayer/,/^    }/p' $detail) || { print "the flying glass is cut away instead of crossfading with the top bar's own glass"; exit 1 }
-sed -n '/private func flightSettled/,/^    }/p' $detail | grep -q "withAnimation" || { print "landing swaps the flying glass for the top bar's glass in one frame, so the glass blinks"; exit 1 }
+sed -n '/private var flightLayer/,/^    }/p' $detail | grep -q "transition" && { print "the flying glass crossfades with the top bar's own glass: a visible second step (album-dock-handoff)"; exit 1 }
+sed -n '/private func flightSettled/,/^    }/p' $detail | grep -q "disablesAnimations" || { print "landing is not one instant swap of the flying glass for the top bar's glass (album-dock-handoff)"; exit 1 }
 row=$app/Views/Album/AlbumActionRow.swift
 sed -n '/^struct WheelCart/,/^}/p' $row | grep -q "hidesSides" || { print "the wheel can't tell its side buttons are docked, so their glass stays behind in the wheel"; exit 1 }
 sed -n '/^private struct WheelSlot/,/^}/p' $row | grep -q "if glass" || { print "the wheel draws a slot's glass even while its button is docked in the top bar"; exit 1 }

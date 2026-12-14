@@ -260,5 +260,5 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:455`
+- Design.Search: `Core/Shared/Design.swift:458`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
