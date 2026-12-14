@@ -20,12 +20,13 @@ struct ArchiveView: View {
                     Section {
                         ForEach(Array(files.enumerated()), id: \.element.id) { index, file in
                             row(file, place: .of(index, count: files.count))
-                                .deleteSwipeAction { confirmDelete = [file.id] }
-                                .iconSwipeAction("Recover", icon: "arrow.uturn.backward", edge: .leading,
-                                                 tint: ModSettings.accent) { putBack([file.id]) }
+                                .songSwipeActions(add: SongSwipeAdd(title: "Recover", icon: "arrow.uturn.backward",
+                                                                     tint: ModSettings.accent,
+                                                                     perform: { putBack([file.id]) }),
+                                                  delete: { confirmDelete = [file.id] })
                         }
                     } footer: {
-                        Text("Swipe right to recover a song to your library, swipe left to delete it permanently. Tap Edit to pick several.")
+                        Text("Swipe left to recover a song to your library, swipe right to delete it permanently. Tap Edit to pick several.")
                     }
                 }
                 .listBoxGap()
