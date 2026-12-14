@@ -2861,7 +2861,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - LoadingRing.Pose: `Core/Shared/LoadingRing.swift:6`
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:41`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:43`
 
 ### to (2 types)
 

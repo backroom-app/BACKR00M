@@ -1253,8 +1253,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:93`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
 
-### playlists (9 types)
+### playlists (10 types)
 
+- DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:49`
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
@@ -1300,11 +1301,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:39`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
 
-### read (15 types)
+### read (16 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:32`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -1314,9 +1316,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178`
 
 ### ready (5 types)
 
@@ -1511,34 +1513,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
-
-### songs (25 types)
-
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
-- ArchivePick: `Core/Library/ArchivePick.swift:4`
-- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
-- ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
-- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
-- ImportedList: `Core/Import/LibraryImportFile.swift:12`
-- LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryState.swift:948`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
-- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
-- OperationText: `Core/History/OperationText.swift:4`
-- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
-- SessionHeader: `Core/History/ListeningSession.swift:59`
-- SocialChips: `Views/Social/SocialProfile.swift:866`
-- SocialListener: `Views/Social/SocialSample.swift:157`
-- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:111`
-- StatsDay: `Core/Stats/PlayStats.swift:106`
-- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
-- YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`
 
 ### state (8 types)
 

@@ -100,7 +100,7 @@ enum WebSessionImport {
         case .soundcloud:
             configuration.userContentController.add(handle, name: soundCloudMessage)
             configuration.userContentController.addUserScript(WKUserScript(source: soundCloudHook, injectionTime: .atDocumentStart, forMainFrameOnly: false))
-        case .exportify, .tuneMyMusic, .youtubeMusic:
+        case .exportify, .tuneMyMusic, .youtubeMusic, .deezer:
             break
         }
     }
@@ -113,6 +113,7 @@ enum WebSessionImport {
     static func loggedIn(site: WebImportSite, in view: WKWebView) async -> Bool {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.isLoggedIn(view)
+        case .deezer: await DeezerSession.isLoggedIn(view)
         case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: false
         }
     }
@@ -120,6 +121,7 @@ enum WebSessionImport {
     static func read(site: WebImportSite, in view: WKWebView, progress: @escaping (String) -> Void) async -> [ImportedList]? {
         switch site {
         case .youtubeMusic: await YouTubeMusicSession.read(view, progress: progress)
+        case .deezer: await DeezerSession.read(view, progress: progress)
         case .exportify, .tuneMyMusic, .spotify, .soundcloud, .tidal: nil
         }
     }

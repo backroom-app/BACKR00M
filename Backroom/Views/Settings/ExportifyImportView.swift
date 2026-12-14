@@ -53,7 +53,7 @@ struct ExportifyImportSheet: View {
     }
 
     private func readSession(_ view: WKWebView) {
-        guard site == .youtubeMusic, reading == nil else { return }
+        guard site == .youtubeMusic || site == .deezer, reading == nil else { return }
         Task {
             guard await WebSessionImport.loggedIn(site: site, in: view) else { return }
             reading = "Signed in. Reading your library…"
