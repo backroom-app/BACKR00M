@@ -3,6 +3,7 @@ import SwiftUI
 struct AvatarImage<Fallback: View>: View {
     let path: String?
     let side: CGFloat
+    var fit: PictureFit = .person
     @ViewBuilder let fallback: () -> Fallback
     @State private var image: UIImage?
 
@@ -12,7 +13,7 @@ struct AvatarImage<Fallback: View>: View {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)
-                    .picture(side, .person)
+                    .picture(side, fit)
             } else {
                 fallback()
             }
@@ -29,13 +30,14 @@ struct InitialPicture<Fill: ShapeStyle>: View {
     let name: String?
     let fill: Fill
     let side: CGFloat
+    var fit: PictureFit = .person
 
     var body: some View {
         Rectangle()
             .fill(fill)
             .overlay(Color.black.opacity(InitialLetter.darken))
             .overlay { mark }
-            .picture(side, .person)
+            .picture(side, fit)
     }
 
     @ViewBuilder private var mark: some View {
