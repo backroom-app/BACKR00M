@@ -68,13 +68,13 @@ Uses: PageSwipeStart, ReorderLock, TouchLog, TrailingSwipeMarker, TrailingSwipeM
 
 ### RadioView (struct)
 
-Declared: `Views/Stats/RadioView.swift:56`
+Declared: `Views/Stats/RadioView.swift:60`
 
 Used by 1 files: `App/ContentView.swift` 1
 
 Uses: AddToPlaylist, AlbumStats, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, SafeLog, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsChromeState, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Stats/RadioView.swift:171)
+- `var body: some View` (Views/Stats/RadioView.swift:178)
 
 ### StatsChromeState (class)
 
