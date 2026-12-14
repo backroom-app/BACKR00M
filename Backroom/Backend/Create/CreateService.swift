@@ -729,6 +729,18 @@ extension CreateService {
                            extraHeaders: ["Prefer": "resolution=merge-duplicates"])
     }
 
+    func pastRecaps() async throws -> [PastRecap] {
+        let rows: [PastRecapRow] = try await get("rest/v1/notifications?select=client_id,ready_at,payload&kind=eq.past_recap&order=ready_at.desc&limit=200")
+        return rows.compactMap(\.recap)
+    }
+
+    func savePastRecaps(_ recaps: [PastRecap]) async throws {
+        guard !recaps.isEmpty else { return }
+        _ = try await call("rest/v1/notifications?on_conflict=user_id,client_id",
+                           body: recaps.map(PastRecapRow.body),
+                           extraHeaders: ["Prefer": "resolution=ignore-duplicates"])
+    }
+
     func clearListening() async throws {
         guard let me = socialUserID else { throw APIError.signInFirst }
         _ = try await call(try Self.checked(SocialFriends.ownRowPath("listening_now", column: "user_id", me: me)),
@@ -842,5 +854,29 @@ extension CreateService {
             "p_map": id ?? NSNull(), "p_isrc": isrc ?? NSNull(), "p_title_key": titleKey, "p_length_ms": lengthMs,
             "p_print": print, "p_fades": fadeRows, "p_word_count": wordCount, "p_list_version": listVersion,
         ] as [String: Any])
+    }
+}
+
+struct PastRecapRow: Decodable {
+    struct Payload: Decodable {
+        let album: String
+        let artist: String
+        let plays: Int
+        let time: String
+    }
+
+    let client_id: String?
+    let ready_at: String?
+    let payload: Payload?
+
+    var recap: PastRecap? {
+        guard let client_id, let ready_at, let date = SocialFriends.date(ready_at), let payload else { return nil }
+        return PastRecap(id: client_id, readyAt: date, album: payload.album, artist: payload.artist, plays: payload.plays, time: payload.time)
+    }
+
+    static func body(_ recap: PastRecap) -> [String: Any] {
+        ["client_id": recap.id, "kind": "past_recap", "ready_at": SocialFriends.stamp(recap.readyAt),
+         "payload": ["album": String(recap.album.prefix(300)), "artist": String(recap.artist.prefix(300)),
+                     "plays": recap.plays, "time": String(recap.time.prefix(50))]]
     }
 }
