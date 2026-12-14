@@ -109,13 +109,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumHeaderLayout: `Core/Album/AlbumHeaderLayout.swift:7`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:28`
 
-### entries (6 types)
+### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
+- SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
 ### forward (2 types)
