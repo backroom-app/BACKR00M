@@ -1,0 +1,7 @@
+test: scripts/tests/chat-bottom-gap.test.sh
+time: 2026-12-14T18:31:44Z
+tree: d625259a8821af945299b793acbe449dc4f1577e
+exit: 1
+failure:
+FAIL the chat's message bar is placed like Import Audio (.floatingRowBelowContent: one music-bar-to-tab-bar gap above the music bar, its edges) (owner, Dec 14)
+FAIL the chat's message bar sets no gap of its own under it; BottomStack places it
