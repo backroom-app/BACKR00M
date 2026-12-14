@@ -52,6 +52,7 @@ struct HomeExploreView: View {
             }
             .background(Color.black)
             .navigationTitle("Trackers")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     SettingsTopBarButton { showSettings = true }
@@ -73,11 +74,6 @@ struct HomeExploreView: View {
             }
         }
         .tint(nil)
-        // Pinned top search (navigation-bar drawer, always visible): the
-        // iOS 26 bottom placement crowds the tab bar + mini-player stack
-        // and overlaps it — no shipped app puts a bottom field in the same
-        // view as a tab bar. Top drawer is the reference app's pattern.
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
     }
 
     /// The grid is just artists: no rail, no hero. One list serves both
