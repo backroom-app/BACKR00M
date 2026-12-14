@@ -574,7 +574,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### handle (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:100`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:115`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (2 types)
@@ -865,11 +865,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 
-### userID (3 types)
+### userID (4 types)
 
 - DeezerProfile: `Core/Import/ImportBatch.swift:43`
 - SocialFriends: `Backend/Create/SocialFriends.swift:223`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:83`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:49`
 
 ### value (17 types)
 

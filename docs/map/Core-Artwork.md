@@ -414,6 +414,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:17`
 
+### playlistAddress (2 types)
+
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:167`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:66`
+
 ### rebased (3 types)
 
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:81`

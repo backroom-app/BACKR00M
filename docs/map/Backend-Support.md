@@ -628,13 +628,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
 
-### entries (6 types)
+### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
+- SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
 ### folder (8 types)
@@ -784,7 +785,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:41`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:43`
 
 ### outcome (4 types)
 
@@ -798,7 +799,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern.Mark: `Backend/Support/Lantern.swift:64`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:56`
 
-### read (13 types)
+### read (14 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -808,11 +809,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:62`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:118`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
 
 ### recent (3 types)
 
@@ -871,7 +873,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:170`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:179`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`

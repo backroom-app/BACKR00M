@@ -912,7 +912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:147`, `Views/Settings/ExportifyImportView.swift:166`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:162`, `Views/Settings/ExportifyImportView.swift:181`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
@@ -954,13 +954,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryState.swift:793`
 - LibraryScanner: `Backend/Library/LibraryScanner.swift:514`
 
-### entries (6 types)
+### entries (7 types)
 
 - AlbumShelf: `Core/Album/AlbumShelf.swift:4`
 - CacheRow: `Backend/Support/WorkActivity.swift:214`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:684`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:31`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
+- SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
 ### error (4 types)
@@ -1118,7 +1119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (18 types)
+### items (19 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
@@ -1135,6 +1136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareKit: `Views/Shared/ShareKit.swift:55`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:291`
 - SongPages: `Views/Shared/SongPages.swift:4`
+- SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:10`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:10`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
@@ -1239,13 +1241,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:97`
 - SongKey: `Core/Library/SongKey.swift:19`
 
-### playlist (6 types)
+### playlist (7 types)
 
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:39`
 - OnlinePlaylistView: `Views/Library/OnlinePlaylistView.swift:18`
 - OperationSummary: `Core/History/HistoryModels.swift:78`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:16`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:93`
 - SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
 
 ### playlists (8 types)
@@ -1294,7 +1297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:39`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:86`
 
-### read (13 types)
+### read (14 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
@@ -1304,11 +1307,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:62`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:118`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
 
 ### ready (5 types)
 
@@ -1504,7 +1508,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
-### songs (24 types)
+### songs (25 types)
 
 - Album: `Backend/Models/Models.swift:81`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
@@ -1527,6 +1531,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:866`
 - SocialListener: `Views/Social/SocialSample.swift:157`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:111`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
 - YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`

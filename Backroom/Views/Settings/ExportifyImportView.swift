@@ -33,8 +33,20 @@ struct ExportifyImportSheet: View {
         }
     }
 
+    private func readSoundCloud(_ auth: String, _ client: String) {
+        guard site == .soundcloud, reading == nil else { return }
+        Task {
+            let outcome = await SoundCloudSession.read(authorization: auth, clientID: client) { reading = $0 }
+            switch outcome {
+            case .anonymous: reading = nil
+            case .failed: finish(nil)
+            case .lists(let lists): finish(lists)
+            }
+        }
+    }
+
     private func readSession(_ view: WKWebView) {
-        guard site.readsSession, site != .spotify, reading == nil else { return }
+        guard site == .youtubeMusic, reading == nil else { return }
         Task {
             guard await WebSessionImport.loggedIn(site: site, in: view) else { return }
             reading = "Signed in. Reading your library…"
@@ -88,7 +100,10 @@ struct ExportifyImportSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
         }
-        .onAppear { handle.onToken = { readSpotify($0) } }
+        .onAppear {
+            handle.onToken = { readSpotify($0) }
+            handle.onSoundCloud = { readSoundCloud($0, $1) }
+        }
         .fittedSheetHeights(content: .greatestFiniteMagnitude)
         .preferredColorScheme(.dark)
     }
