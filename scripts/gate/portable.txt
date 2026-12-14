@@ -300,6 +300,7 @@ scripts/tests/chat-sender-gap.test.sh
 scripts/tests/chat-bottom-gap.test.sh
 scripts/tests/chat-my-bubble-accent.test.sh
 scripts/tests/social-profile-zoom.test.sh
+scripts/tests/chat-profile-zoom.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
