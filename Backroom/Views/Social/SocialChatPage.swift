@@ -28,7 +28,7 @@ struct SocialPersonTitle: View {
 
     var body: some View {
         HStack(spacing: Design.Space.m) {
-            SocialAvatar(person: person, side: TopBarSize.glass)
+            SocialAvatar(person: person, side: TopBarSize.glass, fit: .topBar)
             Text(person.name).font(.headline).foregroundStyle(.white)
         }
     }
