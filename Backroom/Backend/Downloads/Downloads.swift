@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import os
 
@@ -16,9 +17,7 @@ enum AlbumDownloads {
     }
 
     private static func job(_ id: String) -> DownloadJobSnapshot? {
-        OfflineDownloadManager.shared.state(for: id).map {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-        }
+        LibraryState.shared.downloads[id]
     }
 
     nonisolated static func saved(_ id: String) -> Bool {
@@ -44,6 +43,33 @@ enum AlbumDownloads {
 
     static func fraction(_ items: [MediaItem]) -> Double {
         AlbumDownloadSummary.fraction(statuses(items))
+    }
+
+    /// The album mark's answers for statuses a screen already has (AlbumDownloadSummary, Core): the arrow, ring or
+    /// check, the ring's fraction, what a tap does, and when a started download has settled.
+    nonisolated static func phase(of statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        AlbumDownloadSummary.phase(statuses)
+    }
+
+    nonisolated static func fraction(of statuses: [TrackDownloadStatus]) -> Double {
+        AlbumDownloadSummary.fraction(statuses)
+    }
+
+    nonisolated static func shown(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) -> AlbumDownloadPhase {
+        AlbumDownloadSummary.shown(started: started, statuses)
+    }
+
+    nonisolated static func started(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> AlbumDownloadPhase? {
+        AlbumDownloadSummary.started(started, from: old, to: new)
+    }
+
+    nonisolated static func tap(_ phase: AlbumDownloadPhase) -> AlbumDownloadTap {
+        AlbumDownloadSummary.tap(phase)
+    }
+
+    /// A catalog music video that downloads only as Apple's 30-second preview (DownloadPlan, Core).
+    nonisolated static func isPreviewOnly(_ item: MediaItem) -> Bool {
+        DownloadPlan.isPreviewOnly(item)
     }
 
     static func cancel(_ items: [MediaItem]) {
@@ -135,14 +161,29 @@ enum AlbumDownloads {
         OfflineDownloadManager.uncancel(ids: Array(ids))
     }
 
-    static var jobs: [String: DownloadJobSnapshot] {
-        OfflineDownloadManager.shared.jobs.mapValues {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-        }
+    /// Feeds the downloader's jobs and status line into LibraryState (LibraryState.followDownloads), so a screen that
+    /// asks this door redraws through LibraryState's observation. Started once by LibraryMirrors.start.
+    private static var mirroring = false
+
+    static func mirrorJobs() {
+        guard !mirroring else { return }
+        mirroring = true
+        let manager = OfflineDownloadManager.shared
+        LibraryState.followDownloads(manager.$jobs.map(snapshots), line: manager.$activeBatchStatus)
     }
 
+    nonisolated private static func snapshots(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> [String: DownloadJobSnapshot] {
+        jobs.mapValues { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) }
+    }
+
+    static var jobs: [String: DownloadJobSnapshot] {
+        LibraryState.shared.downloads
+    }
+
+    /// The Queue status line, mirrored from the downloader the moment it changes (the same main-actor turn), so it
+    /// clears when a batch ends and shows what resumeAtLaunch sets while a batch waits.
     static var batchLine: String? {
-        OfflineDownloadManager.shared.activeBatchStatus
+        LibraryState.shared.downloadLine
     }
 
     nonisolated static func waitingBatches() -> [DownloadBatchSnapshot] {

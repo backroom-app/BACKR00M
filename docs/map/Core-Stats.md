@@ -187,7 +187,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:264`
+- LibraryState: `Backend/State/LibraryState.swift:266`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -238,7 +238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:9`
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
-- WheelCart: `Views/Album/AlbumActionRow.swift:206`
+- WheelCart: `Views/Album/AlbumActionRow.swift:205`
 
 ### days (4 types)
 
@@ -314,19 +314,19 @@ Names declared here that other types declare too. Check whether one of them alre
 ### songs (23 types)
 
 - Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:50`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:40`
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:63`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:87`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:265`
+- LibraryState: `Backend/State/LibraryState.swift:267`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -373,7 +373,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### track (15 types)
 
-- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:74`
+- ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`

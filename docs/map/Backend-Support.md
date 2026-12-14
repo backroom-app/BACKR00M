@@ -454,7 +454,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:719`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:718`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -462,7 +462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:305`
+- LibraryState: `Backend/State/LibraryState.swift:308`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -695,11 +695,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### icon (18 types)
 
-- ActionPill: `Views/Album/AlbumActionRow.swift:156`
+- ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:193`
 - ChangeCover: `Views/History/LibraryChangesView.swift:401`
-- CircleActionButton: `Views/Album/AlbumActionRow.swift:137`
+- CircleActionButton: `Views/Album/AlbumActionRow.swift:136`
 - FilterPill: `Views/History/SessionsHeader.swift:56`
 - FriendSymbol: `Views/Social/SocialProfile.swift:6`
 - HistorySongAction: `Views/History/HistorySongSection.swift:25`
@@ -835,7 +835,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:266`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
-- LibraryWriter: `Backend/State/LibraryState.swift:73`
+- LibraryWriter: `Backend/State/LibraryState.swift:74`
 
 ### resolved (4 types)
 
@@ -859,7 +859,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:11`
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
-- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:83`
+- ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
 - ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:385`
 - ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:459`
@@ -898,7 +898,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### saved (10 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:24`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:23`
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:53`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:44`
 - FreezeLog: `Debug/FreezeLog.swift:66`
@@ -941,7 +941,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:369`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -984,21 +984,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:106`
 
-### started (4 types)
+### started (5 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:80`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:62`
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### status (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:10`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:11`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:283`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:271`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### subject (2 types)
@@ -1050,8 +1051,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:203`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryMirrors.swift:31`, `Backend/State/LibraryState.swift:49`, `Backend/State/LibraryState.swift:55`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:33`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:491`
+- LibraryState: `Backend/State/LibraryState.swift:496`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

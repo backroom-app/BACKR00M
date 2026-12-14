@@ -659,7 +659,6 @@ struct AlbumDownloadIcon: View {
     static let side: CGFloat = Design.Control.small
     let tracks: [MediaItem]
     let label: String
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     /// Surfaces the hidden failure reason: previously a tap retried
     /// immediately, destroying the only copy of the error string.
     @State private var showDownloadError = false

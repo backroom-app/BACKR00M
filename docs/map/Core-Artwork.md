@@ -230,7 +230,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:264`
+- LibraryState: `Backend/State/LibraryState.swift:266`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -286,7 +286,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### file (7 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:95`
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:9`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:5`
 - FreezeLog: `Debug/FreezeLog.swift:9`
@@ -322,7 +322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### latest (4 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:382`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:381`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
@@ -331,7 +331,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
-- WheelCart: `Views/Album/AlbumActionRow.swift:205`
+- WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
 ### limit (9 types)
 
@@ -428,7 +428,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:369`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`

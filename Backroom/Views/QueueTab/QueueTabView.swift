@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct QueueTabView: View {
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
     @State private var pending: [DownloadBatchSnapshot] = []
     @State private var storage: StorageBreakdown?
     @State private var measuredVersion: Int?
@@ -89,8 +88,8 @@ struct QueueTabView: View {
         }
     }
 
-    private var downloadRows: [(id: String, progress: OfflineDownloadManager.JobProgress)] {
-        let rows = state.downloads
+    private var downloadRows: [(id: String, progress: DownloadJobSnapshot)] {
+        let rows = AlbumDownloads.jobs
             .map { (id: $0.key, progress: $0.value, rank: rank($0.value), title: title($0.key)) }
             .sorted { ($0.rank, $0.title) < ($1.rank, $1.title) }
         let open = rows.filter { $0.rank < 2 }
@@ -100,7 +99,7 @@ struct QueueTabView: View {
 
     private static let finishedDownloadsShown = 20
 
-    private func rank(_ progress: OfflineDownloadManager.JobProgress) -> Int {
+    private func rank(_ progress: DownloadJobSnapshot) -> Int {
         if progress.error != nil { return 1 }
         return progress.isCompleted ? 2 : 0
     }
@@ -220,7 +219,7 @@ struct QueueTabView: View {
 }
 
 private struct DownloadProgressMark: View {
-    let progress: OfflineDownloadManager.JobProgress
+    let progress: DownloadJobSnapshot
 
     var body: some View {
         if progress.error != nil {
