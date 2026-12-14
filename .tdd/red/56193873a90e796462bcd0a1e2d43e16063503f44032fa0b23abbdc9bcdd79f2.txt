@@ -1,0 +1,8 @@
+test: scripts/tests/speed-sleep-setting.test.sh
+time: 2026-12-14T18:42:56Z
+tree: 3688854c6d23a1d29e864533ea81fe5a9ade2d86
+exit: 1
+failure:
+FAIL Speed and Sleep Timer have their own setting, off by default (ModSettings.speedAndSleep, saved in settings.json) (owner, Dec 14)
+FAIL Now Playing's ••• menu shows the Speed and Sleep sliders only while the setting is on (SliderMenuBuilder.children)
+FAIL Settings has a Speed and Sleep Timer switch in a SettingRow
