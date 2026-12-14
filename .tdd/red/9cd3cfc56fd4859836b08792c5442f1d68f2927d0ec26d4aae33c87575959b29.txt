@@ -1,0 +1,7 @@
+test: scripts/tests/album-dock-handoff.test.sh
+time: 2026-12-14T20:41:45Z
+tree: bd2137b34abd6c969ff673960e3438e1eb845176
+exit: 1
+failure:
+FAIL landing fades dockLanded in with an animation, so the flying copy and the docked button show together for a moment: the handoff must be one instant swap
+FAIL the flying copies fade out on landing while the docked buttons appear: a visible second step
