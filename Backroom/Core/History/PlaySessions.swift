@@ -103,7 +103,15 @@ enum PlaySessions {
     }
 
     static func cover<Play>(_ plays: [Play], album: (Play) -> String?) -> Play? {
-        plays.first
+        var counts: [String: Int] = [:]
+        var newest: [String: Int] = [:]
+        for (index, play) in plays.enumerated() {
+            guard let key = album(play) else { continue }
+            counts[key, default: 0] += 1
+            if newest[key] == nil { newest[key] = index }
+        }
+        let best = counts.max { a, b in a.value != b.value ? a.value < b.value : newest[a.key, default: 0] > newest[b.key, default: 0] }
+        return best.flatMap { newest[$0.key] }.map { plays[$0] } ?? plays.first
     }
 
     static func jump<Play>(_ sessions: [PlaySession<Play>], to range: DateInterval) -> String? {
