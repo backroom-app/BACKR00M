@@ -1,10 +1,16 @@
 import Foundation
 
-enum DownloadFailure: String, Codable, Sendable, Equatable {
-    case notFound
-    case outOfSpace
+/// Why a song did not download: its kind (for the batch's toast) and the downloader's words (for the album's alert).
+struct DownloadFailure: Codable, Sendable, Equatable {
+    enum Kind: String, Codable, Sendable, Equatable {
+        case notFound
+        case outOfSpace
+    }
 
-    static func of(domain: String, code: Int) -> DownloadFailure {
+    var kind: Kind
+    var words: String
+
+    static func of(domain: String, code: Int) -> Kind {
         switch (domain, code) {
         case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue), (NSPOSIXErrorDomain, Int(ENOSPC)):
             .outOfSpace
