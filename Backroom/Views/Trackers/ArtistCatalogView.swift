@@ -103,7 +103,7 @@ struct ArtistCatalogView: View {
             } else if response != nil {
                 ScrollViewReader { proxy in
                     catalog()
-                        .refreshable { refreshLinks() }
+                        .refreshable { await refreshLinks() }
                         .onChange(of: model.output.ready, initial: true) { scrollToEra(proxy) }
                         .overlay(alignment: .top) {
                             // Slim progress HUD while eras resolve in the
@@ -181,7 +181,7 @@ struct ArtistCatalogView: View {
             // Re-entered after leaving mid-check (onDisappear cancelled the
             // pass): finish it over the still-missing rows. A completed pass
             // makes this a no-op.
-            if !checkingComplete { hydrateLinkCache(); await resolveAll(response) }
+            if !checkingComplete { await hydrateLinks(); await resolveAll(response) }
             return
         }
         loading = true
@@ -193,7 +193,7 @@ struct ArtistCatalogView: View {
             model.setResponse(fetched)
             loading = false
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
-            hydrateLinkCache()
+            await hydrateLinks()
             await resolveAll(fetched)
         } catch {
             LaunchProbe.signposter.endInterval("artist catalog load", signpost)
@@ -289,11 +289,7 @@ struct ArtistCatalogView: View {
             }
         }
         apply(batch)
-        DatabaseStore.saveLinkCacheEntry(
-            artistID: artist.id,
-            resolved: resolvedURLs.mapValues(\.absoluteString),
-            failed: failedTrackIDs
-        )
+        await TrackerLinks.keep(resolved: resolvedURLs, failed: failedTrackIDs, for: artist.id)
         guard !Task.isCancelled else { return }
         for name in names { resolvedEraNames.insert(name) }
         checkingTotal = 0
@@ -304,28 +300,24 @@ struct ArtistCatalogView: View {
     /// Manual re-check by pulling the list down: forgets everything for this
     /// artist (memory + disk) and runs the full pass again. New links for
     /// previously dead songs come back this way.
-    private func refreshLinks() {
+    private func refreshLinks() async {
         guard response != nil else { return }
         resolvedURLs = [:]
         failedTrackIDs = []
         resolvedEraNames = []
         checkingComplete = false
         regroup()
-        DatabaseStore.saveLinkCacheEntry(artistID: artist.id, resolved: [:], failed: [])
+        await TrackerLinks.forget(artist.id)
         linkPass += 1
     }
 
     /// Prefills this screen from the persisted link cache so reopening an
     /// artist skips re-checking: the resolve pass only touches rows with
     /// no cached answer. Tracker edits (new songs) still resolve normally.
-    private func hydrateLinkCache() {
-        let cache = DatabaseStore.linkCacheEntry(for: artist.id)
-        for (stableID, urlString) in cache.resolved {
-            if let url = URL(string: urlString) {
-                resolvedURLs[stableID] = url
-            }
-        }
-        failedTrackIDs = Set(cache.failed).subtracting(resolvedURLs.keys)
+    private func hydrateLinks() async {
+        let saved = await TrackerLinks.saved(for: artist.id)
+        resolvedURLs.merge(saved.urls) { _, new in new }
+        failedTrackIDs = saved.failedIDs.subtracting(resolvedURLs.keys)
         regroup()
     }
 

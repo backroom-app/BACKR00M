@@ -36,6 +36,11 @@ Used by 3 files: `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### adopt (2 types)
+
+- SealedPlace: `Core/Store/SealedPlace.swift:18`
+- Store: `Backend/Store/Cache.swift:204`
+
 ### backupURL (3 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:86`, `Backend/SavedData/AppDataRegistry.swift:285`
