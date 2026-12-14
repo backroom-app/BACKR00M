@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import os
 
@@ -16,9 +17,7 @@ enum AlbumDownloads {
     }
 
     private static func job(_ id: String) -> DownloadJobSnapshot? {
-        OfflineDownloadManager.shared.state(for: id).map {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-        }
+        LibraryState.shared.downloads[id]
     }
 
     nonisolated static func saved(_ id: String) -> Bool {
@@ -135,14 +134,29 @@ enum AlbumDownloads {
         OfflineDownloadManager.uncancel(ids: Array(ids))
     }
 
-    static var jobs: [String: DownloadJobSnapshot] {
-        OfflineDownloadManager.shared.jobs.mapValues {
-            DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error)
-        }
+    /// Feeds the downloader's jobs and status line into LibraryState (LibraryState.followDownloads), so a screen that
+    /// asks this door redraws through LibraryState's observation. Started once by LibraryMirrors.start.
+    private static var mirroring = false
+
+    static func mirrorJobs() {
+        guard !mirroring else { return }
+        mirroring = true
+        let manager = OfflineDownloadManager.shared
+        LibraryState.followDownloads(manager.$jobs.map(snapshots), line: manager.$activeBatchStatus)
     }
 
+    nonisolated private static func snapshots(_ jobs: [String: OfflineDownloadManager.JobProgress]) -> [String: DownloadJobSnapshot] {
+        jobs.mapValues { DownloadJobSnapshot(progress: $0.progress, isCompleted: $0.isCompleted, error: $0.error) }
+    }
+
+    static var jobs: [String: DownloadJobSnapshot] {
+        LibraryState.shared.downloads
+    }
+
+    /// The Queue status line, mirrored from the downloader the moment it changes (the same main-actor turn), so it
+    /// clears when a batch ends and shows what resumeAtLaunch sets while a batch waits.
     static var batchLine: String? {
-        OfflineDownloadManager.shared.activeBatchStatus
+        LibraryState.shared.downloadLine
     }
 
     nonisolated static func waitingBatches() -> [DownloadBatchSnapshot] {

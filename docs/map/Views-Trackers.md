@@ -4,7 +4,7 @@ Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). W
 
 Uses types from: Core-Shared (16), Views-Shared (9), Core-Tracker (6), Backend-Work (3), App (2), Backend-Playback (2), Backend-State (2), Core-Models (2), Views-Album (2), Views-Artist (2), Views-Library (2), Backend-Downloads (1), Backend-Library (1), Backend-Modules (1), Backend-Settings (1), Backend-Tracker (1), Debug (1), Views-Settings (1).
 
-Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
+Its types are used from: Backend-State (2), App (1), Backend-Library (1), Backend-Search (1), Views-Library (1).
 
 ## Files
 
@@ -113,7 +113,7 @@ Uses: ArtistCatalogView, ArtistCatalogView.VersionGroup, CatalogRegroup.EraGroup
 
 Declared: `Views/Trackers/ArtistCatalogRegroup.swift:26`
 
-Used by 2 files: `Backend/Library/LocalSearchIndex.swift` 1, `Backend/State/LibraryMirrors.swift` 1
+Used by 3 files: `Backend/Library/LocalSearchIndex.swift` 1, `Backend/State/LibraryMirrors.swift` 3, `Backend/State/LibraryStateFiles.swift` 2
 
 Uses: ArtistCatalogView, ArtistCatalogView.VersionGroup, CatalogRegroup.EraGroup, CatalogRegroup.Inputs, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, TouchLog, TrackerRules, TrackerTakes, Work
 
@@ -257,7 +257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:511`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -353,10 +353,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:804`
-- LibraryFiles: `Backend/State/LibraryState.swift:797`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:809`
+- LibraryFiles: `Backend/State/LibraryState.swift:802`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:267`
+- LibraryState: `Backend/State/LibraryState.swift:269`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:675`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`

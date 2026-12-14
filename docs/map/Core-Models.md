@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:352`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:412`
-- LibraryState: `Backend/State/LibraryState.swift:305`
+- LibraryState: `Backend/State/LibraryState.swift:308`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -334,7 +334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isStream (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:6`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:7`
 - TrackSource: `Core/Models/MusicModels.swift:71`
 
 ### lines (7 types)
@@ -366,7 +366,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remoteIDs (2 types)
 
 - MediaItem: `Core/Models/MusicModels.swift:147`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:176`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:174`
 
 ### source (5 types)
 
