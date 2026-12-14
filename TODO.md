@@ -394,3 +394,6 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Buttons
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
+
+## Place names (Dec 14, branch claude/bugs-stats-recap)
+- [ ] (?) Owner to check on phone (written on Linux, not compiled): the second time you open Stats, one prompt asks "Send your location to Apple for more accurate place names?" and never again; with Allow, a session in Parrish, FL is named Parrish; with Don't Allow (or Settings › Look Up Place Names with Apple off) it is named Ellenton, the nearest town in the bundled list (GeoNames has no Parrish, FL), and nothing is sent.
