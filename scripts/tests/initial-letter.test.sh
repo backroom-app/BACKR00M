@@ -7,4 +7,9 @@ if [[ -n "$hand" ]]; then
   print -r -- "$hand"
   fail=1
 fi
+darken=$(awk '/^struct InitialPicture/,/^}/' Backroom/Views/Shared/AvatarImage.swift | grep -c 'Color.black.opacity(InitialLetter.darken)')
+if [[ $darken -ne 1 ]] || ! grep -qE 'static let darken: Double = 0\.25$' Backroom/Core/Shared/InitialLetter.swift; then
+  print -r -- "FAIL made-up profile pictures (InitialPicture) are 25% darker than their color (owner, Dec 14): one black layer at InitialLetter.darken (0.25) over the fill, under the letter"
+  fail=1
+fi
 exit $fail

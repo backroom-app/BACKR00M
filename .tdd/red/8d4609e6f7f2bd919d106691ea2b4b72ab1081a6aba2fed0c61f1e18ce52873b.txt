@@ -1,0 +1,6 @@
+test: scripts/tests/initial-letter.test.sh
+time: 2026-12-14T18:25:41Z
+tree: b0be9944bcbe82e8456e49e9a310f4474ae2ff0c
+exit: 1
+failure:
+FAIL made-up profile pictures (InitialPicture) are 25% darker than their color (owner, Dec 14): one black layer at InitialLetter.darken (0.25) over the fill, under the letter
