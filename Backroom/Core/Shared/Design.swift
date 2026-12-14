@@ -598,14 +598,11 @@ enum Design {
     }
 
     enum Trackers {
-        static let artistCardNameTop: CGFloat = 7
-        static let artistNameRowGap: CGFloat = 3
         static let eraArtistTop: CGFloat = 14
         static let eraCountTop: CGFloat = 13.7
         static let eraCoverTop: CGFloat = 15
         static let eraRuleTop: CGFloat = 23
         static let eraTitleTop: CGFloat = 22
-        static let exploreGridSide: CGFloat = 21.33
         static let exploreSectionTop: CGFloat = 15.67
         static let exploreStackGap: CGFloat = 26
         static let failurePad: CGFloat = 30

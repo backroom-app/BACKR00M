@@ -4,7 +4,7 @@ Folder `Backroom/Views/Library`: 11 files, 58 types, 190 members (not private). 
 
 Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (23), Views-Album (20), Backend-Playback (12), Views-Artist (11), Backend-Search (10), Backend-State (10), Backend-Library (8), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Settings (4), Core-Artist (4), Backend-Artwork (3), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (7), Views-Artist (7), Views-NowPlaying (4), Views-Social (4), Debug (3), Views-Search (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
+Its types are used from: Views-Album (7), Views-Artist (7), Views-NowPlaying (4), Views-Social (4), Debug (3), Views-Search (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-History (1), Views-Shared (1), Views-Trackers (1).
 
 ## Files
 
@@ -545,7 +545,7 @@ Uses: AddToPlaylist, AlbumDownloads, AlbumPresentation, ArtistAlbumGroup, Artist
 
 Declared: `Views/Library/LibraryListsView.swift:4`
 
-Used by 1 files: `Views/Trackers/HomeExploreView.swift` 3
+Used by: no other file.
 
 Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, AlbumZoomGrid, ArtistMenu, ArtistPageView, ArtistPhotoView, ArtworkView, CoverColors, Design, Design.Library, Design.List, Design.Page, Design.Space, Design.TextSize, FileDefaults, FileStorage, FittedMarquee, LibraryAlbumCell, LibraryAlbumLabels, LibraryAlbumsTools, LibraryAlbumsView, LibraryArtistsView, LibrarySongRow, LibrarySongSort, LibrarySongsView, LibraryState, LocalAlbum, LocalAlbumMenu, LongPressTip, MarqueeText, MarqueeWidthKey, MediaItem, MusicBackend, OfflineDownloadManager, Palette, PendingAlbumMerge, PlaybackCoordinator, ReorderGrid, StartPlayback, TileLabel, TopBarMenu, TrailingSwipeMarker.View
 

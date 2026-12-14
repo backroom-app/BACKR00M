@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-554 values, 1439 uses.
+551 values, 1435 uses.
 
 ## Shared values
 
@@ -41,7 +41,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 | Name | Value | Uses | Screens |
 |---|---|---|---|
-| `Design.Space.xxs` | 2 | 65 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.xxs` | 2 | 64 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 59 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.m` | 8 | 79 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
@@ -2128,7 +2128,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Trackers
 
-21 values of its own (`Design.Trackers`).
+18 values of its own (`Design.Trackers`).
 
 **ArtistCatalogView** (`Trackers/ArtistCatalogView.swift`)
 
@@ -2198,29 +2198,19 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 51: `Design.Trackers.trackSeparatorLeading` (line 768)
 - padding 20: `Design.Page.side` (line 769)
 
-**ArtistCard** (`Trackers/HomeExploreView.swift`)
-
-- padding 7: `Design.Trackers.artistCardNameTop` (line 173)
-- padding 2: `Design.Space.xxs` (line 178)
-
-**ArtistNameRow** (`Trackers/HomeExploreView.swift`)
-
-- spacing 3: `Design.Trackers.artistNameRowGap` (line 189)
-
 **HomeExploreView** (`Trackers/HomeExploreView.swift`)
 
-- spacing 10: `Design.Space.ml` (line 44)
-- font 14: `Design.Trackers.loadingFont` (line 46)
-- font 15: `Design.TextSize.subheadline` (line 52)
-- padding 30: `Design.Trackers.failurePad` (line 55)
-- spacing 26: `Design.Trackers.exploreStackGap` (line 98)
-- font 15: `Design.TextSize.subheadline` (line 100)
-- padding 20: `Design.Page.side` (line 102)
-- padding 15.67: `Design.Trackers.exploreSectionTop` (line 107)
-- padding 21.33: `Design.Trackers.exploreGridSide` (line 118)
-- padding 40: `Design.Trackers.scrollBottom` (line 121)
-- font 22: `Design.TextSize.title2` (line 128)
-- padding 20: `Design.Page.side` (line 130)
+- spacing 10: `Design.Space.ml` (line 37)
+- font 14: `Design.Trackers.loadingFont` (line 39)
+- font 15: `Design.TextSize.subheadline` (line 45)
+- padding 30: `Design.Trackers.failurePad` (line 48)
+- spacing 26: `Design.Trackers.exploreStackGap` (line 91)
+- font 15: `Design.TextSize.subheadline` (line 93)
+- padding 20: `Design.Page.side` (line 95)
+- padding 15.67: `Design.Trackers.exploreSectionTop` (line 100)
+- padding 40: `Design.Trackers.scrollBottom` (line 113)
+- font 22: `Design.TextSize.title2` (line 120)
+- padding 20: `Design.Page.side` (line 122)
 
 ## Unused values
 
