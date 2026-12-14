@@ -53,8 +53,8 @@ struct HistorySessionsTests {
         #expect(PlaySessions.group([plays[2], plays[3]], headers: []).count == 2, "plays hours apart are two sessions")
 
         let listing = PlaySessions.listing(plays, headers: [gym, road], key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil), calendar: calendar)
-        #expect(listing.titles[grouped[1].id] == "Gym", "a saved session keeps its name")
-        #expect(listing.titles[grouped[0].id] == "Evening Session", "a session with no saved name is named after the time of day")
+        #expect(listing.titles[grouped[1].id] == HistoryText.day(grouped[1].start, calendar: calendar), "a saved session is titled by its date, not its album or playlist (owner, Dec 14)")
+        #expect(listing.titles[grouped[0].id] == HistoryText.day(grouped[0].start, calendar: calendar), "a session with no saved name is titled by its date too")
         #expect(listing.continued[grouped[2].id]?.hasPrefix("Resumed from Gym") == true, "a resumed session says where it came from")
         let orphan = saved(at(2, 9), at(2, 10), parent: UUID())
         let lost = PlaySessions.listing([Play(listenedArtist: "Queen", playedAt: at(2, 9, 30), heardSeconds: 200)], headers: [orphan],
