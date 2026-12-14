@@ -116,15 +116,16 @@ enum ArtworkStore {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else { return nil }
         var request = asked ?? URLRequest(url: url)
         if asked == nil { request.timeoutInterval = ArtworkLimits.coverTimeout }
-        for attempt in 0..<3 {
-            if attempt > 0 {
-                try? await Task.sleep(nanoseconds: 400_000_000)
-            }
+        var fetched: Data?
+        _ = await Work.retry(waits: [.milliseconds(400), .milliseconds(400)]) {
             let outcome = await ArtworkDownload.outcome(for: request, limit: ArtworkLimits.stillBytes)
-            if let data = outcome.data { return data.isEmpty ? nil : ImageStore.savableCover(data) }
-            guard outcome.isWorthRetrying else { return nil }
+            if let data = outcome.data {
+                fetched = data.isEmpty ? nil : ImageStore.savableCover(data)
+                return true
+            }
+            return !outcome.isWorthRetrying
         }
-        return nil
+        return fetched
     }
 
     private static func artworkFileExtension(for data: Data) -> String {

@@ -114,7 +114,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:54`
 - AlbumDetailView: `Views/Album/AlbumDetailView.swift:15`
-- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:712`
+- AlbumVersionsPage: `Views/Album/LocalAlbumView.swift:711`
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:33`
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:54`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:6`
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:40`
 - LibraryAlbumLabels: `Views/Library/LibraryListsView.swift:280`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:410`
-- LibraryState: `Backend/State/LibraryState.swift:305`
+- LibraryState: `Backend/State/LibraryState.swift:308`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:216`
 - LocalAlbumMenu: `Views/Album/AlbumActionMenu.swift:253`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:35`
@@ -171,7 +171,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:832`
+- LibraryState: `Backend/State/LibraryState.swift:837`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -194,7 +194,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (4 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:390`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - SongShown: `Core/SongState/SongState.swift:38`
 
@@ -208,7 +208,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:271`
+- LibraryState: `Backend/State/LibraryState.swift:273`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
@@ -216,7 +216,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:329`
+- LibraryState: `Backend/State/LibraryState.swift:332`
 - SongShown: `Core/SongState/SongState.swift:44`
 
 ### length (4 types)
@@ -248,7 +248,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
 - NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
 - SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:20`
 
 ### nowPlaying (10 types)
 
@@ -260,7 +260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
-- LibraryState: `Backend/State/LibraryState.swift:351`
+- LibraryState: `Backend/State/LibraryState.swift:354`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)
