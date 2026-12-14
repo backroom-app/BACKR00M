@@ -403,7 +403,7 @@ private struct AlbumDeleteAlerts: ViewModifier {
                 Button("Delete from Library", role: .destructive) { delete(album) }
                 Button("Cancel", role: .cancel) {}
             } message: { album in
-                if LibraryScanner.albumHasLocalFiles(album.tracks) {
+                if LibraryState.shared.hasPhoneFiles(album.tracks) {
                     Text("Removes “\(album.title)” from your library. Its audio files move to Archive and stay there until the archive is cleared.")
                 } else {
                     Text("Removes “\(album.title)” and its \(album.tracks.count) saved song(s) from your library. No files are deleted.")
@@ -417,7 +417,7 @@ private struct AlbumDeleteAlerts: ViewModifier {
     }
 
     private func delete(_ album: LocalAlbum) {
-        if LibraryScanner.albumHasLocalFiles(album.tracks) {
+        if LibraryState.shared.hasPhoneFiles(album.tracks) {
             guard AlbumDownloads.deleteAlbum(album, files: album.tracks) else { nothingFound = true; return }
         } else {
             LibraryState.shared.apply(.albumDeleted(songIDs: Set(album.tracks.map(\.id))))
