@@ -1,0 +1,17 @@
+test: scripts/tests/song-swipe.test.sh
+time: 2026-12-14T20:42:42Z
+tree: 5a3d7816fb1f7b9229915b7d2f24885bb212f63c
+exit: 1
+failure:
+FAIL Views/Shared/ToolbarChrome.swift: no shared songSwipeActions modifier
+FAIL Views/Album/AlbumDetailView.swift: song rows swipe only through .songSwipeActions
+FAIL Views/Album/AlbumDetailView.swift: song rows never use deleteSwipeAction directly: .deleteSwipeAction(enabled: rowsSwipe) {
+FAIL Views/History/HistorySongSection.swift: song rows swipe only through .songSwipeActions
+FAIL Views/History/HistorySongSection.swift: song rows never use iconSwipeAction directly: .iconSwipeAction(action.short, icon: action.icon, edge: .leading, tint: action.tone) { action.perform() }
+FAIL Views/Settings/ArchiveView.swift: song rows swipe only through .songSwipeActions
+FAIL Views/Settings/ArchiveView.swift: song rows never use deleteSwipeAction directly: .deleteSwipeAction { confirmDelete = [file.id] }
+FAIL Views/Settings/ArchiveView.swift: song rows never use iconSwipeAction directly: .iconSwipeAction("Recover", icon: "arrow.uturn.backward", edge: .leading,
+FAIL Views/NowPlaying/UpNextList.swift: Up Next's swipe goes through SongSwipe.deleteReveal(...), so it deletes on a right swipe like every song row
+FAIL Views/NowPlaying/UpNextList.swift: Up Next's swipe goes through SongSwipe.deleteOpens(...), so it deletes on a right swipe like every song row
+FAIL Views/NowPlaying/UpNextList.swift: Up Next's delete is revealed by a right swipe, never a left one (-deleteRevealWidth)
+FAIL song-swipe: song rows swipe left to add to the queue and right to delete
