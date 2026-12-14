@@ -1,0 +1,7 @@
+test: scripts/tests/recap-screen.test.sh
+time: 2026-12-14T19:15:28Z
+tree: feed843b59c0b97e07bf9145b43690bea7765a57
+exit: 1
+failure:
+FAIL the recap still says where to go next in words; a swipe arrow under Share shows it (owner, Dec 14)
+FAIL no swipe arrow under the recap's Share button
