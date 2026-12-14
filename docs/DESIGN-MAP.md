@@ -346,12 +346,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumDownloadIcon** (`Album/LocalAlbumView.swift`)
 
-- constant 32: `Design.Control.small` (line 660)
-- size 32: `Design.Control.small` (line 676)
-- size 32: `Design.Control.small` (line 676)
-- font 18: `Design.Album.downloadGlyphSize` (line 685)
-- size 32: `Design.Control.small` (line 687)
-- size 32: `Design.Control.small` (line 687)
+- constant 32: `Design.Control.small` (line 659)
+- size 32: `Design.Control.small` (line 675)
+- size 32: `Design.Control.small` (line 675)
+- font 18: `Design.Album.downloadGlyphSize` (line 684)
+- size 32: `Design.Control.small` (line 686)
+- size 32: `Design.Control.small` (line 686)
 
 **SongVideoSwitchButton** (`Album/SongVideoSwitch.swift`)
 
@@ -1424,15 +1424,15 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumArtworkEditor** (`Settings/ArtworkManagerView.swift`)
 
-- spacing 10: `Design.Space.ml` (line 132)
-- spacing 6: `Design.Space.s` (line 150)
-- spacing 12: `Design.Space.l` (line 170)
-- spacing 12: `Design.Space.l` (line 170)
-- spacing 6: `Design.Space.s` (line 176)
-- other 100: `Design.Settings.artworkTileSize` (line 178)
-- corner 100: `Design.Settings.artworkTileSize` (line 179)
-- size 100: `Design.Settings.artworkTileSize` (line 181)
-- size 100: `Design.Settings.artworkTileSize` (line 181)
+- spacing 10: `Design.Space.ml` (line 131)
+- spacing 6: `Design.Space.s` (line 149)
+- spacing 12: `Design.Space.l` (line 169)
+- spacing 12: `Design.Space.l` (line 169)
+- spacing 6: `Design.Space.s` (line 175)
+- other 100: `Design.Settings.artworkTileSize` (line 177)
+- corner 100: `Design.Settings.artworkTileSize` (line 178)
+- size 100: `Design.Settings.artworkTileSize` (line 180)
+- size 100: `Design.Settings.artworkTileSize` (line 180)
 
 **ArtworkManagerView** (`Settings/ArtworkManagerView.swift`)
 
