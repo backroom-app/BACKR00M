@@ -14,7 +14,9 @@ struct WeeklyRecapNotice: Equatable, Sendable {
     }
 
     static func plan(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapNotice? {
-        nil
+        guard let ready = WeeklyRecapCard.readyAt(started: started, calendar: calendar), now < ready else { return nil }
+        return WeeklyRecapNotice(id: weekID(started: started, calendar: calendar), fireAt: ready,
+                                 title: WeeklyRecapCard.notice.title, body: WeeklyRecapCard.notice.body)
     }
 }
 
@@ -29,6 +31,7 @@ struct PastRecap: Codable, Equatable, Sendable, Identifiable {
 
 enum PastRecaps {
     static func adding(_ recap: PastRecap, to list: [PastRecap]) -> [PastRecap] {
-        list
+        guard !list.contains(where: { $0.id == recap.id }) else { return list }
+        return ([recap] + list).sorted { $0.readyAt > $1.readyAt }
     }
 }
