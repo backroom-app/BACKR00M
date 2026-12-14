@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Library`: 16 files, 35 types, 342 members (not private)
 
 Uses types from: Core-Library (33), Backend-SavedData (14), Backend-State (13), Backend-Work (11), Core-Downloads (8), Core-Models (8), Backend-Artwork (7), Core-Stats (7), Backend-Albums (6), Backend-Downloads (5), Backend-Playback (5), Core-Albums (5), Debug (5), Backend-Settings (4), Core-Search (4), Backend-Store (3), Backend-Support (3), Core-Shared (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
-Its types are used from: Views-Album (19), Backend-State (12), Views-Library (10), Backend-Downloads (9), Backend-Artwork (6), Backend-Albums (4), Backend-History (4), Backend-Search (4), Views-QueueTab (4), Views-Settings (4), Backend-Playback (3), Backend-Support (3), Debug (3), Views-NowPlaying (3), Views-Trackers (3), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Views-Artist (2), App (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1).
+Its types are used from: Views-Album (18), Backend-State (14), Backend-Downloads (9), Views-Library (9), Backend-Artwork (6), Backend-Albums (4), Backend-History (4), Backend-Search (4), Views-QueueTab (4), Backend-Playback (3), Backend-Support (3), Debug (3), Views-NowPlaying (3), Views-Settings (3), Views-Trackers (3), Backend-Clean (2), Backend-Create (2), Backend-SavedData (2), Views-Artist (2), App (1), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Models (1), Views-History (1), Views-Search (1), Views-Stats (1).
 
 ## Files
 
@@ -278,7 +278,7 @@ Uses: LocalAlbum, MediaLibrary, SavedFile, Work
 
 Declared: `Backend/Library/LibraryScanner.swift:5`
 
-Used by 6 files: `Backend/Artwork/ArtworkStore.swift` 6, `Backend/Library/LibraryDisk.swift` 11, `Backend/Library/MediaLibrary.swift` 4, `Backend/Library/MusicFolderWatch.swift` 2, `Backend/Support/StorageBreakdown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2
+Used by 6 files: `Backend/Artwork/ArtworkStore.swift` 6, `Backend/Library/LibraryDisk.swift` 11, `Backend/Library/MediaLibrary.swift` 4, `Backend/Library/MusicFolderWatch.swift` 2, `Backend/State/LibraryStateFiles.swift` 1, `Backend/Support/StorageBreakdown.swift` 1
 
 Uses: Activity, AppDataRegistry, ArtworkStore, Covers, DatabaseStore, DatabaseStore.StoredEntry, DiskSpace, DownloadNames, EmptiedFolder, FLACTags, LibraryArchive, MediaItem, SameRecording, SavedFiles, SavedFolder, ScanDiff, ScanProgressList, SongKey, SongLength, SoundMatchLimits, TagOverrideMatch, TrackNumberPrefix, ZIPDirectory
 
@@ -475,7 +475,7 @@ Uses: Activity, AlbumDownloads, AlbumEditions, AlbumOrder, AlbumQualityScanner, 
 
 Declared: `Backend/Library/MusicFolderWatch.swift:4`; extended: `Backend/Library/MusicFolderWatch.swift:49`
 
-Used by 2 files: `Views/Library/LibraryView.swift` 3, `Views/Settings/DirectoryListingView.swift` 1
+Used by 1 files: `Backend/State/LibraryStateFiles.swift` 3
 
 Uses: DatabaseStore, LibraryScanner, MainQueueFilePresenter, MediaLibrary, MusicFolderChange, MusicFolderWatchSwitch, TouchLog
 

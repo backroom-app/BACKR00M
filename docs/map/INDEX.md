@@ -1,4 +1,4 @@
-Loose ends: Song state 0 · Library 33 · Covers 3 · Cache 0 · Threads 22 · Downloads 24 (total 82)
+Loose ends: Song state 0 · Library 30 · Covers 3 · Cache 0 · Threads 22 · Downloads 24 (total 79)
 
 # Code map
 
@@ -40,7 +40,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Backend-SavedData](Backend-SavedData.md) | `Backroom/Backend/SavedData` | 4 | 12 | 58 | SavedFile, SavedFileFormat, AppDataRegistry, SavedFiles, SavedMoveLog, SavedFolder |
 | [Backend-Search](Backend-Search.md) | `Backroom/Backend/Search` | 18 | 47 | 301 | OnlineAlbum, ITunesProvider, SearchService, AppleSearchSuggestions, AlbumFactsStore, AppleSearchRanking |
 | [Backend-Settings](Backend-Settings.md) | `Backroom/Backend/Settings` | 2 | 4 | 47 | ModSettings, FileDefaults, FileStorage |
-| [Backend-State](Backend-State.md) | `Backroom/Backend/State` | 6 | 11 | 136 | LibraryState, LibraryMirrors, LibraryShelf, LibraryWrite, SavedRead, LibraryChange |
+| [Backend-State](Backend-State.md) | `Backroom/Backend/State` | 6 | 11 | 139 | LibraryState, LibraryMirrors, LibraryShelf, LibraryWrite, SavedRead, LibraryChange |
 | [Backend-Store](Backend-Store.md) | `Backroom/Backend/Store` | 2 | 10 | 39 | Store, StorePolicy, StoreKey, StoreDisk, StoreGone, StoreLoad |
 | [Backend-Support](Backend-Support.md) | `Backroom/Backend/Support` | 11 | 27 | 158 | Activity, KeychainStore, DiskSpace, Lantern, BoundedFetch, CacheRow |
 | [Backend-Tracker](Backend-Tracker.md) | `Backroom/Backend/Tracker` | 2 | 1 | 1 | TrackerArtistMatch |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-457 files, 1364 types, 7388 members, 762 names declared in several places.
+457 files, 1364 types, 7391 members, 762 names declared in several places.
 
 ## Same name in several places, most first
 

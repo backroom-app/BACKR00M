@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Library`: 11 files, 58 types, 193 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (25), Views-Album (21), Views-Artist (14), Backend-Playback (12), Backend-Library (10), Backend-Search (10), Backend-State (10), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-History (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
+Uses types from: Views-Shared (52), Core-Shared (44), Core-Library (25), Views-Album (21), Views-Artist (14), Backend-Playback (12), Backend-Search (10), Backend-State (10), Backend-Library (9), Core-Models (7), Debug (5), Views-NowPlaying (5), Views-Social (5), Backend-Artwork (4), Backend-Settings (4), Core-Artist (4), Views-Onboarding (3), Views-Search (3), Views-Settings (3), Backend-Downloads (2), Backend-Albums (1), Backend-History (1), Backend-SavedData (1), Core-SongState (1), Views-History (1), Views-MCUIHost (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (9), Views-Album (8), Views-NowPlaying (4), Debug (3), Views-Search (3), Views-Social (3), Views-Stats (3), App (2), Views-MCUIHost (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
@@ -245,7 +245,7 @@ Declared: `Views/Library/LibraryView.swift:182`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LibraryView.swift:183)
 - `private(set) var count` (Views/Library/LibraryView.swift:184)
@@ -344,7 +344,7 @@ Declared: `Views/Library/LibraryView.swift:37`
 
 Used by: no other file.
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryHome, LibraryJumpDestination, LibraryState, LibraryView, LocalAlbum, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Library/LibraryView.swift:50)
 - `private(set) var scrolledAway` (Views/Library/LibraryView.swift:52)
@@ -528,7 +528,7 @@ Declared: `Views/Library/LibraryView.swift:193`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LocalAlbum, MusicFolderWatch, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
+Uses: AddToPlaylist, AlbumZoomGrid, AppRouter, AudioImportPicker, BackendSettingsView, Design, Design.Library, Design.Page, Design.Space, FavoritesView, HomePage, HomePage.TopButton, HomeUnread, ImportLibrarySheet, KeyboardPeek, LaunchHooks, LibraryChromeState, LibraryHome, LibraryJumpDestination, LibraryState, LocalAlbum, Notice, PageTitleSwipe, Palette, PinEditMode, PinHistoryView, SearchSession, SearchView, SlidingPageTitle, SlidingTopBarButtons, SocialFindButton, SocialInboxState, SocialMeButton, SocialRouteDestination, SocialView, SwipePager, TopBarButton, TopBarCheckmark, TouchLog, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Library/LibraryView.swift:226)
 

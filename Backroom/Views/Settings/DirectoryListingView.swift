@@ -67,7 +67,7 @@ struct DirectoryListingView: View {
     }
 
     private func loadDirectory() {
-        guard let found = MusicFolderWatch.contents(of: directoryURL, isRoot: isRoot) else { return }
+        guard let found = LibraryState.shared.musicFolder(directoryURL, isRoot: isRoot) else { return }
         subdirectories = found.folders
         audioFiles = found.songFiles
     }

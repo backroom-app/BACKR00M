@@ -11,4 +11,20 @@ extension LibraryState {
         }
         return nil
     }
+
+    func hasPhoneFiles(_ songs: [MediaItem]) -> Bool {
+        LibraryScanner.albumHasLocalFiles(songs)
+    }
+
+    func watchMusicFolder(_ on: Bool) {
+        if on {
+            MusicFolderWatch.shared.resume()
+        } else {
+            MusicFolderWatch.shared.stop()
+        }
+    }
+
+    func musicFolder(_ folder: URL, isRoot: Bool) -> (folders: [URL], songFiles: [URL])? {
+        MusicFolderWatch.contents(of: folder, isRoot: isRoot)
+    }
 }

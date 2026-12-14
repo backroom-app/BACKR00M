@@ -257,12 +257,12 @@ struct LibraryView: View {
             #endif
             .onChange(of: scenePhase) { _, phase in
                 if phase == .active {
-                    MusicFolderWatch.shared.resume()
+                    LibraryState.shared.watchMusicFolder(true)
                 } else if phase == .background {
-                    MusicFolderWatch.shared.stop()
+                    LibraryState.shared.watchMusicFolder(false)
                 }
             }
-            .task { MusicFolderWatch.shared.resume() }
+            .task { LibraryState.shared.watchMusicFolder(true) }
             .onOpenURL { url in
                 guard url.isFileURL else { return }
                 Task {
