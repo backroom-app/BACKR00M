@@ -116,20 +116,6 @@ extension View {
     }
 }
 
-struct PictureEdge: ViewModifier {
-    let side: CGFloat
-    var fit: PictureFit = .alone
-
-    @ViewBuilder
-    func body(content: Content) -> some View {
-        if fit == .cell {
-            content
-        } else {
-            content.glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-        }
-    }
-}
-
 extension View {
     func picture(_ side: CGFloat, _ fit: PictureFit = .alone) -> some View {
         picture(width: side, height: side, fit)
@@ -139,7 +125,6 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .modifier(PictureEdge(side: side, fit: fit))
     }
 }
 
