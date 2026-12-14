@@ -310,7 +310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
 
 ### link (8 types)
 

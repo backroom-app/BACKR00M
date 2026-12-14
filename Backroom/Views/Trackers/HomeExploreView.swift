@@ -57,7 +57,7 @@ struct HomeExploreView: View {
                 }
                 .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
-                    TopBarButton(systemName: "ellipsis", label: "Settings") { showSettings = true }
+                    SettingsTopBarButton { showSettings = true }
                 }
             }
             .toolbarBackgroundVisibility(.hidden, for: .navigationBar)

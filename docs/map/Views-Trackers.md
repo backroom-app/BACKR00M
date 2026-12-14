@@ -152,7 +152,7 @@ Declared: `Views/Trackers/HomeExploreView.swift:14`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Page, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, PageTitleText, TileGrid, TileGridView, TopBarButton, TrailingSwipeMarker.View
+Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Page, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, PageTitleText, SettingsTopBarButton, TileGrid, TileGridView, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Trackers/HomeExploreView.swift:33)
 
