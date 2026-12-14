@@ -140,7 +140,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:154`
+- ArtworkView: `Views/Shared/ArtworkView.swift:158`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -183,6 +183,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
 - SessionHeader: `Core/History/ListeningSession.swift:59`
 - SocialChips: `Views/Social/SocialProfile.swift:862`
-- SocialListener: `Views/Social/SocialSample.swift:153`
+- SocialListener: `Views/Social/SocialSample.swift:156`
 - StatsDay: `Core/Stats/PlayStats.swift:106`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`

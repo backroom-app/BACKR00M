@@ -481,14 +481,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:36`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:36`
 
-### next (7 types)
+### next (6 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
 - NewestAnswerByKey: `Core/Work/Newest.swift:42`
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
-- SocialRecapStep: `Views/Social/SocialRecapReveal.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:116`
 
 ### play (5 types)
@@ -497,7 +496,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:85`, `Views/Social/SocialSample.swift:101`
+- SocialPlay: `Views/Social/SocialSample.swift:88`, `Views/Social/SocialSample.swift:104`
 
 ### player (16 types)
 
@@ -649,7 +648,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:152`
+- SocialListener: `Views/Social/SocialSample.swift:155`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
 - SocialNote: `Views/Social/SocialSample.swift:28`
 - SocialReaction: `Views/Social/SocialSample.swift:47`
