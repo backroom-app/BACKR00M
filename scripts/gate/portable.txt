@@ -303,6 +303,7 @@ scripts/tests/social-profile-zoom.test.sh
 scripts/tests/chat-profile-zoom.test.sh
 scripts/tests/profile-picture-open.test.sh
 scripts/tests/np-menu-add.test.sh
+scripts/tests/speed-sleep-setting.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
