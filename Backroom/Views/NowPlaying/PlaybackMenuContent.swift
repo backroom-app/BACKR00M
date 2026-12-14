@@ -293,6 +293,7 @@ enum SliderMenuBuilder {
     /// Fresh children for every presentation (called by the deferred
     /// element when the menu opens — never during a drag).
     @MainActor static func children() -> [UIMenuElement] {
+        guard ModSettings.shared.speedAndSleep else { return [] }
         guard let element = customElement({ MenuSlidersView() }) else {
             return [UIMenu(title: "Sliders unavailable on this iOS", children: [])]
         }
