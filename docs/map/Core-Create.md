@@ -148,10 +148,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:16`
 - Store: `Backend/Store/Cache.swift:179`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
+- CoverSlot: `Backend/Artwork/Covers.swift:23`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
 - HistorySongRow: `Views/History/HistoryPieces.swift:4`

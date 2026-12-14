@@ -1,2 +1,2 @@
-Backroom/Backend/Artwork/ArtworkStore.swift	let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
+Backroom/Backend/Artwork/ArtworkStore.swift	let changed = DatabaseStore.mutate { entries in
 Backroom/Backend/Library/OfflineDownloadManager.swift	DatabaseStore.mutate { entries in
