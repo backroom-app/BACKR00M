@@ -66,7 +66,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Search](Core-Search.md) | `Backroom/Core/Search` | 9 | 27 | 143 | CatalogMerge, AlbumEditions, AppleArtistPage, ArtistPhotoRules, ApplePageCard, AlbumArtistTarget |
 | [Core-Shared](Core-Shared.md) | `Backroom/Core/Shared` | 25 | 72 | 747 | Design, SongLength, Notice, FavoriteSymbol, Hashing, ShareText |
 | [Core-SongState](Core-SongState.md) | `Backroom/Core/SongState` | 1 | 7 | 27 | SongShown |
-| [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 4 | 15 | 71 | StatsWindow, StatsDay, AlbumStats, ArtistStats, PastRecap, SongStats |
+| [Core-Stats](Core-Stats.md) | `Backroom/Core/Stats` | 4 | 15 | 73 | StatsWindow, StatsDay, AlbumStats, ArtistStats, PastRecap, SongStats |
 | [Core-Store](Core-Store.md) | `Backroom/Core/Store` | 2 | 2 | 7 | StableJSON, SealedPlace |
 | [Core-Support](Core-Support.md) | `Backroom/Core/Support` | 4 | 11 | 32 | AddressCheck, SafeLog, TagText, NamedScreen, ScreenMark, ScreenAction |
 | [Core-Tracker](Core-Tracker.md) | `Backroom/Core/Tracker` | 2 | 2 | 25 | TrackerRules, TrackerTakes |
@@ -90,7 +90,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-462 files, 1371 types, 7429 members, 767 names declared in several places.
+462 files, 1371 types, 7431 members, 767 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -187,6 +187,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `icon` (3): FriendSymbol (`Views/Social/SocialProfile.swift:6`), LibraryChangesView (`Views/History/LibraryChangesView.swift:209`), UIImage (`Views/Shared/HandIcons.swift:92` +1)
 - `loaded` (3): FirstScan (`Core/Library/FirstScan.swift:6`), HistoryStore (`Backend/History/HistoryStore.swift:158`), PlayHistoryStore (`Backend/Library/PlayHistoryStore.swift:47`)
 - `mark` (3): AlbumDrawClock (`Views/Album/AlbumDrawClock.swift:41` +1), LaunchProbe (`App/BackroomApp.swift:378` +1), ToastPlacement (`Views/Shared/Toast.swift:164` +1)
+- `merged` (3): ArtistReleaseList (`Core/Artist/ArtistReleaseList.swift:10`), CleanPlanner (`Core/Clean/CleanPlan.swift:86`), PastRecaps (`Core/Stats/WeeklyRecapNotice.swift:38`)
 - `motion` (3): AppleArtistPageFetch (`Backend/Search/CatalogProviders.swift:251`), BarWatch (`Core/Shared/BarMotion.swift:59`), Covers (`Backend/Artwork/Covers.swift:131`)
 - `moved` (3): ClipHold (`Core/Shared/ClipHold.swift:30`), ScreenLaunch (`Debug/ScreenLaunch.swift:71`), SearchTapGuard (`Core/Search/SearchSwipeModel.swift:65`)
 - `names` (3): ArtistCredits (`Backend/Library/MediaLibrary.swift:58` +1), SavedFolder (`Backend/SavedData/SavedFolder.swift:119`), SessionArtists (`Core/History/SessionArtists.swift:32`)
@@ -301,7 +302,6 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `log` (2): SavedMoveLog (`Backend/SavedData/SavedFile.swift:34`), TouchLog (`Debug/TouchLog.swift:49`)
 - `mayPreload` (2): NetworkPath (`Backend/Playback/NetworkPath.swift:36`), PlaybackRules (`Core/Playback/PlaybackRules.swift:69`)
 - `merge` (2): CatalogMerge (`Backend/Search/CatalogMerge.swift:9`), ScanProgressList (`Core/Library/ScanProgressList.swift:21`)
-- `merged` (2): ArtistReleaseList (`Core/Artist/ArtistReleaseList.swift:10`), CleanPlanner (`Core/Clean/CleanPlan.swift:86`)
 - `messages` (2): SocialSample (`Views/Social/SocialChatPage.swift:15`), SongOutbox (`Views/Social/SongShareSheet.swift:251`)
 - `now` (2): LocalArtistSectionsCache (`Views/Artist/LocalArtistSections.swift:183`), NowPlayingClose (`Views/Library/LibraryJump.swift:21`)
 - `object` (2): FileDefaults (`Backend/Settings/FileDefaults.swift:63`), LaunchHooks (`Debug/LaunchHooks.swift:45`)

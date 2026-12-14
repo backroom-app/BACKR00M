@@ -123,10 +123,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### merged (2 types)
+### merged (3 types)
 
 - ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### moving (4 types)
 
