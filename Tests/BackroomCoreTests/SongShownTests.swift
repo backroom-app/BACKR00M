@@ -21,7 +21,7 @@ struct SongShownTests {
     }
 
     private func job(_ progress: Double, done: Bool = false, error: String? = nil) -> DownloadJobSnapshot {
-        DownloadJobSnapshot(progress: progress, isCompleted: done, error: error)
+        DownloadJobSnapshot(progress: progress, isCompleted: done, failure: error.map { .init(kind: .notFound, words: $0) })
     }
 
     private func shown(_ item: MediaItem, job: DownloadJobSnapshot? = nil, saved: Bool = false, gone: Bool = false,

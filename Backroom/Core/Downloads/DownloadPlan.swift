@@ -1,19 +1,5 @@
 import Foundation
 
-enum DownloadFailure: String, Codable, Sendable, Equatable {
-    case notFound
-    case outOfSpace
-
-    static func of(domain: String, code: Int) -> DownloadFailure {
-        switch (domain, code) {
-        case (NSCocoaErrorDomain, CocoaError.Code.fileWriteOutOfSpace.rawValue), (NSPOSIXErrorDomain, Int(ENOSPC)):
-            .outOfSpace
-        default:
-            .notFound
-        }
-    }
-}
-
 enum DownloadResume: Sendable, Equatable {
     case drop
     case batch
