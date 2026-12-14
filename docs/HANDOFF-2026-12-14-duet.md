@@ -1,36 +1,43 @@
-# Hand-off: Duet writer, library front door (Dec 14)
+# Hand-off: Duet writer, library, threads, downloads and covers (Dec 14)
 
-Read with: docs/API.md (Library answers), docs/maintainability-map/mac-owed.md, docs/map/INDEX.md.
+Read with: docs/API.md, docs/maintainability-map/mac-owed.md (every "Duet writer" and "Duet helper" line), docs/map/INDEX.md, docs/maintainability-map/pending/downloads-screens/README.md.
 
 ## Base and how to apply
 - Base: branch `claude/back-room-history-versioning-2phpu7` at `df107c4412498a92fcdb2c40d2d1fc6e803a4e6f`.
-- Bundle: `git fetch /path/duet-library-restructure.bundle duet/library-restructure:duet/library-restructure`.
-- Or patches: `git checkout -b duet/library-restructure df107c44 && git am patches/*.patch`.
+- Bundle (keeps every commit and the two helper merges): `git fetch /path/duet-library-restructure.bundle duet/library-restructure:duet/library-restructure`.
+- Or one diff: `git checkout -b duet/library-restructure df107c44 && git apply --index full.diff`.
 - Nothing was pushed (GitHub refused pushes for this org from Duet).
 
-## Nothing here was compiled, parsed or linted
-Duet's machine has no Swift, zsh or swiftlint, and installs need E's yes. Every change was made by reading code. Before merging, run on the Mac:
-1. `scripts/gate.sh` (full gate), swiftlint, app typecheck.
-2. `scripts/tests/folder-watch-rescan.test.sh` (edited; a bash copy of it passed here).
-3. `python3 scripts/code-map.py --check` (passed here).
-4. iPhone build and the phone checks listed per commit in mac-owed.md ("Duet writer (Dec 14 ...)" lines).
-
-## Commits
-1. 84f47ba8 Album page and Reload go through the Library door; MediaLibrary's `DuplicateCopy` bridge and `duplicateCopies(of:)` deleted (LocalAlbumView uses `state.copies(of:)`; QueueFileRows regenerate uses `LibraryState.shared.reloadLibrary()`; one-state baseline line removed).
-2. 11c574d6 Album delete, music folder watch, folder listing ask the door: `hasPhoneFiles`, `watchMusicFolder(_:)`, `musicFolder(_:isRoot:)` in LibraryStateFiles.swift. Test edit: folder-watch-rescan.test.sh reads the door.
-3. b6526c85 Tracker song links: static `trackerLinks(for:)` / `keepTrackerLinks(...)` (nonisolated).
-4. 4f69e389 Artwork settings: `rereadLibrary()` in LibraryState.swift (calls `writer.reload()`); AlbumArtworkEditor drops its MediaLibrary observer.
-5. bfc19ac3 Launch wiring: static `LibraryState.startMirrors()` and `LibraryState.follow(_:)` (static so MusicBackend's init never touches `LibraryState.shared`).
-6. d77b97c4 API.md "Not counted": Core sort/list rules (AlbumSort, AlbumSortChoice, AlbumSortKeys, AlbumOrder, LibrarySongSort, LibraryArtistRow, LibraryLists, ArchiveTitle) and two constants (FavoritesFile.name, LibraryScanner.supportedExtensions). Needs the reviewer's OK; revert this one commit if refused (Library goes back to 25).
+## Checks
+- Swift could not be installed: download.swift.org is not reachable from Duet's machine. zsh, SwiftLint 0.65.1, deno and node from scripts/ci-tools.sh are installed, but SwiftLint needs the Swift toolchain's sourcekit to run.
+- Portable gate steps run one by one: 318 of 365 pass. The 47 that fail all build Swift or run SwiftLint, and failed the same way before these changes (design-map and scoreboard were fixed here). `scripts/tdd-check.sh` only runs inside gate.sh.
+- So nothing here is compiled. On the Mac run: `./gate.sh` (full), the iPhone build, and the phone checks in mac-owed.md.
 
 ## Loose ends
-- Library 35 → 10. Total 84 → 59.
-- The 10 left, and why:
-  - ArtworkStore.swift (4) and LibraryAlbumOrdering/LibraryListsView (CoverColors, 1 each): covers writer's lane. CoverColors arguably belongs in Backend/Artwork.
-  - AutoLibraryDownloader.swift (1): downloads writer's file.
-  - Debug/LibraryWriteProbes.swift (3): deliberate probes.
+| Job | Start | Now |
+|---|---|---|
+| Library | 35 | 6 |
+| Threads | 22 | 0 |
+| Downloads | 24 | 0 |
+| Covers | 3 | 2 |
+| Song state, Cache | 0 | 0 |
+| Total | 84 | 8 |
 
-## Risks to look at first
-- `rereadLibrary()` is in LibraryState.swift, which the library-apply harness compiles; the stand-in writer has `reload()`, so it should build.
-- Forwarders in LibraryStateFiles.swift are not compiled by the harness; check actor isolation (`nonisolated static` for the tracker link pair).
-- Downloads untouched: the pending batch in docs/maintainability-map/pending/downloads-screens still waits on its reviewer.
+Left on purpose:
+- ArtworkStore.swift names DatabaseStore, LibraryScanner, MediaLibrary (cover cleanup under the write lock; a test guards against taking it twice, not safe to move blind).
+- Debug/LibraryWriteProbes.swift (3): deliberate probes.
+- AppleBackdropView ImageKey/ImageStore (2): reviewer wants it after an iPhone build (API.md).
+
+## What changed, by area
+- Library (Duet writer): album page copies, Reload, album delete, music-folder watch and listing, tracker song links, artwork reread, launch mirrors, auto-downloads all go through LibraryState (LibraryStateFiles.swift forwarders; `rereadLibrary()` in LibraryState.swift). Test edit: folder-watch-rescan.test.sh.
+- Threads: API.md counts `Locked` as the threads answer (one-work.sh tells every file to use it). Policy call for the reviewer; revert efcc829f alone if refused.
+- Downloads: DownloadNames moved to Core/Shared (shared title naming). DownloadsForOthers.swift forwarders for Clean, Favorites, duplicates, launch and missing-file playback. Helper branch duet/dl redid the stale pending downloads-screens batch by hand: LibraryState carries DownloadJobSnapshot and `.downloadLine`, eight album/library/tracker views and the Queue tab stop observing OfflineDownloadManager, album page asks AlbumDownloads. Not done from the reviewer's list: one failure field on DownloadJobSnapshot, DownloadJobRows.
+- Covers: helper branch duet/cov. The artwork pass takes plain `CoverSlot` values, CoverColors moved to Backend/Artwork (reached as `Covers.colors`), API.md adds CoverShade to the AlbumOrder not-counted line (reviewer call).
+- API.md "Not counted" additions marked "(Duet writer/helper, Dec 14; for the reviewer)": Library Core sort/list rules and two constants, Locked, CoverShade.
+
+## Look at first when it builds
+- Downloads redraw now relies on views reading `LibraryState.downloads` through AlbumDownloads; check an album whose songs are all saved updates its mark after one is removed.
+- Generic where-clauses on `LibraryState.followDownloads` / `LibraryMirrors.watchDownloads`; overloads `phase(of:)`/`phase(_:)`, `fraction(of:)`/`fraction(_:)`.
+- `DatabaseStore.mutate { entries in ... }` in ArtworkStore.applyArtworkPass writes `entries[path]` (needs the named parameter to be inout).
+- Nonisolated forwarders on @MainActor enums (AlbumDownloads, Covers, LibraryState statics) called from nonisolated code.
+- library-apply and library-write harness stubs were edited (DownloadJobSnapshot, libraryCopy).
