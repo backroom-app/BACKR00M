@@ -209,6 +209,7 @@ struct ContentView: View {
     private var tabsAndLaunchWork: some View {
         tabsWithTasks
         .undoToasts()
+        .overlay(alignment: .top) { BackroomWatermark() }
         .background { PastRecapSync() }
         // (-AMR-capture blackout REMOVED: frames are captured as geometry text
         // now, not pixels, so the overlay only made the screen unusable. The
