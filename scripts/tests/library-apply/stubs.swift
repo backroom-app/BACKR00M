@@ -119,3 +119,10 @@ extension LibraryFiles {
                      versions: versions, related: related, checkSounds: checkSounds, savedID: savedID)
     }
 }
+
+enum Covers {
+    static func albumKey(for item: MediaItem) -> String? {
+        guard let album = item.albumTitle else { return nil }
+        return album.lowercased() + "\0" + (item.albumArtistName ?? item.artistName).lowercased()
+    }
+}

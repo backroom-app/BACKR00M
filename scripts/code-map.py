@@ -355,6 +355,13 @@ def owner_of(rel, jobs):
     return best
 
 
+def door_handed(t, handed, by_funcs):
+    home = next((d["file"] for d in t["decls"] if d["kind"] != "extension"), "")
+    if home.startswith("Core/"):
+        return t["kind"] in ("struct", "enum") and (t["name"] in by_funcs or t["simple"] in by_funcs)
+    return t["name"] in handed or t["simple"] in handed
+
+
 def job_view(jobs, files, types, file_words):
     present = set(files)
     for job in jobs:
@@ -379,8 +386,11 @@ def job_view(jobs, files, types, file_words):
         job["members"] = members
         job["users"] = sorted(users)
         handed = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", " ".join(m["sig"] for m in members)))
+        by_funcs = set(re.findall(r"[A-Za-z_][A-Za-z0-9_.]*", " ".join(
+            mb["sig"] for t in types.values() for mb in t["members"]
+            if mb["file"] == job["file"] and mb["kind"] in ("func", "init", "subscript"))))
         inside = sorted(n for n, t in types.items()
-                        if t["traced"] and n not in door_types and n not in handed and t["simple"] not in handed
+                        if t["traced"] and n not in door_types and not door_handed(t, handed, by_funcs)
                         and not any(n == w or n.startswith(w + ".") for w in whole)
                         and any(d["kind"] != "extension" and owner_of(d["file"], jobs) == job["name"] for d in t["decls"]))
         loose = defaultdict(list)
@@ -408,7 +418,8 @@ def jobs_markdown(jobs, parked):
            f"call them) and its loose ends. Written from the code by `{REWRITE}`.", "",
            loose_line(jobs), "",
            "A loose end is a file outside a job's folders that names a type declared in those folders, other than the types "
-           "of the front door file and the types its functions take or hand back. Each file and type pair counts once. "
+           "of the front door file and the types its functions take or hand back. Each file and type pair counts once.  "
+           "A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. "
            "A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). "
            f"A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `{API_DOC}` takes those names out of "
            "that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.", ""]
@@ -602,6 +613,8 @@ def index_markdown(cats, types, dups, edges, jobs=(), parked=()):
     out = [loose_line(jobs), "", "# Code map", "",
            f"Loose ends per job, from the jobs in `{API_DOC}` ({len(jobs)} jobs, {built} front doors built"
            + (f"; parked, not counted: {'; '.join(parked)}" if parked else "") + "). Each job's front door and loose ends are on [Jobs.md](Jobs.md).", "",
+           "Every cache in the app (what it holds, its size, how long it lives and what happens on a miss) and every "
+           "`CacheMisses` rule: [CACHES.md](CACHES.md).", "",
            f"Every type and every non-private function and property in `{SOURCE}/`, by folder, with who uses what. "
            f"Written from the code by `{REWRITE}`; `python3 scripts/code-map.py --check` fails when it is out of date. "
            "Read the folder's page before writing something new: what you need may already exist under another name. "
@@ -630,6 +643,7 @@ def index_markdown(cats, types, dups, edges, jobs=(), parked=()):
             "declared in its file; a member's callers are the files that name one of the file's types and the member's name. "
             "A job's loose ends: each file outside its folders (screens included) that names a traced type declared in its "
             "folders, other than the front door file's types and the types its functions take or hand back; each file and type pair counts once. "
+            "A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. "
             "A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). "
             "A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` names shared rules and door helpers: "
             "a `Type` (with its nested types) is not counted for that job, and a file that names a type only as a listed `Type.member` is not a loose end for it. The lines under `## Parked` "
@@ -862,6 +876,331 @@ draw();
 """
 
 
+CACHE_DOOR = "Backend/Store/Cache.swift"
+MISSES_FILE = "Core/Shared/StoreLookup.swift"
+BUILD = re.compile(r"(?<![\w.])(Store|Shelf)(<[^=(){}]*>)?\(")
+MISSES_BUILD = re.compile(r"(?<![\w.])(?:CacheMisses(?:\.flat)?\(|CacheMisses\.untilForgotten\b|\.flat\(|\.untilForgotten\b)")
+
+
+def balanced(text, start):
+    depth, i, quote = 0, start, False
+    while i < len(text):
+        c = text[i]
+        if quote:
+            if c == "\\":
+                i += 1
+            elif c == '"':
+                quote = False
+        elif c == '"':
+            quote = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return len(text) - 1
+
+
+def split_args(inner):
+    parts, depth, cur, quote = [], 0, "", False
+    for i, c in enumerate(inner):
+        if quote:
+            cur += c
+            if c == '"' and inner[i - 1] != "\\":
+                quote = False
+            continue
+        if c == '"':
+            quote = True
+        elif c in "([{":
+            depth += 1
+        elif c in ")]}":
+            depth -= 1
+        if c == "," and depth == 0:
+            parts.append(cur.strip())
+            cur = ""
+        else:
+            cur += c
+    if cur.strip():
+        parts.append(cur.strip())
+    out, n = {}, 0
+    for p in parts:
+        m = re.match(r"^([A-Za-z_]\w*)\s*:\s*(.*)$", p, re.S)
+        if m and not p.startswith("{"):
+            out[m.group(1)] = " ".join(m.group(2).split())
+        else:
+            out[n] = " ".join(p.split())
+            n += 1
+    return out
+
+
+def constants(texts):
+    found = defaultdict(list)
+    for rel in sorted(texts):
+        for m in re.finditer(r"\b(?:let|var)\s+(\w+)\s*(?::\s*[\w.]+\s*)?=\s*([0-9_][0-9_ .*+\-/()]*)\s*$", texts[rel], re.M):
+            found[m.group(1)].append((rel, m.group(2).strip()))
+    return found
+
+
+def resolve(expr, rel, consts, texts):
+    def one(m):
+        owner, name = m.group(1), m.group(2)
+        places = consts.get(name, [])
+        if not places:
+            return m.group(0)
+        if owner:
+            owned = [p for p in places if re.search(r"\b(?:struct|enum|class|actor|extension)\s+" + re.escape(owner[:-1]) + r"\b", texts[p[0]])]
+            places = owned or places
+        same = [p for p in places if p[0] == rel]
+        return "(" + (same or places)[0][1] + ")"
+    for _ in range(3):
+        expr = re.sub(r"\b((?:[A-Z]\w*\.)?)([a-z]\w*)\b(?!\s*[(:])", one, expr)
+    return expr
+
+
+def number(expr):
+    e = expr.replace("_", "").strip()
+    if e in (".infinity", "TimeInterval.infinity", "Double.infinity"):
+        return float("inf")
+    if not re.fullmatch(r"[0-9 .*+\-/()]+", e):
+        return None
+    try:
+        return eval(e, {"__builtins__": {}}, {})
+    except Exception:
+        return None
+
+
+def plural(n, word):
+    n = int(n) if float(n).is_integer() else n
+    return f"{n} {word}" + ("" if n == 1 else "s")
+
+
+def span(seconds):
+    if seconds == float("inf"):
+        return "forever"
+    for size, word in ((365 * 86400, "year"), (86400, "day"), (3600, "hour"), (60, "minute")):
+        if seconds >= size and seconds % size == 0:
+            return plural(seconds // size, word)
+    return plural(seconds, "second")
+
+
+def bytes_text(n):
+    if n % (1024 * 1024) == 0:
+        return f"{n // (1024 * 1024)} MB"
+    if n % 1_000_000 == 0:
+        return f"{n // 1_000_000} MB"
+    return f"{n} bytes"
+
+
+def value_text(expr, rel, consts, texts, kind="count"):
+    r = resolve(expr, rel, consts, texts)
+    n = number(r)
+    if n is None:
+        return f"`{expr}`"
+    if kind == "time":
+        return span(n)
+    if kind == "bytes":
+        return bytes_text(int(n))
+    return str(int(n)) if float(n).is_integer() else str(n)
+
+
+def closure_text(expr, rel, consts, texts):
+    m = re.match(r"^\{\s*([\w ,]+?)\s+in\s+(.*)\}$", expr, re.S)
+    if not m:
+        return " ".join(expr[1:-1].split()) if expr.startswith("{") and expr.endswith("}") else expr
+    params = [p.strip() for p in m.group(1).split(",")]
+    body = " ".join(m.group(2).split())
+    age = params[1] if len(params) > 1 else None
+    if age and age != "_":
+        def when(c):
+            return f"{age} {c.group(1)} {value_text(c.group(2), rel, consts, texts, 'time').strip('`')}"
+        body = re.sub(r"\b" + re.escape(age) + r"\s*(<=?|>=?)\s*(\(?[\w.]+(?:\s*[*+]\s*[\w.]+)*\)?)", when, body)
+    return body
+
+
+def default_of(texts, rel, pattern):
+    m = re.search(pattern, texts.get(rel, ""))
+    return m.group(1).strip() if m else None
+
+
+def missed_by(var, rel, texts, kind):
+    text = texts[rel]
+    calls = set(re.findall(r"\b" + re.escape(var) + r"\s*\.\s*(\w+)\s*[({]", text))
+    if kind == "Shelf":
+        if "value" in calls and re.search(r"\b" + re.escape(var) + r"\s*\.\s*value\([^()]*orMake:", text):
+            return "made again on the spot (`value(_:orMake:)`)"
+        if calls & {"put", "update"}:
+            return "worked out again by the caller and put back"
+    else:
+        if "value" in calls:
+            return "loaded again by its `load:` (one load per key; a stale copy shows meanwhile)"
+        if "restoring" in calls:
+            return "read from Caches; when not saved, worked out again and put back"
+        if calls & {"put", "update"}:
+            return "worked out again by the caller and put back"
+    handed = re.search(r"\b([A-Z]\w*(?:\.\w+)?)\s*\((?:[^()]|\([^()]*\))*?(?<![\w.])" + re.escape(var) + r"\s*[,)]", text)
+    if handed:
+        return f"handed to `{handed.group(1)}`, which decides"
+    return "fetched again"
+
+
+def miss_rule(expr, rel, consts, texts):
+    first = default_of(texts, MISSES_FILE, r"static let firstWait: TimeInterval = ([^\n]+)")
+    longest = default_of(texts, MISSES_FILE, r"static let longestWait: TimeInterval = ([^\n]+)")
+    e = " ".join(expr.split())
+    if e.endswith("untilForgotten"):
+        return "never tried again until forgotten (`found`, `forgetAll`)"
+    m = re.match(r"^(?:CacheMisses)?\.flat\((.*)\)$", e) or re.match(r"^CacheMisses\.flat\((.*)\)$", e)
+    if m:
+        a = split_args(m.group(1))
+        args = {"firstWait": a.get(0), "longestWait": a.get(0), "growth": ".flat", "freeMisses": a.get("after"),
+                "startsOverAfterWait": a.get("startsOver"), "limit": a.get("limit")}
+    else:
+        m = re.match(r"^CacheMisses\((.*)\)$", e)
+        if not m:
+            return f"`{e}`"
+        args = split_args(m.group(1))
+        args.setdefault("firstWait", first)
+        args.setdefault("longestWait", longest)
+    wait = value_text(args["firstWait"], rel, consts, texts, "time") if args.get("firstWait") else "the default wait"
+    if wait == "forever":
+        out = ["never tried again until forgotten (`found`, `forgetAll`)"]
+    elif args.get("growth") == ".flat" or args.get("firstWait") == args.get("longestWait"):
+        out = [f"waits {wait} after a miss"]
+    else:
+        top = value_text(args["longestWait"], rel, consts, texts, "time") if args.get("longestWait") else "the default"
+        out = [f"waits {wait} after a miss, doubling up to {top}"]
+    if args.get("freeMisses") and args["freeMisses"] != "0":
+        free = value_text(args['freeMisses'], rel, consts, texts)
+        out.append("the first miss waits nothing" if free == "1" else f"the first {free} misses wait nothing")
+    if args.get("startsOverAfterWait") == "true":
+        out.append("the count starts again once a wait is served")
+    if args.get("limit") and args["limit"] != "nil":
+        out.append(f"forgets every miss when {value_text(args['limit'], rel, consts, texts)} keys are held")
+    return "; ".join(out)
+
+
+def cell(s):
+    return s.replace("|", "\\|")
+
+
+def caches_view(root, files):
+    base = os.path.join(root, SOURCE)
+    texts = {rel: scan(open(os.path.join(base, rel), encoding="utf-8").read())[0] for rel in files}
+    consts = constants(texts)
+    discard = default_of(texts, CACHE_DOOR, r"var discardAfter: TimeInterval = ([^\n]+)")
+    stores, misses = [], []
+    for rel in files:
+        if rel == CACHE_DOOR:
+            continue
+        text = texts[rel]
+        for m in BUILD.finditer(text):
+            kind, generic = m.group(1), m.group(2)
+            close = balanced(text, m.end() - 1)
+            args = split_args(text[m.end():close])
+            before = text[text.rfind("\n", 0, m.start()) + 1:m.start()]
+            v = re.search(r"\b(\w+)\s*(?::[^=]*)?=\s*$", before) or re.search(r"\b(\w+)\s*:\s*$", before)
+            var = v.group(1) if v else "?"
+            if not generic:
+                g = re.search(r"\b" + re.escape(var) + r"\s*:\s*" + kind + r"(<[^=(){}\n]*>)", text)
+                generic = g.group(1) if g else ""
+            kv = split_args(generic[1:-1]) if generic else {}
+            holds = f"{kv.get(0, '?')} → {kv.get(1, '?')}" if generic else "?"
+            line = text.count("\n", 0, m.start()) + 1
+            if kind == "Shelf":
+                name = args.get(0, "?").strip('"')
+                size = value_text(args.get("limit", "?"), rel, consts, texts) + " in memory"
+                if "costLimit" in args:
+                    size += f", cost up to {value_text(args['costLimit'], rel, consts, texts)}"
+                size += {"": ", least recent dropped first", ".oldestAdded": ", oldest added dropped first",
+                         ".everything": ", all dropped when full"}.get(args.get("eviction", ""), f", `{args.get('eviction')}`")
+                life = "memory only, until the app quits or it is dropped"
+            else:
+                policy = args.get(0, "")
+                p = re.match(r"^StorePolicy\((.*)\)$", policy, re.S)
+                fields = split_args(p.group(1)) if p else {}
+                if not p and (f := re.match(r"^([\w.]*?)(\w+)\((.*)\)$", policy)):
+                    for prel in files:
+                        d = re.search(r"func " + re.escape(f.group(2)) + r"\(([^)]*)\)\s*->\s*StorePolicy[^{]*\{\s*StorePolicy\(", texts[prel])
+                        if d:
+                            inner_close = balanced(texts[prel], d.end() - 1)
+                            fields = split_args(texts[prel][d.end():inner_close])
+                            for pm in re.finditer(r"(\w+)\s*:\s*[\w.?]+\s*=\s*([^,]+)", d.group(1)):
+                                fields = {k: re.sub(r"\b" + pm.group(1) + r"\b", "(" + pm.group(2).strip() + ")", x) if isinstance(x, str) else x
+                                          for k, x in fields.items()}
+                            break
+                name = fields.get("name", "?").strip('"')
+                size = value_text(fields.get("memoryLimit", "?"), rel, consts, texts) + " in memory"
+                fresh = fields.get("isFresh", "")
+                fresh_text = "never goes stale" if re.fullmatch(r"\{\s*_\s*,\s*_\s*in\s+true\s*\}", fresh) else \
+                    f"fresh while `{closure_text(fresh, rel, consts, texts)}`" if fresh else "freshness not read"
+                if fields.get("persistence") == ".memory":
+                    life = f"memory only; {fresh_text}"
+                else:
+                    age = fields.get("discardAfter") or discard
+                    gone = value_text(age, rel, consts, texts, "time") if age else "the default age"
+                    life = f"saved in Caches/{name}" + (", kept until its version changes" if gone == "forever"
+                                                        else f", deleted after {gone}") + f"; {fresh_text}"
+                    if "shouldSave" in fields:
+                        life += f"; saved only when `{closure_text(fields['shouldSave'], rel, consts, texts)}`"
+            miss = missed_by(var, rel, texts, kind)
+            stores.append({"name": name, "kind": kind, "var": var, "file": rel, "line": line, "holds": holds,
+                           "size": size, "life": life, "miss": miss})
+        if rel == MISSES_FILE:
+            continue
+        for m in re.finditer(r"\b(?:let|var)\s+(\w+)\s*(?::\s*CacheMisses\s*)?=\s*", text):
+            rest = text[m.end():]
+            b = MISSES_BUILD.match(rest)
+            if not b:
+                continue
+            end = balanced(rest, b.end() - 1) + 1 if rest[b.end() - 1] == "(" else b.end()
+            misses.append({"name": m.group(1), "file": rel, "line": text.count("\n", 0, m.start()) + 1,
+                           "rule": miss_rule(rest[:end], rel, consts, texts)})
+        for m in re.finditer(r"\bfunc\s+(\w+)\(\)\s*->\s*CacheMisses\s*\{\s*", text):
+            rest = text[m.end():]
+            b = MISSES_BUILD.match(rest)
+            if not b:
+                continue
+            end = balanced(rest, b.end() - 1) + 1 if rest[b.end() - 1] == "(" else b.end()
+            misses.append({"name": m.group(1) + "()", "file": rel, "line": text.count("\n", 0, m.start()) + 1,
+                           "rule": miss_rule(rest[:end], rel, consts, texts)})
+        img = re.search(r"\bImageStore\(costLimit:\s*([^)\n]+)\)", text)
+        if img:
+            disk = re.search(r"\bdiskLimit\s*=\s*([0-9_ *]+)", text)
+            folder = re.search(r'appendingPathComponent\("(\w+)"', text)
+            stores.append({"name": "ImageStore", "kind": "ImageStore", "var": "shared", "file": rel,
+                           "line": text.count("\n", 0, img.start()) + 1, "holds": "ImageKey → ImagePayload",
+                           "size": "cost up to " + value_text(img.group(1), rel, consts, texts, "bytes") + " in memory",
+                           "life": "memory; covers kept on disk also saved in Caches/" + (folder.group(1) if folder else "?")
+                                   + (", oldest deleted past " + value_text(disk.group(1), rel, consts, texts, "bytes") if disk else ""),
+                           "miss": "read from disk, else downloaded again through `ArtworkDownload`" if "ArtworkDownload" in text else "fetched again"})
+    stores.sort(key=lambda s: (s["name"].lower(), s["file"], s["line"]))
+    misses.sort(key=lambda s: (s["file"], s["line"]))
+    return stores, misses
+
+
+def caches_markdown(stores, misses):
+    out = ["# Caches", "",
+           f"Every cache in `{SOURCE}/`: each `Store` and `Shelf` built (`{SOURCE}/{CACHE_DOOR}`), the picture cache "
+           f"(`ImageStore`), and each `CacheMisses` rule (`{SOURCE}/{MISSES_FILE}`) that says when a miss is tried again. "
+           f"Written from the code by `{REWRITE}`; `python3 scripts/code-map.py --check` fails when it is out of date. "
+           "Read from the declarations by patterns, not a compiler: sizes and ages are worked out from the numbers and "
+           "constants they name, a freshness or save rule is shown as written, and what happens on a miss is read from "
+           "the calls on the cache in its own file.", "",
+           f"{len(stores)} caches, {len(misses)} miss rules.", "",
+           "## Caches", "",
+           "| Name | File | Holds (key → value) | Size | How long it lives | On a miss |", "|---|---|---|---|---|---|"]
+    for s in stores:
+        out.append(f"| {cell(s['name'])} ({s['kind']} `{s['var']}`) | `{s['file']}:{s['line']}` | {cell(s['holds'])} | "
+                   f"{cell(s['size'])} | {cell(s['life'])} | {cell(s['miss'])} |")
+    out += ["", "## Miss rules (`CacheMisses`)", "",
+            "| Name | File | When a miss is tried again |", "|---|---|---|"]
+    for m in misses:
+        out.append(f"| `{m['name']}` | `{m['file']}:{m['line']}` | {cell(m['rule'])} |")
+    return "\n".join(out) + "\n"
+
+
 def outputs(root):
     FUNCS.clear()
     files, types, file_words = collect(root)
@@ -872,6 +1211,7 @@ def outputs(root):
     jobs = job_view(jobs, files, types, file_words)
     out = {"INDEX.md": index_markdown(cats, types, dups, edges, jobs, parked),
            "Jobs.md": jobs_markdown(jobs, parked),
+           "CACHES.md": caches_markdown(*caches_view(root, files)),
            "map.json": as_json(cats, types, dups, edges, jobs, parked),
            "network.html": PAGE.replace("__DATA__", html_data(cats, types, dups, edges, jobs, parked))}
     for cat, fs in cats.items():
