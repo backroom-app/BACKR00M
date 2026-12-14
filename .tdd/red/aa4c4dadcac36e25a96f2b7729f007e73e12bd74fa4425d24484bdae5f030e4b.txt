@@ -1,0 +1,7 @@
+test: scripts/tests/np-menu-add.test.sh
+time: 2026-12-14T18:42:25Z
+tree: fca40f18090f39f5ec97b038bdc0dcdad5c09669
+exit: 1
+failure:
+FAIL Now Playing's ••• Add button adds the song to a playlist and is never grayed out (owner, Dec 14)
+FAIL Now Playing's ••• menu has one Add to Playlist (the Add button), no second row
