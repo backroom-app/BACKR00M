@@ -825,6 +825,10 @@ extension LibraryState {
         await rescan()
     }
 
+    func rereadLibrary() async {
+        await writer.reload()
+    }
+
     func songsOnceLoaded() async -> [MediaItem] {
         await writer.files.loaded()
         return albumIDs.compactMap { albums[$0] }.flatMap(\.tracks)

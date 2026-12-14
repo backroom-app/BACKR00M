@@ -109,7 +109,6 @@ struct ArtworkManagerView: View {
 private struct AlbumArtworkEditor: View {
     private let albumKey: String
     @State private var album: Covers.AlbumChoices
-    @ObservedObject private var library = MediaLibrary.shared
     @State private var pickedDisc: Int?
     var onChanged: () -> Void = {}
 
@@ -198,7 +197,7 @@ private struct AlbumArtworkEditor: View {
             await Work.background(.userInitiated) {
                 Covers.chooseDiscCover(album: key, disc: disc, contentID: contentID)
             }
-            await library.refresh()
+            await LibraryState.shared.rereadLibrary()
             await reload()
             onChanged()
         }
@@ -207,7 +206,7 @@ private struct AlbumArtworkEditor: View {
     private func refresh(_ change: @escaping @Sendable () -> Void) {
         Task { @MainActor in
             await Work.background(.userInitiated) { change() }
-            await library.refresh()
+            await LibraryState.shared.rereadLibrary()
             await reload()
             if pickedDisc == album.albumViewDisc { pickedDisc = nil }
             onChanged()
