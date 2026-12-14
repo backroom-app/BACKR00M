@@ -1,6 +1,6 @@
 # Backend-Library
 
-Folder `Backroom/Backend/Library`: 15 files, 34 types, 337 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Library`: 15 files, 34 types, 336 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Library (32), Backend-SavedData (14), Backend-State (12), Backend-Work (10), Core-Models (8), Core-Stats (7), Backend-Albums (6), Backend-Artwork (6), Core-Shared (6), Backend-Downloads (5), Backend-Playback (5), Core-Albums (5), Debug (5), Backend-Settings (4), Core-Downloads (4), Core-Search (4), Backend-Support (3), Views-Shared (3), Backend-Modules (2), Core-History (2), App (1), Backend-History (1), Backend-Lyrics (1), Backend-Search (1), Core-AudioFiles (1), Core-Tracker (1), Views-Settings (1), Views-Trackers (1).
 
@@ -482,49 +482,60 @@ Used by 4 files: `Backend/Downloads/AutoLibraryDownloader.swift` 4, `Backend/Dow
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 - `static let shared` (Backend/Library/OfflineDownloadManager.swift:25)
-- `private(set) var jobs: [String: JobProgress]` (Backend/Library/OfflineDownloadManager.swift:35)
-- `private(set) var activeBatchStatus: String?` (Backend/Library/OfflineDownloadManager.swift:36)
-- `nonisolated static func loadRemap() -> [String: String]` (Backend/Library/OfflineDownloadManager.swift:46)
-- `nonisolated static func downloadedMusicVideoIDs() -> Set<String>` (Backend/Library/OfflineDownloadManager.swift:65)
-- `nonisolated static func rebased(_ raw: [String: String], documents docs: String) -> [String: String]` (Backend/Library/OfflineDownloadManager.swift:81)
-- `nonisolated static func recordRemap(remoteID: String, localURL: URL)` (Backend/Library/OfflineDownloadManager.swift:94)
-- `nonisolated static func recordFallbackMatch(remoteID: String, localURL: URL)` (Backend/Library/OfflineDownloadManager.swift:105)
-- `nonisolated static func fallbackMatchURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:114)
-- `nonisolated static func localURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:122)
-- `nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:130)
-- `nonisolated static func forgetDownload(remoteID: String)` (Backend/Library/OfflineDownloadManager.swift:136)
-- `nonisolated static func forgetDownload(localPath: String)` (Backend/Library/OfflineDownloadManager.swift:146)
-- `nonisolated static func forgetJobs(_ ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:159)
-- `nonisolated static func remoteIDs(forLocalPath path: String) -> [String]` (Backend/Library/OfflineDownloadManager.swift:174)
-- `nonisolated static func isDownloadedCopy(localPath: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:180)
-- `nonisolated static func retiredRows(file: SavedFile<[String: MediaItem]> = retiredRowsFile, defaults: FileDefaults = .shared) -> [String: MediaItem]` (Backend/Library/OfflineDownloadManager.swift:189)
-- `nonisolated static func stashRetiredStreamRow(_ item: MediaItem)` (Backend/Library/OfflineDownloadManager.swift:207)
-- `nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:227)
-- `static func localFallback(for item: MediaItem) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:250)
-- `nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL?` (Backend/Library/OfflineDownloadManager.swift:266)
-- `nonisolated static func twinSong(_ item: MediaItem) -> LibraryTwin.Song` (Backend/Library/OfflineDownloadManager.swift:273)
-- `func state(for id: String) -> JobProgress?` (Backend/Library/OfflineDownloadManager.swift:278)
-- `nonisolated static func reserveDownloadFile(_ url: URL) -> URL` (Backend/Library/OfflineDownloadManager.swift:286)
-- `nonisolated static func releaseDownloadFile(_ url: URL)` (Backend/Library/OfflineDownloadManager.swift:294)
-- `func download(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:305)
-- `nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch?` (Backend/Library/OfflineDownloadManager.swift:532)
-- `nonisolated static func pendingBatches(file: SavedFile<[PendingBatch]> = pendingBatchesFile, defaults: FileDefaults = .shared) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:543)
-- `nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:595)
-- `static func userAskedFor(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:599)
-- `nonisolated static func cancelDownloads(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:604)
-- `func cancel(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:617)
-- `nonisolated static func uncancel(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:624)
-- `nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:634)
-- `func resumePendingBatches() async` (Backend/Library/OfflineDownloadManager.swift:640)
-- `static func discardAutomaticBatches()` (Backend/Library/OfflineDownloadManager.swift:664)
-- `func isDownloading(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:668)
-- `func downloadSong(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, resuming resumeID: UUID? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:674)
-- `func downloadBatch(_ items: [MediaItem], resolvedURLs: [String: URL] = [:], label: String, refreshAfter: Bool = true, keepLatestOnly: Bool = true, resuming resumeID: UUID? = nil, automatic: Bool = false) async` (Backend/Library/OfflineDownloadManager.swift:693)
-- `nonisolated static func makeRepairedItem(savedURL: URL, cleanTitle: String, item: MediaItem, repairedAlbum: String?, repairedArt: URL?, existing: MediaItem?) -> (item: MediaItem, modified: TimeInterval)?` (Backend/Library/OfflineDownloadManager.swift:760)
-- `static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, reapplyingTagEdits: Bool = false)` (Backend/Library/OfflineDownloadManager.swift:791)
-- `nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry], repairs: [DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, overrides: [String: DatabaseStore.TagOverride]? = nil, isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry]` (Backend/Library/OfflineDownloadManager.swift:812)
+- `private(set) var jobs: [String: JobProgress]` (Backend/Library/OfflineDownloadManager.swift:34)
+- `private(set) var activeBatchStatus: String?` (Backend/Library/OfflineDownloadManager.swift:35)
+- `nonisolated static func loadRemap() -> [String: String]` (Backend/Library/OfflineDownloadManager.swift:45)
+- `nonisolated static func downloadedMusicVideoIDs() -> Set<String>` (Backend/Library/OfflineDownloadManager.swift:64)
+- `nonisolated static func rebased(_ raw: [String: String], documents docs: String) -> [String: String]` (Backend/Library/OfflineDownloadManager.swift:80)
+- `nonisolated static func recordRemap(remoteID: String, localURL: URL)` (Backend/Library/OfflineDownloadManager.swift:93)
+- `nonisolated static func recordFallbackMatch(remoteID: String, localURL: URL)` (Backend/Library/OfflineDownloadManager.swift:104)
+- `nonisolated static func fallbackMatchURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:113)
+- `nonisolated static func localURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:121)
+- `nonisolated static func libraryURL(forRemoteID remoteID: String) -> URL?` (Backend/Library/OfflineDownloadManager.swift:129)
+- `nonisolated static func forgetDownload(remoteID: String)` (Backend/Library/OfflineDownloadManager.swift:135)
+- `nonisolated static func forgetDownload(localPath: String)` (Backend/Library/OfflineDownloadManager.swift:145)
+- `nonisolated static func forgetJobs(_ ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:158)
+- `nonisolated static func remoteIDs(forLocalPath path: String) -> [String]` (Backend/Library/OfflineDownloadManager.swift:173)
+- `nonisolated static func isDownloadedCopy(localPath: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:179)
+- `nonisolated static func retiredRows(file: SavedFile<[String: MediaItem]> = retiredRowsFile, defaults: FileDefaults = .shared) -> [String: MediaItem]` (Backend/Library/OfflineDownloadManager.swift:188)
+- `nonisolated static func stashRetiredStreamRow(_ item: MediaItem)` (Backend/Library/OfflineDownloadManager.swift:206)
+- `nonisolated static func takeRetiredStreamRows(matching ids: [String]) -> [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:226)
+- `static func localFallback(for item: MediaItem) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:249)
+- `nonisolated static func localMatch(for item: MediaItem, in albums: [LocalAlbum]) -> URL?` (Backend/Library/OfflineDownloadManager.swift:265)
+- `nonisolated static func twinSong(_ item: MediaItem) -> LibraryTwin.Song` (Backend/Library/OfflineDownloadManager.swift:272)
+- `func state(for id: String) -> JobProgress?` (Backend/Library/OfflineDownloadManager.swift:277)
+- `nonisolated static func reserveDownloadFile(_ url: URL) -> URL` (Backend/Library/OfflineDownloadManager.swift:285)
+- `nonisolated static func releaseDownloadFile(_ url: URL)` (Backend/Library/OfflineDownloadManager.swift:293)
+- `func download(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, refreshAfter: Bool = true, writes: DownloadBatchWrites? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:304)
+- `nonisolated static func remainingBatch(_ saved: PendingBatch, failedIDs: Set<String>, online: Bool = true) -> PendingBatch?` (Backend/Library/OfflineDownloadManager.swift:531)
+- `nonisolated static func pendingBatches(file: SavedFile<[PendingBatch]> = pendingBatchesFile, defaults: FileDefaults = .shared) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:542)
+- `nonisolated static func isRemovedFromLibrary(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:594)
+- `static func userAskedFor(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:598)
+- `nonisolated static func cancelDownloads(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:603)
+- `func cancel(ids: Set<String>)` (Backend/Library/OfflineDownloadManager.swift:616)
+- `nonisolated static func uncancel(ids: [String])` (Backend/Library/OfflineDownloadManager.swift:623)
+- `nonisolated static func resumable(_ batches: [PendingBatch]) -> [PendingBatch]` (Backend/Library/OfflineDownloadManager.swift:633)
+- `func resumePendingBatches() async` (Backend/Library/OfflineDownloadManager.swift:639)
+- `static func discardAutomaticBatches()` (Backend/Library/OfflineDownloadManager.swift:663)
+- `func isDownloading(_ id: String) -> Bool` (Backend/Library/OfflineDownloadManager.swift:667)
+- `func downloadSong(_ item: MediaItem, to destination: DownloadDestination = .library, resolvedStreamURL: URL? = nil, resuming resumeID: UUID? = nil) async -> URL?` (Backend/Library/OfflineDownloadManager.swift:673)
+- `func downloadBatch(_ items: [MediaItem], resolvedURLs: [String: URL] = [:], label: String, refreshAfter: Bool = true, keepLatestOnly: Bool = true, resuming resumeID: UUID? = nil, automatic: Bool = false) async` (Backend/Library/OfflineDownloadManager.swift:692)
+- `nonisolated static func makeRepairedItem(savedURL: URL, cleanTitle: String, item: MediaItem, repairedAlbum: String?, repairedArt: URL?, existing: MediaItem?) -> (item: MediaItem, modified: TimeInterval)?` (Backend/Library/OfflineDownloadManager.swift:759)
+- `static func flushBatchWrites(repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, reapplyingTagEdits: Bool = false)` (Backend/Library/OfflineDownloadManager.swift:790)
+- `nonisolated static func applyingBatchWrites(to entries: [String: DatabaseStore.StoredEntry], repairs: [DownloadBatchWrites.PendingRepair], retiredIDs: Set<String>, overrides: [String: DatabaseStore.TagOverride]? = nil, isCancelled: (String) -> Bool) -> [String: DatabaseStore.StoredEntry]` (Backend/Library/OfflineDownloadManager.swift:811)
 
 ### OfflineDownloadManager.DownloadBatchWrites (class)
+
+Declared: `Backend/Library/OfflineDownloadManager.swift:506`
+
+Used by: no other file.
+
+Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
+
+- `var repairs: [PendingRepair]` (Backend/Library/OfflineDownloadManager.swift:514)
+- `var retiredIDs: Set<String>` (Backend/Library/OfflineDownloadManager.swift:515)
+
+### OfflineDownloadManager.DownloadBatchWrites.PendingRepair (struct)
 
 Declared: `Backend/Library/OfflineDownloadManager.swift:507`
 
@@ -532,22 +543,11 @@ Used by: no other file.
 
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
-- `var repairs: [PendingRepair]` (Backend/Library/OfflineDownloadManager.swift:515)
-- `var retiredIDs: Set<String>` (Backend/Library/OfflineDownloadManager.swift:516)
-
-### OfflineDownloadManager.DownloadBatchWrites.PendingRepair (struct)
-
-Declared: `Backend/Library/OfflineDownloadManager.swift:508`
-
-Used by: no other file.
-
-Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.JobProgress, OfflineDownloadManager.PendingBatch, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
-
-- `let savedURL: URL` (Backend/Library/OfflineDownloadManager.swift:509)
-- `let cleanTitle: String` (Backend/Library/OfflineDownloadManager.swift:510)
-- `let item: MediaItem` (Backend/Library/OfflineDownloadManager.swift:511)
-- `let repairedAlbum: String?` (Backend/Library/OfflineDownloadManager.swift:512)
-- `let repairedArt: URL?` (Backend/Library/OfflineDownloadManager.swift:513)
+- `let savedURL: URL` (Backend/Library/OfflineDownloadManager.swift:508)
+- `let cleanTitle: String` (Backend/Library/OfflineDownloadManager.swift:509)
+- `let item: MediaItem` (Backend/Library/OfflineDownloadManager.swift:510)
+- `let repairedAlbum: String?` (Backend/Library/OfflineDownloadManager.swift:511)
+- `let repairedArt: URL?` (Backend/Library/OfflineDownloadManager.swift:512)
 
 ### OfflineDownloadManager.JobProgress (struct)
 
@@ -560,23 +560,22 @@ Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, Database
 - `var progress: Double` (Backend/Library/OfflineDownloadManager.swift:28)
 - `var isCompleted: Bool` (Backend/Library/OfflineDownloadManager.swift:29)
 - `var localURL: URL?` (Backend/Library/OfflineDownloadManager.swift:30)
-- `var error: String?` (Backend/Library/OfflineDownloadManager.swift:31)
-- `var failure: DownloadFailure?` (Backend/Library/OfflineDownloadManager.swift:32)
+- `var failure: DownloadFailure?` (Backend/Library/OfflineDownloadManager.swift:31)
 
 ### OfflineDownloadManager.PendingBatch (struct)
 
-Declared: `Backend/Library/OfflineDownloadManager.swift:521`
+Declared: `Backend/Library/OfflineDownloadManager.swift:520`
 
 Used by: no other file.
 
 Uses: AlbumEditionKey, AutoLibraryDownloader, BatchStatusLines, Covers, DatabaseStore, DatabaseStore.StoredEntry, DatabaseStore.TagOverride, DownloadDestination, DownloadFailure, DownloadNames, DownloadPlan, DownloadReuse, DownloadedVideos, FavoriteMove, FileDefaults, HostedSheet, LibraryState, LibraryTwin, LocalAlbum, Locked, LyricsService, MediaItem, MediaLibrary, ModSettings, ModuleRegistry, ModuleRoles, ModulesView, MusicBackend, NetworkPath, OfflineDownloadManager.DownloadBatchWrites, OfflineDownloadManager.DownloadBatchWrites.PendingRepair, OfflineDownloadManager.JobProgress, PreloadStore, RangedDownload, SameRecording, SavedFile, SavedMoveLog, StreamAssetLoader, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
-- `let id: UUID` (Backend/Library/OfflineDownloadManager.swift:522)
-- `let label: String` (Backend/Library/OfflineDownloadManager.swift:523)
-- `let items: [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:524)
-- `var automatic: Bool?` (Backend/Library/OfflineDownloadManager.swift:525)
-- `var attempts: Int?` (Backend/Library/OfflineDownloadManager.swift:526)
-- `var favorites: Bool?` (Backend/Library/OfflineDownloadManager.swift:527)
+- `let id: UUID` (Backend/Library/OfflineDownloadManager.swift:521)
+- `let label: String` (Backend/Library/OfflineDownloadManager.swift:522)
+- `let items: [MediaItem]` (Backend/Library/OfflineDownloadManager.swift:523)
+- `var automatic: Bool?` (Backend/Library/OfflineDownloadManager.swift:524)
+- `var attempts: Int?` (Backend/Library/OfflineDownloadManager.swift:525)
+- `var favorites: Bool?` (Backend/Library/OfflineDownloadManager.swift:526)
 
 ### PlayHistoryStore (class)
 
@@ -862,7 +861,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:7`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:525`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:524`
 
 ### byteSize (2 types)
 
@@ -878,7 +877,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:617`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:616`
 
 ### clear (5 types)
 
@@ -925,14 +924,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (4 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:85`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:305`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:304`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### downloadSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:90`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:674`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:673`
 
 ### duration (12 types)
 
@@ -969,14 +968,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
-### error (5 types)
-
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
-- FMResponse: `Backend/LastFM/LastFMClient.swift:199`
-- Notice: `Core/Shared/Notice.swift:20`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
-- SafeLog: `Core/Support/SafeLog.swift:4`
-
 ### failed (6 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
@@ -986,18 +977,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 
-### failure (4 types)
+### failure (5 types)
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:84`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:40`
 - CleanRun: `Core/Clean/CleanRun.swift:106`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
+- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
+- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 
 ### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:527`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -1095,7 +1087,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isDownloading (2 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:668`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:667`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:23`
 
 ### isRunning (3 types)
@@ -1121,7 +1113,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:511`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:510`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -1143,7 +1135,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:524`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:523`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -1155,7 +1147,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### jobs (2 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:179`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:35`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:34`
 
 ### label (25 types)
 
@@ -1173,7 +1165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:523`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:522`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -1210,7 +1202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### localURL (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:122`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:121`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:30`
 - StreamAssetLoader: `Backend/Playback/StreamAssetLoader.swift:44`
 
@@ -1318,7 +1310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### rebased (3 types)
 
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:81`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:80`
 - SongCover: `Core/Artwork/SongCover.swift:72`
 - SongKey: `Core/Library/SongKey.swift:41`
 
@@ -1380,7 +1372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remoteIDs (2 types)
 
 - MediaItem: `Core/Models/MusicModels.swift:147`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:174`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:173`
 
 ### remove (14 types)
 
@@ -1538,7 +1530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:63`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:87`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:36`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
 - LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
@@ -1560,7 +1552,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:278`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:277`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -1635,7 +1627,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### twinSong (2 types)
 
 - AlbumDownloads: `Backend/Downloads/DownloadsForOthers.swift:9`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:273`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:272`
 
 ### version (15 types)
 

@@ -168,12 +168,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:113`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:112`
 
-### error (5 types)
+### error (3 types)
 
-- DownloadJobSnapshot: `Core/Downloads/AlbumDownloadSummary.swift:13`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:199`
 - Notice: `Core/Shared/Notice.swift:20`
-- OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:31`
 - SafeLog: `Core/Support/SafeLog.swift:4`
 
 ### expectsCover (2 types)
