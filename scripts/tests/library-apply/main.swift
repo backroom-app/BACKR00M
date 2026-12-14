@@ -608,6 +608,42 @@ final class FileCalls: @unchecked Sendable {
     let version = state.contentVersion
     state.apply(.catalogCover(file: cover, where: { $0.albumTitle == "None" }))
     expect(state.contentVersion == version, "a catalog cover no song takes changes nothing shown")
+
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("removal-\(UUID().uuidString)")
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    defer { try? FileManager.default.removeItem(at: folder) }
+    func file(_ id: String, onPhone: Bool) -> MediaItem {
+        let url = folder.appendingPathComponent("\(id).m4a")
+        if onPhone { _ = FileManager.default.createFile(atPath: url.path, contents: Data()) }
+        return MediaItem(id: id, title: id, artistName: "Artist", albumTitle: "Gone", albumArtistName: nil, duration: nil, artworkURL: nil,
+                         source: .localFile(fileURL: url), trackNumber: 1)
+    }
+    let streamed = MediaItem(id: "stream", title: "stream", artistName: "Artist", albumTitle: "Gone", albumArtistName: nil, duration: nil,
+                           artworkURL: nil, source: .moduleTrack(moduleID: "m", trackID: "stream"))
+    let gone = LocalAlbum(id: "album.gone", title: "Gone", artistName: "Artist", artworkURL: nil,
+                          tracks: [file("on", onPhone: true), file("off", onPhone: false), streamed])
+    let saved = LocalAlbum(id: "album.saved", title: "Saved", artistName: "Artist", artworkURL: nil, tracks: [file("away", onPhone: false), streamed])
+    let kept = LocalAlbum(id: "album.kept", title: "Kept", artistName: "Artist", artworkURL: nil, tracks: [file("stays", onPhone: true)])
+    state.apply(.albums([gone, saved, kept]))
+    let removal = LibraryState.removal(of: gone)
+    expect(removal.archivesFiles && removal.files.map { $0.id } == ["on"], "an album's removal moves only its song files on the phone: \(removal.files.map { $0.id })")
+    expect(!LibraryState.removal(of: saved).archivesFiles, "an album with no file on the phone archives nothing")
+    AlbumDownloads.forgotten = []
+    AlbumDownloads.cancelled = []
+    EmptiedFolderPrompt.shared.offered = []
+    calls.archived = []
+    expect(state.remove(gone, as: removal), "removing an album whose files move succeeds")
+    expect(calls.archived == ["on"], "removal archives the files it was shown, through the one archive: \(calls.archived)")
+    expect(AlbumDownloads.forgotten.count == 1 && AlbumDownloads.forgotten[0].ids == ["on", "off", "stream"] && AlbumDownloads.forgotten[0].moved == ["on.m4a"],
+           "removal forgets the album's downloads once, through the downloads door, with the moved files: \(AlbumDownloads.forgotten)")
+    expect(AlbumDownloads.cancelled == [["off", "on", "stream"]], "removal deletes the album's rows through apply: \(AlbumDownloads.cancelled)")
+    expect(state.remove(saved, as: LibraryState.removal(of: saved)), "an album with no file on the phone is only forgotten")
+    expect(AlbumDownloads.forgotten.count == 1 && calls.archived == ["on"] && AlbumDownloads.cancelled.last == ["away", "stream"],
+           "forgetting an album with no file deletes its rows, archives nothing and forgets no download: \(AlbumDownloads.cancelled)")
+    let stale = LibraryState.removal(of: kept)
+    expect(!state.remove(kept, as: stale), "files that did not move between the question and the tap remove nothing")
+    expect(state.album("album.kept") != nil && AlbumDownloads.forgotten.count == 1 && AlbumDownloads.cancelled.count == 2,
+           "an album whose files did not move stays, with its rows and downloads")
 }
 
 final class RowCalls: @unchecked Sendable {
@@ -718,6 +754,7 @@ final class ArchiveCalls: @unchecked Sendable {
     var imported: [String] = []
     var rescans = 0
     var asked: [String] = []
+    var albumTitle: String?
 }
 
 @MainActor func runArchiveDoors() async {
@@ -732,7 +769,9 @@ final class ArchiveCalls: @unchecked Sendable {
         archived: { [newest] },
         archivedInfo: { file in
             calls.asked.append(file.lastPathComponent)
-            return file.lastPathComponent == "b.m4a" ? saved : nil
+            var found = saved
+            found.albumTitle = calls.albumTitle
+            return file.lastPathComponent == "b.m4a" ? found : nil
         },
         restoreArchived: { urls in calls.restored.append(urls.map(\.lastPathComponent)) },
         deleteArchived: { urls in calls.deleted.append(urls.map(\.lastPathComponent)) },
@@ -757,7 +796,18 @@ final class ArchiveCalls: @unchecked Sendable {
     let two = URL(fileURLWithPath: "/Archive/b.m4a")
 
     expect(await state.archivedFiles() == [newest], "the archive list comes from the one disk answer")
-    expect(await state.archivedInfo(two)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+    expect(await state.archivedSong(newest)?.id == "saved" && calls.asked == ["b.m4a"], "an archived file's details are asked for that file only")
+    expect(await state.archivedSong(newest)?.artworkURL == nil, "an archived song with no cover and no library match has none")
+    func held(_ id: String, title: String, album: String, cover: String) -> LocalAlbum {
+        let song = MediaItem(id: id, title: title, artistName: "A", albumTitle: album, albumArtistName: nil, duration: nil,
+                             artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Documents/\(id).m4a")))
+        return LocalAlbum(id: "album.\(id)", title: album, artistName: "A", artworkURL: URL(fileURLWithPath: cover), tracks: [song])
+    }
+    state.apply(.albums([held("t", title: "Saved", album: "Other", cover: "/c/title.jpg")]))
+    expect(await state.archivedSong(newest)?.artworkURL?.lastPathComponent == "title.jpg", "a missing cover takes the cover of the library album holding the same song")
+    calls.albumTitle = "Hits"
+    state.apply(.albums([held("t", title: "Saved", album: "Other", cover: "/c/title.jpg"), held("k", title: "Else", album: "Hits", cover: "/c/key.jpg")]))
+    expect(await state.archivedSong(newest)?.artworkURL?.lastPathComponent == "key.jpg", "the library album with the same album key gives its cover first")
 
     Activity.notes = []
     state.apply(.archiveRestored([one, two]))

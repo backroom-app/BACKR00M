@@ -467,14 +467,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:10`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:5`
 
-### forget (6 types)
+### forget (8 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:112`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:47`
 
 ### header (4 types)
 
@@ -501,7 +503,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryState.swift:778`
-- LibraryState: `Backend/State/LibraryState.swift:809`
+- LibraryState: `Backend/State/LibraryState.swift:815`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -672,11 +674,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
-### remove (14 types)
+### remove (15 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- LibraryState: `Backend/State/LibraryState.swift:910`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`

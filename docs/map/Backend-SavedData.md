@@ -305,11 +305,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppDataFile: `Backend/SavedData/AppDataRegistry.swift:4`
 - SavedFile: `Backend/SavedData/SavedFile.swift:255`
 
-### remove (14 types)
+### remove (15 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- LibraryState: `Backend/State/LibraryState.swift:910`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`

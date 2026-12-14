@@ -163,14 +163,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:156`
 - SocialFriends: `Backend/Create/SocialFriends.swift:227`
 
-### forget (6 types)
+### forget (8 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:112`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- OwnCopies: `Backend/Downloads/OwnCopies.swift:47`
 
 ### hex (2 types)
 

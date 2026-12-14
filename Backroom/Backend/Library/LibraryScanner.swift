@@ -79,10 +79,6 @@ enum LibraryScanner {
             .map(\.lastPathComponent)
     }
 
-    static func albumHasLocalFiles(_ tracks: [MediaItem]) -> Bool {
-        tracks.contains { $0.localFileURL.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
-    }
-
     static func archiveAlbum(tracks: [MediaItem]) -> LibraryArchive {
         var moved: [MediaItem] = []
         var emptiedFolders: [EmptiedFolder] = []

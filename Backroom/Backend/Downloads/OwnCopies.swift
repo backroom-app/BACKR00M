@@ -44,24 +44,13 @@ enum OwnCopies {
         LibraryState.shared.apply(.addedToLibrary(retired))
     }
 
-    static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool {
-        var ids = album.tracks.map(\.id)
-        for item in files {
-            if let path = item.localFileURL?.path {
-                ids.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: path))
-            }
+    static func forget(ids: [String], moved: [URL]) {
+        var all = ids
+        for file in moved {
+            all.append(contentsOf: OfflineDownloadManager.remoteIDs(forLocalPath: file.path))
         }
-        let archived = LibraryState.shared.archive(files)
-        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
-        guard !archived.moved.isEmpty else { return false }
-        for id in ids { OfflineDownloadManager.forgetDownload(remoteID: id) }
-        for item in archived.moved {
-            if let path = item.localFileURL?.path {
-                OfflineDownloadManager.forgetDownload(localPath: path)
-            }
-        }
-        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: ids)
-        LibraryState.shared.apply(.albumDeleted(songIDs: Set(album.tracks.map(\.id))))
-        return true
+        for id in all { OfflineDownloadManager.forgetDownload(remoteID: id) }
+        for file in moved { OfflineDownloadManager.forgetDownload(localPath: file.path) }
+        _ = OfflineDownloadManager.takeRetiredStreamRows(matching: all)
     }
 }

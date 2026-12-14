@@ -800,6 +800,12 @@ struct LibraryFiles: Sendable {
     let savedID: @MainActor @Sendable (MediaItem) -> String?
 }
 
+struct AlbumRemoval: Sendable {
+    let files: [MediaItem]
+    var archivesFiles: Bool { !files.isEmpty }
+    fileprivate init(files: [MediaItem]) { self.files = files }
+}
+
 struct LibraryDuplicatePairs {
     let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
     let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
@@ -872,8 +878,47 @@ extension LibraryState {
         await writer.files.archived()
     }
 
-    func archivedInfo(_ url: URL) async -> MediaItem? {
-        await writer.files.archivedInfo(url)
+    func archivedSong(_ file: ArchivedSong) async -> MediaItem? {
+        guard var item = await writer.files.archivedInfo(file.url) else { return nil }
+        if item.artworkURL.map({ !FileManager.default.fileExists(atPath: $0.path) }) ?? true {
+            item.artworkURL = libraryCover(for: item, stem: file.url.deletingPathExtension().lastPathComponent)
+        }
+        return item
+    }
+
+    private func libraryCover(for item: MediaItem, stem: String) -> URL? {
+        let shown = albumIDs.compactMap { albums[$0] }
+        if let key = Covers.albumKey(for: item),
+           let art = shown.first(where: { album in album.tracks.contains { Covers.albumKey(for: $0) == key } })?.artworkURL {
+            return art
+        }
+        return shown.first { album in
+            album.tracks.contains {
+                ArchiveTitle.isSameSong(libraryTitle: $0.title, libraryArtist: $0.artistName, fileStem: stem,
+                                        savedTitle: item.title, savedArtist: item.artistName)
+            }
+        }?.artworkURL
+    }
+
+    nonisolated static func removal(of album: LocalAlbum) -> AlbumRemoval {
+        AlbumRemoval(files: album.tracks.filter {
+            if case .localFile(let url) = $0.source, FileManager.default.fileExists(atPath: url.path) { return true }
+            return false
+        })
+    }
+
+    func remove(_ album: LocalAlbum, as shown: AlbumRemoval) -> Bool {
+        let ids = album.tracks.map(\.id)
+        guard shown.archivesFiles else {
+            apply(.albumDeleted(songIDs: Set(ids)))
+            return true
+        }
+        let archived = archive(shown.files)
+        EmptiedFolderPrompt.shared.offer(archived.emptiedFolders)
+        guard !archived.moved.isEmpty else { return false }
+        AlbumDownloads.forget(ids: ids, moved: archived.moved.compactMap(\.localFileURL))
+        apply(.albumDeleted(songIDs: Set(ids)))
+        return true
     }
 
     @discardableResult

@@ -550,8 +550,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreKey: `Backend/Store/Cache.swift:4`
 - String: `Backend/Store/Cache.swift:8`
 
-### files (2 types)
+### files (3 types)
 
+- AlbumRemoval: `Backend/State/LibraryState.swift:804`
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
 - LibraryWriter: `Backend/State/LibraryState.swift:90`
 
