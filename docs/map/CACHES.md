@@ -63,8 +63,8 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | `unreadable` | `Backend/Library/CoverColors.swift:25` | never tried again until forgotten (`found`, `forgetAll`) |
 | `twinMisses` | `Backend/Library/OfflineDownloadManager.swift:249` | never tried again until forgotten (`found`, `forgetAll`) |
 | `noSyncedLyricsIDs` | `Backend/Lyrics/LyricLockScreenService.swift:13` | never tried again until forgotten (`found`, `forgetAll`) |
-| `cacheTries` | `Backend/Playback/PlaybackCoordinator.swift:88` | never tried again until forgotten (`found`, `forgetAll`); the first 2 misses wait nothing |
-| `cacheRefused` | `Backend/Playback/PlaybackCoordinator.swift:89` | never tried again until forgotten (`found`, `forgetAll`) |
+| `cacheTries` | `Backend/Playback/PlaybackCoordinator.swift:89` | never tried again until forgotten (`found`, `forgetAll`); the first 2 misses wait nothing |
+| `cacheRefused` | `Backend/Playback/PlaybackCoordinator.swift:90` | never tried again until forgotten (`found`, `forgetAll`) |
 | `coverMisses` | `Backend/Search/AlbumFactsStore.swift:67` | waits 30 seconds after a miss, doubling up to 15 minutes |
 | `factsMisses` | `Backend/Search/AlbumFactsStore.swift:136` | waits 30 seconds after a miss, doubling up to 15 minutes |
 | `bench()` | `Backend/Search/SearchProvider.swift:50` | waits 1 minute after a miss; the first 2 misses wait nothing; the count starts again once a wait is served |

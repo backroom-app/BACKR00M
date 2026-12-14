@@ -310,7 +310,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
 - TileGridView: `Views/Shared/StatsLook.swift:145`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:110`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:119`
 
 ### link (8 types)
 
@@ -323,9 +323,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:216`
 
-### place (9 types)
+### place (10 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
+- HomeScrollFade: `Views/Library/LibraryView.swift:113`
 - PictureBoxRow: `Views/Shared/ArtworkView.swift:20`
 - SessionCalendar: `Core/History/ListeningSession.swift:231`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:105`
