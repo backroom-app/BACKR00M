@@ -279,7 +279,6 @@ struct LibraryAlbumCell: View {
 struct LibraryAlbumLabels: View {
     let album: LocalAlbum
     let labelScale: CGFloat
-    @ObservedObject private var downloader = OfflineDownloadManager.shared
 
     var body: some View {
                 HStack(alignment: .top, spacing: 0) {
