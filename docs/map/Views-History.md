@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (26), Views-Shared (25), Core-Shared (16), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (26), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -52,7 +52,7 @@ Declared: `Views/History/HistorySessionPlays.swift:3`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Control, Design.Space, Design.Stats, HistorySessionPlays, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
 
 - `static let shared` (Views/History/HistorySessionPlays.swift:4)
 - `var range: DateInterval?` (Views/History/HistorySessionPlays.swift:5)
@@ -73,7 +73,7 @@ Declared: `Views/History/HistorySessionPlays.swift:8`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: ArtworkView, Design, Design.Control, Design.Page, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
+Uses: ArtworkView, Design, Design.Control, Design.Space, Design.Stats, HistoryJump, HistoryStore, HistoryText, ModSettings, MusicBackend, Notice, Palette, PlayHistory, PlayHistoryEntry, PlaySession, PlaySessions, PlaySessions.Listing, SessionDetailView, SessionFilters, SessionFolds, SessionHeader, SessionRecorder, SessionTracker, TrailingSwipeMarker.View
 
 - `let row: (PlayHistoryEntry) -> Row` (Views/History/HistorySessionPlays.swift:9)
 - `var body: some View` (Views/History/HistorySessionPlays.swift:36)
@@ -517,11 +517,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 
-### items (15 types)
+### items (16 types)
 
 - AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
@@ -604,7 +605,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:27`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:31`
 
 ### oldName (2 types)
 

@@ -5,26 +5,44 @@ struct ExportifyImportSheet: View {
     let site: WebImportSite
     let onLists: ([ImportedList]) -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var batches: [[ImportedList]] = []
+
+    private var merged: [ImportedList] { ImportBatch.merge(batches) }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                Text(site.note)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, Design.Space.l)
-                    .padding(.bottom, Design.Space.s)
-                ExportifyWebView(address: site.address) { data, name in
-                    Task {
-                        let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
-                        guard !lists.isEmpty else {
-                            Toast.show("Couldn't find any songs in that file.")
-                            return
+            SheetBottomStack {
+                VStack(spacing: 0) {
+                    Text([site.note, site.tip].compactMap { $0 }.joined(separator: " "))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, Design.Space.l)
+                        .padding(.bottom, Design.Space.s)
+                    ExportifyWebView(address: site.address) { data, name in
+                        Task {
+                            let lists = await Work.background(.userInitiated) { ImportCapture.lists(data, fileName: name) }
+                            guard !lists.isEmpty else {
+                                Toast.show("Couldn't find any songs in that file.")
+                                return
+                            }
+                            if site == .exportify {
+                                dismiss()
+                                onLists(lists)
+                            } else {
+                                batches.append(lists)
+                            }
                         }
-                        dismiss()
-                        onLists(lists)
                     }
+                }
+            } footer: {
+                if !batches.isEmpty {
+                    let count = ImportBatch.songCount(merged)
+                    Button(count == 1 ? "Import 1 song" : "Import \(count) songs") {
+                        dismiss()
+                        onLists(merged)
+                    }
+                    .buttonStyle(.glassPill)
                 }
             }
             .navigationTitle(site.title)

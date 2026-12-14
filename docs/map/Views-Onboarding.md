@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 112 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (19), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
+Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
 Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (5), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
 
@@ -20,7 +20,7 @@ Declared: `Views/Onboarding/Tour.swift:11`
 
 Used by 11 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Debug/ScreenFacts+Current.swift` 1, `Views/Library/LibraryJump.swift` 2, `Views/Library/LibraryView.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/Toast.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1
 
-Uses: AppTab, Design, Design.Onboarding, Design.Page, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TourStep, TrailingSwipeMarker.View
+Uses: AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TourStep, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Onboarding/Tour.swift:12)
 - `var tab: AppTab` (Views/Onboarding/Tour.swift:13)
@@ -67,7 +67,7 @@ Declared: `Views/Onboarding/OnboardingView.swift:377`
 
 Used by 1 files: `App/BackroomApp.swift` 2
 
-Uses: Design, Design.Onboarding, Design.Page, Design.Space, FileDefaults, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, OnboardingView, TermsAcceptance, TrailingSwipeMarker.View
+Uses: Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, OnboardingView, TermsAcceptance, TrailingSwipeMarker.View
 
 - `static var shouldShow: Bool` (Views/Onboarding/OnboardingView.swift:378)
 - `var onFinish: () -> Void` (Views/Onboarding/OnboardingView.swift:387)
@@ -79,7 +79,7 @@ Declared: `Views/Onboarding/OnboardingView.swift:429`
 
 Used by 1 files: `Views/Create/CreateView.swift` 1
 
-Uses: Design, Design.Onboarding, Design.Page, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalDoc, LegalDocView, OnboardingView, TermsAcceptance, TrailingSwipeMarker.View
+Uses: Design, Design.Onboarding, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalDoc, LegalDocView, OnboardingView, TermsAcceptance, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Onboarding/OnboardingView.swift:432)
 
@@ -220,7 +220,7 @@ Declared: `Views/Onboarding/OnboardingView.swift:6`
 
 Used by 1 files: `App/BackroomApp.swift` 1
 
-Uses: Design, Design.Onboarding, Design.Page, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, TermsAcceptance, TrailingSwipeMarker.View
+Uses: Design, Design.Onboarding, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, TermsAcceptance, TrailingSwipeMarker.View
 
 - `static let completedKey` (Views/Onboarding/OnboardingView.swift:7)
 - `static var shouldShow: Bool` (Views/Onboarding/OnboardingView.swift:9)
@@ -272,7 +272,7 @@ Declared: `Views/Onboarding/OnboardingView.swift:368`
 
 Used by: no other file.
 
-Uses: Design, Design.Onboarding, Design.Page, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, OnboardingView, TrailingSwipeMarker.View
+Uses: Design, Design.Onboarding, Design.Space, FileDefaults, FirstLaunchView, LaunchHooks, LegalAgreementText, LegalDoc, LegalDocView, OnboardingView, TrailingSwipeMarker.View
 
 - `static let key` (Views/Onboarding/OnboardingView.swift:369)
 - `static let currentVersion` (Views/Onboarding/OnboardingView.swift:370)
@@ -322,7 +322,7 @@ Declared: `Views/Onboarding/Tour.swift:80`
 
 Used by 1 files: `App/BackroomApp.swift` 3
 
-Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Page, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourOverlay, TourStep, TrailingSwipeMarker.View
+Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourOverlay, TourStep, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Onboarding/Tour.swift:81)
 - `private(set) var steps: [TourStep]` (Views/Onboarding/Tour.swift:83)
@@ -344,7 +344,7 @@ Declared: `Views/Onboarding/Tour.swift:189`
 
 Used by: no other file.
 
-Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Page, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourStep, TrailingSwipeMarker.View
+Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourStep, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Onboarding/Tour.swift:192)
 
@@ -354,7 +354,7 @@ Declared: `Views/Onboarding/Tour.swift:30`; extended: `Views/Onboarding/Tour.swi
 
 Used by: no other file.
 
-Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Page, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TrailingSwipeMarker.View
+Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TrailingSwipeMarker.View
 
 - `let id` (Views/Onboarding/Tour.swift:31)
 - `var symbol: String` (Views/Onboarding/Tour.swift:32)
@@ -567,8 +567,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TourStep: `Views/Onboarding/Tour.swift:34`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
-### next (6 types)
+### next (7 types)
 
+- DeezerProfile.Page: `Core/Import/ImportBatch.swift:33`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:87`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:34`
 - NewestAnswer: `Core/Work/Newest.swift:15`
@@ -650,7 +651,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:63`
+- ImportService: `Core/Import/LibraryImportFile.swift:67`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
 ### symbol (3 types)

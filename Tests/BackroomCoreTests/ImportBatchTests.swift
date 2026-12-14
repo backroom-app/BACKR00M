@@ -42,6 +42,12 @@ struct ImportBatchTests {
         #expect(DeezerProfile.userID("https://www.deezer.com/en/playlist/99") == nil)
     }
 
+    @Test func deezerStepsOfferTheProfileLink() {
+        #expect(ImportService.deezer.readsDeezerProfile && !ImportService.tidal.readsDeezerProfile)
+        #expect(ImportService.deezer.steps.first?.contains("Paste Profile Link") == true)
+        #expect(WebImportSite.tuneMyMusic.tip?.contains("500") == true && WebImportSite.exportify.tip == nil)
+    }
+
     @Test func deezerPages() {
         let playlists = #"{"data":[{"id":11,"title":"Gym","nb_tracks":3},{"id":12,"title":"","nb_tracks":1},{"title":"x"}],"next":"https://api.deezer.com/user/2529/playlists?index=25"}"#
         let page = DeezerProfile.playlists(Data(playlists.utf8))

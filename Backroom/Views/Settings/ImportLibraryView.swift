@@ -84,6 +84,10 @@ private struct ImportServiceView: View {
                         Button("Import from \(service.rawValue)") { showWebSite = true }
                             .buttonStyle(.universal)
                     }
+                    if service.readsDeezerProfile {
+                        Button("Paste Profile Link") { importDeezer() }
+                            .buttonStyle(.universal)
+                    }
                     if service.readsLink {
                         Button("Paste Playlist Link") { importLink() }
                             .buttonStyle(.universal)
@@ -110,6 +114,23 @@ private struct ImportServiceView: View {
             reading = false
             guard let lists else {
                 Toast.show("Allow Backroom to see your Music library in iOS Settings › Apps › Backroom.")
+                return
+            }
+            importer.start(lists)
+        }
+    }
+
+    private func importDeezer() {
+        guard let id = UIPasteboard.general.string.flatMap(DeezerProfile.userID) else {
+            Toast.show("Copy your Deezer profile link first (Profile › Share › Copy Link).")
+            return
+        }
+        reading = true
+        Task {
+            let lists = await DeezerClient.profile(id)
+            reading = false
+            guard let lists else {
+                Toast.show("Couldn't read that profile. Only public playlists can be read.")
                 return
             }
             importer.start(lists)

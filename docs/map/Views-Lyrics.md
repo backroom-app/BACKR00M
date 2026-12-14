@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Lyrics`: 3 files, 6 types, 20 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (11), Views-Shared (9), Backend-Lyrics (5), Views-Onboarding (5), Core-Models (3), Debug (2), Views-NowPlaying (2), Backend-Playback (1), Backend-Search (1), Core-Search (1), Views-Album (1).
+Uses types from: Core-Shared (10), Views-Shared (9), Backend-Lyrics (5), Views-Onboarding (5), Core-Models (3), Debug (2), Views-NowPlaying (2), Backend-Playback (1), Backend-Search (1), Core-Search (1), Views-Album (1).
 
 Its types are used from: Views-MCUIHost (1), Views-NowPlaying (1).
 
@@ -33,7 +33,7 @@ Declared: `Views/Lyrics/LyricsPopovers.swift:89`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: Design, Design.Page, Design.Space, Design.TextSize, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningContent, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
+Uses: Design, Design.Space, Design.TextSize, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningContent, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
 
 - `let url: URL` (Views/Lyrics/LyricsPopovers.swift:90)
 - `var body: some View` (Views/Lyrics/LyricsPopovers.swift:93)
@@ -44,7 +44,7 @@ Declared: `Views/Lyrics/LyricsPopovers.swift:102`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: Design, Design.Page, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricsService, MeaningContent, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
+Uses: Design, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricsService, MeaningContent, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
 
 - `let trackID: String` (Views/Lyrics/LyricsPopovers.swift:103)
 - `var offset: TimeInterval` (Views/Lyrics/LyricsPopovers.swift:104)
@@ -70,7 +70,7 @@ Declared: `Views/Lyrics/LyricsPopovers.swift:78`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: Design, Design.Page, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
+Uses: Design, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningSheet, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
 
 - `let meaning: String` (Views/Lyrics/LyricsPopovers.swift:79)
 - `var body: some View` (Views/Lyrics/LyricsPopovers.swift:81)
@@ -81,7 +81,7 @@ Declared: `Views/Lyrics/LyricsPopovers.swift:3`
 
 Used by 1 files: `Views/Lyrics/LyricsPane.swift` 1
 
-Uses: Design, Design.Page, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningContent, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
+Uses: Design, Design.Space, Design.TextSize, GeniusButton, ListFadeMask, LyricOffsetPopoverView, LyricsService, MeaningContent, PagerProgress, PopoverStepButtonStyle, SheetBottomStack, SwipePager, TrailingSwipeMarker.View
 
 - `let texts: [String]` (Views/Lyrics/LyricsPopovers.swift:4)
 - `let geniusURL: URL?` (Views/Lyrics/LyricsPopovers.swift:5)

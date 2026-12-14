@@ -1,17 +1,28 @@
 # Backend-Import
 
-Folder `Backroom/Backend/Import`: 2 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Import`: 3 files, 5 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (6), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (8), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
-Its types are used from: Views-Settings (2), Views-Search (1).
+Its types are used from: Views-Settings (3), Views-Search (1).
 
 ## Files
 
+- `Backend/Import/DeezerClient.swift`: DeezerClient
 - `Backend/Import/ImportAppIcons.swift`: ImportAppIcons
 - `Backend/Import/LibraryImporter.swift`: LibraryImporter, LibraryImporter.Phase, LibraryImporter.Summary
 
 ## Types
+
+### DeezerClient (enum)
+
+Declared: `Backend/Import/DeezerClient.swift:3`
+
+Used by 1 files: `Views/Settings/ImportLibraryView.swift` 1
+
+Uses: DeezerProfile, ImportedList
+
+- `static func profile(_ userID: String) async -> [ImportedList]?` (Backend/Import/DeezerClient.swift:7)
 
 ### ImportAppIcons (class)
 
@@ -80,7 +91,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:107`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:118`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)
@@ -119,6 +130,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
+
+### profile (4 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:11`
+- DeezerClient: `Backend/Import/DeezerClient.swift:7`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:442`
+- SocialSample: `Views/Social/SocialSample.swift:183`
 
 ### resume (4 types)
 
