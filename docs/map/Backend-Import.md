@@ -1,8 +1,8 @@
 # Backend-Import
 
-Folder `Backroom/Backend/Import`: 7 files, 14 types, 30 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Import`: 8 files, 15 types, 32 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (21), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (24), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
 Its types are used from: Views-Settings (8), Views-Search (1).
 
@@ -11,6 +11,7 @@ Its types are used from: Views-Settings (8), Views-Search (1).
 - `Backend/Import/DeezerClient.swift`: DeezerClient
 - `Backend/Import/ImportAppIcons.swift`: ImportAppIcons
 - `Backend/Import/LibraryImporter.swift`: LibraryImporter, LibraryImporter.Phase, LibraryImporter.Summary
+- `Backend/Import/WebSessionImport/DeezerSession.swift`: DeezerSession
 - `Backend/Import/WebSessionImport/SoundCloudSession.swift`: SoundCloudSession, SoundCloudSession.Outcome
 - `Backend/Import/WebSessionImport/SpotifySession.swift`: SpotifySession, SpotifySession.Outcome
 - `Backend/Import/WebSessionImport/TidalSession.swift`: TidalSession, TidalSession.Outcome
@@ -27,6 +28,17 @@ Used by 1 files: `Views/Settings/ImportLibraryView.swift` 1
 Uses: DeezerProfile, ImportedList
 
 - `static func profile(_ userID: String) async -> [ImportedList]?` (Backend/Import/DeezerClient.swift:7)
+
+### DeezerSession (enum)
+
+Declared: `Backend/Import/WebSessionImport/DeezerSession.swift:3`
+
+Used by 1 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 2
+
+Uses: DeezerGateway, ImportedList, ImportedSong, WebSessionImport
+
+- `static func isLoggedIn(_ view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/DeezerSession.swift:28)
+- `static func read(_ view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/DeezerSession.swift:32)
 
 ### ImportAppIcons (class)
 
@@ -143,16 +155,16 @@ Cases: anonymous, lists, failed
 
 Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:23`
 
-Used by 1 files: `Views/Settings/ExportifyImportView.swift` 3
+Used by 2 files: `Backend/Import/WebSessionImport/DeezerSession.swift` 1, `Views/Settings/ExportifyImportView.swift` 3
 
-Uses: ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebViewHandle, YouTubeMusicLibrary, YouTubeMusicSession
+Uses: DeezerSession, ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebViewHandle, YouTubeMusicLibrary, YouTubeMusicSession
 
 - `static let tokenMessage` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:24)
 - `static let soundCloudMessage` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:25)
 - `static func configure(_ configuration: WKWebViewConfiguration, site: WebImportSite, handle: WebViewHandle)` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:95)
 - `static func run(_ script: String, _ arguments: [String: Any], in view: WKWebView) async -> String?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:108)
 - `static func loggedIn(site: WebImportSite, in view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:113)
-- `static func read(site: WebImportSite, in view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120)
+- `static func read(site: WebImportSite, in view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121)
 
 ### WebViewHandle (class)
 
@@ -160,7 +172,7 @@ Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:4`
 
 Used by 1 files: `Views/Settings/ExportifyImportView.swift` 2
 
-Uses: ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebSessionImport, YouTubeMusicLibrary, YouTubeMusicSession
+Uses: DeezerSession, ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebSessionImport, YouTubeMusicLibrary, YouTubeMusicSession
 
 - `weak var view: WKWebView?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:5)
 - `var onToken: ((String) -> Void)?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:6)
@@ -169,14 +181,14 @@ Uses: ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSi
 
 ### YouTubeMusicSession (enum)
 
-Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:128`
+Declared: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:130`
 
 Used by: no other file.
 
-Uses: ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebSessionImport, WebViewHandle, YouTubeMusicLibrary
+Uses: DeezerSession, ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibrary, WebImportSite, WebSessionImport, WebViewHandle, YouTubeMusicLibrary
 
-- `static func isLoggedIn(_ view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:154)
-- `static func read(_ view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176)
+- `static func isLoggedIn(_ view: WKWebView) async -> Bool` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:156)
+- `static func read(_ view: WKWebView, progress: (String) -> Void) async -> [ImportedList]?` (Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178)
 
 ## Same name in several places
 
@@ -197,6 +209,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
+### isLoggedIn (2 types)
+
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:28`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:156`
+
 ### isSignedIn (2 types)
 
 - CreateService: `Backend/Create/CreateService.swift:164`
@@ -205,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:151`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:155`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)
@@ -252,11 +269,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialProfilePage: `Views/Social/SocialProfile.swift:442`
 - SocialSample: `Views/Social/SocialSample.swift:183`
 
-### read (15 types)
+### read (16 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:32`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -266,9 +284,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178`
 
 ### resume (4 types)
 
