@@ -498,7 +498,7 @@ Backroom/Core/Artwork/SongCover.swift	guard let current = library(held.id), curr
 Backroom/Core/Artwork/SongCover.swift	songs.lazy.compactMap(\.artworkURL).first	songs.first?.artworkURL	SongCoverTests	cover rule: a list whose first song has no cover shows none
 Backroom/Core/Artwork/SongCover.swift	let identity = cover.isFileURL ? cover.lastPathComponent : PictureAddress.same(cover).absoluteString	let identity = cover.absoluteString	SongCoverTests	cover rule: one cover at two sizes saves two stills
 Backroom/Core/Artwork/SongCover.swift	return answer.isFileURL ? answer == picture : PictureAddress.same(answer) == picture	return true	SongCoverTests	cover rule: a late answer for another cover is shown
-Backroom/Core/Shared/StoreLookup.swift	return now.timeIntervalSince(miss.at) >= wait(after: miss.count)	return false	CacheMissesTests	cache rule: a missed cover is never tried again until relaunch
+Backroom/Core/Shared/StoreLookup.swift	return now.timeIntervalSince(miss.at) >= wait(after: miss.count)	return now.timeIntervalSince(miss.at) >= .infinity	CacheMissesTests	cache rule: a missed cover is never tried again until relaunch
 Backroom/Core/Shared/StoreLookup.swift	case .doubling: grown = firstWait * pow(2, Double(min(counted - 1, 16)))	case .doubling: grown = firstWait	CacheMissesTests	cache rule: misses in a row do not wait longer
 Backroom/Core/Shared/StoreLookup.swift	misses[key] = nil	misses[key] = misses[key]	CacheMissesTests	cache rule: a found cover keeps its misses
 Backroom/Core/Artwork/SongCover.swift	shown.dimmed = facts.audioGone && shown.art != .none	shown.dimmed = false	SongCoverTests	cover rule: a song whose audio file is gone is not dimmed (owner pick, Dec 12)
@@ -579,3 +579,9 @@ Backroom/Core/Work/Retry.swift	for wait in waits {	for wait in waits.dropLast() 
 Backroom/Core/Shared/Picture.swift	return side / 2	return side / 3	PictureNestTests	rule: Every picture ... is a rounded square (the owner's one exception, Dec 14: a profile picture in a top bar is a circle)
 Backroom/Core/Shared/ChatGap.swift	return previous == fromMe ? gap : gap * 2	return previous == fromMe ? gap : gap	ChatGapTests	chat: a sender change doubles the gap
 Backroom/Core/Shared/ChatGap.swift	guard let previous else { return 0 }	guard let previous else { return gap }	ChatGapTests	chat: the first message has no gap
+Backroom/Core/Shared/LRUCache.swift	evicted.append(victim)	_ = victim	LRUCacheTests	set names the keys it evicted
+Backroom/Core/Shared/LRUCache.swift	evicted = keys.filter { $0 != newest }	evicted = []	LRUCacheTests	a clear-when-full cache names what it dropped
+Backroom/Core/Shared/LRUCache.swift	removed.append(key)	_ = key	LRUCacheTests	removeAll(where:) names what it removed
+Backroom/Core/Artwork/SizePick.swift	if has(size) { return SizePick(size: size, gone: gone) }	return SizePick(size: size, gone: gone)	SizePickTests	a missing size falls through to the next size
+Backroom/Core/Artwork/SizePick.swift	gone.append(size)	_ = size	SizePickTests	missing sizes are named so the index drops them
+Backroom/Core/Artwork/SizePick.swift	first(sizes, next: { $0.max() }, has: has)	first(sizes, next: { $0.min() }, has: has)	SizePickTests	largest tries the biggest size first

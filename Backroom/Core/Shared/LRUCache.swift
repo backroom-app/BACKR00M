@@ -35,18 +35,21 @@ struct LRUCache<Key: Hashable, Value> {
         entries[key]?.value
     }
 
-    mutating func set(_ value: Value, for key: Key, cost: Int = 0) {
+    @discardableResult
+    mutating func set(_ value: Value, for key: Key, cost: Int = 0) -> [Key] {
         clock += 1
         let cost = max(0, cost)
         let added = entries[key]?.added ?? clock
         totalCost += cost - (entries[key]?.cost ?? 0)
         entries[key] = Entry(value: value, used: clock, added: added, cost: cost)
-        trim(keeping: key)
+        return trim(keeping: key)
     }
 
-    mutating func removeValue(forKey key: Key) {
-        guard let gone = entries.removeValue(forKey: key) else { return }
+    @discardableResult
+    mutating func removeValue(forKey key: Key) -> Bool {
+        guard let gone = entries.removeValue(forKey: key) else { return false }
         totalCost -= gone.cost
+        return true
     }
 
     mutating func removeAll() {
@@ -54,34 +57,42 @@ struct LRUCache<Key: Hashable, Value> {
         totalCost = 0
     }
 
-    mutating func removeAll(where shouldRemove: (Key, Value) -> Bool) {
+    @discardableResult
+    mutating func removeAll(where shouldRemove: (Key, Value) -> Bool) -> [Key] {
+        var removed: [Key] = []
         for (key, entry) in entries where shouldRemove(key, entry.value) {
             removeValue(forKey: key)
+            removed.append(key)
         }
+        return removed
     }
 
     private var isOver: Bool {
         entries.count > limit || costLimit.map { totalCost > $0 } == true
     }
 
-    private mutating func trim(keeping newest: Key) {
-        guard isOver else { return }
+    private mutating func trim(keeping newest: Key) -> [Key] {
+        guard isOver else { return [] }
+        var evicted: [Key] = []
         if eviction == .everything {
             let kept = entries[newest]
+            evicted = keys.filter { $0 != newest }
             removeAll()
             if let kept, costLimit.map({ kept.cost <= $0 }) != false {
                 entries[newest] = kept
                 totalCost = kept.cost
             }
-            return
+            return entries[newest] == nil ? evicted + [newest] : evicted
         }
         while isOver, entries.count > 1 {
             let order: (Entry) -> UInt64 = eviction == .leastRecent ? { $0.used } : { $0.added }
-            guard let victim = entries.filter({ $0.key != newest }).min(by: { order($0.value) < order($1.value) })?.key
+            guard let victim = entries.lazy.filter({ $0.key != newest }).min(by: { order($0.value) < order($1.value) })?.key
             else { break }
             removeValue(forKey: victim)
+            evicted.append(victim)
         }
         if isOver { removeValue(forKey: newest) }
+        return entries[newest] == nil ? evicted + [newest] : evicted
     }
 }
 

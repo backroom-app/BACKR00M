@@ -1,10 +1,10 @@
 # Views-Artist
 
-Folder `Backroom/Views/Artist`: 6 files, 17 types, 70 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Artist`: 6 files, 14 types, 55 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (19), Backend-Search (17), Views-Shared (16), Views-Library (9), Core-Search (5), Views-Album (5), Backend-State (4), Core-Artist (4), Backend-Artwork (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Core-Support (2), Debug (2), Core-Album (1), Core-Library (1).
+Uses types from: Core-Shared (19), Backend-Search (17), Views-Shared (16), Views-Library (7), Core-Search (5), Views-Album (5), Backend-State (4), Core-Artist (4), Backend-Artwork (3), Core-Models (3), Backend-Library (2), Backend-Playback (2), Backend-Settings (2), Backend-Store (2), Backend-Work (2), Core-SongState (2), Core-Support (2), Debug (2), Core-Album (1).
 
-Its types are used from: Views-Library (14), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
+Its types are used from: Views-Library (11), Views-Album (3), Views-Stats (3), Views-NowPlaying (2), Views-Search (2), Views-Social (2), Views-Trackers (2), Views-History (1), Views-Shared (1).
 
 ## Files
 
@@ -12,7 +12,7 @@ Its types are used from: Views-Library (14), Views-Album (3), Views-Stats (3), V
 - `Views/Artist/ArtistPhotoView.swift`: ArtistPhotoView
 - `Views/Artist/ArtistSectionHeader.swift`: ArtistEraTitle, ArtistSectionHeader
 - `Views/Artist/ArtistShelves.swift`: ArtistPageView, ArtistSectionStore, ArtistSectionsSheet, OnlineArtist (extension)
-- `Views/Artist/LocalArtistSections.swift`: ArtistAlbumGroup (extension), ArtistSongIndex, ArtistSongIndex.Song, LibraryArtistLookup, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache
+- `Views/Artist/LocalArtistSections.swift`: ArtistAlbumGroup (extension), LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache
 - `Views/Artist/OnlineArtistView.swift`: ArtistMotionHeader, OnlineArtistView
 
 ## Types
@@ -72,7 +72,7 @@ Declared: `Views/Artist/ArtistPhotoView.swift:3`
 
 Used by 12 files: `Views/Album/AlbumArtistsPopover.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialRecapReveal.swift` 2, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
 
-Uses: ArtistPhotoRules, ArtistPhotos, ArtworkView, LibraryListsMemo, LibraryState, TrailingSwipeMarker.View
+Uses: ArtistPhotoRules, ArtistPhotos, ArtworkView, LibraryState, TrailingSwipeMarker.View
 
 - `let name: String` (Views/Artist/ArtistPhotoView.swift:4)
 - `let size: CGFloat` (Views/Artist/ArtistPhotoView.swift:5)
@@ -115,55 +115,13 @@ Uses: ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, Ar
 
 - `var body: some View` (Views/Artist/ArtistShelves.swift:21)
 
-### ArtistSongIndex (struct)
-
-Declared: `Views/Artist/LocalArtistSections.swift:86`
-
-Used by 1 files: `Views/Library/LibraryListsView.swift` 2
-
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
-
-- `init(_ songs: [Song])` (Views/Artist/LocalArtistSections.swift:96)
-- `static func positions(of names: [String]) -> [String: [Int]]` (Views/Artist/LocalArtistSections.swift:111)
-- `func songs(by artist: String, primary: String) -> [Int]` (Views/Artist/LocalArtistSections.swift:123)
-
-### ArtistSongIndex.Song (struct)
-
-Declared: `Views/Artist/LocalArtistSections.swift:87`
-
-Used by: not traced (another type has the same name).
-
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
-
-- `let libraryArtist: String` (Views/Artist/LocalArtistSections.swift:88)
-- `let artistName: String` (Views/Artist/LocalArtistSections.swift:89)
-- `let albumArtistName: String?` (Views/Artist/LocalArtistSections.swift:90)
-
-### LibraryArtistLookup (struct)
-
-Declared: `Views/Artist/LocalArtistSections.swift:128`
-
-Used by 2 files: `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 3
-
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistSongIndex, Covers, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
-
-- `let songs: [MediaItem]` (Views/Artist/LocalArtistSections.swift:129)
-- `let albums: [LocalAlbum]` (Views/Artist/LocalArtistSections.swift:130)
-- `let albumOfSong: [Int]` (Views/Artist/LocalArtistSections.swift:131)
-- `let libraryArtists: [String]` (Views/Artist/LocalArtistSections.swift:132)
-- `let named: [String: [Int]]` (Views/Artist/LocalArtistSections.swift:133)
-- `init(albums: [LocalAlbum], song: (MediaItem) -> MediaItem?)` (Views/Artist/LocalArtistSections.swift:135)
-- `static func make(_ state: LibraryState) -> LibraryArtistLookup` (Views/Artist/LocalArtistSections.swift:154)
-- `func matchIndex() -> ArtistSongIndex` (Views/Artist/LocalArtistSections.swift:158)
-- `func songs(named artist: String) -> [MediaItem]` (Views/Artist/LocalArtistSections.swift:165)
-
 ### LocalArtistSection (struct)
 
 Declared: `Views/Artist/LocalArtistSections.swift:5`
 
 Used by 2 files: `Views/Artist/OnlineArtistView.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1
 
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistSongIndex, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
+Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, LocalArtistSections, LocalArtistSections.AlbumMatch, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
 
 - `let id: String` (Views/Artist/LocalArtistSections.swift:6)
 - `let name: String` (Views/Artist/LocalArtistSections.swift:7)
@@ -180,15 +138,15 @@ Declared: `Views/Artist/LocalArtistSections.swift:16`
 
 Used by 2 files: `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 2
 
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistSongIndex, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
+Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
 
 - `static let unsorted` (Views/Artist/LocalArtistSections.swift:22)
 - `let version: Int` (Views/Artist/LocalArtistSections.swift:24)
 - `let tracks: [MediaItem]` (Views/Artist/LocalArtistSections.swift:25)
 - `let sections: [LocalArtistSection]` (Views/Artist/LocalArtistSections.swift:26)
 - `let albums: [String: AlbumMatch]` (Views/Artist/LocalArtistSections.swift:27)
-- `static func build(artist: String, lookup: LibraryArtistLookup, index: ArtistSongIndex, version: Int) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:29)
-- `func searched(_ text: String) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:47)
+- `static func build(artist: String, found: [(song: MediaItem, album: LocalAlbum)], version: Int) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:29)
+- `func searched(_ text: String) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:45)
 
 ### LocalArtistSections.AlbumMatch (struct)
 
@@ -196,24 +154,24 @@ Declared: `Views/Artist/LocalArtistSections.swift:17`
 
 Used by: no other file.
 
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistSongIndex, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
+Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSectionsCache, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
 
 - `let id: String` (Views/Artist/LocalArtistSections.swift:18)
 - `let group: ArtistAlbumGroup` (Views/Artist/LocalArtistSections.swift:19)
 
 ### LocalArtistSectionsCache (enum)
 
-Declared: `Views/Artist/LocalArtistSections.swift:171`
+Declared: `Views/Artist/LocalArtistSections.swift:85`
 
 Used by 2 files: `Views/Artist/OnlineArtistView.swift` 2, `Views/Library/LocalArtistCatalogView.swift` 3
 
-Uses: AlbumPresentation, ArtistAlbumGroup, ArtistCredits, ArtistSongIndex, Covers, LibraryArtistLookup, LibraryListsMemo, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
+Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, LocalArtistSection, LocalArtistSections, LocalArtistSections.AlbumMatch, MediaItem, OnlineAlbum, Store, StorePolicy, TouchLog, Work
 
-- `static let store` (Views/Artist/LocalArtistSections.swift:172)
-- `static func now(artist: String, state: LibraryState) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:183)
-- `static func peek(artist: String, state: LibraryState) -> LocalArtistSections?` (Views/Artist/LocalArtistSections.swift:196)
-- `static func load(artist: String, state: LibraryState) async -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:200)
-- `static func searched(_ base: LocalArtistSections, artist: String, search: String) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:218)
+- `static let store` (Views/Artist/LocalArtistSections.swift:86)
+- `static func now(artist: String, state: LibraryState) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:97)
+- `static func peek(artist: String, state: LibraryState) -> LocalArtistSections?` (Views/Artist/LocalArtistSections.swift:108)
+- `static func load(artist: String, state: LibraryState) async -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:112)
+- `static func searched(_ base: LocalArtistSections, artist: String, search: String) -> LocalArtistSections` (Views/Artist/LocalArtistSections.swift:129)
 
 ### OnlineArtistView (struct)
 
@@ -282,14 +240,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
-### albumArtistName (5 types)
-
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:90`
-- DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:26`
-- FileTags: `Core/Library/FileTags.swift:7`
-- MediaItem: `Core/Models/MusicModels.swift:27`
-- ModuleTrack: `Backend/Modules/ModuleModels.swift:8`
-
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
@@ -308,8 +258,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
-- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:130`
-- LibraryState: `Backend/State/LibraryState.swift:264`
+- LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
+- LibraryState: `Backend/State/LibraryState.swift:264`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -346,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artistName (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:70`
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:89`
+- ArtistSongIndex.Song: `Backend/State/LibraryArtistIndex.swift:6`
 - ArtistStats: `Core/Stats/PlayStats.swift:54`
 - DatabaseStore.TagOverride: `Backend/Library/DatabaseStore.swift:24`
 - FileTags: `Core/Library/FileTags.swift:5`
@@ -405,12 +355,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 
-### libraryArtist (3 types)
-
-- ArtistSongIndex.Song: `Views/Artist/LocalArtistSections.swift:88`
-- LibraryState: `Backend/State/LibraryStateFiles.swift:4`
-- MediaItem: `Backend/Library/MediaLibrary.swift:64`
-
 ### load (17 types)
 
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:154`
@@ -418,11 +362,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:57`
-- Covers: `Backend/Artwork/Covers.swift:50`
+- Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
-- ImageStore: `Backend/Artwork/ImageStore.swift:247`
+- ImageStore: `Backend/Artwork/ImageStore.swift:211`
 - ImportAppIcons: `Backend/Import/ImportAppIcons.swift:24`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:200`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:112`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
@@ -430,15 +374,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
-
-### make (6 types)
-
-- CleanPrint: `Backend/Clean/CleanAudio.swift:332`
-- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:154`
-- NativeBackdrop: `Views/NowPlaying/NativeBackdrop.swift:41`
-- NowPlayingAnimatedArtwork: `Backend/Artwork/NowPlayingArtwork.swift:64`
-- SongShown: `Core/SongState/SongState.swift:48`
-- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:26`
 
 ### move (6 types)
 
@@ -451,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### now (2 types)
 
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:183`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:97`
 - NowPlayingClose: `Views/Library/LibraryJump.swift:21`
 
 ### order (7 types)
@@ -469,21 +404,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:14`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:183`
 - LRUCache: `Core/Shared/LRUCache.swift:34`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:196`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:108`
 - SearchGenres: `Views/Search/SearchGenres.swift:12`
-- Shelf: `Backend/Store/Cache.swift:299`
-- Store: `Backend/Store/Cache.swift:101`
+- Shelf: `Backend/Store/Cache.swift:341`
+- Store: `Backend/Store/Cache.swift:102`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:19`
-
-### positions (2 types)
-
-- AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:37`
-- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:111`
 
 ### searched (2 types)
 
-- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:47`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:218`
+- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:45`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:129`
 
 ### sections (3 types)
 
@@ -491,7 +421,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:26`
 - SearchService: `Backend/Search/SearchService.swift:17`
 
-### size (22 types)
+### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -500,7 +430,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BigIcon: `Views/Shared/HandIcons.swift:36`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
-- FittedMarquee: `Views/Library/LibraryListsView.swift:370`
+- FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:6`
 - IconBox: `Views/Shared/IconBox.swift:14`
 - InitialLetter: `Core/Shared/InitialLetter.swift:9`
@@ -511,7 +441,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
-- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
+- SizePick: `Core/Artwork/SizePick.swift:4`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -523,15 +454,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSection: `Backend/Models/Models.swift:134`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
-- ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
+- ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:74`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:99`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:30`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`
-- LibraryArtistLookup: `Views/Artist/LocalArtistSections.swift:129`, `Views/Artist/LocalArtistSections.swift:165`
+- LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:265`
+- LibraryState: `Backend/State/LibraryState.swift:265`, `Backend/State/LibraryState.swift:943`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
 - OperationText: `Core/History/OperationText.swift:4`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
@@ -546,7 +477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:67`
 - CreateService: `Backend/Create/CreateService.swift:432`
-- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:172`
+- LocalArtistSectionsCache: `Views/Artist/LocalArtistSections.swift:86`
 
 ### subtitle (18 types)
 
@@ -571,7 +502,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (16 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:661`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`
@@ -590,7 +521,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`

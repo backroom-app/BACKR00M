@@ -35,7 +35,7 @@ final class LibraryPins: ObservableObject {
         switch pin.kind {
         case .album: return state.albums[pin.key] != nil
         case .playlist: return state.playlistNames[pin.key] != nil
-        case .artist: return LibraryListsMemo.shared.artists(state).contains { $0.name == pin.key }
+        case .artist: return state.artists().contains { $0.name == pin.key }
         }
     }
 
@@ -175,7 +175,7 @@ struct ArtistMenu: View {
     private let state = LibraryState.shared
 
     var body: some View {
-        let songs = LibraryListsMemo.shared.artistLookup(state).songs(named: name)
+        let songs = state.songs(byArtist: name)
         let pin = LibraryPin(kind: .artist, key: name)
         Group {
             Button { play(owned: songs, shuffled: false) } label: { Label("Play", icon: "play.fill") }
