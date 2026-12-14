@@ -4,7 +4,11 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 
 ## Opening it
 - A map icon in the toolbar opens a full-screen map with floating Liquid Glass controls.
-- Its top bar: Back, the title, and a "..." menu (not a gear: the gear is only for Settings on the 5 main tabs' top screens). The "..." menu holds the map's own options: colour by Artist/Album, speeding marks on/off with the fixed speed, and the speed-limit packs.
+- Its top bar: Back, the title, and a "..." menu (not a gear: the gear is only for Settings on the 5 main tabs' top screens). The "..." menu holds:
+  - "Colour paths by Artist / Album" (a visual choice, so it lives here).
+  - "Network activity": a plain log of everything the map sent off the phone. For example: "Backroom sent 1 request to <pack server>: downloaded Florida speed limits (12 MB), Dec 14", or "Backroom sent 23 requests to Apple for place names this month". Counts per destination, newest first.
+- Speeding marks are turned on and off only by the switch on the timeline panel.
+- Speed-limit packs are managed automatically in the background (download, refresh, cleanup); the Network activity log is how the user sees them.
 
 ## The path
 - The path is everywhere you went, from the phone's own location (CoreLocation). A VPN doesn't affect it.
@@ -22,7 +26,7 @@ Owner's idea, not built yet. One writer builds it, test-first, on its own branch
 - No music playing: the path still draws from GPS, as a thin grey dashed line ("no music"). It is never filled with the last thing you played, whether the gap is an hour or a month.
 - Overlapping paths: the days being scrubbed to are drawn on top, so a one-off trip stands out from routine routes.
 
-## Speeding marks (a toggle, off by default)
+## Speeding marks (the timeline switch, off by default)
 - Speed comes from GPS (CLLocation.speed), sampled while you move.
 - Speed limit: Apple gives apps no speed limits. Maximum privacy: never send a road or position.
   - When speeding marks are turned on, ask once to download the state's speed-limit pack ("Download Florida's speed limits, about N MB?"). The pack is built ahead of time from OpenStreetMap `maxspeed` plus road type. The server only learns which state was asked for.
