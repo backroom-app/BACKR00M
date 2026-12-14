@@ -82,7 +82,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
-- PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
+- PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
@@ -107,7 +107,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PickListPopover: `Views/Shared/ArrowPopover.swift:46`
 - PictureNest: `Core/Shared/Picture.swift:14`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:25`
-- View: `Views/Shared/ArtworkView.swift:134`, `Views/Shared/ArtworkView.swift:138`
+- View: `Views/Shared/ArtworkView.swift:120`, `Views/Shared/ArtworkView.swift:124`
 
 ### read (10 types)
 

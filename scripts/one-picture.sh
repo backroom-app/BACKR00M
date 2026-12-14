@@ -22,35 +22,14 @@ current=$( (( ${#files} )) && awk '
   line ~ /\.picture\(/ { raw = 0 }
 ' $files | sort -u)
 shared=$root/Views/Shared/ArtworkView.swift
-approved='struct PictureEdge: ViewModifier {
-let side: CGFloat
-var fit: PictureFit = .alone
-@ViewBuilder
-func body(content: Content) -> some View {
-if fit == .cell {
-content
-} else {
-content.glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-}
-}
-}'
-if [[ -f $shared ]]; then
-  edge=$(awk '/^struct PictureEdge/ { on = 1 } on { print } on && /^}/ { exit }' $shared)
-  if [[ $edge != *'.glassEffect('* || $edge == *strokeBorder* || $edge == *LinearGradient* ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	drawn picture edge	PictureEdge is not real Liquid Glass (.glassEffect on the picture, no hand-drawn gradient line)")
-  elif [[ $edge == *'.mask { PictureRim('* ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	glass over picture	PictureEdge lays a glass ring over the picture: put the glass behind it (content.glassEffect), like the Social top-bar picture of Dec 5")
-  elif [[ $edge == *'Color.clear'* || $edge != *'content.glassEffect('* ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	glass warps picture	PictureEdge's glass covers the whole picture and bends it: put the glass behind the picture (content.glassEffect)")
-  elif [[ $(print -r -- "$edge" | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d') != "$approved" ]]; then
-    current=$(print -r -- "$current"; print -r -- "$shared	picture edge is not the approved one	PictureEdge is exactly the glass behind the picture (content.glassEffect with the picture's corner), with nothing laid over it and no drawn line")
-  fi
+if [[ -f $shared ]] && grep -qE 'PictureEdge|glassEffect\(\.clear, in: RoundedRectangle\(cornerRadius: Picture\.corner' $shared; then
+  current=$(print -r -- "$current"; print -r -- "$shared	picture glass edge	pictures have no glass edge (owner, Dec 14: remove the glass edge everywhere): no PictureEdge, no .glassEffect on a picture")
 fi
 if [[ "$mode" == write ]]; then
   print -r -- "$current" > "$baseline"; exit 0
 fi
 new=$(comm -13 <(sort -u "$baseline") <(print -r -- "$current") | grep -v '^$')
 if [[ -n "$new" ]]; then
-  print -r -- "Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with the liquid glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline."
+  print -r -- "Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with no glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline."
   print -r -- "$new"; exit 1
 fi

@@ -175,7 +175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:28`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:355`

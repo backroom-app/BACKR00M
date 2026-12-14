@@ -1,6 +1,7 @@
 #!/bin/zsh
 here=${0:A:h}
-tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT; mkdir -p "$tmpdir"/App/Views/{Library,Stats,Shared,Album}
+tmpdir=$(mktemp -d); trap 'rm -rf "$tmpdir"' EXIT; mkdir -p "$tmpdir"/App/Views/{Library,Stats,Shared,Album,Trackers}
+print -r -- 'TileGridView { Text("t") }' > "$tmpdir/App/Views/Trackers/HomeExploreView.swift"
 print -r -- 'TileGridView { Text("a") }' > "$tmpdir/App/Views/Library/LibraryHome.swift"
 print -r -- 'TileGridView { Text("b") }' > "$tmpdir/App/Views/Stats/RadioView.swift"
 : > "$tmpdir/App/Views/Shared/StatsLook.swift"
@@ -8,6 +9,9 @@ AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null || { prin
 print -r -- 'LazyVGrid(columns: cols) { }' > "$tmpdir/App/Views/Stats/RadioView.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: own grid not caught"; exit 1 }
 print -r -- 'TileGridView { Text("b") }' > "$tmpdir/App/Views/Stats/RadioView.swift"
+print -r -- 'LazyVGrid(columns: trackerColumns) { }' > "$tmpdir/App/Views/Trackers/HomeExploreView.swift"
+AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: Trackers own grid not caught: Trackers uses Library's TileGridView (owner, Dec 14)"; exit 1 }
+print -r -- 'TileGridView { Text("t") }' > "$tmpdir/App/Views/Trackers/HomeExploreView.swift"
 print -r -- '.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }' > "$tmpdir/App/Views/Library/LibraryHome.swift"
 AMR_GUARD_ROOT=$tmpdir "$here/../tile-grid-one-path.sh" App >/dev/null && { print "FAIL: self-measured width not caught"; exit 1 }
 print -r -- 'TileGridView { Text("a") }' > "$tmpdir/App/Views/Library/LibraryHome.swift"
