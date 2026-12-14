@@ -433,6 +433,8 @@ struct SearchView: View {
                     TouchLog.log("search recents edit \(editingRecents ? "began" : "ended")")
                 }
             }
+            .frame(minHeight: TopBarSize.glass)
+            .padding(.vertical, Design.Space.xs)
             .listRowInsets(Self.rowInsets)
         }
     }
