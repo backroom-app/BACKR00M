@@ -71,8 +71,17 @@ enum AlbumDownloads {
         return await downloadSong(item)
     }
 
-    static func resumeAtLaunch() async {
-        await OfflineDownloadManager.shared.resumePendingBatches()
+    static func startAtLaunch() {
+        AutoLibraryDownloader.shared.start()
+        Task { await OfflineDownloadManager.shared.resumePendingBatches() }
+    }
+
+    static func control(_ items: [MediaItem], started: AlbumDownloadPhase?) -> AlbumDownloadAnswer {
+        AlbumDownloadAnswer(started: started, LibraryState.shared.shown(items).map(\.download))
+    }
+
+    static func jobRows(title: (String) -> String) -> [DownloadJobRows.Row] {
+        DownloadJobRows.shown(jobs, title: title)
     }
 
     nonisolated static func ownFile(id: String) -> URL? {

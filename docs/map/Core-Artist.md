@@ -116,7 +116,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:63`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -150,14 +150,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### songs (23 types)
 
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:16`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:38`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:61`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`

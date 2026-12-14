@@ -96,6 +96,26 @@ enum AlbumDownloadSummary {
 }
 
 
+struct AlbumDownloadAnswer: Equatable {
+    let started: AlbumDownloadPhase?
+    let phase: AlbumDownloadPhase
+    let shown: AlbumDownloadPhase
+    let fraction: Double
+
+    init(started: AlbumDownloadPhase?, _ statuses: [TrackDownloadStatus]) {
+        self.started = started
+        phase = AlbumDownloadSummary.phase(statuses)
+        shown = AlbumDownloadSummary.shown(started: started, statuses)
+        fraction = AlbumDownloadSummary.fraction(statuses)
+    }
+
+    var tap: AlbumDownloadTap { AlbumDownloadSummary.tap(shown) }
+
+    static func settles(_ started: AlbumDownloadPhase?, from old: AlbumDownloadPhase, to new: AlbumDownloadPhase) -> Bool {
+        started != nil && AlbumDownloadSummary.started(started, from: old, to: new) == nil
+    }
+}
+
 enum DownloadedVideos {
     static func localIDs(remap: [String: String], isVideo: (String) -> Bool, localID: (String) -> String) -> Set<String> {
         Set(remap.compactMap { streamID, path in isVideo(streamID) ? localID(path) : nil })

@@ -65,8 +65,8 @@ Used by 2 files: `App/BackroomApp.swift` 1, `Views/NowPlaying/NativeNowPlaying.s
 
 Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, ArtworkLoader, CenteredIconTipStyle, Covers, CreateView, Haptics, HomeExploreView, HomePage, HomeUnread, LNPopupSkipGate, Lantern, LaunchHooks, LaunchProbe, LibraryState, LibraryView, LocalAlbum, MCUISession, MediaItem, MenuHealth, MiniBarFrame, MiniBarLoading, MiniBarMenu, MiniBarTip, MiniBarTipAnchor, ModSettings, MusicBackend, NativeMiniPlayerAccessory, NowPlayingHost, NowPlayingHostMount, NowPlayingScreen, PopupBarMinimizationWatch, PopupBarProgressSink, PopupBarTransport, PopupCloseProbe, PopupTransitionProgress, QueueTabView, RadioView, TabBarStripBlocker, TouchLog, TrailingSwipeMarker.View, TransitionFrameCapture, Work
 
-- `var body: some View` (App/ContentView.swift:324)
-- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:542)
+- `var body: some View` (App/ContentView.swift:323)
+- `static func subtitle(for track: MediaItem) -> String` (App/ContentView.swift:541)
 
 ### HangStack (enum)
 
@@ -139,7 +139,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
 - ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
-- ContentView: `App/ContentView.swift:542`
+- ContentView: `App/ContentView.swift:541`
 - GridTile: `Views/Shared/StatsLook.swift:155`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`

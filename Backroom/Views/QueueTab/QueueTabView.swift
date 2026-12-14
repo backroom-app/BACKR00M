@@ -88,17 +88,13 @@ struct QueueTabView: View {
         }
     }
 
-    private var downloadRows: [DownloadJobRows.Row] {
-        DownloadJobRows.shown(AlbumDownloads.jobs, title: title)
-    }
-
     private func title(_ songID: String) -> String {
         state.song(songID)?.title ?? "Song"
     }
 
     @ViewBuilder
     private var downloadsSection: some View {
-        let rows = downloadRows
+        let rows = AlbumDownloads.jobRows(title: title)
         if AlbumDownloads.batchLine != nil || !pending.isEmpty || !rows.isEmpty {
             section("Downloads") {
                 if let status = AlbumDownloads.batchLine {

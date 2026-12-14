@@ -26,6 +26,11 @@ enum DownloadPlan {
         isPreviewOnly(item) ? previewText : nil
     }
 
+    static func loneRefusal(_ asked: [MediaItem], automatic: Bool) -> Notice? {
+        guard !automatic, asked.count == 1, let item = asked.first else { return nil }
+        return refusal(item)
+    }
+
     static func resumeRoute(automatic: Bool?, favorites: Bool?) -> DownloadResume {
         if automatic == true { return .drop }
         return favorites == true ? .favoritesSong : .batch

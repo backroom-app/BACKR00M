@@ -1,6 +1,6 @@
 # Backend-Models
 
-Folder `Backroom/Backend/Models`: 2 files, 4 types, 42 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Models`: 2 files, 4 types, 41 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Library (1), Core-Models (1).
 
@@ -15,39 +15,39 @@ Its types are used from: Views-Album (1).
 
 ### Album (struct)
 
-Declared: `Backend/Models/Models.swift:76`; extended: `Backend/Models/Models.swift:182`
+Declared: `Backend/Models/Models.swift:75`; extended: `Backend/Models/Models.swift:181`
 
 Used by: not traced (another type has the same name).
 
 Uses: AlbumQuality, AlbumSection, ListRowIDs, MediaItem, SongLength
 
-- `let id` (Backend/Models/Models.swift:77)
-- `let title: String` (Backend/Models/Models.swift:78)
-- `let artists: String` (Backend/Models/Models.swift:79)
-- `let metadata: String` (Backend/Models/Models.swift:80)
-- `let songs: [Song]` (Backend/Models/Models.swift:81)
-- `var description: String?` (Backend/Models/Models.swift:84)
-- `var artworkURL: URL?` (Backend/Models/Models.swift:87)
-- `var genreLine: String?` (Backend/Models/Models.swift:91)
-- `var quality: AlbumQuality?` (Backend/Models/Models.swift:93)
-- `var footerText: String` (Backend/Models/Models.swift:95)
-- `var sections: [AlbumSection]` (Backend/Models/Models.swift:107)
-- `func markingDuplicates(_ sourceIDs: Set<String>) -> Album` (Backend/Models/Models.swift:112)
-- `static let sample` (Backend/Models/Models.swift:183)
-- `static let multiDiscSample` (Backend/Models/Models.swift:201)
+- `let id` (Backend/Models/Models.swift:76)
+- `let title: String` (Backend/Models/Models.swift:77)
+- `let artists: String` (Backend/Models/Models.swift:78)
+- `let metadata: String` (Backend/Models/Models.swift:79)
+- `let songs: [Song]` (Backend/Models/Models.swift:80)
+- `var description: String?` (Backend/Models/Models.swift:83)
+- `var artworkURL: URL?` (Backend/Models/Models.swift:86)
+- `var genreLine: String?` (Backend/Models/Models.swift:90)
+- `var quality: AlbumQuality?` (Backend/Models/Models.swift:92)
+- `var footerText: String` (Backend/Models/Models.swift:94)
+- `var sections: [AlbumSection]` (Backend/Models/Models.swift:106)
+- `func markingDuplicates(_ sourceIDs: Set<String>) -> Album` (Backend/Models/Models.swift:111)
+- `static let sample` (Backend/Models/Models.swift:182)
+- `static let multiDiscSample` (Backend/Models/Models.swift:200)
 
 ### AlbumSection (struct)
 
-Declared: `Backend/Models/Models.swift:128`
+Declared: `Backend/Models/Models.swift:127`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 5
 
 Uses: AlbumQuality, ListRowIDs, MediaItem, SongLength
 
-- `let id: String` (Backend/Models/Models.swift:130)
-- `let header: String?` (Backend/Models/Models.swift:132)
-- `let songs: [Song]` (Backend/Models/Models.swift:134)
-- `static func groups(of songs: [Song]) -> [AlbumSection]` (Backend/Models/Models.swift:146)
+- `let id: String` (Backend/Models/Models.swift:129)
+- `let header: String?` (Backend/Models/Models.swift:131)
+- `let songs: [Song]` (Backend/Models/Models.swift:133)
+- `static func groups(of songs: [Song]) -> [AlbumSection]` (Backend/Models/Models.swift:145)
 
 ### Song (struct)
 
@@ -73,13 +73,12 @@ Uses: AlbumQuality, AlbumSection, ListRowIDs, MediaItem, SongLength
 - `var isExplicit: Bool` (Backend/Models/Models.swift:46)
 - `var artists: String?` (Backend/Models/Models.swift:51)
 - `var isMusicVideo: Bool` (Backend/Models/Models.swift:54)
-- `var previewOnly: Bool` (Backend/Models/Models.swift:55)
-- `var videoBackendIndex: Int?` (Backend/Models/Models.swift:56)
-- `var isOffline: Bool` (Backend/Models/Models.swift:61)
-- `var coverInRow: Bool` (Backend/Models/Models.swift:62)
-- `var rowID: String?` (Backend/Models/Models.swift:63)
-- `var item: MediaItem?` (Backend/Models/Models.swift:64)
-- `static func rows(_ songs: [Song]) -> [Song]` (Backend/Models/Models.swift:66)
+- `var videoBackendIndex: Int?` (Backend/Models/Models.swift:55)
+- `var isOffline: Bool` (Backend/Models/Models.swift:60)
+- `var coverInRow: Bool` (Backend/Models/Models.swift:61)
+- `var rowID: String?` (Backend/Models/Models.swift:62)
+- `var item: MediaItem?` (Backend/Models/Models.swift:63)
+- `static func rows(_ songs: [Song]) -> [Song]` (Backend/Models/Models.swift:65)
 
 ### SourceState (enum)
 
@@ -113,8 +112,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artists (14 types)
 
-- Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1724`
+- Album: `Backend/Models/Models.swift:78`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1720`
 - LibraryListsMemo: `Views/Library/LibraryListsView.swift:56`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -137,7 +136,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### groups (8 types)
 
-- AlbumSection: `Backend/Models/Models.swift:146`
+- AlbumSection: `Backend/Models/Models.swift:145`
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:5`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:39`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:60`
@@ -148,7 +147,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### header (4 types)
 
-- AlbumSection: `Backend/Models/Models.swift:132`
+- AlbumSection: `Backend/Models/Models.swift:131`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:68`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:82`
 - PlaySession: `Core/History/PlaySessions.swift:5`
@@ -172,7 +171,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isOffline (2 types)
 
 - PlainReason: `Core/Playback/PlainReason.swift:24`
-- Song: `Backend/Models/Models.swift:61`
+- Song: `Backend/Models/Models.swift:60`
 
 ### item (20 types)
 
@@ -190,7 +189,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
+- Song: `Backend/Models/Models.swift:63`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
@@ -212,7 +211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### quality (4 types)
 
-- Album: `Backend/Models/Models.swift:93`
+- Album: `Backend/Models/Models.swift:92`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
@@ -235,26 +234,26 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
-- Song: `Backend/Models/Models.swift:66`
+- Song: `Backend/Models/Models.swift:65`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
 ### sections (3 types)
 
-- Album: `Backend/Models/Models.swift:107`
+- Album: `Backend/Models/Models.swift:106`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:26`
 - SearchService: `Backend/Search/SearchService.swift:17`
 
 ### songs (23 types)
 
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
+- Album: `Backend/Models/Models.swift:80`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:16`
+- AlbumSection: `Backend/Models/Models.swift:133`
 - ArchivePick: `Core/Library/ArchivePick.swift:4`
 - ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
 - ArtistSongIndex: `Views/Artist/LocalArtistSections.swift:123`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:38`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:61`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
 - ImportedList: `Core/Import/LibraryImportFile.swift:12`

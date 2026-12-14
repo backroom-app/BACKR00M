@@ -70,6 +70,5 @@ final class MusicBackend {
         ModuleRegistry.shared.warmUp()
         await scrobbleService.flushCache()
         player.warmPreloads()
-        AutoLibraryDownloader.shared.start()
     }
 }

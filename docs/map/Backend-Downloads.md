@@ -1,10 +1,10 @@
 # Backend-Downloads
 
-Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 38 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Downloads`: 3 files, 5 types, 40 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Library (10), Core-Downloads (5), Backend-State (4), Core-Models (3), Backend-Settings (2), Backend-Work (2), Backend-Support (1), Core-Library (1), Core-Support (1), Debug (1), Views-Album (1).
+Uses types from: Backend-Library (10), Core-Downloads (7), Backend-State (4), Core-Models (3), Backend-Settings (2), Backend-Work (2), Backend-Support (1), Core-Library (1), Core-Support (1), Debug (1), Views-Album (1).
 
-Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback (3), Backend-Clean (2), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
+Its types are used from: Views-Album (7), Backend-Library (6), Backend-Clean (2), Backend-Playback (2), Backend-State (2), Views-Library (2), App (1), Backend-Create (1), Backend-Models (1), Views-QueueTab (1), Views-Search (1), Views-Trackers (1).
 
 ## Files
 
@@ -18,9 +18,9 @@ Its types are used from: Views-Album (7), Backend-Library (6), Backend-Playback 
 
 Declared: `Backend/Downloads/Downloads.swift:7`
 
-Used by 26 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 2, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 5, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 1, `Views/Album/LocalAlbumView.swift` 10, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 4, `Views/Search/SearchView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
+Used by 26 files: `App/ContentView.swift` 1, `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline.swift` 2, `Backend/Create/CreateService.swift` 1, `Backend/Downloads/AutoLibraryDownloader.swift` 1, `Backend/Library/DatabaseStore.swift` 1, `Backend/Library/FavoritesStore.swift` 1, `Backend/Library/LibraryDisk.swift` 1, `Backend/Library/MediaLibrary.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Models/SourceState.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 7, `Backend/Playback/PlaybackCoordinator.swift` 3, `Backend/State/LibraryState.swift` 3, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 5, `Views/Album/AlbumActionRow.swift` 3, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/AlbumRowDownloads.swift` 4, `Views/Album/LocalAlbumView.swift` 10, `Views/Album/OnlineAlbumView.swift` 5, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 2, `Views/QueueTab/QueueTabView.swift` 4, `Views/Search/SearchView.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 2
 
-Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadAccessoryIDs, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
+Uses: AlbumDownloadAnswer, AlbumDownloadPhase, AlbumDownloadSummary, AutoLibraryDownloader, DownloadAccessoryIDs, DownloadBatchSnapshot, DownloadDestination, DownloadJobRows, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
 
 - `static func isStream(_ item: MediaItem) -> Bool` (Backend/Downloads/Downloads.swift:8)
 - `static func status(id: String?, isLocal: Bool, skipped: Bool = false) -> TrackDownloadStatus` (Backend/Downloads/Downloads.swift:12)
@@ -35,22 +35,24 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadAccessoryIDs, DownloadBa
 - `static func download(_ items: [MediaItem], label: String) async` (Backend/Downloads/Downloads.swift:59)
 - `static func downloadSong(_ item: MediaItem, into place: Place = .library, streamURL: URL? = nil) async -> URL?` (Backend/Downloads/Downloads.swift:64)
 - `static func file(for item: MediaItem) async -> URL?` (Backend/Downloads/Downloads.swift:69)
-- `static func resumeAtLaunch() async` (Backend/Downloads/Downloads.swift:74)
-- `nonisolated static func ownFile(id: String) -> URL?` (Backend/Downloads/Downloads.swift:78)
-- `nonisolated static func ownFiles() -> [String: String]` (Backend/Downloads/Downloads.swift:82)
-- `static func deleteOwnCopy(id: String)` (Backend/Downloads/Downloads.swift:88)
-- `static func hasOwnCopies(_ items: [MediaItem]) -> Bool` (Backend/Downloads/Downloads.swift:100)
-- `static func removeOwnCopies(_ items: [MediaItem]) async` (Backend/Downloads/Downloads.swift:104)
-- `static func removeOwnCopies(ids: [String]) async` (Backend/Downloads/Downloads.swift:108)
-- `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (Backend/Downloads/Downloads.swift:112)
-- `nonisolated static func downloadedVideoIDs() -> Set<String>` (Backend/Downloads/Downloads.swift:116)
-- `static func matchFromLibrary(for item: MediaItem) async -> URL?` (Backend/Downloads/Downloads.swift:120)
-- `nonisolated static func removedFromLibrary(ids: Set<String>)` (Backend/Downloads/Downloads.swift:129)
-- `nonisolated static func addedToLibrary(ids: Set<String>)` (Backend/Downloads/Downloads.swift:134)
-- `static func mirror(_ manager: OfflineDownloadManager)` (Backend/Downloads/Downloads.swift:138)
-- `static var jobs: [String: DownloadJobSnapshot]` (Backend/Downloads/Downloads.swift:156)
-- `static var batchLine: String?` (Backend/Downloads/Downloads.swift:160)
-- `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (Backend/Downloads/Downloads.swift:164)
+- `static func startAtLaunch()` (Backend/Downloads/Downloads.swift:74)
+- `static func control(_ items: [MediaItem], started: AlbumDownloadPhase?) -> AlbumDownloadAnswer` (Backend/Downloads/Downloads.swift:79)
+- `static func jobRows(title: (String) -> String) -> [DownloadJobRows.Row]` (Backend/Downloads/Downloads.swift:83)
+- `nonisolated static func ownFile(id: String) -> URL?` (Backend/Downloads/Downloads.swift:87)
+- `nonisolated static func ownFiles() -> [String: String]` (Backend/Downloads/Downloads.swift:91)
+- `static func deleteOwnCopy(id: String)` (Backend/Downloads/Downloads.swift:97)
+- `static func hasOwnCopies(_ items: [MediaItem]) -> Bool` (Backend/Downloads/Downloads.swift:109)
+- `static func removeOwnCopies(_ items: [MediaItem]) async` (Backend/Downloads/Downloads.swift:113)
+- `static func removeOwnCopies(ids: [String]) async` (Backend/Downloads/Downloads.swift:117)
+- `static func deleteAlbum(_ album: LocalAlbum, files: [MediaItem]) -> Bool` (Backend/Downloads/Downloads.swift:121)
+- `nonisolated static func downloadedVideoIDs() -> Set<String>` (Backend/Downloads/Downloads.swift:125)
+- `static func matchFromLibrary(for item: MediaItem) async -> URL?` (Backend/Downloads/Downloads.swift:129)
+- `nonisolated static func removedFromLibrary(ids: Set<String>)` (Backend/Downloads/Downloads.swift:138)
+- `nonisolated static func addedToLibrary(ids: Set<String>)` (Backend/Downloads/Downloads.swift:143)
+- `static func mirror(_ manager: OfflineDownloadManager)` (Backend/Downloads/Downloads.swift:147)
+- `static var jobs: [String: DownloadJobSnapshot]` (Backend/Downloads/Downloads.swift:165)
+- `static var batchLine: String?` (Backend/Downloads/Downloads.swift:169)
+- `nonisolated static func waitingBatches() -> [DownloadBatchSnapshot]` (Backend/Downloads/Downloads.swift:173)
 
 ### AlbumDownloads.Place (enum)
 
@@ -58,7 +60,7 @@ Declared: `Backend/Downloads/Downloads.swift:54`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumDownloadPhase, AlbumDownloadSummary, DownloadAccessoryIDs, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
+Uses: AlbumDownloadAnswer, AlbumDownloadPhase, AlbumDownloadSummary, AutoLibraryDownloader, DownloadAccessoryIDs, DownloadBatchSnapshot, DownloadDestination, DownloadJobRows, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
 
 Cases: library, favorites
 
@@ -66,7 +68,7 @@ Cases: library, favorites
 
 Declared: `Backend/Downloads/AutoLibraryDownloader.swift:6`
 
-Used by 3 files: `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/MusicBackend.swift` 1
+Used by 3 files: `Backend/Downloads/Downloads.swift` 1, `Backend/Downloads/OwnCopies.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1
 
 Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLibrary, ModSettings, OfflineDownloadManager, PlaylistStore, Work
 
@@ -77,14 +79,14 @@ Uses: AlbumDownloads, DiskSpace, FileDefaults, LibraryState, MediaItem, MediaLib
 
 ### DownloadAccessoryIDs (class)
 
-Declared: `Backend/Downloads/Downloads.swift:172`
+Declared: `Backend/Downloads/Downloads.swift:181`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, DownloadBatchSnapshot, DownloadDestination, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
+Uses: AlbumDownloadAnswer, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AutoLibraryDownloader, DownloadBatchSnapshot, DownloadDestination, DownloadJobRows, DownloadJobSnapshot, LibraryMirrors, LibraryState, LocalAlbum, MediaItem, OfflineDownloadManager, OfflineDownloadManager.JobProgress, OwnCopies, SafeLog, TouchLog, TrackDownloadStatus, Work
 
-- `private(set) var ids: Set<String>` (Backend/Downloads/Downloads.swift:173)
-- `init()` (Backend/Downloads/Downloads.swift:176)
+- `private(set) var ids: Set<String>` (Backend/Downloads/Downloads.swift:182)
+- `init()` (Backend/Downloads/Downloads.swift:185)
 
 ### OwnCopies (enum)
 
@@ -115,7 +117,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### deleteAlbum (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:112`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:121`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:47`
 
 ### download (4 types)
@@ -148,8 +150,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
 
-### fraction (4 types)
+### fraction (5 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:103`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:16`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:83`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:45`
@@ -160,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:219`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:22`
 - BackroomLookup: `Views/MCUIHost/BackroomAccessories.swift:47`
-- DownloadAccessoryIDs: `Backend/Downloads/Downloads.swift:173`
+- DownloadAccessoryIDs: `Backend/Downloads/Downloads.swift:182`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:38`
 
 ### isStream (2 types)
@@ -170,17 +173,18 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### jobs (2 types)
 
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:156`
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:165`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:35`
 
-### phase (9 types)
+### phase (10 types)
 
+- AlbumDownloadAnswer: `Core/Downloads/AlbumDownloadSummary.swift:101`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:14`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:23`
+- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:17`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:60`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
+- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:39`
+- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:62`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
@@ -249,10 +253,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:244`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
-
-### statuses (2 types)
-
-- AlbumDownloads: `Backend/Downloads/Downloads.swift:16`
-- AlbumRowDownload: `Views/Album/AlbumRowDownloads.swift:5`
