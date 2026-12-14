@@ -900,19 +900,13 @@ struct AlbumDetailView: View {
 
     private var shelfArrows: some View {
         HStack(spacing: 0) {
-            if pagerArrows.back { shelfArrow("chevron.left") }
+            if pagerArrows.back { PagerArrow(icon: "chevron.left") }
             Spacer(minLength: 0)
-            if pagerArrows.forward { shelfArrow("chevron.right") }
+            if pagerArrows.forward { PagerArrow(icon: "chevron.right") }
         }
         .padding(.horizontal, Design.Page.side)
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-    }
-
-    private func shelfArrow(_ name: String) -> some View {
-        Image(icon: name)
-            .font(.body.weight(.semibold))
-            .seeThrough(Palette.rowDots)
     }
 
     private var titleText: some View {
