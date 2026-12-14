@@ -86,16 +86,15 @@ enum HomeScroll: Hashable {
 
 struct HomeChrome: Equatable {
     private(set) var shown: HomeScroll = .library
-    private var away = false
+    private var away: Set<HomeScroll> = []
 
-    var hidden: Bool { away }
+    var hidden: Bool { away.contains(shown) }
 
     mutating func scrolled(_ place: HomeScroll, away isAway: Bool) {
-        away = isAway
+        if isAway { away.insert(place) } else { away.remove(place) }
     }
 
     mutating func show(_ place: HomeScroll) {
         shown = place
-        away = false
     }
 }
