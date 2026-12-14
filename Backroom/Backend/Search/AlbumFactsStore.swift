@@ -125,9 +125,19 @@ enum AlbumFactsStore {
     }
 
     static func fetch(for album: LocalAlbum) async -> AppleSearchSuggestions.AlbumFacts? {
-        guard let id = catalogTrackID(of: album), needsFetch(title: album.title, artist: album.artistName),
-              let fetched = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id),
-              !Task.isCancelled else { return nil }
+        guard needsFetch(title: album.title, artist: album.artistName) else { return nil }
+        var apple: AppleSearchSuggestions.AlbumFacts?
+        if let id = catalogTrackID(of: album) {
+            apple = await AppleSearchSuggestions.shared.albumFacts(forTrackID: id)
+        } else if let albumID = await AnimatedArtworkService.shared.appleAlbumID(album: album.title, artist: album.artistName) {
+            apple = await AppleSearchSuggestions.shared.albumFacts(albumID: albumID)
+        }
+        guard !Task.isCancelled else { return nil }
+        var fetched = apple ?? AppleSearchSuggestions.AlbumFacts()
+        if let pick = await DescriptionLookup.album(title: album.title, artist: album.artistName, apple: fetched.notes) {
+            fetched.notes = pick.text
+        }
+        guard !Task.isCancelled, apple != nil || fetched.notes != nil else { return nil }
         save(fetched, title: album.title, artist: album.artistName)
         await applyArtwork(fetched, title: album.title, artist: album.artistName)
         return fetched

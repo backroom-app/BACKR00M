@@ -5,8 +5,8 @@ enum ArtistPhotos {
     private static let side = 600
     private static let checkSide = 64
     private static let checkPixels = 16
-    private static let answerBytes = 512_000
-    private static let answerSeconds: TimeInterval = 20
+    static let answerBytes = 512_000
+    static let answerSeconds: TimeInterval = 20
 
     private static let saved = Store<String, ArtistPhotoFind>(StorePolicy(
         name: "ArtistPhotos",
@@ -127,7 +127,7 @@ enum ArtistPhotos {
         return .missing
     }
 
-    private static func answer(_ address: String, _ query: [String: String]) async -> Data? {
+    static func answer(_ address: String, _ query: [String: String]) async -> Data? {
         var components = URLComponents(string: address)
         components?.queryItems = query.sorted { $0.key < $1.key }.map { URLQueryItem(name: $0.key, value: $0.value) }
         guard let url = components?.plusSafeURL else { return nil }
@@ -137,3 +137,61 @@ enum ArtistPhotos {
         return await BoundedFetch.data(for: request, limit: answerBytes)
     }
 }
+
+extension ArtistPhotos {
+    private static let wikidata = "https://www.wikidata.org/w/api.php"
+
+    private static func artistItems(_ name: String) async throws -> [String] {
+        guard let search = await answer(wikidata, [
+            "action": "wbsearchentities", "search": name, "language": "en", "uselang": "en",
+            "type": "item", "limit": "10", "format": "json",
+        ]) else { throw WikipediaMiss() }
+        return Array(ArtistPhotoRules.wikidataCandidates(inSearch: search, name: name).prefix(3))
+    }
+
+    private static func entity(_ id: String) async throws -> Data {
+        guard let data = await answer(wikidata, [
+            "action": "wbgetentities", "ids": id, "props": "claims|sitelinks", "sitefilter": "enwiki", "format": "json",
+        ]) else { throw WikipediaMiss() }
+        return data
+    }
+
+    private static func summary(of title: String) async throws -> WikipediaText? {
+        let page = title.replacingOccurrences(of: " ", with: "_")
+        var allowed = CharacterSet.urlPathAllowed
+        allowed.remove(charactersIn: "/&?#")
+        guard let encoded = page.addingPercentEncoding(withAllowedCharacters: allowed),
+              let url = URL(string: "https://en.wikipedia.org/api/rest_v1/page/summary/\(encoded)") else { return nil }
+        var request = URLRequest(url: url)
+        request.timeoutInterval = answerSeconds
+        request.setValue("Backroom/1.0 (iOS)", forHTTPHeaderField: "User-Agent")
+        guard let data = await BoundedFetch.data(for: request, limit: answerBytes) else { throw WikipediaMiss() }
+        return DescriptionSource.summary(in: data)
+    }
+
+    static func wikipediaText(artist name: String) async throws -> WikipediaText? {
+        for id in try await artistItems(name) {
+            if let title = DescriptionSource.englishTitle(inEntity: try await entity(id), id: id) {
+                return try await summary(of: title)
+            }
+        }
+        return nil
+    }
+
+    static func wikipediaText(album title: String, artist name: String) async throws -> WikipediaText? {
+        let performers = try await artistItems(name)
+        guard !performers.isEmpty, let search = await answer(wikidata, [
+            "action": "wbsearchentities", "search": title, "language": "en", "uselang": "en",
+            "type": "item", "limit": "10", "format": "json",
+        ]) else { return nil }
+        for id in DescriptionSource.albumCandidates(inSearch: search, title: title).prefix(3) {
+            let data = try await entity(id)
+            guard performers.contains(where: { DescriptionSource.isAlbum(inEntity: data, id: id, performer: $0) }),
+                  let page = DescriptionSource.englishTitle(inEntity: data, id: id) else { continue }
+            return try await summary(of: page)
+        }
+        return nil
+    }
+}
+
+struct WikipediaMiss: Error {}
