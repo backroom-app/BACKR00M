@@ -2411,7 +2411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:36`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
-- WebImportSite: `Core/Import/LibraryImportFile.swift:45`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:47`
 
 ### offset (7 types)
 
@@ -2648,11 +2648,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActionWheel: `Views/Album/AlbumActionRow.swift:227`
 - GlassMorph: `Views/NowPlaying/GlassMorph.swift:39`, `Views/NowPlaying/GlassMorph.swift:44`
 
-### read (15 types)
+### read (16 types)
 
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:32`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
@@ -2662,9 +2663,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:120`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:176`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178`
 
 ### run (13 types)
 
@@ -2892,8 +2893,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
-### user (3 types)
+### user (4 types)
 
+- DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:57`

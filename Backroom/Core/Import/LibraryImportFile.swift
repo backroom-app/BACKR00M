@@ -13,7 +13,7 @@ struct ImportedList: Equatable, Sendable {
 }
 
 enum WebImportSite: Sendable {
-    case exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal
+    case exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
     var readsSession: Bool { self != .exportify && self != .tuneMyMusic }
 
     var address: URL {
@@ -24,6 +24,7 @@ enum WebImportSite: Sendable {
         case .spotify: URL(string: "https://open.spotify.com")!
         case .soundcloud: URL(string: "https://soundcloud.com")!
         case .tidal: URL(string: "https://listen.tidal.com")!
+        case .deezer: URL(string: "https://www.deezer.com")!
         }
     }
 
@@ -35,6 +36,7 @@ enum WebImportSite: Sendable {
         case .spotify: "Spotify"
         case .soundcloud: "SoundCloud"
         case .tidal: "Tidal"
+        case .deezer: "Deezer"
         }
     }
 
@@ -46,6 +48,7 @@ enum WebImportSite: Sendable {
         switch self {
         case .exportify: "Exportify is a free third-party tool; Backroom only receives the file you export."
         case .tuneMyMusic: "TuneMyMusic is a third-party tool; Backroom only receives the file you export."
+        case .deezer: "Sign in on Deezer's own page. Backroom then reads your favorite tracks and playlists once, on this phone only, and forgets the sign-in when this closes."
         case .tidal: "Sign in on Tidal's own page. Backroom then reads your favorite tracks and playlists once, on this phone only, and forgets the sign-in when this closes."
         case .soundcloud: "Sign in on SoundCloud's own page. Backroom then reads your likes and playlists once, on this phone only, and forgets the sign-in when this closes."
         case .spotify: "Sign in on Spotify's own page. Backroom then reads your playlists and liked songs once, on this phone only, and forgets the sign-in when this closes."
@@ -104,8 +107,8 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
             ]
         case .deezer:
             [
-                "Copy your Deezer profile link (Profile › Share › Copy Link) and tap Paste Profile Link. Public playlists and loved tracks come over with no limit.",
-                "Or tap Import from Deezer and export your playlists to a file on TuneMyMusic's page (free up to 500 tracks). Backroom catches the file and starts the import.",
+                "Tap Import from Deezer and sign in on its page. Backroom reads your favorite tracks and playlists by itself and starts the import.",
+                "Or copy your Deezer profile link (Profile › Share › Copy Link) and tap Paste Profile Link. Public playlists and loved tracks come over with no limit.",
                 "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
             ]
         case .soundcloud:
@@ -133,6 +136,7 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         case .youtubeMusic: .youtubeMusic
         case .soundcloud: .soundcloud
         case .tidal: .tidal
+        case .deezer: .deezer
         default: .tuneMyMusic
         }
     }

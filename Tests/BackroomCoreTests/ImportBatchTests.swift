@@ -44,7 +44,7 @@ struct ImportBatchTests {
 
     @Test func deezerStepsOfferTheProfileLink() {
         #expect(ImportService.deezer.readsDeezerProfile && !ImportService.tidal.readsDeezerProfile)
-        #expect(ImportService.deezer.steps.first?.contains("Paste Profile Link") == true)
+        #expect(ImportService.deezer.steps.contains { $0.contains("Paste Profile Link") })
         #expect(WebImportSite.tuneMyMusic.tip?.contains("500") == true && WebImportSite.exportify.tip == nil)
     }
 

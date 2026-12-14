@@ -438,34 +438,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 
-### songs (25 types)
-
-- Album: `Backend/Models/Models.swift:81`
-- AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:22`
-- AlbumSection: `Backend/Models/Models.swift:134`
-- ArchivePick: `Core/Library/ArchivePick.swift:4`
-- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:21`
-- ArtistSongIndex: `Backend/State/LibraryArtistIndex.swift:40`
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:45`
-- DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:69`
-- DownloadPlan: `Core/Downloads/DownloadPlan.swift:16`
-- DuplicateText: `Views/QueueTab/DuplicatesView.swift:20`
-- ImportedList: `Core/Import/LibraryImportFile.swift:12`
-- LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:46`, `Backend/State/LibraryArtistIndex.swift:82`
-- LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:122`
-- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryState.swift:948`, `Backend/State/LibraryStateLists.swift:50`, `Backend/State/LibraryStateLists.swift:54`
-- LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:10`
-- OperationText: `Core/History/OperationText.swift:4`
-- PlaylistDiff: `Backend/History/PlaylistDiff.swift:34`
-- SearchService.ArtistContent: `Backend/Search/SearchService.swift:399`
-- SessionHeader: `Core/History/ListeningSession.swift:59`
-- SocialChips: `Views/Social/SocialProfile.swift:866`
-- SocialListener: `Views/Social/SocialSample.swift:157`
-- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:111`
-- StatsDay: `Core/Stats/PlayStats.swift:106`
-- TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:19`
-- YouTubeMusicLibrary: `Core/Import/WebSession/YouTubeMusicLibrary.swift:30`
-
 ### start (24 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
