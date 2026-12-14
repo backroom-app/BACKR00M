@@ -77,9 +77,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
 
-### lists (2 types)
+### lists (3 types)
 
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:79`
+- ImportCapture: `Core/Import/ImportCapture.swift:20`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:80`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)

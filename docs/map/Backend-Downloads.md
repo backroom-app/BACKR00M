@@ -112,9 +112,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
-### download (4 types)
+### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:77`, `Views/Settings/ExportifyImportView.swift:96`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`

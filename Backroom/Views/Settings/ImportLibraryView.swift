@@ -60,6 +60,7 @@ private struct ImportServiceView: View {
     let service: ImportService
     @ObservedObject private var importer = LibraryImporter.shared
     @State private var reading = false
+    @State private var showExportify = false
 
     private static let largestFile = 20_000_000
 
@@ -79,6 +80,10 @@ private struct ImportServiceView: View {
                         Button("Import from Music App") { importPhone() }
                             .buttonStyle(.universal)
                     }
+                    if service.readsExportify {
+                        Button("Import from Spotify") { showExportify = true }
+                            .buttonStyle(.universal)
+                    }
                     if service.readsLink {
                         Button("Paste Playlist Link") { importLink() }
                             .buttonStyle(.universal)
@@ -93,6 +98,9 @@ private struct ImportServiceView: View {
         .navigationTitle(service.rawValue)
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
+        .sheet(isPresented: $showExportify) {
+            ExportifyImportSheet { importer.start($0) }
+        }
     }
 
     private func importPhone() {
