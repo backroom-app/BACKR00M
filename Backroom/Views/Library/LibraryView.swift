@@ -168,7 +168,9 @@ private struct HomeTopBarButtons: View {
     @ViewBuilder
     private func shown(_ button: HomePage.TopButton) -> some View {
         switch button {
-        case .favorites, .settings:
+        case .settings:
+            SettingsTopBarButton(look: .sliding) { open(button) }
+        case .favorites:
             TopBarButton(systemName: button.symbol(favorites: LibraryState.shared.favorites.count) ?? "",
                          label: button.label, look: .sliding) { open(button) }
         #if DEBUG

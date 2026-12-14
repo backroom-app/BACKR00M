@@ -390,7 +390,7 @@ Extended in: `Views/Onboarding/Tips.swift:143`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### action (21 types)
+### action (22 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:158`
 - AlbumDownloadControl: `Views/Album/AlbumActionMenu.swift:17`
@@ -405,13 +405,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:3`
 - HistorySongSection: `Views/History/HistorySongSection.swift:39`
 - OperationText: `Core/History/OperationText.swift:46`
+- SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:78`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:81`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:120`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:90`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:129`
 - TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### all (3 types)
