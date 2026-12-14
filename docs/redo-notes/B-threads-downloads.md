@@ -3,7 +3,7 @@
 Session: session_017c3W6rDZ9z88Kz7Dpgsw8Q. Repo backroom-app/BACKR00M, branch claude/back-room-history-versioning-2phpu7.
 Reconstructed from list_events (assistant + result events, 8 pages, the oldest page reached). Helper subagents ran in their own worktrees; this file records what each helper was asked and what this session did with its output.
 
-## State at the end of the transcript (read first)
+## State at the end of the transcript
 
 - The session ended at its weekly usage limit: "You've hit your weekly limit · resets Dec 15, 3pm (UTC)". The last status line before that was "Core build and the library-apply test next".
 - Nothing from this session was pushed in the transcript. Commits were held until a full local gate (gate.sh, ~355-365 steps) ended with 0 failed. That gate run was started in the background (log: /tmp/claude-0/s/511233173357/scratchpad/logs/gate1.log, marker line "gate rc=") and its result is not in the transcript.
