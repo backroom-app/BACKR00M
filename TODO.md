@@ -388,3 +388,8 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Buttons
 - [ ] (?) The 6 balloon popovers: turn into bottom sheets, or keep as balloons with white buttons?
 - [ ] Create tab: no button style yet (owner to design; likely black background, no album art). Its accent colors stay until then.
+
+## Profile pictures and messages (Dec 14, branch claude/bugs-profile-messages)
+- [ ] (?) Owner to check on phone (written on Linux, not compiled): made-up profile pictures are 25% darker; the profile picture in the Social, chat and reply-sheet top bars is a circle; tapping the picture on someone's profile grows it to Now Playing's art size and a tap shrinks it back; your profile opens from the Social top-bar picture, and a profile from the chat's top bar, with the album page's zoom (and closes back into the picture); holding a song in a chat shows the song menu; chat messages sit twice as far apart when the sender changes; the message bar sits one music-bar gap above the music bar and still rises with the keyboard; your own bubbles are the accent color.
+- [ ] (?) Playlists "+" (owner, Dec 14: "asks to create new instead of opening half-sheet playlist UI (Favorites exists by default)"): the + on Library's Playlists header already asks for a name (the New Playlist alert, `AddToPlaylist.presentNew()`). Owner to say whether the + should open the Add to Playlist half sheet instead.
+- [ ] Two commits on the branch (af8b67c3, 127872be) add Core tests without a Test-edit trailer, so the test-first check flags them; a message-only reword waits for the owner's OK to force-push.
