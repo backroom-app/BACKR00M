@@ -74,7 +74,7 @@ struct SessionPlacesTests {
         let listing = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
                                            key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil, places: true))
         #expect(listing.continued[child.id.uuidString]?.hasPrefix("Resumed from Williamsburg, ") == true, "the session list follows the place switch")
-        #expect(listing.titles[child.id.uuidString] == "Shibuya", "the session list names a session after its place with the switch on")
+        #expect(listing.titles[child.id.uuidString] == HistoryText.day(start.addingTimeInterval(7200)), "the session list titles a session by its date, also with places on (the place gets its own line)")
 
         var tracker = SessionTracker()
         let snapshot = PlayerSnapshot(queue: ["a", "b"], listOrder: [], position: 0, elapsed: 0, shuffled: false,
