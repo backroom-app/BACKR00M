@@ -158,7 +158,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### barHeight (2 types)
 
-- GlassField: `Views/Shared/ToolbarChrome.swift:195`
+- GlassField: `Views/Shared/ToolbarChrome.swift:204`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
 
 ### cancel (8 types)
@@ -179,7 +179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:197`
+- HomeUnread: `Views/Library/LibraryView.swift:199`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
