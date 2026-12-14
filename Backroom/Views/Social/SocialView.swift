@@ -36,9 +36,11 @@ struct SocialView: View {
         }) { index in
             if index == 0 {
                 SocialInbox()
+                    .modifier(HomeScrollFade(place: .inbox))
                     .screenMark(.inbox)
             } else {
                 SocialFeed()
+                    .modifier(HomeScrollFade(place: .social))
                     .screenMark(.social)
             }
         }
