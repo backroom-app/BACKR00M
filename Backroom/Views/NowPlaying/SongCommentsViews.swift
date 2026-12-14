@@ -325,17 +325,7 @@ struct SongCommentsPane: View {
                 }
                 .padding(.horizontal, Design.Space.m)
             }
-            HStack(spacing: Design.Space.m) {
-                TextField("", text: $draft,
-                          prompt: Text(comments.replyTo == nil ? "Add a comment" : "Add a reply")
-                              .foregroundStyle(.white.opacity(0.45)),
-                          axis: .vertical)
-                    .font(.callout)
-                    .foregroundStyle(.white)
-                    .lineLimit(1...3)
-                    .focused($typing)
-                    .submitLabel(.send)
-                    .onSubmit(send)
+            MessageBar(placeholder: comments.replyTo == nil ? "Add a comment" : "Add a reply", draft: $draft, send: send) {
                 if comments.replyTo == nil {
                     SongCommentTimeButton(clock: clock, version: comments.playingVersion, attached: $attachedTime)
                 }
@@ -349,10 +339,7 @@ struct SongCommentsPane: View {
                     .accessibilityLabel("Post")
                 }
             }
-            .padding(.leading, Design.Space.xl)
-            .padding(.trailing, Design.Space.s)
-            .frame(minHeight: Design.Control.tap)
-            .playerGlass(in: RoundedRectangle(cornerRadius: Design.NowPlaying.commentComposerCorner, style: .continuous))
+            .focused($typing)
         }
     }
 
