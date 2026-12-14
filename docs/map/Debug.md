@@ -441,7 +441,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
 - CleanBook: `Core/Clean/CleanRun.swift:46`
-- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:270`
+- DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
 - SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:147`
@@ -550,8 +550,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreKey: `Backend/Store/Cache.swift:4`
 - String: `Backend/Store/Cache.swift:8`
 
-### files (2 types)
+### files (3 types)
 
+- AlbumRemoval: `Backend/State/LibraryState.swift:982`
 - FreezeLog.Saved: `Debug/FreezeLog.swift:22`
 - LibraryWriter: `Backend/State/LibraryState.swift:91`
 
@@ -718,7 +719,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryPreview: `Core/History/HistoryPreview.swift:4`
 - HomePage: `Core/Library/HomePage.swift:5`, `Core/Library/HomePage.swift:7`
 - ImageOrigin: `Backend/Artwork/ImageStore.swift:71`
-- LibrarySongRow: `Views/Library/LibraryHome.swift:486`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:484`
 - LibraryState: `Backend/State/LibraryStateShown.swift:4`, `Backend/State/LibraryStateShown.swift:8`
 - PagerPages: `Core/Shared/PagerPages.swift:4`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
@@ -808,6 +809,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:496`
+- LibraryState: `Backend/State/LibraryState.swift:491`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

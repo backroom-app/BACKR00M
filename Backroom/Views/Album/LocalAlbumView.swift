@@ -30,7 +30,7 @@ final class LocalAlbumPageModel: ObservableObject {
     }
 
     @Published private(set) var snapshot: Snapshot
-    @Published private(set) var deletable: [MediaItem]?
+    @Published private(set) var deletable: AlbumRemoval?
     private(set) var tracksRevision = 0
     private(set) var album: LocalAlbum
     private var seenVersion: Int
@@ -41,7 +41,7 @@ final class LocalAlbumPageModel: ObservableObject {
     private var loggedFirstBody = false
     private weak var activity: AlbumPageActivity?
     private var heldWhileClosed = false
-    private var heldDeletable: (items: [MediaItem], revision: Int)?
+    private var heldDeletable: (items: AlbumRemoval, revision: Int)?
     #if DEBUG
     let drawGeneration = AlbumDrawClock.generation
     #else
@@ -168,21 +168,13 @@ final class LocalAlbumPageModel: ObservableObject {
         replaceDisplay(display)
     }
 
-    func setDeletable(_ items: [MediaItem], revision: Int) {
+    func setDeletable(_ items: AlbumRemoval, revision: Int) {
         guard revision == tracksRevision else { return }
         guard !isClosed else {
             heldDeletable = (items, revision)
             return
         }
         deletable = items
-    }
-
-    nonisolated static func existingFiles(in tracks: [MediaItem]) -> [MediaItem] {
-        tracks.filter {
-            if case .localFile(let url) = $0.source,
-               FileManager.default.fileExists(atPath: url.path) { return true }
-            return false
-        }
     }
 
     private func replaceDisplay(_ display: Album) {
@@ -297,8 +289,8 @@ struct LocalAlbumView: View {
         _page = StateObject(wrappedValue: LocalAlbumPageModel(album: album, onlyTracks: onlyTracks))
     }
 
-    private func resolvedDeletable() -> [MediaItem] {
-        page.deletable ?? LocalAlbumPageModel.existingFiles(in: page.snapshot.tracks)
+    private func resolvedDeletable() -> AlbumRemoval {
+        page.deletable ?? LibraryState.removal(of: page.snapshot.currentAlbum)
     }
 
     var body: some View {
@@ -374,7 +366,7 @@ struct LocalAlbumView: View {
                 role: .destructive
             ) {
                 // Saved-from-search albums have no files to archive.
-                if resolvedDeletable().isEmpty { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
+                if !resolvedDeletable().archivesFiles { removeSaved = currentAlbum } else { confirmDeleteAlbum = true }
             },
             // The second choice behind the checkmark: the same Archive move
             // as Delete Album, plus the download bookkeeping, with no second
@@ -440,7 +432,7 @@ struct LocalAlbumView: View {
         .albumDeleteAlerts($removeSaved) { dismiss() }
         .alert("Are you sure?", isPresented: $confirmDeleteAlbum) {
             Button("Delete from Library", role: .destructive) {
-                guard AlbumDownloads.deleteAlbum(currentAlbum, files: resolvedDeletable()) else {
+                guard LibraryState.shared.remove(currentAlbum, as: resolvedDeletable()) else {
                     deleteNothingFound = true
                     return
                 }
@@ -448,7 +440,7 @@ struct LocalAlbumView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Moves all \(page.deletable?.count ?? tracks.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
+            Text("Moves all \(page.deletable?.files.count ?? tracks.count) downloaded audio file(s) from “\(currentAlbum.title)” to Archive. They stay there until the archive is cleared.")
         }
         .alert("Nothing to delete", isPresented: $deleteNothingFound) {
             Button("OK", role: .cancel) {}
@@ -489,9 +481,9 @@ struct LocalAlbumView: View {
         }
         .task(id: page.tracksRevision) {
             let revision = page.tracksRevision
-            let current = page.snapshot.tracks
+            let current = page.snapshot.currentAlbum
             let found = await Work.background(.utility) {
-                LocalAlbumPageModel.existingFiles(in: current)
+                LibraryState.removal(of: current)
             }
             page.setDeletable(found, revision: revision)
         }
@@ -576,9 +568,9 @@ struct LocalAlbumView: View {
     /// pairings are dropped and the retired stream rows are DISCARDED instead
     /// of restored, so the album leaves the Library instead of falling back
     /// to streaming the moment its files go.
-    private func deleteFromLibrary(_ deletable: [MediaItem]) {
+    private func deleteFromLibrary(_ deletable: AlbumRemoval) {
         let currentAlbum = page.album
-        guard AlbumDownloads.deleteAlbum(currentAlbum, files: deletable) else {
+        guard LibraryState.shared.remove(currentAlbum, as: deletable) else {
             deleteNothingFound = true
             return
         }
