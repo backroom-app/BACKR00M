@@ -2066,7 +2066,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:479`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:68`
 - SocialPageHost: `Views/Social/SocialView.swift:135`
 - SocialRoute: `Views/Social/SocialView.swift:119`
@@ -2342,7 +2342,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:179`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
 ### snapshot (4 types)
 

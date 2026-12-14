@@ -184,7 +184,6 @@ enum Design {
         static let dropsTop: CGFloat = 18.33
         static let dropTileBottom: CGFloat = 18
         static let dropTileSize: CGFloat = 169
-        static let newDropIconSize: CGFloat = 34
         static let pillHeight: CGFloat = 50
         static let pillLeading: CGFloat = 20
         static let pillTrailing: CGFloat = 7
@@ -194,6 +193,7 @@ enum Design {
     }
 
     enum Library {
+        static let homeFadeTrigger: CGFloat = 4
         static let addPlaylistArt: CGFloat = 48
         static let addPlaylistRowGap: CGFloat = 13
         static let albumCellLabelTop: CGFloat = 7

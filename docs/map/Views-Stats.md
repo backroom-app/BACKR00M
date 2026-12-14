@@ -157,7 +157,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:59`
 - CreateService.Drop.Count: `Backend/Create/CreateService.swift:23`
 - FreezeEntry: `Debug/FreezeEntry.swift:21`
-- HomeUnread: `Views/Library/LibraryView.swift:196`
+- HomeUnread: `Views/Library/LibraryView.swift:197`
 - LRUCache: `Core/Shared/LRUCache.swift:23`
 - LibraryArtistRow: `Core/Library/LibraryLists.swift:22`
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:4`
@@ -245,7 +245,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### swipe (3 types)
 
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:427`
-- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:478`
+- SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:8`
 
 ### window (3 types)
