@@ -4,7 +4,7 @@ Folder `Backroom/Views/Shared`: 28 files, 113 types, 452 members (not private). 
 
 Uses types from: Core-Shared (58), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Debug (2), Backend-Clean (1), Backend-Create (1), Core-Artwork (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-Library (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
-Its types are used from: Views-Album (64), Views-Social (60), Views-Library (53), Views-NowPlaying (42), Views-Settings (30), Views-Stats (26), Views-History (24), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (14), Views-Trackers (11), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
+Its types are used from: Views-Album (64), Views-Social (60), Views-Library (53), Views-NowPlaying (42), Views-Settings (30), Views-Stats (26), Views-History (24), Debug (18), Views-QueueTab (17), Views-Artist (16), Views-Search (14), Views-Trackers (10), Views-Lyrics (9), Views-MCUIHost (9), Views-Create (8), App (6), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Playback (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
 ## Files
 
@@ -730,7 +730,7 @@ Uses: Design, Design.Shared, FrameDriver, PageCard, PageSlideDriver, PageSwipeDr
 
 Declared: `Views/Shared/SwipePager.swift:505`
 
-Used by 1 files: `Views/Trackers/HomeExploreView.swift` 1
+Used by: no other file.
 
 Uses: Design, Design.Shared, FrameDriver, PageCard, PageSlideDriver, PageSwipeDrag, PageSwipeHaptic, PageSwipeShift, PageSwipeStart, PageSwipeState, PageTitleSwipe, PageTitleSwipe.Slide, PagerGate, PagerPages, PagerProgress, SidesOnlyClip, SlidingPageTitle, SlidingTopBarButtons, StatsPageDots, SwipePager, TopBarSize, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 

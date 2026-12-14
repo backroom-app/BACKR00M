@@ -51,11 +51,8 @@ struct HomeExploreView: View {
                 }
             }
             .background(Color.black)
+            .navigationTitle("Trackers")
             .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    PageTitleText(text: "Trackers")
-                }
-                .sharedBackgroundVisibility(.hidden)
                 ToolbarItem(placement: .topBarTrailing) {
                     SettingsTopBarButton { showSettings = true }
                 }
@@ -86,32 +83,30 @@ struct HomeExploreView: View {
     /// The grid is just artists: no rail, no hero. One list serves both
     /// states, keyed on `isSearching`.
     private var gallery: some View {
-        VStack(spacing: 0) {
-            ScrollView(showsIndicators: false) {
-                VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
-                        Text("No artists matched “\(query)”.")
-                            .font(.system(size: Design.TextSize.subheadline))
-                            .foregroundStyle(.secondary)
-                            .padding(.horizontal, Design.Page.side)
-                    } else {
-                        sectionHeader(isSearching ? "Results" : "All Artists")
-                            // Library's gap above "Recently Added": 30.33pt from the rule to
-                            // the cap top; here it measured 14.67 from the search field.
-                            .padding(.top, Design.Trackers.exploreSectionTop)
-                        TileGridView {
-                            ForEach(matches) { artist in
-                                NavigationLink(value: artist) {
-                                    ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
-                                }
-                                .buttonStyle(.plain)
-                                .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
-                                .plainMenuTint()
+        ScrollView(showsIndicators: false) {
+            VStack(alignment: .leading, spacing: Design.Trackers.exploreStackGap) {                    if isSearching && matches.isEmpty {
+                    Text("No artists matched “\(query)”.")
+                        .font(.system(size: Design.TextSize.subheadline))
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, Design.Page.side)
+                } else {
+                    sectionHeader(isSearching ? "Results" : "All Artists")
+                        // Library's gap above "Recently Added": 30.33pt from the rule to
+                        // the cap top; here it measured 14.67 from the search field.
+                        .padding(.top, Design.Trackers.exploreSectionTop)
+                    TileGridView {
+                        ForEach(matches) { artist in
+                            NavigationLink(value: artist) {
+                                ArtistCard(artist: artist, imageURL: TrackerAPI.shared.artistImageURL(for: artist))
                             }
+                            .buttonStyle(.plain)
+                            .contextMenu { ArtistMenu(name: artist.baseName, from: .tracker(artist)) }
+                            .plainMenuTint()
                         }
                     }
                 }
-                .padding(.bottom, Design.Trackers.scrollBottom)
             }
+            .padding(.bottom, Design.Trackers.scrollBottom)
         }
     }
 
