@@ -849,7 +849,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -866,7 +866,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:550`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -913,7 +913,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### duration (13 types)
 
-- DatabaseStore.SilenceCacheEntry: `Backend/Library/DatabaseStore.swift:293`
 - HistoryText: `Core/History/HistoryText.swift:34`
 - LocalAlbum: `Backend/Library/MediaLibrary.swift:26`
 - MCUIFrame.Time: `Views/MCUIHost/MCUIFrame.swift:14`
@@ -925,6 +924,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:129`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:275`
 - ScrobbleItem: `Core/Models/MusicModels.swift:186`
+- SilenceScans.Saved: `Backend/AudioFiles/SilenceScans.swift:8`
 - SilenceTrimmer.TrimResult: `Backend/AudioFiles/SilenceTrimmer.swift:14`
 
 ### elapsed (4 types)
@@ -963,10 +963,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### filter (2 types)
 
@@ -1008,11 +1008,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHeads: `Core/History/HistoryModels.swift:127`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:36`
 
-### heard (5 types)
+### heard (6 types)
 
 - ListenClock: `Core/Playback/ListenClock.swift:4`
 - ListeningSession: `Core/History/ListeningSession.swift:33`
 - PlaySession: `Core/History/PlaySessions.swift:10`
+- SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
 
@@ -1055,7 +1056,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:526`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:100`
@@ -1102,7 +1103,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
 - ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:525`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:536`
 - OperationSummary: `Core/History/HistoryModels.swift:84`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
 - RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
@@ -1387,7 +1388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:92`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
 
-### size (22 types)
+### size (23 types)
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1137`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -1408,6 +1409,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:80`
+- SizePick: `Core/Artwork/SizePick.swift:4`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:37`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
@@ -1474,7 +1476,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
-- ImageStore: `Backend/Artwork/ImageStore.swift:255`
+- ImageStore: `Backend/Artwork/ImageStore.swift:221`
 - Lantern: `Backend/Support/Lantern+Device.swift:59`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
@@ -1559,12 +1561,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### version (15 types)
 
-- CoverColors: `Backend/Library/CoverColors.swift:7`
+- CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:318`
+- LibraryState: `Backend/State/LibraryState.swift:320`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -1580,12 +1582,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:805`
-- LibraryFiles: `Backend/State/LibraryState.swift:798`
+- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:809`
+- LibraryFiles: `Backend/State/LibraryState.swift:802`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
 - LibraryState: `Backend/State/LibraryState.swift:269`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
-- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:680`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:77`
 

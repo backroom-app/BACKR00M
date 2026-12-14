@@ -471,7 +471,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:67`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
-- Shelf: `Backend/Store/Cache.swift:330`
+- Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
@@ -515,16 +515,16 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
-- DatabaseStore.LinkCache: `Backend/Library/DatabaseStore.swift:206`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### favorites (6 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
 - LibraryState: `Backend/State/LibraryState.swift:273`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:529`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:115`
 - SongShown.State: `Core/SongState/SongState.swift:23`
@@ -545,7 +545,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongSection: `Views/History/HistorySongSection.swift:37`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:513`
+- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:97`
 - SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
@@ -649,7 +649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:89`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
-- ImageStore: `Backend/Artwork/ImageStore.swift:232`
+- ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
@@ -658,8 +658,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PreloadStore: `Backend/Playback/PreloadStore.swift:59`
 - SavedFile: `Backend/SavedData/SavedFile.swift:123`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:149`
-- Shelf: `Backend/Store/Cache.swift:318`
-- StoreDisk: `Backend/Store/StoreDisk.swift:53`
+- Shelf: `Backend/Store/Cache.swift:360`
+- StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
 ### report (3 types)
@@ -668,11 +668,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
-### row (6 types)
+### row (5 types)
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- ImageStore: `Backend/Artwork/ImageStore.swift:181`
 - SocialChartRow: `Views/Social/SocialProfile.swift:690`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
@@ -714,7 +713,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:280`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:291`
 - PageSwipeShift: `Views/Shared/SwipePager.swift:253`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:50`
 - SocialFriends: `Backend/Create/SocialFriends.swift:211`
@@ -765,8 +764,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:223`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:83`
 
-### value (16 types)
+### value (17 types)
 
+- CoverColorsVersion: `Backend/Library/CoverColors.swift:7`
 - LRUCache: `Core/Shared/LRUCache.swift:27`
 - LibraryHomeShelves.Entry: `Core/Library/LibraryPinList.swift:123`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:28`
@@ -775,10 +775,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:40`
 - SavedRead: `Backend/State/LibraryShelf.swift:11`
 - ScrubSnap.Step: `Core/NowPlaying/ScrubSnap.swift:5`
-- Shelf: `Backend/Store/Cache.swift:291`, `Backend/Store/Cache.swift:311`
+- Shelf: `Backend/Store/Cache.swift:333`, `Backend/Store/Cache.swift:353`
 - SocialFriends.Lossy: `Backend/Create/SocialFriends.swift:34`
 - StatNumber: `Views/Shared/StatsLook.swift:4`
-- Store: `Backend/Store/Cache.swift:115`
+- Store: `Backend/Store/Cache.swift:116`
 - StoreLookup: `Core/Shared/StoreLookup.swift:8`
 - StoreRestore: `Backend/Store/Cache.swift:37`
 - VersionedMemo: `Core/Library/VersionedMemo.swift:8`
@@ -787,7 +787,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### warm (4 types)
 
 - ArtistPageLink: `Backend/Search/SearchService.swift:882`
-- CoverColors: `Backend/Library/CoverColors.swift:22`
+- CoverColors: `Backend/Library/CoverColors.swift:34`
 - SocialPlay: `Views/Social/SocialSample.swift:93`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:27`
 

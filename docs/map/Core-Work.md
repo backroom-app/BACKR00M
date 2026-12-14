@@ -83,27 +83,30 @@ Names declared here that other types declare too. Check whether one of them alre
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
-- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:467`
-- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:619`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
-### forget (6 types)
+### forget (9 types)
 
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:161`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
+- SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
+- TrackerLinks: `Backend/Tracker/TrackerLinks.swift:31`
 
 ### holds (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:326`
+- LibraryState: `Backend/State/LibraryState.swift:328`
 - NewestAnswer: `Core/Work/Newest.swift:20`
 - NewestAnswerByKey: `Core/Work/Newest.swift:48`
 
 ### latest (4 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:381`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`

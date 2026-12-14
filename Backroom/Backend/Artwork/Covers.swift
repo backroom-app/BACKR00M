@@ -24,6 +24,14 @@ enum Covers {
         return SongCover.known(SongCover.latest(song, in: { LibraryState.shared.song($0) }).artworkURL, audioGone: gone)
     }
 
+    static var colorsVersion: Int {
+        CoverColors.shared.observed.value
+    }
+
+    static func sortColor(for album: LocalAlbum) -> CoverShade? {
+        CoverColors.shared.shadeWarming(album.artworkURL)
+    }
+
     nonisolated static func listCover(_ songs: [MediaItem]) -> URL? {
         SongCover.listCover(songs)
     }
@@ -256,10 +264,6 @@ extension Covers {
         let all = ArtworkStore.artworkChoicesModel()
         guard let key else { return all }
         return all.filter { $0.key == key }
-    }
-
-    nonisolated static func cacheRow() -> CacheRow {
-        ImageStore.shared.row
     }
 
     nonisolated static func runBakeSelfTestIfFlagged() async {

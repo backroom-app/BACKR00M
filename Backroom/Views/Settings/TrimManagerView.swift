@@ -182,21 +182,21 @@ struct TrimManagerView: View {
         snapshot = (scope == nil
                     ? local.sorted { $0.displayTitle.lowercased() < $1.displayTitle.lowercased() }
                     : local).map(\.id)
-        let saved = SilenceTrimmer.silenceResults(for: songs.compactMap(\.localFileURL))
         scannedCount = 0
-        var queue: [MediaItem] = []
-        for song in songs {
-            if let url = song.localFileURL,
-               let result = saved[url] {
-                states[song.id] = .ready(result)
-                scannedCount += 1
-            } else {
-                states[song.id] = .analyzing
-                queue.append(song)
-            }
-        }
-        guard !queue.isEmpty else { return }
+        let listed = songs
+        for song in listed { states[song.id] = .analyzing }
         scanTask = Task {
+            let saved = await SilenceScans.results(for: listed.compactMap(\.localFileURL))
+            var queue: [MediaItem] = []
+            for song in listed {
+                if let url = song.localFileURL, let result = saved[url] {
+                    states[song.id] = .ready(result)
+                    scannedCount += 1
+                } else {
+                    queue.append(song)
+                }
+            }
+            guard !queue.isEmpty, !Task.isCancelled else { scanTask = nil; return }
             await withTaskGroup(of: (String, SilenceTrimmer.TrimResult?).self) { group in
                 // Prime 6 workers, then feed each finisher the next song.
                 for _ in 0..<6 {
@@ -215,7 +215,7 @@ struct TrimManagerView: View {
                         states[id] = .ready(result)
                         if let song = state.song(id),
                            let url = song.localFileURL {
-                            SilenceTrimmer.recordSilence(result, for: url)
+                            await SilenceScans.keep(result, for: url)
                         }
                     } else {
                         states[id] = .failed("Couldn't read audio")
@@ -314,7 +314,7 @@ struct TrimManagerView: View {
                 return
             }
             states[song.id] = .ready(result)
-            SilenceTrimmer.recordSilence(result, for: url)
+            await SilenceScans.keep(result, for: url)
         }
     }
 
@@ -334,11 +334,11 @@ struct TrimManagerView: View {
                 guard let url = song.localFileURL,
                       case .ready(let result) = states[song.id],
                       result.cutsAnything else { continue }
-                guard SilenceTrimmer.silenceResult(for: url) == result else { analyze(song); continue }
+                guard await SilenceScans.results(for: [url])[url] == result else { analyze(song); continue }
                 states[song.id] = .trimming
                 do {
                     try await SilenceTrimmer.trimInPlace(song, result: result)
-                    SilenceTrimmer.forgetSilence(url)
+                    await SilenceScans.forget(url)
                     states[song.id] = .trimmed
                 } catch {
                     states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
@@ -351,13 +351,13 @@ struct TrimManagerView: View {
 
     private func cut(_ song: MediaItem, result: SilenceTrimmer.TrimResult) {
         guard let url = song.localFileURL else { return }
-        guard SilenceTrimmer.silenceResult(for: url) == result else { analyze(song); return }
-        states[song.id] = .trimming
         Task {
+            guard await SilenceScans.results(for: [url])[url] == result else { analyze(song); return }
+            states[song.id] = .trimming
             do {
                 try await SilenceTrimmer.trimInPlace(song, result: result)
                 await LibraryState.shared.rescan()
-                SilenceTrimmer.forgetSilence(url)
+                await SilenceScans.forget(url)
                 states[song.id] = .trimmed
             } catch {
                 states[song.id] = .failed((error as? LocalizedError)?.errorDescription ?? "Trim failed")
