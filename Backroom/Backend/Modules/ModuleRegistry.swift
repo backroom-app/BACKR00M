@@ -259,9 +259,13 @@ final class ModuleRegistry: ObservableObject {
         TrackLinkResolver.linkResolver = { urls in await ModuleRegistry.shared.resolveLinks(moduleID: id, urls) }
     }
 
-    private func resolveLinks(moduleID: String, _ urls: [String]) async -> URL? {
-        let resolved = try? await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
-        return (resolved as? String).flatMap(ModuleEngine.webURL)
+    private func resolveLinks(moduleID: String, _ urls: [String]) async -> LinkAnswer {
+        do {
+            let resolved = try await engine.callAny(moduleID: moduleID, method: "resolveLinks", args: [urls])
+            return (resolved as? String).flatMap(ModuleEngine.webURL).map(LinkAnswer.found) ?? LinkAnswer.none
+        } catch {
+            return .failed
+        }
     }
 
     func webPage(_ path: String) async -> String? {
