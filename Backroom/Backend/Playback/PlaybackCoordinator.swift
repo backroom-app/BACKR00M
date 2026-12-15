@@ -851,7 +851,7 @@ final class PlaybackCoordinator: ObservableObject {
                 let seconds = length.seconds
                 guard seconds.isFinite, seconds > 0, abs(seconds - self.duration) > 0.5 else { return }
                 self.duration = seconds
-                self.updateNowPlayingInfo(rate: self.avPlayer?.rate ?? 0, force: true)
+                self.updateNowPlayingInfo(rate: self.shownRate, force: true)
             }
         return (player, item)
     }
@@ -1041,7 +1041,7 @@ final class PlaybackCoordinator: ObservableObject {
         listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
-        updateNowPlayingInfo(rate: player.rate)
+        updateNowPlayingInfo(rate: shownRate)
     }
 
     func scrubLive(to time: TimeInterval) {
@@ -1423,7 +1423,7 @@ final class PlaybackCoordinator: ObservableObject {
         let playhead = player.currentTime().seconds
         if isPlaying || playhead != clock.time { clock.time = playhead }
         if isPlaying {
-            updateNowPlayingInfo(rate: player.rate)
+            updateNowPlayingInfo(rate: shownRate)
         }
 
         if isPlaying {
@@ -1472,8 +1472,10 @@ final class PlaybackCoordinator: ObservableObject {
 
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
-        updateNowPlayingInfo(rate: avPlayer?.rate ?? 0, force: true)
+        updateNowPlayingInfo(rate: shownRate, force: true)
     }
+
+    private var shownRate: Float { isPlaying ? playbackRate : 0 }
 
     private var lastNPushSecond = -1
     private var lastNPushTrackID: String?

@@ -1,14 +1,13 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 6 files, 16 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 5 files, 15 types, 46 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (1), Core-Search (1), Core-Shared (1).
+Uses types from: Core-Models (1), Core-Shared (1).
 
 Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
-- `Core/Playback/AlbumCoverChoice.swift`: AlbumCoverChoice
 - `Core/Playback/ListenClock.swift`: ListenClock
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
@@ -16,17 +15,6 @@ Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-La
 - `Core/Playback/StallWatch.swift`: StallError, StallWatch, StallWatch.Step
 
 ## Types
-
-### AlbumCoverChoice (enum)
-
-Declared: `Core/Playback/AlbumCoverChoice.swift:3`
-
-Used by: no other file.
-
-Uses: CatalogMerge
-
-- `static func albumKey(title: String?, albumArtist: String?, artist: String) -> String?` (Core/Playback/AlbumCoverChoice.swift:4)
-- `static func tall(shown: URL?, shownAlbum: String?, album: String?, found: URL?) -> URL?` (Core/Playback/AlbumCoverChoice.swift:10)
 
 ### ListenClock (struct)
 
@@ -220,12 +208,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
-
-### albumKey (3 types)
-
-- AlbumCoverChoice: `Core/Playback/AlbumCoverChoice.swift:4`
-- ArtworkStore: `Backend/Artwork/ArtworkStore.swift:170`, `Backend/Artwork/ArtworkStore.swift:334`, `Backend/Artwork/ArtworkStore.swift:339`
-- Covers: `Backend/Artwork/Covers.swift:238`, `Backend/Artwork/Covers.swift:242`, `Backend/Artwork/Covers.swift:246`
 
 ### errorDescription (10 types)
 

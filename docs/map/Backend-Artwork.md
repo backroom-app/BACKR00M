@@ -562,9 +562,8 @@ Extended in: `Backend/Artwork/LyricVideoRenderer.swift:716`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### albumKey (3 types)
+### albumKey (2 types)
 
-- AlbumCoverChoice: `Core/Playback/AlbumCoverChoice.swift:4`
 - ArtworkStore: `Backend/Artwork/ArtworkStore.swift:170`, `Backend/Artwork/ArtworkStore.swift:334`, `Backend/Artwork/ArtworkStore.swift:339`
 - Covers: `Backend/Artwork/Covers.swift:238`, `Backend/Artwork/Covers.swift:242`, `Backend/Artwork/Covers.swift:246`
 
