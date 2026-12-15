@@ -51,14 +51,10 @@ struct HomeExploreView: View {
                 }
             }
             .background(Color.black)
-            .navigationTitle("Trackers")
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search artists")
-            .toolbar {
-                ToolbarItem(placement: .topBarTrailing) {
-                    SettingsTopBarButton { showSettings = true }
-                }
+            .fadingTitleBar("Trackers") { _ in
+                SettingsTopBarButton { showSettings = true }
             }
-            .toolbarBackgroundVisibility(.hidden, for: .navigationBar)
             .hidesToolbarBackground()
             .navigationDestination(isPresented: $showSettings) {
                 BackendSettingsView()

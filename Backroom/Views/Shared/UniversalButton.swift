@@ -163,13 +163,7 @@ extension View {
 
     func floatingHalfUniversalButton(_ title: String, action: @escaping () -> Void) -> some View {
         modifier(FloatingBottomRow(contentEndsAbove: false) {
-            HStack(spacing: Design.Space.m) {
-                Button(action: action) { Text(title) }
-                    .buttonStyle(.universal)
-                Color.clear
-                    .frame(height: 0)
-                    .allowsHitTesting(false)
-            }
+            HalfWidthButtonRow(title: title, action: action)
         })
     }
 
@@ -245,5 +239,19 @@ private struct FloatingRowPlacement: ViewModifier {
             .padding(.trailing, placed.trailing)
             .padding(.bottom, placed.bottom)
             .safeAreaPadding(.bottom, aboveHome)
+    }
+}
+
+private struct HalfWidthButtonRow: View {
+    let title: String
+    let action: () -> Void
+    @State private var rowWidth: CGFloat = 0
+
+    var body: some View {
+        Button(action: action) { Text(title) }
+            .buttonStyle(.universal)
+            .frame(width: rowWidth > 0 ? max(0, (rowWidth - Design.Space.m) / 2) : nil)
+            .frame(maxWidth: .infinity)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
     }
 }
