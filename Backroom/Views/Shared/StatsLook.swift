@@ -242,6 +242,7 @@ struct ArtworkGridTile: View {
     let side: CGFloat
     var artist = false
     var nowPlaying: Bool?
+    var loadingID: String?
 
     var body: some View {
         GridTile(title: title, subtitle: subtitle, side: side, centered: artist, nowPlaying: nowPlaying) {
@@ -249,6 +250,7 @@ struct ArtworkGridTile: View {
                 ArtistPhotoView(name: title, size: side, fallback: url)
             } else {
                 ArtworkView(url: url, size: side)
+                    .songLoading(loadingID)
             }
         }
     }

@@ -83,7 +83,24 @@ private struct SongLoadingMark: ViewModifier {
     }
 }
 
+private struct SongLoadingInPlace: ViewModifier {
+    @ObservedObject private var loading = SongLoading.shared
+    let id: String
+
+    func body(content: Content) -> some View {
+        if loading.shows(.id(id)) {
+            LoadingRingView()
+        } else {
+            content
+        }
+    }
+}
+
 extension View {
+    func songLoadingInPlace(_ id: String) -> some View {
+        modifier(SongLoadingInPlace(id: id))
+    }
+
     func songLoading(_ id: String?) -> some View {
         modifier(SongLoadingMark(.id(id)))
     }

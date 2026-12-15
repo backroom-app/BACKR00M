@@ -1,0 +1,11 @@
+test: scripts/tests/song-loading.test.sh
+time: 2026-12-15T15:02:29Z
+tree: 3aa4ccd3c07697c9a85150bd3e4ce3c7423a0fc4
+exit: 1
+failure:
+song loading: ok
+FAIL Trackers catalog rows do not show the loading ring on the tapped song (Views/Trackers/ArtistCatalogView.swift)
+FAIL grid tiles (ArtworkGridTile) cannot show the loading ring on a tapped song
+FAIL the Stats songs grid does not show the loading ring on the tapped song (RadioView songsGrid)
+FAIL Trackers catalog rows do not swap the track number for the loading ring on the tapped song
+FAIL the Trackers row ring and the played song do not share one id (TrackerSongs.rowID)

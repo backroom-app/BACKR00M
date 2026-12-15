@@ -652,7 +652,7 @@ struct RadioView: View {
                     playStatsSong(row.track, queue: queue)
                 } label: {
                     ArtworkGridTile(url: row.track.artworkURL, title: row.track.displayTitle,
-                                    subtitle: "\(row.playCount) listens", side: cell)
+                                    subtitle: "\(row.playCount) listens", side: cell, loadingID: row.track.id)
                 }
                 .buttonStyle(.plain)
             }
