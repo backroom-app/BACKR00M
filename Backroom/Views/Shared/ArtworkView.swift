@@ -315,9 +315,6 @@ enum ArtworkLoader {
             let w = s.width * m, h = s.height * m
             src.draw(in: CGRect(x: (px - w) / 2, y: (px - h) / 2, width: w, height: h),
                      blendMode: .normal, alpha: alpha)
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
         }
         return baked
     }
@@ -347,9 +344,6 @@ enum ArtworkLoader {
                 let s = px * 0.3
                 glyph.draw(in: CGRect(x: (px - s) / 2, y: (px - s) / 2, width: s, height: s))
             }
-            path.lineWidth = line
-            UIColor.white.withAlphaComponent(0.05).setStroke()
-            path.stroke()
         }
         return baked
     }()
