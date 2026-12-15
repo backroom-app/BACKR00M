@@ -15,6 +15,8 @@ struct LibraryFiles: Sendable {
     let sameRecordings: @MainActor @Sendable () -> SameRecordings?
     let soundVerdicts: @MainActor @Sendable () -> Int
     let dropFileRows: @MainActor @Sendable () -> Void
+    let discCover: @Sendable (String, Int, String?) async -> Void
+    let downloadRows: @MainActor @Sendable ([OfflineDownloadManager.DownloadBatchWrites.PendingRepair], Set<String>, Bool) -> Void
     let duplicatePairs: @MainActor @Sendable () async -> LibraryDuplicatePairs
     let archive: @MainActor @Sendable ([MediaItem]) -> LibraryArchive
     let replaceAudio: @MainActor @Sendable (URL, URL) throws -> Void

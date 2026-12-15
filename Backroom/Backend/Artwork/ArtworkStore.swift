@@ -363,16 +363,7 @@ enum ArtworkStore {
         title.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
     }
 
-    @discardableResult
-    static func applyArtworkPass() -> Bool {
-        guard !DatabaseStore.loadEntries().isEmpty else { return false }
-        let changed = DatabaseStore.mutate { _ = reconcileArtwork(&$0) }
-        removeUnreferencedArtwork()
-        return changed
-    }
-
-    @discardableResult
-    static func chooseDiscArtwork(albumKey: String, disc: Int, contentID: String?) -> Bool {
+    static func saveDiscChoice(albumKey: String, disc: Int, contentID: String?) {
         var choices = loadChoices()
         if let contentID {
             choices.discAssignments[albumKey, default: [:]][disc] = contentID
@@ -383,7 +374,6 @@ enum ArtworkStore {
             }
         }
         saveChoices(choices)
-        return applyArtworkPass()
     }
 
     static func albumViewDiscs() -> [String: Int] {

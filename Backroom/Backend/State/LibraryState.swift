@@ -795,6 +795,14 @@ extension LibraryState {
         await rescan()
     }
 
+    func chooseDiscCover(album: String, disc: Int, contentID: String?) async {
+        await writer.files.discCover(album, disc, contentID)
+    }
+
+    func writeDownloadRows(_ repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiring retiredIDs: Set<String>, reapplyingTagEdits: Bool) {
+        writer.files.downloadRows(repairs, retiredIDs, reapplyingTagEdits)
+    }
+
     func songsOnceLoaded() async -> [MediaItem] {
         await writer.files.loaded()
         return albumIDs.compactMap { albums[$0] }.flatMap(\.tracks)
