@@ -44,9 +44,11 @@ struct SessionDetailView: View {
         }
         .listStyle(.insetGrouped)
         .listBoxGap()
+        .contentMargins(.top, .zero, for: .scrollContent)
+        .environment(\.defaultMinListHeaderHeight, .zero)
         .scrollContentBackground(.hidden)
         .background(Color.black.ignoresSafeArea())
-        .navigationTitle(header.map { SessionCalendar.title($0, places: mod.sessionPlaces) } ?? "Session")
+        .navigationTitle(header.map { HistoryText.day($0.startedAt) } ?? "Session")
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .overlay {
@@ -107,6 +109,7 @@ struct SessionDetailView: View {
                 StatNumberRow(numbers: HistoryText.numbers(session, artists: artists.count))
             }
             .listRowBackground(Color.clear)
+            .listRowInsets(EdgeInsets(top: .zero, leading: Design.Page.side, bottom: Design.Space.ml, trailing: Design.Page.side))
         }
         if session.origin != nil || session.shuffled || session.repeatMode != .off || session.edits > 0 {
             Section {
@@ -138,24 +141,24 @@ struct SessionDetailView: View {
                     NavigationLink {
                         SessionDetailView(sessionID: parent.id)
                     } label: {
-                        relatedRow("Resumed from \(SessionCalendar.title(parent, places: mod.sessionPlaces)), \(HistoryText.shortDay(parent.startedAt))", parent)
+                        relatedRow(HistoryText.continued(header, parent: parent) ?? "", parent)
                     }
                     if let original = ancestry.last, ancestry.count > 1 {
                         NavigationLink {
                             SessionDetailView(sessionID: original.id)
                         } label: {
-                            relatedRow("View Original Session", original)
+                            relatedRow(HistoryText.originalSession, original)
                         }
                     }
                 } else if header.parent != nil {
-                    Text("Resumed from a session that was erased.")
+                    Text(HistoryText.continued(header, parent: nil) ?? "")
                         .foregroundStyle(.secondary)
                 }
                 ForEach(continuations) { child in
                     NavigationLink {
                         SessionDetailView(sessionID: child.id)
                     } label: {
-                        relatedRow(continuations.count > 1 ? "Resumed \(continuations.count) more times" : "Resumed Later", child)
+                        relatedRow(HistoryText.continuations(continuations.count), child)
                     }
                 }
             }
