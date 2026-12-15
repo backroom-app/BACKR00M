@@ -111,22 +111,24 @@ Extended in: `Backend/Models/SourceState.swift:16`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### artists (14 types)
+### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1809`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
 - SocialSample: `Views/Social/SocialSample.swift:221`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### discNumber (4 types)
 
@@ -171,10 +173,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOffline (2 types)
 
-- PlainReason: `Core/Playback/PlainReason.swift:24`
+- PlainReason: `Core/Playback/PlainReason.swift:26`
 - Song: `Backend/Models/Models.swift:61`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -196,6 +198,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
 ### number (3 types)
 
@@ -232,7 +235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`

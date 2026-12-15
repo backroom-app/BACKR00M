@@ -4,7 +4,7 @@ Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 115 members (not private)
 
 Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
-Its types are used from: App (11), Views-NowPlaying (6), Views-Lyrics (5), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
+Its types are used from: App (11), Views-NowPlaying (6), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
 
 ## Files
 
@@ -155,7 +155,7 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 Declared: `Views/Onboarding/Tips.swift:55`
 
-Used by 1 files: `Views/Lyrics/LyricsPane.swift` 2
+Used by: no other file.
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -411,7 +411,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:90`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
@@ -472,14 +472,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:70`, `Views/NowPlaying/SongComments.swift:72`
+- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
-### finish (9 types)
+### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
+- CommentOutbox: `Core/Comments/CommentWire.swift:261`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -548,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:736`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### message (21 types)
@@ -663,13 +664,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:88`
+- ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
 
-### symbol (3 types)
+### symbol (4 types)
 
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
+- LyricReload: `Core/Lyrics/LyricReload.swift:13`
 - TourStep: `Views/Onboarding/Tour.swift:45`
 
 ### tab (4 types)
@@ -688,6 +690,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:41`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`

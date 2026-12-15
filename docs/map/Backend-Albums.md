@@ -149,7 +149,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:40`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -165,7 +165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:96`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:43`
 
-### detail (11 types)
+### detail (12 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -177,7 +177,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
-- StatsRow: `Views/Shared/StatsLook.swift:64`
+- StatsRow: `Views/Shared/StatsLook.swift:66`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
 ### folded (2 types)
 
@@ -228,7 +229,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -262,7 +263,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
@@ -284,7 +285,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:245`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:54`
 
-### seconds (11 types)
+### seconds (12 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
@@ -297,6 +298,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:103`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`
 
 ### versions (11 types)
 

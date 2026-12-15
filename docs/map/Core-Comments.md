@@ -277,7 +277,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### best (2 types)
 
-- ImportMatch: `Core/Import/LibraryImportFile.swift:321`
+- ImportMatch: `Core/Import/LibraryImportFile.swift:311`
 - ResolvedSong: `Core/Comments/CommentWire.swift:158`
 
 ### createdAt (4 types)
@@ -322,7 +322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:126`
+- TourController: `Views/Onboarding/Tour.swift:139`
 
 ### handle (4 types)
 
@@ -341,7 +341,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isFriend (3 types)
 
 - CommentRow: `Core/Comments/CommentWire.swift:88`
-- SocialProfile: `Views/Social/SocialSample.swift:120`
+- SocialProfile: `Views/Social/SocialSample.swift:139`
 - SongComment: `Views/NowPlaying/SongComments.swift:6`
 
 ### isMine (4 types)
@@ -358,7 +358,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lengthMs (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:826`
+- CleanMapRow: `Backend/Create/CreateService.swift:828`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:221`
 - ResolvedSong: `Core/Comments/CommentWire.swift:146`
 
@@ -379,7 +379,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:4`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:25`
 
-### of (11 types)
+### of (15 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -387,11 +387,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### outcome (5 types)
 
@@ -458,5 +462,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
+
+### tries (2 types)
+
+- PendingComment: `Core/Comments/CommentWire.swift:216`
+- StallWatch: `Core/Playback/StallWatch.swift:16`

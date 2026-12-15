@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 25 members (not private)
 
 Uses types from: Backend-State (2), Backend-Albums (1), Backend-AudioFiles (1), Backend-Library (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
 
-Its types are used from: Views-QueueTab (2), Backend-Clean (1).
+Its types are used from: Views-QueueTab (2), Backend-Clean (1), Backend-Library (1).
 
 ## Files
 
@@ -17,7 +17,7 @@ Its types are used from: Views-QueueTab (2), Backend-Clean (1).
 
 Declared: `Backend/Duplicates/DuplicateLibrary.swift:5`
 
-Used by 2 files: `Views/QueueTab/DuplicatesView.swift` 7, `Views/QueueTab/QueueFileRows.swift` 1
+Used by 3 files: `Backend/Library/LibraryScanner.swift` 1, `Views/QueueTab/DuplicatesView.swift` 7, `Views/QueueTab/QueueFileRows.swift` 1
 
 Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, FileDefaults, LibraryState, MediaItem, SameRecording, SongCopies, TouchLog, Work
 
@@ -143,7 +143,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### keep (8 types)
 
-- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -152,7 +152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### of (11 types)
+### of (15 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -160,12 +160,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
 - ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### quality (4 types)
 
@@ -190,9 +193,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:19`
 
-### tracks (18 types)
+### tracks (20 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:510`
@@ -203,10 +206,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
+- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`

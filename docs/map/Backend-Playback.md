@@ -1,10 +1,10 @@
 # Backend-Playback
 
-Folder `Backroom/Backend/Playback`: 18 files, 25 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Playback`: 19 files, 26 types, 170 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Library (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), Core-Shared (2), App (1), Backend-History (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1).
+Uses types from: Core-Playback (17), Backend-Work (9), Core-Models (7), Views-Shared (5), Backend-Search (4), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Library (3), Backend-Modules (3), Core-Support (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-State (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Backend-History (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
-Its types are used from: Views-NowPlaying (24), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (25), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Trackers (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
@@ -20,6 +20,7 @@ Its types are used from: Views-NowPlaying (24), Views-Album (13), Views-Library 
 - `Backend/Playback/PlaybackCoordinator.swift`: PlaybackCoordinator, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.Preloaded, PlaybackCoordinator.RepeatMode, PlaybackCoordinator.SleepTimerMode
 - `Backend/Playback/PlaybackRules+RepeatMode.swift`: PlaybackRules (extension)
 - `Backend/Playback/PlaybackSessionStore.swift`: PlaybackSessionStore, SavedPlaybackSession
+- `Backend/Playback/PlayedSources.swift`: PlaybackResolver.ResolveError (extension), PlayedSources
 - `Backend/Playback/PreloadStore.swift`: PreloadStore
 - `Backend/Playback/RangedDownload.swift`: RangedDownload, RangedDownload.Failure, SongDownload
 - `Backend/Playback/SongLoudness.swift`: LoudnessBars, SongLoudness
@@ -81,7 +82,7 @@ Uses: AudioEnvelope, PreloadStore, SongLoudness
 
 Declared: `Backend/Playback/MusicBackend.swift:5`
 
-Used by 35 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 6, `Views/Social/SocialProfile.swift` 1
+Used by 35 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 4, `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 3, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Backend/Clean/CleanJobs.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 2, `Backend/Lyrics/LyricLockScreenService.swift` 1, `Backend/Playback/StartPlayback.swift` 4, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/FlightVideo.swift` 3, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupTransition.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/TransitionFrameCapture.swift` 1, `Views/NowPlaying/UpNextList.swift` 1, `Views/Onboarding/Tour.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Social/SocialProfile.swift` 2
 
 Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, MediaItem, ModuleRegistry, PlaybackCoordinator, PlaybackResolver, ScrobbleService, SearchService
 
@@ -108,7 +109,7 @@ Uses: Locked, PlaybackRules, Work
 
 Declared: `Backend/Playback/PlaybackClock.swift:4`
 
-Used by 8 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Lyrics/LyricsPane.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 8 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Lyrics/LyricsPane.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 - `var time: TimeInterval` (Backend/Playback/PlaybackClock.swift:5)
 - `private(set) var stampedAt` (Backend/Playback/PlaybackClock.swift:8)
@@ -119,7 +120,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:12`; extended: `Backend/Pl
 
 Used by 20 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/History/SessionRecorder.swift` 4, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/MusicBackend.swift` 4, `Backend/Playback/PlaybackRules+RepeatMode.swift` 1, `Backend/State/LibraryMirrors.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/MCUIHost/BackroomAccessories.swift` 5, `Views/MCUIHost/BackroomController.swift` 3, `Views/MCUIHost/MCUIFeed.swift` 2, `Views/MCUIHost/MCUIFrame.swift` 3, `Views/MCUIHost/MCUIMount.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 7, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupBar.swift` 2, `Views/NowPlaying/SongComments.swift` 1
 
-Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, CleanLibrary, Covers, CreateService, DeadLinkRecovery, DownloadNames, FileDefaults, LaunchProbe, LibraryState, LibraryTwin, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, OfflineDownloadManager, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongCover.Shown, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, TrackerTakes, Work
+Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, CleanLibrary, Covers, CreateService, DeadLinkRecovery, DownloadNames, FileDefaults, HostedSheet, LaunchProbe, LibraryState, LibraryTwin, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, ModulesView, NativeBackdrop, NetworkPath, OfflineDownloadManager, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PlayedSource, PlayedSources, PreloadStore, PreviewAudio, PreviewRefused, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongCover.Shown, SongDownload, SongLoading, SongLoudness, StallError, StallWatch, StreamAssetLoader, SystemVolume, Toast, Toast.Action, TouchLog, TrackerTakes, Work
 
 - `func isTrackMissing(_ track: MediaItem) -> Bool` (Backend/Playback/PlaybackCoordinator+MissingTracks.swift:11)
 - `static func libraryTwin(for track: MediaItem, in library: [MediaItem]) -> MediaItem?` (Backend/Playback/PlaybackCoordinator+MissingTracks.swift:16)
@@ -159,40 +160,40 @@ Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnve
 - `var animatedArtworkProvider: ((PlaybackCoordinator, MediaItem) -> MPMediaItemAnimatedArtwork?)?` (Backend/Playback/PlaybackCoordinator.swift:107)
 - `var onPlaybackStarted: ((PlaybackCoordinator, MediaItem) -> Void)?` (Backend/Playback/PlaybackCoordinator.swift:109)
 - `init(scrobbles: ScrobbleService)` (Backend/Playback/PlaybackCoordinator.swift:125)
-- `func reportPlayFailure(_ error: Error, for track: MediaItem)` (Backend/Playback/PlaybackCoordinator.swift:179)
-- `private(set) var currentTrackMissing` (Backend/Playback/PlaybackCoordinator.swift:225)
-- `func reset()` (Backend/Playback/PlaybackCoordinator.swift:231)
-- `func persistSession()` (Backend/Playback/PlaybackCoordinator.swift:252)
-- `func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil, startAt: TimeInterval = 0, shuffle: Bool? = nil) async throws` (Backend/Playback/PlaybackCoordinator.swift:314)
-- `func freshPreload(_ id: String) -> Preloaded?` (Backend/Playback/PlaybackCoordinator.swift:538)
-- `func warmPreloads()` (Backend/Playback/PlaybackCoordinator.swift:556)
-- `func lookUp(title: String, artist: String) -> LoadingSong` (Backend/Playback/PlaybackCoordinator.swift:846)
-- `func endLookUp(_ song: LoadingSong) -> Bool` (Backend/Playback/PlaybackCoordinator.swift:852)
-- `func togglePlayPause()` (Backend/Playback/PlaybackCoordinator.swift:930)
-- `func setPlaying(_ playing: Bool)` (Backend/Playback/PlaybackCoordinator.swift:934)
-- `func pause()` (Backend/Playback/PlaybackCoordinator.swift:959)
-- `func seek(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:971)
-- `func scrubLive(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:994)
-- `func setVolume(_ newValue: Float)` (Backend/Playback/PlaybackCoordinator.swift:1020)
-- `func skipToNext()` (Backend/Playback/PlaybackCoordinator.swift:1050)
-- `func skipToPrevious()` (Backend/Playback/PlaybackCoordinator.swift:1062)
-- `func playAtQueueIndex(_ index: Int)` (Backend/Playback/PlaybackCoordinator.swift:1082)
-- `static let log` (Backend/Playback/PlaybackCoordinator.swift:1091)
-- `func playNext(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1121)
-- `func playAfter(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1132)
-- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator.swift:1142)
-- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator.swift:1154)
-- `func setPlaybackRate(_ newRate: Float)` (Backend/Playback/PlaybackCoordinator.swift:1164)
-- `func setSleepTimer(minutes: Int?)` (Backend/Playback/PlaybackCoordinator.swift:1174)
-- `func resume(queue items: [MediaItem], position: Int, listOrder order: [MediaItem], shuffled: Bool, repeatMode mode: RepeatMode, startAt: TimeInterval) async throws` (Backend/Playback/PlaybackCoordinator.swift:1210)
-- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator.swift:1222)
-- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator.swift:1229)
-- `func toggleCrossfade()` (Backend/Playback/PlaybackCoordinator.swift:1241)
-- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator.swift:1246)
-- `func republishNowPlaying()` (Backend/Playback/PlaybackCoordinator.swift:1419)
-- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1463)
-- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1464)
-- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1466)
+- `func reportPlayFailure(_ error: Error, for track: MediaItem)` (Backend/Playback/PlaybackCoordinator.swift:183)
+- `private(set) var currentTrackMissing` (Backend/Playback/PlaybackCoordinator.swift:266)
+- `func reset()` (Backend/Playback/PlaybackCoordinator.swift:272)
+- `func persistSession()` (Backend/Playback/PlaybackCoordinator.swift:293)
+- `func play(_ track: MediaItem, queue newQueue: [MediaItem]? = nil, startAt: TimeInterval = 0, shuffle: Bool? = nil) async throws` (Backend/Playback/PlaybackCoordinator.swift:355)
+- `func freshPreload(_ id: String) -> Preloaded?` (Backend/Playback/PlaybackCoordinator.swift:579)
+- `func warmPreloads()` (Backend/Playback/PlaybackCoordinator.swift:597)
+- `func lookUp(title: String, artist: String) -> LoadingSong` (Backend/Playback/PlaybackCoordinator.swift:899)
+- `func endLookUp(_ song: LoadingSong) -> Bool` (Backend/Playback/PlaybackCoordinator.swift:905)
+- `func togglePlayPause()` (Backend/Playback/PlaybackCoordinator.swift:983)
+- `func setPlaying(_ playing: Bool)` (Backend/Playback/PlaybackCoordinator.swift:987)
+- `func pause()` (Backend/Playback/PlaybackCoordinator.swift:1012)
+- `func seek(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:1024)
+- `func scrubLive(to time: TimeInterval)` (Backend/Playback/PlaybackCoordinator.swift:1047)
+- `func setVolume(_ newValue: Float)` (Backend/Playback/PlaybackCoordinator.swift:1073)
+- `func skipToNext()` (Backend/Playback/PlaybackCoordinator.swift:1103)
+- `func skipToPrevious()` (Backend/Playback/PlaybackCoordinator.swift:1115)
+- `func playAtQueueIndex(_ index: Int)` (Backend/Playback/PlaybackCoordinator.swift:1135)
+- `static let log` (Backend/Playback/PlaybackCoordinator.swift:1144)
+- `func playNext(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1174)
+- `func playAfter(_ items: [MediaItem])` (Backend/Playback/PlaybackCoordinator.swift:1185)
+- `func moveUpNext(from sourceIndex: Int, to destIndex: Int)` (Backend/Playback/PlaybackCoordinator.swift:1195)
+- `func removeFromUpNext(at upNextOffset: Int)` (Backend/Playback/PlaybackCoordinator.swift:1207)
+- `func setPlaybackRate(_ newRate: Float)` (Backend/Playback/PlaybackCoordinator.swift:1217)
+- `func setSleepTimer(minutes: Int?)` (Backend/Playback/PlaybackCoordinator.swift:1227)
+- `func resume(queue items: [MediaItem], position: Int, listOrder order: [MediaItem], shuffled: Bool, repeatMode mode: RepeatMode, startAt: TimeInterval) async throws` (Backend/Playback/PlaybackCoordinator.swift:1263)
+- `func setQueue(_ tracks: [MediaItem], position: Int)` (Backend/Playback/PlaybackCoordinator.swift:1275)
+- `func toggleShuffle()` (Backend/Playback/PlaybackCoordinator.swift:1282)
+- `func toggleCrossfade()` (Backend/Playback/PlaybackCoordinator.swift:1294)
+- `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator.swift:1299)
+- `func republishNowPlaying()` (Backend/Playback/PlaybackCoordinator.swift:1473)
+- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1519)
+- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1520)
+- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1522)
 
 ### PlaybackCoordinator.PlaybackError (struct)
 
@@ -200,7 +201,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:15`
 
 Used by 2 files: `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2
 
-Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.Preloaded, PlaybackCoordinator.RepeatMode, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, Work
+Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, HostedSheet, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, ModulesView, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.Preloaded, PlaybackCoordinator.RepeatMode, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StallError, StallWatch, StreamAssetLoader, SystemVolume, Toast, Toast.Action, TouchLog, Work
 
 - `let reason: String` (Backend/Playback/PlaybackCoordinator.swift:16)
 - `var errorDescription: String?` (Backend/Playback/PlaybackCoordinator.swift:17)
@@ -211,7 +212,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:80`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.RepeatMode, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, Work
+Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, HostedSheet, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, ModulesView, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.RepeatMode, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StallError, StallWatch, StreamAssetLoader, SystemVolume, Toast, Toast.Action, TouchLog, Work
 
 - `let url: URL` (Backend/Playback/PlaybackCoordinator.swift:80)
 - `let asset: AVURLAsset?` (Backend/Playback/PlaybackCoordinator.swift:80)
@@ -223,7 +224,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:13`
 
 Used by 2 files: `Backend/History/SessionRecorder.swift` 2, `Backend/Playback/PlaybackRules+RepeatMode.swift` 1
 
-Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.Preloaded, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, Work
+Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, HostedSheet, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, ModulesView, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.Preloaded, PlaybackCoordinator.SleepTimerMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StallError, StallWatch, StreamAssetLoader, SystemVolume, Toast, Toast.Action, TouchLog, Work
 
 Cases: off, all, one
 
@@ -233,7 +234,7 @@ Declared: `Backend/Playback/PlaybackCoordinator.swift:43`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.Preloaded, PlaybackCoordinator.RepeatMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, Work
+Uses: AlbumDownloads, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, Covers, CreateService, DeadLinkRecovery, FileDefaults, HostedSheet, LaunchProbe, LibraryState, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, ModulesView, NativeBackdrop, NetworkPath, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackCoordinator.PlaybackError, PlaybackCoordinator.Preloaded, PlaybackCoordinator.RepeatMode, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongDownload, SongLoading, SongLoudness, StallError, StallWatch, StreamAssetLoader, SystemVolume, Toast, Toast.Action, TouchLog, Work
 
 Cases: off, untilDate, endOfCurrentTrack
 
@@ -250,6 +251,17 @@ Uses: DatabaseStore, FileDefaults, MediaItem, SavedFile, SavedMoveLog, SavedPlay
 - `func save(_ session: SavedPlaybackSession)` (Backend/Playback/PlaybackSessionStore.swift:61)
 - `func load() -> SavedPlaybackSession?` (Backend/Playback/PlaybackSessionStore.swift:65)
 - `func clear()` (Backend/Playback/PlaybackSessionStore.swift:82)
+
+### PlayedSources (enum)
+
+Declared: `Backend/Playback/PlayedSources.swift:4`
+
+Used by 2 files: `Backend/AudioFiles/AudioSpecs.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1
+
+Uses: ListenerFacingError, PlaybackResolver, PlaybackResolver.ResolveError, PlayedSource, Store, StorePolicy
+
+- `static func record(_ source: PlayedSource, for trackID: String)` (Backend/Playback/PlayedSources.swift:13)
+- `static func of(_ trackID: String) -> PlayedSource?` (Backend/Playback/PlayedSources.swift:17)
 
 ### PreloadStore (enum)
 
@@ -338,7 +350,7 @@ Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLo
 
 Declared: `Backend/Playback/StartPlayback.swift:59`
 
-Used by 4 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Shared/LoadingRingView.swift` 3
+Used by 5 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 3
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 
@@ -379,7 +391,7 @@ Uses: AudioEnvelope, LoudnessBars, PreloadStore
 
 Declared: `Backend/Playback/StartPlayback.swift:5`
 
-Used by 22 files: `Backend/Search/CatalogProviders.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/Create/CreateView.swift` 2, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/FavoritesView.swift` 2, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PlaylistsView.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Social/SocialSample.swift` 3, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 23 files: `Backend/Search/CatalogProviders.swift` 1, `Views/Album/AlbumActionMenu.swift` 3, `Views/Album/AlbumActionRow.swift` 2, `Views/Album/LocalAlbumView.swift` 2, `Views/Album/OnlineAlbumView.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/Create/CreateView.swift` 2, `Views/History/PlaylistHistoryView.swift` 1, `Views/Library/FavoritesView.swift` 2, `Views/Library/LibraryHome.swift` 2, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LibraryPins.swift` 3, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 2, `Views/Library/PlaylistsView.swift` 2, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Settings/DirectoryListingView.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialSample.swift` 3, `Views/Stats/RadioView.swift` 3, `Views/Trackers/ArtistCatalogView.swift` 1
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongLoading, SongLoading.Match, SongVideoChoice, Toast
 
@@ -431,6 +443,11 @@ Extended in: `Backend/Playback/NetworkPath.swift:56`
 
 - `static let AMRNetworkPathChanged` (Backend/Playback/NetworkPath.swift:57)
 
+### PlaybackResolver.ResolveError (from Backend-Search)
+
+Extended in: `Backend/Playback/PlayedSources.swift:22`
+
+
 ### PlaybackRules (from Core-Playback)
 
 Extended in: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
@@ -453,9 +470,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:11`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 
-### at (12 types)
+### at (14 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
+- InboxEvent: `Core/Models/InboxGroups.swift:12`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -466,6 +484,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
+- SocialReport: `Core/Models/SocialReport.swift:21`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
 ### bars (2 types)
@@ -495,7 +514,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### clock (10 types)
 
-- LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
+- LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
@@ -521,7 +540,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
 - SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -606,7 +625,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPrint: `Core/Clean/CleanPrint.swift:10`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:37`
 
-### errorDescription (8 types)
+### errorDescription (10 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -614,8 +633,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- StallError: `Core/Playback/StallWatch.swift:41`
 
 ### file (7 types)
 
@@ -660,7 +681,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1672`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -717,7 +738,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -741,7 +762,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### log (5 types)
 
 - FreezeLog.Saved: `Debug/FreezeLog.swift:19`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1091`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1144`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:43`
 - SavedMoveLog: `Backend/SavedData/SavedFile.swift:34`
 - TouchLog: `Debug/TouchLog.swift:49`
@@ -761,22 +782,40 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:9`
 - SoundMatch.Audio: `Backend/Albums/SoundMatch.swift:9`
 
+### of (15 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentSource: `Core/Comments/CommentWire.swift:14`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
+
 ### pause (2 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:959`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1012`
 
 ### play (5 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:355`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
-- SocialPlay: `Views/Social/SocialSample.swift:89`, `Views/Social/SocialSample.swift:105`
+- SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
 
 ### playAfter (2 types)
 
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1132`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1185`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:60`
 
 ### player (16 types)
@@ -838,10 +877,21 @@ Names declared here that other types declare too. Check whether one of them alre
 - LoudnessBars: `Backend/Playback/SongLoudness.swift:6`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:10`
 
-### reason (2 types)
+### reason (3 types)
 
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
+- SocialReport: `Core/Models/SocialReport.swift:20`
+
+### record (7 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
+- FlightRecorder: `Debug/LaunchHooks.swift:528`
+- HistoryStore: `Backend/History/HistoryStore.swift:211`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:188`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:13`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
 ### remove (15 types)
 
@@ -871,14 +921,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reset (2 types)
 
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:231`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:272`
 
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1210`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1263`
 
 ### save (10 types)
 
@@ -903,18 +953,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:70`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:53`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:5`
-- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:155`
+- SocialFavoriteFourPage: `Views/Social/SocialSettings.swift:165`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
-### search (8 types)
+### search (9 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryState: `Backend/State/LibraryState.swift:912`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
 
@@ -932,11 +983,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (4 types)
+### shows (5 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### shuffled (3 types)
@@ -955,16 +1007,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:312`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
-- SocialChartSong: `Views/Social/SocialSample.swift:146`
-- SocialCover: `Views/Social/SocialSample.swift:288`
+- SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialCover: `Views/Social/SocialSample.swift:307`
 - SocialMessage: `Views/Social/SocialChatPage.swift:11`
-- SocialNote: `Views/Social/SocialSample.swift:27`
-- SocialReaction: `Views/Social/SocialSample.swift:45`
-- SocialRecap: `Views/Social/SocialSample.swift:75`
-- SocialRecapTrack: `Views/Social/SocialSample.swift:58`
-- SocialRepliedCard: `Views/Social/SocialChatPage.swift:183`
+- SocialNote: `Views/Social/SocialSample.swift:46`
+- SocialReaction: `Views/Social/SocialSample.swift:64`
+- SocialRecap: `Views/Social/SocialSample.swift:94`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:77`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
@@ -1003,6 +1055,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`
 
+### step (2 types)
+
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
+- StallWatch: `Core/Playback/StallWatch.swift:20`
+
 ### stop (8 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:82`
@@ -1027,12 +1084,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
-- SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialChatSummary: `Views/Social/SocialSample.swift:54`
+- SocialListener: `Views/Social/SocialSample.swift:175`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
-- SocialNote: `Views/Social/SocialSample.swift:28`
-- SocialReaction: `Views/Social/SocialSample.swift:47`
-- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SocialNote: `Views/Social/SocialSample.swift:47`
+- SocialReaction: `Views/Social/SocialSample.swift:66`
+- SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
@@ -1044,7 +1101,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanSongSheet: `Views/NowPlaying/CleanSongSheet.swift:4`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:65`
 - DotMenuButton.Coordinator: `Views/NowPlaying/PlaybackMenuContent.swift:115`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:347`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:348`
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:5`
 - LyricsPane: `Views/Lyrics/LyricsPane.swift:27`
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:51`, `Views/MCUIHost/MCUIFrame.swift:58`
