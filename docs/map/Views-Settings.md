@@ -4,7 +4,7 @@ Folder `Backroom/Views/Settings`: 11 files, 23 types, 70 members (not private). 
 
 Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
 
-Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -209,7 +209,7 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 
 Declared: `Views/Settings/ModulesView.swift:3`
 
-Used by 1 files: `Backend/Library/OfflineDownloadManager.swift` 1
+Used by 2 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
 Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
@@ -326,10 +326,11 @@ Extended in: `Views/Settings/TrimManagerView.swift:369`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### address (3 types)
+### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### art (4 types)

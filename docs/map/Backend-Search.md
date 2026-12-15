@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 19 files, 50 types, 309 members (not private).
 
 Uses types from: Core-Search (29), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -492,7 +492,7 @@ Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, 
 
 Declared: `Backend/Search/PlaybackResolver.swift:21`
 
-Used by 1 files: `Backend/Playback/MusicBackend.swift` 2
+Used by 2 files: `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlayedSources.swift` 1
 
 Uses: MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, Store, StorePolicy, TouchLog
 
@@ -503,11 +503,11 @@ Uses: MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, RecordingPick, Recordi
 
 ### PlaybackResolver.ResolveError (enum)
 
-Declared: `Backend/Search/PlaybackResolver.swift:40`
+Declared: `Backend/Search/PlaybackResolver.swift:40`; extended: `Backend/Playback/PlayedSources.swift:22`
 
 Used by: no other file.
 
-Uses: MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, Store, StorePolicy, TouchLog
+Uses: ListenerFacingError, MediaItem, ModuleInfo, ModuleRegistry, ModuleTrack, PlayedSource, PlayedSources, RecordingPick, RecordingPick.Result, SafeLog, SavedMatches, SearchService, SongLength, Store, StorePolicy, TouchLog
 
 Cases: noSource, noMatch
 
@@ -836,10 +836,11 @@ Extended in: `Backend/Search/SearchProvider.swift:194`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### address (3 types)
+### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### albumID (5 types)
@@ -982,7 +983,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:40`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -1036,7 +1037,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:48`
 - HandIcons: `Views/Shared/HandIcons.swift:17`
 
-### errorDescription (8 types)
+### errorDescription (10 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -1044,8 +1045,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- StallError: `Core/Playback/StallWatch.swift:41`
 
 ### fetch (3 types)
 
@@ -1201,7 +1204,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 - LRUCache: `Core/Shared/LRUCache.swift:25`
 
-### kind (14 types)
+### kind (15 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -1211,6 +1214,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
@@ -1250,7 +1254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -1348,7 +1352,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:314`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:355`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:89`, `Views/Social/SocialSample.swift:105`
 
@@ -1472,7 +1476,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryState: `Backend/State/LibraryState.swift:912`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
@@ -1599,7 +1603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

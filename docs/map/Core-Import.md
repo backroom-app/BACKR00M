@@ -406,10 +406,11 @@ Uses: ImportedSong
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### address (3 types)
+### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### artist (25 types)
@@ -633,7 +634,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### reset (2 types)
 
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:29`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:231`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:272`
 
 ### rows (19 types)
 
@@ -722,7 +723,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

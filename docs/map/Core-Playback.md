@@ -1,18 +1,32 @@
 # Core-Playback
 
-Folder `Backroom/Core/Playback`: 3 files, 8 types, 28 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Playback`: 6 files, 16 types, 48 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (1), Core-Shared (1).
+Uses types from: Core-Models (1), Core-Search (1), Core-Shared (1).
 
-Its types are used from: Backend-Playback (10), Views-NowPlaying (2), Backend-LastFM (1).
+Its types are used from: Backend-Playback (17), Views-NowPlaying (2), Backend-LastFM (1), Backend-Modules (1).
 
 ## Files
 
+- `Core/Playback/AlbumCoverChoice.swift`: AlbumCoverChoice
 - `Core/Playback/ListenClock.swift`: ListenClock
 - `Core/Playback/PlainReason.swift`: ListenerFacingError, PlainReason, PlayFailureReport
 - `Core/Playback/PlaybackRules.swift`: LoadingSong, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
+- `Core/Playback/PlayedSource.swift`: PlayedSource, PlayedSource.Kind, PreviewAudio, PreviewRefused
+- `Core/Playback/StallWatch.swift`: StallError, StallWatch, StallWatch.Step
 
 ## Types
+
+### AlbumCoverChoice (enum)
+
+Declared: `Core/Playback/AlbumCoverChoice.swift:3`
+
+Used by: no other file.
+
+Uses: CatalogMerge
+
+- `static func albumKey(title: String?, albumArtist: String?, artist: String) -> String?` (Core/Playback/AlbumCoverChoice.swift:4)
+- `static func tall(shown: URL?, shownAlbum: String?, album: String?, found: URL?) -> URL?` (Core/Playback/AlbumCoverChoice.swift:10)
 
 ### ListenClock (struct)
 
@@ -30,7 +44,7 @@ Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 6
 
 Declared: `Core/Playback/PlainReason.swift:3`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 5 files: `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1, `Backend/Playback/PlayedSources.swift` 1, `Core/Playback/PlayedSource.swift` 1, `Core/Playback/StallWatch.swift` 1
 
 Uses: Notice, PlainReason, PlayFailureReport
 
@@ -48,15 +62,15 @@ Uses: MediaItem, PlaybackRules, PlaybackRules.Engine, PlaybackRules.SleepEnding
 
 ### PlainReason (enum)
 
-Declared: `Core/Playback/PlainReason.swift:10`
+Declared: `Core/Playback/PlainReason.swift:11`
 
 Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
 
 Uses: ListenerFacingError, Notice, PlayFailureReport
 
-- `static func report(_ error: any Error, provider: String?, online: Bool?) -> PlayFailureReport?` (Core/Playback/PlainReason.swift:11)
-- `static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice?` (Core/Playback/PlainReason.swift:16)
-- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:24)
+- `static func report(_ error: any Error, provider: String?, online: Bool?, fromModule: Bool = false) -> PlayFailureReport?` (Core/Playback/PlainReason.swift:12)
+- `static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice?` (Core/Playback/PlainReason.swift:18)
+- `static func isOffline(_ error: any Error) -> Bool` (Core/Playback/PlainReason.swift:26)
 
 ### PlayFailureReport (struct)
 
@@ -68,12 +82,13 @@ Uses: ListenerFacingError, Notice, PlainReason
 
 - `let notice: Notice` (Core/Playback/PlainReason.swift:6)
 - `let waitsForNetwork: Bool` (Core/Playback/PlainReason.swift:7)
+- `var opensModules` (Core/Playback/PlainReason.swift:8)
 
 ### PlaybackRules (enum)
 
 Declared: `Core/Playback/PlaybackRules.swift:3`; extended: `Backend/Playback/PlaybackRules+RepeatMode.swift:3`
 
-Used by 7 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 9, `Backend/Playback/StartPlayback.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
+Used by 8 files: `Backend/LastFM/ScrobbleService.swift` 1, `Backend/Playback/NetworkPath.swift` 1, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 10, `Backend/Playback/StartPlayback.swift` 1, `Core/Playback/StallWatch.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/UpNextList.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMode
 
@@ -97,7 +112,7 @@ Uses: LoadingSong, MediaItem, PlaybackCoordinator, PlaybackCoordinator.RepeatMod
 
 Declared: `Core/Playback/PlaybackRules.swift:88`
 
-Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+Used by 2 files: `Backend/Playback/PlaybackCoordinator.swift` 2, `Core/Playback/StallWatch.swift` 1
 
 Uses: LoadingSong, MediaItem, PlaybackRules.SleepEnding
 
@@ -113,9 +128,117 @@ Uses: LoadingSong, MediaItem, PlaybackRules.Engine
 
 Cases: stopAtSongEnd, fadeNow
 
+### PlayedSource (struct)
+
+Declared: `Core/Playback/PlayedSource.swift:3`
+
+Used by 2 files: `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 9, `Backend/Playback/PlayedSources.swift` 3
+
+Uses: ListenerFacingError, PreviewAudio, PreviewRefused
+
+- `let kind: Kind` (Core/Playback/PlayedSource.swift:13)
+- `let address: URL` (Core/Playback/PlayedSource.swift:14)
+- `var label: String` (Core/Playback/PlayedSource.swift:16)
+
+### PlayedSource.Kind (enum)
+
+Declared: `Core/Playback/PlayedSource.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: ListenerFacingError, PreviewAudio, PreviewRefused
+
+Cases: file, module, upload, tracker, musicVideo, web
+
+### PreviewAudio (enum)
+
+Declared: `Core/Playback/PlayedSource.swift:28`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 3
+
+Uses: ListenerFacingError, PlayedSource, PreviewRefused
+
+- `static let longestPreview: TimeInterval` (Core/Playback/PlayedSource.swift:29)
+- `static let shortestFullSong: TimeInterval` (Core/Playback/PlayedSource.swift:30)
+- `static func isPreview(_ url: URL) -> Bool` (Core/Playback/PlayedSource.swift:32)
+- `static func isPreviewLength(_ seconds: TimeInterval?, expected: TimeInterval?) -> Bool` (Core/Playback/PlayedSource.swift:40)
+- `static func mayPlay(_ url: URL, musicVideo: Bool) -> Bool` (Core/Playback/PlayedSource.swift:45)
+
+### PreviewRefused (struct)
+
+Declared: `Core/Playback/PlayedSource.swift:50`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 1
+
+Uses: ListenerFacingError, PlayedSource, PreviewAudio
+
+- `var errorDescription: String?` (Core/Playback/PlayedSource.swift:51)
+
+### StallError (struct)
+
+Declared: `Core/Playback/StallWatch.swift:40`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 1
+
+Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallWatch
+
+- `var errorDescription: String?` (Core/Playback/StallWatch.swift:41)
+
+### StallWatch (struct)
+
+Declared: `Core/Playback/StallWatch.swift:3`
+
+Used by 1 files: `Backend/Playback/PlaybackCoordinator.swift` 3
+
+Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallError
+
+- `static let giveUpAfter: TimeInterval` (Core/Playback/StallWatch.swift:11)
+- `static let retryGap: TimeInterval` (Core/Playback/StallWatch.swift:12)
+- `private(set) var since: TimeInterval?` (Core/Playback/StallWatch.swift:14)
+- `private(set) var lastRetry: TimeInterval?` (Core/Playback/StallWatch.swift:15)
+- `private(set) var tries` (Core/Playback/StallWatch.swift:16)
+- `var isStalled: Bool` (Core/Playback/StallWatch.swift:18)
+- `mutating func step(engine: PlaybackRules.Engine, wantsToPlay: Bool, buffered: Bool, atEnd: Bool, now: TimeInterval) -> Step` (Core/Playback/StallWatch.swift:20)
+
+### StallWatch.Step (enum)
+
+Declared: `Core/Playback/StallWatch.swift:4`
+
+Used by: not traced (another type has the same name).
+
+Uses: ListenerFacingError, PlaybackRules, PlaybackRules.Engine, StallError
+
+Cases: none, wait, retry, giveUp
+
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### address (4 types)
+
+- ArtistLogo: `Backend/Search/SearchProvider.swift:124`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- PlayedSource: `Core/Playback/PlayedSource.swift:14`
+- WebImportSite: `Core/Import/LibraryImportFile.swift:19`
+
+### albumKey (3 types)
+
+- AlbumCoverChoice: `Core/Playback/AlbumCoverChoice.swift:4`
+- ArtworkStore: `Backend/Artwork/ArtworkStore.swift:170`, `Backend/Artwork/ArtworkStore.swift:334`, `Backend/Artwork/ArtworkStore.swift:339`
+- Covers: `Backend/Artwork/Covers.swift:238`, `Backend/Artwork/Covers.swift:242`, `Backend/Artwork/Covers.swift:246`
+
+### errorDescription (10 types)
+
+- CreateService.APIError: `Backend/Create/CreateService.swift:42`
+- FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
+- LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:772`
+- PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
+- PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- PreviewRefused: `Core/Playback/PlayedSource.swift:51`
+- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- StallError: `Core/Playback/StallWatch.swift:41`
 
 ### heard (6 types)
 
@@ -128,8 +251,26 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOffline (2 types)
 
-- PlainReason: `Core/Playback/PlainReason.swift:24`
+- PlainReason: `Core/Playback/PlainReason.swift:26`
 - Song: `Backend/Models/Models.swift:61`
+
+### kind (15 types)
+
+- ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
+- AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
+- AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
+- ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
+- DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
+- LibraryOperation: `Core/History/HistoryModels.swift:93`
+- LibraryPin: `Core/Library/LibraryPinList.swift:16`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
+- PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
+- SessionOrigin: `Core/History/ListeningSession.swift:6`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:9`
+- WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
 ### mayPreload (2 types)
 
@@ -150,7 +291,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (3 types)
 
 - CreateService: `Backend/Create/CreateService.swift:482`
-- PlainReason: `Core/Playback/PlainReason.swift:11`
+- PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
 ### shows (4 types)
@@ -164,6 +305,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
+
+### step (2 types)
+
+- LoudnessBars: `Backend/Playback/SongLoudness.swift:5`
+- StallWatch: `Core/Playback/StallWatch.swift:20`
 
 ### take (2 types)
 
