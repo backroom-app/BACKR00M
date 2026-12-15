@@ -243,6 +243,7 @@ struct SessionPlaceStepsTests {
         #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: false, open: true).isEmpty,
                 "with the switch off, no location fix is asked for (review M4)")
         #expect(steps.waiting.isEmpty, "a session started with the switch off waits for no place")
+        #expect(steps == SessionPlaceSteps(), "before any answer, the switch off left no prompt flag set (review N6)")
         #expect(steps.answered(.allowed, on: false, open: true).isEmpty, "no prompt is open, so an answer asks for nothing")
         #expect(steps == SessionPlaceSteps(), "with the switch off a session leaves no prompt, wait or fix half open (review N6)")
     }
