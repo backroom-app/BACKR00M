@@ -10,9 +10,9 @@ out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/ba
 for f in RoundArt RoundClip HandCorner RawImage RoundRing RoundTile OldInitial; do
   print -r -- "$out" | grep -q "$f.swift" || { print -r -- "FAIL guard missed $f.swift"; fail=1 }
 done
-for case in edge drawn warped ring overlay stroke; do
+for case in plain glassover plate edge drawn warped ring overlay stroke lined; do
   out=$(ONE_PICTURE_BASELINE=$tmpdir/empty.baseline scripts/one-picture.sh $dir/$case 2>&1)
-  [[ $out == *'picture glass edge'* ]] || { print -r -- "FAIL a glass edge on pictures ($case) passed: the owner took the glass edge off every picture (Dec 14)"; print -r -- "$out"; fail=1 }
+  [[ $out == *'picture glass'* ]] || { print -r -- "FAIL a picture without the stock glass rim over its edge, with glass over the whole image, a shadow plate or a drawn edge line ($case), passed (owner, Dec 15: the image sharp with Apple's Liquid Glass rim over it, like the Search cards in his screenshot)"; print -r -- "$out"; fail=1 }
 done
 out=$(scripts/one-picture.sh 2>&1) || { print -r -- "FAIL a picture in the app is round or shaped by hand:"; print -r -- "$out"; fail=1 }
 exit $fail

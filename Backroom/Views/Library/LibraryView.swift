@@ -263,6 +263,9 @@ struct LibraryView: View {
                 #endif
                 showChrome()
             }
+            .onReceive(AppRouter.shared.$recapPending) { pending in
+                if pending, let social = HomePage.shown.firstIndex(of: .social) { libraryPage = social }
+            }
             #if DEBUG
             .onChange(of: socialInbox.open) { showChrome() }
             #endif

@@ -1,10 +1,10 @@
 # Backend-Support
 
-Folder `Backroom/Backend/Support`: 12 files, 28 types, 163 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Support`: 13 files, 29 types, 168 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-SavedData (6), Backend-Create (5), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Shared (1), Core-Store (1), Debug (1).
+Uses types from: Backend-Create (6), Backend-SavedData (6), Backend-Library (4), Backend-Work (4), Core-Stats (3), Backend-Store (2), Core-Support (2), Debug (2), Core-Shared (1), Core-Store (1).
 
-Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-Create (2), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
+Its types are used from: App (4), Backend-Artwork (3), Backend-Create (3), Backend-Library (3), Backend-Search (3), Backend-Store (3), Debug (3), Views-QueueTab (3), Backend-LastFM (2), Backend-Playback (2), Backend-SavedData (2), Backend-State (2), Views-Social (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-Lyrics (1), Backend-Modules (1), Views-Album (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -17,6 +17,7 @@ Its types are used from: App (3), Backend-Artwork (3), Backend-Library (3), Back
 - `Backend/Support/Lantern+Store.swift`: Lantern (extension)
 - `Backend/Support/Lantern.swift`: Lantern, Lantern.Feature, Lantern.Mark, Lantern.Pass
 - `Backend/Support/PrivateSymbol.swift`: PrivateSymbol
+- `Backend/Support/PushDevices.swift`: PushDevices
 - `Backend/Support/StorageBreakdown.swift`: AppStorageSizes, StorageBreakdown, StorageBreakdown.Row, StorageCategory
 - `Backend/Support/WeeklyRecapNotifier.swift`: WeeklyRecapNotifier
 - `Backend/Support/WorkActivity.swift`: Activity, Activity.Snapshot, ActivityFeed, ActivityItem, ActivityItem.Key, ActivityKind, ActivityRow, ActivityScan, ActivitySubject, CacheBook, CacheRow
@@ -388,6 +389,20 @@ Cases: backdropViewConformance, backdropViewInit, backdropViewMetadata, backdrop
 - `func resolved<Result>(_ use: (UnsafeMutableRawPointer) -> Result, absent: Result) -> Result` (Backend/Support/PrivateSymbol.swift:20)
 - `static func logPresence()` (Debug/HiddenNamesLog.swift:4)
 
+### PushDevices (enum)
+
+Declared: `Backend/Support/PushDevices.swift:6`
+
+Used by 2 files: `App/BackroomAppDelegate.swift` 3, `Backend/Create/CreateService.swift` 2
+
+Uses: CreateService, PushRules, SafeLog, TouchLog
+
+- `private(set) static var token: String?` (Backend/Support/PushDevices.swift:7)
+- `static var sandbox: Bool` (Backend/Support/PushDevices.swift:9)
+- `static func start()` (Backend/Support/PushDevices.swift:18)
+- `static func registered(_ deviceToken: Data)` (Backend/Support/PushDevices.swift:23)
+- `static func failed(_ error: Error)` (Backend/Support/PushDevices.swift:36)
+
 ### StorageBreakdown (struct)
 
 Declared: `Backend/Support/StorageBreakdown.swift:25`
@@ -574,7 +589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### data (5 types)
@@ -641,6 +656,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:12`
 - SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
+
+### failed (7 types)
+
+- CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
+- LibraryImport: `Core/Library/LibraryArchive.swift:37`
+- OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- PushDevices: `Backend/Support/PushDevices.swift:36`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
+- TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
 ### folder (8 types)
 
@@ -710,7 +735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
-- UIImage: `Views/Shared/HandIcons.swift:94`, `Views/Shared/HandIcons.swift:99`
+- UIImage: `Views/Shared/HandIcons.swift:96`, `Views/Shared/HandIcons.swift:101`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
 ### image (20 types)
@@ -845,7 +870,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### remember (6 types)
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
-- CreateService: `Backend/Create/CreateService.swift:266`
+- CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:177`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -898,6 +923,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:69`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:243`
 - ImageStore: `Backend/Artwork/ImageStore.swift:187`
+
+### sandbox (2 types)
+
+- PushDevices: `Backend/Support/PushDevices.swift:9`
+- PushRules: `Core/Support/PushRules.swift:19`
 
 ### save (10 types)
 
@@ -954,9 +984,9 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:143`
+- ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:38`
+- BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
@@ -976,7 +1006,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:29`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:8`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -995,13 +1025,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### started (4 types)
 
@@ -1045,7 +1076,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -1057,6 +1088,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
+
+### token (2 types)
+
+- PushDevices: `Backend/Support/PushDevices.swift:7`
+- SongCommentFocus: `Views/NowPlaying/SongComments.swift:63`
 
 ### total (5 types)
 

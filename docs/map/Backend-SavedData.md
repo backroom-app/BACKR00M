@@ -4,7 +4,7 @@ Folder `Backroom/Backend/SavedData`: 4 files, 12 types, 58 members (not private)
 
 Uses types from: Backend-Work (5), Core-Store (3), Backend-Library (2), Backend-Support (2), Core-Library (1), Core-Shared (1), Debug (1).
 
-Its types are used from: Backend-Library (14), Backend-History (7), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-Comments (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1).
+Its types are used from: Backend-Library (14), Backend-History (7), Backend-Support (6), Backend-Lyrics (3), Backend-Settings (3), Backend-Artwork (2), Backend-Playback (2), Backend-Search (2), Backend-State (2), Backend-Store (2), App (1), Backend-Clean (1), Backend-LastFM (1), Backend-Modules (1), Debug (1), Views-Library (1).
 
 ## Files
 
@@ -93,7 +93,7 @@ Uses: SavedFileFormat, SavedFileUnreadable, StableJSON
 
 Declared: `Backend/SavedData/SavedFile.swift:53`; extended: `Backend/SavedData/SavedFile.swift:254`
 
-Used by 19 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Comments/CommentsService.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1
+Used by 18 files: `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/History/HistoryStore.swift` 8, `Backend/History/PlaceLookupStore.swift` 1, `Backend/LastFM/ScrobbleService.swift` 3, `Backend/Library/DatabaseStore.swift` 4, `Backend/Library/LibraryFirstScreen.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 5, `Backend/Library/PlayHistoryStore.swift` 4, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/PlaybackSessionStore.swift` 3, `Backend/Search/AlbumFactsStore.swift` 2, `Backend/Settings/FileDefaults.swift` 3, `Backend/State/LibraryShelf.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WeeklyRecapNotifier.swift` 1, `Views/Library/LibraryPins.swift` 1
 
 Uses: Activity, AppDataFile, AppDataRegistry, DatabaseStore, Locked, SavedFileFormat, SavedFileUnreadable, SavedFiles, SavedFolder.Read, SavedMoveLog, StableJSON, TouchLog, Work
 
@@ -222,11 +222,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### json (2 types)
-
-- CommentSource: `Core/Comments/CommentWire.swift:7`
-- SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
-
 ### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
@@ -265,7 +260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:136`
+- SongComments: `Views/NowPlaying/SongComments.swift:119`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -344,13 +339,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Shelf: `Backend/Store/Cache.swift:365`, `Backend/Store/Cache.swift:373`
 - StoreDisk: `Backend/Store/StoreDisk.swift:60`
 
-### report (5 types)
+### report (3 types)
 
-- CommentsService: `Backend/Comments/CommentsService.swift:65`
-- CreateService: `Backend/Create/CreateService.swift:482`
+- CreateService: `Backend/Create/CreateService.swift:484`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SongComments: `Views/NowPlaying/SongComments.swift:308`
 
 ### revert (2 types)
 

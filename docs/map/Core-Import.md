@@ -412,6 +412,34 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
+### artist (25 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
+- SocialSong: `Views/Social/SocialSample.swift:20`
+- SongShown: `Core/SongState/SongState.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
 ### batchSize (2 types)
 
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:14`
@@ -421,11 +449,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:45`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:75`
-
-### best (2 types)
-
-- ImportMatch: `Core/Import/LibraryImportFile.swift:321`
-- ResolvedSong: `Core/Comments/CommentWire.swift:158`
 
 ### clientID (3 types)
 
@@ -495,7 +518,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -511,8 +534,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### likes (4 types)
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
-- SongComments: `Views/NowPlaying/SongComments.swift:179`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
+- SongComments: `Views/NowPlaying/SongComments.swift:138`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
 ### lists (3 types)
@@ -538,7 +561,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:116`
+- TourController: `Views/Onboarding/Tour.swift:129`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### note (8 types)
@@ -664,7 +687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:88`
-- TourController: `Views/Onboarding/Tour.swift:83`
+- TourController: `Views/Onboarding/Tour.swift:96`
 
 ### storeID (3 types)
 
@@ -691,7 +714,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:508`
+- CreateService: `Backend/Create/CreateService.swift:510`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -717,7 +740,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:66`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:57`
 
 ### userID (4 types)
 

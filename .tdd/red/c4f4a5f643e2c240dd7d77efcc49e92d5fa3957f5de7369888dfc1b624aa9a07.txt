@@ -1,0 +1,9 @@
+test: scripts/tests/one-picture.test.sh
+time: 2026-12-15T12:47:26Z
+tree: 1fe4336534a7922083e0bb16752a4d8d4c32d65e
+exit: 1
+failure:
+FAIL good pictures were flagged:
+Every picture (album art, artist photos, profile pictures, initials) is a rounded square whose corner is a fixed share of its size, with no glass edge, from one piece: ArtworkView, or .picture(side) / .picture(width:height:) and PictureFit (Core/Shared/Picture.swift, ArtworkView.swift). No circles, no hand corners or clips on a picture; a ring around one uses Picture.ring(around:padding:). Existing cases are in scripts/one-picture.baseline.
+scripts/tests/one-picture/good/Views/Shared/ArtworkView.swift	picture glass edge	pictures have no glass edge (owner, Dec 14: remove the glass edge everywhere): no PictureEdge, no .glassEffect on a picture
+FAIL a picture without its clear glass over the image, or with a glass edge or drawn edge line (plain), passed (owner, Dec 15: 'it's literally a glass effect over an image'; Dec 14: no edge line)

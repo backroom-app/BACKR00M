@@ -1,10 +1,10 @@
 # Views-Onboarding
 
-Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 112 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 115 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
-Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: App (11), Views-NowPlaying (6), Views-Lyrics (5), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Views-Social (2), Debug (1), Views-Create (1), Views-MCUIHost (1).
 
 ## Files
 
@@ -18,7 +18,7 @@ Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (4), Views
 
 Declared: `Views/Onboarding/Tour.swift:11`
 
-Used by 11 files: `App/BackroomApp.swift` 1, `App/ContentView.swift` 1, `Debug/ScreenFacts+Current.swift` 1, `Views/Library/LibraryJump.swift` 2, `Views/Library/LibraryView.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/Toast.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1
+Used by 13 files: `App/BackroomApp.swift` 1, `App/BackroomAppDelegate.swift` 1, `App/ContentView.swift` 1, `Debug/ScreenFacts+Current.swift` 1, `Views/Library/LibraryJump.swift` 2, `Views/Library/LibraryView.swift` 2, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Shared/Toast.swift` 1, `Views/Social/SocialInbox.swift` 2, `Views/Social/SocialProfileCode.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsPageDots.swift` 1
 
 Uses: AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TourStep, TrailingSwipeMarker.View
 
@@ -26,7 +26,10 @@ Uses: AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame
 - `var tab: AppTab` (Views/Onboarding/Tour.swift:13)
 - `var isPopupOpen` (Views/Onboarding/Tour.swift:14)
 - `let tappedAgain` (Views/Onboarding/Tour.swift:15)
-- `func select(_ next: AppTab)` (Views/Onboarding/Tour.swift:17)
+- `var recapPending` (Views/Onboarding/Tour.swift:16)
+- `func openRecap()` (Views/Onboarding/Tour.swift:18)
+- `func takeRecap() -> Bool` (Views/Onboarding/Tour.swift:24)
+- `func select(_ next: AppTab)` (Views/Onboarding/Tour.swift:30)
 
 ### AppTips (enum)
 
@@ -152,7 +155,7 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 Declared: `Views/Onboarding/Tips.swift:55`
 
-Used by: no other file.
+Used by 1 files: `Views/Lyrics/LyricsPane.swift` 2
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -318,52 +321,52 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 ### TourController (class)
 
-Declared: `Views/Onboarding/Tour.swift:80`
+Declared: `Views/Onboarding/Tour.swift:93`
 
 Used by 1 files: `App/BackroomApp.swift` 3
 
 Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourOverlay, TourStep, TrailingSwipeMarker.View
 
-- `static let shared` (Views/Onboarding/Tour.swift:81)
-- `private(set) var steps: [TourStep]` (Views/Onboarding/Tour.swift:83)
-- `private(set) var index` (Views/Onboarding/Tour.swift:84)
-- `private(set) var isRunning` (Views/Onboarding/Tour.swift:85)
-- `private(set) var isMoving` (Views/Onboarding/Tour.swift:87)
-- `private(set) var spotlight: CGRect?` (Views/Onboarding/Tour.swift:88)
-- `private(set) var pressPoint: CGPoint?` (Views/Onboarding/Tour.swift:90)
-- `var current: TourStep?` (Views/Onboarding/Tour.swift:95)
-- `static var forcedAtLaunch: Bool` (Views/Onboarding/Tour.swift:98)
-- `func start(_ steps: [TourStep] = TourStep.all)` (Views/Onboarding/Tour.swift:106)
-- `func next()` (Views/Onboarding/Tour.swift:116)
-- `func back()` (Views/Onboarding/Tour.swift:121)
-- `func finish()` (Views/Onboarding/Tour.swift:126)
+- `static let shared` (Views/Onboarding/Tour.swift:94)
+- `private(set) var steps: [TourStep]` (Views/Onboarding/Tour.swift:96)
+- `private(set) var index` (Views/Onboarding/Tour.swift:97)
+- `private(set) var isRunning` (Views/Onboarding/Tour.swift:98)
+- `private(set) var isMoving` (Views/Onboarding/Tour.swift:100)
+- `private(set) var spotlight: CGRect?` (Views/Onboarding/Tour.swift:101)
+- `private(set) var pressPoint: CGPoint?` (Views/Onboarding/Tour.swift:103)
+- `var current: TourStep?` (Views/Onboarding/Tour.swift:108)
+- `static var forcedAtLaunch: Bool` (Views/Onboarding/Tour.swift:111)
+- `func start(_ steps: [TourStep] = TourStep.all)` (Views/Onboarding/Tour.swift:119)
+- `func next()` (Views/Onboarding/Tour.swift:129)
+- `func back()` (Views/Onboarding/Tour.swift:134)
+- `func finish()` (Views/Onboarding/Tour.swift:139)
 
 ### TourOverlay (struct)
 
-Declared: `Views/Onboarding/Tour.swift:189`
+Declared: `Views/Onboarding/Tour.swift:202`
 
 Used by: no other file.
 
 Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourStep, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Onboarding/Tour.swift:192)
+- `var body: some View` (Views/Onboarding/Tour.swift:205)
 
 ### TourStep (struct)
 
-Declared: `Views/Onboarding/Tour.swift:30`; extended: `Views/Onboarding/Tour.swift:42`
+Declared: `Views/Onboarding/Tour.swift:43`; extended: `Views/Onboarding/Tour.swift:55`
 
 Used by: no other file.
 
 Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, MiniBarFrame, MiniBarTip, MusicBackend, PageSwipeLanding, TipArea, TipRule, TourController, TourOverlay, TrailingSwipeMarker.View
 
-- `let id` (Views/Onboarding/Tour.swift:31)
-- `var symbol: String` (Views/Onboarding/Tour.swift:32)
-- `var title: String` (Views/Onboarding/Tour.swift:33)
-- `var message: String` (Views/Onboarding/Tour.swift:34)
-- `var spotlight: () -> CGRect?` (Views/Onboarding/Tour.swift:36)
-- `var pressesSpotlight` (Views/Onboarding/Tour.swift:38)
-- `var action: () async -> Void` (Views/Onboarding/Tour.swift:39)
-- `static var all: [TourStep]` (Views/Onboarding/Tour.swift:44)
+- `let id` (Views/Onboarding/Tour.swift:44)
+- `var symbol: String` (Views/Onboarding/Tour.swift:45)
+- `var title: String` (Views/Onboarding/Tour.swift:46)
+- `var message: String` (Views/Onboarding/Tour.swift:47)
+- `var spotlight: () -> CGRect?` (Views/Onboarding/Tour.swift:49)
+- `var pressesSpotlight` (Views/Onboarding/Tour.swift:51)
+- `var action: () async -> Void` (Views/Onboarding/Tour.swift:52)
+- `static var all: [TourStep]` (Views/Onboarding/Tour.swift:57)
 
 ### TrackSwipeTip (struct)
 
@@ -408,23 +411,23 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsTopBarButton: `Views/Shared/ToolbarChrome.swift:100`
 - SocialFriendButton: `Views/Social/SocialProfile.swift:51`
 - SocialIconButton: `Views/Social/SocialProfile.swift:40`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:90`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:6`
 - Toast.Item: `Views/Shared/Toast.swift:21`
 - TopBarButton: `Views/Shared/ToolbarChrome.swift:112`
 - TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:151`
-- TourStep: `Views/Onboarding/Tour.swift:39`
+- TourStep: `Views/Onboarding/Tour.swift:52`
 
 ### all (3 types)
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
-- TourStep: `Views/Onboarding/Tour.swift:44`
+- TourStep: `Views/Onboarding/Tour.swift:57`
 
 ### back (2 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:21`
-- TourController: `Views/Onboarding/Tour.swift:121`
+- TourController: `Views/Onboarding/Tour.swift:134`
 
 ### bar (2 types)
 
@@ -454,7 +457,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:95`
+- TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### currentVersion (2 types)
@@ -464,27 +467,26 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### enabled (8 types)
 
-- AppleSignInFlag: `Views/Create/CreateView.swift:21`
+- AppleSignInFlag: `Views/Create/CreateView.swift:22`
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:58`
 - LaunchHooks: `Debug/LaunchHooks.swift:17`
 - MiniBarTipAnchor: `Views/Onboarding/Tips.swift:388`
 - NativeMiniPlayerAccessory: `Views/NowPlaying/NativeNowPlaying.swift:106`
-- SongComments: `Views/NowPlaying/SongComments.swift:79`, `Views/NowPlaying/SongComments.swift:81`
+- SongComments: `Views/NowPlaying/SongComments.swift:70`, `Views/NowPlaying/SongComments.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:22`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:17`
 
-### finish (10 types)
+### finish (9 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
-- CommentOutbox: `Core/Comments/CommentWire.swift:261`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:171`
 - ScanQueue: `Backend/Library/ScanQueue.swift:14`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:22`
-- TourController: `Views/Onboarding/Tour.swift:126`
+- TourController: `Views/Onboarding/Tour.swift:139`
 
 ### frame (2 types)
 
@@ -520,17 +522,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistTabBar: `Views/Library/LocalArtistCatalogView.swift:167`
 - RecordingPick.Result: `Core/Search/CatalogIdentity.swift:279`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
-- TourController: `Views/Onboarding/Tour.swift:84`
+- TourController: `Views/Onboarding/Tour.swift:97`
 
 ### isMoving (2 types)
 
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
-- TourController: `Views/Onboarding/Tour.swift:87`
+- TourController: `Views/Onboarding/Tour.swift:100`
 
 ### isRunning (3 types)
 
 - ScanQueue: `Backend/Library/ScanQueue.swift:2`
-- TourController: `Views/Onboarding/Tour.swift:85`
+- TourController: `Views/Onboarding/Tour.swift:98`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:33`
 
 ### lane (3 types)
@@ -546,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:736`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### message (21 types)
@@ -570,7 +572,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
-- TourStep: `Views/Onboarding/Tour.swift:34`
+- TourStep: `Views/Onboarding/Tour.swift:47`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
 ### next (10 types)
@@ -583,7 +585,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:155`
 - SoundCloudLibrary.Page: `Core/Import/WebSession/SoundCloudLibrary.swift:11`
 - SpotifyLibrary.Page: `Core/Import/WebSession/SpotifyLibrary.swift:11`
-- TourController: `Views/Onboarding/Tour.swift:116`
+- TourController: `Views/Onboarding/Tour.swift:129`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:11`
 
 ### onClose (4 types)
@@ -627,10 +629,10 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### spotlight (2 types)
 
-- TourController: `Views/Onboarding/Tour.swift:88`
-- TourStep: `Views/Onboarding/Tour.swift:36`
+- TourController: `Views/Onboarding/Tour.swift:101`
+- TourStep: `Views/Onboarding/Tour.swift:49`
 
-### start (24 types)
+### start (25 types)
 
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
@@ -649,26 +651,26 @@ Names declared here that other types declare too. Check whether one of them alre
 - NetworkPath: `Backend/Playback/NetworkPath.swift:51`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:6`
 - PlaySession: `Core/History/PlaySessions.swift:7`
+- PushDevices: `Backend/Support/PushDevices.swift:18`
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:106`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### steps (3 types)
 
 - CleanRun: `Core/Clean/CleanRun.swift:102`
-- ImportService: `Core/Import/LibraryImportFile.swift:86`
-- TourController: `Views/Onboarding/Tour.swift:83`
+- ImportService: `Core/Import/LibraryImportFile.swift:88`
+- TourController: `Views/Onboarding/Tour.swift:96`
 
-### symbol (4 types)
+### symbol (3 types)
 
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
-- LyricReload: `Core/Lyrics/LyricReload.swift:13`
-- TourStep: `Views/Onboarding/Tour.swift:32`
+- TourStep: `Views/Onboarding/Tour.swift:45`
 
 ### tab (4 types)
 
@@ -686,6 +688,6 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:15`
 - ScreenFacts: `Debug/ScreenFacts.swift:9`
-- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:42`
+- SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:41`
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`

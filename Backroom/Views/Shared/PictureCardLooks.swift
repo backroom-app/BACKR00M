@@ -46,3 +46,4 @@ extension PictureCardLook {
                                            spacing: Design.Space.s, textGap: Design.Space.s,
                                            title: .title2.weight(.semibold), subtitle: .subheadline, detail: .footnote)
 }
+
