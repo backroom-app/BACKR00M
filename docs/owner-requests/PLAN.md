@@ -26,3 +26,9 @@ plus PHONE lines in your area that describe a bug the owner reported.
 - Pushing to your branch triggers CI on GitHub's Mac; that is your compile check. Read the result with gh api (actions runs for your branch) and fix compile errors.
 - Owner rules: never play Apple audio except for music videos; system colors; no code comments; keep the owner's words in STATUS.md as the spec.
 - When done, send_message the manager (session_017c3W6sNFaCHC3JTbrvgDv9) "DONE <area>": branch, last commit, and per item: fixed / not fixed + why.
+
+## Merge notes (manager)
+- After merging fix-library (b6f7062f+) and fix-nowplaying: NowPlayingView.swift `.task(id: TallCoverKey.of(...))` add `disc: track.coverDisc` to `Covers.albumMotionNow(...)` and `Covers.albumMotion(...)` (#43 disc covers).
+- Fix scripts/tests/ci-last-green.test.sh (fails on base dc5c742e: picks .tdd/green-extra cd5adc03).
+- Commit 86b8a1b9 (playback) "Reopens-bug: lock screen play/pause" trailer is wrong; it fixes it.
+- Regenerate docs/CODE-MAP.md and docs/DESIGN-MAP.md after all merges.
