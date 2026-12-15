@@ -1,4 +1,7 @@
-create extension if not exists pgcrypto;
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+alter database postgres set search_path = "$user", public, extensions;
+set search_path = "$user", public, extensions;
 do $$ begin
   if not exists (select 1 from pg_roles where rolname='anon') then create role anon nologin noinherit; end if;
   if not exists (select 1 from pg_roles where rolname='authenticated') then create role authenticated nologin noinherit; end if;

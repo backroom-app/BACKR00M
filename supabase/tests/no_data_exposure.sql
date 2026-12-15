@@ -24,7 +24,11 @@ declare
                                     'public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)',
                                     'public.link_recording(uuid,jsonb)', 'public.post_comment(uuid,uuid,uuid,uuid,text,integer,integer,jsonb)', 'public.edit_comment(uuid,text,integer,integer)',
                                     'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
-                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)'];
+                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)',
+                                    'public.community_lyrics_get(text,text,text,integer)', 'public.community_lyrics_put(text,text,text,integer,boolean,text)',
+                                    'public.recording_note_scores(uuid[])', 'public.song_comment_ranks(text)', 'public.friends_on_repeat()',
+                                    'public.my_friend_code()', 'public.reset_friend_code()', 'public.friend_code_lookup(text)',
+                                    'public.autoplay_share_pairs(jsonb)', 'public.autoplay_played_after(text)'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
                               'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',
@@ -34,7 +38,7 @@ declare
                              'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges', 'public.push_devices'];
   profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
-  cross_user_readable text[] := array['public.profiles'];
+  cross_user_readable text[] := array['public.profiles', 'public.song_comments', 'public.recording_notes'];
   own_rows_only text[] := array['public.entitlements'];
   service_only_functions text[] := array['public.set_grant(uuid,text,timestamptz,bigint)', 'public.end_grant(uuid,text)',
                                           'public.recompute_entitlement(uuid)', 'public.lantern_state(uuid)', 'public.lantern_device(uuid,text)',
@@ -296,6 +300,18 @@ begin
   insert into public.comment_suspensions (user_id) values (x);
   insert into public.song_merges (from_song, into_song, from_title, from_artist, from_provisional, from_created_at) values (w, v, 'Guard', 'Artist', true, now());
   insert into social_private.friend_request_log (requester) values (v);
+  insert into public.song_comments (id, author, work_key, title, artist, body) values (v, v, 'guard', 'Guard', 'Artist', 'guard words');
+  insert into public.song_comment_reactions (comment_id, user_id, reaction) values (v, w, '🔥');
+  insert into public.recording_notes (id, author, work_key, title, artist, length_s, start_s, label) values (v, v, 'guard', 'Guard', 'Artist', 600, 0, 'Intro');
+  insert into public.recording_note_votes (note_id, user_id, helpful) values (v, w, true);
+  insert into public.pro_pass_songs (user_id, work_key, comment_id) values (w, 'guard_pass', v) on conflict do nothing;
+  insert into public.pro_passes (user_id, ends_at) values (v, now() + interval '7 days');
+  insert into public.community_lyrics (title_norm, artist_norm, album_norm, duration_ms, synced, body, body_hash, contributor)
+    values ('guard', 'artist', '', 200000, false, 'words', md5('words'), v);
+  insert into public.community_lyrics_blocked (title_norm, artist_norm, reason) values ('blocked', 'artist', 'guard');
+  insert into social_private.friend_codes (user_id, code) values (v, md5(v::text));
+  insert into social_private.friend_code_uses (user_id, kind) values (v, 'lookup');
+  insert into social_private.autoplay_pair_days (pair_from, pair_to, contributor) values ('guard a', 'guard b', md5(v::text));
 
   untouched_tables := '{}';
   for r in
