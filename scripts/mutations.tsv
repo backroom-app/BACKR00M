@@ -707,8 +707,6 @@ Backroom/Core/History/NetworkLedger.swift	$0.title == nil && $0.host == visit.ho
 Backroom/Core/History/NetworkLedger.swift	return visit.requests == 1 ? "Looked up 1 place name" : "Looked up \(visit.requests) place names"	return "Looked up \(visit.requests) place names"	NetworkLedgerTests	map: one place name said once
 Backroom/Core/Modules/ModuleHosts.swift	            if listed.contains(host) { return true }	            if true { return true }	ModuleHostsTests	module server lock: unlisted host reached
 Backroom/Core/Modules/ModuleHosts.swift	        case .loading: return false	        case .loading: return true	ModuleHostsTests	module server lock: fetch while loading
-Backroom/Core/Modules/ModuleHosts.swift	        guard labels.count >= 2,	        guard labels.count >= 1,	ModuleHostsTests	module server lock: *.com taken as a host
-Backroom/Core/Modules/ModuleHosts.swift	host.hasSuffix($0.dropFirst(1))	host.hasSuffix($0.dropFirst(2))	ModuleHostsTests	module server lock: *. matches a longer name
 Backroom/Core/Import/ImportPace.swift	heldUntil = now.addingTimeInterval(retryAfter.map { max($0, 0) } ?? backoff)	heldUntil = now.addingTimeInterval(backoff)	ImportPaceTests	import: Apple's Retry-After is ignored
 Backroom/Core/Import/ImportPace.swift	let backoff = min(Self.window * pow(2, Double(refusals - 1)), Self.longestBackoff)	let backoff = Self.window * pow(2, Double(refusals - 1))	ImportPaceTests	import: the backoff grows past ten minutes
 Backroom/Core/Import/ImportPace.swift	if tokens >= 1 {	if tokens >= 1 || perMinute > 0 {	ImportPaceTests	import: more than the given rate a minute
@@ -724,3 +722,9 @@ Backroom/Core/Import/ImportModuleTurn.swift	order.contains { !out.contains($0) }
 Backroom/Core/Import/ImportPace.swift	refusals >= Self.refusalsInARow	refusals > Self.refusalsInARow	ImportPaceTests	import: a module is asked a sixth time before the next one
 Backroom/Core/Import/ImportPace.swift	guard let perMinute else { return 0 }	let perMinute = perMinute ?? 20	ImportPaceTests	import: a module is slowed by a rate it never named
 Backroom/Core/Import/ImportPace.swift	case "m", "min", "mins", "minute", "minutes": return number * 60	case "m", "min", "mins", "minute", "minutes": return number	ImportPaceTests	import: a module's wait in minutes is read as seconds
+Backroom/Core/Modules/ModuleHosts.swift	        guard labels.count >= 2,	        guard labels.count >= 2 || labels.count == 1,	ModuleHostsTests	module server lock: *.com taken as a host
+Backroom/Core/Modules/ModuleHosts.swift	host.hasSuffix($0.dropFirst(1))	host.contains($0.dropFirst(2))	ModuleHostsTests	module server lock: *. matches a longer name
+Backroom/Core/Modules/ModuleReview.swift	        let verified = sourceURL.hasPrefix(ourAddress)	        let verified = sourceURL.contains("backroom-app")	ModuleReviewTests	module review: a look-alike address counts as ours
+Backroom/Core/Modules/ModuleReview.swift	            let added = now.subtracting(before).sorted()	            let added = [String]()	ModuleReviewTests	module review: new servers on update not named
+Backroom/Core/Modules/ModuleReview.swift	        case (.only, .any):	        case (.any, .only):	ModuleReviewTests	module review: dropping the server list not called out
+Backroom/Core/Modules/ModuleReview.swift	        if previous.url != sourceURL {	        if previous.url != sourceURL && false {	ModuleReviewTests	module review: a replaced copy from another address not called out

@@ -195,7 +195,7 @@ Uses: DeezerSession, ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibra
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### cancel (9 types)
+### cancel (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
@@ -205,6 +205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:176`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
 
 ### configure (2 types)

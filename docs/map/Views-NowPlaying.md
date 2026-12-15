@@ -2585,7 +2585,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
-### install (6 types)
+### install (7 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -2593,6 +2593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:180`
 
 ### isActive (5 types)
 

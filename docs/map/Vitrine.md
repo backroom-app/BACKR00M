@@ -156,7 +156,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Store: `Backend/Store/Cache.swift:112`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`
 
-### lines (8 types)
+### lines (9 types)
 
 - ChatThreads: `Core/Models/ChatThreads.swift:62`
 - HistorySongSection: `Views/History/HistorySongSection.swift:32`
@@ -164,6 +164,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
 - Lyrics: `Core/Models/MusicModels.swift:172`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:183`
+- ModuleReview: `Core/Modules/ModuleReview.swift:13`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 

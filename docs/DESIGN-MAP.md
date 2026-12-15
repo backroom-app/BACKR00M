@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-571 values, 1540 uses.
+571 values, 1544 uses.
 
 ## Shared values
 
@@ -42,14 +42,14 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Space.xxs` | 2 | 74 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
-| `Design.Space.xs` | 4 | 48 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
+| `Design.Space.xs` | 4 | 49 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 70 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 90 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 91 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 106 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 31 | Album, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
 | `Design.Space.xxl` | 20 | 3 | Artist, Social |
-| `Design.Space.xxxl` | 24 | 18 | Create, Library, NowPlaying, Onboarding, Shared, Social |
+| `Design.Space.xxxl` | 24 | 20 | Create, Library, NowPlaying, Onboarding, Settings, Shared, Social |
 
 ### Corner
 
@@ -1662,21 +1662,28 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - spacing 12: `Design.Space.l` (line 78)
 - padding 6: `Design.Space.s` (line 85)
 
+**ModuleReviewSheet** (`Settings/ModuleReviewSheet.swift`)
+
+- spacing 8: `Design.Space.m` (line 10)
+- spacing 4: `Design.Space.xs` (line 11)
+- padding 24: `Design.Space.xxxl` (line 26)
+- padding 24: `Design.Space.xxxl` (line 27)
+
 **ModuleSettingsView** (`Settings/ModulesView.swift`)
 
-- spacing 6: `Design.Space.s` (line 258)
+- spacing 6: `Design.Space.s` (line 283)
 
 **ModulesScreen** (`Settings/ModulesView.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 64)
-- spacing 6: `Design.Space.s` (line 94)
-- spacing 10: `Design.Space.ml` (line 109)
-- spacing 10: `Design.Space.ml` (line 111)
-- size 18: `Design.Settings.moduleRankWidth` (line 115)
-- spacing 2: `Design.Space.xxs` (line 116)
-- spacing 12: `Design.Space.l` (line 142)
-- spacing 2: `Design.Space.xxs` (line 143)
-- spacing 6: `Design.Space.s` (line 178)
+- spacing 2: `Design.Space.xxs` (line 67)
+- spacing 6: `Design.Space.s` (line 100)
+- spacing 10: `Design.Space.ml` (line 115)
+- spacing 10: `Design.Space.ml` (line 117)
+- size 18: `Design.Settings.moduleRankWidth` (line 121)
+- spacing 2: `Design.Space.xxs` (line 122)
+- spacing 12: `Design.Space.l` (line 148)
+- spacing 2: `Design.Space.xxs` (line 149)
+- spacing 6: `Design.Space.s` (line 184)
 
 **RoadmapView** (`Settings/RoadmapView.swift`)
 

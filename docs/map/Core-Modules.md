@@ -1,8 +1,8 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 4 files, 10 types, 61 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 5 files, 12 types, 69 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Modules (10), Backend-Lyrics (1), Backend-Search (1).
+Its types are used from: Backend-Modules (13), Backend-Lyrics (1), Backend-Search (1).
 
 ## Files
 
@@ -10,6 +10,7 @@ Its types are used from: Backend-Modules (10), Backend-Lyrics (1), Backend-Searc
 - `Core/Modules/ModuleHosts.swift`: ModuleHosts
 - `Core/Modules/ModuleMoves.swift`: ModuleMoves, ModuleOrigin, ModuleStreamLinks, ModuleStreamLinks.Source
 - `Core/Modules/ModuleRank.swift`: ModuleRank
+- `Core/Modules/ModuleReview.swift`: ModuleReview, ModuleReview.Previous
 
 ## Types
 
@@ -65,7 +66,7 @@ Uses: DefaultModules.Module, ModuleMoves
 
 Declared: `Core/Modules/ModuleHosts.swift:3`
 
-Used by 2 files: `Backend/Modules/ModuleEngine.swift` 5, `Backend/Modules/ModuleModels.swift` 1
+Used by 4 files: `Backend/Modules/ModuleEngine.swift` 5, `Backend/Modules/ModuleModels.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Core/Modules/ModuleReview.swift` 4
 
 Cases: loading, any, only
 
@@ -135,6 +136,32 @@ Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Modules/Module
 - `static func legacyList(roleOrders: [[String]]) -> [String]` (Core/Modules/ModuleRank.swift:36)
 - `static func moving(_ list: [String], from offsets: [Int], to destination: Int) -> [String]` (Core/Modules/ModuleRank.swift:45)
 
+### ModuleReview (struct)
+
+Declared: `Core/Modules/ModuleReview.swift:3`
+
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 2
+
+Uses: ModuleHosts
+
+- `static let ourAddress` (Core/Modules/ModuleReview.swift:9)
+- `static let gets` (Core/Modules/ModuleReview.swift:10)
+- `let verified: Bool` (Core/Modules/ModuleReview.swift:12)
+- `let lines: [String]` (Core/Modules/ModuleReview.swift:13)
+- `let changes: [String]` (Core/Modules/ModuleReview.swift:14)
+- `static func of(sourceURL: String, hosts: ModuleHosts, previous: Previous?) -> ModuleReview` (Core/Modules/ModuleReview.swift:16)
+
+### ModuleReview.Previous (struct)
+
+Declared: `Core/Modules/ModuleReview.swift:4`
+
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
+
+Uses: ModuleHosts
+
+- `let url: String` (Core/Modules/ModuleReview.swift:5)
+- `let hosts: ModuleHosts?` (Core/Modules/ModuleReview.swift:6)
+
 ### ModuleStreamLinks (struct)
 
 Declared: `Core/Modules/ModuleMoves.swift:142`
@@ -178,6 +205,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
 - ModuleHosts: `Core/Modules/ModuleHosts.swift:13`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
+
+### changes (5 types)
+
+- AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
+- LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
+- ModuleReview: `Core/Modules/ModuleReview.swift:14`
 
 ### current (18 types)
 
@@ -223,7 +258,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PushRules: `Core/Support/PushRules.swift:6`
 - Sequence: `Core/Shared/Hex.swift:4`
 
-### install (6 types)
+### hosts (2 types)
+
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:43`
+- ModuleReview.Previous: `Core/Modules/ModuleReview.swift:6`
+
+### install (7 types)
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
@@ -231,6 +271,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:180`
 
 ### isOpen (5 types)
 
@@ -250,6 +291,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:164`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
+
+### lines (9 types)
+
+- ChatThreads: `Core/Models/ChatThreads.swift:62`
+- HistorySongSection: `Views/History/HistorySongSection.swift:32`
+- LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:4`, `Backend/Lyrics/LyricFileRead.swift:18`
+- LyricIndexEntry: `Backend/Lyrics/LyricsService.swift:6`
+- Lyrics: `Core/Models/MusicModels.swift:172`
+- MeaningPages: `Views/Shared/PageSwipeLanding.swift:183`
+- ModuleReview: `Core/Modules/ModuleReview.swift:13`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:129`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:16`
 
 ### link (11 types)
 
@@ -294,6 +347,28 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:72`
 - ModuleRank: `Core/Modules/ModuleRank.swift:45`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
+
+### of (19 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
+- CommentSource: `Core/Comments/CommentWire.swift:14`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- ModuleReview: `Core/Modules/ModuleReview.swift:16`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:13`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- TrailColor: `Core/History/TrailColor.swift:14`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### offered (2 types)
 
@@ -368,6 +443,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:145`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
+
+### verified (2 types)
+
+- Lantern: `Backend/Support/Lantern.swift:90`
+- ModuleReview: `Core/Modules/ModuleReview.swift:12`
 
 ### write (4 types)
 

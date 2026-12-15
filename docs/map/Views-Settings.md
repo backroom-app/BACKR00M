@@ -1,8 +1,8 @@
 # Views-Settings
 
-Folder `Backroom/Views/Settings`: 11 files, 25 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Settings`: 12 files, 26 types, 76 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (12), Core-Import (10), Backend-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
+Uses types from: Views-Shared (36), Core-Shared (35), Backend-Search (12), Core-Import (10), Backend-Import (8), Backend-Modules (8), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
 
@@ -15,6 +15,7 @@ Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views
 - `Views/Settings/ExportifyImportView.swift`: ExportifyImportSheet, ExportifyWebView, ExportifyWebView.Catcher
 - `Views/Settings/ImportLibraryView.swift`: ImportLibrarySheet, ImportLibraryView
 - `Views/Settings/LegalView.swift`: LegalDoc, LegalDocView, LegalLine, LegalListView
+- `Views/Settings/ModuleReviewSheet.swift`: ModuleReviewSheet
 - `Views/Settings/ModulesView.swift`: ModuleInfo (extension), ModuleRole (extension), ModulesScreen, ModulesView
 - `Views/Settings/RoadmapView.swift`: RoadmapView
 - `Views/Settings/SettingRow.swift`: RowChevron, SettingRow, SettingsArtRow, SettingsArtRow (extension), SettingsSongRow, SettingsSongRow (extension)
@@ -204,16 +205,28 @@ Uses: Design, Design.List, Design.Space, LegalDoc, LegalDocView, LegalLine, Trai
 
 - `var body: some View` (Views/Settings/LegalView.swift:44)
 
+### ModuleReviewSheet (struct)
+
+Declared: `Views/Settings/ModuleReviewSheet.swift:3`
+
+Used by 1 files: `Views/Settings/ModulesView.swift` 1
+
+Uses: Design, Design.Space, ModuleRegistry, ModuleRegistry.PendingModule, SheetBottomStack, TrailingSwipeMarker.View
+
+- `let module: ModuleRegistry.PendingModule` (Views/Settings/ModuleReviewSheet.swift:4)
+- `let onInstall: () -> Void` (Views/Settings/ModuleReviewSheet.swift:5)
+- `var body: some View` (Views/Settings/ModuleReviewSheet.swift:7)
+
 ### ModulesScreen (struct)
 
 Declared: `Views/Settings/ModulesView.swift:13`
 
 Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
-- `init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0)` (Views/Settings/ModulesView.swift:25)
-- `var body: some View` (Views/Settings/ModulesView.swift:38)
+- `init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0)` (Views/Settings/ModulesView.swift:28)
+- `var body: some View` (Views/Settings/ModulesView.swift:41)
 
 ### ModulesView (struct)
 
@@ -221,7 +234,7 @@ Declared: `Views/Settings/ModulesView.swift:3`
 
 Used by 2 files: `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModulesScreen, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Settings/ModulesView.swift:4)
 
@@ -329,13 +342,13 @@ Cases: analyzing, ready, trimming, trimmed, failed
 
 ### ModuleInfo (from Backend-Modules)
 
-Extended in: `Views/Settings/ModulesView.swift:228`
+Extended in: `Views/Settings/ModulesView.swift:253`
 
-- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:230)
+- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:255)
 
 ### ModuleRole (from Backend-Modules)
 
-Extended in: `Views/Settings/ModulesView.swift:217`
+Extended in: `Views/Settings/ModulesView.swift:242`
 
 
 ### View (a system type)
@@ -428,6 +441,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
 
+### module (2 types)
+
+- ModuleReviewSheet: `Views/Settings/ModuleReviewSheet.swift:4`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
+
 ### onFile (2 types)
 
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:141`
@@ -462,8 +480,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### roles (2 types)
 
-- ModuleInfo: `Views/Settings/ModulesView.swift:230`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
+- ModuleInfo: `Views/Settings/ModulesView.swift:255`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:58`
 
 ### scope (2 types)
 

@@ -31,6 +31,22 @@ final class ModuleRegistry: ObservableObject {
     private struct StoredRecord: Codable, Sendable {
         let url: String
         let moduleID: String
+        var talksTo: [String]? = nil
+        var reachesAny: Bool? = nil
+
+        var approvedHosts: ModuleHosts? {
+            if reachesAny == true { return .any }
+            return talksTo.map { .only(Set($0)) }
+        }
+    }
+
+    struct PendingModule: Identifiable {
+        let id = UUID()
+        let url: URL
+        let script: String
+        let prepared: ModuleEngine.Prepared
+        let review: ModuleReview
+        var info: ModuleInfo { prepared.info }
     }
 
     private init() {}
@@ -70,7 +86,8 @@ final class ModuleRegistry: ObservableObject {
             if let script = scriptURL(id: record.moduleID) { try? FileManager.default.removeItem(at: script) }
         }
         let records = stored.filter { !ModuleMoves.blocked(url: $0.url, moduleID: $0.moduleID) }.map { record in
-            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID)
+            StoredRecord(url: ModuleMoves.current(record.url), moduleID: record.moduleID,
+                         talksTo: record.talksTo, reachesAny: record.reachesAny)
         }
         for record in stored where ModuleMoves.current(record.url) != record.url {
             guard let old = URL(string: record.url), let moved = URL(string: ModuleMoves.current(record.url)) else { continue }
@@ -127,6 +144,10 @@ final class ModuleRegistry: ObservableObject {
     }
 
     func installModule(from given: URL) async throws -> ModuleInfo {
+        try install(await review(from: given))
+    }
+
+    func review(from given: URL) async throws -> PendingModule {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
@@ -146,6 +167,18 @@ final class ModuleRegistry: ObservableObject {
             engine.discard(prepared)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
+        let previous = Self.recordsFile.value?.first { $0.moduleID == info.moduleID }
+            .map { ModuleReview.Previous(url: $0.url, hosts: $0.approvedHosts) }
+        return PendingModule(url: url, script: script, prepared: prepared,
+                             review: .of(sourceURL: url.absoluteString, hosts: info.hosts, previous: previous))
+    }
+
+    func cancel(_ pending: PendingModule) {
+        engine.discard(pending.prepared)
+    }
+
+    func install(_ pending: PendingModule) throws -> ModuleInfo {
+        let (url, script, prepared, info) = (pending.url, pending.script, pending.prepared, pending.info)
         do {
             try saveScript(info.moduleID, script)
         } catch {
@@ -161,7 +194,8 @@ final class ModuleRegistry: ObservableObject {
         failedToLoad.removeAll { $0.moduleID == info.moduleID }
         Self.recordsFile.update(default: []) { records in
             records.removeAll { $0.moduleID == info.moduleID }
-            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID))
+            records.append(StoredRecord(url: url.absoluteString, moduleID: info.moduleID,
+                                        talksTo: info.hosts.shown, reachesAny: info.hosts.isOpen))
         }
         if let index = installed.firstIndex(where: { $0.moduleID == info.moduleID }) {
             installed[index] = info
@@ -192,6 +226,13 @@ final class ModuleRegistry: ObservableObject {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
         return try await installModule(from: url)
+    }
+
+    func reviewModule(urlString: String) async throws -> PendingModule {
+        guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
+            throw ModuleError.loadFailed("Enter a valid https module URL.")
+        }
+        return try await review(from: url)
     }
 
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }

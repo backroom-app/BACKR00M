@@ -16,6 +16,9 @@ struct ModulesScreen: View {
     @State private var installingURL: URL?
     @State private var message: String?
     @State private var detail: ModuleInfo?
+    @State private var pending: ModuleRegistry.PendingModule?
+    @State private var reviewed: ModuleRegistry.PendingModule?
+    @State private var installedReview: UUID?
     @State private var showIcons = false
     @Environment(\.editMode) private var editMode
     private let onContentHeight: ((Double) -> Void)?
@@ -83,6 +86,9 @@ struct ModulesScreen: View {
         .navigationBarTitleDisplayMode(.inline)
         .hidesToolbarBackground()
         .navigationDestination(item: $detail) { ModuleSettingsView(module: $0) }
+        .sheet(item: $pending, onDismiss: dropPending) { module in
+            ModuleReviewSheet(module: module) { confirm(module) }
+        }
         .onAppear { registry.warmUp() }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -188,14 +194,35 @@ struct ModulesScreen: View {
         installingURL = url
         Task {
             do {
-                let info = try await registry.installModule(from: url)
+                show(try await registry.review(from: url))
                 installingURL = nil
-                message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
             } catch {
                 installingURL = nil
                 message = ErrorNotice.text(error)
             }
         }
+    }
+
+    private func show(_ module: ModuleRegistry.PendingModule) {
+        reviewed = module
+        pending = module
+    }
+
+    private func confirm(_ module: ModuleRegistry.PendingModule) {
+        do {
+            let info = try registry.install(module)
+            if customURL.trimmingCharacters(in: .whitespacesAndNewlines) == module.url.absoluteString { customURL = "" }
+            message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
+        } catch {
+            message = ErrorNotice.text(error)
+        }
+        installedReview = module.id
+        pending = nil
+    }
+
+    private func dropPending() {
+        if let module = reviewed, module.id != installedReview { registry.cancel(module) }
+        reviewed = nil
     }
 
     private func addCustom() {
@@ -204,9 +231,7 @@ struct ModulesScreen: View {
         message = nil
         Task {
             do {
-                let info = try await registry.addModule(urlString: text)
-                customURL = ""
-                message = ["Installed \(info.name).", info.hosts.installNote].compactMap { $0 }.joined(separator: " ")
+                show(try await registry.reviewModule(urlString: text))
             } catch {
                 message = ErrorNotice.text(error)
             }

@@ -1,10 +1,10 @@
 # Backend-Modules
 
-Folder `Backroom/Backend/Modules`: 7 files, 15 types, 109 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Modules`: 7 files, 16 types, 119 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Modules (10), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Search (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1).
+Uses types from: Core-Modules (13), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Search (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1).
 
-Its types are used from: Backend-Search (10), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Import (2), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (10), Views-Settings (8), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Import (2), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -12,7 +12,7 @@ Its types are used from: Backend-Search (10), Views-Settings (5), Backend-Artwor
 - `Backend/Modules/ModuleEngine.swift`: ModuleEngine, ModuleEngine.Prepared, ModuleError
 - `Backend/Modules/ModuleHostScripts.swift`: ModuleEngine (extension), ModuleFetchReply
 - `Backend/Modules/ModuleModels.swift`: ModuleInfo, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack
-- `Backend/Modules/ModuleRegistry.swift`: ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.FailedModule
+- `Backend/Modules/ModuleRegistry.swift`: ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.FailedModule, ModuleRegistry.PendingModule
 - `Backend/Modules/ModuleRoles.swift`: ModuleRole, ModuleRoles
 - `Backend/Modules/ModuleSearchFanout.swift`: ModuleRegistry (extension), ModuleSearchSection
 
@@ -22,7 +22,7 @@ Its types are used from: Backend-Search (10), Views-Settings (5), Backend-Artwor
 
 Declared: `Backend/Modules/ModuleEngine.swift:8`; extended: `Backend/Modules/ModuleHostScripts.swift:17`
 
-Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 7, `Views/Settings/ModulesView.swift` 2
+Used by 3 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 8, `Views/Settings/ModulesView.swift` 2
 
 Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleHosts, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
@@ -53,7 +53,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 
 Declared: `Backend/Modules/ModuleEngine.swift:333`
 
-Used by: no other file.
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
 
 Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, ModuleFetchReply, ModuleHash, ModuleHosts, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
@@ -63,7 +63,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 
 Declared: `Backend/Modules/ModuleEngine.swift:791`
 
-Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 8
+Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 9
 
 Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleEngine, ModuleEngine.Prepared, ModuleFetchReply, ModuleHash, ModuleHosts, ModuleInfo, ModuleMoves, ModuleOrigin, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, RecordingPick.Result, SongLength, TagText, Work
 
@@ -85,11 +85,11 @@ Uses: ModuleEngine
 
 ### ModuleInfo (struct)
 
-Declared: `Backend/Modules/ModuleModels.swift:33`; extended: `Views/Settings/ModulesView.swift:228`
+Declared: `Backend/Modules/ModuleModels.swift:33`; extended: `Views/Settings/ModulesView.swift:253`
 
-Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 1, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 12, `Backend/Modules/ModuleRoles.swift` 8, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
+Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 1, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 14, `Backend/Modules/ModuleRoles.swift` 8, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleHosts, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRole, ModuleRoles, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `var id: String` (Backend/Modules/ModuleModels.swift:34)
 - `let moduleID: String` (Backend/Modules/ModuleModels.swift:35)
@@ -102,59 +102,63 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 - `let settings: [ModuleSetting]` (Backend/Modules/ModuleModels.swift:42)
 - `var hosts: ModuleHosts` (Backend/Modules/ModuleModels.swift:43)
 - `func hasCapability(_ capability: String) -> Bool` (Backend/Modules/ModuleModels.swift:45)
-- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:230)
+- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:255)
 
 ### ModuleRegistry (class)
 
 Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/ModuleSearchFanout.swift:11`
 
-Used by 20 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/DescriptionLookup.swift` 4, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
+Used by 21 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Import/LibraryImporter.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/DescriptionLookup.swift` 4, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModuleReviewSheet.swift` 1, `Views/Settings/ModulesView.swift` 10, `Views/Trackers/HomeExploreView.swift` 2
 
-Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText, Work
+Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleEngine.Prepared, ModuleError, ModuleHosts, ModuleInfo, ModuleMoves, ModuleRank, ModuleReview, ModuleReview.Previous, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText, Work
 
 - `static let shared` (Backend/Modules/ModuleRegistry.swift:8)
 - `private(set) var installed: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:10)
 - `var isBusy: Bool` (Backend/Modules/ModuleRegistry.swift:12)
 - `private(set) var failedToLoad: [FailedModule]` (Backend/Modules/ModuleRegistry.swift:13)
-- `static let catalog: [CatalogEntry]` (Backend/Modules/ModuleRegistry.swift:48)
-- `static let catalog: [CatalogEntry]` (Backend/Modules/ModuleRegistry.swift:59)
-- `func warmUp()` (Backend/Modules/ModuleRegistry.swift:64)
-- `func installModule(from given: URL) async throws -> ModuleInfo` (Backend/Modules/ModuleRegistry.swift:129)
-- `func uninstall(moduleID: String)` (Backend/Modules/ModuleRegistry.swift:176)
-- `func addModule(urlString: String) async throws -> ModuleInfo` (Backend/Modules/ModuleRegistry.swift:190)
-- `func lyricsSheets(_ query: [String: Any]) async throws -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:199)
-- `func rolesChanged()` (Backend/Modules/ModuleRegistry.swift:239)
-- `func webPage(_ path: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:271)
-- `func ampGet(_ pathAndQuery: String) async -> Data?` (Backend/Modules/ModuleRegistry.swift:275)
-- `func artistBio(_ name: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:283)
-- `var describes: Bool` (Backend/Modules/ModuleRegistry.swift:287)
-- `func description(_ query: [String: Any]) async -> WikipediaText?` (Backend/Modules/ModuleRegistry.swift:289)
-- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:295)
-- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:302)
-- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:306)
-- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:308)
-- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:312)
-- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:316)
-- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:333)
-- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:340)
-- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:414)
-- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:418)
+- `static let catalog: [CatalogEntry]` (Backend/Modules/ModuleRegistry.swift:64)
+- `static let catalog: [CatalogEntry]` (Backend/Modules/ModuleRegistry.swift:75)
+- `func warmUp()` (Backend/Modules/ModuleRegistry.swift:80)
+- `func installModule(from given: URL) async throws -> ModuleInfo` (Backend/Modules/ModuleRegistry.swift:146)
+- `func review(from given: URL) async throws -> PendingModule` (Backend/Modules/ModuleRegistry.swift:150)
+- `func cancel(_ pending: PendingModule)` (Backend/Modules/ModuleRegistry.swift:176)
+- `func install(_ pending: PendingModule) throws -> ModuleInfo` (Backend/Modules/ModuleRegistry.swift:180)
+- `func uninstall(moduleID: String)` (Backend/Modules/ModuleRegistry.swift:210)
+- `func addModule(urlString: String) async throws -> ModuleInfo` (Backend/Modules/ModuleRegistry.swift:224)
+- `func reviewModule(urlString: String) async throws -> PendingModule` (Backend/Modules/ModuleRegistry.swift:231)
+- `func lyricsSheets(_ query: [String: Any]) async throws -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:240)
+- `func rolesChanged()` (Backend/Modules/ModuleRegistry.swift:280)
+- `func webPage(_ path: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:312)
+- `func ampGet(_ pathAndQuery: String) async -> Data?` (Backend/Modules/ModuleRegistry.swift:316)
+- `func artistBio(_ name: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:324)
+- `var describes: Bool` (Backend/Modules/ModuleRegistry.swift:328)
+- `func description(_ query: [String: Any]) async -> WikipediaText?` (Backend/Modules/ModuleRegistry.swift:330)
+- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:336)
+- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:343)
+- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:347)
+- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:349)
+- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:353)
+- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:357)
+- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:374)
+- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:381)
+- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:455)
+- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:459)
 - `func searchSections(query trimmed: String, sources: [ModuleInfo], limit: Duration = .seconds(12)) async -> (sections: [ModuleSearchSection], answered: Bool)?` (Backend/Modules/ModuleSearchFanout.swift:12)
 
 ### ModuleRegistry.CatalogEntry (struct)
 
-Declared: `Backend/Modules/ModuleRegistry.swift:38`
+Declared: `Backend/Modules/ModuleRegistry.swift:54`
 
 Used by 1 files: `Views/Settings/ModulesView.swift` 2
 
-Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
+Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleEngine.Prepared, ModuleError, ModuleHosts, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRegistry.PendingModule, ModuleReview, ModuleReview.Previous, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
 
-- `var id: String` (Backend/Modules/ModuleRegistry.swift:39)
-- `let name: String` (Backend/Modules/ModuleRegistry.swift:40)
-- `let kind: String` (Backend/Modules/ModuleRegistry.swift:41)
-- `let roles: [ModuleRole]` (Backend/Modules/ModuleRegistry.swift:42)
-- `let description: String` (Backend/Modules/ModuleRegistry.swift:43)
-- `let url: URL` (Backend/Modules/ModuleRegistry.swift:44)
+- `var id: String` (Backend/Modules/ModuleRegistry.swift:55)
+- `let name: String` (Backend/Modules/ModuleRegistry.swift:56)
+- `let kind: String` (Backend/Modules/ModuleRegistry.swift:57)
+- `let roles: [ModuleRole]` (Backend/Modules/ModuleRegistry.swift:58)
+- `let description: String` (Backend/Modules/ModuleRegistry.swift:59)
+- `let url: URL` (Backend/Modules/ModuleRegistry.swift:60)
 
 ### ModuleRegistry.FailedModule (struct)
 
@@ -162,20 +166,35 @@ Declared: `Backend/Modules/ModuleRegistry.swift:15`
 
 Used by: no other file.
 
-Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
+Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleEngine.Prepared, ModuleError, ModuleHosts, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReview, ModuleReview.Previous, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
 
 - `var id: String` (Backend/Modules/ModuleRegistry.swift:16)
 - `let moduleID: String` (Backend/Modules/ModuleRegistry.swift:17)
 - `let url: String` (Backend/Modules/ModuleRegistry.swift:18)
 - `let reason: String` (Backend/Modules/ModuleRegistry.swift:19)
 
+### ModuleRegistry.PendingModule (struct)
+
+Declared: `Backend/Modules/ModuleRegistry.swift:43`
+
+Used by 2 files: `Views/Settings/ModuleReviewSheet.swift` 1, `Views/Settings/ModulesView.swift` 4
+
+Uses: Covers, DefaultModules, DefaultModules.Record, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleEngine.Prepared, ModuleError, ModuleHosts, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRegistry.FailedModule, ModuleReview, ModuleReview.Previous, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
+
+- `let id` (Backend/Modules/ModuleRegistry.swift:44)
+- `let url: URL` (Backend/Modules/ModuleRegistry.swift:45)
+- `let script: String` (Backend/Modules/ModuleRegistry.swift:46)
+- `let prepared: ModuleEngine.Prepared` (Backend/Modules/ModuleRegistry.swift:47)
+- `let review: ModuleReview` (Backend/Modules/ModuleRegistry.swift:48)
+- `var info: ModuleInfo` (Backend/Modules/ModuleRegistry.swift:49)
+
 ### ModuleRole (enum)
 
-Declared: `Backend/Modules/ModuleRoles.swift:3`; extended: `Views/Settings/ModulesView.swift:217`
+Declared: `Backend/Modules/ModuleRoles.swift:3`; extended: `Views/Settings/ModulesView.swift:242`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
 
-Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, FileDefaults, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRank, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRoles, ModuleSetting, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
+Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, FileDefaults, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRank, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRegistry.PendingModule, ModuleReviewSheet, ModuleRoles, ModuleSetting, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 Cases: catalog, streaming, lyrics, trackers
 
@@ -331,6 +350,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:12`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:16`
 
+### cancel (10 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
+- AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
+- Debounce: `Core/Work/Debounce.swift:31`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
+- LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:176`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+
 ### capabilities (2 types)
 
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:40`
@@ -339,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### catalog (3 types)
 
 - MediaItem: `Backend/Search/SearchProvider.swift:257`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:48`, `Backend/Modules/ModuleRegistry.swift:59`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:64`, `Backend/Modules/ModuleRegistry.swift:75`
 - SearchView: `Views/Search/SearchView.swift:52`
 
 ### defaultValue (2 types)
@@ -396,6 +428,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:8`
 - SearchService.Section: `Backend/Search/SearchService.swift:14`
 
+### hosts (2 types)
+
+- ModuleInfo: `Backend/Modules/ModuleModels.swift:43`
+- ModuleReview.Previous: `Core/Modules/ModuleReview.swift:6`
+
 ### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
@@ -419,11 +456,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - UIImage: `Views/Shared/HandIcons.swift:93`, `Views/Shared/HandIcons.swift:98`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
-### info (3 types)
+### info (4 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
 - ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:334`
+- ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:49`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
+
+### install (7 types)
+
+- DefaultModules: `Core/Modules/DefaultModules.swift:37`
+- DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
+- HangStack: `App/BackroomApp.swift:404`
+- MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
+- MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
+- MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:180`
 
 ### isBusy (3 types)
 
@@ -456,7 +504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:57`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -535,10 +583,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreDisk: `Backend/Store/StoreDisk.swift:56`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:28`
 
+### review (2 types)
+
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:150`
+- ModuleRegistry.PendingModule: `Backend/Modules/ModuleRegistry.swift:48`
+
 ### roles (2 types)
 
-- ModuleInfo: `Views/Settings/ModulesView.swift:230`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
+- ModuleInfo: `Views/Settings/ModulesView.swift:255`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:58`
 
 ### rows (22 types)
 
@@ -571,7 +624,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryFiles.swift:31`
 - LibraryState: `Backend/State/LibraryState.swift:890`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:316`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:357`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -603,7 +656,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:312`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:353`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
@@ -661,5 +714,5 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### warmUp (2 types)
 
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:64`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:80`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:69`
