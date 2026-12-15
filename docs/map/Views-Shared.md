@@ -2257,7 +2257,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (17 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
@@ -2505,7 +2505,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:151`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
@@ -2601,7 +2601,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:108`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
 ### save (10 types)
 
@@ -2648,8 +2648,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:139`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
-### shade (4 types)
+### shade (5 types)
 
+- AlbumBackdrop: `Views/Album/AlbumBackdrop.swift:76`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:29`

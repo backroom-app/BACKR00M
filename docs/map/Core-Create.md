@@ -121,7 +121,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:152`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -239,7 +239,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:108`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
 ### send (5 types)
 
@@ -258,7 +258,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
 
 ### song (21 types)
 

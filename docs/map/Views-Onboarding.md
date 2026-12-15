@@ -434,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### configure (2 types)
 
 - AppTips: `Views/Onboarding/Tips.swift:221`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:95`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:96`
 
 ### current (18 types)
 

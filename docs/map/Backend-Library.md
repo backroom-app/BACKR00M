@@ -912,7 +912,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:169`, `Views/Settings/ExportifyImportView.swift:188`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:170`, `Views/Settings/ExportifyImportView.swift:189`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
@@ -1306,19 +1306,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
-- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:32`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
 ### ready (5 types)
 
@@ -1495,8 +1495,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shade (4 types)
+### shade (5 types)
 
+- AlbumBackdrop: `Views/Album/AlbumBackdrop.swift:76`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:29`
