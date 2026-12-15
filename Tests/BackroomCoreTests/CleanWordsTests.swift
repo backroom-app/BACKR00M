@@ -80,4 +80,26 @@ struct CleanWordsTests {
         let borderline = [HeardWord(text: "sunshine", start: 1.2, end: 1.5, confidence: 0.6)]
         #expect(CleanPlanner.confirmed(fades, heard: borderline) == false, "a clean word heard at exactly the clear line counts as clearly heard")
     }
+
+    @Test func sharedMapFadesJoinOnlyOnHeardWords() {
+        let heard = [
+            HeardWord(text: "fucking", start: 1.2, end: 1.5, confidence: 0.9),
+            HeardWord(text: "sunshine", start: 10.0, end: 10.4, confidence: 0.95),
+        ]
+        let mine = CleanPlanner.plan(heard: heard)
+        let good = [CleanFade(start: 1.2, end: 1.5)]
+        let same = CleanPlanner.joined(mine, theirs: good, theirWords: 1, heard: heard)
+        #expect(same.agrees, "a map whose fades all land on heard explicit words agrees")
+        #expect(same.plan.fades == mine.fades, "an agreeing map adds nothing new")
+        let missed = [CleanFade(start: 1.2, end: 1.5), CleanFade(start: 20, end: 20.3)]
+        let more = CleanPlanner.joined(mine, theirs: missed, theirWords: 2, heard: heard)
+        #expect(more.agrees && more.plan.fades.count == 2 && more.plan.wordCount == 2, "a word this phone heard nothing at is kept from the map")
+        let junk = [CleanFade(start: 1.2, end: 1.5), CleanFade(start: 10.0, end: 10.4)]
+        let refused = CleanPlanner.joined(mine, theirs: junk, theirWords: 2, heard: heard)
+        #expect(refused.agrees == false, "a map with a fade on a clearly heard clean word does not agree, so it gets no vote")
+        #expect(refused.plan.fades == mine.fades, "a junk fade from a shared map never joins the clean")
+        #expect(refused.plan.wordCount == 1, "a junk fade is not counted as a word")
+        let lyricOnly = [HeardWord(text: "sunshine", start: 10.0, end: 10.4, confidence: 0.95), HeardWord(text: "shit", start: 10.1, end: 10.3)]
+        #expect(CleanPlanner.joined(mine, theirs: junk, theirWords: 2, heard: heard + lyricOnly).agrees, "an explicit word placed by the synced lyrics confirms the fade")
+    }
 }

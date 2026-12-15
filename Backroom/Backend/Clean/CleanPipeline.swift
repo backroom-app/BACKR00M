@@ -80,6 +80,7 @@ enum CleanPipeline {
         let voice = await Work.background { vocals.mono }
 
         var plan: CleanPlan?
+        var agreed = candidate
         if let trusted {
             let fades = trusted.row.fades.map { $0.shifted(by: trusted.offset) }
             send(.start(.check))
@@ -107,8 +108,10 @@ enum CleanPipeline {
             var found = await Work.background { CleanPlanner.plan(heard: heard, lyrics: lyrics, songLength: audio.seconds) }
             if let candidate {
                 let theirs = candidate.row.fades.map { $0.shifted(by: candidate.offset) }
-                found.fades = CleanPlanner.union(found.fades, theirs)
-                found.wordCount = max(found.wordCount, candidate.row.wordCount)
+                let placed = heard + lyrics.flatMap(\.words)
+                let joined = CleanPlanner.joined(found, theirs: theirs, theirWords: candidate.row.wordCount, heard: placed)
+                found = joined.plan
+                if !joined.agrees { agreed = nil }
             }
             plan = found
             send(.unclear(found.unclear))
@@ -136,7 +139,7 @@ enum CleanPipeline {
         send(.finish(.save, words: nil))
 
         if sharing, trusted == nil, !plan.fades.isEmpty {
-            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: candidate)
+            share(track, plan: plan, print: print, lengthMs: lengthMs, candidate: agreed)
         }
         return record
     }
