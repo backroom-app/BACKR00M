@@ -260,7 +260,6 @@ struct LibraryView: View {
             .onChange(of: libraryPage, initial: true) {
                 #if DEBUG
                 TouchLog.log("library page \(HomePage.shown[libraryPage])")
-                SocialInboxState.shared.close()
                 #endif
                 showChrome()
             }
