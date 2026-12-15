@@ -77,7 +77,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
 - LibraryFiles: `Backend/State/LibraryState.swift:786`
 - LibraryState: `Backend/State/LibraryState.swift:859`
 
@@ -182,7 +182,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`

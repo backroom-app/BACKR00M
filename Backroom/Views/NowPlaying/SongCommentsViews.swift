@@ -20,7 +20,8 @@ struct SongCommentCountButton: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
-            .frame(width: Self.width, height: Design.Control.small)
+            .padding(.horizontal, (Design.Control.small - Design.NowPlaying.favoriteIconFont) / 2)
+            .frame(minWidth: Design.Control.small, minHeight: Design.Control.small, maxHeight: Design.Control.small)
             .playerGlyph(in: Capsule())
         }
         .buttonStyle(.plain)
@@ -243,7 +244,7 @@ struct SongCommentsPane: View {
             ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: 0) {
                     let shown = comments.shown
-                    if shown.isEmpty {
+                    if shown.isEmpty, !comments.isLoading {
                         Text("No comments here yet.")
                             .font(.subheadline)
                             .foregroundStyle(.white.opacity(0.55))
@@ -254,6 +255,7 @@ struct SongCommentsPane: View {
                         SongCommentRow(comment: comment, parentID: comment.id, isReply: false,
                                        flashToken: flashToken(for: comment.id), onSeek: onSeek)
                             .id(comment.id)
+                            .onAppear { comments.loadMore(after: comment.id) }
                     }
                 }
                 .padding(.horizontal, Design.Page.side)
@@ -465,7 +467,7 @@ struct SongCommentRow: View {
                     .font(.footnote)
                     .foregroundStyle(.white.opacity(0.75))
             }
-            Text(comment.agoText)
+            Text(comment.isEdited ? comment.agoText + " · edited" : comment.agoText)
                 .font(.footnote)
                 .foregroundStyle(.white.opacity(0.55))
         }
@@ -582,6 +584,12 @@ struct SongCommentRow: View {
                     comments.delete(comment.id)
                 } label: {
                     Label("Delete", icon: "trash")
+                }
+            } else {
+                Button(role: .destructive) {
+                    comments.report(comment.id)
+                } label: {
+                    Label("Report", icon: "flag")
                 }
             }
         }

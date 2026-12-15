@@ -214,8 +214,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:29`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:158`
 
-### isSignedIn (2 types)
+### isSignedIn (3 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:11`
 - CreateService: `Backend/Create/CreateService.swift:164`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
@@ -240,7 +241,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SongComments: `Views/NowPlaying/SongComments.swift:136`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`

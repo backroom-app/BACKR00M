@@ -36,6 +36,24 @@ export async function runWeeklyRecap(env, scheduledTime, fetchImpl = fetch, slee
   }
 }
 
+export async function sendRecapPushes(env, fetchImpl = fetch) {
+  const secret = env.SEND_PUSH_SECRET || env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!env.SUPABASE_URL || !secret) return "push skipped: server misconfigured";
+  try {
+    const res = await fetchImpl(`${env.SUPABASE_URL}/functions/v1/send-push`, {
+      method: "POST",
+      redirect: "error",
+      headers: { Authorization: `Bearer ${secret}`, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    if (!res.ok) return `push failed: ${res.status}`;
+    const answer = await res.json();
+    return `pushes: ${Number(answer.sent) || 0} sent, ${Number(answer.dropped) || 0} dropped, ${Number(answer.failed) || 0} failed`;
+  } catch {
+    return "push failed: network";
+  }
+}
+
 export default {
   async scheduled(event, env) {
     try {
@@ -44,6 +62,7 @@ export default {
       console.error(e.message);
       throw e;
     }
+    console.log(await sendRecapPushes(env));
   },
   async fetch() {
     return new Response("Not found", { status: 404 });

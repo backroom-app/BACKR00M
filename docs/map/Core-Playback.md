@@ -147,12 +147,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:12`
 - SessionHeader: `Core/History/ListeningSession.swift:60`
 
-### report (4 types)
+### report (5 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:65`
 - CreateService: `Backend/Create/CreateService.swift:482`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
+- SongComments: `Views/NowPlaying/SongComments.swift:308`
 
 ### shows (4 types)
 
@@ -166,8 +167,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackRules: `Core/Playback/PlaybackRules.swift:90`
 - SongShown.NowPlaying: `Core/SongState/SongState.swift:18`
 
-### take (3 types)
+### take (2 types)
 
-- AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - Work.Latch: `Backend/Work/Work.swift:17`
