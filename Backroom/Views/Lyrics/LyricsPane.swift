@@ -186,11 +186,11 @@ struct LyricsPane: View {
         }
     }
 
-    private func reloadAfterUnpin(_ owner: MediaItem) {
+    private func reloadAfterUnpin(_ track: MediaItem) {
         Task {
             let ticket = turns.latest
-            let found = await LyricsService.outcome(for: owner)
-            if turns.holds(ticket), owner.id == track?.id { show(found) }
+            let found = await LyricsService.outcome(for: track)
+            if turns.holds(ticket), track.id == self.track?.id { show(found) }
         }
     }
 
