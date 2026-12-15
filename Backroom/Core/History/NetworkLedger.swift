@@ -20,6 +20,14 @@ enum NetworkLedger {
     static let kept = 200
     static let placeNames = "Place names for your sessions"
 
+    static func module(_ name: String) -> String {
+        name
+    }
+
+    static func refused(_ name: String) -> String {
+        name
+    }
+
     static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit] {
         var all = visits
         if visit.title == nil, let index = all.firstIndex(where: {
