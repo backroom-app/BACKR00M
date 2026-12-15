@@ -101,6 +101,9 @@ struct DefaultModulesTests {
     @Test func offeringAddsToTheStoredRecord() {
         #expect(DefaultModules.offering(web, stored: { _ in [youTube] }) == [youTube, web])
         #expect(DefaultModules.offering(youTube, stored: { _ in nil }) == [youTube], "no record yet starts one")
+        var asked: [String] = []
+        _ = DefaultModules.offering(web, stored: { key in asked.append(key); return [youTube] })
+        #expect(asked == [DefaultModules.offeredKey], "the record is read under its own name (review N7)")
         #expect(DefaultModules.offeredKey == "AMRDefaultModulesOffered.v1", "the record keeps its name, so phones keep what they were offered")
     }
 }

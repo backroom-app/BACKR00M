@@ -244,6 +244,7 @@ struct SessionPlaceStepsTests {
                 "with the switch off, no location fix is asked for (review M4)")
         #expect(steps.waiting.isEmpty, "a session started with the switch off waits for no place")
         #expect(steps.answered(.allowed).isEmpty, "no prompt is open, so an answer asks for nothing")
+        #expect(steps == SessionPlaceSteps(), "with the switch off a session leaves no prompt, wait or fix half open (review N6)")
     }
 
     @Test func withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() {
@@ -252,6 +253,7 @@ struct SessionPlaceStepsTests {
                 "location is asked for only while the app is open (review M4)")
         #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: false).isEmpty)
         #expect(steps.waiting.isEmpty, "a session that ended off screen waits for no place")
+        #expect(steps == SessionPlaceSteps(), "off screen a session leaves no prompt, wait or fix half open (review N6)")
         #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) == [.locate],
                 "the end place is not held back by a request the steps refused off screen")
     }
