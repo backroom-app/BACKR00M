@@ -938,8 +938,11 @@ struct AlbumDetailView: View {
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .allowsHitTesting(false)
-            titleBlock(light: false)
-                .padding(.bottom, Design.Album.tallTitleBottom)
+            VStack(spacing: 0) {
+                titleBlock(light: false)
+                pillsRow
+            }
+            .padding(.bottom, Design.Album.tallTitleBottom)
         }
         .frame(width: width, height: total)
         .padding(.top, -(topBarBottom + Design.Album.albumScrollContentTop))
@@ -957,8 +960,8 @@ struct AlbumDetailView: View {
                     .frame(maxWidth: .infinity)
                     .overlay { shelfArrows }
                 titleBlock(light: light)
+                pillsRow
             }
-            pillsRow
             descriptionBlock
             fullDivider
                 // Reference divider 597.33; ours measured 598.67 with the
