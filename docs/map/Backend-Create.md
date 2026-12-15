@@ -575,13 +575,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### handle (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (2 types)
 
 - CreateService: `Backend/Create/CreateService.swift:164`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:22`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
 ### item (20 types)
 

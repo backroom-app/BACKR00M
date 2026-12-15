@@ -144,7 +144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:152`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -253,7 +253,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (17 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`

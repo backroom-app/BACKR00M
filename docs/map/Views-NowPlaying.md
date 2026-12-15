@@ -1895,7 +1895,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:152`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -2343,7 +2343,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (17 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
@@ -2588,7 +2588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:151`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
@@ -2653,19 +2653,19 @@ Names declared here that other types declare too. Check whether one of them alre
 - AudioFileFormat: `Backend/AudioFiles/AudioFileFormat.swift:54`
 - CleanAudio: `Backend/Clean/CleanAudio.swift:26`
 - CoverColors: `Backend/Library/CoverColors.swift:80`
-- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:32`
+- DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:33`
 - FLACTags: `Core/AudioFiles/FLACTags.swift:53`
 - KeychainStore: `Backend/Support/KeychainStore.swift:114`
 - LaunchSwitch: `Views/NowPlaying/NowPlayingHost.swift:7`
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
-- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:56`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:41`
+- SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
-- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:37`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:121`
+- TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`
 - Work.Lane: `Backend/Work/Work.swift:56`
-- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:178`
+- YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
 ### run (13 types)
 
@@ -2681,7 +2681,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Retry: `Core/Work/Retry.swift:6`
 - SongMenu: `Views/Shared/SongMenu.swift:10`
 - Toast.Action: `Views/Shared/Toast.swift:14`
-- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:108`
+- WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
 ### saturation (2 types)
 

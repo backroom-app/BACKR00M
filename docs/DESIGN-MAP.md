@@ -139,8 +139,8 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **AlbumBackdropContent** (`Album/AlbumBackdrop.swift`)
 
-- size 420: `Design.Album.backdropCanvasSide` (line 93)
-- size 420: `Design.Album.backdropCanvasSide` (line 93)
+- size 420: `Design.Album.backdropCanvasSide` (line 99)
+- size 420: `Design.Album.backdropCanvasSide` (line 99)
 
 **AlbumDescription** (`Album/AlbumDetailPieces.swift`)
 
