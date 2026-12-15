@@ -20,43 +20,12 @@ struct DescriptionSourceTests {
         #expect(wiki(title: "Hall & Oates (album)").link?.absoluteString == "https://en.wikipedia.org/wiki/Hall_%26_Oates_(album)")
     }
 
-    @Test func albumCandidatesNeedSameTitleAndAnAlbum() {
-        let search = Data("""
-        {"search":[
-         {"id":"Q1","label":"More Chaos","description":"2025 studio album by Ken Carson"},
-         {"id":"Q2","label":"More Chaos","description":"film"},
-         {"id":"Q3","label":"Other Chaos","description":"studio album by X"},
-         {"id":"Q4","label":"more chaos","description":"mixtape album"}]}
-        """.utf8)
-        #expect(DescriptionSource.albumCandidates(inSearch: search, title: "More Chaos") == ["Q1", "Q4"])
-    }
-
-    private let entity = Data("""
-    {"entities":{"Q1":{"claims":{
-      "P31":[{"mainsnak":{"datavalue":{"value":{"id":"Q482994"}}}}],
-      "P175":[{"mainsnak":{"datavalue":{"value":{"id":"Q99"}}}}]},
-      "sitelinks":{"enwiki":{"title":"More Chaos"}}}}}
-    """.utf8)
-
-    @Test func albumMatchNeedsAlbumInstanceAndPerformer() {
-        #expect(DescriptionSource.isAlbum(inEntity: entity, id: "Q1", performer: "Q99"))
-        #expect(!DescriptionSource.isAlbum(inEntity: entity, id: "Q1", performer: "Q100"), "another performer is no match")
-        let single = Data(String(decoding: entity, as: UTF8.self).replacingOccurrences(of: "Q482994", with: "Q134556").utf8)
-        #expect(!DescriptionSource.isAlbum(inEntity: single, id: "Q1", performer: "Q99"), "a single is no album")
-        #expect(!DescriptionSource.isAlbum(inEntity: Data("{}".utf8), id: "Q1", performer: "Q99"))
-    }
-
-    @Test func englishTitleFromSitelinks() {
-        #expect(DescriptionSource.englishTitle(inEntity: entity, id: "Q1") == "More Chaos")
-        #expect(DescriptionSource.englishTitle(inEntity: Data("{\"entities\":{\"Q1\":{}}}".utf8), id: "Q1") == nil)
-    }
-
-    @Test func summaryIsPlainAndSkipsDisambiguation() {
-        let ok = Data("{\"type\":\"standard\",\"title\":\"More Chaos\",\"extract\":\"  A rap\\n album. \"}".utf8)
-        #expect(DescriptionSource.summary(in: ok) == WikipediaText(text: "A rap album.", title: "More Chaos"))
-        let dis = Data("{\"type\":\"disambiguation\",\"title\":\"Chaos\",\"extract\":\"Chaos may refer to\"}".utf8)
-        #expect(DescriptionSource.summary(in: dis) == nil)
-        #expect(DescriptionSource.summary(in: Data("{\"extract\":\"\"}".utf8)) == nil)
+    @Test func moduleAnswerIsPlainText() {
+        #expect(DescriptionSource.moduleText(["text": "  A rap\n album. ", "title": "More Chaos"]) == WikipediaText(text: "A rap album.", title: "More Chaos"), "the module's summary is folded to one plain line")
+        #expect(DescriptionSource.moduleText(["text": "  ", "title": "More Chaos"]) == nil, "an empty summary is no answer")
+        #expect(DescriptionSource.moduleText(["text": "A rap album.", "title": " "]) == nil, "a summary without its page title cannot be credited")
+        #expect(DescriptionSource.moduleText(["text": "A rap album."]) == nil, "a summary without its page title cannot be credited")
+        #expect(DescriptionSource.moduleText(nil) == nil, "a module that answers null gives nothing")
     }
 
     @Test func missesAreNotRepeatedForAWhile() {

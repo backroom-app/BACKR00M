@@ -41,6 +41,7 @@ Last head with a green IPA job (Build, Package, Mac list) and Release build: 6d3
 
 - Listening row (ListeningRow, Core): SocialView.swift's SocialFeed.notes calls ListeningRow.notes. Phone (Release or TestFlight build, signed in, no friend playing): the Social notes row is gone, no sample friends; Debug still shows the samples.
 - Play upload (PlayShare, Core): PlayHistoryStore.recorded (a PassthroughSubject sent from record), SocialListening.sharePlay and its playWatch in SocialProfile.swift, CreateService.sharePlay. Phone (signed in, Share What I'm Playing on, ghost off): play a song past 10 seconds, the plays table gets one row with the phone's hour in local_hour; with the switch off, nothing is added.
+- Wikipedia through modules: ModuleEngine's `description` capability (getDescription), ModuleRole.catalog, ModuleRegistry.describes / description(_:), DescriptionLookup's two calls; ArtistPhotos keeps only the Commons photos. Phone (with the web-catalog module from branch claude/wikipedia-description installed): an album with a Wikipedia page and an artist's About end with the "From Wikipedia" note; with no module offering getDescription, no note and no request to Wikipedia.
 ## Owed by the Mac list
 - `scripts/library-write-probes.sh` with the table rows added since 6d38717a: R6's `playlistsShownWithoutStore`, `favoritesShownWithoutStore`, `mirrorMadeOutside` (whole app, real Combine), and R20's empty-table refusal (its Linux test fakes the Mac tools).
 - R13 (e), not built: the stand-alone program that runs copy-and-assign against Apple's Combine.

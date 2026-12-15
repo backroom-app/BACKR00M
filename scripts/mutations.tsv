@@ -643,3 +643,4 @@ Backroom/Core/Comments/CommentVersions.swift	return out.map { min($0, 1) }	retur
 Backroom/Core/Shared/ListeningRow.swift	return samplesForSignedIn ? samples : []	return samples	ListeningRowTests	signed-in users see sample friends outside Debug
 Backroom/Core/Models/PlayShare.swift	guard sharing, !ghost, signedIn, counted == true else { return nil }	guard !ghost, signedIn, counted == true else { return nil }	PlayShareTests	plays are sent with Share What I'm Playing off
 Backroom/Core/Models/PlayShare.swift	localHour: calendar.component(.hour, from: playedAt))	localHour: Calendar(identifier: .gregorian).component(.hour, from: playedAt))	PlayShareTests	the local hour ignores the phone's time zone
+Backroom/Core/Search/DescriptionSource.swift	guard !text.isEmpty, !page.isEmpty else { return nil }	guard !text.isEmpty else { return nil }	DescriptionSourceTests	a module summary without a page title shows an uncredited note
