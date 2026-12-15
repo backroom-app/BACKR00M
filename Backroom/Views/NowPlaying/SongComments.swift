@@ -138,7 +138,7 @@ final class SongComments: ObservableObject {
         if songKey == self.songKey, loadedDuration > 0 || duration <= 0 { return }
         self.songKey = songKey
         loadedDuration = duration
-        let current = PlaybackCoordinator.shared.currentTrack
+        let current = MusicBackend.shared.player.currentTrack
         item = current?.id == songKey ? current : nil
         song = nil
         cursor = nil
