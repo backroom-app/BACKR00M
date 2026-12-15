@@ -1528,11 +1528,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### fit (5 types)
+### fit (6 types)
 
-- ArtworkView: `Views/Shared/ArtworkView.swift:144`
+- ArtworkView: `Views/Shared/ArtworkView.swift:156`
 - AvatarImage: `Views/Shared/AvatarImage.swift:6`
 - InitialPicture: `Views/Shared/AvatarImage.swift:33`
+- PictureGlass: `Views/Shared/ArtworkView.swift:134`
 - SocialAvatar: `Views/Social/SocialSample.swift:278`
 - SocialCover: `Views/Social/SocialSample.swift:290`
 
