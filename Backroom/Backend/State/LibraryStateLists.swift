@@ -52,10 +52,7 @@ extension LibraryState {
     }
 
     func songs(creditedTo artist: String) -> [(song: MediaItem, album: LocalAlbum)] {
-        let lookup = artistLookup
-        return artistIndex.songs(by: artist, primary: ArtistCredits.primary(artist)).map {
-            (song: lookup.songs[$0], album: lookup.albums[lookup.albumOfSong[$0]])
-        }
+        artistLookup.songs(creditedTo: artist, index: artistIndex)
     }
 
     private var artistLookup: LibraryArtistLookup {
