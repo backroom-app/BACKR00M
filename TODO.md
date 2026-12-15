@@ -5,6 +5,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 - [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): fixed in code (75a30976). Builds now write the commit and time after the app's info file is made, and `sign-install.sh` refuses an install without them. Owner to check the label after the next install.
 
+## Friday Dec 18: connect agents to the real backend (owner, Dec 15)
+- [ ] No agent can reach Supabase or Cloudflare. Every migration, Edge Function and Worker so far was written and tested on a local database only; nothing can be applied, deployed or checked live. Give the cloud sessions access to the live Supabase project and Cloudflare account (credentials through the environment's network secrets, not the repo), then apply the pending migrations in order with the owner's OK and check the live state.
+
 ## Bug sweep (Dec 6, branch claude/weekly-usage-cleanup-5jsojs; docs/HANDOFF-2026-12-06-bug-sweep.md)
 - [ ] Compile for iOS with the IPA job on GitHub Actions (`.github/workflows/ipa.yml`, runs on every push to this branch; the owner's Mac was wiped Dec 8, so no Mac builds or Mac-only tests): nothing on this branch was built for iOS before (Linux session: Swift parse, SwiftLint and the Linux gate steps only). Fix every compile error it lists; the phone install takes its IPA.
 - [ ] Build with GitHub Actions first: nothing on this branch was built for iOS (Linux session: Swift parse, SwiftLint and the Linux gate steps only). Fix any compile error the IPA job lists.
