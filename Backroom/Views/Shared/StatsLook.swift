@@ -3,11 +3,12 @@ import SwiftUI
 struct StatNumber: View {
     let value: String
     let label: String
+    var big = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: Design.Space.xxs) {
             Text(value)
-                .font(.title2.weight(.bold))
+                .font(big ? .title.weight(.bold) : .title2.weight(.bold))
                 .fontDesign(.rounded)
                 .foregroundStyle(.white)
                 .lineLimit(1)
@@ -22,11 +23,12 @@ struct StatNumber: View {
 
 struct StatNumberRow: View {
     let numbers: [(value: String, label: String)]
+    var big = false
 
     var body: some View {
         HStack(spacing: Design.Space.l) {
             ForEach(numbers.indices, id: \.self) { index in
-                StatNumber(value: numbers[index].value, label: numbers[index].label)
+                StatNumber(value: numbers[index].value, label: numbers[index].label, big: big)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
