@@ -409,7 +409,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:120`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### artist (25 types)

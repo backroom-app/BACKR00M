@@ -1575,8 +1575,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:14`
 - Store: `Backend/Store/Cache.swift:143`
 
-### shade (4 types)
+### shade (5 types)
 
+- AlbumBackdrop: `Views/Album/AlbumBackdrop.swift:76`
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
 - BackroomWatermark: `Views/Shared/BackroomWatermark.swift:4`
 - CoverColors: `Backend/Library/CoverColors.swift:29`

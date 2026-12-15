@@ -89,40 +89,40 @@ Uses: Design, Design.Space, ExportifyWebView, ExportifyWebView.Catcher, ImportBa
 
 ### ExportifyWebView (struct)
 
-Declared: `Views/Settings/ExportifyImportView.swift:119`
+Declared: `Views/Settings/ExportifyImportView.swift:120`
 
 Used by: no other file.
 
 Uses: Design, Design.Space, ExportifyImportSheet, ImportBatch, ImportCapture, ImportedList, Notice, SheetBottomStack, SoundCloudSession, SpotifySession, TidalSession, Toast, TrailingSwipeMarker.View, WebImportSite, WebSessionImport, WebViewHandle, Work
 
-- `let address: URL` (Views/Settings/ExportifyImportView.swift:120)
-- `let site: WebImportSite` (Views/Settings/ExportifyImportView.swift:121)
-- `let handle: WebViewHandle` (Views/Settings/ExportifyImportView.swift:122)
-- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:123)
-- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:124)
-- `func makeCoordinator() -> Catcher` (Views/Settings/ExportifyImportView.swift:126)
-- `func makeUIView(context: Context) -> WKWebView` (Views/Settings/ExportifyImportView.swift:128)
-- `func updateUIView(_ view: WKWebView, context: Context)` (Views/Settings/ExportifyImportView.swift:140)
+- `let address: URL` (Views/Settings/ExportifyImportView.swift:121)
+- `let site: WebImportSite` (Views/Settings/ExportifyImportView.swift:122)
+- `let handle: WebViewHandle` (Views/Settings/ExportifyImportView.swift:123)
+- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:124)
+- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:125)
+- `func makeCoordinator() -> Catcher` (Views/Settings/ExportifyImportView.swift:127)
+- `func makeUIView(context: Context) -> WKWebView` (Views/Settings/ExportifyImportView.swift:129)
+- `func updateUIView(_ view: WKWebView, context: Context)` (Views/Settings/ExportifyImportView.swift:141)
 
 ### ExportifyWebView.Catcher (class)
 
-Declared: `Views/Settings/ExportifyImportView.swift:142`
+Declared: `Views/Settings/ExportifyImportView.swift:143`
 
 Used by: no other file.
 
 Uses: Design, Design.Space, ExportifyImportSheet, ImportBatch, ImportCapture, ImportedList, Notice, SheetBottomStack, SoundCloudSession, SpotifySession, TidalSession, Toast, TrailingSwipeMarker.View, WebImportSite, WebSessionImport, WebViewHandle, Work
 
-- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:143)
-- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:144)
-- `init(onFile: (Data, String) -> Void, onLoaded: (WKWebView) -> Void)` (Views/Settings/ExportifyImportView.swift:148)
-- `func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!)` (Views/Settings/ExportifyImportView.swift:153)
-- `func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy` (Views/Settings/ExportifyImportView.swift:155)
-- `func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy` (Views/Settings/ExportifyImportView.swift:159)
-- `func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:166)
-- `func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:167)
-- `func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL?` (Views/Settings/ExportifyImportView.swift:169)
-- `func downloadDidFinish(_ download: WKDownload)` (Views/Settings/ExportifyImportView.swift:179)
-- `func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?)` (Views/Settings/ExportifyImportView.swift:188)
+- `let onFile: (Data, String) -> Void` (Views/Settings/ExportifyImportView.swift:144)
+- `let onLoaded: (WKWebView) -> Void` (Views/Settings/ExportifyImportView.swift:145)
+- `init(onFile: (Data, String) -> Void, onLoaded: (WKWebView) -> Void)` (Views/Settings/ExportifyImportView.swift:149)
+- `func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!)` (Views/Settings/ExportifyImportView.swift:154)
+- `func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction) async -> WKNavigationActionPolicy` (Views/Settings/ExportifyImportView.swift:156)
+- `func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy` (Views/Settings/ExportifyImportView.swift:160)
+- `func webView(_ webView: WKWebView, navigationAction: WKNavigationAction, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:167)
+- `func webView(_ webView: WKWebView, navigationResponse: WKNavigationResponse, didBecome download: WKDownload)` (Views/Settings/ExportifyImportView.swift:168)
+- `func download(_ download: WKDownload, decideDestinationUsing response: URLResponse, suggestedFilename: String) async -> URL?` (Views/Settings/ExportifyImportView.swift:170)
+- `func downloadDidFinish(_ download: WKDownload)` (Views/Settings/ExportifyImportView.swift:180)
+- `func download(_ download: WKDownload, didFailWithError error: Error, resumeData: Data?)` (Views/Settings/ExportifyImportView.swift:189)
 
 ### ImportLibrarySheet (struct)
 
@@ -329,7 +329,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (3 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:120`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
 ### art (4 types)
@@ -371,14 +371,14 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (5 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:169`, `Views/Settings/ExportifyImportView.swift:188`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:170`, `Views/Settings/ExportifyImportView.swift:189`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### handle (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### link (9 types)
@@ -395,13 +395,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onFile (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:124`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:143`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:125`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:144`
 
 ### onLoaded (2 types)
 
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:144`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:124`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:145`
 
 ### place (10 types)
 
@@ -425,7 +425,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
 
 ### subtitle (18 types)
 

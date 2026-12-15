@@ -1,6 +1,6 @@
 # Views-Album
 
-Folder `Backroom/Views/Album`: 22 files, 96 types, 451 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Album`: 22 files, 96 types, 453 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Views-Shared (67), Core-Shared (47), Backend-Search (17), Backend-Library (15), Backend-Playback (13), Debug (12), Backend-State (9), Core-Downloads (8), Core-Models (8), Backend-Artwork (7), Backend-Downloads (7), Views-Library (7), Core-Library (6), Backend-Albums (5), Backend-Settings (5), Core-Album (5), Core-Search (5), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Tracker (1), Views-NowPlaying (1).
 
@@ -11,7 +11,7 @@ Its types are used from: Views-Library (20), Views-Artist (6), Views-Settings (6
 - `Views/Album/AlbumActionMenu.swift`: AlbumDownloadControl, DeleteFromLibraryLabel, DownloadMenuSymbol, DownloadRing, DownloadedTrackDisc, EmptiedFolderPrompt, LocalAlbumMenu, OnlineAlbumMenu, RowDownloadRing, View (extension)
 - `Views/Album/AlbumActionRow.swift`: ActionPill, ActionWheel, AlbumActionRow, CircleActionButton, EnvironmentValues (extension), EraActionRow, ListActionSection, ListActionSection (extension), ListBoxGap, RowUnclip, RowUnclip.UnclipView, TiltedCapsule, View (extension), WheelCart
 - `Views/Album/AlbumArtistsPopover.swift`: AlbumArtistsPopover
-- `Views/Album/AlbumBackdrop.swift`: AlbumBackdrop, AlbumBackdrop.Coordinator, AlbumBackdropBlur, DiscBackdropLayer, DiscBackdropTops
+- `Views/Album/AlbumBackdrop.swift`: AlbumBackdrop, AlbumBackdrop (extension), AlbumBackdrop.Coordinator, AlbumBackdropBlur, DiscBackdropLayer, DiscBackdropTops
 - `Views/Album/AlbumDetailPieces.swift`: AlbumDescription, AlbumMenuAction, LosslessGlyph, PlayingMark, QualityPopover
 - `Views/Album/AlbumDetailView.swift`: AlbumDetailView, AlbumDetailView.RelatedAlbum, AlbumDetailView.SongDuplicate, View (extension)
 - `Views/Album/AlbumDrawClock.swift`: AlbumDrawClock, AlbumLandingMeter, View (extension)
@@ -102,7 +102,7 @@ Uses: ArtistPhotoView, PickList, PickListPopover, TrailingSwipeMarker.View
 
 ### AlbumBackdrop (struct)
 
-Declared: `Views/Album/AlbumBackdrop.swift:38`
+Declared: `Views/Album/AlbumBackdrop.swift:38`; extended: `Views/Album/AlbumBackdrop.swift:73`
 
 Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Social/SocialRecapReveal.swift` 2
 
@@ -112,6 +112,8 @@ Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBa
 - `func makeUIView(context: Context) -> TouchlessView` (Views/Album/AlbumBackdrop.swift:41)
 - `func updateUIView(_ container: TouchlessView, context: Context)` (Views/Album/AlbumBackdrop.swift:51)
 - `func makeCoordinator() -> Coordinator` (Views/Album/AlbumBackdrop.swift:57)
+- `static var base: Color` (Views/Album/AlbumBackdrop.swift:75)
+- `static var shade: LinearGradient` (Views/Album/AlbumBackdrop.swift:76)
 
 ### AlbumBackdrop.Coordinator (class)
 
@@ -125,16 +127,16 @@ Uses: AlbumBackdropBlur, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBa
 
 ### AlbumBackdropBlur (enum)
 
-Declared: `Views/Album/AlbumBackdrop.swift:128`
+Declared: `Views/Album/AlbumBackdrop.swift:134`
 
 Used by 1 files: `Views/Album/AlbumZoomPush.swift` 2
 
 Uses: AlbumBackdrop, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdropTops, Palette, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View
 
-- `static let canvasScale` (Views/Album/AlbumBackdrop.swift:132)
-- `static func cached(_ url: URL?) -> UIImage?` (Views/Album/AlbumBackdrop.swift:146)
-- `static func prepare(_ url: URL?)` (Views/Album/AlbumBackdrop.swift:151)
-- `static func load(_ url: URL) async -> UIImage?` (Views/Album/AlbumBackdrop.swift:157)
+- `static let canvasScale` (Views/Album/AlbumBackdrop.swift:138)
+- `static func cached(_ url: URL?) -> UIImage?` (Views/Album/AlbumBackdrop.swift:152)
+- `static func prepare(_ url: URL?)` (Views/Album/AlbumBackdrop.swift:157)
+- `static func load(_ url: URL) async -> UIImage?` (Views/Album/AlbumBackdrop.swift:163)
 
 ### AlbumDescription (struct)
 
@@ -1520,7 +1522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### cached (10 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:146`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:152`
 - AlbumQualityScanner: `Backend/Albums/AlbumQuality.swift:39`
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
@@ -1868,7 +1870,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### load (17 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
 - AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
@@ -2093,7 +2095,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### prepare (7 types)
 
-- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:151`
+- AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
@@ -2254,6 +2256,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:93`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:65`
+
+### shade (5 types)
+
+- AlbumBackdrop: `Views/Album/AlbumBackdrop.swift:76`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:119`
+- BackroomWatermark: `Views/Shared/BackroomWatermark.swift:4`
+- CoverColors: `Backend/Library/CoverColors.swift:29`
+- PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:14`
 
 ### shelf (4 types)
 
