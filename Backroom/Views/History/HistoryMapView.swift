@@ -1,4 +1,5 @@
 import MapKit
+import Observation
 import SwiftUI
 
 struct HistoryMapView: View {
@@ -10,7 +11,9 @@ struct HistoryMapView: View {
     @State private var days: [MapDay] = []
     @State private var paints: [String: Color] = [:]
     @State private var position: MapCameraPosition = .automatic
-    @State private var cameraTick = 0
+    @State private var camera = MapCameraClock()
+    @State private var strokes: [Stroke] = []
+    @State private var marks: [ClosedRange<Double>] = []
     @State private var loaded = false
 
     private struct Redraw: Equatable {
@@ -26,7 +29,7 @@ struct HistoryMapView: View {
         let color: Color
     }
 
-    private var strokes: [Stroke] {
+    private func stroked(_ days: [MapDay]) -> [Stroke] {
         days.flatMap { day in
             day.runs.enumerated().compactMap { index, run -> Stroke? in
                 guard run.count > 1 else { return nil }
@@ -50,15 +53,15 @@ struct HistoryMapView: View {
                 }
             }
             .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-            .onMapCameraChange(frequency: .continuous) { cameraTick &+= 1 }
+            .onMapCameraChange(frequency: .continuous) { camera.tick &+= 1 }
             .overlay {
-                HistoryMapBubbles(days: days, proxy: proxy, tick: cameraTick)
+                HistoryMapBubbles(days: days, proxy: proxy, camera: camera)
                     .allowsHitTesting(false)
             }
         }
         .ignoresSafeArea()
         .safeAreaInset(edge: .bottom) {
-            HistoryMapBar(span: $span, scrub: $scrub, marks: MapDays.marks(points, in: range), range: range)
+            HistoryMapBar(span: $span, scrub: $scrub, marks: marks, range: range)
                 .padding(.horizontal, Design.Space.xl)
                 .padding(.bottom, Design.Space.m)
         }
@@ -87,16 +90,25 @@ struct HistoryMapView: View {
     private func redraw() async {
         let whole = span.interval(now: Date(), earliest: points.map(\.at).min(), calendar: .current)
         range = whole
+        marks = MapDays.marks(points, in: whole)
         let drawn = await PlayHistory.shared.mapDays(points, in: scrub.cut(whole), by: mod.mapColorBy)
         guard !Task.isCancelled else { return }
         days = drawn
+        strokes = stroked(drawn)
         for top in Set(drawn.compactMap { $0.top?.name }) where paints[top] == nil {
             guard let day = drawn.first(where: { $0.top?.name == top }), let found = day.top else { continue }
             let color = await TrailPaint.color(for: found)
             guard !Task.isCancelled else { return }
             paints[top] = color
+            strokes = stroked(drawn)
         }
     }
+}
+
+@MainActor
+@Observable
+final class MapCameraClock {
+    var tick = 0
 }
 
 @MainActor

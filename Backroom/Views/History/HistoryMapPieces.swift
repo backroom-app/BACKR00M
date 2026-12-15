@@ -4,7 +4,7 @@ import SwiftUI
 struct HistoryMapBubbles: View {
     let days: [MapDay]
     let proxy: MapProxy
-    let tick: Int
+    let camera: MapCameraClock
 
     private static let sampled = 80
 
@@ -15,6 +15,7 @@ struct HistoryMapBubbles: View {
     }
 
     private var shown: [Shown] {
+        _ = camera.tick
         let ranked = days.filter { $0.top != nil }.sorted { ($0.top?.seconds ?? 0) > ($1.top?.seconds ?? 0) }
         let places = ranked.map { day -> MapBubblePlace? in
             let all = day.runs.flatMap { $0 }
