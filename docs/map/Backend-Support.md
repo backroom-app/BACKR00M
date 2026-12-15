@@ -494,10 +494,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:14`
 - Store: `Backend/Store/Cache.swift:123`
 
-### at (14 types)
+### at (15 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
+- InboxNotice: `Core/Models/InboxNotices.swift:42`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -788,7 +789,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -798,6 +799,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -895,7 +898,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:267`
+- CreateService: `Backend/Create/CreateService.swift:268`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -1085,7 +1088,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxEvent: `Core/Models/InboxGroups.swift:10`
 - InboxGroup: `Core/Models/InboxGroups.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:19`
-- SocialReportMenu: `Views/Social/SocialReportStore.swift:31`
+- SocialReportMenu: `Views/Social/SocialReportStore.swift:56`
 
 ### tag (2 types)
 
@@ -1103,7 +1106,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

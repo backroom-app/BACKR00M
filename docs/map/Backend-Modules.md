@@ -436,7 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:775`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -446,6 +446,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -502,11 +504,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
-### reason (3 types)
+### reason (4 types)
 
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
+- SocialReportCall: `Core/Models/SocialReport.swift:40`
 
 ### remove (15 types)
 
@@ -586,7 +589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

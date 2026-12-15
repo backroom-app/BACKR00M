@@ -75,6 +75,11 @@ Used by 1 files: `Backend/Work/Waits.swift` 1
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### call (2 types)
+
+- Debounce: `Core/Work/Debounce.swift:17`
+- SocialReports: `Core/Models/SocialReport.swift:60`
+
 ### cancel (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`

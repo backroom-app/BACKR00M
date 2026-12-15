@@ -860,12 +860,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:20`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
 
-### createdAt (5 types)
+### createdAt (6 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:19`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:7`
 
 ### currentVersion (2 types)
@@ -1228,7 +1229,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1347,7 +1348,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:267`
+- CreateService: `Backend/Create/CreateService.swift:268`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -1550,7 +1551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

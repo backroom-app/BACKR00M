@@ -84,10 +84,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumShelf: `Core/Album/AlbumShelf.swift:17`
 - ShelfPager: `Views/Album/OnlineAlbumView.swift:292`
 
-### at (14 types)
+### at (15 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
+- InboxNotice: `Core/Models/InboxNotices.swift:42`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`

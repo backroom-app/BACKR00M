@@ -244,11 +244,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast.Action: `Views/Shared/Toast.swift:14`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:109`
 
-### send (5 types)
+### send (6 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:99`
 - DropUpload: `Core/Create/DropUpload.swift:5`
 - MessageBar: `Views/Shared/MessageBar.swift:6`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:32`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
 - SongOutbox: `Views/Social/SongShareSheet.swift:247`
 
@@ -317,7 +318,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

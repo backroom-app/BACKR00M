@@ -173,6 +173,7 @@ final class CreateService: ObservableObject {
     static let callback = "backroom://auth-callback"
     @Published var callbackError: Notice?
     @Published private(set) var avatarsAvailable = true
+    private var inboxActorsAvailable = true
 
     private static let brokenLink: Notice = "That sign-in link didn't work. Send a new one."
     private static let linkRequestLife: TimeInterval = 3600
@@ -736,6 +737,27 @@ extension CreateService {
                            body: ["title": String(title.prefix(300)), "artist": String(artist.prefix(300)),
                                   "started_at": SocialFriends.stamp(Date())],
                            extraHeaders: ["Prefer": "resolution=merge-duplicates"])
+    }
+
+    func inboxNotices() async throws -> [InboxNotice] {
+        let base = "rest/v1/notifications?kind=in.(reaction,friend_request,friend_accept)&order=created_at.desc&limit=100&select=id,kind,created_at,seen_at,message:messages(sender,reaction,song_title,song_artist)"
+        if inboxActorsAvailable {
+            do {
+                let rows: [InboxNoticeRow] = try await get(base + ",actor_id")
+                return InboxNotices.notices(from: rows)
+            } catch let failure as APIError where failure.status == 400 {
+                inboxActorsAvailable = false
+            }
+        }
+        let rows: [InboxNoticeRow] = try await get(base)
+        return InboxNotices.notices(from: rows)
+    }
+
+    func inboxSeen(_ ids: [Int]) async throws {
+        guard !ids.isEmpty else { return }
+        let list = ids.map(String.init).joined(separator: ",")
+        _ = try await call("rest/v1/notifications?id=in.(\(list))&seen_at=is.null", method: "PATCH",
+                           body: ["seen_at": SocialFriends.stamp(Date())])
     }
 
     func pastRecaps() async throws -> [PastRecap] {

@@ -646,3 +646,7 @@ Backroom/Core/Models/SocialReport.swift	guard UUID(uuidString: report.person) !=
 Backroom/Core/Models/SocialReport.swift	let song = title != nil && artist != nil	let song = title != nil	SocialReportTests	review: a note report without its artist is refused by the server forever
 Backroom/Core/Models/SocialReport.swift	key: Hashing.sha256Hex(report.id)	key: report.id	SocialReportTests	review: a long song's report key runs past the server's 200 letters
 Backroom/Core/Models/SocialReport.swift	String(String.UnicodeScalarView(text.unicodeScalars.prefix(songTextLimit)))	String(text.prefix(songTextLimit))	SocialReportTests	review: a title with combining accents runs past the server's 300 code points
+Backroom/Core/Models/InboxNotices.swift	guard let actor = row.actorID else { return nil }	let actor = row.actorID ?? ""	InboxNoticesTests	review: a friend row with no person shows a blank row
+Backroom/Core/Models/InboxNotices.swift	let seen = row.seenAt != nil	let seen = false	InboxNoticesTests	review: rows already seen are marked seen again and look new
+Backroom/Core/Models/InboxNotices.swift	} else if now.timeIntervalSince(notice.at) < 7 * 86400 {	} else if now > notice.at {	InboxNoticesTests	review: a month-old friend request sits under This week
+Backroom/Core/Models/InboxNotices.swift	if seconds < 60 { return "now" }	if seconds.isNaN { return "now" }	InboxNoticesTests	review: a reaction half a minute old says 0m
