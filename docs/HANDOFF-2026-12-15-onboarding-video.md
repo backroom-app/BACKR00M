@@ -28,3 +28,10 @@ The onboarding video already exists as work in progress in the owner's render re
 3. Render `v2/frames.txt` here and replace the review page with those frames, or a short draft video.
 4. Until the repo moves, keep the changed `v2/` files in a scratch copy and send the diff to the manager; push once the repo is in backroom-app.
 5. App side waits for an approved look: the video plays before the terms screen with Skip, silent, then its sky-and-clouds loop keeps playing (no text in the video).
+
+## Done (Dec 15, branch `claude/r5-onboarding-video`)
+
+- 13ba7e7bb reverted (cbde9e978, wood.py, kept); TODO Onboarding points at icon-render v2 and the owner's final decisions.
+- `brand/onboarding/video/v2.patch` (against icon-render f9ad663) and its README: sign BACKROOM / EXIT 1 in Overpass Bold; no ladder, flame, firelight or door; after the cloud sea the camera floats on a closed 8 s path (`floating()`), so frames 348-539 loop seamlessly; the video is 22.5 s (frames 0-539). No text.
+- Rendered here with bpy 4.5 on Python 3.11. Poly Haven hosts (api.polyhaven.com, dl.polyhaven.org) were added to the BACKR00M backend environment for `fetch.py`. Ubuntu 24.04 has no `fonts-overpass`, so the `video2` workflow's frames used DejaVu Sans; the TTF was made from `@fontsource/overpass`.
+- Open for the owner: the exit number (EXIT 1 picked as a placeholder); the cloud sea's far edge shows as a thin line at the horizon during the loop (the far slab ends 330 m out); extend it or keep.
