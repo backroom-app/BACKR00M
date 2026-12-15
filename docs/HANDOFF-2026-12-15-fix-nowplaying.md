@@ -13,8 +13,8 @@ Branch `claude/fix-nowplaying` from `claude/build-dec14` (dc5c742e). Plan: `docs
 - #42: progress bar row slides with the song swipe; the next song's bar slides in.
 
 ## Not done
-- #25 (top padding in Now Playing / Lyrics / Queue): every offset is unchanged since September; needs phone screenshots.
-- Section 1 #90 (speed marks toggle): request unclear, not built.
+- #25 (top padding in Now Playing / Lyrics / Queue): every offset is unchanged since September. Tried: the Lyrics/Queue header overlay now ignores the top safe area (it was added after Now Playing's ignoresSafeArea, so a status-bar inset would push it down while the art stays). Not proven; if the phone still shows it, needs screenshots.
+- Section 1 #90 (Speed and Sleep hidden from the ••• menu): already in the build (Settings › General › Speed and Sleep Timer, off by default; speed-sleep-setting.test.sh).
 
 ## Merge steps for the manager
 - After merging claude/fix-library: add `disc: track.coverDisc` to `Covers.albumMotionNow` and `Covers.albumMotion` in NowPlayingView's tall-cover task.
@@ -22,4 +22,4 @@ Branch `claude/fix-nowplaying` from `claude/build-dec14` (dc5c742e). Plan: `docs
 
 ## Open
 - `scripts/tests/ci-last-green.test.sh` fails on the base branch too (Gate run 49460625947), not from this branch.
-- Next: when CI on the last push is green, send "DONE nowplaying" to the manager.
+- DONE sent to the manager; all of this branch is merged into claude/build-dec14 (the lyric-late rename landed as 3e51fa036 on build-dec14). Next: fix any compile errors the manager sends back from the merged build, in a new chat.
