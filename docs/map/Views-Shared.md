@@ -2016,7 +2016,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:295`
 - GlassFieldBox: `Views/Shared/ToolbarChrome.swift:232`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:227`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:230`
 
 ### finish (10 types)
 
@@ -2080,7 +2080,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`

@@ -705,10 +705,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
-### line (6 types)
+### line (7 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
+- ImportPace: `Core/Import/ImportPace.swift:68`
 - NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`

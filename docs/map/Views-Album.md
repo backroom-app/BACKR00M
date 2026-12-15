@@ -1038,7 +1038,7 @@ Uses: AlbumDockFlight, AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, Albu
 
 Declared: `Views/Album/AlbumActionRow.swift:81`; extended: `Views/Album/AlbumActionRow.swift:121`, `Views/Album/AlbumActionRow.swift:128`
 
-Used by 14 files: `Debug/CornersView.swift` 1, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/TagEditorPopoverView.swift` 2, `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/Settings/BackendSettingsView.swift` 3, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/ImportLibraryView.swift` 2, `Views/Settings/ModulesView.swift` 2, `Views/Settings/TrimManagerView.swift` 1
+Used by 14 files: `Debug/CornersView.swift` 1, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumEditPanel.swift` 1, `Views/Album/TagEditorPopoverView.swift` 2, `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/Settings/BackendSettingsView.swift` 3, `Views/Settings/DirectoryListingView.swift` 1, `Views/Settings/ImportLibraryView.swift` 3, `Views/Settings/ModulesView.swift` 2, `Views/Settings/TrimManagerView.swift` 1
 
 Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumDownloadControl, AlbumDownloads, CircleActionButton, ClipHold, Design, Design.List, Design.Space, EraActionRow, FrameDriver, ListBoxGap, MediaItem, PageSwipeDrag, PageSwipeHaptic, PageSwipeLanding, RowUnclip, RowUnclip.UnclipView, SearchService.Section, StartPlayback, TiltedCapsule, TouchLog, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, WheelCart
 
@@ -1621,13 +1621,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
 - HistoryMapSpeedTicks: `Views/History/HistoryMapPieces.swift:307`
 
-### cancel (8 types)
+### cancel (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
@@ -2186,10 +2187,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:9`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:5`
 
-### pause (2 types)
+### pause (3 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Transport.swift:41`
+- Work: `Backend/Work/Work.swift:162`
 
 ### pending (5 types)
 
@@ -2207,7 +2209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:23`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
@@ -2324,7 +2326,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
@@ -2538,9 +2540,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricReload: `Core/Lyrics/LyricReload.swift:13`
 - TourStep: `Views/Onboarding/Tour.swift:45`
 
-### take (4 types)
+### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
+- ImportPace: `Core/Import/ImportPace.swift:20`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`

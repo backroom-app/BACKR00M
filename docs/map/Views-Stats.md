@@ -264,9 +264,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:480`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:8`
 
-### window (4 types)
+### window (5 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- ImportPace: `Core/Import/ImportPace.swift:5`
 - PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

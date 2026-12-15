@@ -98,10 +98,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
 
-### checked (2 types)
+### checked (3 types)
 
 - CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
+- ImportPace: `Core/Import/ImportPace.swift:9`
 
 ### codec (3 types)
 
@@ -114,7 +115,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`

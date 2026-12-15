@@ -1030,7 +1030,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:205`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
 ### sessions (5 types)

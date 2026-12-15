@@ -193,12 +193,20 @@ private struct ImportStatusSections: View {
         switch importer.phase {
         case .idle:
             EmptyView()
-        case .working(let done, let total):
+        case .working(let done, let total, let waitingUntil):
             Section {
-                Text("Importing… \(done) of \(total) songs")
-                    .foregroundStyle(.white)
+                TimelineView(.periodic(from: .now, by: 1)) { moment in
+                    Text(ImportPace.line(done: done, total: total, waitingUntil: waitingUntil, now: moment.date))
+                        .foregroundStyle(.white)
+                }
             } footer: {
-                Text("You can leave this page; the import keeps going while Backroom is open.")
+                Text(waitingUntil == nil
+                     ? "You can leave this page; the import keeps going while Backroom is open."
+                     : "Apple's catalog answers about 20 searches a minute. The import goes on by itself when the wait ends.")
+            }
+            ListActionSection {
+                Button("Cancel Import") { importer.cancel() }
+                    .buttonStyle(.universal)
             }
         case .stopped(let left, let reason):
             Section {

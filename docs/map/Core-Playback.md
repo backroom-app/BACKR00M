@@ -218,7 +218,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
-- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
@@ -310,9 +310,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - StallWatch: `Core/Playback/StallWatch.swift:20`
 - SwipeMeasure: `Core/Support/SwipeMeasure.swift:6`
 
-### take (4 types)
+### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
+- ImportPace: `Core/Import/ImportPace.swift:20`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`

@@ -2995,7 +2995,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:23`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
@@ -3212,7 +3212,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### score (2 types)
 
-- SearchRelevance: `Backend/Search/SearchProvider.swift:352`
+- SearchRelevance: `Backend/Search/SearchProvider.swift:355`
 - SongComment: `Views/NowPlaying/SongComments.swift:29`
 
 ### scrimVignette (2 types)
@@ -3352,7 +3352,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### sourceLabel (2 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:323`
+- MediaItem: `Backend/Search/SearchProvider.swift:326`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:52`
 
 ### space (2 types)

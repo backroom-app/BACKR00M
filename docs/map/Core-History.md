@@ -1172,6 +1172,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MapBubblePlace: `Core/History/MapBubble.swift:13`
 - SocialZoom: `Views/Social/SocialZoom.swift:9`
 
+### answered (2 types)
+
+- ImportPace: `Core/Import/ImportPace.swift:35`
+- SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:75`
+
 ### applied (2 types)
 
 - FileTags: `Core/Library/FileTags.swift:24`
@@ -1679,10 +1684,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`
 
-### line (6 types)
+### line (7 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
+- ImportPace: `Core/Import/ImportPace.swift:68`
 - NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
@@ -2194,9 +2200,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceFinder: `Backend/History/SessionPlaceFinder.swift:24`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:51`
 
-### take (4 types)
+### take (5 types)
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
+- ImportPace: `Core/Import/ImportPace.swift:20`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
 - TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
@@ -2253,7 +2260,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
@@ -2304,9 +2311,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:112`
 
-### window (4 types)
+### window (5 types)
 
 - DemucsLayout: `Core/Clean/DemucsLayout.swift:41`
+- ImportPace: `Core/Import/ImportPace.swift:5`
 - PlaybackCoordinator.OverlapState: `Backend/Playback/PlaybackCoordinator.swift:72`
 - SessionArtists: `Core/History/SessionArtists.swift:12`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:10`

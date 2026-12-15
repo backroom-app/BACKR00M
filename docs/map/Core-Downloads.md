@@ -304,7 +304,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:23`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 

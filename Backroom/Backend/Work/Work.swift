@@ -159,6 +159,11 @@ enum Work {
         }
     }
 
+    static func pause(_ seconds: TimeInterval) async {
+        guard seconds > 0, seconds.isFinite else { return }
+        try? await Task.sleep(for: .seconds(seconds))
+    }
+
     @discardableResult
     static func later(
         _ priority: TaskPriority = .utility,

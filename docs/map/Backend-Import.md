@@ -1,8 +1,8 @@
 # Backend-Import
 
-Folder `Backroom/Backend/Import`: 8 files, 15 types, 32 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Import`: 8 files, 15 types, 33 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (24), Backend-Search (2), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (25), Backend-Search (3), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
 
 Its types are used from: Views-Settings (8), Views-Search (1).
 
@@ -54,41 +54,42 @@ Uses: ITunesProvider, ImportService, Store, StorePolicy
 
 ### LibraryImporter (class)
 
-Declared: `Backend/Import/LibraryImporter.swift:5`
+Declared: `Backend/Import/LibraryImporter.swift:6`
 
 Used by 1 files: `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryState, MediaItem, SearchError, Work
 
-- `static let shared` (Backend/Import/LibraryImporter.swift:6)
-- `private(set) var phase` (Backend/Import/LibraryImporter.swift:22)
-- `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:35)
-- `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:40)
-- `func resume()` (Backend/Import/LibraryImporter.swift:56)
-- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:160)
+- `static let shared` (Backend/Import/LibraryImporter.swift:7)
+- `private(set) var phase` (Backend/Import/LibraryImporter.swift:23)
+- `var isWorking: Bool` (Backend/Import/LibraryImporter.swift:51)
+- `func start(_ lists: [ImportedList])` (Backend/Import/LibraryImporter.swift:56)
+- `func resume()` (Backend/Import/LibraryImporter.swift:72)
+- `func cancel()` (Backend/Import/LibraryImporter.swift:77)
+- `func phoneLists() async -> [ImportedList]?` (Backend/Import/LibraryImporter.swift:219)
 
 ### LibraryImporter.Phase (enum)
 
-Declared: `Backend/Import/LibraryImporter.swift:15`
+Declared: `Backend/Import/LibraryImporter.swift:16`
 
 Used by 1 files: `Views/Search/PullDownToOpen.swift` 2
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Summary, LibraryState, MediaItem, SearchError, Work
 
 Cases: idle, working, stopped, finished
 
 ### LibraryImporter.Summary (struct)
 
-Declared: `Backend/Import/LibraryImporter.swift:8`
+Declared: `Backend/Import/LibraryImporter.swift:9`
 
 Used by: no other file.
 
-Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, Work
+Uses: CatalogMerge, ITunesProvider, ImportMatch, ImportPace, ImportPlaylist, ImportedList, ImportedSong, LibraryImportFile, LibraryImporter.Phase, LibraryState, MediaItem, SearchError, Work
 
-- `var lists` (Backend/Import/LibraryImporter.swift:9)
-- `var found` (Backend/Import/LibraryImporter.swift:10)
-- `var total` (Backend/Import/LibraryImporter.swift:11)
-- `var missed: [ImportedSong]` (Backend/Import/LibraryImporter.swift:12)
+- `var lists` (Backend/Import/LibraryImporter.swift:10)
+- `var found` (Backend/Import/LibraryImporter.swift:11)
+- `var total` (Backend/Import/LibraryImporter.swift:12)
+- `var missed: [ImportedSong]` (Backend/Import/LibraryImporter.swift:13)
 
 ### SoundCloudSession (enum)
 
@@ -194,6 +195,18 @@ Uses: DeezerSession, ImportedList, ImportedSong, SoundCloudLibrary, SpotifyLibra
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### cancel (9 types)
+
+- AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
+- AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
+- Debounce: `Core/Work/Debounce.swift:31`
+- FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
+- KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:77`
+- LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
+- LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
+- OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`
+
 ### configure (2 types)
 
 - AppTips: `Views/Onboarding/Tips.swift:221`
@@ -204,7 +217,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
 - CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
 - TabBarControllerProbe: `Views/Shared/TabBarStripBlocker.swift:5`
 - TabBarControllerProbe.ProbeView: `Views/Shared/TabBarStripBlocker.swift:16`
@@ -224,7 +237,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:145`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 
 ### load (17 types)
 
@@ -249,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### missed (2 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:63`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:13`
 
 ### phase (9 types)
 
@@ -259,7 +272,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:37`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:46`
 - DockedDownloadGlyph: `Views/Album/AlbumRowDownloads.swift:70`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:22`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:23`
 - NativeMorphState: `Views/NowPlaying/NativeNowPlaying.swift:15`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:36`
 
@@ -293,7 +306,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### resume (4 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
-- LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:72`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+Session.swift:73`
 
@@ -317,7 +330,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
-- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:12`
 - NetworkLedger: `Core/History/NetworkLedger.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`

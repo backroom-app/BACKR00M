@@ -337,7 +337,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### catalog (3 types)
 
-- MediaItem: `Backend/Search/SearchProvider.swift:254`
+- MediaItem: `Backend/Search/SearchProvider.swift:257`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:48`, `Backend/Modules/ModuleRegistry.swift:59`
 - SearchView: `Views/Search/SearchView.swift:52`
 
@@ -371,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
-- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
