@@ -151,7 +151,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### of (10 types)
+### of (11 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -161,6 +161,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 

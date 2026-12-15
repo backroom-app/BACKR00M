@@ -4,7 +4,7 @@ Folder `Backroom/Views/Onboarding`: 3 files, 28 types, 112 members (not private)
 
 Uses types from: Core-Shared (17), Debug (4), Views-Shared (4), Backend-Settings (3), Core-Onboarding (2), Views-Settings (2), App (1), Backend-Playback (1).
 
-Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (5), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: App (10), Views-NowPlaying (6), Views-Lyrics (4), Views-Stats (4), Views-Album (3), Views-Library (3), Views-Shared (3), Debug (1), Views-Create (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
@@ -152,7 +152,7 @@ Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move,
 
 Declared: `Views/Onboarding/Tips.swift:55`
 
-Used by 1 files: `Views/Lyrics/LyricsPane.swift` 2
+Used by: no other file.
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -662,10 +662,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImportService: `Core/Import/LibraryImportFile.swift:88`
 - TourController: `Views/Onboarding/Tour.swift:83`
 
-### symbol (3 types)
+### symbol (4 types)
 
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
+- LyricReload: `Core/Lyrics/LyricReload.swift:13`
 - TourStep: `Views/Onboarding/Tour.swift:32`
 
 ### tab (4 types)
