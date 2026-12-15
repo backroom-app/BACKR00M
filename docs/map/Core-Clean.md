@@ -281,7 +281,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:372`
+- LibraryState: `Backend/State/LibraryState.swift:365`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
-- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -665,7 +665,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:330`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

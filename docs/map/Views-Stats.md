@@ -223,7 +223,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
-- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`

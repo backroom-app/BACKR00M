@@ -465,8 +465,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### search (10 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
-- LibraryFiles: `Backend/State/LibraryState.swift:838`
-- LibraryState: `Backend/State/LibraryState.swift:954`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:29`
+- LibraryState: `Backend/State/LibraryState.swift:916`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`

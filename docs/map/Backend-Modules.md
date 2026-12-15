@@ -446,7 +446,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
-- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -561,8 +561,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### search (10 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
-- LibraryFiles: `Backend/State/LibraryState.swift:838`
-- LibraryState: `Backend/State/LibraryState.swift:954`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:29`
+- LibraryState: `Backend/State/LibraryState.swift:916`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
@@ -639,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:330`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

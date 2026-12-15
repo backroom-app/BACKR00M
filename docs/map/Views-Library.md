@@ -788,7 +788,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumIDs (2 types)
 
 - ArtistCustomGroup: `Views/Library/LocalArtistCatalogView.swift:31`
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:266`
 
 ### albums (13 types)
 
@@ -796,7 +796,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
-- LibraryState: `Backend/State/LibraryState.swift:274`, `Backend/State/LibraryStateLists.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -1111,7 +1111,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
-- LibraryState: `Backend/State/LibraryState.swift:364`
+- LibraryState: `Backend/State/LibraryState.swift:357`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### of (16 types)
@@ -1361,7 +1361,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
-- LibraryState: `Backend/State/LibraryState.swift:322`
+- LibraryState: `Backend/State/LibraryState.swift:315`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`

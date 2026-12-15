@@ -133,7 +133,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:288`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`

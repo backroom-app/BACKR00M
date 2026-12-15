@@ -4,7 +4,7 @@ Folder `Backroom/Core/History`: 14 files, 51 types, 249 members (not private). W
 
 Uses types from: Core-Shared (2), Core-Models (1).
 
-Its types are used from: Backend-History (51), Views-History (27), Backend-Library (2), Backend-State (2), Views-Social (2), Backend-Settings (1), Core-Library (1).
+Its types are used from: Backend-History (51), Views-History (27), Backend-State (3), Backend-Library (2), Views-Social (2), Backend-Settings (1), Core-Library (1).
 
 ## Files
 
@@ -96,7 +96,7 @@ Uses: HistorySchema, LibraryHeads, LibraryIndex, LibraryMonth, LibraryOperation,
 
 Declared: `Core/History/LibraryEditUndo.swift:3`; extended: `Core/History/LibraryEditUndoText.swift:3`
 
-Used by 2 files: `Backend/State/LibraryState.swift` 4, `Views/History/HistoryPieces.swift` 1
+Used by 3 files: `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryState.swift` 3, `Views/History/HistoryPieces.swift` 1
 
 Uses: Notice
 
@@ -1131,7 +1131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
-- LibraryEditOffer: `Backend/State/LibraryState.swift:65`
+- LibraryEditOffer: `Backend/State/LibraryFiles.swift:5`
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
@@ -1320,7 +1320,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
-- LibraryState: `Backend/State/LibraryState.swift:285`
+- LibraryState: `Backend/State/LibraryState.swift:278`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
@@ -1359,7 +1359,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:288`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -1589,7 +1589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:330`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -1606,10 +1606,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryState.swift:846`
-- LibraryFiles: `Backend/State/LibraryState.swift:839`
+- LibraryDuplicatePairs: `Backend/State/LibraryFiles.swift:37`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:30`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:277`
+- LibraryState: `Backend/State/LibraryState.swift:270`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`

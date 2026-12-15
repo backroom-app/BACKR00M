@@ -73,8 +73,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
-- LibraryFiles: `Backend/State/LibraryState.swift:828`
-- LibraryState: `Backend/State/LibraryState.swift:901`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:19`
+- LibraryState: `Backend/State/LibraryState.swift:863`
 
 ### archiveCount (2 types)
 
