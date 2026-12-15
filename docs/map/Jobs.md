@@ -2,7 +2,7 @@
 
 The jobs listed in `docs/API.md`: each one's front door (its non-private functions and properties and the files that call them) and its loose ends. Written from the code by `python3 scripts/code-map.py --write`.
 
-Loose ends: Song state 0 · Library 31 · Covers 7 · Cache 0 · Threads 22 · Downloads 15 (total 75)
+Loose ends: Song state 0 · Library 31 · Covers 7 · Cache 0 · Threads 23 · Downloads 15 (total 76)
 
 A loose end is a file outside a job's folders that names a type declared in those folders, other than the types of the front door file and the types its functions take or hand back. Each file and type pair counts once.  A Core type (one declared under `Core/`) counts as door only when it is a value type (struct or enum) that a function of the front door file takes as a parameter or hands back (in its return type, also inside an Optional, Array or tuple); any other Core type of the job's folders named outside them is a loose end. A file listed in two jobs' folders belongs to the longer entry (a file beats the folder it sits in). A line ``- <Job>: `Type`, `Type.member` — <why>`` under `## Not counted` in `docs/API.md` takes those names out of that job's count: a `Type` with its nested types, and a `Type.member` wherever the type is named only as `Type.member`.
 
@@ -221,29 +221,30 @@ Used by 45 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 - Covers: `static func forgetMotionMisses()` (line 170); called from `Backend/Modules/ModuleRegistry.swift`
 - Covers: `nonisolated static func sweepMotionFiles() async` (line 174); called from `App/BackroomApp.swift`
 - Covers: `nonisolated static func keep(_ data: Data?, for song: MediaItem, filePath: String) -> URL?` (line 184); called from `Backend/Library/DatabaseStore.swift`, `Backend/Library/LibraryScanner.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/PlaybackCoordinator+Preload.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`
-- Covers: `nonisolated static func keep(from remote: URL, album: String, disc: Int) async -> URL?` (line 192); called from `Backend/Library/DatabaseStore.swift`, `Backend/Library/LibraryScanner.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/PlaybackCoordinator+Preload.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`
-- Covers: `nonisolated static func keepPicked(album title: String, disc: Int, _ pictures: () async -> [Data]) async -> URL?` (line 197); called from `Views/Album/AlbumEditPanel.swift`
-- Covers: `nonisolated static func keptFile(_ url: URL?) -> URL?` (line 208); called from `Backend/Library/DatabaseStore.swift`
-- Covers: `nonisolated static func dropFileCovers()` (line 217); called from `Backend/Library/DatabaseStore.swift`
-- Covers: `nonisolated static func fetch(_ request: URLRequest) async -> Data?` (line 221); called from `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumDetailView+Header.swift`, `Views/Shared/AnimatedCover.swift`
-- Covers: `nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]?` (line 226); called from `Backend/Library/CoverColors.swift`, `Backend/Search/ArtistPhotos.swift`
-- Covers: `nonisolated static func rgba(file path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (line 230); called from `Backend/Library/CoverColors.swift`, `Backend/Search/ArtistPhotos.swift`
-- Covers: `static func pastedCover() -> (() async -> Data?)?` (line 235); called from `Views/Album/AlbumEditPanel.swift`
-- Covers: `nonisolated static func savedCover(named name: String) -> URL?` (line 239); called from `Backend/Library/DatabaseStore.swift`, `Backend/Search/AlbumFactsStore.swift`
-- Covers: `nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data?` (line 244); called from `Backend/Create/OwnAvatar.swift`, `Backend/Search/SearchProvider.swift`
-- Covers: `nonisolated static func albumKey(for song: MediaItem) -> String?` (line 252); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func albumKey(title: String, artist: String) -> String` (line 256); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func albumKey(title: String) -> String` (line 260); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func albumViewDiscs() -> [String: Int]` (line 264); called from `Backend/Library/MediaLibrary.swift`
-- Covers: `nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool` (line 269); called from `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func setAlbumViewDisc(album: String, disc: Int)` (line 273); called from `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (line 277); called from `Views/QueueTab/QueueFileRows.swift`, `Views/Settings/ArtworkManagerView.swift`
-- Covers: `nonisolated static func runBakeSelfTestIfFlagged() async` (line 283); called from `App/BackroomApp.swift`
-- Covers: `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (line 292); called from `Backend/Playback/MusicBackend.swift`
-- Covers: `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (line 318); called from `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift`
-- Covers: `static func prepareLockScreen(for song: MediaItem) async -> Bool` (line 326); called from `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+Preload.swift`
-- Covers: `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (line 330); called from `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Playback/MusicBackend.swift`
-- Covers: `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (line 337); called from `Backend/Playback/MusicBackend.swift`
+- Covers: `nonisolated static func keep(from remote: URL, album: String, disc: Int, holding: Bool = false) async -> URL?` (line 192); called from `Backend/Library/DatabaseStore.swift`, `Backend/Library/LibraryScanner.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Modules/ModuleRegistry.swift`, `Backend/Playback/PlaybackCoordinator+Preload.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`
+- Covers: `nonisolated static func letGo(_ files: [URL])` (line 199); called from `Backend/Library/DatabaseStore.swift`
+- Covers: `nonisolated static func keepPicked(album title: String, disc: Int, _ pictures: () async -> [Data]) async -> URL?` (line 203); called from `Views/Album/AlbumEditPanel.swift`
+- Covers: `nonisolated static func keptFile(_ url: URL?) -> URL?` (line 214); called from `Backend/Library/DatabaseStore.swift`
+- Covers: `nonisolated static func dropFileCovers()` (line 223); called from `Backend/Library/DatabaseStore.swift`
+- Covers: `nonisolated static func fetch(_ request: URLRequest) async -> Data?` (line 227); called from `Backend/Search/AlbumFactsStore.swift`, `Backend/Search/ArtistPhotos.swift`, `Backend/Search/SearchService.swift`, `Views/Album/AlbumDetailView+Header.swift`, `Views/Shared/AnimatedCover.swift`
+- Covers: `nonisolated static func rgba(_ picture: Data, side: Int) -> [UInt8]?` (line 232); called from `Backend/Library/CoverColors.swift`, `Backend/Search/ArtistPhotos.swift`
+- Covers: `nonisolated static func rgba(file path: String, side: Int, decodedAt pixels: Int) -> [UInt8]?` (line 236); called from `Backend/Library/CoverColors.swift`, `Backend/Search/ArtistPhotos.swift`
+- Covers: `static func pastedCover() -> (() async -> Data?)?` (line 241); called from `Views/Album/AlbumEditPanel.swift`
+- Covers: `nonisolated static func savedCover(named name: String) -> URL?` (line 245); called from `Backend/Library/DatabaseStore.swift`, `Backend/Search/AlbumFactsStore.swift`
+- Covers: `nonisolated static func jpeg(_ data: Data?, side: Int, maxBytes: Int) -> Data?` (line 250); called from `Backend/Create/OwnAvatar.swift`, `Backend/Search/SearchProvider.swift`
+- Covers: `nonisolated static func albumKey(for song: MediaItem) -> String?` (line 258); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func albumKey(title: String, artist: String) -> String` (line 262); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func albumKey(title: String) -> String` (line 266); called from `Backend/History/PlayHistory.swift`, `Backend/Library/DatabaseStore.swift`, `Backend/Library/MediaLibrary.swift`, `Backend/Library/OfflineDownloadManager.swift`, `Backend/Library/PlayHistoryStore.swift`, `Backend/Search/AlbumFactsStore.swift`, `Backend/State/LibraryState.swift`, `Backend/State/LibraryStateLists.swift`, `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func albumViewDiscs() -> [String: Int]` (line 270); called from `Backend/Library/MediaLibrary.swift`
+- Covers: `nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool` (line 275); called from `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func setAlbumViewDisc(album: String, disc: Int)` (line 279); called from `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (line 283); called from `Views/QueueTab/QueueFileRows.swift`, `Views/Settings/ArtworkManagerView.swift`
+- Covers: `nonisolated static func runBakeSelfTestIfFlagged() async` (line 289); called from `App/BackroomApp.swift`
+- Covers: `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (line 298); called from `Backend/Playback/MusicBackend.swift`
+- Covers: `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (line 324); called from `Backend/Playback/PlaybackCoordinator+NowPlayingInfo.swift`
+- Covers: `static func prepareLockScreen(for song: MediaItem) async -> Bool` (line 332); called from `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator+Preload.swift`
+- Covers: `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (line 336); called from `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Playback/MusicBackend.swift`
+- Covers: `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (line 343); called from `Backend/Playback/MusicBackend.swift`
 
 ### Loose ends
 
@@ -319,7 +320,7 @@ None.
 
 Front door `Backroom/Backend/Work/Work.swift`; folders `Backroom/Backend/Work`, `Backroom/Core/Work`: work off the main thread, and late answers dropped (threads writer).
 
-Loose ends: 22 (1 of them in screen files, 22 files).
+Loose ends: 23 (1 of them in screen files, 23 files).
 
 ### Front door
 
@@ -351,6 +352,7 @@ Used by 96 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Alb
 ### Loose ends
 
 - `Backend/Artwork/AnimatedArtworkService.swift` (1): Locked
+- `Backend/Artwork/ArtworkStore.swift` (1): Locked
 - `Backend/Artwork/ImageStore.swift` (1): Locked
 - `Backend/Artwork/LyricVideoRenderer.swift` (1): Locked
 - `Backend/Artwork/LyricVideoStore.swift` (1): Locked

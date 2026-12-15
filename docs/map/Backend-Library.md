@@ -112,14 +112,14 @@ Uses: AlbumDownloads, AppDataFile, AppDataRegistry, Covers, FileTags, LocalAlbum
 - `static func cachedTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:405)
 - `static func loadEntries() -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:409)
 - `static func addToLibrary(_ items: [MediaItem])` (Backend/Library/DatabaseStore.swift:430)
-- `static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool)` (Backend/Library/DatabaseStore.swift:475)
-- `static func cacheLibraryArtwork(ids: [String]) async` (Backend/Library/DatabaseStore.swift:483)
-- `static func missingTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:559)
-- `nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry], to fresh: [String: StoredEntry], fileExists: (String) -> Bool) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:566)
-- `static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async` (Backend/Library/DatabaseStore.swift:572)
-- `static func deleteFromDatabase(itemIDs: Set<String>)` (Backend/Library/DatabaseStore.swift:580)
-- `static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:587)
-- `static func regenerateDatabase()` (Backend/Library/DatabaseStore.swift:591)
+- `static func replaceArtwork(file: URL, where match: (MediaItem) -> Bool)` (Backend/Library/DatabaseStore.swift:476)
+- `static func cacheLibraryArtwork(ids: [String]) async` (Backend/Library/DatabaseStore.swift:484)
+- `static func missingTracks() -> [MediaItem]` (Backend/Library/DatabaseStore.swift:560)
+- `nonisolated static func applyingScan(removed: [String], upserted: [String: StoredEntry], to fresh: [String: StoredEntry], fileExists: (String) -> Bool) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:567)
+- `static func commitScanResults(removed: [String], upserted: [String: StoredEntry]) async` (Backend/Library/DatabaseStore.swift:573)
+- `static func deleteFromDatabase(itemIDs: Set<String>)` (Backend/Library/DatabaseStore.swift:581)
+- `static func rowsKeptByRegenerate(_ entries: [String: StoredEntry]) -> [String: StoredEntry]` (Backend/Library/DatabaseStore.swift:588)
+- `static func regenerateDatabase()` (Backend/Library/DatabaseStore.swift:592)
 
 ### DatabaseStore.MergeMember (struct)
 
@@ -712,9 +712,9 @@ Extended in: `Backend/Library/LibraryDisk.swift:3`, `Backend/Library/LibraryDisk
 
 ### MediaItem (from Core-Models)
 
-Extended in: `Backend/Library/DatabaseStore.swift:599`, `Backend/Library/MediaLibrary.swift:63`
+Extended in: `Backend/Library/DatabaseStore.swift:600`, `Backend/Library/MediaLibrary.swift:63`
 
-- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:600)
+- `var listsAsMusicVideo: Bool` (Backend/Library/DatabaseStore.swift:601)
 - `var libraryArtist: String` (Backend/Library/MediaLibrary.swift:64)
 
 ### PlayHistoryEntry (from Core-Library)
@@ -730,8 +730,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -771,7 +771,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
 - LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
@@ -992,7 +992,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (10 types)
 
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
@@ -1189,7 +1189,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
@@ -1327,7 +1327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:93`
+- Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
@@ -1349,7 +1349,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
 - CreateService: `Backend/Create/CreateService.swift:267`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
-- Lantern: `Backend/Support/Lantern+Device.swift:177`
+- Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
@@ -1396,7 +1396,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### replaceArtwork (3 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:475`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:476`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:78`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:46`
 

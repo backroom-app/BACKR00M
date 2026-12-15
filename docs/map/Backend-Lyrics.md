@@ -296,8 +296,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:386`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:460`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`

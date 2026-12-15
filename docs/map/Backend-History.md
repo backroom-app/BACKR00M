@@ -425,7 +425,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### changes (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:211`, `Backend/SavedData/AppDataRegistry.swift:288`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:114`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:115`
 - LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:107`, `Backend/History/LibraryLedger.swift:111`
 
@@ -488,7 +488,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
-- Lantern: `Backend/Support/Lantern+Device.swift:157`
+- Lantern: `Backend/Support/Lantern+Device.swift:189`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`

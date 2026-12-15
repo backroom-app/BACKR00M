@@ -322,7 +322,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:384`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:407`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 
@@ -356,7 +356,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### left (3 types)
 
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
@@ -565,14 +565,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- Lantern: `Backend/Support/Lantern+Device.swift:68`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
 - LyricWord: `Core/Models/MusicModels.swift:156`

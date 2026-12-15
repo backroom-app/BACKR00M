@@ -108,7 +108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shows (6 types)
 
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`

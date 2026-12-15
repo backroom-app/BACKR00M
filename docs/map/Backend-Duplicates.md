@@ -147,7 +147,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
-- Lantern: `Backend/Support/Lantern+Device.swift:129`
+- Lantern: `Backend/Support/Lantern+Device.swift:161`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
@@ -189,7 +189,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:93`
+- Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`

@@ -823,8 +823,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -973,7 +973,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
-- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:72`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
@@ -1052,11 +1052,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
 - WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
 
-### gap (7 types)
+### gap (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:324`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
+- Lantern: `Backend/Support/Lantern+Device.swift:44`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
@@ -1214,7 +1215,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
@@ -1310,7 +1311,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
@@ -1531,7 +1532,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### replaceArtwork (3 types)
 
-- DatabaseStore: `Backend/Library/DatabaseStore.swift:475`
+- DatabaseStore: `Backend/Library/DatabaseStore.swift:476`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:78`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:46`
 

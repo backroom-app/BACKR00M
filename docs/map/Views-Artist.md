@@ -293,7 +293,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
@@ -308,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
 - LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`

@@ -219,7 +219,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`

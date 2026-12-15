@@ -13,7 +13,7 @@ Live data: 3 users and 3 profiles. Every other app table is empty: plays, friend
 
 Extensions live: pgcrypto, uuid-ossp and pg_stat_statements (schema `extensions`), supabase_vault. pg_trgm is available but not installed; `20261207130200` installs it into `extensions`.
 
-## What is pending (44, in this order)
+## What is pending (47, in this order)
 
 Everything in `supabase/migrations/` whose name is not live:
 
@@ -63,6 +63,9 @@ Everything in `supabase/migrations/` whose name is not live:
 44. 20261215140000_live_only_followups (new: fixes found in the live-only migrations, below)
 45. 20261215150000_drop_old_comments (owner, Dec 15: drops the Dec 2 comment tables)
 46. 20261215151000_comment_pass_source (owner, Dec 15: the comment Pro pass is a grant)
+47. 20261215160100_ended_grant_refund (Dec 15, round 3 security: a refund after end_grant takes back the bought days it kept; not dry-run on live)
+48. 20261215160200_takedown_removes_audio (Dec 15: server-only R2 deletion queue for taken-down tracks, with the purge-removed Edge Function and PURGE_SECRET; not dry-run on live)
+49. 20261215160300_reaction_stamps_match_app (Dec 15: the server takes the app's 🚫 and 🤯 reactions; not dry-run on live)
 
 Apply them in exactly this order. The 11 live-only files sort between 2 and 3 by number, but they are already live and must not be applied again.
 

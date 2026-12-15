@@ -778,8 +778,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -794,7 +794,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:106`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
 - LibraryState: `Backend/State/LibraryState.swift:266`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
@@ -892,7 +892,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -970,11 +970,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu: `Views/Library/LibraryPins.swift:173`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:4`
 
-### gap (7 types)
+### gap (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:324`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
+- Lantern: `Backend/Support/Lantern+Device.swift:44`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
@@ -996,8 +997,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
 
-### held (2 types)
+### held (3 types)
 
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:487`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 

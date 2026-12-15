@@ -142,7 +142,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
-- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:72`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 

@@ -470,7 +470,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### allows (2 types)
 
-- Lantern: `Backend/Support/Lantern+Device.swift:40`
+- Lantern: `Backend/Support/Lantern+Device.swift:49`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
 ### appIcon (2 types)
@@ -615,7 +615,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (10 types)
 
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
@@ -790,7 +790,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`

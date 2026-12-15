@@ -1547,7 +1547,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### albumID (5 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:52`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:48`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:49`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:12`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:57`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:5`
@@ -1706,7 +1706,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:414`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
@@ -1803,11 +1803,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistMenu: `Views/Library/LibraryPins.swift:173`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:4`
 
-### gap (7 types)
+### gap (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:324`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
+- Lantern: `Backend/Support/Lantern+Device.swift:44`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
@@ -1950,7 +1951,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### left (3 types)
 
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:82`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
@@ -2022,7 +2023,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
-- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:104`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:57`
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
@@ -2171,7 +2172,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pastedCover (3 types)
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
-- Covers: `Backend/Artwork/Covers.swift:235`
+- Covers: `Backend/Artwork/Covers.swift:241`
 - ImageStore: `Backend/Artwork/ImageStore.swift:350`
 
 ### path (10 types)
@@ -2294,7 +2295,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
-- Lantern: `Backend/Support/Lantern+Device.swift:93`
+- Lantern: `Backend/Support/Lantern+Device.swift:119`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:298`
@@ -2497,14 +2498,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- Lantern: `Backend/Support/Lantern+Device.swift:68`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
 - LyricWord: `Core/Models/MusicModels.swift:156`

@@ -1,6 +1,6 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 28 files, 75 types, 759 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 28 files, 75 types, 761 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (40), Views-Library (38), Views-Settings (33), Views-Artist (29), Views-Search (29), Views-Onboarding (17), Views-History (15), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
@@ -214,25 +214,27 @@ Used by 2 files: `Backend/Support/BoundedFetch.swift` 5, `Core/Artwork/ArtworkLi
 
 - `let limit: Int` (Core/Shared/BoundedIntake.swift:4)
 - `let onlyTooBigRefused: Bool` (Core/Shared/BoundedIntake.swift:5)
-- `init(limit: Int, onlyTooBigRefused: Bool = false)` (Core/Shared/BoundedIntake.swift:11)
-- `mutating func start(status: Int?, expected: Int64) -> Bool` (Core/Shared/BoundedIntake.swift:16)
-- `mutating func add(_ chunk: Data) -> Bool` (Core/Shared/BoundedIntake.swift:28)
-- `mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome` (Core/Shared/BoundedIntake.swift:39)
-- `static func isServerError(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:65)
-- `static func isGoodAnswer(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:70)
-- `static func fits(expected: Int64, limit: Int) -> Bool` (Core/Shared/BoundedIntake.swift:75)
-- `static func isWebAddress(_ url: URL?) -> Bool` (Core/Shared/BoundedIntake.swift:79)
+- `let within: TimeInterval?` (Core/Shared/BoundedIntake.swift:6)
+- `let began: TimeInterval` (Core/Shared/BoundedIntake.swift:7)
+- `init(limit: Int, onlyTooBigRefused: Bool = false, within: TimeInterval? = nil, from began: TimeInterval = 0)` (Core/Shared/BoundedIntake.swift:13)
+- `mutating func start(status: Int?, expected: Int64, at now: TimeInterval? = nil) -> Bool` (Core/Shared/BoundedIntake.swift:25)
+- `mutating func add(_ chunk: Data, at now: TimeInterval? = nil) -> Bool` (Core/Shared/BoundedIntake.swift:38)
+- `mutating func finish(failed: Bool, cancelled: Bool = false, timedOut: Bool = false) -> Outcome` (Core/Shared/BoundedIntake.swift:54)
+- `static func isServerError(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:80)
+- `static func isGoodAnswer(status: Int?) -> Bool` (Core/Shared/BoundedIntake.swift:85)
+- `static func fits(expected: Int64, limit: Int) -> Bool` (Core/Shared/BoundedIntake.swift:90)
+- `static func isWebAddress(_ url: URL?) -> Bool` (Core/Shared/BoundedIntake.swift:94)
 
 ### BoundedIntake.Outcome (enum)
 
-Declared: `Core/Shared/BoundedIntake.swift:52`
+Declared: `Core/Shared/BoundedIntake.swift:67`
 
 Used by: not traced (another type has the same name).
 
 Cases: data, refused, failed
 
-- `var data: Data?` (Core/Shared/BoundedIntake.swift:57)
-- `var isWorthRetrying: Bool` (Core/Shared/BoundedIntake.swift:62)
+- `var data: Data?` (Core/Shared/BoundedIntake.swift:72)
+- `var isWorthRetrying: Bool` (Core/Shared/BoundedIntake.swift:77)
 
 ### CacheMisses (struct)
 
@@ -1505,8 +1507,8 @@ Names declared here that other types declare too. Check whether one of them alre
 ### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:62`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:38`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
 - CommentOutbox: `Core/Comments/CommentWire.swift:253`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
@@ -1624,7 +1626,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:4`
 - BoundedFetch: `Backend/Support/BoundedFetch.swift:10`
-- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:57`
+- BoundedIntake.Outcome: `Core/Shared/BoundedIntake.swift:72`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
@@ -1642,7 +1644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (10 types)
 
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
@@ -1655,8 +1657,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fits (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:159`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:75`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:160`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:90`
 
 ### follow (15 types)
 
@@ -1699,11 +1701,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionItems: `Core/History/HistoryModels.swift:56`
 - SheetFit.Screen: `Core/Shared/SheetFit.swift:13`
 
-### gap (7 types)
+### gap (8 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:16`
 - BottomChromeTop: `Views/Album/AlbumEditPanel.swift:324`
 - BottomStack.Rest: `Core/Shared/BottomStack.swift:19`
+- Lantern: `Backend/Support/Lantern+Device.swift:44`
 - MediaGrid: `Views/Library/LibraryListsView.swift:5`
 - PageCard: `Views/Shared/SwipePager.swift:286`
 - PageDotsPlacement: `Core/Library/PageDotsPlacement.swift:4`
@@ -1746,13 +1749,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isGoodAnswer (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:155`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:70`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:156`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:85`
 
 ### isWebAddress (2 types)
 
-- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:163`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:79`
+- ArtworkLimits: `Core/Artwork/ArtworkLimits.swift:164`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:94`
 
 ### keys (7 types)
 
@@ -1773,7 +1776,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### limit (10 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
-- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:87`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
 - CacheMisses: `Core/Shared/StoreLookup.swift:30`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
@@ -2014,7 +2017,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### shows (6 types)
 
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
+- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:56`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:88`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
@@ -2062,14 +2065,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDockPath: `Core/Album/AlbumDockPath.swift:4`
 - AlbumLandingMeter: `Views/Album/AlbumDrawClock.swift:105`
 - AutoLibraryDownloader: `Backend/Downloads/AutoLibraryDownloader.swift:20`
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:16`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
 - CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
-- Lantern: `Backend/Support/Lantern+Device.swift:59`
+- Lantern: `Backend/Support/Lantern+Device.swift:68`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:40`
 - LibraryMirrors: `Backend/State/LibraryMirrors.swift:8`
 - LyricWord: `Core/Models/MusicModels.swift:156`
@@ -2167,6 +2170,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistCredit: `Core/Search/ArtistCredit.swift:6`
 - SongLength: `Core/Shared/SongLength.swift:16`
+
+### within (2 types)
+
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:6`
+- SessionCalendar: `Core/History/ListeningSession.swift:270`
 
 ### y (2 types)
 

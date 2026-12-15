@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Work`: 3 files, 6 types, 26 members (not private). Writ
 
 Uses types from: Core-Work (4), Debug (1).
 
-Its types are used from: Backend-Playback (14), Backend-Artwork (11), Backend-Library (11), Backend-Search (8), Debug (8), Views-NowPlaying (7), Backend-SavedData (5), Backend-History (4), Backend-Support (4), Views-Shared (4), App (3), Backend-Modules (3), Views-History (3), Views-Search (3), Views-Settings (3), Views-Trackers (3), Backend-Albums (2), Backend-AudioFiles (2), Backend-Clean (2), Backend-Create (2), Backend-Downloads (2), Backend-Lyrics (2), Backend-Store (2), Views-Album (2), Views-Artist (2), Views-QueueTab (2), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Backend-Playback (14), Backend-Artwork (12), Backend-Library (11), Backend-Search (8), Debug (8), Views-NowPlaying (7), Backend-SavedData (5), Backend-History (4), Backend-Support (4), Views-Shared (4), App (3), Backend-Modules (3), Views-History (3), Views-Search (3), Views-Settings (3), Views-Trackers (3), Backend-Albums (2), Backend-AudioFiles (2), Backend-Clean (2), Backend-Create (2), Backend-Downloads (2), Backend-Lyrics (2), Backend-Store (2), Views-Album (2), Views-Artist (2), Views-QueueTab (2), Backend-Duplicates (1), Backend-Import (1), Backend-State (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -18,7 +18,7 @@ Its types are used from: Backend-Playback (14), Backend-Artwork (11), Backend-Li
 
 Declared: `Backend/Work/Locked.swift:3`
 
-Used by 23 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ImageStore.swift` 3, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/SavedData/SavedFolder.swift` 1, `Backend/Store/Cache.swift` 2, `Backend/Support/BoundedFetch.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
+Used by 24 files: `Backend/Artwork/AnimatedArtworkService.swift` 4, `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/ImageStore.swift` 3, `Backend/Artwork/LyricVideoRenderer.swift` 2, `Backend/Artwork/LyricVideoStore.swift` 2, `Backend/Library/DatabaseStore.swift` 2, `Backend/Library/MediaLibrary.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 6, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Playback/NetworkPath.swift` 3, `Backend/Playback/RangedDownload.swift` 2, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/SavedData/AppDataRegistry.swift` 1, `Backend/SavedData/SavedFile.swift` 3, `Backend/SavedData/SavedFolder.swift` 1, `Backend/Store/Cache.swift` 2, `Backend/Support/BoundedFetch.swift` 2, `Backend/Support/KeychainStore.swift` 2, `Backend/Support/WorkActivity.swift` 1, `Backend/Work/Work.swift` 1, `Debug/FreezeLog.swift` 2, `Debug/ScreenPictures.swift` 1, `Debug/TouchLog.swift` 1, `Views/NowPlaying/BackdropEngine.swift` 1
 
 - `init(_ value: Value)` (Backend/Work/Locked.swift:6)
 - `func withLock<Result>(_ body: (inout Value) throws -> Result) rethrows -> Result` (Backend/Work/Locked.swift:10)
@@ -104,7 +104,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`

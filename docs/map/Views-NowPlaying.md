@@ -2336,7 +2336,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:551`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -2397,7 +2397,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### device (3 types)
 
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:53`
-- Lantern: `Backend/Support/Lantern+Device.swift:203`
+- Lantern: `Backend/Support/Lantern+Device.swift:235`
 - Lantern.Pass: `Backend/Support/Lantern.swift:17`
 
 ### diameter (2 types)
@@ -2492,7 +2492,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### finish (10 types)
 
-- BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
