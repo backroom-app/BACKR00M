@@ -32,3 +32,4 @@ plus PHONE lines in your area that describe a bug the owner reported.
 - Fix scripts/tests/ci-last-green.test.sh (fails on base dc5c742e: picks .tdd/green-extra cd5adc03).
 - Commit 86b8a1b9 (playback) "Reopens-bug: lock screen play/pause" trailer is wrong; it fixes it.
 - Regenerate docs/CODE-MAP.md and docs/DESIGN-MAP.md after all merges.
+- After merging fix-backend + fix-library: LibraryScanner.swift, in `if changed || oldEntries.isEmpty {` after `ArtworkStore.removeUnreferencedArtwork()` add `if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }`.
