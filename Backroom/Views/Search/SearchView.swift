@@ -349,10 +349,7 @@ struct SearchView: View {
                             .foregroundStyle(.white)
                             .padding(Design.Space.m)
                             .frame(maxWidth: .infinity, minHeight: Design.Search.genreCardHeight, alignment: .topLeading)
-                            .background(
-                                LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing),
-                                in: RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
-                            )
+                            .modifier(GenreCardGlass(colors: colors))
                             .contentShape(RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous))
                         }
                         .buttonStyle(.plain)
@@ -1491,3 +1488,15 @@ struct SearchView: View {
     }
 }
 
+
+private struct GenreCardGlass: ViewModifier {
+    let colors: [Color]
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Design.Corner.card, style: .continuous)
+        let color = colors.last ?? .clear
+        content
+            .glassEffect(.clear.tint(color.opacity(Design.Search.genreGlassTint)).interactive(), in: shape)
+            .background(LinearGradient(colors: colors.reversed(), startPoint: .topLeading, endPoint: .bottomTrailing), in: shape)
+    }
+}

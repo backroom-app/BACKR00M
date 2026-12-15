@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-561 values, 1463 uses.
+564 values, 1467 uses.
 
 ## Shared values
 
@@ -44,7 +44,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | `Design.Space.xxs` | 2 | 65 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.xs` | 4 | 45 | Album, Artist, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats |
 | `Design.Space.s` | 6 | 63 | Album, Artist, Create, Library, NowPlaying, Onboarding, Settings, Shared, Social, Stats, Trackers |
-| `Design.Space.m` | 8 | 81 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
+| `Design.Space.m` | 8 | 82 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.ml` | 10 | 40 | Album, Artist, Create, History, Library, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.l` | 12 | 101 | Album, Artist, Create, History, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Search, Settings, Shared, Social, Stats, Trackers |
 | `Design.Space.xl` | 16 | 27 | Album, Create, Library, Lyrics, NowPlaying, Onboarding, QueueTab, Settings, Shared, Social |
@@ -1306,26 +1306,26 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **PressRipple** (`Onboarding/Tour.swift`)
 
-- size 44: `Design.Onboarding.pressRippleSize` (line 311)
-- size 44: `Design.Onboarding.pressRippleSize` (line 311)
-- size 18: `Design.Onboarding.pressDotSize` (line 313)
-- size 18: `Design.Onboarding.pressDotSize` (line 313)
+- size 44: `Design.Onboarding.pressRippleSize` (line 317)
+- size 44: `Design.Onboarding.pressRippleSize` (line 317)
+- size 18: `Design.Onboarding.pressDotSize` (line 319)
+- size 18: `Design.Onboarding.pressDotSize` (line 319)
 
 **TourOverlay** (`Onboarding/Tour.swift`)
 
-- corner 22: `Design.Onboarding.spotlightCorner` (line 239)
-- spacing 14: `Design.Onboarding.tourCardStack` (line 254)
-- font 26: `Design.Onboarding.tourIconSize` (line 256)
-- size 56: `Design.Onboarding.tourIconTile` (line 257)
-- size 56: `Design.Onboarding.tourIconTile` (line 257)
-- spacing 6: `Design.Space.s` (line 259)
-- spacing 6: `Design.Space.s` (line 267)
-- padding 24: `Design.Space.xxxl` (line 276)
-- size 340: `Design.Onboarding.tourCardMaxWidth` (line 277)
-- padding 120: `Design.Onboarding.tourEdgeRoom` (line 284)
-- padding 20: `Design.Page.side` (line 285)
-- padding 62: `Design.Onboarding.tourTopRoom` (line 299)
-- padding 20: `Design.Page.side` (line 300)
+- corner 22: `Design.Onboarding.spotlightCorner` (line 245)
+- spacing 14: `Design.Onboarding.tourCardStack` (line 260)
+- font 26: `Design.Onboarding.tourIconSize` (line 262)
+- size 56: `Design.Onboarding.tourIconTile` (line 263)
+- size 56: `Design.Onboarding.tourIconTile` (line 263)
+- spacing 6: `Design.Space.s` (line 265)
+- spacing 6: `Design.Space.s` (line 273)
+- padding 24: `Design.Space.xxxl` (line 282)
+- size 340: `Design.Onboarding.tourCardMaxWidth` (line 283)
+- padding 120: `Design.Onboarding.tourEdgeRoom` (line 290)
+- padding 20: `Design.Page.side` (line 291)
+- padding 62: `Design.Onboarding.tourTopRoom` (line 305)
+- padding 20: `Design.Page.side` (line 306)
 
 ### QueueTab
 
@@ -1381,7 +1381,12 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Search
 
-12 values of its own (`Design.Search`).
+13 values of its own (`Design.Search`).
+
+**GenreCardGlass** (`Search/SearchView.swift`)
+
+- corner 12: `Design.Corner.card` (line 1496)
+- other 0.35: `Design.Search.genreGlassTint` (line 1499)
 
 **SearchView** (`Search/SearchView.swift`)
 
@@ -1396,37 +1401,36 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - font 11: `Design.Search.genreCountSize` (line 346)
 - padding 8: `Design.Space.m` (line 350)
 - size 62: `Design.Search.genreCardHeight` (line 351)
-- corner 12: `Design.Corner.card` (line 354)
-- corner 12: `Design.Corner.card` (line 356)
-- spacing 9: `Design.Search.rowIconGap` (line 407)
-- padding 4: `Design.Space.xs` (line 437)
-- padding 8: `Design.Space.m` (line 867)
-- spacing 12: `Design.Space.l` (line 898)
-- spacing 2: `Design.Space.xxs` (line 901)
-- padding 10: `Design.Space.ml` (line 911)
-- spacing 9: `Design.Search.rowIconGap` (line 1021)
-- font 17: `Design.Search.searchIconSize` (line 1023)
-- size 16.3: `Design.Search.searchIconWidth` (line 1025)
-- font 17: `Design.TextSize.body` (line 1032)
-- size 52: `Design.Search.suggestionRowHeight` (line 1038)
-- size 32: `Design.Control.small` (line 1080)
-- size 44: `Design.Control.tap` (line 1080)
-- spacing 12: `Design.Space.l` (line 1093)
-- spacing 12: `Design.Space.l` (line 1095)
-- size 32: `Design.Control.small` (line 1121)
-- size 44: `Design.Control.tap` (line 1121)
-- padding 10: `Design.Space.ml` (line 1123)
-- spacing 12: `Design.Space.l` (line 1136)
-- spacing 12: `Design.Space.l` (line 1154)
-- size 32: `Design.Control.small` (line 1219)
-- size 44: `Design.Control.tap` (line 1219)
-- font 14: `Design.Search.chevronSize` (line 1433)
-- spacing 2: `Design.Space.xxs` (line 1444)
-- spacing 7: `Design.Search.featureTitleGap` (line 1445)
-- font 15: `Design.TextSize.subheadline` (line 1446)
-- font 12.6: `Design.Search.featureSubtitleSize` (line 1453)
-- spacing 12: `Design.Space.l` (line 1471)
-- padding 10: `Design.Space.ml` (line 1488)
+- corner 12: `Design.Corner.card` (line 353)
+- spacing 9: `Design.Search.rowIconGap` (line 404)
+- padding 4: `Design.Space.xs` (line 434)
+- padding 8: `Design.Space.m` (line 864)
+- spacing 12: `Design.Space.l` (line 895)
+- spacing 2: `Design.Space.xxs` (line 898)
+- padding 10: `Design.Space.ml` (line 908)
+- spacing 9: `Design.Search.rowIconGap` (line 1018)
+- font 17: `Design.Search.searchIconSize` (line 1020)
+- size 16.3: `Design.Search.searchIconWidth` (line 1022)
+- font 17: `Design.TextSize.body` (line 1029)
+- size 52: `Design.Search.suggestionRowHeight` (line 1035)
+- size 32: `Design.Control.small` (line 1077)
+- size 44: `Design.Control.tap` (line 1077)
+- spacing 12: `Design.Space.l` (line 1090)
+- spacing 12: `Design.Space.l` (line 1092)
+- size 32: `Design.Control.small` (line 1118)
+- size 44: `Design.Control.tap` (line 1118)
+- padding 10: `Design.Space.ml` (line 1120)
+- spacing 12: `Design.Space.l` (line 1133)
+- spacing 12: `Design.Space.l` (line 1151)
+- size 32: `Design.Control.small` (line 1216)
+- size 44: `Design.Control.tap` (line 1216)
+- font 14: `Design.Search.chevronSize` (line 1430)
+- spacing 2: `Design.Space.xxs` (line 1441)
+- spacing 7: `Design.Search.featureTitleGap` (line 1442)
+- font 15: `Design.TextSize.subheadline` (line 1443)
+- font 12.6: `Design.Search.featureSubtitleSize` (line 1450)
+- spacing 12: `Design.Space.l` (line 1468)
+- padding 10: `Design.Space.ml` (line 1485)
 
 ### Settings
 
@@ -1638,37 +1642,43 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - other 8: `Design.Shared.picturePadding` (line 60)
 - other 44: `Design.Shared.picturePaddingSide` (line 60)
 
+**CoverTint** (`Shared/PictureCardLooks.swift`)
+
+- other 0.3: `Design.Card.libraryTileTint` (line 57)
+
 **PictureCardLook** (`Shared/PictureCardLooks.swift`)
 
 - other 22: `Design.Card.chipArt` (line 16)
 - spacing 6: `Design.Space.s` (line 17)
-- other 40: `Design.Social.repliedArt` (line 19)
-- spacing 10: `Design.Space.ml` (line 20)
-- spacing 1: `Design.Social.repliedCardGap` (line 20)
-- other 36: `Design.Social.sentSongArt` (line 22)
+- other 48: `Design.Card.libraryTileArt` (line 19)
+- spacing 8: `Design.Space.m` (line 20)
+- other 40: `Design.Social.repliedArt` (line 22)
 - spacing 10: `Design.Space.ml` (line 23)
-- spacing 1: `Design.Social.socialSentSongTextGap` (line 23)
-- other 44: `Design.Card.rowArt` (line 25)
-- spacing 2: `Design.Space.xxs` (line 26)
-- spacing 12: `Design.Space.l` (line 26)
+- spacing 1: `Design.Social.repliedCardGap` (line 23)
+- other 36: `Design.Social.sentSongArt` (line 25)
+- spacing 10: `Design.Space.ml` (line 26)
+- spacing 1: `Design.Social.socialSentSongTextGap` (line 26)
 - other 44: `Design.Card.rowArt` (line 28)
 - spacing 2: `Design.Space.xxs` (line 29)
 - spacing 12: `Design.Space.l` (line 29)
 - other 44: `Design.Card.rowArt` (line 31)
 - spacing 2: `Design.Space.xxs` (line 32)
 - spacing 12: `Design.Space.l` (line 32)
-- other 60: `Design.Settings.accountAvatarSize` (line 34)
+- other 44: `Design.Card.rowArt` (line 34)
 - spacing 2: `Design.Space.xxs` (line 35)
-- spacing 14: `Design.Settings.accountGap` (line 35)
-- other 64: `Design.Card.recapArt` (line 37)
+- spacing 12: `Design.Space.l` (line 35)
+- other 60: `Design.Settings.accountAvatarSize` (line 37)
 - spacing 2: `Design.Space.xxs` (line 38)
-- spacing 14: `Design.Social.coverTextGap` (line 38)
-- other 22: `Design.Stats.graphCardCoverSize` (line 40)
-- spacing 7: `Design.Stats.cardRowGap` (line 41)
-- other 58: `Design.Social.songCodeCardCoverSide` (line 43)
-- other 58: `Design.Social.codeFaceSide` (line 44)
-- spacing 6: `Design.Space.s` (line 46)
-- spacing 6: `Design.Space.s` (line 46)
+- spacing 14: `Design.Settings.accountGap` (line 38)
+- other 64: `Design.Card.recapArt` (line 40)
+- spacing 2: `Design.Space.xxs` (line 41)
+- spacing 14: `Design.Social.coverTextGap` (line 41)
+- other 22: `Design.Stats.graphCardCoverSize` (line 43)
+- spacing 7: `Design.Stats.cardRowGap` (line 44)
+- other 58: `Design.Social.songCodeCardCoverSide` (line 46)
+- other 58: `Design.Social.codeFaceSide` (line 47)
+- spacing 6: `Design.Space.s` (line 49)
+- spacing 6: `Design.Space.s` (line 49)
 
 **SheetBottomStack** (`Shared/SheetHeights.swift`)
 
@@ -1826,25 +1836,25 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SocialReactionRow** (`Social/SocialInbox.swift`)
 
-- constant 58: `Design.Social.reactionCover` (line 231)
-- spacing 12: `Design.Space.l` (line 234)
-- spacing 2: `Design.Space.xxs` (line 237)
-- padding 8: `Design.Space.m` (line 251)
+- constant 58: `Design.Social.reactionCover` (line 236)
+- spacing 12: `Design.Space.l` (line 239)
+- spacing 2: `Design.Space.xxs` (line 242)
+- padding 8: `Design.Space.m` (line 256)
 
 **SocialRecapCard** (`Social/SocialInbox.swift`)
 
-- padding 6: `Design.Space.s` (line 223)
+- padding 6: `Design.Space.s` (line 228)
 
 **SocialReplySheet** (`Social/SocialInbox.swift`)
 
-- spacing 16: `Design.Space.xl` (line 121)
-- spacing 18: `Design.Social.sectionGap` (line 142)
-- other 200: `Design.Social.reactionSheetCover` (line 144)
-- font 68: `Design.Social.reactionSheetStamp` (line 147)
-- spacing 2: `Design.Space.xxs` (line 152)
-- spacing 16: `Design.Space.xl` (line 156)
-- font 48: `Design.Social.replyStamp` (line 159)
-- padding 12: `Design.Space.l` (line 169)
+- spacing 16: `Design.Space.xl` (line 126)
+- spacing 18: `Design.Social.sectionGap` (line 147)
+- other 200: `Design.Social.reactionSheetCover` (line 149)
+- font 68: `Design.Social.reactionSheetStamp` (line 152)
+- spacing 2: `Design.Space.xxs` (line 157)
+- spacing 16: `Design.Space.xl` (line 161)
+- font 48: `Design.Social.replyStamp` (line 164)
+- padding 12: `Design.Space.l` (line 174)
 
 **SocialPicturesOpen** (`Social/SocialPictureOpen.swift`)
 
