@@ -262,7 +262,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### cleanAhead (3 types)
 
 - CleanJobs: `Backend/Clean/CleanJobs.swift:45`
-- ModSettings: `Backend/Settings/ModSettings.swift:37`
+- ModSettings: `Backend/Settings/ModSettings.swift:38`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:20`
 
 ### clear (6 types)
@@ -431,7 +431,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### playClean (3 types)
 
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:10`
-- ModSettings: `Backend/Settings/ModSettings.swift:40`
+- ModSettings: `Backend/Settings/ModSettings.swift:41`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
 
 ### read (16 types)
@@ -453,12 +453,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Work.Lane: `Backend/Work/Work.swift:56`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:180`
 
-### record (7 types)
+### record (8 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
@@ -536,7 +537,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
 - WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -554,6 +555,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

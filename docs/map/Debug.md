@@ -453,11 +453,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:10`
 - ScreenPictureBook.Booking: `Debug/ScreenPictureBook.swift:30`
 
-### bytes (6 types)
+### bytes (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
@@ -598,7 +600,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:775`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### limit (10 types)
+### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
@@ -609,7 +611,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
+
+### limits (2 types)
+
+- RoadPacks: `Backend/History/RoadPacks.swift:62`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:8`
 
 ### link (11 types)
 
@@ -673,7 +683,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pages (3 types)
 
 - ScreenFacts: `Debug/ScreenFacts.swift:8`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:521`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:527`
 - SongPages: `Views/Shared/SongPages.swift:8`
 
 ### present (7 types)
@@ -686,12 +696,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetSpike: `Debug/LaunchHooks.swift:406`
 - TrackInfoPresenter: `Views/NowPlaying/PlaybackMenuContent.swift:254`
 
-### record (7 types)
+### record (8 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
@@ -752,7 +763,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:111`
+- MapCameraClock: `Views/History/HistoryMapView.swift:188`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`

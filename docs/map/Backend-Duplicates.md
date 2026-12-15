@@ -87,11 +87,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:12`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:16`
 
-### bytes (6 types)
+### bytes (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`

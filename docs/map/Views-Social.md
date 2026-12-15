@@ -1460,7 +1460,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -1511,17 +1511,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
-### color (9 types)
+### color (10 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
+- HistoryMapView.Stroke: `Views/History/HistoryMapView.swift:36`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - ProfileColor: `Views/Social/SocialSample.swift:10`
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:116`
+- TrailPaint: `Views/History/HistoryMapView.swift:193`
 
 ### colors (3 types)
 
@@ -2151,7 +2152,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFlow: `Views/Social/SocialProfile.swift:915`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:48`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -2175,6 +2176,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### spacing (4 types)
@@ -2182,7 +2184,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:6`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:81`
 - SocialFlow: `Views/Social/SocialProfile.swift:913`
-- TrailFilter: `Core/History/TrailFilter.swift:32`
+- TrailFilter: `Core/History/TrailFilter.swift:34`
 
 ### stamp (6 types)
 

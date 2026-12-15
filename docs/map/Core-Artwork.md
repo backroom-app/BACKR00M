@@ -402,7 +402,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StereoAudio: `Backend/Clean/CleanAudio.swift:7`
 - WheelCart: `Views/Album/AlbumActionRow.swift:204`
 
-### limit (10 types)
+### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
@@ -413,7 +413,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
 
 ### listCover (2 types)
 
@@ -504,7 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -522,6 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

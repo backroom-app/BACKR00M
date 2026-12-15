@@ -205,7 +205,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
-- TrailRecorder: `Backend/History/TrailRecorder.swift:39`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:41`
 
 ### isLossless (4 types)
 

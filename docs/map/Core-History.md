@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 17 files, 66 types, 312 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 20 files, 76 types, 362 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Models (2), Core-Library (1), Core-Shared (1).
+Uses types from: Core-Library (2), Core-Models (2), Core-Shared (2).
 
-Its types are used from: Backend-History (58), Views-History (42), Backend-Library (2), Backend-Settings (2), Views-Social (2), Backend-State (1), Core-Library (1), Views-Settings (1), Views-Shared (1).
+Its types are used from: Backend-History (67), Views-History (49), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-State (1), Core-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -15,14 +15,17 @@ Its types are used from: Backend-History (58), Views-History (42), Backend-Libra
 - `Core/History/MapBubble.swift`: MapBubble, MapBubblePlace, MapBubblePlace.Arrow, MapXY
 - `Core/History/MapDays.swift`: MapColorBy, MapDay, MapDays, MapTop
 - `Core/History/MapSpan.swift`: MapScrub, MapScrub.Handle, MapSpan
+- `Core/History/NetworkLedger.swift`: NetworkHost, NetworkLedger, NetworkVisit
 - `Core/History/OperationText.swift`: OperationText
 - `Core/History/PlaceLookup.swift`: PlaceLookup
 - `Core/History/PlaceNames.swift`: PlaceNames
 - `Core/History/PlaySessions.swift`: PlaySession, PlaySessions, PlaySessions.Key, PlaySessions.Listing, PlaySessions.Order, SessionFolds
 - `Core/History/PlaylistHistoryChange.swift`: PlaylistHistoryChange
 - `Core/History/PlaylistHistoryModel.swift`: PlaylistHistoryModel, PlaylistHistoryModel.Comparison, PlaylistHistoryModel.VersionLine
+- `Core/History/RoadLimits.swift`: OverpassRoads, RoadLimits, RoadSegment, RoadTile, SpeedLimit
 - `Core/History/SessionArtists.swift`: ListenedPlay, SessionArtists
 - `Core/History/SessionPlaceSteps.swift`: SessionPlaceSteps, SessionPlaceSteps.Access, SessionPlaceSteps.Failure, SessionPlaceSteps.Step, SessionPlaceSteps.Wait
+- `Core/History/Speeding.swift`: Speeding, SpeedingMark
 - `Core/History/TrailColor.swift`: TrailColor, TrailRGB
 - `Core/History/TrailFilter.swift`: TrailFilter, TrailFix, TrailGeo, TrailPoint
 
@@ -311,7 +314,7 @@ Cases: start, end
 
 Declared: `Core/History/MapSpan.swift:3`
 
-Used by 2 files: `Views/History/HistoryMapPieces.swift` 3, `Views/History/HistoryMapView.swift` 2
+Used by 2 files: `Views/History/HistoryMapPieces.swift` 3, `Views/History/HistoryMapView.swift` 3
 
 Uses: MapScrub, MapScrub.Handle
 
@@ -358,6 +361,47 @@ Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, Li
 - `var name: String` (Core/History/HistoryModels.swift:108)
 - `let at: Date` (Core/History/HistoryModels.swift:109)
 
+### NetworkHost (struct)
+
+Declared: `Core/History/NetworkLedger.swift:11`
+
+Used by: no other file.
+
+Uses: NetworkLedger, NetworkVisit
+
+- `let host: String` (Core/History/NetworkLedger.swift:12)
+- `let purpose: String` (Core/History/NetworkLedger.swift:13)
+- `let requests: Int` (Core/History/NetworkLedger.swift:14)
+- `let bytes: Int` (Core/History/NetworkLedger.swift:15)
+
+### NetworkLedger (enum)
+
+Declared: `Core/History/NetworkLedger.swift:18`
+
+Used by 3 files: `Backend/History/RoadPacks.swift` 1, `Views/History/HistoryMapPieces.swift` 3, `Views/Settings/BackendSettingsView.swift` 1
+
+Uses: NetworkHost, NetworkVisit
+
+- `static let kept` (Core/History/NetworkLedger.swift:19)
+- `static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit]) -> [NetworkVisit]` (Core/History/NetworkLedger.swift:21)
+- `static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost]` (Core/History/NetworkLedger.swift:25)
+- `static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int` (Core/History/NetworkLedger.swift:35)
+- `static func size(_ bytes: Int) -> String` (Core/History/NetworkLedger.swift:39)
+
+### NetworkVisit (struct)
+
+Declared: `Core/History/NetworkLedger.swift:3`
+
+Used by 2 files: `Backend/History/RoadPacks.swift` 3, `Views/History/HistoryMapPieces.swift` 1
+
+Uses: NetworkHost, NetworkLedger
+
+- `let host: String` (Core/History/NetworkLedger.swift:4)
+- `let purpose: String` (Core/History/NetworkLedger.swift:5)
+- `let requests: Int` (Core/History/NetworkLedger.swift:6)
+- `let bytes: Int` (Core/History/NetworkLedger.swift:7)
+- `let at: Date` (Core/History/NetworkLedger.swift:8)
+
 ### OperationSummary (struct)
 
 Declared: `Core/History/HistoryModels.swift:77`
@@ -390,6 +434,16 @@ Uses: LibraryOperation, Notice, OperationSummary
 - `static func undoneNote(_ kind: LibraryOperation.Kind) -> String` (Core/History/OperationText.swift:71)
 - `static func counts(_ summary: OperationSummary) -> String?` (Core/History/OperationText.swift:84)
 - `static func detail(_ summary: OperationSummary) -> [String]` (Core/History/OperationText.swift:91)
+
+### OverpassRoads (enum)
+
+Declared: `Core/History/RoadLimits.swift:31`
+
+Used by 1 files: `Backend/History/RoadPacks.swift` 1
+
+Uses: LoadingRing.Point, RoadLimits, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+
+- `static func parse(_ data: Data) throws -> [RoadSegment]` (Core/History/RoadLimits.swift:47)
 
 ### PlaceLookup (enum)
 
@@ -622,6 +676,51 @@ Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, Li
 - `var full: [String]?` (Core/History/HistoryModels.swift:56)
 - `var delta: ItemDelta?` (Core/History/HistoryModels.swift:57)
 
+### RoadLimits (struct)
+
+Declared: `Core/History/RoadLimits.swift:59`
+
+Used by 2 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/RoadPacks.swift` 2
+
+Uses: LoadingRing.Point, OverpassRoads, RoadSegment, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+
+- `static let near` (Core/History/RoadLimits.swift:60)
+- `init(_ segments: [RoadSegment])` (Core/History/RoadLimits.swift:70)
+- `func limit(latitude: Double, longitude: Double) -> Double?` (Core/History/RoadLimits.swift:89)
+
+### RoadSegment (struct)
+
+Declared: `Core/History/RoadLimits.swift:23`
+
+Used by 1 files: `Backend/History/RoadPacks.swift` 3
+
+Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailGeo, TrailPoint
+
+- `let fromLatitude: Double` (Core/History/RoadLimits.swift:24)
+- `let fromLongitude: Double` (Core/History/RoadLimits.swift:25)
+- `let toLatitude: Double` (Core/History/RoadLimits.swift:26)
+- `let toLongitude: Double` (Core/History/RoadLimits.swift:27)
+- `let limit: Double` (Core/History/RoadLimits.swift:28)
+
+### RoadTile (struct)
+
+Declared: `Core/History/RoadLimits.swift:123`
+
+Used by 2 files: `Backend/History/RoadPacks.swift` 7, `Views/History/HistoryMapView.swift` 3
+
+Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, SpeedLimit, TrailGeo, TrailPoint
+
+- `static let side` (Core/History/RoadLimits.swift:124)
+- `static let mostAtOnce` (Core/History/RoadLimits.swift:125)
+- `let south: Double` (Core/History/RoadLimits.swift:127)
+- `let west: Double` (Core/History/RoadLimits.swift:128)
+- `init(south: Double, west: Double)` (Core/History/RoadLimits.swift:130)
+- `init(latitude: Double, longitude: Double)` (Core/History/RoadLimits.swift:135)
+- `var name: String` (Core/History/RoadLimits.swift:140)
+- `var query: String` (Core/History/RoadLimits.swift:142)
+- `static func covering(_ points: [TrailPoint]) -> [RoadTile]` (Core/History/RoadLimits.swift:147)
+- `static func covering(south: Double, west: Double, north: Double, east: Double) -> [RoadTile]` (Core/History/RoadLimits.swift:157)
+
 ### SessionArtists (enum)
 
 Declared: `Core/History/SessionArtists.swift:9`
@@ -846,6 +945,48 @@ Uses: HistorySchema, ListeningSession, PlayerSnapshot, SessionCalendar, SessionC
 - `mutating func place(_ place: SessionPlace, end: Bool, for id: UUID) -> Bool` (Core/History/ListeningSession.swift:170)
 - `mutating func close() -> ListeningSession?` (Core/History/ListeningSession.swift:177)
 
+### SpeedLimit (enum)
+
+Declared: `Core/History/RoadLimits.swift:3`
+
+Used by 1 files: `Core/History/Speeding.swift` 2
+
+Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, RoadTile, TrailGeo, TrailPoint
+
+- `static let mile` (Core/History/RoadLimits.swift:4)
+- `static let knot` (Core/History/RoadLimits.swift:5)
+- `static func parse(_ tag: String) -> Double?` (Core/History/RoadLimits.swift:7)
+
+### Speeding (enum)
+
+Declared: `Core/History/Speeding.swift:12`
+
+Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 2
+
+Uses: PlayHistoryEntry, SpeedLimit, SpeedingMark, TrailPoint
+
+- `static let margin` (Core/History/Speeding.swift:13)
+- `static let songWindow: TimeInterval` (Core/History/Speeding.swift:14)
+- `static let joined: TimeInterval` (Core/History/Speeding.swift:15)
+- `static func marks(_ points: [TrailPoint], limit: (TrailPoint) -> Double?, plays: [PlayHistoryEntry]) -> [SpeedingMark]` (Core/History/Speeding.swift:17)
+- `static func worst(_ marks: [SpeedingMark]) -> SpeedingMark?` (Core/History/Speeding.swift:28)
+- `static func text(_ mark: SpeedingMark, miles: Bool) -> String` (Core/History/Speeding.swift:32)
+
+### SpeedingMark (struct)
+
+Declared: `Core/History/Speeding.swift:3`
+
+Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 3
+
+Uses: PlayHistoryEntry, SpeedLimit, Speeding, TrailPoint
+
+- `let at: Date` (Core/History/Speeding.swift:4)
+- `let latitude: Double` (Core/History/Speeding.swift:5)
+- `let longitude: Double` (Core/History/Speeding.swift:6)
+- `let speed: Double` (Core/History/Speeding.swift:7)
+- `let limit: Double` (Core/History/Speeding.swift:8)
+- `let song: String?` (Core/History/Speeding.swift:9)
+
 ### TrailColor (enum)
 
 Declared: `Core/History/TrailColor.swift:9`
@@ -862,61 +1003,63 @@ Uses: TrailRGB
 
 ### TrailFilter (struct)
 
-Declared: `Core/History/TrailFilter.swift:30`
+Declared: `Core/History/TrailFilter.swift:32`
 
 Used by 1 files: `Backend/History/TrailRecorder.swift` 4
 
 Uses: TrailFix, TrailGeo, TrailPoint
 
-- `static let worstAccuracy` (Core/History/TrailFilter.swift:31)
-- `static let spacing` (Core/History/TrailFilter.swift:32)
-- `static let fastest` (Core/History/TrailFilter.swift:33)
-- `static let confirmWithin` (Core/History/TrailFilter.swift:34)
-- `static let steps` (Core/History/TrailFilter.swift:35)
-- `static let heartbeat: TimeInterval` (Core/History/TrailFilter.swift:36)
-- `private(set) var last: TrailPoint?` (Core/History/TrailFilter.swift:38)
-- `init(last: TrailPoint? = nil)` (Core/History/TrailFilter.swift:41)
-- `static func rounded(_ fix: TrailFix) -> TrailPoint` (Core/History/TrailFilter.swift:45)
-- `mutating func take(_ fix: TrailFix) -> [TrailPoint]` (Core/History/TrailFilter.swift:51)
-- `mutating func stay(at now: Date) -> TrailPoint?` (Core/History/TrailFilter.swift:79)
+- `static let worstAccuracy` (Core/History/TrailFilter.swift:33)
+- `static let spacing` (Core/History/TrailFilter.swift:34)
+- `static let fastest` (Core/History/TrailFilter.swift:35)
+- `static let confirmWithin` (Core/History/TrailFilter.swift:36)
+- `static let steps` (Core/History/TrailFilter.swift:37)
+- `static let heartbeat: TimeInterval` (Core/History/TrailFilter.swift:38)
+- `private(set) var last: TrailPoint?` (Core/History/TrailFilter.swift:40)
+- `init(last: TrailPoint? = nil)` (Core/History/TrailFilter.swift:43)
+- `static func rounded(_ fix: TrailFix) -> TrailPoint` (Core/History/TrailFilter.swift:47)
+- `mutating func take(_ fix: TrailFix) -> [TrailPoint]` (Core/History/TrailFilter.swift:53)
+- `mutating func stay(at now: Date) -> TrailPoint?` (Core/History/TrailFilter.swift:81)
 
 ### TrailFix (struct)
 
-Declared: `Core/History/TrailFilter.swift:9`
+Declared: `Core/History/TrailFilter.swift:10`
 
 Used by 1 files: `Backend/History/TrailRecorder.swift` 2
 
 Uses: TrailFilter, TrailGeo, TrailPoint
 
-- `let latitude: Double` (Core/History/TrailFilter.swift:10)
-- `let longitude: Double` (Core/History/TrailFilter.swift:11)
-- `let accuracy: Double` (Core/History/TrailFilter.swift:12)
-- `let simulated: Bool` (Core/History/TrailFilter.swift:13)
-- `let at: Date` (Core/History/TrailFilter.swift:14)
+- `let latitude: Double` (Core/History/TrailFilter.swift:11)
+- `let longitude: Double` (Core/History/TrailFilter.swift:12)
+- `let accuracy: Double` (Core/History/TrailFilter.swift:13)
+- `let simulated: Bool` (Core/History/TrailFilter.swift:14)
+- `let at: Date` (Core/History/TrailFilter.swift:15)
+- `var speed: Double` (Core/History/TrailFilter.swift:16)
 
 ### TrailGeo (enum)
 
-Declared: `Core/History/TrailFilter.swift:17`
+Declared: `Core/History/TrailFilter.swift:19`
 
-Used by: no other file.
+Used by 1 files: `Core/History/RoadLimits.swift` 1
 
 Uses: TrailFilter, TrailFix, TrailPoint
 
-- `static let earthRadius` (Core/History/TrailFilter.swift:18)
-- `static func meters(_ a: TrailPoint, _ b: TrailPoint) -> Double` (Core/History/TrailFilter.swift:20)
+- `static let earthRadius` (Core/History/TrailFilter.swift:20)
+- `static func meters(_ a: TrailPoint, _ b: TrailPoint) -> Double` (Core/History/TrailFilter.swift:22)
 
 ### TrailPoint (struct)
 
-Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:149`
+Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:226`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6
+Used by 5 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6, `Core/History/RoadLimits.swift` 1, `Core/History/Speeding.swift` 2
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapView, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let latitude: Double` (Core/History/TrailFilter.swift:4)
 - `let longitude: Double` (Core/History/TrailFilter.swift:5)
 - `let at: Date` (Core/History/TrailFilter.swift:6)
-- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:150)
+- `var speed: Double?` (Core/History/TrailFilter.swift:7)
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:227)
 
 ### TrailRGB (struct)
 
@@ -984,6 +1127,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
+### adding (3 types)
+
+- NetworkLedger: `Core/History/NetworkLedger.swift:21`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
+- SocialReports: `Core/Models/SocialReport.swift:38`
+
 ### after (3 types)
 
 - LyricReload: `Core/Lyrics/LyricReload.swift:9`
@@ -1008,7 +1157,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -1025,7 +1174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:97`
 - SessionHeader: `Core/History/ListeningSession.swift:61`
 
-### at (16 types)
+### at (18 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
@@ -1034,13 +1183,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- NetworkVisit: `Core/History/NetworkLedger.swift:8`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- TrailFix: `Core/History/TrailFilter.swift:14`
+- SpeedingMark: `Core/History/Speeding.swift:4`
+- TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
@@ -1048,6 +1199,17 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
+
+### bytes (8 types)
+
+- BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
+- DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
+- DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkVisit: `Core/History/NetworkLedger.swift:7`
+- PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
+- ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
+- ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
 
 ### center (4 types)
 
@@ -1315,12 +1477,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - SameRecording: `Backend/Albums/AlbumVersions.swift:140`
 - SessionHeader: `Core/History/ListeningSession.swift:57`
 - SessionPlay: `Core/History/ListeningSession.swift:18`
-- TrailRecorder: `Backend/History/TrailRecorder.swift:39`
+- TrailRecorder: `Backend/History/TrailRecorder.swift:41`
 
 ### heardSeconds (2 types)
 
 - ListenedPlay: `Core/History/SessionArtists.swift:6`
 - PlayHistoryEntry: `Backend/Library/PlayHistoryStore.swift:5`
+
+### host (7 types)
+
+- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkVisit: `Core/History/NetworkLedger.swift:4`
+- NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:30`
+- SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
+- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
+- TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
 
 ### isDeleted (4 types)
 
@@ -1402,6 +1574,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionTracker: `Core/History/ListeningSession.swift:117`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:11`
 
+### kept (4 types)
+
+- AppleArtistPage: `Core/Search/ArtistPage.swift:49`
+- DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
+- LibraryState: `Backend/State/LibraryState.swift:268`
+- NetworkLedger: `Core/History/NetworkLedger.swift:19`
+
 ### kind (18 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
@@ -1434,10 +1613,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHeads: `Core/History/HistoryModels.swift:128`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:84`
 
-### latitude (2 types)
+### latitude (3 types)
 
-- TrailFix: `Core/History/TrailFilter.swift:10`
+- SpeedingMark: `Core/History/Speeding.swift:5`
+- TrailFix: `Core/History/TrailFilter.swift:11`
 - TrailPoint: `Core/History/TrailFilter.swift:4`
+
+### limit (13 types)
+
+- Activity: `Backend/Support/WorkActivity.swift:65`
+- ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
+- BoundedIntake: `Core/Shared/BoundedIntake.swift:4`
+- CacheMisses: `Core/Shared/StoreLookup.swift:30`
+- CommentMatchMemory: `Core/Comments/CommentMatch.swift:60`
+- FreezeLog: `Debug/FreezeLog.swift:8`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:36`
+- PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
+- RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
+- ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
 
 ### line (5 types)
 
@@ -1460,21 +1656,28 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenedPlay: `Core/History/SessionArtists.swift:4`
 - PlayHistoryEntry: `Backend/History/HistoryStore.swift:592`
 
-### longitude (2 types)
+### longitude (3 types)
 
-- TrailFix: `Core/History/TrailFilter.swift:11`
+- SpeedingMark: `Core/History/Speeding.swift:6`
+- TrailFix: `Core/History/TrailFilter.swift:12`
 - TrailPoint: `Core/History/TrailFilter.swift:5`
 
-### marks (3 types)
+### marks (4 types)
 
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:109`
 - MapDays: `Core/History/MapDays.swift:70`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
+- Speeding: `Core/History/Speeding.swift:17`
 
 ### minutes (2 types)
 
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
+
+### month (2 types)
+
+- LibraryLedger: `Backend/History/LibraryLedger.swift:76`
+- NetworkLedger: `Core/History/NetworkLedger.swift:25`
 
 ### moved (7 types)
 
@@ -1579,6 +1782,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionHeader: `Core/History/HistoryModels.swift:63`
 - SessionHeader: `Core/History/ListeningSession.swift:54`
 
+### parse (7 types)
+
+- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:76`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:203`, `Backend/Search/AppleSearchRanking.swift:207`
+- FLACTags: `Core/AudioFiles/FLACTags.swift:58`
+- LRCParser: `Core/Lyrics/LRCParser.swift:4`
+- OverpassRoads: `Core/History/RoadLimits.swift:47`
+- SpeedLimit: `Core/History/RoadLimits.swift:7`
+- TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
+
 ### place (13 types)
 
 - ArtistMenu.From: `Views/Library/LibraryPins.swift:163`
@@ -1669,6 +1882,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListeningSession: `Core/History/ListeningSession.swift:37`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:90`
 
+### purpose (3 types)
+
+- NetworkHost: `Core/History/NetworkLedger.swift:13`
+- NetworkVisit: `Core/History/NetworkLedger.swift:5`
+- RoadPacks: `Backend/History/RoadPacks.swift:31`
+
+### query (5 types)
+
+- RoadTile: `Core/History/RoadLimits.swift:142`
+- SchoolSearch: `Core/Models/SchoolSearch.swift:14`
+- SearchSession: `Views/Search/SearchView.swift:9`
+- SearchView: `Views/Search/SearchView.swift:45`
+- SocialSongFind: `Core/Create/SocialSongFind.swift:26`
+
 ### queue (12 types)
 
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
@@ -1700,6 +1927,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:33`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:93`
 - SessionRecorder: `Backend/History/SessionRecorder.swift:117`, `Backend/History/SessionRecorder.swift:125`
+
+### requests (2 types)
+
+- NetworkHost: `Core/History/NetworkLedger.swift:14`
+- NetworkVisit: `Core/History/NetworkLedger.swift:6`
 
 ### restoredFrom (2 types)
 
@@ -1778,7 +2010,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:92`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
 
-### size (23 types)
+### size (24 types)
 
 - ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
@@ -1796,6 +2028,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
+- NetworkLedger: `Core/History/NetworkLedger.swift:39`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1815,6 +2048,33 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryIndex: `Core/History/HistoryModels.swift:116`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:103`
 
+### song (24 types)
+
+- BackroomLink: `Core/Create/BackroomLink.swift:23`
+- CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
+- CommentsService: `Backend/Comments/CommentsService.swift:50`
+- ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
+- ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
+- LibrarySongRow: `Views/Library/LibraryHome.swift:483`
+- LibraryState: `Backend/State/LibraryState.swift:312`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
+- QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
+- ShareKit: `Views/Shared/ShareKit.swift:39`
+- SocialChartSong: `Views/Social/SocialSample.swift:165`
+- SocialCover: `Views/Social/SocialSample.swift:307`
+- SocialMessage: `Views/Social/SocialChatPage.swift:11`
+- SocialNote: `Views/Social/SocialSample.swift:46`
+- SocialReaction: `Views/Social/SocialSample.swift:64`
+- SocialRecap: `Views/Social/SocialSample.swift:94`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:77`
+- SocialRepliedCard: `Views/Social/SocialChatPage.swift:189`
+- SongLoading: `Backend/Playback/StartPlayback.swift:68`
+- SongRow: `Views/Album/AlbumSongRow.swift:9`
+- SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
+- StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
+
 ### songCount (3 types)
 
 - DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:6`
@@ -1826,13 +2086,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:6`
 - ReorderGrid: `Views/Library/LibraryAlbumOrdering.swift:81`
 - SocialFlow: `Views/Social/SocialProfile.swift:913`
-- TrailFilter: `Core/History/TrailFilter.swift:32`
+- TrailFilter: `Core/History/TrailFilter.swift:34`
 
 ### span (3 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:230`
 - HistoryMapBar: `Views/History/HistoryMapPieces.swift:106`
 - HistoryText: `Core/History/HistoryText.swift:43`
+
+### speed (4 types)
+
+- PanacheField: `Views/NowPlaying/PanacheDirect.swift:62`
+- SpeedingMark: `Core/History/Speeding.swift:7`
+- TrailFix: `Core/History/TrailFilter.swift:16`
+- TrailPoint: `Core/History/TrailFilter.swift:7`
 
 ### stamp (6 types)
 
@@ -1859,7 +2126,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
-- TrailFilter: `Core/History/TrailFilter.swift:35`
+- TrailFilter: `Core/History/TrailFilter.swift:37`
 
 ### summary (5 types)
 
@@ -1878,7 +2145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumEditOpen: `Views/Album/AlbumEditOpen.swift:12`
 - ListenClock: `Core/Playback/ListenClock.swift:22`
-- TrailFilter: `Core/History/TrailFilter.swift:51`
+- TrailFilter: `Core/History/TrailFilter.swift:53`
 - Work.Latch: `Backend/Work/Work.swift:17`
 
 ### time (21 types)
@@ -1927,6 +2194,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 
+### total (6 types)
+
+- ActivityScan: `Backend/Support/WorkActivity.swift:57`
+- LibraryImport: `Core/Library/LibraryArchive.swift:35`
+- LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- NetworkLedger: `Core/History/NetworkLedger.swift:35`
+- StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
+- TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
+
 ### undo (3 types)
 
 - AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:81`
@@ -1938,7 +2214,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:98`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:6`
 
-### version (16 types)
+### version (17 types)
 
 - CoverColors: `Backend/Library/CoverColors.swift:14`
 - DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:59`
@@ -1950,6 +2226,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
 - PlaylistHistoryModel: `Core/History/PlaylistHistoryModel.swift:43`
+- RoadPacks: `Backend/History/RoadPacks.swift:43`
 - ScanDiff.Row: `Core/Library/ScanDiff.swift:6`
 - SongComment: `Views/NowPlaying/SongComments.swift:11`
 - SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:478`

@@ -124,9 +124,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
 
-### mark (4 types)
+### mark (5 types)
 
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
+- HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:215`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
 - LaunchProbe: `App/BackroomApp.swift:379`, `App/BackroomApp.swift:386`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`

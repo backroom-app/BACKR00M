@@ -459,9 +459,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongShown.State: `Core/SongState/SongState.swift:23`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:57`
 
-### host (4 types)
+### host (7 types)
 
+- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
+- RoadPacks: `Backend/History/RoadPacks.swift:30`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:28`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:15`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:15`
@@ -668,7 +671,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
-- TrailFilter: `Core/History/TrailFilter.swift:35`
+- TrailFilter: `Core/History/TrailFilter.swift:37`
 
 ### storeID (3 types)
 
@@ -682,11 +685,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SlidingPageTitle: `Views/Shared/SwipePager.swift:429`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:43`
 
-### total (5 types)
+### total (6 types)
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
+- NetworkLedger: `Core/History/NetworkLedger.swift:35`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

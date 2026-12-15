@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Playback`: 29 files, 27 types, 274 members (not private
 
 Uses types from: Core-Playback (30), Backend-Work (14), Core-Models (12), Core-Support (8), Backend-Settings (6), Backend-Search (5), Core-Search (5), Views-Shared (5), Backend-Artwork (4), Backend-Modules (4), Backend-Downloads (3), Backend-History (3), Backend-Library (3), Backend-State (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-SavedData (2), Backend-Store (2), Backend-Support (2), Core-Library (2), Core-Shared (2), Debug (2), App (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1), Views-Settings (1).
 
-Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (11), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Trackers (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (26), Views-Album (13), Views-Library (11), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-History (3), Backend-Modules (3), Backend-State (3), Views-History (3), Views-Social (3), App (2), Backend-AudioFiles (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Trackers (2), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
@@ -106,7 +106,7 @@ Uses: AutoLibraryDownloader, Covers, LibraryMirrors, LyricLockScreenService, Med
 
 Declared: `Backend/Playback/NetworkPath.swift:4`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 1
+Used by 7 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/History/RoadPacks.swift` 2, `Backend/Library/OfflineDownloadManager.swift` 3, `Backend/Playback/PlaybackCoordinator+Interruptions.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Views/Trackers/ArtistCatalogView.swift` 1
 
 Uses: Locked, PlaybackRules, Work
 
@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:11`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 
-### at (16 types)
+### at (18 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
@@ -602,13 +602,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
 - LoadingRing.Light: `Core/Shared/LoadingRing.swift:16`
 - NamedSnapshot: `Core/History/HistoryModels.swift:109`
+- NetworkVisit: `Core/History/NetworkLedger.swift:8`
 - PagerArrows: `Core/Album/AlbumShelf.swift:26`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 - RevisionHeader: `Core/History/HistoryModels.swift:65`
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
-- TrailFix: `Core/History/TrailFilter.swift:14`
+- SpeedingMark: `Core/History/Speeding.swift:4`
+- TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
 - UndoLink: `Core/History/HistoryModels.swift:122`
 
@@ -716,12 +718,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaItem: `Core/Models/MusicModels.swift:133`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator+MissingTracks.swift:28`
 
-### download (5 types)
+### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
 - ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:170`, `Views/Settings/ExportifyImportView.swift:189`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
+- RoadPacks: `Backend/History/RoadPacks.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
 ### duration (13 types)
@@ -1058,12 +1061,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
 
-### record (7 types)
+### record (8 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
+- NetworkActivity: `Backend/History/RoadPacks.swift:16`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
@@ -1174,7 +1178,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:92`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -1198,6 +1202,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### stampedAt (2 types)

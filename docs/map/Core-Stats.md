@@ -294,8 +294,9 @@ Uses: PastRecap, PastRecaps, WeeklyRecapCard
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### adding (2 types)
+### adding (3 types)
 
+- NetworkLedger: `Core/History/NetworkLedger.swift:21`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:38`
 
@@ -349,7 +350,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -524,7 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### range (3 types)
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:109`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:111`
 - StatsDay: `Core/Stats/PlayStats.swift:108`
 
 ### readyAt (2 types)

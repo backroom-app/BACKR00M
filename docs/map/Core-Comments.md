@@ -637,7 +637,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentRow: `Core/Comments/CommentWire.swift:87`
 - SongComments: `Views/NowPlaying/SongComments.swift:90`
 
-### limit (10 types)
+### limit (13 types)
 
 - Activity: `Backend/Support/WorkActivity.swift:65`
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:88`
@@ -648,7 +648,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:36`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:23`, `Core/Library/PlayHistoryList.swift:30`
 - RecentSearches: `Backend/Search/RecentSearches.swift:7`
+- RoadLimits: `Core/History/RoadLimits.swift:89`
+- RoadSegment: `Core/History/RoadLimits.swift:28`
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
+- SpeedingMark: `Core/History/Speeding.swift:8`
 
 ### line (5 types)
 
@@ -739,6 +742,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:33`
 - EqualizerBars: `Views/Album/AlbumSongRow.swift:263`
 
+### problem (2 types)
+
+- CommentTimeRule: `Core/Comments/CommentWire.swift:56`
+- RoadPacks: `Backend/History/RoadPacks.swift:42`
+
 ### recordingID (6 types)
 
 - CommentRecording: `Core/Comments/CommentVersions.swift:4`
@@ -782,7 +790,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
-### song (23 types)
+### song (24 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
 - CommentMatchOption: `Core/Comments/CommentMatch.swift:15`
@@ -806,6 +814,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:68`
 - SongRow: `Views/Album/AlbumSongRow.swift:9`
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
+- SpeedingMark: `Core/History/Speeding.swift:9`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
 ### songID (5 types)

@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-History (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -309,7 +309,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 
 Declared: `Core/Search/CatalogIdentity.swift:278`
 
-Used by 5 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1
+Used by 6 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/History/RoadPacks.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Backend/Search/PlaybackResolver.swift` 2, `Backend/Search/SearchService.swift` 4, `Views/Lyrics/AttachLyricsSheet.swift` 1
 
 Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, SongVideoPairs
 
@@ -509,7 +509,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:85`
+- PlayHistory: `Backend/History/PlayHistory.swift:93`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
@@ -563,11 +563,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:78`
 - SwipePager: `Views/Shared/SwipePager.swift:24`
 
-### credit (3 types)
+### credit (4 types)
 
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:11`
 - ArtistPhotoRules: `Core/Search/ArtistPhotoRules.swift:104`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:24`
+- RoadPacks: `Backend/History/RoadPacks.swift:32`
 
 ### distinct (2 types)
 
@@ -702,11 +703,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:16`
 - StorePolicy: `Backend/Store/Cache.swift:15`
 
-### kept (3 types)
+### kept (4 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:268`
+- NetworkLedger: `Core/History/NetworkLedger.swift:19`
 
 ### keys (7 types)
 
@@ -769,7 +771,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:534`
+- SettingsSearch: `Views/Settings/BackendSettingsView.swift:540`
 
 ### members (2 types)
 
