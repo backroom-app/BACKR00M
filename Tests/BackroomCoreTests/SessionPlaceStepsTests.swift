@@ -258,4 +258,31 @@ struct SessionPlaceStepsTests {
         #expect(steps.find(end: true, for: second, at: now, access: .allowed, on: true, open: true) == [.locate],
                 "the end place is not held back by a request the steps refused off screen")
     }
+
+    @Test func anAnswerWithTheSwitchOffForgetsAndAsksNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
+        #expect(steps.answered(.allowed, on: false, open: true).isEmpty, "a yes that comes after the switch went off asks no location (review N8)")
+        #expect(steps.waiting.isEmpty, "and the session waiting for it is forgotten")
+        #expect(steps.find(end: false, for: second, at: now, access: .unknown, on: true, open: true) == [.ask])
+        #expect(steps.answered(.refused, on: false, open: true).isEmpty, "a no with the switch already off turns nothing off and says nothing (review N8)")
+        #expect(steps.waiting.isEmpty)
+    }
+
+    @Test func anAllowOffScreenWaitsForTheNextFindWhileOpen() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .unknown, on: true, open: true) == [.ask])
+        #expect(steps.answered(.allowed, on: true, open: false).isEmpty, "a yes that lands off screen asks no location yet (review N8)")
+        #expect(steps.waiting == [SessionPlaceSteps.Wait(id: first, end: false)], "the session keeps waiting")
+        #expect(steps.find(end: true, for: first, at: now, access: .allowed, on: true, open: true) == [.locate],
+                "the next find while open asks for the fix")
+        #expect(steps.located(at: now, on: true).count == 2, "and the fix names the start that waited and the end")
+    }
+
+    @Test func aFixWithTheSwitchOffNamesNothing() {
+        var steps = SessionPlaceSteps()
+        #expect(steps.find(end: false, for: first, at: now, access: .allowed, on: true, open: true) == [.locate])
+        #expect(steps.located(at: now, on: false).isEmpty, "a fix that lands after the switch went off names no session (review N8)")
+        #expect(steps == SessionPlaceSteps(), "and leaves nothing waiting or locating")
+    }
 }

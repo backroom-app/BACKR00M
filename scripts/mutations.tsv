@@ -637,3 +637,6 @@ Backroom/Core/Artwork/SongCover.swift	guard !pictures.contains(picture), album.m
 Backroom/Core/Support/SwipeMeasure.swift	case (.some, nil): .finish	case (.some, nil): .none	SwipeMeasureTests	Social/Inbox swipe meter never logs its frames summary
 Backroom/Core/History/SessionPlaceSteps.swift	guard on, open, access != .refused else { return [] }	guard on, open, access != .refused else { if !on { asking = true }; return [] }	SessionPlaceStepsTests	review N6: the switch off leaves a prompt flag stuck
 Backroom/Core/Modules/DefaultModules.swift	offering(id, to: read(offeredKey) ?? [])	offering(id, to: read("x") ?? [])	DefaultModulesTests	review N7: the offered record read under another name
+Backroom/Core/History/SessionPlaceSteps.swift	if !on {	if false {	SessionPlaceStepsTests	review N8: a yes after the switch went off still asks for a fix
+Backroom/Core/History/SessionPlaceSteps.swift	return waiting.isEmpty || !open ? [] : locate()	return waiting.isEmpty ? [] : locate()	SessionPlaceStepsTests	review N8: a yes that lands off screen asks for a fix at once
+Backroom/Core/History/SessionPlaceSteps.swift	guard on else { return [] }	guard true else { return [] }	SessionPlaceStepsTests	review N8: a fix after the switch went off still names sessions

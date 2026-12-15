@@ -1,0 +1,45 @@
+test: Tests/BackroomCoreTests/SessionPlaceStepsTests.swift
+time: 2026-12-15T15:14:37Z
+tree: a0c777d791b8e241506842371b5d7210bc0d6167
+exit: 1
+failure:
+✔ Test aPassingFailureWithNothingWaitingAsksNothing() passed after 0.002 seconds.
+✘ Test anAllowOffScreenWaitsForTheNextFindWhileOpen() recorded an issue at SessionPlaceStepsTests.swift:275:9: Expectation failed: (steps.answered(.allowed, on: true, open: false) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ a yes that lands off screen asks no location yet (review N8)
+✘ Test anAnswerWithTheSwitchOffForgetsAndAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:265:9: Expectation failed: (steps.answered(.allowed, on: false, open: true) → [BackroomCore.SessionPlaceSteps.Step.locate]).isEmpty → false
+↳ a yes that comes after the switch went off asks no location (review N8)
+✘ Test aFixWithTheSwitchOffNamesNothing() recorded an issue at SessionPlaceStepsTests.swift:285:9: Expectation failed: (steps.located(at: now, on: false) → [BackroomCore.SessionPlaceSteps.Wait(id: 566DCE17-A59F-4680-8FB2-522A673D80B0, end: false)]).isEmpty → false
+↳ a fix that lands after the switch went off names no session (review N8)
+✔ Test theSwitchOnAsksAndOffStops() passed after 0.002 seconds.
+✘ Test anAllowOffScreenWaitsForTheNextFindWhileOpen() recorded an issue at SessionPlaceStepsTests.swift:277:9: Expectation failed: (steps.find(end: true, for: first, at: now, access: .allowed, on: true, open: true) → []) == ([.locate] → [BackroomCore.SessionPlaceSteps.Step.locate])
+± removed [BackroomCore.SessionPlaceSteps.Step.locate]
+↳ the next find while open asks for the fix
+✘ Test anAnswerWithTheSwitchOffForgetsAndAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:266:9: Expectation failed: (steps.waiting → [BackroomCore.SessionPlaceSteps.Wait(id: B82083E4-5C71-4E82-BAF4-CF6E494FDC3B, end: false)]).isEmpty → false
+↳ and the session waiting for it is forgotten
+✔ Test aPassingFailureWithTheSwitchOffAsksNothing() passed after 0.002 seconds.
+✔ Test theSessionThatAsksKeepsItsStartPlace() passed after 0.002 seconds.
+✔ Test sayingNoAfterTurningTheSwitchOnSaysWhy() passed after 0.002 seconds.
+✘ Test anAnswerWithTheSwitchOffForgetsAndAsksNothing() recorded an issue at SessionPlaceStepsTests.swift:268:9: Expectation failed: (steps.answered(.refused, on: false, open: true) → [BackroomCore.SessionPlaceSteps.Step.turnOffQuietly]).isEmpty → false
+↳ a no with the switch already off turns nothing off and says nothing (review N8)
+✔ Test turningTheSwitchOffStopsTheRetries() passed after 0.002 seconds.
+✔ Test passingFailuresGiveUpAfterTwoTries() passed after 0.002 seconds.
+✔ Test turningTheSwitchOffAndOnStartsTheTriesAgain() passed after 0.002 seconds.
+✔ Test aLateFixSkipsSessionsThatWaitedTooLong() passed after 0.002 seconds.
+✔ Test anAnswerWhileLocatingAsksForNoSecondFix() passed after 0.002 seconds.
+✔ Test aPassingFailureAfterLeavingTheAppAsksNothing() passed after 0.002 seconds.
+✔ Test answersNobodyAskedForChangeNothing() passed after 0.002 seconds.
+✔ Test onlyLocationUnknownFromCoreLocationPasses() passed after 0.002 seconds.
+✔ Test withTheAppOffScreenASessionAsksNothingAndWaitsForNothing() passed after 0.002 seconds.
+✔ Test aFixAFewMinutesOldStillCounts() passed after 0.002 seconds.
+✔ Test aFailureOrTheSwitchEndsTheLocate() passed after 0.002 seconds.
+✔ Test switchingOnWhileRefusedForgetsTheWaitingSessions() passed after 0.002 seconds.
+✔ Test aFixTriesAgainFromTheStart() passed after 0.002 seconds.
+✔ Test aRawLocationUnknownTriesAgain() passed after 0.002 seconds.
+✔ Test anEndPlaceIsRefreshedAtMostEveryTwoMinutes() passed after 0.002 seconds.
+✔ Test withTheSwitchOffASessionAsksNothingAndWaitsForNothing() passed after 0.002 seconds.
+✔ Test oneAskForSessionsWaitingOnIt() passed after 0.002 seconds.
+✘ Test aFixWithTheSwitchOffNamesNothing() failed after 0.003 seconds with 1 issue.
+✘ Test anAnswerWithTheSwitchOffForgetsAndAsksNothing() failed after 0.002 seconds with 3 issues.
+✘ Test anAllowOffScreenWaitsForTheNextFindWhileOpen() failed after 0.002 seconds with 2 issues.
+✘ Suite SessionPlaceStepsTests failed after 0.004 seconds with 6 issues.
+✘ Test run with 33 tests in 1 suite failed after 0.004 seconds with 6 issues.
