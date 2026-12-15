@@ -665,5 +665,8 @@ Backroom/Core/History/Speeding.swift	speed >= limit + margin else { return nil }
 Backroom/Core/History/Speeding.swift	point.at.timeIntervalSince($0.playedAt) <= songWindow	true	SpeedingTests	map: no song named when nothing started just before
 Backroom/Core/History/Speeding.swift	marks.max { ($0.speed - $0.limit) < ($1.speed - $1.limit) }	marks.max { $0.speed < $1.speed }	SpeedingTests	map: the callout is the mark furthest over its limit
 Backroom/Core/History/NetworkLedger.swift	for visit in visits where calendar.isDate(visit.at, equalTo: now, toGranularity: .month) {	for visit in visits {	NetworkLedgerTests	map: the network count is this month's
-Backroom/Core/History/NetworkLedger.swift	Array(([visit] + visits).sorted { $0.at > $1.at }.prefix(kept))	[visit] + visits	NetworkLedgerTests	map: the network list stays short, newest first
+Backroom/Core/History/NetworkLedger.swift	return Array(all.sorted { $0.at > $1.at }.prefix(kept))	return all	NetworkLedgerTests	map: the network list stays short, newest first
 Backroom/Core/History/TrailFilter.swift	speed: fix.speed >= 0 && fix.speed.isFinite ? fix.speed : nil)	speed: fix.speed)	TrailFilterTests	map: an invalid speed is kept as no speed
+Backroom/Core/History/NetworkLedger.swift	if visit.title == nil, let index = all.firstIndex(where: {	if false, let index = all.firstIndex(where: {	NetworkLedgerTests	map: one day's place lookups are one line
+Backroom/Core/History/NetworkLedger.swift	$0.title == nil && $0.host == visit.host && $0.purpose == visit.purpose && calendar.isDate($0.at, inSameDayAs: visit.at)	$0.title == nil && $0.host == visit.host && $0.purpose == visit.purpose	NetworkLedgerTests	map: another day starts a new line
+Backroom/Core/History/NetworkLedger.swift	return visit.requests == 1 ? "Looked up 1 place name" : "Looked up \(visit.requests) place names"	return "Looked up \(visit.requests) place names"	NetworkLedgerTests	map: one place name said once

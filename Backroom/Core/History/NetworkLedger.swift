@@ -6,6 +6,7 @@ struct NetworkVisit: Codable, Equatable, Sendable {
     let requests: Int
     let bytes: Int
     let at: Date
+    var title: String? = nil
 }
 
 struct NetworkHost: Equatable, Sendable {
@@ -17,9 +18,32 @@ struct NetworkHost: Equatable, Sendable {
 
 enum NetworkLedger {
     static let kept = 200
+    static let placeNames = "Place names for your sessions"
 
-    static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit]) -> [NetworkVisit] {
-        Array(([visit] + visits).sorted { $0.at > $1.at }.prefix(kept))
+    static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit] {
+        var all = visits
+        if visit.title == nil, let index = all.firstIndex(where: {
+            $0.title == nil && $0.host == visit.host && $0.purpose == visit.purpose && calendar.isDate($0.at, inSameDayAs: visit.at)
+        }) {
+            let found = all[index]
+            all[index] = NetworkVisit(host: found.host, purpose: found.purpose, requests: found.requests + visit.requests,
+                                      bytes: found.bytes + visit.bytes, at: max(found.at, visit.at))
+        } else {
+            all.append(visit)
+        }
+        return Array(all.sorted { $0.at > $1.at }.prefix(kept))
+    }
+
+    static func title(_ visit: NetworkVisit) -> String {
+        if let title = visit.title { return title }
+        guard visit.purpose == placeNames else { return visit.purpose }
+        return visit.requests == 1 ? "Looked up 1 place name" : "Looked up \(visit.requests) place names"
+    }
+
+    static func line(_ visit: NetworkVisit) -> String {
+        let requests = visit.requests == 1 ? "1 request" : "\(visit.requests) requests"
+        let size = visit.bytes > 0 ? " · " + self.size(visit.bytes) : ""
+        return "\(requests) to \(visit.host)\(size)"
     }
 
     static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost] {
