@@ -1,8 +1,9 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-catalog=Backroom/Views/Trackers/ArtistCatalogView.swift
-songs=Backroom/Views/Trackers/TrackerSongs.swift
+app=$PWD/Backroom
+catalog=$app/Views/Trackers/ArtistCatalogView.swift
+songs=$app/Views/Trackers/TrackerSongs.swift
 for f in $catalog $songs; do
   if grep -q 'TrackLinkResolver\.resolve(track:' $f; then
     print -r -- "FAIL $f asks TrackLinkResolver.resolve(track:), whose nil is both \"no link\" and \"the lookup failed\"; it must read TrackLinkResolver.answer(track:) so only a real no-link answer marks a song dead"

@@ -1,6 +1,7 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
-file=Backroom/Backend/Search/ArtistPhotos.swift
+app=$PWD/Backroom
+file=$app/Backend/Search/ArtistPhotos.swift
 fail=0
 body=$(awk '/static func wikipediaText\(album title: String/{on=1} on{print} on&&/^    }$/{exit}' $file)
 [[ -n $body ]] || { print -r -- "FAIL wikipediaText(album:artist:) is not in $file"; exit 1 }

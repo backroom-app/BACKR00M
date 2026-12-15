@@ -17,7 +17,9 @@ never "$one" 'repairDatabaseRow(' "one downloaded song plants its file row in a 
 need "$one" 'LibraryState.shared.apply(.downloadTagged(file: savedURL, tags: override))' "a downloaded song's tags are not saved for its file"
 need "$one" 'Self.flushBatchWrites(repairs: [repair], retiredIDs: item.source.isStream ? [item.id] : [], reapplyingTagEdits: true)' "one downloaded song does not drop its stream row and add its file row in one database write, with its tag edits put on a row a rescan already made for its file"
 flush=$(awk '/static func flushBatchWrites\(/ { on = 1 } on { print } on && /^    }$/ { exit }' $manager)
-need "$flush" 'overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil' "a download's tag edits are not put on a row a rescan already made for its file"
+need "$flush" 'LibraryState.shared.writeDownloadRows(repairs, retiring: retiredIDs, reapplyingTagEdits: reapplyingTagEdits)' "a download's rows are not written through the LibraryState door"
+rows=$(awk '/downloadRows: \{ repairs, retiredIDs, reapplyingTagEdits in/ { on = 1 } on { print } on && /^        },$/ { exit }' $app/Backend/Library/LibraryDisk.swift)
+need "$rows" 'overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil' "a download's tag edits are not put on a row a rescan already made for its file"
 need "$one" 'if writes == nil { Self.userAskedFor(ids: [item.id]) }' "downloading one song no longer lets a song removed earlier download again"
 need "$one" 'if writes == nil, destination == .library, item.source.isStream {' "one streamed song no longer gets a Library row while it downloads"
 need "$one" 'if writes == nil, destination == .library {' "a song starred into Favorites gets a Library row"
