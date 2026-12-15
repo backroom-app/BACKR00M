@@ -584,7 +584,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:566`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -917,7 +917,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService: `Backend/Create/CreateService.swift:269`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
-- LibraryWriter: `Backend/State/LibraryState.swift:74`
+- LibraryWriter: `Backend/State/LibraryState.swift:40`
 - WeeklyRecapNotifier: `Backend/Support/WeeklyRecapNotifier.swift:12`
 
 ### resolved (4 types)
@@ -944,8 +944,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
@@ -1137,8 +1137,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityFeed: `Backend/Support/WorkActivity.swift:252`
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:204`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:66`
-- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:50`, `Backend/State/LibraryState.swift:56`
+- LibraryMirrors: `Backend/State/LibraryMirrors.swift:27`, `Backend/State/LibraryState.swift:16`, `Backend/State/LibraryState.swift:22`
 - LibraryShelf: `Backend/State/LibraryShelf.swift:30`, `Backend/State/LibraryShelf.swift:38`
-- LibraryState: `Backend/State/LibraryState.swift:505`
+- LibraryState: `Backend/State/LibraryState.swift:471`
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:99`
 - PopupCloseProbe: `Views/NowPlaying/LNPopupSkipInstaller.swift:235`

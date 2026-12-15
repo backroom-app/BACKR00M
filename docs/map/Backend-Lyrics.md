@@ -190,7 +190,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
 - CleanBook: `Core/Clean/CleanRun.swift:58`
-- LibraryState: `Backend/State/LibraryState.swift:365`
+- LibraryState: `Backend/State/LibraryState.swift:331`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
@@ -200,7 +200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:154`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:67`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:69`
 
 ### follow (15 types)
 
@@ -301,8 +301,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`

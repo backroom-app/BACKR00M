@@ -13,15 +13,15 @@ Its types are used from: Backend-Library (5), Backend-State (4), Backend-Albums 
 
 ### SameRecordings (struct)
 
-Declared: `Core/Albums/VersionDuplicates.swift:84`
+Declared: `Core/Albums/VersionDuplicates.swift:86`
 
 Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryFiles.swift` 1, `Backend/State/LibraryState.swift` 3
 
 Uses: VersionDuplicates
 
-- `let groups: [[String]]` (Core/Albums/VersionDuplicates.swift:85)
-- `let copies: [String: [VersionDuplicates.Copy]]` (Core/Albums/VersionDuplicates.swift:86)
-- `static let none` (Core/Albums/VersionDuplicates.swift:88)
+- `let groups: [[String]]` (Core/Albums/VersionDuplicates.swift:87)
+- `let copies: [String: [VersionDuplicates.Copy]]` (Core/Albums/VersionDuplicates.swift:88)
+- `static let none` (Core/Albums/VersionDuplicates.swift:90)
 
 ### SoundMatchLimits (enum)
 
@@ -48,9 +48,9 @@ Uses: SameRecordings
 
 - `static func sameRecordings(_ entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool, same: (String, String) -> Bool) -> SameRecordings` (Core/Albums/VersionDuplicates.swift:17)
 - `static func copies(in groups: [[String]], entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool) -> [String: [Copy]]` (Core/Albums/VersionDuplicates.swift:24)
-- `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:41)
-- `static func candidates(_ entries: [Entry]) -> [[Entry]]` (Core/Albums/VersionDuplicates.swift:67)
-- `static func sameRecording(_ a: Entry, _ b: Entry, release: [String: Int], same: (String, String) -> Bool) -> Bool` (Core/Albums/VersionDuplicates.swift:73)
+- `static func recordings(_ entries: [Entry], release: [String: Int], same: (String, String) -> Bool) -> [[String]]` (Core/Albums/VersionDuplicates.swift:43)
+- `static func candidates(_ entries: [Entry]) -> [[Entry]]` (Core/Albums/VersionDuplicates.swift:69)
+- `static func sameRecording(_ a: Entry, _ b: Entry, release: [String: Int], same: (String, String) -> Bool) -> Bool` (Core/Albums/VersionDuplicates.swift:75)
 
 ### VersionDuplicates.Copy (struct)
 
@@ -104,12 +104,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:25`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:154`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:67`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:69`
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:841`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
+- LibraryState: `Backend/State/LibraryState.swift:815`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
 
@@ -122,7 +122,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:87`
 
 ### largestBytes (2 types)
 
@@ -138,7 +138,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### path (10 types)
@@ -159,12 +159,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:58`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:43`
 
 ### sameRecordings (3 types)
 
 - LibraryFiles: `Backend/State/LibraryFiles.swift:15`
-- LibraryState: `Backend/State/LibraryState.swift:837`
+- LibraryState: `Backend/State/LibraryState.swift:811`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### sourceID (3 types)

@@ -265,7 +265,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:107`
 - LibraryArtistLookup: `Backend/State/LibraryArtistIndex.swift:47`
-- LibraryState: `Backend/State/LibraryState.swift:267`, `Backend/State/LibraryStateLists.swift:26`
+- LibraryState: `Backend/State/LibraryState.swift:233`, `Backend/State/LibraryStateLists.swift:26`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
@@ -335,7 +335,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:414`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:404`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
@@ -390,7 +390,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### latest (5 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:376`
 - InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
@@ -443,7 +443,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### own (2 types)

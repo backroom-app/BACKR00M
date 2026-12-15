@@ -195,7 +195,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:87`
 
 ### heard (7 types)
 
@@ -257,8 +257,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleStoreLookup: `Backend/Search/AppleStoreLookup.swift:44`
 - ArtistCatalogView.EraDownloadConfirm: `Views/Trackers/ArtistCatalogView.swift:82`
 - ArtworkStore.ArtworkCandidate: `Backend/Artwork/ArtworkStore.swift:20`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:409`
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:483`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:399`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:473`
 - CacheBook: `Backend/Support/WorkActivity.swift:233`
 - CatalogMerge.Merged: `Backend/Search/CatalogMerge.swift:5`
 - CatalogRegroup: `Views/Trackers/ArtistCatalogRegroup.swift:34`
@@ -311,10 +311,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryFiles.swift:37`
-- LibraryFiles: `Backend/State/LibraryFiles.swift:30`
+- LibraryDuplicatePairs: `Backend/State/LibraryFiles.swift:39`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:32`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:270`
+- LibraryState: `Backend/State/LibraryState.swift:236`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`

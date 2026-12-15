@@ -324,7 +324,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### fileURL (4 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:95`
-- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:407`
+- ArtworkStore.ArtworkOption: `Backend/Artwork/ArtworkStore.swift:397`
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:40`
 - PreloadStore: `Backend/Playback/PreloadStore.swift:26`
 
@@ -371,7 +371,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanMapRow: `Backend/Create/CreateService.swift:903`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
-- LibraryState: `Backend/State/LibraryState.swift:271`
+- LibraryState: `Backend/State/LibraryState.swift:237`
 
 ### longest (4 types)
 

@@ -2153,7 +2153,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### held (3 types)
 
-- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:487`
+- ArtworkStore.CoverHolders: `Backend/Artwork/ArtworkStore.swift:477`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:93`
 - ReorderLock: `Views/Library/LibraryAlbumOrdering.swift:49`
 
@@ -2379,7 +2379,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
-- LibraryState: `Backend/State/LibraryState.swift:357`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### numbers (2 types)
@@ -2459,7 +2459,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### options (3 types)
 
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:417`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:407`
 - GlassSwitcher: `Views/Shared/ToolbarChrome.swift:261`
 - ModuleSetting: `Backend/Modules/ModuleModels.swift:29`
 
@@ -2712,7 +2712,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settled (2 types)
 
-- LibraryWriter: `Backend/State/LibraryState.swift:139`
+- LibraryWriter: `Backend/State/LibraryState.swift:105`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:171`
 
 ### shade (5 types)
@@ -2797,7 +2797,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`

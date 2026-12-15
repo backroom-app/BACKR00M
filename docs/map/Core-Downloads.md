@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 6 files, 15 types, 40 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Views-Album (10), Backend-Library (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Views-Album (10), Backend-Library (8), Backend-Downloads (5), Views-QueueTab (3), Backend-State (2), Backend-Playback (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
@@ -102,7 +102,7 @@ Uses: DownloadFailure, DownloadJobSnapshot
 
 Declared: `Core/Downloads/DownloadJobSnapshot.swift:17`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 5, `Backend/State/LibraryState.swift` 3, `Core/Downloads/AlbumDownloadSummary.swift` 3, `Views/QueueTab/QueueTabView.swift` 1
+Used by 5 files: `Backend/Downloads/Downloads.swift` 5, `Backend/State/LibraryChange.swift` 1, `Backend/State/LibraryState.swift` 2, `Core/Downloads/AlbumDownloadSummary.swift` 3, `Views/QueueTab/QueueTabView.swift` 1
 
 Uses: DownloadFailure, DownloadJobRows
 
