@@ -566,14 +566,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentReplyRow: `Core/Comments/CommentWire.swift:116`
 - CommentRow: `Core/Comments/CommentWire.swift:78`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:139`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 
 ### isSignedIn (3 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
 
 ### item (22 types)
 
@@ -785,7 +785,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### searchLimit (2 types)
 
 - SocialFriends: `Backend/Create/SocialFriends.swift:123`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:49`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:50`
 
 ### send (8 types)
 

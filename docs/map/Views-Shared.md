@@ -1373,7 +1373,7 @@ Uses: ArtistPhotoView, ArtworkGridTile, ArtworkView, Design, Design.Shared, Desi
 
 Declared: `Views/Shared/Toast.swift:5`
 
-Used by 14 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/StartPlayback.swift` 1, `Views/Album/AlbumDetailView+Wheel.swift` 1, `Views/History/HistoryMapView.swift` 3, `Views/History/HistoryPieces.swift` 6, `Views/NowPlaying/SongComments.swift` 4, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 5, `Views/Social/SocialChats.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialReportStore.swift` 1
+Used by 14 files: `Backend/History/SessionPlaceFinder.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 4, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Playback/StartPlayback.swift` 1, `Views/Album/AlbumDetailView+Wheel.swift` 1, `Views/History/HistoryMapView.swift` 3, `Views/History/HistoryPieces.swift` 6, `Views/NowPlaying/SongComments.swift` 4, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/Settings/ExportifyImportView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Social/SocialChats.swift` 1, `Views/Social/SocialProfileCode.swift` 1, `Views/Social/SocialReportStore.swift` 1
 
 Uses: AppRouter, Design, Design.Shared, Design.Space, Notice, ToastLayer, ToastPlacement, ToastTop, ToastTopBarHiding, ToastTopBarHiding.MarkView, ToastWindow, TouchlessRepresentable, TouchlessView, TrailingSwipeMarker.View, Work
 
@@ -2387,7 +2387,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:39`
 - StatNumberRow: `Views/Shared/StatsLook.swift:25`
 
-### of (17 types)
+### of (18 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
@@ -2401,6 +2401,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:13`
 - TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - TrailColor: `Core/History/TrailColor.swift:14`

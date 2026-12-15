@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Import`: 8 files, 15 types, 33 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Import (25), Backend-Search (3), Backend-Store (2), Backend-State (1), Backend-Work (1), Core-Models (1), Core-Search (1).
+Uses types from: Core-Import (27), Backend-Search (3), Backend-Store (2), Backend-Work (2), Backend-State (1), Core-Models (1), Core-Search (1), Core-Shared (1).
 
 Its types are used from: Views-Settings (8), Views-Search (1).
 
@@ -117,10 +117,10 @@ Declared: `Backend/Import/WebSessionImport/SpotifySession.swift:4`
 
 Used by 1 files: `Views/Settings/ExportifyImportView.swift` 1
 
-Uses: ImportedList, SpotifyLibrary
+Uses: ImportPace, ImportedList, Notice, SpotifyImportProblem, SpotifyLibrary, Work
 
-- `static func isSignedIn(token: String) async -> Bool` (Backend/Import/WebSessionImport/SpotifySession.swift:23)
-- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SpotifySession.swift:42)
+- `static func isSignedIn(token: String) async -> Bool` (Backend/Import/WebSessionImport/SpotifySession.swift:29)
+- `static func read(token: String, progress: (String) -> Void) async -> Outcome` (Backend/Import/WebSessionImport/SpotifySession.swift:69)
 
 ### SpotifySession.Outcome (enum)
 
@@ -128,7 +128,7 @@ Declared: `Backend/Import/WebSessionImport/SpotifySession.swift:8`
 
 Used by: not traced (another type has the same name).
 
-Uses: ImportedList, SpotifyLibrary
+Uses: ImportPace, ImportedList, Notice, SpotifyImportProblem, SpotifyLibrary, Work
 
 Cases: anonymous, lists, failed
 
@@ -231,7 +231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
 
 ### lists (3 types)
 
@@ -296,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`

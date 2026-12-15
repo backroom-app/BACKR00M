@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/Search`: 18 files, 48 types, 304 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Search (31), Backend-Store (18), Backend-Modules (10), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Core-Import (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (11), Views-Library (10), Debug (7), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), Backend-Import (3), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (12), Views-Library (10), Debug (7), Backend-Playback (5), Views-History (5), Views-Social (5), Backend-Artwork (4), Views-NowPlaying (4), Backend-Import (3), App (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -726,21 +726,21 @@ Declared: `Backend/Search/SpotifyClient.swift:6`
 
 Used by 3 files: `Backend/Search/SearchService.swift` 1, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/ImportLibraryView.swift` 2
 
-Uses: CatalogMerge, ImportedList, ImportedSong, Notice, SpotifySettings
+Uses: CatalogMerge, ImportPace, ImportedList, ImportedSong, Notice, SpotifyImportProblem, SpotifySettings
 
 - `static let shared` (Backend/Search/SpotifyClient.swift:7)
 - `private(set) var lastError: Notice?` (Backend/Search/SpotifyClient.swift:9)
 - `nonisolated static func pausedUntil(retryAfter: String?, now: Date) -> Date?` (Backend/Search/SpotifyClient.swift:41)
-- `nonisolated static func searchLimit(_ wanted: Int) -> Int` (Backend/Search/SpotifyClient.swift:49)
-- `func ranking(for query: String, limit: Int) async -> [String]` (Backend/Search/SpotifyClient.swift:53)
-- `func playlist(_ id: String) async -> ImportedList?` (Backend/Search/SpotifyClient.swift:109)
-- `func connect() async -> Bool` (Backend/Search/SpotifyClient.swift:181)
+- `nonisolated static func searchLimit(_ wanted: Int) -> Int` (Backend/Search/SpotifyClient.swift:50)
+- `func ranking(for query: String, limit: Int) async -> [String]` (Backend/Search/SpotifyClient.swift:54)
+- `func playlist(_ id: String) async -> ImportedList?` (Backend/Search/SpotifyClient.swift:110)
+- `func connect() async -> Bool` (Backend/Search/SpotifyClient.swift:195)
 
 ### SpotifySettings (class)
 
 Declared: `Backend/Search/SpotifySettings.swift:5`
 
-Used by 3 files: `Backend/Search/SearchService.swift` 1, `Backend/Search/SpotifyClient.swift` 3, `Views/Settings/BackendSettingsView.swift` 1
+Used by 4 files: `Backend/Search/SearchService.swift` 1, `Backend/Search/SpotifyClient.swift` 3, `Views/Settings/BackendSettingsView.swift` 1, `Views/Settings/ImportLibraryView.swift` 1
 
 Uses: FileDefaults, KeychainStore
 
@@ -818,7 +818,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:137`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
@@ -1341,7 +1341,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:16`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:93`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:110`
 
 ### position (5 types)
 
@@ -1380,7 +1380,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### ranking (2 types)
 
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:84`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:53`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:54`
 
 ### remembering (2 types)
 
@@ -1471,7 +1471,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### searchLimit (2 types)
 
 - SocialFriends: `Backend/Create/SocialFriends.swift:123`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:49`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:50`
 
 ### sections (3 types)
 

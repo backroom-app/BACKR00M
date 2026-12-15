@@ -55,7 +55,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentsService: `Backend/Comments/CommentsService.swift:12`
 - CreateService: `Backend/Create/CreateService.swift:165`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:29`
 
 ### link (11 types)
 

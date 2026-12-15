@@ -1,10 +1,10 @@
 # Core-Import
 
-Folder `Backroom/Core/Import`: 10 files, 29 types, 141 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Import`: 11 files, 30 types, 148 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (2), Core-Models (1).
+Uses types from: Core-Search (2), Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Import (25), Views-Settings (9), Backend-Search (2), Core-Create (2), Backend-Create (1), Views-Social (1).
+Its types are used from: Backend-Import (27), Views-Settings (10), Backend-Search (4), Core-Create (2), Backend-Create (1), Views-Social (1).
 
 ## Files
 
@@ -13,6 +13,7 @@ Its types are used from: Backend-Import (25), Views-Settings (9), Backend-Search
 - `Core/Import/ImportPace.swift`: ImportPace
 - `Core/Import/ImportPlaylist.swift`: ImportPlaylist
 - `Core/Import/LibraryImportFile.swift`: ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile, WebImportSite
+- `Core/Import/SpotifyImportProblem.swift`: LibraryImportFile (extension), SpotifyImportProblem, WebImportSite (extension)
 - `Core/Import/WebSession/DeezerGateway.swift`: DeezerGateway, DeezerGateway.Playlist
 - `Core/Import/WebSession/SoundCloudLibrary.swift`: SoundCloudLibrary, SoundCloudLibrary.Entry, SoundCloudLibrary.Page, SoundCloudLibrary.Playlist, SoundCloudLibrary.PlaylistObject
 - `Core/Import/WebSession/SpotifyLibrary.swift`: SpotifyLibrary, SpotifyLibrary.Page, SpotifyLibrary.Playlist
@@ -131,7 +132,7 @@ Uses: ArtistCredit, CatalogMerge, ImportService, ImportedList, ImportedSong, Lib
 
 Declared: `Core/Import/ImportPace.swift:3`
 
-Used by 2 files: `Backend/Import/LibraryImporter.swift` 2, `Views/Settings/ImportLibraryView.swift` 1
+Used by 5 files: `Backend/Import/LibraryImporter.swift` 2, `Backend/Import/WebSessionImport/SpotifySession.swift` 1, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/SpotifyImportProblem.swift` 3, `Views/Settings/ImportLibraryView.swift` 1
 
 - `static let perMinute` (Core/Import/ImportPace.swift:4)
 - `static let window: TimeInterval` (Core/Import/ImportPace.swift:5)
@@ -188,7 +189,7 @@ Cases: spotify, appleMusic, youtubeMusic, tidal, deezer, soundcloud
 
 Declared: `Core/Import/LibraryImportFile.swift:10`
 
-Used by 12 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/DeezerSession.swift` 4, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/TidalSession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 2, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1
+Used by 12 files: `Backend/Import/DeezerClient.swift` 4, `Backend/Import/LibraryImporter.swift` 6, `Backend/Import/WebSessionImport/DeezerSession.swift` 4, `Backend/Import/WebSessionImport/SoundCloudSession.swift` 4, `Backend/Import/WebSessionImport/SpotifySession.swift` 4, `Backend/Import/WebSessionImport/TidalSession.swift` 4, `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 4, `Backend/Search/SpotifyClient.swift` 3, `Core/Import/ImportBatch.swift` 5, `Core/Import/ImportCapture.swift` 1, `Views/Settings/ExportifyImportView.swift` 4, `Views/Settings/ImportLibraryView.swift` 1
 
 Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedSong, LibraryImportFile, WebImportSite
 
@@ -210,17 +211,18 @@ Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, Libr
 
 ### LibraryImportFile (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:139`
+Declared: `Core/Import/LibraryImportFile.swift:139`; extended: `Core/Import/SpotifyImportProblem.swift:58`
 
-Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Import/ImportCapture.swift` 2, `Views/Settings/ImportLibraryView.swift` 2
+Used by 3 files: `Backend/Import/LibraryImporter.swift` 1, `Core/Import/ImportCapture.swift` 2, `Views/Settings/ImportLibraryView.swift` 3
 
-Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, WebImportSite
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportPace, ImportService, ImportedList, ImportedSong, Notice, SpotifyImportProblem, WebImportSite
 
 - `static func lists(_ data: Data, fileName: String) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:145)
 - `static func listName(_ fileName: String) -> String` (Core/Import/LibraryImportFile.swift:156)
 - `static func spotifyPlaylistID(_ link: String) -> String?` (Core/Import/LibraryImportFile.swift:162)
 - `static func rows(_ text: String) -> [[String]]` (Core/Import/LibraryImportFile.swift:182)
 - `static func clean(_ lists: [ImportedList]) -> [ImportedList]` (Core/Import/LibraryImportFile.swift:301)
+- `static func spotifyLinkProblem(_ text: String?) -> Notice` (Core/Import/SpotifyImportProblem.swift:59)
 
 ### SoundCloudLibrary (enum)
 
@@ -290,6 +292,22 @@ Uses: ImportedSong
 - `var title: String?` (Core/Import/WebSession/SoundCloudLibrary.swift:20)
 - `var entries: [Entry]` (Core/Import/WebSession/SoundCloudLibrary.swift:21)
 - `var stubIDs: [String]` (Core/Import/WebSession/SoundCloudLibrary.swift:23)
+
+### SpotifyImportProblem (enum)
+
+Declared: `Core/Import/SpotifyImportProblem.swift:3`
+
+Used by 3 files: `Backend/Import/WebSessionImport/SpotifySession.swift` 5, `Backend/Search/SpotifyClient.swift` 2, `Views/Settings/ImportLibraryView.swift` 1
+
+Uses: ImportPace, LibraryImportFile, Notice, WebImportSite
+
+Cases: noAppKey, notReadable, limited, unreachable, answered
+
+- `static let longestWait` (Core/Import/SpotifyImportProblem.swift:10)
+- `static let refusalsInARow` (Core/Import/SpotifyImportProblem.swift:11)
+- `static func of(status: Int, retryAfter: TimeInterval?) -> SpotifyImportProblem?` (Core/Import/SpotifyImportProblem.swift:13)
+- `static func wait(retryAfter: TimeInterval?, refusals: Int) -> TimeInterval?` (Core/Import/SpotifyImportProblem.swift:22)
+- `var notice: Notice` (Core/Import/SpotifyImportProblem.swift:29)
 
 ### SpotifyLibrary (enum)
 
@@ -376,11 +394,11 @@ Uses: ImportedSong
 
 ### WebImportSite (enum)
 
-Declared: `Core/Import/LibraryImportFile.swift:15`
+Declared: `Core/Import/LibraryImportFile.swift:15`; extended: `Core/Import/SpotifyImportProblem.swift:47`
 
 Used by 2 files: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift` 3, `Views/Settings/ExportifyImportView.swift` 2
 
-Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportService, ImportedList, ImportedSong, LibraryImportFile
+Uses: ArtistCredit, CatalogMerge, ImportMatch, ImportPace, ImportService, ImportedList, ImportedSong, LibraryImportFile, Notice, SpotifyImportProblem
 
 Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
 
@@ -389,6 +407,7 @@ Cases: exportify, tuneMyMusic, youtubeMusic, spotify, soundcloud, tidal, deezer
 - `var title: String` (Core/Import/LibraryImportFile.swift:31)
 - `var tip: String?` (Core/Import/LibraryImportFile.swift:43)
 - `var note: String` (Core/Import/LibraryImportFile.swift:47)
+- `var readFailed: Notice` (Core/Import/SpotifyImportProblem.swift:48)
 
 ### YouTubeMusicLibrary (enum)
 
@@ -433,7 +452,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### address (4 types)
 
 - ArtistLogo: `Backend/Search/SearchProvider.swift:124`
-- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:121`
+- ExportifyWebView: `Views/Settings/ExportifyImportView.swift:137`
 - PlayedSource: `Core/Playback/PlayedSource.swift:14`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:19`
 
@@ -568,6 +587,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:145`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 
+### longestWait (2 types)
+
+- CacheMisses: `Core/Shared/StoreLookup.swift:23`, `Core/Shared/StoreLookup.swift:26`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:10`
+
 ### merge (4 types)
 
 - CatalogMerge: `Backend/Search/CatalogMerge.swift:9`
@@ -598,6 +622,36 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:57`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
+
+### notice (6 types)
+
+- CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
+- PlayFailureReport: `Core/Playback/PlainReason.swift:6`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:29`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
+
+### of (18 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentMatch: `Core/Comments/CommentMatch.swift:28`
+- CommentSource: `Core/Comments/CommentWire.swift:14`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:13`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- TrailColor: `Core/History/TrailColor.swift:14`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### offset (7 types)
 
@@ -630,7 +684,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:16`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:27`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:93`
-- SpotifyClient: `Backend/Search/SpotifyClient.swift:109`
+- SpotifyClient: `Backend/Search/SpotifyClient.swift:110`
 
 ### playlistAddress (2 types)
 
@@ -789,6 +843,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialFriends: `Backend/Create/SocialFriends.swift:223`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:83`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:49`
+
+### wait (3 types)
+
+- CacheMisses: `Core/Shared/StoreLookup.swift:83`
+- SpotifyImportProblem: `Core/Import/SpotifyImportProblem.swift:22`
+- Work.Latch: `Backend/Work/Work.swift:21`
 
 ### window (5 types)
 

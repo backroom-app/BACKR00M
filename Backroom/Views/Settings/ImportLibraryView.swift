@@ -148,8 +148,13 @@ private struct ImportServiceView: View {
     }
 
     private func importLink() {
-        guard let id = UIPasteboard.general.string.flatMap(LibraryImportFile.spotifyPlaylistID) else {
-            Toast.show("Copy a Spotify playlist link first (Share › Copy Link).")
+        guard SpotifySettings.shared.basicAuthorization() != nil else {
+            Toast.show(SpotifyImportProblem.noAppKey.notice)
+            return
+        }
+        let pasted = UIPasteboard.general.string
+        guard let id = pasted.flatMap(LibraryImportFile.spotifyPlaylistID) else {
+            Toast.show(LibraryImportFile.spotifyLinkProblem(pasted))
             return
         }
         reading = true
