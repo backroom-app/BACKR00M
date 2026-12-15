@@ -378,6 +378,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Changelog: delete, or just clean up?
 
 ## Modules and repos
+- [ ] (?) Module server lock (Dec 15, claude/r5-module-server-lock; owner's module security plan, piece 1): every code module lists its servers (`hosts` in the module, exact names), and the app refuses a module fetch, a redirect or a tracker address on any other server (`ModuleHosts`, `ModuleHostConsent`; `ModuleHostsTests`, `module-server-lock.test.sh`, 15 mutation rows). A module saved without a list does not load and is fetched again once per launch; a module added or updated with a server not allowed before asks (name, servers, Unverified unless it is one of the four defaults, Allow / Don't Allow); the defaults added by themselves the first time do not ask. Module requests show in Network Activity per module and server. Written on Linux, not compiled for iOS. Needs before the next phone install: the module branches with `hosts` merged to main in backroom-app/streaming, web-catalog, trackers and lyrics, or those modules stop loading. Not locked: the stream, download and moving-cover addresses a module hands back (they are fetched by the player, and YouTube's change per song).
 - [ ] Move built-in sources into 4 modules; users add trackers by link (waiting on your go).
 - [ ] (?) Which "geo"/"body" modules to remove; delete leftover Audius file?
 - [ ] Remove the old Google key from git history.

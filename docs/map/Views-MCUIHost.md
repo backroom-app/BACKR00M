@@ -459,7 +459,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:404`
+- HangStack: `App/BackroomApp.swift:405`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
@@ -595,7 +595,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNoticeSamples: `Views/Social/CommentNoticeRows.swift:71`
 - LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:50`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
 - SchoolSearch: `Core/Models/SchoolSearch.swift:23`
 - SearchService: `Backend/Search/SearchService.swift:28`

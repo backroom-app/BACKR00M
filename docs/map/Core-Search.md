@@ -465,9 +465,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:52`
 - SongShown: `Core/SongState/SongState.swift:35`
 
-### allows (2 types)
+### allows (3 types)
 
 - Lantern: `Backend/Support/Lantern+Device.swift:49`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:45`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:67`
 
 ### appIcon (2 types)
@@ -734,7 +735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`

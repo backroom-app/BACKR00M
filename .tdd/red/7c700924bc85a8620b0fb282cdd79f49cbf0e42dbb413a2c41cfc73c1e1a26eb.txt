@@ -1,0 +1,32 @@
+test: Tests/BackroomCoreTests/NetworkLedgerTests.swift
+time: 2026-12-15T19:30:01Z
+tree: 55b0a5de04e6bb639d8229e06ae9f14f5e9232d1
+exit: 1
+failure:
+Test Suite 'Selected tests' started at 2026-12-15 19:30:00.164
+Test Suite 'Selected tests' passed at 2026-12-15 19:30:00.165
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.0 (0.0) seconds
+◇ Test run started.
+↳ Testing Library Version: 6.2.4 (5ee435b15ad40ec)
+↳ Target Platform: x86_64-unknown-linux-gnu
+◇ Suite NetworkLedgerTests started.
+◇ Test countsThisMonthByHost() started.
+◇ Test sizesReadLikeTheDesign() started.
+◇ Test groupsADaysPlaceLookupsLikeTheDesign() started.
+◇ Test keepsTheNewestVisits() started.
+◇ Test listsModuleRequestsPerModuleAndServer() started.
+✔ Test sizesReadLikeTheDesign() passed after 0.001 seconds.
+✘ Test listsModuleRequestsPerModuleAndServer() recorded an issue at NetworkLedgerTests.swift:64:9: Expectation failed: (lyrics → "Lyrics") == "Lyrics module"
+↳ a module's requests say which module sent them
+✘ Test listsModuleRequestsPerModuleAndServer() recorded an issue at NetworkLedgerTests.swift:65:9: Expectation failed: (NetworkLedger.refused("Lyrics") → "Lyrics") == "Lyrics module, refused"
+↳ refused requests are their own line
+✔ Test countsThisMonthByHost() passed after 0.001 seconds.
+✔ Test groupsADaysPlaceLookupsLikeTheDesign() passed after 0.001 seconds.
+✘ Test listsModuleRequestsPerModuleAndServer() recorded an issue at NetworkLedgerTests.swift:72:9: Expectation failed: (month.count → 2) == 3
+↳ one line per module and server, also when two modules reach one server
+✘ Test listsModuleRequestsPerModuleAndServer() recorded an issue at NetworkLedgerTests.swift:73:9: Expectation failed: (month.first → NetworkHost(host: "music.apple.com", purpose: "Web Catalog", requests: 6, bytes: 5000)) == (NetworkHost(host: "music.apple.com", purpose: catalog, requests: 4, bytes: 4_000) → NetworkHost(host: "music.apple.com", purpose: "Web Catalog", requests: 4, bytes: 4000))
+✘ Test listsModuleRequestsPerModuleAndServer() recorded an issue at NetworkLedgerTests.swift:74:9: Expectation failed: (month → [BackroomCore.NetworkHost(host: "music.apple.com", purpose: "Web Catalog", requests: 6, bytes: 5000), BackroomCore.NetworkHost(host: "lrclib.net", purpose: "Lyrics", requests: 1, bytes: 500)]).contains(NetworkHost(host: "music.apple.com", purpose: lyrics, requests: 2, bytes: 1_000) → NetworkHost(host: "music.apple.com", purpose: "Lyrics", requests: 2, bytes: 1000))
+✘ Test listsModuleRequestsPerModuleAndServer() failed after 0.003 seconds with 5 issues.
+✔ Test keepsTheNewestVisits() passed after 0.004 seconds.
+✘ Suite NetworkLedgerTests failed after 0.005 seconds with 5 issues.
+✘ Test run with 5 tests in 1 suite failed after 0.005 seconds with 5 issues.

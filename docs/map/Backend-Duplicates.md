@@ -87,11 +87,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:12`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:16`
 
-### bytes (8 types)
+### bytes (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- ModuleFetchReply: `Backend/Modules/ModuleHostScripts.swift:6`
 - NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
@@ -133,7 +134,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### info (3 types)
 
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:21`
-- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:318`
+- ModuleEngine.Prepared: `Backend/Modules/ModuleEngine.swift:339`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:60`
 
 ### isLossless (4 types)
@@ -178,7 +179,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:696`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:731`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### recordings (4 types)
@@ -211,7 +212,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:312`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

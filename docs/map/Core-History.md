@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 78 types, 370 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 22 files, 78 types, 372 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
 
-Its types are used from: Backend-History (69), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Core-Library (1), Views-Shared (1).
+Its types are used from: Backend-History (69), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Backend-Modules (1), Core-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -401,18 +401,20 @@ Uses: NetworkLedger, NetworkVisit
 
 Declared: `Core/History/NetworkLedger.swift:19`
 
-Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/History/RoadPacks.swift` 1, `Views/History/HistoryMapPieces.swift` 4, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 6 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/History/RoadPacks.swift` 1, `Backend/Modules/ModuleEngine.swift` 2, `Views/History/HistoryMapPieces.swift` 4, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: NetworkHost, NetworkVisit
 
 - `static let kept` (Core/History/NetworkLedger.swift:20)
 - `static let placeNames` (Core/History/NetworkLedger.swift:21)
-- `static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit]` (Core/History/NetworkLedger.swift:23)
-- `static func title(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:37)
-- `static func line(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:43)
-- `static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost]` (Core/History/NetworkLedger.swift:49)
-- `static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int` (Core/History/NetworkLedger.swift:59)
-- `static func size(_ bytes: Int) -> String` (Core/History/NetworkLedger.swift:63)
+- `static func module(_ name: String) -> String` (Core/History/NetworkLedger.swift:23)
+- `static func refused(_ name: String) -> String` (Core/History/NetworkLedger.swift:27)
+- `static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit]` (Core/History/NetworkLedger.swift:31)
+- `static func title(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:45)
+- `static func line(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:51)
+- `static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost]` (Core/History/NetworkLedger.swift:57)
+- `static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int` (Core/History/NetworkLedger.swift:68)
+- `static func size(_ bytes: Int) -> String` (Core/History/NetworkLedger.swift:72)
 
 ### NetworkVisit (struct)
 
@@ -1156,7 +1158,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### adding (3 types)
 
-- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- NetworkLedger: `Core/History/NetworkLedger.swift:31`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -1201,6 +1203,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:97`
 - SessionHeader: `Core/History/ListeningSession.swift:61`
 
+### asks (2 types)
+
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:80`
+- PlaceLookup: `Core/History/PlaceLookup.swift:6`
+
 ### at (21 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
@@ -1230,11 +1237,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:140`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:5`
 
-### bytes (8 types)
+### bytes (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- ModuleFetchReply: `Backend/Modules/ModuleHostScripts.swift:6`
 - NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
@@ -1637,7 +1645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -1683,7 +1691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
-- NetworkLedger: `Core/History/NetworkLedger.swift:43`
+- NetworkLedger: `Core/History/NetworkLedger.swift:51`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -1719,10 +1727,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
 
+### module (2 types)
+
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:88`
+
 ### month (2 types)
 
 - LibraryLedger: `Backend/History/LibraryLedger.swift:76`
-- NetworkLedger: `Core/History/NetworkLedger.swift:49`
+- NetworkLedger: `Core/History/NetworkLedger.swift:57`
 
 ### moved (7 types)
 
@@ -2080,7 +2093,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- NetworkLedger: `Core/History/NetworkLedger.swift:63`
+- NetworkLedger: `Core/History/NetworkLedger.swift:72`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -2254,7 +2267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- NetworkLedger: `Core/History/NetworkLedger.swift:59`
+- NetworkLedger: `Core/History/NetworkLedger.swift:68`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

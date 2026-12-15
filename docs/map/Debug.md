@@ -453,11 +453,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanJobs: `Backend/Clean/CleanJobs.swift:10`
 - ScreenPictureBook.Booking: `Debug/ScreenPictureBook.swift:30`
 
-### bytes (8 types)
+### bytes (9 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
+- ModuleFetchReply: `Backend/Modules/ModuleHostScripts.swift:6`
 - NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`

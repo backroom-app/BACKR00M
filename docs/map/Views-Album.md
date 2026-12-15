@@ -1997,7 +1997,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:216`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:376`, `App/BackroomApp.swift:383`
+- LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
 - SpeedTick: `Views/History/HistoryMapPieces.swift:299`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
@@ -2232,7 +2232,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:371`
 - NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:104`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
@@ -2267,7 +2267,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:696`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:731`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### queue (12 types)
@@ -2607,7 +2607,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:312`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

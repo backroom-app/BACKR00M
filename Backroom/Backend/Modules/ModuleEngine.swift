@@ -17,7 +17,16 @@ final class ModuleEngine {
         var nextTimerID = 1
         var isStopped = false
         var lastException: String?
-        let session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration)
+        var name = ""
+        var hosts: [String] = [] {
+            didSet { redirects.hosts.set(hosts) }
+        }
+        let redirects = ModuleRedirects()
+        let session: URLSession
+
+        init() {
+            session = URLSession(configuration: ModuleEngine.moduleFetchConfiguration, delegate: redirects, delegateQueue: nil)
+        }
 
         func stop() {
             isStopped = true
@@ -95,11 +104,20 @@ final class ModuleEngine {
                 }
                 return
             }
-            guard namespace?.isStopped == false else {
+            guard let namespace, !namespace.isStopped else {
                 Work.onMain {
                     callbackBox.value.call(withArguments: [
                         "fetch: the module was removed" as NSString, NSNull(),
                     ])
+                }
+                return
+            }
+            let name = namespace.name
+            let host = url.host?.lowercased() ?? urlString
+            guard ModuleHosts.allows(url, hosts: namespace.hosts) else {
+                Work.onMain {
+                    if !name.isEmpty { NetworkActivity.shared.record(host: host, purpose: NetworkLedger.refused(name)) }
+                    callbackBox.value.call(withArguments: [ModuleHosts.refusal(url) as NSString, NSNull()])
                 }
                 return
             }
@@ -108,6 +126,9 @@ final class ModuleEngine {
                 Work.onMain {
                     switch answer {
                     case .success(let reply):
+                        if !name.isEmpty {
+                            NetworkActivity.shared.record(host: host, purpose: NetworkLedger.module(name), bytes: reply.bytes)
+                        }
                         callbackBox.value.call(withArguments: [NSNull(), reply.meta as NSString, reply.body as NSString])
                     case .failure(let error):
                         callbackBox.value.call(withArguments: ["fetch failed: \(error.localizedDescription)" as NSString, NSNull()])
@@ -330,6 +351,10 @@ final class ModuleEngine {
         }
         module.runtime.prefix = prefix
         module.runtime.settingNamespace = Self.settingNamespace(of: module.info)
+        module.runtime.name = module.info.name
+        module.runtime.hosts = ModuleHostConsent.reachable(
+            declared: module.info.hosts,
+            allowed: FileDefaults.shared.stringArray(forKey: ModuleHostConsent.key(for: module.info.sourceURL.absoluteString)))
         moduleObjects[moduleID] = module.object
         runtimes.updateValue(module.runtime, forKey: moduleID)?.stop()
         return module.info
@@ -400,6 +425,11 @@ final class ModuleEngine {
         }
         let name = result.text("name") ?? moduleID
         let type = result.text("type")
+        let listed = ModuleHosts.listed(result.property("hosts")?.toArray())
+        if let problem = ModuleHosts.loadProblem(listed) {
+            throw ModuleError.loadFailed(problem)
+        }
+        guard case .hosts(let hosts) = listed else { throw ModuleError.loadFailed(ModuleHosts.missingList) }
         let capabilities = Self.capabilities(of: result)
 
         if type == "MODULE", !capabilities.contains("search") {
@@ -426,7 +456,8 @@ final class ModuleEngine {
             description: result.text("description"),
             capabilities: capabilities,
             sourceURL: sourceURL,
-            settings: Self.settings(from: result.objectForKeyedSubscript("settings"))
+            settings: Self.settings(from: result.objectForKeyedSubscript("settings")),
+            hosts: hosts
         )
         return Prepared(info: info, object: result, runtime: namespace)
     }
@@ -478,6 +509,10 @@ final class ModuleEngine {
 
     func isInstalled(_ moduleID: String) -> Bool {
         moduleObjects[moduleID] != nil
+    }
+
+    func reachableHosts(_ moduleID: String) -> [String] {
+        runtimes[moduleID]?.hosts ?? []
     }
 
     static func unwrapModuleScript(_ script: String) -> String {
@@ -760,6 +795,17 @@ final class ModuleEngine {
                                  options: options,
                                  defaultValue: Self.settingString(setting["defaultValue"]))
         }
+    }
+}
+
+final class ModuleRedirects: NSObject, URLSessionTaskDelegate, Sendable {
+    let hosts = Locked<[String]>([])
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        guard let from = task.currentRequest?.url ?? response.url, let to = request.url,
+              ModuleHosts.allowsRedirect(from: from, to: to, hosts: hosts.current) else { return nil }
+        return request
     }
 }
 

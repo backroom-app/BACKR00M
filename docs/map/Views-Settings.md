@@ -1,8 +1,8 @@
 # Views-Settings
 
-Folder `Backroom/Views/Settings`: 11 files, 25 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Settings`: 12 files, 25 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
+Uses types from: Views-Shared (35), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Backend-Modules (6), Views-Album (6), Backend-Create (5), Backend-Settings (5), Backend-State (5), Backend-AudioFiles (3), Backend-History (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-Clean (2), Backend-LastFM (2), Backend-Playback (2), Core-History (2), App (1), Core-Library (1), Views-Create (1), Views-History (1), Views-Social (1).
 
 Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Backend-Playback (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
 
@@ -15,6 +15,7 @@ Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views
 - `Views/Settings/ExportifyImportView.swift`: ExportifyImportSheet, ExportifyWebView, ExportifyWebView.Catcher
 - `Views/Settings/ImportLibraryView.swift`: ImportLibrarySheet, ImportLibraryView
 - `Views/Settings/LegalView.swift`: LegalDoc, LegalDocView, LegalLine, LegalListView
+- `Views/Settings/ModuleServersAsk.swift`: View (extension)
 - `Views/Settings/ModulesView.swift`: ModuleInfo (extension), ModuleRole (extension), ModulesScreen, ModulesView
 - `Views/Settings/RoadmapView.swift`: RoadmapView
 - `Views/Settings/SettingRow.swift`: RowChevron, SettingRow, SettingsArtRow, SettingsArtRow (extension), SettingsSongRow, SettingsSongRow (extension)
@@ -340,8 +341,9 @@ Extended in: `Views/Settings/ModulesView.swift:217`
 
 ### View (a system type)
 
-Extended in: `Views/Settings/TrimManagerView.swift:369`
+Extended in: `Views/Settings/ModuleServersAsk.swift:3`, `Views/Settings/TrimManagerView.swift:369`
 
+- `func moduleServersAsk() -> some View` (Views/Settings/ModuleServersAsk.swift:4)
 
 ## Same name in several places
 
@@ -463,7 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### roles (2 types)
 
 - ModuleInfo: `Views/Settings/ModulesView.swift:230`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:65`
 
 ### scope (2 types)
 

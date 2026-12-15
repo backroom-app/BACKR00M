@@ -12,6 +12,29 @@ final class ModuleRegistry: ObservableObject {
     var isBusy: Bool { installsRunning > 0 }
     @Published private(set) var failedToLoad: [FailedModule] = []
 
+    struct HostAsk: Identifiable, Sendable {
+        let id = UUID()
+        let name: String
+        let hosts: [String]
+        let verified: Bool
+    }
+
+    @Published private(set) var hostAsks: [HostAsk] = []
+    private var hostAnswers: [UUID: CheckedContinuation<Bool, Never>] = [:]
+
+    func answer(_ ask: HostAsk, allowed: Bool) {
+        hostAsks.removeAll { $0.id == ask.id }
+        hostAnswers.removeValue(forKey: ask.id)?.resume(returning: allowed)
+    }
+
+    private func askHosts(name: String, hosts: [String], verified: Bool) async -> Bool {
+        let ask = HostAsk(name: name, hosts: hosts, verified: verified)
+        return await withCheckedContinuation { continuation in
+            hostAnswers[ask.id] = continuation
+            hostAsks.append(ask)
+        }
+    }
+
     struct FailedModule: Identifiable, Sendable {
         var id: String { moduleID }
         let moduleID: String
@@ -109,6 +132,17 @@ final class ModuleRegistry: ObservableObject {
         failedToLoad = failed
         applyTracker()
         installDefaults(installed: records.map(\.moduleID), hasModuleList: hasModuleList)
+        refreshUnlisted(failed.filter { $0.reason == ModuleHosts.missingList })
+    }
+
+    private func refreshUnlisted(_ modules: [FailedModule]) {
+        guard !modules.isEmpty else { return }
+        Task {
+            for module in modules {
+                guard let url = URL(string: module.url) else { continue }
+                _ = try? await installModule(from: url, automatic: true)
+            }
+        }
     }
 
     private var installingDefaults = false
@@ -122,11 +156,11 @@ final class ModuleRegistry: ObservableObject {
         installingDefaults = true
         Task {
             defer { installingDefaults = false }
-            await DefaultModules.install(install, record: record) { (try? await self.addModule(urlString: $0.url)) != nil }
+            await DefaultModules.install(install, record: record) { (try? await self.addModule(urlString: $0.url, automatic: true)) != nil }
         }
     }
 
-    func installModule(from given: URL) async throws -> ModuleInfo {
+    func installModule(from given: URL, automatic: Bool = false) async throws -> ModuleInfo {
         guard let url = ModuleMoves.admit(given.absoluteString) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
@@ -146,6 +180,16 @@ final class ModuleRegistry: ObservableObject {
             engine.discard(prepared)
             throw ModuleError.loadFailed("This module isn't available in Backroom.")
         }
+        let consent = ModuleHostConsent.key(for: url.absoluteString)
+        let verified = ModuleHostConsent.verified(url.absoluteString)
+        let asks = ModuleHostConsent.asks(declared: info.hosts, allowed: FileDefaults.shared.stringArray(forKey: consent),
+                                          verified: verified, automatic: automatic)
+        let refused = asks.isEmpty ? false : !(await askHosts(name: info.name, hosts: info.hosts, verified: verified))
+        if refused {
+            engine.discard(prepared)
+            throw ModuleError.loadFailed("\(info.name) wasn't added: its servers weren't allowed.")
+        }
+        FileDefaults.shared.set(info.hosts, forKey: consent)
         do {
             try saveScript(info.moduleID, script)
         } catch {
@@ -175,6 +219,9 @@ final class ModuleRegistry: ObservableObject {
 
     func uninstall(moduleID: String) {
         let servedMotion = installed.first(where: { $0.moduleID == moduleID })?.hasCapability("animatedArtwork")
+        for record in Self.recordsFile.value ?? [] where record.moduleID == moduleID {
+            FileDefaults.shared.removeObject(forKey: ModuleHostConsent.key(for: record.url))
+        }
         engine.remove(moduleID: moduleID)
         if let script = scriptURL(id: moduleID) { try? FileManager.default.removeItem(at: script) }
         Self.recordsFile.update(default: []) { records in records.removeAll { $0.moduleID == moduleID } }
@@ -187,11 +234,11 @@ final class ModuleRegistry: ObservableObject {
         applyTracker()
     }
 
-    func addModule(urlString: String) async throws -> ModuleInfo {
+    func addModule(urlString: String, automatic: Bool = false) async throws -> ModuleInfo {
         guard let url = URL(string: urlString.trimmingCharacters(in: .whitespacesAndNewlines)) else {
             throw ModuleError.loadFailed("Enter a valid https module URL.")
         }
-        return try await installModule(from: url)
+        return try await installModule(from: url, automatic: automatic)
     }
 
     private var lyricsSources: [ModuleInfo] { ModuleRoles.active(.lyrics, in: installed) }
@@ -248,8 +295,10 @@ final class ModuleRegistry: ObservableObject {
             TrackLinkResolver.linkResolver = nil
             return
         }
+        let hosts = engine.reachableHosts(module.moduleID)
         func url(_ key: String) -> URL? {
             engine.text(moduleID: module.moduleID, key: key).flatMap(ModuleEngine.webURL)
+                .flatMap { ModuleHosts.allows($0, hosts: hosts) ? $0 : nil }
         }
         TrackerAPI.shared = TrackerAPI(configuration: .init(
             trackerBaseURL: url("trackerBaseURL"),

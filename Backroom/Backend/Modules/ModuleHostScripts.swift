@@ -3,6 +3,7 @@ import Foundation
 struct ModuleFetchReply: Sendable {
     let meta: String
     let body: String
+    let bytes: Int
 
     init(status: Int, data: Data, url: String, headers: [String: String], statusText: String) {
         let text = String(data: data, encoding: .utf8) ?? String(data: data, encoding: .isoLatin1) ?? ""
@@ -11,6 +12,7 @@ struct ModuleFetchReply: Sendable {
         let json = (try? JSONSerialization.data(withJSONObject: fields)).flatMap { String(data: $0, encoding: .utf8) }
         meta = json ?? "{}"
         body = text
+        bytes = data.count
     }
 }
 

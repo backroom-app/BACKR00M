@@ -57,4 +57,20 @@ struct NetworkLedgerTests {
         #expect(NetworkLedger.line(download) == "12 requests to overpass-api.de · 12 MB", "requests, host and size, as in the mockup")
         #expect(NetworkLedger.line(first) == "1 request to Apple", "no size when nothing was downloaded")
     }
+
+    @Test func listsModuleRequestsPerModuleAndServer() {
+        let lyrics = NetworkLedger.module("Lyrics")
+        let catalog = NetworkLedger.module("Web Catalog")
+        #expect(lyrics == "Lyrics module", "a module's requests say which module sent them")
+        #expect(NetworkLedger.refused("Lyrics") == "Lyrics module, refused", "refused requests are their own line")
+        let visits = [
+            NetworkVisit(host: "music.apple.com", purpose: catalog, requests: 4, bytes: 4_000, at: at(12, 14)),
+            NetworkVisit(host: "music.apple.com", purpose: lyrics, requests: 2, bytes: 1_000, at: at(12, 14)),
+            NetworkVisit(host: "lrclib.net", purpose: lyrics, requests: 1, bytes: 500, at: at(12, 14))
+        ]
+        let month = NetworkLedger.month(visits, now: at(12, 15), calendar: Self.calendar)
+        #expect(month.count == 3, "one line per module and server, also when two modules reach one server")
+        #expect(month.first == NetworkHost(host: "music.apple.com", purpose: catalog, requests: 4, bytes: 4_000))
+        #expect(month.contains(NetworkHost(host: "music.apple.com", purpose: lyrics, requests: 2, bytes: 1_000)))
+    }
 }

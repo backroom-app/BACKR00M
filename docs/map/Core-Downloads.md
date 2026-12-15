@@ -250,7 +250,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryEditUndo: `Core/History/LibraryEditUndo.swift:20`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
-- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:64`
 - PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
@@ -331,6 +331,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialChartRow: `Views/Social/SocialProfile.swift:733`
 - SocialRank: `Views/Social/SocialProfile.swift:723`
 - SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:785`
+
+### refusal (2 types)
+
+- DownloadPlan: `Core/Downloads/DownloadPlan.swift:25`
+- ModuleHosts: `Core/Modules/ModuleHosts.swift:60`
 
 ### songCount (3 types)
 

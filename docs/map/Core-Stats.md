@@ -296,7 +296,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### adding (3 types)
 
-- NetworkLedger: `Core/History/NetworkLedger.swift:23`
+- NetworkLedger: `Core/History/NetworkLedger.swift:31`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -526,6 +526,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
+### prefix (2 types)
+
+- ModuleHostConsent: `Core/Modules/ModuleHosts.swift:70`
+- WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:4`
+
 ### range (3 types)
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
@@ -634,7 +639,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:312`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:361`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

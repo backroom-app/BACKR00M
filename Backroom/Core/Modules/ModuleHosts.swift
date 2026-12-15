@@ -10,29 +10,60 @@ enum ModuleHosts {
     static let missingList = "It doesn't list the servers it talks to. Its maker needs to add them (hosts in the module)."
 
     static func listed(_ raw: Any?) -> Listed {
-        .hosts((raw as? [Any] ?? []).map { String(describing: $0) })
+        guard let raw else { return .missing }
+        guard let entries = raw as? [Any] else { return .notAServer(String(describing: raw)) }
+        var hosts: [String] = []
+        for entry in entries {
+            guard let text = entry as? String, let host = name(text) else { return .notAServer(String(describing: entry)) }
+            if !hosts.contains(host) { hosts.append(host) }
+        }
+        return .hosts(hosts)
     }
 
     static func loadProblem(_ listed: Listed) -> String? {
-        nil
+        switch listed {
+        case .hosts: nil
+        case .missing: missingList
+        case .notAServer(let entry): "Its server list has \"\(entry)\", which isn't a server name like api.example.com."
+        }
     }
 
     static func name(_ text: String) -> String? {
-        text.lowercased()
+        var host = text.lowercased()
+        if host.hasSuffix(".") { host.removeLast() }
+        guard !host.isEmpty, host.count <= 253 else { return nil }
+        let labels = host.split(separator: ".", omittingEmptySubsequences: false)
+        guard labels.count >= 2 else { return nil }
+        for label in labels {
+            guard (1...63).contains(label.count), label.first != "-", label.last != "-",
+                  label.unicodeScalars.allSatisfy({ allowed.contains($0) }) else { return nil }
+        }
+        guard let last = labels.last, last.unicodeScalars.contains(where: { letters.contains($0) }) else { return nil }
+        return host
     }
 
     static func allows(_ url: URL, hosts: [String]) -> Bool {
-        guard let scheme = url.scheme?.lowercased() else { return false }
-        return scheme == "http" || scheme == "https"
+        guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
+              let scheme = parts.scheme?.lowercased(), let usual = usualPort[scheme],
+              parts.user == nil, parts.password == nil,
+              let raw = parts.percentEncodedHost, !raw.contains("%"),
+              let host = name(raw) else { return false }
+        if let port = parts.port, port != usual { return false }
+        return hosts.compactMap(name).contains(host)
     }
 
     static func allowsRedirect(from: URL, to: URL, hosts: [String]) -> Bool {
-        true
+        if from.scheme?.lowercased() == "https", to.scheme?.lowercased() != "https" { return false }
+        return allows(to, hosts: hosts)
     }
 
     static func refusal(_ url: URL) -> String {
-        "fetch: only http(s) URLs are allowed"
+        "fetch: \(url.host ?? url.absoluteString) isn't one of this module's servers"
     }
+
+    private static let usualPort = ["https": 443, "http": 80]
+    private static let letters = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz")
+    private static let allowed = CharacterSet(charactersIn: "abcdefghijklmnopqrstuvwxyz0123456789-")
 }
 
 enum ModuleHostConsent {
@@ -47,10 +78,13 @@ enum ModuleHostConsent {
     }
 
     static func asks(declared: [String], allowed: [String]?, verified: Bool, automatic: Bool) -> [String] {
-        []
+        if verified, automatic, allowed == nil { return [] }
+        let known = allowed ?? []
+        return declared.filter { !known.contains($0) }
     }
 
     static func reachable(declared: [String], allowed: [String]?) -> [String] {
-        declared
+        let known = allowed ?? []
+        return declared.filter { known.contains($0) }
     }
 }

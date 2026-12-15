@@ -17,13 +17,13 @@ Its types are used from: Debug (4), Views-Trackers (2), Backend-Library (1), Bac
 
 ### AMRFileListDump (enum)
 
-Declared: `App/BackroomApp.swift:304`
+Declared: `App/BackroomApp.swift:305`
 
 Used by: no other file.
 
 Uses: AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BackroomAppDelegate, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
-- `static func run()` (App/BackroomApp.swift:305)
+- `static func run()` (App/BackroomApp.swift:306)
 
 ### AppTab (enum)
 
@@ -85,26 +85,26 @@ Uses: AlbumDownloads, AlbumEditPanel.Tab, AlbumVersionsPage, AppRouter, AppTab, 
 
 ### HangStack (enum)
 
-Declared: `App/BackroomApp.swift:398`
+Declared: `App/BackroomApp.swift:399`
 
 Used by 1 files: `Debug/FreezeLog.swift` 1
 
 Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BackroomAppDelegate, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, Lantern, LastTouch, LaunchHooks, LaunchProbe, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
-- `static func install()` (App/BackroomApp.swift:404)
-- `static func capture() -> [String]` (App/BackroomApp.swift:414)
+- `static func install()` (App/BackroomApp.swift:405)
+- `static func capture() -> [String]` (App/BackroomApp.swift:415)
 
 ### LaunchProbe (enum)
 
-Declared: `App/BackroomApp.swift:349`
+Declared: `App/BackroomApp.swift:350`
 
 Used by 7 files: `App/ContentView.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/Playback/PlaybackCoordinator.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumZoomPush.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 4, `Views/Trackers/HomeExploreView.swift` 2
 
 Uses: AMRFileListDump, AlbumFactsStore, AppDataRegistry, AppRouter, AppTips, AppleSearchSuggestions, BackdropTuning, BackroomApp, BackroomAppDelegate, BuildStamp, ContentView, Covers, CreateService, FileDefaults, FirstLaunchView, FreezeLog, HandIcons, HangStack, Lantern, LastTouch, LaunchHooks, LibraryMirrors, LyricsService, MediaItem, MenuLabView, ModuleRegistry, MusicBackend, OnboardingView, PrivateSymbol, ScreenLaunch, ScreenPictures, SocialLinkOpener, SocialListening, TouchLog, TouchLogProbe, TourController, TrailingSwipeMarker.View, Work, Work.Latch
 
-- `static let signposter` (App/BackroomApp.swift:350)
-- `static func mark(_ milestone: String)` (App/BackroomApp.swift:376)
-- `static func mark(_ milestone: String)` (App/BackroomApp.swift:383)
+- `static let signposter` (App/BackroomApp.swift:351)
+- `static func mark(_ milestone: String)` (App/BackroomApp.swift:377)
+- `static func mark(_ milestone: String)` (App/BackroomApp.swift:384)
 
 ## Same name in several places
 
@@ -120,7 +120,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DefaultModules: `Core/Modules/DefaultModules.swift:37`
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:404`
+- HangStack: `App/BackroomApp.swift:405`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`
@@ -130,13 +130,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:41`, `Views/Album/AlbumDrawClock.swift:77`
 - HistoryMapSpeedingCallout: `Views/History/HistoryMapPieces.swift:216`
 - HistorySongSection: `Views/History/HistorySongSection.swift:35`
-- LaunchProbe: `App/BackroomApp.swift:376`, `App/BackroomApp.swift:383`
+- LaunchProbe: `App/BackroomApp.swift:377`, `App/BackroomApp.swift:384`
 - SpeedTick: `Views/History/HistoryMapPieces.swift:299`
 - ToastPlacement: `Views/Shared/Toast.swift:164`, `Views/Shared/Toast.swift:168`
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:305`
+- AMRFileListDump: `App/BackroomApp.swift:306`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
