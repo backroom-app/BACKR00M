@@ -461,6 +461,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
 
+### scope (2 types)
+
+- SearchView: `Views/Search/SearchView.swift:41`
+- TrimManagerView: `Views/Settings/TrimManagerView.swift:10`
+
 ### site (3 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:4`

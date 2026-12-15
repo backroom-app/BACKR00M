@@ -77,7 +77,7 @@ Uses: ArtistPageLink, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsShee
 
 Declared: `Views/Artist/ArtistPhotoView.swift:3`
 
-Used by 13 files: `Views/Album/AlbumArtistsPopover.swift` 1, `Views/Artist/OnlineArtistView+Header.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Search/SearchView.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
+Used by 13 files: `Views/Album/AlbumArtistsPopover.swift` 1, `Views/Artist/OnlineArtistView+Header.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/History/SessionsHeader.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/PinHistoryView.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 1, `Views/Shared/StatsLook.swift` 1, `Views/Social/SocialProfile.swift` 2, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 1
 
 Uses: ArtistPhotoRules, ArtistPhotos, ArtworkView, LibraryState, TrailingSwipeMarker.View
 
@@ -184,7 +184,7 @@ Uses: AlbumPresentation, ArtistAlbumGroup, Covers, LibraryState, LocalAlbum, Loc
 
 Declared: `Views/Artist/OnlineArtistView.swift:16`; extended: `Views/Artist/OnlineArtistView+About.swift:3`, `Views/Artist/OnlineArtistView+Albums.swift:3`, `Views/Artist/OnlineArtistView+Header.swift:3`, `Views/Artist/OnlineArtistView+Similar.swift:3`, `Views/Artist/OnlineArtistView+TopSongs.swift:3`, `Views/Artist/OnlineArtistView+Videos.swift:3`
 
-Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/ArtistShelves.swift` 2, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Search/SearchView.swift` 1
+Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/ArtistShelves.swift` 2, `Views/NowPlaying/TrackDestination.swift` 1, `Views/Search/SearchView+Open.swift` 1
 
 Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistMotionHeader, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, DescriptionText, Design, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
@@ -563,7 +563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPageTitle: `Views/Social/SocialProfile.swift:679`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -580,6 +580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`

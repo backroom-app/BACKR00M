@@ -561,7 +561,7 @@ Uses: LNPopupSkipGate, MCUIMount, NowPlayingHost, NowPlayingHostMount, PlaybackC
 
 Declared: `Views/NowPlaying/ListFadeMask.swift:9`
 
-Used by 6 files: `Views/Lyrics/LyricsPane.swift` 1, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/QueueListView.swift` 3, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/QueueTab/DuplicatesView.swift` 1, `Views/Search/SearchView.swift` 1
+Used by 6 files: `Views/Lyrics/LyricsPane.swift` 1, `Views/Lyrics/LyricsPopovers.swift` 1, `Views/NowPlaying/QueueListView.swift` 3, `Views/NowPlaying/SongCommentsViews.swift` 1, `Views/QueueTab/DuplicatesView.swift` 1, `Views/Search/SearchView+ResultsList.swift` 1
 
 Uses: Design, TrailingSwipeMarker.View
 
@@ -2365,11 +2365,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:92`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:16`
 
-### morph (3 types)
+### morph (4 types)
 
 - NativeMiniPlayer: `Views/NowPlaying/NativeNowPlaying.swift:39`
 - NativeNowPlayingPresenter: `Views/NowPlaying/NativeNowPlaying.swift:298`
 - NowPlayingAnimationController: `Views/NowPlaying/NativeNowPlaying.swift:245`
+- SearchView: `Views/Search/SearchView+Glass.swift:90`
 
 ### namespace (2 types)
 
@@ -2899,7 +2900,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - TipArea: `Views/Onboarding/Tips.swift:139`
 - Toast: `Views/Shared/Toast.swift:27`
 
-### track (15 types)
+### track (16 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
@@ -2914,6 +2915,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ReportSheet: `Views/Create/ReportSheet.swift:5`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:4`
 - ScrobbleItem: `Core/Models/MusicModels.swift:182`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:7`
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 

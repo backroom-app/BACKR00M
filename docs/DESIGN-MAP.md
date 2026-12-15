@@ -1409,10 +1409,65 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 12 values of its own (`Design.Search`).
 
-**GenreCardGlass** (`Search/SearchView.swift`)
+**SearchView** (`Search/SearchView+FeatureRow.swift`)
 
-- corner 12: `Design.Corner.card` (line 1497)
-- other 12: `Design.Corner.card` (line 1498)
+- font 14: `Design.Search.chevronSize` (line 39)
+- spacing 2: `Design.Space.xxs` (line 50)
+- spacing 7: `Design.Search.featureTitleGap` (line 51)
+- font 15: `Design.TextSize.subheadline` (line 52)
+- font 12.6: `Design.Search.featureSubtitleSize` (line 59)
+- spacing 12: `Design.Space.l` (line 77)
+- padding 10: `Design.Space.ml` (line 94)
+
+**GenreCardGlass** (`Search/SearchView+Genres.swift`)
+
+- corner 12: `Design.Corner.card` (line 54)
+- other 12: `Design.Corner.card` (line 55)
+
+**SearchView** (`Search/SearchView+Genres.swift`)
+
+- spacing 7: `Design.Search.genreGridGap` (line 10)
+- spacing 7: `Design.Search.genreGridGap` (line 10)
+- spacing 2: `Design.Space.xxs` (line 20)
+- font 13: `Design.TextSize.footnote` (line 22)
+- font 11: `Design.Search.genreCountSize` (line 26)
+- padding 8: `Design.Space.m` (line 30)
+- size 62: `Design.Search.genreCardHeight` (line 31)
+- corner 12: `Design.Corner.card` (line 33)
+
+**SearchView** (`Search/SearchView+Lyrics.swift`)
+
+- spacing 12: `Design.Space.l` (line 22)
+- spacing 2: `Design.Space.xxs` (line 25)
+- padding 10: `Design.Space.ml` (line 35)
+
+**SearchView** (`Search/SearchView+Recents.swift`)
+
+- spacing 9: `Design.Search.rowIconGap` (line 43)
+- padding 4: `Design.Space.xs` (line 73)
+
+**SearchView** (`Search/SearchView+ResultsList.swift`)
+
+- padding 8: `Design.Space.m` (line 94)
+
+**SearchView** (`Search/SearchView+Rows.swift`)
+
+- spacing 9: `Design.Search.rowIconGap` (line 33)
+- font 17: `Design.Search.searchIconSize` (line 35)
+- size 16.3: `Design.Search.searchIconWidth` (line 37)
+- font 17: `Design.TextSize.body` (line 44)
+- size 52: `Design.Search.suggestionRowHeight` (line 50)
+- size 32: `Design.Control.small` (line 84)
+- size 44: `Design.Control.tap` (line 84)
+- spacing 12: `Design.Space.l` (line 97)
+- spacing 12: `Design.Space.l` (line 99)
+- size 32: `Design.Control.small` (line 125)
+- size 44: `Design.Control.tap` (line 125)
+- padding 10: `Design.Space.ml` (line 127)
+- spacing 12: `Design.Space.l` (line 140)
+- spacing 12: `Design.Space.l` (line 158)
+- size 32: `Design.Control.small` (line 223)
+- size 44: `Design.Control.tap` (line 223)
 
 **SearchView** (`Search/SearchView.swift`)
 
@@ -1420,43 +1475,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 2: `Design.Search.searchScopeInset` (line 77)
 - padding 20: `Design.Page.side` (line 93)
 - padding 12: `Design.Search.searchBarSide` (line 111)
-- spacing 7: `Design.Search.genreGridGap` (line 330)
-- spacing 7: `Design.Search.genreGridGap` (line 330)
-- spacing 2: `Design.Space.xxs` (line 340)
-- font 13: `Design.TextSize.footnote` (line 342)
-- font 11: `Design.Search.genreCountSize` (line 346)
-- padding 8: `Design.Space.m` (line 350)
-- size 62: `Design.Search.genreCardHeight` (line 351)
-- corner 12: `Design.Corner.card` (line 353)
-- spacing 9: `Design.Search.rowIconGap` (line 404)
-- padding 4: `Design.Space.xs` (line 434)
-- padding 8: `Design.Space.m` (line 864)
-- spacing 12: `Design.Space.l` (line 895)
-- spacing 2: `Design.Space.xxs` (line 898)
-- padding 10: `Design.Space.ml` (line 908)
-- spacing 9: `Design.Search.rowIconGap` (line 1018)
-- font 17: `Design.Search.searchIconSize` (line 1020)
-- size 16.3: `Design.Search.searchIconWidth` (line 1022)
-- font 17: `Design.TextSize.body` (line 1029)
-- size 52: `Design.Search.suggestionRowHeight` (line 1035)
-- size 32: `Design.Control.small` (line 1077)
-- size 44: `Design.Control.tap` (line 1077)
-- spacing 12: `Design.Space.l` (line 1090)
-- spacing 12: `Design.Space.l` (line 1092)
-- size 32: `Design.Control.small` (line 1118)
-- size 44: `Design.Control.tap` (line 1118)
-- padding 10: `Design.Space.ml` (line 1120)
-- spacing 12: `Design.Space.l` (line 1133)
-- spacing 12: `Design.Space.l` (line 1151)
-- size 32: `Design.Control.small` (line 1216)
-- size 44: `Design.Control.tap` (line 1216)
-- font 14: `Design.Search.chevronSize` (line 1430)
-- spacing 2: `Design.Space.xxs` (line 1441)
-- spacing 7: `Design.Search.featureTitleGap` (line 1442)
-- font 15: `Design.TextSize.subheadline` (line 1443)
-- font 12.6: `Design.Search.featureSubtitleSize` (line 1450)
-- spacing 12: `Design.Space.l` (line 1468)
-- padding 10: `Design.Space.ml` (line 1485)
 
 ### Settings
 

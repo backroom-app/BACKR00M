@@ -20,7 +20,7 @@ Its types are used from: Backend-Search (7), Debug (6), Backend-Artwork (5), Bac
 
 Declared: `Core/Support/AddressCheck.swift:3`
 
-Used by 16 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 2, `Core/Search/SearchLead.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Search/SearchView.swift` 1
+Used by 16 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Artwork/ArtworkStore.swift` 2, `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Playback/StreamAssetLoader.swift` 1, `Backend/Search/AlbumFactsStore.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchProvider.swift` 2, `Core/Search/SearchLead.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Search/SearchView+Rows.swift` 1
 
 - `static func isWithin(_ host: String?, _ domain: String) -> Bool` (Core/Support/AddressCheck.swift:4)
 - `static func isAppleArtwork(_ url: URL?) -> Bool` (Core/Support/AddressCheck.swift:9)

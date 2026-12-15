@@ -818,10 +818,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionCalendar: `Core/History/ListeningSession.swift:290`
 - SessionHeader: `Core/History/ListeningSession.swift:64`
 
-### close (5 types)
+### close (6 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:25`
+- SearchView: `Views/Search/SearchView.swift:46`
 - SessionTracker: `Core/History/ListeningSession.swift:177`
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
@@ -1118,9 +1119,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryHeads: `Core/History/HistoryModels.swift:128`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:84`
 
-### line (2 types)
+### line (3 types)
 
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
+- SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
 
 ### listOrder (4 types)

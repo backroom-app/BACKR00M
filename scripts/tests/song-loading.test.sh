@@ -19,7 +19,7 @@ typeset -A rows
 rows=(
   Views/Album/AlbumSongRow.swift "album, playlist and Favorites rows"
   Views/Library/LibraryHome.swift "Library song rows"
-  Views/Search/SearchView.swift "Search song rows"
+  Views/Search/SearchView+Rows.swift "Search song rows"
   Views/Artist/OnlineArtistView+TopSongs.swift "artist Top Songs"
   Views/Artist/AppleSeeAllViews.swift "Top Songs See All"
   Views/Stats/RadioView.swift "Stats song rows"

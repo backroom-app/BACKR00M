@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (6), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (6), Backend-Library (4), Backend-Playback (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -397,7 +397,7 @@ Cases: tabs, backEdge
 
 Declared: `Core/Search/SearchSwipeModel.swift:7`
 
-Used by 1 files: `Views/Search/SearchView.swift` 6
+Used by 2 files: `Views/Search/SearchView+PullToClose.swift` 5, `Views/Search/SearchView.swift` 1
 
 Uses: SearchPullOutcome, SearchSwipeKind, SearchTapGuard, SearchTapGuardBox
 
@@ -835,6 +835,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+
+### pullOffset (2 types)
+
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:31`
+- SearchView: `Views/Search/SearchView.swift:64`
 
 ### queue (11 types)
 
