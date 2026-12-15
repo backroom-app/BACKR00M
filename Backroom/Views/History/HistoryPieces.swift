@@ -5,10 +5,13 @@ struct HistorySongRow: View {
     let fallbackTitle: String
     var detail: String?
     var available = true
+    @ObservedObject private var mod = ModSettings.shared
 
     var body: some View {
         HStack(spacing: PictureCardLook.historyRow.spacing) {
             ArtworkView(url: available ? item?.artworkURL : nil, size: PictureCardLook.historyRow.side, fit: .card)
+                .animatedCover(album: available && mod.animatedCovers ? item?.albumTitle : nil, artist: item?.coverArtist,
+                               side: PictureCardLook.historyRow.side, fit: .card)
             VStack(alignment: .leading, spacing: PictureCardLook.historyRow.textGap) {
                 Text(item?.displayTitle ?? fallbackTitle)
                     .font(PictureCardLook.historyRow.title)

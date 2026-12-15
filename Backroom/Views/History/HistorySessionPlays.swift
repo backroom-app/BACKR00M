@@ -85,10 +85,11 @@ struct HistorySessionPlays<Row: View>: View {
                     .foregroundStyle(.white)
                     .padding(.horizontal, Design.Page.side)
                     .padding(.top, Design.Space.l)
+                    .padding(.bottom, Design.Space.s)
             }
             header(session, open: open)
         }
-        .padding(.top, session.id == listing?.sessions.first?.id ? 0 : Design.Stats.sessionGap)
+        .padding(.top, session.id == listing?.sessions.first?.id ? 0 : Design.Space.l)
         .id(Self.anchor(session.id))
         .onAppear { if session.id == listing?.sessions.prefix(shown).last?.id { shown += Self.page } }
         if open {
@@ -107,7 +108,10 @@ struct HistorySessionPlays<Row: View>: View {
                 }
             } label: {
                 HStack(spacing: Design.Space.l) {
-                    ArtworkView(url: PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName } }?.item.artworkURL, size: Design.Stats.sessionArt)
+                    let cover = PlaySessions.cover(session.plays) { play in play.item.albumTitle.map { $0 + "\n" + play.item.artistName } }?.item
+                    ArtworkView(url: cover?.artworkURL, size: Design.Stats.sessionArt)
+                        .animatedCover(album: mod.animatedCovers ? cover?.albumTitle : nil, artist: cover?.coverArtist,
+                                       side: Design.Stats.sessionArt)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
                         Text(isNow ? "Listening Now" : listing?.titles[session.id] ?? "")
                             .font(.body.weight(.semibold))
@@ -149,7 +153,7 @@ struct HistorySessionPlays<Row: View>: View {
             .buttonStyle(.plain)
             .accessibilityLabel(open ? "Collapse" : "Expand")
         }
-        .padding(.vertical, Design.Space.ml)
+        .padding(.vertical, Design.Space.s)
         .padding(.horizontal, Design.Page.side)
         .contextMenu {
             if let id = session.header?.id {
