@@ -644,3 +644,5 @@ Backroom/Core/Shared/BoundedIntake.swift	return !(now - began <= within)	return 
 Backroom/Core/Shared/BoundedIntake.swift	if ending == nil, !started, late(now) { ending = .refused }	if false { ending = .refused }	ArtworkDownloadTests	an answer whose head comes after the total time is not read
 Backroom/Core/Clean/CleanPlan.swift	let kept = theirs.filter { keeps($0, heard: heard, pad: pad) }	let kept = theirs	CleanWordsTests	a junk fade from a shared map joins the clean
 Backroom/Core/Clean/CleanPlan.swift	let agrees = kept.count == theirs.count	let agrees = true	CleanWordsTests	a shared map with a junk fade still gets a confirmation vote
+Backroom/Core/Clean/CleanPlan.swift	let piece = min(end, start + longestSharedFade)	let piece = end	CleanWordsTests	a merged fade over 10 s is refused by the server with the whole map
+Backroom/Core/Clean/CleanPlan.swift	var start = max(fade.start, 0)	var start = fade.start	CleanWordsTests	a fade shifted below 0 s is refused by the server with the whole map

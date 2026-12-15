@@ -102,4 +102,16 @@ struct CleanWordsTests {
         let lyricOnly = [HeardWord(text: "sunshine", start: 10.0, end: 10.4, confidence: 0.95), HeardWord(text: "shit", start: 10.1, end: 10.3)]
         #expect(CleanPlanner.joined(mine, theirs: junk, theirWords: 2, heard: heard + lyricOnly).agrees, "an explicit word placed by the synced lyrics confirms the fade")
     }
+
+    @Test func sharedFadesAreOnesTheServerTakes() {
+        let long = CleanFade(start: 30, end: 52)
+        let pieces = CleanPlanner.shareable([long], offset: 0, lengthMs: 200_000)
+        #expect(pieces == [CleanFade(start: 30, end: 40), CleanFade(start: 40, end: 50), CleanFade(start: 50, end: 52)], "a merged fade over 10 s is sent as pieces of at most 10 s, not refused with the whole map")
+        let early = CleanPlanner.shareable([CleanFade(start: 0.5, end: 1.2), CleanFade(start: 0.1, end: 0.4)], offset: 0.8, lengthMs: 200_000)
+        #expect(early.count == 1 && early[0].start == 0 && abs(early[0].end - 0.4) < 1e-9, "a fade shifted below 0 s starts at 0, one shifted wholly before the start is left out")
+        let late = CleanPlanner.shareable([CleanFade(start: 205, end: 215)], offset: 0, lengthMs: 200_000)
+        #expect(late.allSatisfy { $0.end <= 210 }, "no fade ends past the song's length plus 10 s")
+        let many = (0..<2500).map { CleanFade(start: Double($0) * 0.1, end: Double($0) * 0.1 + 0.05) }
+        #expect(CleanPlanner.shareable(many, offset: 0, lengthMs: 300_000).count == 2000, "at most 2000 fades are sent")
+    }
 }
