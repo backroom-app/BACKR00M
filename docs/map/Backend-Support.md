@@ -875,7 +875,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:184`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SearchService: `Backend/Search/SearchService.swift:28`
@@ -1006,7 +1006,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### subject (2 types)

@@ -197,16 +197,16 @@ Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumArtistTarget, AlbumArtistsPo
 
 ### AlbumDetailView.RelatedAlbum (struct)
 
-Declared: `Views/Album/AlbumDetailView.swift:1797`
+Declared: `Views/Album/AlbumDetailView.swift:1800`
 
 Used by 1 files: `Views/Album/LocalAlbumView.swift` 6
 
 Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumArtistTarget, AlbumArtistsPopover, AlbumBackdrop, AlbumDescription, AlbumDetailView.SongDuplicate, AlbumDockFlight, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumDrawClock, AlbumEditCart, AlbumHeaderLayout, AlbumLightLayout, AlbumLightMatch, AlbumMenuAction, AlbumPageLink, AlbumRowDownload, AlbumRowRule, AlbumSection, ArtistCredits, ArtistPageView, ArtworkView, CircleActionButton, CoverEditButtons, Covers, DebugSnapshot, DeleteFromLibraryLabel, DescriptionLookup, Design, Design.Control, Design.Line, Design.List, Design.Space, Design.TextSize, DiscBackdropLayer, DiscBackdropTops, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadAccessoryIDs, DownloadMenuSymbol, ExplicitBadge, FavoriteSymbol, FavoritesStore, FrameVideoView, LazyMenuItems, LibraryPin, LibraryState, LosslessGlyph, ModSettings, MusicBackend, OnlineArtist, OnlineArtistView, PagerArrow, Palette, PinMenuItem, QualityPopover, QualityTip, RowDownloadAccessory, RowDownloadMark, SearchService.Section, SongFooter, SongLength, SongRow, SongRow.DividerStyle, SongShown, SongSwipeAdd, SongVideoChoice, SongVideoSwitchButton, TileLabel, TopBarButton, TopBarMenu, TouchLog, TrackDownloadStatus, TrackSwipeTip, TrailingSwipeMarker.View, TransitionEndProbe, WheelCart
 
-- `let id: String` (Views/Album/AlbumDetailView.swift:1798)
-- `let title: String` (Views/Album/AlbumDetailView.swift:1799)
-- `let artists: String` (Views/Album/AlbumDetailView.swift:1800)
-- `var artworkURL: URL?` (Views/Album/AlbumDetailView.swift:1801)
+- `let id: String` (Views/Album/AlbumDetailView.swift:1801)
+- `let title: String` (Views/Album/AlbumDetailView.swift:1802)
+- `let artists: String` (Views/Album/AlbumDetailView.swift:1803)
+- `var artworkURL: URL?` (Views/Album/AlbumDetailView.swift:1804)
 
 ### AlbumDetailView.SongDuplicate (struct)
 
@@ -222,38 +222,38 @@ Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumArtistTarget, AlbumArtistsPo
 
 ### AlbumDockFlight (struct)
 
-Declared: `Views/Album/AlbumRowDownloads.swift:147`
+Declared: `Views/Album/AlbumRowDownloads.swift:148`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
 Uses: AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumRowDownload, Design, Design.Space, Design.TextSize, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadMenuSymbol, DownloadedTrackDisc, FavoriteSymbol, LazyMenuItems, LibraryState, MediaItem, Palette, RowDownloadAccessory, RowDownloadMark, RowDownloadRing, SongLength, SongShown, TopBarButton, TopBarSize, TouchLog, TrackDownloadStatus, TrailingSwipeMarker.View
 
-- `let homeRow: DockHomeRow` (Views/Album/AlbumRowDownloads.swift:148)
-- `let slots: [Int]` (Views/Album/AlbumRowDownloads.swift:149)
-- `let dockFrames: [Int: CGRect]` (Views/Album/AlbumRowDownloads.swift:150)
-- `let target: CGFloat` (Views/Album/AlbumRowDownloads.swift:151)
-- `let pillTitle: String?` (Views/Album/AlbumRowDownloads.swift:152)
-- `let home: (Int, CGRect) -> CGPoint` (Views/Album/AlbumRowDownloads.swift:153)
-- `let onSettled: (CGFloat) -> Void` (Views/Album/AlbumRowDownloads.swift:154)
-- `let glyph: (Int) -> Glyph` (Views/Album/AlbumRowDownloads.swift:155)
-- `init(homeRow: DockHomeRow, slots: [Int], dockFrames: [Int: CGRect], target: CGFloat, pillTitle: String?, home: (Int, CGRect) -> CGPoint, onSettled: (CGFloat) -> Void, glyph: (Int) -> Glyph)` (Views/Album/AlbumRowDownloads.swift:158)
-- `var body: some View` (Views/Album/AlbumRowDownloads.swift:172)
+- `let homeRow: DockHomeRow` (Views/Album/AlbumRowDownloads.swift:149)
+- `let slots: [Int]` (Views/Album/AlbumRowDownloads.swift:150)
+- `let dockFrames: [Int: CGRect]` (Views/Album/AlbumRowDownloads.swift:151)
+- `let target: CGFloat` (Views/Album/AlbumRowDownloads.swift:152)
+- `let pillTitle: String?` (Views/Album/AlbumRowDownloads.swift:153)
+- `let home: (Int, CGRect) -> CGPoint` (Views/Album/AlbumRowDownloads.swift:154)
+- `let onSettled: (CGFloat) -> Void` (Views/Album/AlbumRowDownloads.swift:155)
+- `let glyph: (Int) -> Glyph` (Views/Album/AlbumRowDownloads.swift:156)
+- `init(homeRow: DockHomeRow, slots: [Int], dockFrames: [Int: CGRect], target: CGFloat, pillTitle: String?, home: (Int, CGRect) -> CGPoint, onSettled: (CGFloat) -> Void, glyph: (Int) -> Glyph)` (Views/Album/AlbumRowDownloads.swift:159)
+- `var body: some View` (Views/Album/AlbumRowDownloads.swift:173)
 
 ### AlbumDockFlyer (struct)
 
-Declared: `Views/Album/AlbumRowDownloads.swift:94`
+Declared: `Views/Album/AlbumRowDownloads.swift:95`
 
 Used by: no other file.
 
 Uses: AlbumDockFlight, AlbumDockPath, AlbumDownloadControl, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumRowDownload, Design, Design.Space, Design.TextSize, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadMenuSymbol, DownloadedTrackDisc, FavoriteSymbol, LazyMenuItems, LibraryState, MediaItem, Palette, RowDownloadAccessory, RowDownloadMark, RowDownloadRing, SongLength, SongShown, TopBarButton, TopBarSize, TouchLog, TrackDownloadStatus, TrailingSwipeMarker.View
 
-- `let from: CGPoint` (Views/Album/AlbumRowDownloads.swift:95)
-- `let to: CGPoint` (Views/Album/AlbumRowDownloads.swift:96)
-- `var progress: CGFloat` (Views/Album/AlbumRowDownloads.swift:97)
-- `let title: String?` (Views/Album/AlbumRowDownloads.swift:98)
-- `let glyph: () -> Glyph` (Views/Album/AlbumRowDownloads.swift:99)
-- `nonisolated var animatableData: CGFloat` (Views/Album/AlbumRowDownloads.swift:101)
-- `var body: some View` (Views/Album/AlbumRowDownloads.swift:129)
+- `let from: CGPoint` (Views/Album/AlbumRowDownloads.swift:96)
+- `let to: CGPoint` (Views/Album/AlbumRowDownloads.swift:97)
+- `var progress: CGFloat` (Views/Album/AlbumRowDownloads.swift:98)
+- `let title: String?` (Views/Album/AlbumRowDownloads.swift:99)
+- `let glyph: () -> Glyph` (Views/Album/AlbumRowDownloads.swift:100)
+- `nonisolated var animatableData: CGFloat` (Views/Album/AlbumRowDownloads.swift:102)
+- `var body: some View` (Views/Album/AlbumRowDownloads.swift:130)
 
 ### AlbumDownloadControl (struct)
 
@@ -928,15 +928,15 @@ Uses: ActionPill, ActionWheel, AlbumActionRow, AlbumDownloadControl, AlbumDownlo
 
 ### LazyMenuItems (struct)
 
-Declared: `Views/Album/AlbumRowDownloads.swift:200`
+Declared: `Views/Album/AlbumRowDownloads.swift:201`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 4
 
 Uses: AlbumDockFlight, AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumRowDownload, Design, Design.Space, Design.TextSize, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadMenuSymbol, DownloadedTrackDisc, FavoriteSymbol, LibraryState, MediaItem, Palette, RowDownloadAccessory, RowDownloadMark, RowDownloadRing, SongLength, SongShown, TopBarButton, TopBarSize, TouchLog, TrackDownloadStatus, TrailingSwipeMarker.View
 
-- `let build: () -> Content` (Views/Album/AlbumRowDownloads.swift:201)
-- `init(build: () -> Content)` (Views/Album/AlbumRowDownloads.swift:203)
-- `var body: some View` (Views/Album/AlbumRowDownloads.swift:207)
+- `let build: () -> Content` (Views/Album/AlbumRowDownloads.swift:202)
+- `init(build: () -> Content)` (Views/Album/AlbumRowDownloads.swift:204)
+- `var body: some View` (Views/Album/AlbumRowDownloads.swift:208)
 
 ### ListActionSection (struct)
 
@@ -1099,28 +1099,28 @@ Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, DescriptionText, Design, 
 
 ### RowDownloadAccessory (struct)
 
-Declared: `Views/Album/AlbumRowDownloads.swift:212`
+Declared: `Views/Album/AlbumRowDownloads.swift:213`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 3
 
 Uses: AlbumDockFlight, AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumRowDownload, Design, Design.Space, Design.TextSize, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadMenuSymbol, DownloadedTrackDisc, FavoriteSymbol, LazyMenuItems, LibraryState, MediaItem, Palette, RowDownloadMark, RowDownloadRing, SongLength, SongShown, TopBarButton, TopBarSize, TouchLog, TrackDownloadStatus, TrailingSwipeMarker.View
 
-- `let song: Song` (Views/Album/AlbumRowDownloads.swift:213)
-- `let shown: SongShown?` (Views/Album/AlbumRowDownloads.swift:214)
-- `let tracked: Bool` (Views/Album/AlbumRowDownloads.swift:215)
-- `var body: some View` (Views/Album/AlbumRowDownloads.swift:217)
+- `let song: Song` (Views/Album/AlbumRowDownloads.swift:214)
+- `let shown: SongShown?` (Views/Album/AlbumRowDownloads.swift:215)
+- `let tracked: Bool` (Views/Album/AlbumRowDownloads.swift:216)
+- `var body: some View` (Views/Album/AlbumRowDownloads.swift:218)
 
 ### RowDownloadMark (struct)
 
-Declared: `Views/Album/AlbumRowDownloads.swift:252`
+Declared: `Views/Album/AlbumRowDownloads.swift:253`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
 Uses: AlbumDockFlight, AlbumDockFlyer, AlbumDockPath, AlbumDownloadControl, AlbumDownloadHost, AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloads, AlbumRowDownload, Design, Design.Space, Design.TextSize, DockHomeRow, DockedDownloadButton, DockedDownloadGlyph, DownloadMenuSymbol, DownloadedTrackDisc, FavoriteSymbol, LazyMenuItems, LibraryState, MediaItem, Palette, RowDownloadAccessory, RowDownloadRing, SongLength, SongShown, TopBarButton, TopBarSize, TouchLog, TrackDownloadStatus, TrailingSwipeMarker.View
 
-- `let status: TrackDownloadStatus` (Views/Album/AlbumRowDownloads.swift:253)
-- `static func draws(_ status: TrackDownloadStatus) -> Bool` (Views/Album/AlbumRowDownloads.swift:255)
-- `var body: some View` (Views/Album/AlbumRowDownloads.swift:262)
+- `let status: TrackDownloadStatus` (Views/Album/AlbumRowDownloads.swift:254)
+- `static func draws(_ status: TrackDownloadStatus) -> Bool` (Views/Album/AlbumRowDownloads.swift:256)
+- `var body: some View` (Views/Album/AlbumRowDownloads.swift:263)
 
 ### RowDownloadRing (struct)
 
@@ -1378,7 +1378,7 @@ Extended in: `Views/Album/OnlineAlbumView.swift:339`
 
 ### View (a system type)
 
-Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMenu.swift:348`, `Views/Album/AlbumActionMenu.swift:382`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:115`, `Views/Album/AlbumDetailView.swift:1974`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:83`, `Views/Album/AlbumZoomPush.swift:298`
+Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMenu.swift:348`, `Views/Album/AlbumActionMenu.swift:382`, `Views/Album/AlbumActionRow.swift:27`, `Views/Album/AlbumActionRow.swift:115`, `Views/Album/AlbumDetailView.swift:1977`, `Views/Album/AlbumDrawClock.swift:148`, `Views/Album/AlbumRowDownloads.swift:83`, `Views/Album/AlbumZoomPush.swift:298`
 
 - `func emptiedFolderAlert() -> some View` (Views/Album/AlbumActionMenu.swift:206)
 - `func albumHoldMenu(_ album: OnlineAlbum) -> some View` (Views/Album/AlbumActionMenu.swift:349)
@@ -1390,8 +1390,8 @@ Extended in: `Views/Album/AlbumActionMenu.swift:205`, `Views/Album/AlbumActionMe
 - `func listBoxGap() -> some View` (Views/Album/AlbumActionRow.swift:116)
 - `func albumDrawMark(_ part: String, generation: Int) -> some View` (Views/Album/AlbumDrawClock.swift:150)
 - `func albumDrawGeometryMark(generation: Int) -> some View` (Views/Album/AlbumDrawClock.swift:159)
-- `func hiddenWhile(_ condition: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:85)
-- `func hiddenUntil(_ shown: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:89)
+- `func hiddenWhile(_ condition: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:84)
+- `func hiddenUntil(_ shown: Bool) -> some View` (Views/Album/AlbumRowDownloads.swift:90)
 - `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:300)
 - `func albumZoomAnchor(id: String, in grid: AlbumZoomGrid) -> some View` (Views/Album/AlbumZoomPush.swift:309)
 - `func albumZoomSource(_ album: LocalAlbum, in grid: AlbumZoomGrid?, side: CGFloat) -> some View` (Views/Album/AlbumZoomPush.swift:314)
@@ -1455,7 +1455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### animatableData (2 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:101`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:102`
 - TiltedCapsule: `Views/Album/AlbumActionRow.swift:403`
 
 ### arrows (2 types)
@@ -1494,7 +1494,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1803`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1517,7 +1517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### build (2 types)
 
-- LazyMenuItems: `Views/Album/AlbumRowDownloads.swift:201`
+- LazyMenuItems: `Views/Album/AlbumRowDownloads.swift:202`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:29`
 
 ### cached (10 types)
@@ -1700,7 +1700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### from (3 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:95`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:96`
 - ArtistMenu: `Views/Library/LibraryPins.swift:173`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:4`
 
@@ -1723,8 +1723,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### glyph (2 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:155`
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:99`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:156`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:100`
 
 ### header (4 types)
 
@@ -1735,7 +1735,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### home (2 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:153`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:154`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:115`
 
 ### icon (20 types)
@@ -1978,7 +1978,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onSettled (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:154`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:155`
 - AlbumDownloadHost: `Views/Album/AlbumRowDownloads.swift:24`
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:47`
 
@@ -2105,7 +2105,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### progress (11 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:97`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
@@ -2287,7 +2287,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### slots (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:149`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:150`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
@@ -2307,7 +2307,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:312`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:146`
 - SocialCover: `Views/Social/SocialSample.swift:288`
@@ -2372,7 +2372,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### statuses (2 types)
@@ -2405,13 +2405,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### target (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:151`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:152`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
 - ScreenRoute: `Core/Support/NamedScreen.swift:93`
 
 ### to (2 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:96`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:97`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:5`
 
 ### toggle (4 types)
@@ -2437,7 +2437,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tracked (2 types)
 
 - AppDataRegistry: `Backend/SavedData/AppDataRegistry.swift:8`, `Backend/SavedData/AppDataRegistry.swift:75`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:215`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:216`
 
 ### tracks (18 types)
 
