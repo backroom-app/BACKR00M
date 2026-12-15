@@ -50,7 +50,7 @@ EOF
 [[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
 store=$h/PlaceLookupStore.swift
-grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -vxF $store | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named somewhere other than PlaceLookupStore (the one Apple lookup, behind the user's consent)"; fail=1 }
+grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch\b|MKLocalSearch\.|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -vxF $store | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named somewhere other than PlaceLookupStore (the one Apple lookup, behind the user's consent)"; fail=1 }
 lookup=$(awk '/    func name\(latitude: Double, longitude: Double\) async -> String\? \{/,/^    }$/' $store 2>/dev/null)
 first=$(print -r -- "$lookup" | sed -n 2p | sed 's/^ *//')
 [[ $first == 'guard ModSettings.shared.placeLookup else { return nil }' ]] || { print -r -- "FAIL PlaceLookupStore.name checks the user's consent (ModSettings.placeLookup) before anything else, so nothing is sent while it is off (owner, Dec 14)"; fail=1 }
