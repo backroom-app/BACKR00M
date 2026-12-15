@@ -485,6 +485,13 @@ final class CreateService: ObservableObject {
         _ = try await call("rest/v1/reports", body: ["track_id": trackID, "reason": Self.reportReason(reason)])
     }
 
+    func report(_ person: SocialReportCall) async throws {
+        _ = try await rpc("report_person", body: ["p_key": person.key, "p_user": person.person,
+                                                  "p_reason": person.reason,
+                                                  "p_title": person.title ?? NSNull(),
+                                                  "p_artist": person.artist ?? NSNull()])
+    }
+
     nonisolated static let reportLimit = 1000
 
     nonisolated static func reportReason(_ text: String) -> String {
