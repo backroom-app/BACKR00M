@@ -382,7 +382,7 @@ private struct SettingsAccountCard: View {
         }
         .buttonStyle(.plain)
         .pictureBoxRow(.account, .only, trailing: PictureCardLook.account.nest.padding)
-        .sheet(isPresented: $shown) { CreateView().preferredColorScheme(.dark).fittedSheetHeights() }
+        .sheet(isPresented: $shown) { CreateView(inSheet: true).preferredColorScheme(.dark).fittedSheetHeights() }
         .task(id: service.socialUserID) {
             guard let id = service.socialUserID else {
                 person = nil

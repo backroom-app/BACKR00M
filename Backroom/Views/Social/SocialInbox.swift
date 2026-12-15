@@ -78,6 +78,11 @@ struct SocialInbox: View {
         }
         .background(Color.black)
         .socialReply($opened)
+        .onReceive(AppRouter.shared.$recapPending) { pending in
+            guard pending, AppRouter.shared.takeRecap() else { return }
+            SocialInboxState.shared.set(true)
+            openRecap()
+        }
         .task { await WeeklyRecapNotifier.schedule(started: SocialSample.recap.weekStarted) }
         .navigationDestination(isPresented: $recapShown) {
             SocialRecapReveal(recap: SocialSample.recap)

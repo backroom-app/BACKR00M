@@ -874,7 +874,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:12`
 - DefaultModules: `Core/Modules/DefaultModules.swift:14`
-- TourStep: `Views/Onboarding/Tour.swift:51`
+- TourStep: `Views/Onboarding/Tour.swift:57`
 
 ### alternates (2 types)
 
