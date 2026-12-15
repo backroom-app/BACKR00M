@@ -312,6 +312,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Broken saved song match (Nov 30, 77b4cce1): a catalog song whose saved match stops working is searched again and replaced; owner to check on phone.
 
 ## Lyrics
+- [x] Lyrics is its own module (owner, Dec 15: "Web Catalog is just Apple Music"): the lyrics, Genius meanings and Genius artist bio code moved out of web.js into backroom-app/lyrics (branch claude/own-lyrics-module), and Web Catalog keeps only Apple Music (backroom-app/web-catalog branch claude/apple-music-only; trackers stay in backroom-app/trackers). The app installs Lyrics and the trackers by default, also once on phones offered the old pair (`DefaultModules.all`, `DefaultModulesTests`). Owner merges both module branches to publish. Genius meanings still answer 403 from genius.com: needs a Genius API token for api.genius.com.
 - [ ] (?) Late lyrics (Nov 30): refresh or unpin finishing after a song change no longer puts the old song's lyrics on the new one; owner to check on phone.
 - [ ] (?) Lyrics retry (Nov 30): 'Couldn't load lyrics' retries next open; add-on waits for owner OK to publish.
 - [ ] (?) Wrong lyrics (Nov 30): automatic pick throws out lyrics whose song name or artist doesn't match; refresh still offers them. Needs the online lyrics add-on published (waiting on owner OK), then owner checks.
