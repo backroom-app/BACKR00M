@@ -21,3 +21,8 @@ Nothing yet: the migrations, deploys and APNs secrets need the owner's OK (see T
 - App push registration (chrome, Backend/Support): register_push_device / remove_push_device, open the recap on a `kind: recap` push.
 - Not built: Jev review of moderation_events, grouped reply/like notifications, match picker, timeline offsets, ads, song identification.
 - Local setup used: Swift 6.2.4 in /opt/swift, swiftlint with LINUX_SOURCEKIT_LIB_PATH=/opt/swift/usr/lib, deno 2.9.9; the clone was unshallowed so the push hook can find a merge base.
+
+## After the merge (Dec 15, later)
+- The merged build d88e51bf3 failed on SongComments.swift:141 (`PlaybackCoordinator.shared`). Fixed in 8c26bc2d2 on claude/fix-backend (`MusicBackend.shared.player.currentTrack`); the manager cherry-picks it onto claude/build-dec14.
+- A branch rebased on claude/build-dec14 cannot be pushed from here: the push hook refuses another writer's commit bc47373c8 (mutations.tsv, no Test-edit). Put fixes on top of origin/claude/fix-backend instead.
+- "DONE backend" was sent to the manager with the per-item list.
