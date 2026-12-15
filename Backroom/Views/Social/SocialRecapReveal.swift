@@ -6,6 +6,13 @@ enum SocialMedal {
     static let stage = Color(hex: 0x120F16)
 }
 
+extension SocialRecap {
+    var week: DateInterval {
+        let end = WeeklyRecapCard.readyAt(started: weekStarted) ?? weekStarted.addingTimeInterval(7 * 86_400)
+        return DateInterval(start: weekStarted, end: max(end, weekStarted))
+    }
+}
+
 enum SocialRecapPage: Int, CaseIterable {
     case album, tracks, artists
 }
@@ -16,11 +23,6 @@ struct SocialRecapReveal: View {
     @State private var loaded = false
     @State private var revealed = false
     @State private var page = 0
-
-    private var week: DateInterval {
-        let end = WeeklyRecapCard.readyAt(started: recap.weekStarted) ?? recap.weekStarted.addingTimeInterval(7 * 86_400)
-        return DateInterval(start: recap.weekStarted, end: max(end, recap.weekStarted))
-    }
 
     var body: some View {
         ZStack {
@@ -45,8 +47,8 @@ struct SocialRecapReveal: View {
         .hidesToolbarBackground()
         .overlay(alignment: .bottom) { footer }
         .preferredColorScheme(.dark)
-        .task(id: week) {
-            data = await PlayHistory.shared.weeklyRecap(week)
+        .task(id: recap.week) {
+            data = await PlayHistory.shared.weeklyRecap(recap.week)
             loaded = true
         }
     }
