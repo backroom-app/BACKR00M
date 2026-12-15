@@ -203,6 +203,7 @@ struct NowPlayingView: View {
     @State private var commitPreview: SwipePreview? = nil
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
+    @State private var poseWaitsForLoad = false
     @State private var commits = Newest()
     /// True while a cancelled release GLIDES home (keeps the drag layers
     /// mounted so the spring actually slides; without it the branch swap
@@ -638,7 +639,6 @@ struct NowPlayingView: View {
                 HStack(spacing: Design.Space.xl) {
                     if SongComments.enabled {
                         SongCommentCountButton(isOn: commentsOpen) { showPane(.comments) }
-                            .padding(.trailing, -Design.NowPlaying.nowPlayingViewTrailingPadding)
                             .disabled(currentTrack == nil)
                     }
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -1470,6 +1470,7 @@ struct NowPlayingView: View {
                 // from the opposite side. Clear the flag only afterwards.
                 skipGate.dragX = 0
                 commitInFlight = false
+                poseWaitsForLoad = false
                 return
             }
             performTextSwap()
@@ -1559,12 +1560,18 @@ struct NowPlayingView: View {
             // to the plain swap, which crossfades the text.
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                 guard commitInFlight, commits.holds(serial) else { return }
-                commitInFlight = false
-                commitPreview = nil
-                skipGate.dragDirection = nil
-                skipGate.dragging = false
-                skipGate.dragX = 0
+                guard SongLoading.shared.song == nil else {
+                    poseWaitsForLoad = true
+                    return
+                }
+                dropCommitPose()
             }
+        }
+        .onReceive(SongLoading.shared.$song) { loading in
+            guard loading == nil, poseWaitsForLoad else { return }
+            poseWaitsForLoad = false
+            guard commitInFlight else { return }
+            dropCommitPose()
         }
         // Pull-to-dismiss is handled ENTIRELY by the popup's own pan (the
         // skip layer's recognizer fails on vertical drags and hands the touch
@@ -1596,6 +1603,15 @@ struct NowPlayingView: View {
 
     /// Swap the mirrored text inside an animation so the old block slides out
     /// and the new one slides in (matching the popup bar's text animation).
+    private func dropCommitPose() {
+        poseWaitsForLoad = false
+        commitInFlight = false
+        commitPreview = nil
+        skipGate.dragDirection = nil
+        skipGate.dragging = false
+        skipGate.dragX = 0
+    }
+
     private func performTextSwap() {
         let newTitle = song.title
         let newArtists = artists
