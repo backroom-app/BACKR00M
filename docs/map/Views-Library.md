@@ -825,7 +825,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
 - SocialPerson: `Views/Social/SocialSample.swift:11`
-- SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:141`
+- SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:203`
 
 ### columns (3 types)

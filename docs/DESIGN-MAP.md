@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-557 values, 1455 uses.
+557 values, 1459 uses.
 
 ## Shared values
 
@@ -29,7 +29,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 | Name | Value | Uses | Screens |
 |---|---|---|---|
 | `Design.Control.tap` | 44 | 40 | Album, Artist, History, Library, NowPlaying, Search, Shared, Social, Stats |
-| `Design.Control.small` | 32 | 22 | Album, Artist, NowPlaying, Search |
+| `Design.Control.small` | 32 | 25 | Album, Artist, NowPlaying, Search |
 
 ### Line
 
@@ -1086,78 +1086,82 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **SongCommentBubble** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 93)
-- spacing 8: `Design.Space.m` (line 94)
-- spacing 3: `Design.NowPlaying.iconGap` (line 101)
-- padding 8: `Design.Space.m` (line 115)
-- padding 9: `Design.NowPlaying.commentBubbleBottom` (line 116)
-- padding 14: `Design.NowPlaying.commentBubbleLead` (line 117)
-- padding 13: `Design.NowPlaying.commentBubbleTrail` (line 118)
-- corner 18: `Design.NowPlaying.commentBubbleCorner` (line 119)
+- spacing 2: `Design.Space.xxs` (line 94)
+- spacing 8: `Design.Space.m` (line 95)
+- spacing 3: `Design.NowPlaying.iconGap` (line 102)
+- padding 8: `Design.Space.m` (line 116)
+- padding 9: `Design.NowPlaying.commentBubbleBottom` (line 117)
+- padding 14: `Design.NowPlaying.commentBubbleLead` (line 118)
+- padding 13: `Design.NowPlaying.commentBubbleTrail` (line 119)
 - corner 18: `Design.NowPlaying.commentBubbleCorner` (line 120)
+- corner 18: `Design.NowPlaying.commentBubbleCorner` (line 121)
 
 **SongCommentCountButton** (`NowPlaying/SongCommentsViews.swift`)
 
 - constant 64: `Design.NowPlaying.commentCountWidth` (line 10)
 - spacing 4: `Design.Space.xs` (line 14)
-- size 32: `Design.Control.small` (line 23)
+- padding 32: `Design.Control.small` (line 23)
+- padding 20.5: `Design.NowPlaying.favoriteIconFont` (line 23)
+- size 32: `Design.Control.small` (line 24)
+- size 32: `Design.Control.small` (line 24)
+- size 32: `Design.Control.small` (line 24)
 
 **SongCommentRow** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 10: `Design.Space.ml` (line 404)
-- spacing 3: `Design.NowPlaying.commentRowGap` (line 407)
-- padding 7: `Design.NowPlaying.commentReplyVertical` (line 424)
-- padding 9: `Design.NowPlaying.commentRowVertical` (line 424)
-- corner 12: `Design.Corner.card` (line 426)
-- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 426)
-- padding 40: `Design.NowPlaying.commentReplyIndent` (line 439)
-- spacing 6: `Design.Space.s` (line 446)
-- spacing 4: `Design.Space.xs` (line 452)
-- spacing 6: `Design.Space.s` (line 460)
-- spacing 3: `Design.NowPlaying.iconGap` (line 485)
-- spacing 16: `Design.Space.xl` (line 521)
-- padding 2: `Design.Space.xxs` (line 539)
-- spacing 1: `Design.NowPlaying.commentLikeGap` (line 554)
-- size 34: `Design.NowPlaying.commentLikeWidth` (line 565)
-- size 40: `Design.NowPlaying.commentLikeHeight` (line 565)
+- spacing 10: `Design.Space.ml` (line 405)
+- spacing 3: `Design.NowPlaying.commentRowGap` (line 408)
+- padding 7: `Design.NowPlaying.commentReplyVertical` (line 425)
+- padding 9: `Design.NowPlaying.commentRowVertical` (line 425)
+- corner 12: `Design.Corner.card` (line 427)
+- corner 6: `Design.NowPlaying.songCommentRowPadding` (line 427)
+- padding 40: `Design.NowPlaying.commentReplyIndent` (line 440)
+- spacing 6: `Design.Space.s` (line 447)
+- spacing 4: `Design.Space.xs` (line 453)
+- spacing 6: `Design.Space.s` (line 461)
+- spacing 3: `Design.NowPlaying.iconGap` (line 486)
+- spacing 16: `Design.Space.xl` (line 522)
+- padding 2: `Design.Space.xxs` (line 540)
+- spacing 1: `Design.NowPlaying.commentLikeGap` (line 555)
+- size 34: `Design.NowPlaying.commentLikeWidth` (line 566)
+- size 40: `Design.NowPlaying.commentLikeHeight` (line 566)
 
 **SongCommentTimeButton** (`NowPlaying/SongCommentsViews.swift`)
 
-- spacing 4: `Design.Space.xs` (line 364)
-- padding 12: `Design.Space.l` (line 377)
-- size 32: `Design.Control.small` (line 378)
+- spacing 4: `Design.Space.xs` (line 365)
+- padding 12: `Design.Space.l` (line 378)
+- size 32: `Design.Control.small` (line 379)
 
 **SongCommentsPane** (`NowPlaying/SongCommentsViews.swift`)
 
-- padding 14: `Design.NowPlaying.commentChipsTop` (line 169)
-- padding 20: `Design.Page.side` (line 170)
-- spacing 6: `Design.Space.s` (line 191)
-- spacing 4: `Design.Space.xs` (line 204)
-- size 32: `Design.Control.small` (line 211)
-- padding 6: `Design.Space.s` (line 212)
-- spacing 6: `Design.NowPlaying.commentChipGap` (line 224)
-- size 11: `Design.NowPlaying.commentEqualizerWidth` (line 230)
-- size 12: `Design.NowPlaying.commentEqualizerHeight` (line 230)
-- padding 12: `Design.Space.l` (line 233)
-- size 32: `Design.Control.small` (line 234)
-- padding 48: `Design.NowPlaying.commentEmptyTop` (line 251)
-- padding 20: `Design.Page.side` (line 260)
-- padding 8: `Design.Space.m` (line 261)
-- padding 12: `Design.Space.l` (line 262)
-- size 60: `Design.NowPlaying.commentComposerSlot` (line 288)
-- padding 12: `Design.Space.l` (line 292)
-- padding 6: `Design.Space.s` (line 293)
-- size 140: `Design.NowPlaying.commentKeyboardShade` (line 298)
-- spacing 6: `Design.Space.s` (line 308)
-- spacing 6: `Design.Space.s` (line 310)
-- size 26: `Design.NowPlaying.commentReplyX` (line 321)
-- size 26: `Design.NowPlaying.commentReplyX` (line 321)
-- padding 8: `Design.Space.m` (line 327)
+- padding 14: `Design.NowPlaying.commentChipsTop` (line 170)
+- padding 20: `Design.Page.side` (line 171)
+- spacing 6: `Design.Space.s` (line 192)
+- spacing 4: `Design.Space.xs` (line 205)
+- size 32: `Design.Control.small` (line 212)
+- padding 6: `Design.Space.s` (line 213)
+- spacing 6: `Design.NowPlaying.commentChipGap` (line 225)
+- size 11: `Design.NowPlaying.commentEqualizerWidth` (line 231)
+- size 12: `Design.NowPlaying.commentEqualizerHeight` (line 231)
+- padding 12: `Design.Space.l` (line 234)
+- size 32: `Design.Control.small` (line 235)
+- padding 48: `Design.NowPlaying.commentEmptyTop` (line 252)
+- padding 20: `Design.Page.side` (line 261)
+- padding 8: `Design.Space.m` (line 262)
+- padding 12: `Design.Space.l` (line 263)
+- size 60: `Design.NowPlaying.commentComposerSlot` (line 289)
+- padding 12: `Design.Space.l` (line 293)
+- padding 6: `Design.Space.s` (line 294)
+- size 140: `Design.NowPlaying.commentKeyboardShade` (line 299)
+- spacing 6: `Design.Space.s` (line 309)
+- spacing 6: `Design.Space.s` (line 311)
+- size 26: `Design.NowPlaying.commentReplyX` (line 322)
+- size 26: `Design.NowPlaying.commentReplyX` (line 322)
+- padding 8: `Design.Space.m` (line 328)
 
 **View** (`NowPlaying/SongCommentsViews.swift`)
 
-- padding 8: `Design.Space.m` (line 604)
-- size 22: `Design.NowPlaying.commentBadgeHeight` (line 605)
+- padding 8: `Design.Space.m` (line 605)
+- size 22: `Design.NowPlaying.commentBadgeHeight` (line 606)
 
 **TrackInfoBody** (`NowPlaying/TrackInfoPopoverView.swift`)
 
