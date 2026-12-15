@@ -39,4 +39,22 @@ struct NetworkLedgerTests {
         #expect(NetworkLedger.size(1_500) == "2 KB")
         #expect(NetworkLedger.size(0) == "0 KB")
     }
+
+    @Test func groupsADaysPlaceLookupsLikeTheDesign() {
+        let first = NetworkVisit(host: "Apple", purpose: NetworkLedger.placeNames, requests: 1, bytes: 0, at: at(12, 13))
+        let again = NetworkVisit(host: "Apple", purpose: NetworkLedger.placeNames, requests: 1, bytes: 0, at: at(12, 13).addingTimeInterval(60))
+        let third = NetworkVisit(host: "Apple", purpose: NetworkLedger.placeNames, requests: 1, bytes: 0, at: at(12, 13).addingTimeInterval(120))
+        let day = [third, again, first].reduce([NetworkVisit]()) { NetworkLedger.adding($1, to: $0, calendar: Self.calendar) }
+        #expect(day.count == 1 && day.first?.requests == 3, "one day's lookups are one line")
+        #expect(day.first.map(NetworkLedger.title) == "Looked up 3 place names", "the owner's mockup: Looked up 3 place names")
+        let nextDay = NetworkLedger.adding(NetworkVisit(host: "Apple", purpose: NetworkLedger.placeNames, requests: 1, bytes: 0, at: at(12, 14)),
+                                           to: day, calendar: Self.calendar)
+        #expect(nextDay.count == 2, "another day starts a new line")
+        #expect(nextDay.first.map(NetworkLedger.title) == "Looked up 1 place name", "one name, said once")
+        let download = NetworkVisit(host: "overpass-api.de", purpose: "Speed-limit packs", requests: 12, bytes: 12_000_000, at: at(12, 14), title: "Downloaded speed limits near Tampa")
+        let both = NetworkLedger.adding(download, to: NetworkLedger.adding(download, to: [], calendar: Self.calendar), calendar: Self.calendar)
+        #expect(both.count == 2, "each download is its own line")
+        #expect(NetworkLedger.line(download) == "12 requests to overpass-api.de · 12 MB", "requests, host and size, as in the mockup")
+        #expect(NetworkLedger.line(first) == "1 request to Apple", "no size when nothing was downloaded")
+    }
 }
