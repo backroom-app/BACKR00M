@@ -567,7 +567,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
 - CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`

@@ -1817,8 +1817,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:840`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:767`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:847`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:774`
 - SocialSong: `Views/Social/SocialSample.swift:39`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
@@ -2292,11 +2292,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
 - SocialPlay: `Views/Social/SocialSample.swift:120`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
@@ -2383,7 +2383,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:757`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### minimized (2 types)
@@ -2559,7 +2559,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### placeSubviews (3 types)
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:106`
-- SocialFlow: `Views/Social/SocialProfile.swift:916`
+- SocialFlow: `Views/Social/SocialProfile.swift:923`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:51`
 
 ### plain (3 types)
@@ -2672,7 +2672,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AMRFileListDump: `App/BackroomApp.swift:307`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
 - CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
@@ -2766,7 +2766,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sizeThatFits (3 types)
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:98`
-- SocialFlow: `Views/Social/SocialProfile.swift:908`
+- SocialFlow: `Views/Social/SocialProfile.swift:915`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:47`
 
 ### skipGate (5 types)
