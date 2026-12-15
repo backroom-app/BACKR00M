@@ -162,6 +162,10 @@ final class PlaybackCoordinator: ObservableObject {
             .receive(on: Work.main)
             .sink { [weak self] note in self?.handleInterruption(note) }
             .store(in: &settingsBag)
+        NotificationCenter.default.publisher(for: AVAudioSession.routeChangeNotification)
+            .receive(on: Work.main)
+            .sink { [weak self] note in self?.handleRouteChange(note) }
+            .store(in: &settingsBag)
     }
 
     private var waitingForNetwork = false
@@ -177,9 +181,14 @@ final class PlaybackCoordinator: ObservableObject {
     }
 
     func reportPlayFailure(_ error: Error, for track: MediaItem) {
-        guard let report = PlainReason.report(error, provider: sourceName(for: track), online: NetworkPath.isOnline) else { return }
+        let fromModule = track.source.isStream && !track.isTrackerStream
+        guard let report = PlainReason.report(error, provider: sourceName(for: track), online: NetworkPath.isOnline, fromModule: fromModule) else { return }
         if report.waitsForNetwork { waitingForNetwork = true }
-        Toast.show(report.notice)
+        Toast.show(report.notice, action: report.opensModules ? Self.openModules : nil)
+    }
+
+    private static let openModules = Toast.Action(title: "Modules") {
+        HostedSheet.present(ModulesView().fittedSheetHeights())
     }
 
     private func sourceName(for track: MediaItem) -> String? {
@@ -191,7 +200,8 @@ final class PlaybackCoordinator: ObservableObject {
         case .createTrack:
             return "Create"
         case .catalogTrack:
-            return "The music source"
+            if track.isTrackerStream { return "The tracker" }
+            return ModuleRegistry.shared.playbackSource?.name ?? "The music source"
         }
     }
 
@@ -219,6 +229,37 @@ final class PlaybackCoordinator: ObservableObject {
             setPlaying(true)
         @unknown default:
             break
+        }
+    }
+
+    private func handleRouteChange(_ note: Notification) {
+        guard let raw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              AVAudioSession.RouteChangeReason(rawValue: raw) == .oldDeviceUnavailable, isPlaying else { return }
+        pause()
+    }
+
+    private var stall = StallWatch()
+
+    private func followStall(_ player: AVPlayer, engine: PlaybackRules.Engine) {
+        guard overlap == nil, let item = player.currentItem, let track = currentTrack else {
+            stall = StallWatch()
+            return
+        }
+        let playhead = player.currentTime().seconds
+        let atEnd = item.status == .failed || (duration > 0 && playhead >= duration - 0.5)
+        let wants = !pausedByUser && resolvingPlay == nil && !currentTrackMissing && !scrubbing
+        switch stall.step(engine: engine, wantsToPlay: wants, buffered: item.isPlaybackLikelyToKeepUp,
+                          atEnd: atEnd, now: CFAbsoluteTimeGetCurrent()) {
+        case .none, .wait:
+            break
+        case .retry:
+            TouchLog.log("stall retry \(stall.tries) at \(Int(playhead))s")
+            player.playImmediately(atRate: playbackRate)
+        case .giveUp:
+            TouchLog.log("stall gave up at \(Int(playhead))s")
+            streamGaveUp?(track)
+            dropEngine()
+            reportPlayFailure(StallError(), for: track)
         }
     }
 
@@ -798,12 +839,24 @@ final class PlaybackCoordinator: ObservableObject {
                 // instead of trusting whichever thread the notification rode in on.
                 Task { @MainActor in self?.trackDidFinish(item: item) }
             }
+        stall = StallWatch()
         Task {
             let seconds = (try? await item.asset.load(.duration).seconds) ?? 0
             if seconds.isFinite, seconds > 0, item === self.currentPlayerItem { self.duration = seconds }
         }
+        lengthWatch = item.publisher(for: \.duration)
+            .receive(on: Work.main)
+            .sink { [weak self, weak item] length in
+                guard let self, let item, item === self.currentPlayerItem else { return }
+                let seconds = length.seconds
+                guard seconds.isFinite, seconds > 0, abs(seconds - self.duration) > 0.5 else { return }
+                self.duration = seconds
+                self.updateNowPlayingInfo(rate: self.shownRate, force: true)
+            }
         return (player, item)
     }
+
+    private var lengthWatch: AnyCancellable?
 
     private func startAttached(_ player: AVPlayer, at start: TimeInterval) async {
         if start > 0 {
@@ -988,7 +1041,7 @@ final class PlaybackCoordinator: ObservableObject {
         listen.jumped(to: clamped)
         pendingSeekTarget = clamped
         seekIssuedAt = Date()
-        updateNowPlayingInfo(rate: player.rate)
+        updateNowPlayingInfo(rate: shownRate)
     }
 
     func scrubLive(to time: TimeInterval) {
@@ -1326,8 +1379,9 @@ final class PlaybackCoordinator: ObservableObject {
         case .paused: engine = .paused
         @unknown default: engine = .paused
         }
+        followStall(player, engine: engine)
         let playing = PlaybackRules.showsPlaying(engine: engine,
-                                                 starting: resolvingPlay != nil || loadingTrackID != nil,
+                                                 starting: resolvingPlay != nil || loadingTrackID != nil || stall.isStalled,
                                                  pausedByUser: pausedByUser)
         if playing != isPlaying { isPlaying = playing }
         if let tapAt = timingTapAt, player.timeControlStatus != .playing {
@@ -1369,7 +1423,7 @@ final class PlaybackCoordinator: ObservableObject {
         let playhead = player.currentTime().seconds
         if isPlaying || playhead != clock.time { clock.time = playhead }
         if isPlaying {
-            updateNowPlayingInfo(rate: player.rate)
+            updateNowPlayingInfo(rate: shownRate)
         }
 
         if isPlaying {
@@ -1418,8 +1472,10 @@ final class PlaybackCoordinator: ObservableObject {
 
     func republishNowPlaying() {
         guard currentTrack != nil else { return }
-        updateNowPlayingInfo(rate: avPlayer?.rate ?? 0, force: true)
+        updateNowPlayingInfo(rate: shownRate, force: true)
     }
+
+    private var shownRate: Float { isPlaying ? playbackRate : 0 }
 
     private var lastNPushSecond = -1
     private var lastNPushTrackID: String?

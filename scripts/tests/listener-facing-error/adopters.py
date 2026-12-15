@@ -5,6 +5,10 @@ ALLOWED = {
     ("Core/Playback/PlainReason.swift", "protocol ListenerFacingError: Error {}"): "the protocol",
     ("Core/Playback/PlainReason.swift", 'if error is ListenerFacingError { return Notice.error(error) ?? "Something went wrong while loading the song." }'): "PlainReason.playFailure shows such an error's own words",
     ("Backend/Playback/PlaybackCoordinator.swift", "struct PlaybackError: LocalizedError, Equatable, ListenerFacingError {"): "the player's own failures, written for the listener",
+    ("Backend/Modules/ModuleEngine.swift", "enum ModuleError: LocalizedError, ListenerFacingError {"): "a module's failure, named with its cause (owner #44: the error names the module and the cause)",
+    ("Backend/Playback/PlayedSources.swift", "extension PlaybackResolver.ResolveError: ListenerFacingError {}"): "no full-length source or match, written for the listener (owner #44)",
+    ("Core/Playback/PlayedSource.swift", "struct PreviewRefused: ListenerFacingError, LocalizedError {"): "only a 30-second preview exists, which is never played (owner #45)",
+    ("Core/Playback/StallWatch.swift", "struct StallError: ListenerFacingError, LocalizedError {"): "the song stopped loading and recovery gave up (owner #46)",
 }
 
 
