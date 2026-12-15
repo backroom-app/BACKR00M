@@ -886,7 +886,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
 - OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:27`
 - RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
 - ScrobbleItem: `Core/Models/MusicModels.swift:181`
@@ -1034,12 +1034,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesFile: `Core/Library/FavoritesFile.swift:9`
 - PinnedTile: `Views/Library/LibraryHome.swift:324`
 
-### failed (6 types)
+### failed (7 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
+- PushDevices: `Backend/Support/PushDevices.swift:36`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
@@ -1304,7 +1305,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
 - StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
 - TipCard: `Views/Onboarding/Tips.swift:183`
-- TourStep: `Views/Onboarding/Tour.swift:34`
+- TourStep: `Views/Onboarding/Tour.swift:41`
 - TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
 
 ### modified (2 types)
@@ -1476,7 +1477,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:864`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1636,7 +1637,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
 - HomePage.TopButton: `Core/Library/HomePage.swift:30`
-- TourStep: `Views/Onboarding/Tour.swift:32`
+- TourStep: `Views/Onboarding/Tour.swift:39`
 
 ### tapped (3 types)
 
@@ -1677,7 +1678,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:508`
+- CreateService: `Backend/Create/CreateService.swift:510`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
