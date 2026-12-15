@@ -191,9 +191,9 @@ Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnve
 - `func toggleCrossfade()` (Backend/Playback/PlaybackCoordinator.swift:1294)
 - `func setRepeatMode(_ mode: RepeatMode)` (Backend/Playback/PlaybackCoordinator.swift:1299)
 - `func republishNowPlaying()` (Backend/Playback/PlaybackCoordinator.swift:1473)
-- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1517)
-- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1518)
-- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1520)
+- `static let animated3x4Key` (Backend/Playback/PlaybackCoordinator.swift:1519)
+- `static let animated1x1Key` (Backend/Playback/PlaybackCoordinator.swift:1520)
+- `static var preferredAnimatedArtworkKey: String?` (Backend/Playback/PlaybackCoordinator.swift:1522)
 
 ### PlaybackCoordinator.PlaybackError (struct)
 
