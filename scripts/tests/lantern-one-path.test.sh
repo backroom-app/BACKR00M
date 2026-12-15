@@ -117,6 +117,11 @@ func blocks() {
     /* import StoreKit is not used here */
     let w = 1
 }
+func gated() {
+    guard Lantern.allows(.extras) else { return }
+    let open = true
+    show(open)
+}
 EOF
 print -r -- 'let premium = "Apple port"' > $app/Views/MCUI/Port.swift
 print -r -- 'let isPaid = true' > $app/Views/Settings/Chroma/Port.swift
@@ -267,6 +272,9 @@ bad $app/Views/Bad.swift $'func load() {\n    switch Lantern.allows(.extras) {\n
 bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) {\n        Task { @MainActor in self.on = true }\n    }\n}' "an allowed answer kept inside a Task closure in an if Lantern.allows block" $k_assigned
 bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) {\n        DispatchQueue.main.async {\n            unlocked = true\n        }\n    }\n}' "an allowed answer kept inside a closure on the next lines of an if Lantern.allows block" $k_assigned
 bad $app/Views/Bad.swift $'func load() {\n    if Lantern.allows(.extras) {\n        withAnimation { on.toggle() }\n    }\n}' "an allowed answer kept by toggle() inside withAnimation in an if Lantern.allows block" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    guard Lantern.allows(.extras) else { return }\n    unlocked = true\n}' "an allowed answer kept on the line after guard Lantern.allows" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    guard ready, Lantern.allows(.extras) else {\n        return\n    }\n    show()\n    self.on = true\n}' "an allowed answer kept two lines after a guard Lantern.allows whose else spans lines" $k_assigned
+bad $app/Views/Bad.swift $'func load() {\n    guard Lantern.allows(.extras) else { return }\n    Task { model.on.toggle() }\n}' "an allowed answer kept by toggle() in a closure after guard Lantern.allows" $k_assigned
 bad $app/Views/Bad.swift $'func load() {\n    seen.append(Lantern.allows(.extras))\n}' "an allowed answer appended to a list" $k_assigned
 bad $app/Views/Bad.swift $'func load() {\n    flags.insert(Lantern.allows(.extras), at: 0)\n}' "an allowed answer inserted into a list" $k_assigned
 bad $app/Views/Bad.swift $'func load() {\n    let (on, x) = (Lantern.allows(.extras), 1)\n    Saved.flag = on\n}' "a tuple local holding the answer copied into a static" $k_assigned
