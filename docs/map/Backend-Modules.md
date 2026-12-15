@@ -409,7 +409,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
-- UIImage: `Views/Shared/HandIcons.swift:94`, `Views/Shared/HandIcons.swift:99`
+- UIImage: `Views/Shared/HandIcons.swift:96`, `Views/Shared/HandIcons.swift:101`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
 ### info (3 types)

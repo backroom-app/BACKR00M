@@ -450,7 +450,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### asset (2 types)
 
-- HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:10`
+- HandIcons: `Views/Shared/HandIcons.swift:5`, `Views/Shared/HandIcons.swift:11`
 - PlaybackCoordinator.Preloaded: `Backend/Playback/PlaybackCoordinator.swift:80`
 
 ### at (12 types)
