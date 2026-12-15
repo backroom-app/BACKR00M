@@ -812,11 +812,7 @@ final class OfflineDownloadManager: ObservableObject {
             try? FileManager.default.removeItem(at: r.savedURL)
             forgetDownload(remoteID: r.item.id)
         }
-        DatabaseStore.mutate { entries in
-            entries = applyingBatchWrites(to: entries, repairs: repairs, retiredIDs: retiredIDs,
-                                          overrides: reapplyingTagEdits ? DatabaseStore.loadTagOverrides() : nil,
-                                          isCancelled: isRemovedFromLibrary)
-        }
+        LibraryState.shared.writeDownloadRows(repairs, retiring: retiredIDs, reapplyingTagEdits: reapplyingTagEdits)
         #if DEBUG
         TouchLog.log("database batch flush \(repairs.count) repairs + \(retiredIDs.count) retires in \(Int((CFAbsoluteTimeGetCurrent() - t0) * 1000))ms")
         #endif

@@ -1317,7 +1317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:566`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -1617,7 +1617,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:235`
 - NetworkLedger: `Core/History/NetworkLedger.swift:20`
 
 ### kind (23 types)
@@ -1894,7 +1894,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerProfile: `Core/Import/ImportBatch.swift:54`
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:134`
 - LibraryOperation: `Core/History/HistoryModels.swift:96`
-- LibraryState: `Backend/State/LibraryState.swift:278`
+- LibraryState: `Backend/State/LibraryState.swift:244`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:10`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:15`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:31`
@@ -1947,7 +1947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropRenderer: `Views/NowPlaying/BackdropEngine.swift:54`
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
 - BackroomToggles: `Views/MCUIHost/BackroomAccessories.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:281`
+- LibraryState: `Backend/State/LibraryState.swift:247`
 - ListeningSession: `Core/History/ListeningSession.swift:35`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:97`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:88`
@@ -2108,7 +2108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
@@ -2276,7 +2276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:323`
+- LibraryState: `Backend/State/LibraryState.swift:289`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`
@@ -2295,10 +2295,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
 - CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
-- LibraryDuplicatePairs: `Backend/State/LibraryFiles.swift:37`
-- LibraryFiles: `Backend/State/LibraryFiles.swift:30`
+- LibraryDuplicatePairs: `Backend/State/LibraryFiles.swift:39`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:32`
 - LibraryMonth: `Core/History/HistoryModels.swift:135`
-- LibraryState: `Backend/State/LibraryState.swift:270`
+- LibraryState: `Backend/State/LibraryState.swift:236`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`

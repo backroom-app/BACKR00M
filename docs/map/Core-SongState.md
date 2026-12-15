@@ -118,8 +118,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:841`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:86`
+- LibraryState: `Backend/State/LibraryState.swift:815`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
 
@@ -143,7 +143,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
-- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:414`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:404`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
 - DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
@@ -160,7 +160,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### favorites (7 types)
 
 - LibraryHomeShelves: `Core/Library/LibraryPinList.swift:105`
-- LibraryState: `Backend/State/LibraryState.swift:274`
+- LibraryState: `Backend/State/LibraryState.swift:240`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:540`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:13`
 - SocialProfile: `Views/Social/SocialSample.swift:138`
@@ -169,7 +169,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isFavorite (2 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:335`
+- LibraryState: `Backend/State/LibraryState.swift:301`
 - SongShown: `Core/SongState/SongState.swift:44`
 
 ### length (5 types)
@@ -221,7 +221,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
-- LibraryState: `Backend/State/LibraryState.swift:357`
+- LibraryState: `Backend/State/LibraryState.swift:323`
 - SongShown.State: `Core/SongState/SongState.swift:26`
 
 ### number (3 types)

@@ -109,7 +109,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:58`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:68`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:5`
-- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:41`
+- VersionDuplicates: `Core/Albums/VersionDuplicates.swift:43`
 
 ### refuseMatches (2 types)
 
@@ -144,7 +144,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
-- LibraryState: `Backend/State/LibraryState.swift:315`
+- LibraryState: `Backend/State/LibraryState.swift:281`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
 - RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`

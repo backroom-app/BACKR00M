@@ -678,7 +678,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistoryStore: `Backend/History/HistoryStore.swift:33`
 - LibraryFiles: `Backend/State/LibraryFiles.swift:11`
-- LibraryState: `Backend/State/LibraryState.swift:813`
+- LibraryState: `Backend/State/LibraryState.swift:779`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:32`
 
 ### isSame (3 types)
@@ -822,7 +822,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### operation (4 types)
@@ -956,7 +956,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### renamed (3 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:273`
+- LibraryState: `Backend/State/LibraryState.swift:239`
 - SongComment: `Views/NowPlaying/SongComments.swift:23`
 - VersionComparison: `Backend/History/PlaylistDiff.swift:70`
 
@@ -1103,7 +1103,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySchema: `Core/History/HistoryModels.swift:4`
 - LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:4`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:14`
-- LibraryState: `Backend/State/LibraryState.swift:323`
+- LibraryState: `Backend/State/LibraryState.swift:289`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:24`
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:15`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:37`

@@ -42,6 +42,17 @@ struct SongShownTests {
         #expect(AlbumDownloadSummary.phase(songs.map(\.download)) == .downloading, "the album shows progress while one song runs")
     }
 
+    @Test func listKeepsEachSongsDownloadAnswerWhateverElseItShows() {
+        let items = [catalog("1"), file("/gone.m4a"), catalog("3", explicit: true), file("/here.m4a")]
+        let answers: [String: TrackDownloadStatus] = ["1": .offline, "local./gone.m4a": .offline, "3": .downloading(0.5), "local./here.m4a": .offline]
+        let list = SongShown.list(items, download: { answers[$0.id]! }, audioGone: { $0.id == "local./gone.m4a" },
+                                  inLibrary: { _ in true }, isFavorite: { _ in true }, playsClean: { _ in true },
+                                  copies: ["1": [.init(sourceID: "9", albumTitle: "Other")]],
+                                  nowPlaying: .init(id: "3", showsPlaying: true), loadingID: "1")
+        #expect(list.map(\.download) == items.map { answers[$0.id]! },
+                "a shown song's download is the download answer as given, so the album's download button reads AlbumDownloads.statuses alone")
+    }
+
     @Test func cancelledMidwayGoesBackToTheArrow() {
         let song = shown(catalog("1"), job: nil)
         #expect(song.download == .notDownloaded, "a cancelled download clears its job and shows the arrow")

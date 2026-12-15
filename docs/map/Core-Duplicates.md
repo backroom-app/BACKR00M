@@ -78,8 +78,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
-- LibraryFiles: `Backend/State/LibraryFiles.swift:19`
-- LibraryState: `Backend/State/LibraryState.swift:863`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:21`
+- LibraryState: `Backend/State/LibraryState.swift:837`
 
 ### archiveCount (2 types)
 
@@ -89,7 +89,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archived (2 types)
 
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:80`
-- LibraryFiles: `Backend/State/LibraryFiles.swift:22`
+- LibraryFiles: `Backend/State/LibraryFiles.swift:24`
 
 ### automatic (3 types)
 
@@ -131,7 +131,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### current (18 types)
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
-- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
+- ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:566`
 - CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
@@ -163,7 +163,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:77`
 - DuplicateFinder: `Core/Duplicates/DuplicateFinder.swift:57`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:87`
 
 ### ids (5 types)
 
@@ -200,7 +200,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
-- LibraryState: `Backend/State/LibraryState.swift:269`
+- LibraryState: `Backend/State/LibraryState.swift:235`
 - NetworkLedger: `Core/History/NetworkLedger.swift:20`
 
 ### next (10 types)

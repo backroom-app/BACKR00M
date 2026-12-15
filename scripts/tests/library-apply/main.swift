@@ -478,6 +478,8 @@ final class FileCalls: @unchecked Sendable {
     var dropped = 0
     var droppedBeforeRescan = -1
     var heard = 0
+    var discCovers: [String] = []
+    var downloadRows: [String] = []
 }
 
 @MainActor func runFiles() async {
@@ -490,6 +492,8 @@ final class FileCalls: @unchecked Sendable {
         },
         soundVerdicts: { calls.heard },
         dropFileRows: { calls.dropped += 1; calls.droppedBeforeRescan = calls.rescans },
+        discCover: { album, disc, contentID in calls.discCovers.append("\(album) \(disc) \(contentID ?? "none")") },
+        downloadRows: { repairs, retired, reapplying in calls.downloadRows.append("\(repairs.count) \(retired.sorted()) \(reapplying)") },
         duplicatePairs: { LibraryDuplicatePairs(versions: [], unchecked: []) },
         archive: { songs in
             calls.archived += songs.map(\.id)
@@ -598,6 +602,13 @@ final class FileCalls: @unchecked Sendable {
     await state.reloadLibrary()
     expect(calls.dropped == 1 && calls.droppedBeforeRescan == 2 && calls.rescans == 3,
            "Reload Library drops the file rows, then runs the one rescan before it returns: \(calls.dropped) \(calls.droppedBeforeRescan) \(calls.rescans)")
+    await state.chooseDiscCover(album: "one\0artist", disc: 2, contentID: "cover-b")
+    await state.chooseDiscCover(album: "one\0artist", disc: 1, contentID: nil)
+    expect(calls.discCovers == ["one\0artist 2 cover-b", "one\0artist 1 none"],
+           "a disc cover choice is written only through the door's disc cover pass, in order: \(calls.discCovers)")
+    state.writeDownloadRows([], retiring: ["s2", "s1"], reapplyingTagEdits: true)
+    expect(calls.downloadRows == ["0 [\"s1\", \"s2\"] true"],
+           "downloaded rows are written only through the door's download row pass: \(calls.downloadRows)")
 
     state.apply(.albums([one, two]))
     let cover = URL(fileURLWithPath: "/Artwork/apple.jpg")
@@ -727,7 +738,7 @@ final class ArchiveCalls: @unchecked Sendable {
                           artworkURL: nil, source: .localFile(fileURL: URL(fileURLWithPath: "/Archive/b.m4a")))
     let files = LibraryFiles.unused.rescanning { calls.rescans += 1 }
     let doors = LibraryFiles(
-        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, soundVerdicts: files.soundVerdicts, dropFileRows: files.dropFileRows, duplicatePairs: files.duplicatePairs,
+        isLoaded: files.isLoaded, isScanning: files.isScanning, loaded: files.loaded, rescan: files.rescan, sameRecordings: files.sameRecordings, soundVerdicts: files.soundVerdicts, dropFileRows: files.dropFileRows, discCover: files.discCover, downloadRows: files.downloadRows, duplicatePairs: files.duplicatePairs,
         archive: files.archive, replaceAudio: files.replaceAudio, catalogCover: files.catalogCover,
         archived: { [newest] },
         archivedInfo: { file in

@@ -271,11 +271,6 @@ extension Covers {
         ArtworkStore.albumViewDiscs()
     }
 
-    @discardableResult
-    nonisolated static func chooseDiscCover(album: String, disc: Int, contentID: String?) -> Bool {
-        ArtworkStore.chooseDiscArtwork(albumKey: album, disc: disc, contentID: contentID)
-    }
-
     nonisolated static func setAlbumViewDisc(album: String, disc: Int) {
         ArtworkStore.setAlbumViewDisc(albumKey: album, disc: disc)
     }
