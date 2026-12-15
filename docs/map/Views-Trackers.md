@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (14), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
+Uses types from: Core-Shared (14), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), Views-Album (3), App (2), Backend-Playback (2), Core-Models (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
 
 Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
 
@@ -20,7 +20,7 @@ Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backe
 
 Declared: `Views/Trackers/ArtistCatalogView.swift:12`
 
-Used by 3 files: `Views/Trackers/ArtistCatalogRegroup.swift` 15, `Views/Trackers/HomeExploreView.swift` 1, `Views/Trackers/TrackerSongs.swift` 2
+Used by 3 files: `Views/Trackers/ArtistCatalogRegroup.swift` 15, `Views/Trackers/HomeExploreView.swift` 2, `Views/Trackers/TrackerSongs.swift` 2
 
 Uses: AlbumDownloads, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
@@ -152,9 +152,9 @@ Declared: `Views/Trackers/HomeExploreView.swift:14`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, SettingsTopBarButton, TileGrid, TileGridView, TrailingSwipeMarker.View
+Uses: AlbumZoomGrid, ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, SettingsTopBarButton, TileGrid, TileGridView, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Trackers/HomeExploreView.swift:33)
+- `var body: some View` (Views/Trackers/HomeExploreView.swift:35)
 
 ### SelectionMark (struct)
 

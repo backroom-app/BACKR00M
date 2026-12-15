@@ -4,7 +4,7 @@ Folder `Backroom/Views/Settings`: 11 files, 23 types, 70 members (not private). 
 
 Uses types from: Views-Shared (34), Core-Shared (33), Backend-Search (11), Backend-Import (8), Core-Import (8), Views-Album (6), Backend-Create (5), Backend-Modules (5), Backend-Settings (5), Backend-State (4), Backend-AudioFiles (3), Backend-Library (3), Backend-Work (3), Core-Models (3), Debug (3), Backend-Artwork (2), Backend-LastFM (2), Backend-Playback (2), App (1), Backend-History (1), Core-Library (1), Views-Create (1), Views-Social (1).
 
-Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Stats (1), Views-Trackers (1).
+Its types are used from: Views-QueueTab (4), Views-Library (3), Debug (2), Views-Album (2), Views-Onboarding (2), Backend-Library (1), Views-Create (1), Views-Stats (1), Views-Trackers (1).
 
 ## Files
 
@@ -46,7 +46,7 @@ Uses: ArtworkView, Covers, Design, Design.List, Design.Space, MediaLibrary, ModS
 
 Declared: `Views/Settings/BackendSettingsView.swift:423`
 
-Used by 1 files: `Views/Library/LibraryView.swift` 1
+Used by 2 files: `Views/Create/CreateView.swift` 1, `Views/Library/LibraryView.swift` 1
 
 Uses: AccountStorage, AvatarImage, BackendSettingsView, BuildStamp, ClipRelease.Link, CornersView, Covers, CreateService, CreateView, Design, Design.Space, DestructiveButton, ErrorNotice, FreezeLogSections, ImportLibrarySheet, InitialLetter, InitialPicture, LastFMClient, LastFMSettings, LegalListView, LibraryState, ListActionSection, ModSettings, ModulesScreen, MusicBackend, OwnAvatar, PictureCardLook, RoadmapView, RowChevron, ScreenPictureSections, SearchService.Section, SessionPlaceFinder, SettingRow, SocialFriends, SocialFriends.Person, SocialSettingsSections, SpotifyClient, SpotifySettings, TrailingSwipeMarker.View
 
