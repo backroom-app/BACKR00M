@@ -31,6 +31,7 @@ struct SocialView: View {
 
     var body: some View {
         SwipePager(count: 2, page: shownPage, axis: .vertical, onProgress: { progress in
+            SocialSwipeMeter.shared.saw(progress.neighbor)
             PageTitleSwipe.library.crossfade(to: progress.neighbor.map { $0 == 0 ? "Inbox" : HomePage.social.title },
                                              progress.fraction)
         }) { index in
@@ -49,6 +50,21 @@ struct SocialView: View {
 
     private var shownPage: Binding<Int> {
         Binding(get: { inbox.open ? 0 : 1 }, set: { inbox.set($0 == 0, animated: false) })
+    }
+}
+
+@MainActor
+private final class SocialSwipeMeter {
+    static let shared = SocialSwipeMeter()
+    private var neighbor: Int?
+
+    func saw(_ now: Int?) {
+        switch SwipeMeasure.step(was: neighbor, now: now) {
+        case .start: FrameHitchMeter.shared.start(label: "social inbox swipe")
+        case .finish: FrameHitchMeter.shared.finish()
+        case .none: break
+        }
+        neighbor = now
     }
 }
 
