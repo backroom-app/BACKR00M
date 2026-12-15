@@ -433,7 +433,7 @@ struct RadioView: View {
     /// four in one row.
     private func overviewHeader(_ summary: StatsSummary) -> some View {
         StatNumberRow(numbers: [("\(summary.totalStreams)", "Listens"), ("\(summary.uniqueArtists)", "Artists"),
-                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")])
+                                ("\(summary.uniqueAlbums)", "Albums"), ("\(summary.uniqueSongs)", "Tracks")], big: true)
             .padding(.horizontal, Design.Page.side)
     }
 
