@@ -388,7 +388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingRow: `Views/Settings/SettingRow.swift:6`
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
-- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TileGridView: `Views/Shared/StatsLook.swift:147`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### duration (13 types)
@@ -592,10 +592,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
-### sign (2 types)
+### sign (4 types)
 
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
 - SocialRecap: `Views/Social/SocialSample.swift:80`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### snapshot (4 types)
 
@@ -632,9 +634,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- GridTile: `Views/Shared/StatsLook.swift:155`
+- GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`

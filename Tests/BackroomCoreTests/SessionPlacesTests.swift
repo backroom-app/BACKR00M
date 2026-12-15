@@ -70,11 +70,11 @@ struct SessionPlacesTests {
         var child = ListeningSession(id: UUID(), parent: parentSession.id, startedAt: start.addingTimeInterval(7200),
                                      endedAt: start.addingTimeInterval(8000), heard: 700)
         child.startPlace = SessionPlace(name: "Shibuya", at: start.addingTimeInterval(7200))
-        let line = HistoryText.continued(header(child), parent: header(parentSession), places: true) ?? ""
-        #expect(line.hasPrefix("Resumed from Williamsburg, ") == true, "a resumed session names the place of the one it came from")
+        let line = HistoryText.continued(header(child), parent: header(parentSession)) ?? ""
+        #expect(line == "Continued from \(HistoryText.shortDay(start)).", "a continued session names the date it came from; places have their own line")
         let listing = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
                                            key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil, places: true))
-        #expect(listing.continued[child.id.uuidString]?.hasPrefix("Resumed from Williamsburg, ") == true, "the session list follows the place switch")
+        #expect(listing.continued[child.id.uuidString] == line, "the session list shows the same continued line")
         #expect(listing.titles[child.id.uuidString] == HistoryText.day(start.addingTimeInterval(7200)), "the session list titles a session by its date, also with places on (the place gets its own line)")
         #expect(listing.places[child.id.uuidString] == "Shibuya", "with places on, the session's place shows on its own line, next to a location icon (owner, Dec 14)")
         let off = PlaySessions.listing([Heard(playedAt: start.addingTimeInterval(7500))], headers: [header(parentSession), header(child)],
