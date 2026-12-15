@@ -5,6 +5,11 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 - [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): fixed in code (75a30976). Builds now write the commit and time after the app's info file is made, and `sign-install.sh` refuses an install without them. Owner to check the label after the next install.
 
+## Next round: comments (owner approved Dec 15)
+- [ ] Swipe between versions (recordings) of the song while comments are open; the comment list stays, only the waveform, timestamps and version filter change.
+- [ ] Grouped comment notifications for replies, mentions and likes ("Maya and 199 others liked your comment"), not one alert each.
+- [ ] "Community match found" picker: when comments open on a song the server can't match for sure, show Strong / Possible match rows (version, length, comment count) with Link Recording and None of these match; only then or in the import report, never on every import.
+
 ## Next round after the Dec 15 fix build: split big files (owner, Dec 15)
 - [ ] Break up every Swift file over 1,000 lines except Views/MCUI (Apple Now Playing port, left as is): AlbumDetailView (1980), PopupTransition (1653), NowPlayingView (1633), BackdropEngine (1618), PlaybackCoordinator (1540), SearchView (1493), OnlineArtistView (1209), SharedGlassController (1160). Split by feature into smaller files, no behaviour change; gate and Linux tests must pass unchanged before and after. Start only after the 7 fix branches are merged and the IPA is built (they edit these files).
   - Split well: one feature or type per file, named for what it holds (e.g. AlbumDetailView+Header.swift), each under ~400 lines, related pieces stay together; no grab-bag "Helpers"/"Misc" files.
