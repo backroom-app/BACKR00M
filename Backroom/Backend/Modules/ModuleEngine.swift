@@ -762,7 +762,7 @@ final class ModuleEngine {
     }
 }
 
-enum ModuleError: LocalizedError {
+enum ModuleError: LocalizedError, ListenerFacingError {
     case notInstalled(String)
     case loadFailed(String)
     case callFailed(String)
@@ -773,7 +773,7 @@ enum ModuleError: LocalizedError {
         switch self {
         case .notInstalled(let id): "Module \(id) isn't installed."
         case .loadFailed(let message): message
-        case .callFailed(let message): "Module call failed: \(message)"
+        case .callFailed(let message): "It answered with an error: \(message)"
         case .methodMissing(let name): "Module doesn't implement \(name)."
         case .noStream(let message): message
         }

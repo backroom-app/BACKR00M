@@ -1527,7 +1527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:40`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -1834,34 +1834,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - UserPlaylist: `Core/Library/UserPlaylist.swift:6`
 - YouTubeMusicLibrary.Page: `Core/Import/WebSession/YouTubeMusicLibrary.swift:10`
 
-### label (25 types)
-
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:654`
-- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
-- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
-- AlbumSort: `Core/Library/AlbumOrder.swift:11`
-- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
-- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
-- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
-- FriendSymbol: `Views/Social/SocialProfile.swift:14`
-- HomePage.TopButton: `Core/Library/HomePage.swift:20`
-- ImageSource: `Backend/Artwork/ImageStore.swift:14`
-- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
-- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
-- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
-- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
-- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:536`
-- OperationSummary: `Core/History/HistoryModels.swift:84`
-- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
-- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
-- SocialIconButton: `Views/Social/SocialProfile.swift:39`
-- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
-- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
-- StatNumber: `Views/Shared/StatsLook.swift:5`
-- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
-- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
-- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
-
 ### left (3 types)
 
 - ArtworkLimits.MotionReads: `Core/Artwork/ArtworkLimits.swift:81`
@@ -1873,7 +1845,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -2061,7 +2033,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pause (2 types)
 
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:9`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:959`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1012`
 
 ### pending (4 types)
 
@@ -2190,7 +2162,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1210`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1263`
 
 ### retire (2 types)
 
@@ -2452,7 +2424,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
