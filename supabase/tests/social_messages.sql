@@ -127,8 +127,11 @@ begin
   exception when insufficient_privilege or check_violation then null;
   end;
   insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '😭', 'Good Luck, Babe!', 'Chappell Roan');
+  insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '🚫', 'Good Luck, Babe!', 'Chappell Roan');
+  insert into public.messages (recipient, reaction, song_title, song_artist) values (b, '🤯', 'Good Luck, Babe!', 'Chappell Roan');
   execute 'reset role';
   update public.social_settings set who_can_message = 'friends' where user_id = b;
+  passed := array_append(passed, 'the app''s no stamp (🚫) and mind-blown stamp (🤯) are on the server''s reaction list'::text);
   passed := array_append(passed, 'Messages from nobody stops texts and free text in reactions, friends can still react to the song playing'::text);
 
   perform set_config('request.jwt.claims', json_build_object('sub', a, 'role', 'authenticated')::text, true);
