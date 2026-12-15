@@ -105,8 +105,12 @@ struct HistoryMapView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 TopBarMenu(systemName: "ellipsis.circle", label: "Map Options") {
-                    Button("Download Speed Limits Here", icon: "arrow.down.circle") { downloadShownArea() }
-                    Button("Network Activity", icon: "arrow.up.arrow.down") { showActivity = true }
+                    Button { downloadShownArea() } label: {
+                        Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)
+                    }
+                    Button { showActivity = true } label: {
+                        Label("Network Activity", menuIcon: "arrow.up.arrow.down")
+                    }
                 }
             }
         }

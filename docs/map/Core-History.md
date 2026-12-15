@@ -1049,17 +1049,17 @@ Uses: TrailFilter, TrailFix, TrailPoint
 
 ### TrailPoint (struct)
 
-Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:226`
+Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:230`
 
 Used by 5 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6, `Core/History/RoadLimits.swift` 1, `Core/History/Speeding.swift` 2
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let latitude: Double` (Core/History/TrailFilter.swift:4)
 - `let longitude: Double` (Core/History/TrailFilter.swift:5)
 - `let at: Date` (Core/History/TrailFilter.swift:6)
 - `var speed: Double?` (Core/History/TrailFilter.swift:7)
-- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:227)
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:231)
 
 ### TrailRGB (struct)
 

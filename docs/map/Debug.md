@@ -763,7 +763,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:188`
+- MapCameraClock: `Views/History/HistoryMapView.swift:192`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`

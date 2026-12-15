@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 9 files, 29 types, 104 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (49), Views-Shared (34), Core-Shared (23), Backend-History (20), Backend-Search (5), Core-Models (5), Backend-Settings (4), Backend-Work (4), Views-Album (4), Backend-Playback (3), Core-Library (2), Backend-Library (1), Backend-State (1), Core-Artwork (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (49), Views-Shared (34), Core-Shared (23), Backend-History (20), Backend-Search (5), Core-Models (5), Views-Album (5), Backend-Settings (4), Backend-Work (4), Backend-Playback (3), Core-Library (2), Backend-Library (1), Backend-State (1), Core-Artwork (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (4), Debug (1), Views-Library (1), Views-Settings (1).
 
@@ -107,7 +107,7 @@ Declared: `Views/History/HistoryMapView.swift:5`
 
 Used by 1 files: `Views/Stats/RadioView.swift` 1
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `var body: some View` (Views/History/HistoryMapView.swift:56)
 
@@ -117,7 +117,7 @@ Declared: `Views/History/HistoryMapView.swift:33`
 
 Used by: no other file.
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let id: String` (Views/History/HistoryMapView.swift:34)
 - `let coordinates: [CLLocationCoordinate2D]` (Views/History/HistoryMapView.swift:35)
@@ -270,13 +270,13 @@ Uses: ChangeCover, Design.List, HistoryOutcomeAlert, HistorySongLine, HistorySon
 
 ### MapCameraClock (class)
 
-Declared: `Views/History/HistoryMapView.swift:187`
+Declared: `Views/History/HistoryMapView.swift:191`
 
 Used by 1 files: `Views/History/HistoryMapPieces.swift` 1
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPaint, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
-- `var tick` (Views/History/HistoryMapView.swift:188)
+- `var tick` (Views/History/HistoryMapView.swift:192)
 
 ### NetworkActivityView (struct)
 
@@ -287,7 +287,7 @@ Used by 2 files: `Views/History/HistoryMapView.swift` 1, `Views/Settings/Backend
 Uses: ArtworkView, Design, Design.Corner, Design.List, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, MapBubble, MapBubblePlace, MapCameraClock, MapDay, MapScrub, MapScrub.Handle, MapSpan, MapTop, MapXY, NetworkActivity, NetworkLedger, NetworkVisit, Palette, PictureCard, PictureCardLook, RoadPacks, SearchService.Section, SongCover.Shown, Speeding, SpeedingMark, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/History/HistoryMapPieces.swift:241)
-- `static let recent` (Views/History/HistoryMapPieces.swift:289)
+- `static let recent` (Views/History/HistoryMapPieces.swift:290)
 
 ### PlaylistHistoryView (struct)
 
@@ -350,13 +350,13 @@ Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem,
 
 ### TrailPaint (enum)
 
-Declared: `Views/History/HistoryMapView.swift:192`
+Declared: `Views/History/HistoryMapView.swift:196`
 
 Used by: no other file.
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailPoint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
-- `static func color(for top: MapTop) async -> Color` (Views/History/HistoryMapView.swift:193)
+- `static func color(for top: MapTop) async -> Color` (Views/History/HistoryMapView.swift:197)
 
 ### UndoToasts (struct)
 
@@ -389,9 +389,9 @@ Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, Hist
 
 ### TrailPoint (from Core-History)
 
-Extended in: `Views/History/HistoryMapView.swift:226`
+Extended in: `Views/History/HistoryMapView.swift:230`
 
-- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:227)
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:231)
 
 ### View (a system type)
 
@@ -468,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:193`
+- TrailPaint: `Views/History/HistoryMapView.swift:197`
 
 ### count (19 types)
 
@@ -753,7 +753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Activity.Snapshot: `Backend/Support/WorkActivity.swift:70`
 - ActivityFeed: `Backend/Support/WorkActivity.swift:244`
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:16`
-- NetworkActivityView: `Views/History/HistoryMapPieces.swift:289`
+- NetworkActivityView: `Views/History/HistoryMapPieces.swift:290`
 
 ### removed (7 types)
 
@@ -814,7 +814,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tick (4 types)
 
-- MapCameraClock: `Views/History/HistoryMapView.swift:188`
+- MapCameraClock: `Views/History/HistoryMapView.swift:192`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:335`
 - PopupTransitionProgress: `Views/NowPlaying/PopupTransition+Tick.swift:25`
 - SheetSpike: `Debug/LaunchHooks.swift:499`

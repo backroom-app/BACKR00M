@@ -76,7 +76,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Tracker](Core-Tracker.md) | `Backroom/Core/Tracker` | 2 | 2 | 25 | TrackerRules, TrackerTakes |
 | [Core-Work](Core-Work.md) | `Backroom/Core/Work` | 3 | 6 | 11 | Debounce, NewestAnswer, NewestAnswerByKey, Retry |
 | [Debug](Debug.md) | `Backroom/Debug` | 16 | 27 | 121 | TouchLog, LaunchHooks, FrameHitchMeter, LastTouch, ScreenFacts, ScreenLaunch |
-| [Views-Album](Views-Album.md) | `Backroom/Views/Album` | 39 | 97 | 536 | ListActionSection, AlbumPresentation, AlbumDrawClock, AlbumMenuAction, AlbumZoomGrid, DownloadMenuSymbol |
+| [Views-Album](Views-Album.md) | `Backroom/Views/Album` | 39 | 97 | 536 | ListActionSection, AlbumPresentation, DownloadMenuSymbol, AlbumDrawClock, AlbumMenuAction, AlbumZoomGrid |
 | [Views-Artist](Views-Artist.md) | `Backroom/Views/Artist` | 13 | 14 | 97 | ArtistPhotoView, ArtistPageView, OnlineArtistView, ArtistSectionHeader, ArtistSectionStore, ArtistSectionsSheet |
 | [Views-Create](Views-Create.md) | `Backroom/Views/Create` | 2 | 3 | 5 | CreateView, ReportSheet, AppleSignInFlag |
 | [Views-History](Views-History.md) | `Backroom/Views/History` | 9 | 29 | 104 | HistorySongLine, HistorySongSection, HistoryOutcomeAlert, HistorySongRow, LibraryChangesView, NetworkActivityView |
@@ -267,7 +267,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `children` (2): DotMenuButton.Coordinator (`Views/NowPlaying/PlaybackMenuContent.swift:123`), SliderMenuBuilder (`Views/NowPlaying/PlaybackMenuContent.swift:295`)
 - `chunk` (2): HistoryStore (`Backend/History/HistoryStore.swift:188`), SessionCalendar (`Core/History/ListeningSession.swift:290`)
 - `code` (2): AppleStorefront (`Backend/Search/AppleStorefront.swift:4` +1), BackroomLink (`Core/Create/BackroomLink.swift:52`)
-- `color` (2): SongCommentAvatar (`Views/NowPlaying/SongCommentsViews.swift:142`), TrailPaint (`Views/History/HistoryMapView.swift:193`)
+- `color` (2): SongCommentAvatar (`Views/NowPlaying/SongCommentsViews.swift:142`), TrailPaint (`Views/History/HistoryMapView.swift:197`)
 - `compare` (2): CleanPrintCompare (`Core/Clean/CleanPrint.swift:96`), SoundMatch (`Backend/Albums/SoundMatch.swift:43`)
 - `configure` (2): AppTips (`Views/Onboarding/Tips.swift:221`), WebSessionImport (`Backend/Import/WebSessionImport/YouTubeMusicSession.swift:96`)
 - `continuations` (2): HistoryText (`Core/History/HistoryText.swift:64`), SessionCalendar (`Core/History/ListeningSession.swift:274`)
@@ -529,7 +529,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `pin` (4): LibraryPinnedEntry (`Views/Library/LibraryHome.swift:82`), LibraryPins (`Views/Library/LibraryPins.swift:49`), PinManageMenuItems (`Views/Library/LibraryPins.swift:91`), PinMenuItem (`Views/Library/LibraryPins.swift:111`)
 - `playCount` (4): AlbumStats (`Core/Stats/PlayStats.swift:72`), ArtistStats (`Core/Stats/PlayStats.swift:56`), PlayedStats (`Core/Stats/PlayStats.swift:4`), SongStats (`Core/Stats/PlayStats.swift:63`)
 - `quality` (4): Album (`Backend/Models/Models.swift:93`), DuplicateLibrary.Info (`Backend/Duplicates/DuplicateLibrary.swift:9`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:695`), QualityPopover (`Views/Album/AlbumDetailPieces.swift:169`)
-- `recent` (4): Activity.Snapshot (`Backend/Support/WorkActivity.swift:70`), ActivityFeed (`Backend/Support/WorkActivity.swift:244`), LibraryFirstScreen (`Backend/Library/LibraryFirstScreen.swift:16`), NetworkActivityView (`Views/History/HistoryMapPieces.swift:289`)
+- `recent` (4): Activity.Snapshot (`Backend/Support/WorkActivity.swift:70`), ActivityFeed (`Backend/Support/WorkActivity.swift:244`), LibraryFirstScreen (`Backend/Library/LibraryFirstScreen.swift:16`), NetworkActivityView (`Views/History/HistoryMapPieces.swift:290`)
 - `repeatMode` (4): ListeningSession (`Core/History/ListeningSession.swift:40`), PlaybackCoordinator (`Backend/Playback/PlaybackCoordinator.swift:33`), PlayerSnapshot (`Core/History/ListeningSession.swift:93`), SessionRecorder (`Backend/History/SessionRecorder.swift:117` +1)
 - `revisions` (4): LibraryIndex (`Core/History/HistoryModels.swift:115`), LibraryLedger (`Backend/History/LibraryLedger.swift:92`), LibraryLedger.Forgotten (`Backend/History/LibraryLedger.swift:25`), LibraryOperation (`Core/History/HistoryModels.swift:95`)
 - `sign` (4): MCUIMiniSwipe.Transition (`Views/MCUIHost/MCUIMount.swift:94`), SocialRecap (`Views/Social/SocialSample.swift:99`), SocialRecapPodium (`Views/Social/SocialRecapReveal.swift:163`), WeeklyRecapData (`Core/Stats/WeeklyRecapData.swift:31`)

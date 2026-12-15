@@ -282,6 +282,7 @@ struct NetworkActivityView: View {
                 Text(RoadPacks.credit)
             }
         }
+        .listBoxGap()
         .navigationTitle("Network Activity")
         .navigationBarTitleDisplayMode(.inline)
     }
