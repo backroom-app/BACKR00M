@@ -119,7 +119,7 @@ final class LibraryImporter: ObservableObject {
         phase = .working(done: done, total: total, waitingUntil: waitingUntil)
     }
 
-    private func ask<Answer>(_ request: () async throws -> Answer) async -> Answer? {
+    private func ask<Answer>(_ request: @MainActor () async throws -> Answer) async -> Answer? {
         while !Task.isCancelled {
             let now = Date()
             let wait = pace.take(now: now)
@@ -141,7 +141,7 @@ final class LibraryImporter: ObservableObject {
                     continue
                 }
                 var retryAfter: String?
-                if case SearchError.limited(let header) = error { retryAfter = header }
+                if case .limited(let header)? = error as? SearchError { retryAfter = header }
                 pace.refused(retryAfter: ImportPace.retryAfter(retryAfter, now: Date()), now: Date())
             }
         }
