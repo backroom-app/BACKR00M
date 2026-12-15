@@ -216,7 +216,7 @@ struct SongCommentMatchPicker: View {
                     .foregroundStyle(.white.opacity(option.strength == .strong ? 0.95 : 0.6))
                     .padding(.horizontal, Design.Space.m)
                     .frame(height: Design.NowPlaying.commentBadgeHeight)
-                    .background(Capsule().fill(.white.opacity(0.12)))
+                    .playerGlass(in: Capsule())
                     .fixedSize()
             }
             .padding(Design.Space.m)
