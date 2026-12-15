@@ -1,0 +1,10 @@
+test: scripts/tests/file-size.test.sh
+time: 2026-12-15T14:53:23Z
+tree: e38c1485cbc35124c0e90e4301b26d312828882e
+exit: 1
+failure:
+FAIL Swift files over 1000 lines (split them by feature, see TODO.md 'split big files'; only Backroom/Views/MCUI, the Apple Now Playing port, is exempt):
+Backroom/Views/Album/AlbumDetailView.swift (1992 lines)
+Backroom/Views/Artist/OnlineArtistView.swift (1211 lines)
+Backroom/Views/NowPlaying/NowPlayingView.swift (1680 lines)
+Backroom/Views/Search/SearchView.swift (1500 lines)
