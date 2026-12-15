@@ -188,7 +188,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### install (5 types)
 
 - DefaultModules.Plan: `Core/Modules/DefaultModules.swift:10`
-- HangStack: `App/BackroomApp.swift:407`
+- HangStack: `App/BackroomApp.swift:404`
 - MCUIMiniSwipe: `Views/MCUIHost/MCUIMount.swift:126`
 - MiniBarLoading: `Views/NowPlaying/PopupBar.swift:68`
 - MiniBarMenu: `Views/NowPlaying/PlaybackMenuContent.swift:270`

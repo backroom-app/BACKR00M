@@ -1,10 +1,10 @@
 # Views-Social
 
-Folder `Backroom/Views/Social`: 15 files, 109 types, 371 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/Social`: 15 files, 108 types, 369 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (83), Core-Shared (40), Backend-Create (19), Core-Models (17), Backend-Settings (6), Core-Stats (6), Views-Library (5), Backend-Search (4), Backend-Playback (3), Core-Library (3), Backend-History (2), Backend-Support (2), Core-Comments (2), Core-History (2), Core-Support (2), Views-Album (2), Views-Artist (2), Views-Onboarding (2), Backend-Artwork (1), Backend-Comments (1), Backend-SavedData (1), Backend-State (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (85), Core-Shared (40), Backend-Create (19), Core-Models (17), Backend-Settings (6), Core-Stats (6), Views-Library (5), Backend-Search (4), Backend-Playback (3), Core-Library (3), Backend-History (2), Backend-Support (2), Core-Comments (2), Core-History (2), Core-Support (2), Views-Album (2), Views-Artist (2), Views-Onboarding (2), Backend-Artwork (1), Backend-Comments (1), Backend-SavedData (1), Backend-State (1), Core-Artwork (1), Core-Create (1), Core-Import (1), Views-NowPlaying (1).
 
-Its types are used from: Debug (16), Views-Library (5), App (4), Views-Settings (1), Views-Shared (1).
+Its types are used from: Debug (16), Views-Library (5), App (3), Views-Settings (1), Views-Shared (1).
 
 ## Files
 
@@ -14,7 +14,7 @@ Its types are used from: Debug (16), Views-Library (5), App (4), Views-Settings 
 - `Views/Social/SocialInbox.swift`: SocialInbox, SocialReactionRow, SocialRecapCard, SocialReply, View (extension)
 - `Views/Social/SocialPictureOpen.swift`: EnvironmentValues (extension), View (extension)
 - `Views/Social/SocialProfile.swift`: FriendSymbol, SocialChartRow, SocialChips, SocialFaces, SocialFindButton, SocialFindFriends, SocialFlow, SocialFriendButton, SocialGhost, SocialIcon, SocialIconButton, SocialListenersPage, SocialListening, SocialLiveFriendButton, SocialLiveProfile, SocialMeButton, SocialMessageButton, SocialMoveLabel, SocialMyProfile, SocialPageTitle, SocialPerson (extension), SocialProfileHeader, SocialProfilePage, SocialRank, SocialSchoolArtistRow, SocialSchoolList, SocialSchoolName, SocialSchoolPage, SocialTop50Page, SocialTopArtistsPage, View (extension)
-- `Views/Social/SocialProfileCode.swift`: BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, ProfileQR, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialShareProfileButton
+- `Views/Social/SocialProfileCode.swift`: BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, ProfileQR, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialShareProfileButton
 - `Views/Social/SocialRecapReveal.swift`: SocialMedal, SocialRecap (extension), SocialRecapAlbum, SocialRecapPage, SocialRecapPodium, SocialRecapReveal, SocialRecapTracks
 - `Views/Social/SocialReportStore.swift`: SocialReportMenu, SocialReportStore
 - `Views/Social/SocialSample.swift`: ProfileColor (extension), SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialProfile (extension), SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSong (extension), SocialStamp, SocialStampView
@@ -32,7 +32,7 @@ Declared: `Views/Social/SocialProfileCode.swift:30`
 
 Used by 1 files: `Views/Social/SongShareSheet.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let link: URL` (Views/Social/SocialProfileCode.swift:31)
 - `let title: String` (Views/Social/SocialProfileCode.swift:32)
@@ -49,7 +49,7 @@ Declared: `Views/Social/SocialProfileCode.swift:122`
 
 Used by 1 files: `Views/Social/SongShareSheet.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `static func share(_ card: some View, link: URL)` (Views/Social/SocialProfileCode.swift:123)
 
@@ -59,7 +59,7 @@ Declared: `Views/Social/SocialProfileCode.swift:97`
 
 Used by 1 files: `Views/Social/SongShareSheet.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let link: URL` (Views/Social/SocialProfileCode.swift:98)
 - `let label: String` (Views/Social/SocialProfileCode.swift:99)
@@ -138,7 +138,7 @@ Declared: `Views/Social/SocialProfileCode.swift:6`
 
 Used by: no other file.
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `static func image(_ text: String, pixels: CGFloat) -> UIImage?` (Views/Social/SocialProfileCode.swift:7)
 
@@ -426,23 +426,13 @@ Uses: AddToPlaylist, CreateService, Design, Design.Social, Design.Space, Favorit
 - `func set(_ shown: Bool, animated: Bool = true)` (Views/Social/SocialView.swift:14)
 - `func close()` (Views/Social/SocialView.swift:24)
 
-### SocialLinkAlert (struct)
-
-Declared: `Views/Social/SocialProfileCode.swift:240`
-
-Used by 1 files: `App/BackroomApp.swift` 1
-
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
-
-- `func body(content: Content) -> some View` (Views/Social/SocialProfileCode.swift:243)
-
 ### SocialLinkBar (struct)
 
 Declared: `Views/Social/SocialProfileCode.swift:181`
 
 Used by 1 files: `Debug/CornersView.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let link: URL` (Views/Social/SocialProfileCode.swift:182)
 - `let label: String` (Views/Social/SocialProfileCode.swift:183)
@@ -455,22 +445,21 @@ Declared: `Views/Social/SocialProfileCode.swift:215`
 
 Used by 1 files: `App/BackroomApp.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `static let shared` (Views/Social/SocialProfileCode.swift:216)
-- `var songMissing` (Views/Social/SocialProfileCode.swift:217)
-- `func open(_ url: URL) -> Bool` (Views/Social/SocialProfileCode.swift:219)
+- `func open(_ url: URL) -> Bool` (Views/Social/SocialProfileCode.swift:218)
 
 ### SocialLinkProfile (struct)
 
-Declared: `Views/Social/SocialProfileCode.swift:253`
+Declared: `Views/Social/SocialProfileCode.swift:241`
 
 Used by 1 files: `Views/Social/SocialView.swift` 1
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
-- `let id: String` (Views/Social/SocialProfileCode.swift:254)
-- `var body: some View` (Views/Social/SocialProfileCode.swift:260)
+- `let id: String` (Views/Social/SocialProfileCode.swift:242)
+- `var body: some View` (Views/Social/SocialProfileCode.swift:248)
 
 ### SocialListener (struct)
 
@@ -763,7 +752,7 @@ Declared: `Views/Social/SocialProfileCode.swift:70`
 
 Used by: no other file.
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let link: URL` (Views/Social/SocialProfileCode.swift:71)
 - `let person: SocialPerson` (Views/Social/SocialProfileCode.swift:72)
@@ -778,7 +767,7 @@ Declared: `Views/Social/SocialProfileCode.swift:134`
 
 Used by: no other file.
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfilePage, SocialRoute, SocialShareProfileButton, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfilePage, SocialRoute, SocialShareProfileButton, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Social/SocialProfileCode.swift:135)
 - `init(id: String, person: SocialPerson)` (Views/Social/SocialProfileCode.swift:140)
@@ -1231,7 +1220,7 @@ Declared: `Views/Social/SocialProfileCode.swift:19`
 
 Used by 1 files: `Views/Social/SocialProfile.swift` 2
 
-Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkAlert, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, TopBarButton, TrailingSwipeMarker.View
+Uses: AppRouter, AvatarPicture, BackroomCodeCard, BackroomCodeImage, BackroomCodeSheetBody, BackroomLink, CreateService, Design, Design.Control, Design.Social, Design.Space, Haptics, ITunesProvider, InitialPicture, NowPlayingClose, PictureCardLook, PresentedSheets, ProfileQR, ShareKit, SocialFriends, SocialFriends.Person, SocialLinkBar, SocialLinkOpener, SocialLinkProfile, SocialMyProfile, SocialPerson, SocialPlay, SocialProfile, SocialProfileCodeCard, SocialProfileCodeSheet, SocialProfilePage, SocialRoute, Toast, TopBarButton, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Social/SocialProfileCode.swift:20)
 - `let person: SocialPerson` (Views/Social/SocialProfileCode.swift:21)
@@ -1501,10 +1490,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ShareText: `Core/Shared/ShareText.swift:4`
 - SocialRecap: `Views/Social/SocialSample.swift:103`
 
-### close (6 types)
+### close (7 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:25`
+- PresentedSheets: `Views/Shared/PresentedSheets.swift:5`
 - SearchView: `Views/Search/SearchView.swift:46`
 - SessionTracker: `Core/History/ListeningSession.swift:177`
 - SocialInboxState: `Views/Social/SocialView.swift:24`
@@ -1863,7 +1853,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:11`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
-- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
+- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:218`
 - SocialPush: `Views/Social/SocialView.swift:101`
 - SocialRoute: `Views/Social/SocialView.swift:121`
 
@@ -2044,7 +2034,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:308`
+- AMRFileListDump: `App/BackroomApp.swift:305`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`

@@ -212,9 +212,8 @@ struct SocialLinkBar: View {
 }
 
 @MainActor
-final class SocialLinkOpener: ObservableObject {
+final class SocialLinkOpener {
     static let shared = SocialLinkOpener()
-    @Published var songMissing = false
 
     func open(_ url: URL) -> Bool {
         if let song = BackroomLink.songID(from: url) {
@@ -223,30 +222,19 @@ final class SocialLinkOpener: ObservableObject {
         }
         guard let id = BackroomLink.profileID(from: url) else { return false }
         NowPlayingClose.now()
-        AppRouter.shared.tab = .library
-        SocialRoute.shared.open(.link(id))
+        PresentedSheets.close {
+            AppRouter.shared.tab = .library
+            SocialRoute.shared.open(.link(id))
+        }
         return true
     }
 
     private func play(_ id: String) async {
         guard let item = await ITunesProvider.song(id: id) else {
-            songMissing = true
+            Toast.show("Couldn't find this song.")
             return
         }
         SocialPlay.play(item)
-    }
-}
-
-struct SocialLinkAlert: ViewModifier {
-    @ObservedObject private var opener = SocialLinkOpener.shared
-
-    func body(content: Content) -> some View {
-        content
-            .alert("Couldn't find this song", isPresented: $opener.songMissing) {
-                Button("OK", role: .cancel) {}
-            } message: {
-                Text("Check your connection, or ask your friend to send the link again.")
-            }
     }
 }
 

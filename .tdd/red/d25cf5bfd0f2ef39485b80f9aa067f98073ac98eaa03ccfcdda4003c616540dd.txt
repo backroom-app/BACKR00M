@@ -1,0 +1,8 @@
+test: scripts/tests/link-over-sheet.test.sh
+time: 2026-12-15T16:16:56Z
+tree: 734e960252b939a1a4cb4a4afb300165af86abc2
+exit: 1
+failure:
+FAIL every sheet over the app closes through one PresentedSheets.close(then:) (Views/Shared/PresentedSheets.swift): it dismisses what the root shows and runs the next step when the sheet is gone, never after a fixed wait
+FAIL a profile link (backroom://u/...) opened while a sheet is up closes the sheet first and opens the profile once it is gone (TODO: a link opened while another sheet is up did not show)
+FAIL a song link Apple doesn't have says Couldn't find this song. in the shared toast, which shows over any open sheet, never an alert on the app's root that a sheet hides
