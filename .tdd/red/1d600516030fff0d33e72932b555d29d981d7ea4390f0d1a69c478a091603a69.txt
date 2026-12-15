@@ -1,0 +1,6 @@
+test: scripts/tests/artist-about-link-accent.test.sh
+time: 2026-12-15T12:34:15Z
+tree: 517ef97d96fbbdf4abd41a0bad46d4bc937eee47
+exit: 1
+failure:
+FAIL the From Wikipedia link in the artist About is not the app's accent color (owner #40)

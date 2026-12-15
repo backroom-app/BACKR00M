@@ -516,13 +516,13 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - padding 20: `Design.Page.side` (line 951)
 - padding 26: `Design.Page.sectionTop` (line 952)
 - font 13: `Design.TextSize.footnote` (line 954)
-- padding 20: `Design.Page.side` (line 957)
-- size 26: `Design.Page.sectionTop` (line 961)
-- spacing 2: `Design.Space.xxs` (line 1008)
-- font 12: `Design.TextSize.caption` (line 1010)
-- font 16: `Design.TextSize.callout` (line 1013)
-- padding 20: `Design.Page.side` (line 1016)
-- padding 12: `Design.Space.l` (line 1017)
+- padding 20: `Design.Page.side` (line 958)
+- size 26: `Design.Page.sectionTop` (line 962)
+- spacing 2: `Design.Space.xxs` (line 1009)
+- font 12: `Design.TextSize.caption` (line 1011)
+- font 16: `Design.TextSize.callout` (line 1014)
+- padding 20: `Design.Page.side` (line 1017)
+- padding 12: `Design.Space.l` (line 1018)
 
 ### Create
 

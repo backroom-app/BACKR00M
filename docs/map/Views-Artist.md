@@ -43,16 +43,16 @@ Uses: ArtistSectionHeader, Design, Design.Space, Palette, TrailingSwipeMarker.Vi
 
 ### ArtistMotionHeader (struct)
 
-Declared: `Views/Artist/OnlineArtistView.swift:1149`
+Declared: `Views/Artist/OnlineArtistView.swift:1150`
 
 Used by: no other file.
 
 Uses: AddToPlaylist, AddressCheck, AlbumShelfOrder, AppleArtistPage, AppleCardsSeeAllView, ApplePageCard, AppleStorefront, ArtistAlbumGroup, ArtistAlbumIndex, ArtistAppleReleases, ArtistCustomGroups, ArtistLogo, ArtistPage, ArtistPhotoView, ArtistPhotos, ArtistPlayButton, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, ArtworkView, CatalogMerge, ClipRelease.Link, CoverPicture, Covers, DescriptionLookup, DescriptionText, Design, Design.Artist, Design.Control, Design.Space, Design.TextSize, ErrorNotice, ExplicitBadge, LibraryState, LocalAlbum, LocalArtistCatalogView, LocalArtistSection, LocalArtistSections, LocalArtistSectionsCache, MediaItem, ModSettings, MusicVideoPlayer, NativeDotsMenu, OnlineAlbum, OnlineAlbumVersionsPage, OnlineArtist, OnlineArtistView, OnlinePlaylist, OnlineVideo, SearchService, SearchService.ArtistContent, ShelfItem, ShelfPager, SongPages, SongShown, StartPlayback, TopBarMenu, TopSongsSeeAllView, TouchLog, TrailingSwipeMarker.View, Work
 
-- `let url: URL` (Views/Artist/OnlineArtistView.swift:1150)
-- `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1151)
-- `let size: CGFloat` (Views/Artist/OnlineArtistView.swift:1152)
-- `var body: some View` (Views/Artist/OnlineArtistView.swift:1157)
+- `let url: URL` (Views/Artist/OnlineArtistView.swift:1151)
+- `let posterURL: URL?` (Views/Artist/OnlineArtistView.swift:1152)
+- `let size: CGFloat` (Views/Artist/OnlineArtistView.swift:1153)
+- `var body: some View` (Views/Artist/OnlineArtistView.swift:1158)
 
 ### ArtistPageView (struct)
 
@@ -427,7 +427,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1152`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
