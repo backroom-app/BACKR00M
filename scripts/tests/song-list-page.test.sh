@@ -1,7 +1,8 @@
 #!/bin/zsh
 cd "${0:A:h}/../.."
 fail=0
-page=Backroom/Views/Library/SongListPage.swift
+app=$PWD/Backroom
+page=$app/Views/Library/SongListPage.swift
 favorites=$(cat Backroom/Views/Library/FavoritesView.swift)
 playlist=$(awk '/^struct PlaylistDetailView/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Library/PlaylistsView.swift)
 for name in Favorites Playlist; do
