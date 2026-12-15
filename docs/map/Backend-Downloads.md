@@ -261,7 +261,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:257`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### statuses (2 types)
