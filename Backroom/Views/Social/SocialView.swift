@@ -203,8 +203,12 @@ struct SocialFeed: View {
     @State private var liveOwner: String?
 
     private var notes: [SocialNote] {
-        guard let me = account.socialUserID, liveOwner == me, !live.isEmpty else { return SocialSample.notes.filter { !reports.hides($0.person) } }
-        return live.filter { !reports.hides($0.person) }
+        let me = account.socialUserID
+        return ListeningRow.notes(live: me != nil && liveOwner == me ? live : nil,
+                                  signedIn: me != nil,
+                                  samplesForSignedIn: ListeningRow.samplesForSignedIn,
+                                  samples: SocialSample.notes)
+            .filter { !reports.hides($0.person) }
     }
 
     var body: some View {
