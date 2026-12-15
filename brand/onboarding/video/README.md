@@ -5,8 +5,8 @@ The onboarding video is the owner's Blender scene in `gliddd4/icon-render`, fold
 What the patch changes (owner decisions, Dec 15):
 
 - The sign reads **BACKROOM** and **EXIT 1** (was BACKD00R, EXIT 00), still in the highway font (Overpass Bold).
-- No ladder, no ladder-top flame and firelight, no door in the sky.
-- No text at the end. After the camera comes up through the cloud sea it settles into a float over the clouds that loops: `floating()` is a closed path over `LOOP` (8 s), so frame `LOOP_START * FPS` (348) follows the last frame (539) with no jump. The flight into the loop meets its position and speed at 14.5 s.
+- No ladder, no ladder-top flame and firelight, no door in the sky, and no cloud mound under where the ladder stood. The clouds, sky and stars are otherwise untouched, and the camera follows the original path up to 13.7 s (frame 330 matches the original but for the ladder and door).
+- No text at the end. After the camera comes up through the cloud sea it settles into a float over the clouds, at the original's height and view, that loops: `floating()` is a closed path over `LOOP` (8 s), so frame `LOOP_START * FPS` (348) follows the last frame (539) with no jump. The flight into the loop meets its position and speed at 14.5 s.
 - The video is 22.5 s at 24 fps, frames 0 to 539: 0-347 play once, 348-539 repeat behind onboarding.
 
 ## Render

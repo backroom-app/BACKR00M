@@ -1,5 +1,5 @@
 diff --git a/v2/scene.py b/v2/scene.py
-index 653cb74..95aee06 100644
+index 653cb74..63fb786 100644
 --- a/v2/scene.py
 +++ b/v2/scene.py
 @@ -29,9 +29,13 @@ os.makedirs(OUT, exist_ok=True)
@@ -26,8 +26,8 @@ index 653cb74..95aee06 100644
 -    look = [(10.5, aim), (11.3, start + Vector((0, 13, 21))), (12.05, start + Vector((0, 34, 40))), (12.85, near(0.2, 0, 0.9)), (13.7, near(0.0, 0, 1.45)), (14.4, near(0.3, 0, 3.3)), (14.95, near(0.32, 0, 3.66)), (15.6, near(0.32, 1, 3.66))]
 -    return start, ladder_at, (path, slopes(path, velocity)), (look, slopes(look, turn))
 +    drift, gaze = floating(ladder_at, 0.0)
-+    path = [(10.5, start), (11.3, start + Vector((0, 4, 13))), (12.05, start + Vector((0, 16, 32))), (12.85, near(0.9, -23, -2.4)), (13.7, near(0.25, -14.6, 1.6)), (LOOP_START, drift)]
-+    look = [(10.5, aim), (11.3, start + Vector((0, 13, 21))), (12.05, start + Vector((0, 34, 40))), (12.85, near(0.2, 0, 0.9)), (13.7, near(0.0, 12, 1.2)), (LOOP_START, gaze)]
++    path = [(10.5, start), (11.3, start + Vector((0, 4, 13))), (12.05, start + Vector((0, 16, 32))), (12.85, near(0.9, -23, -2.4)), (13.7, near(0.25, -12.6, 1.35)), (LOOP_START, drift)]
++    look = [(10.5, aim), (11.3, start + Vector((0, 13, 21))), (12.05, start + Vector((0, 34, 40))), (12.85, near(0.2, 0, 0.9)), (13.7, near(0.0, 0, 1.45)), (LOOP_START, gaze)]
 +    path_slopes, look_slopes = slopes(path, velocity), slopes(look, turn)
 +    path_slopes[-1] = (floating(ladder_at, 0.01)[0] - floating(ladder_at, -0.01)[0]) / 0.02
 +    look_slopes[-1] = (floating(ladder_at, 0.01)[1] - floating(ladder_at, -0.01)[1]) / 0.02
@@ -36,9 +36,9 @@ index 653cb74..95aee06 100644
 +
 +def floating(ladder_at, s):
 +    w = math.tau * s / LOOP
-+    centre = ladder_at + Vector((0.3, -11.0, 3.4))
-+    pos = centre + Vector((1.6 * math.sin(w), 0.9 * math.sin(2 * w), 0.32 * math.sin(w + 0.9)))
-+    aim = centre + Vector((0.9 * math.sin(w + 0.7), 40.0, -3.2 + 0.4 * math.sin(2 * w + 1.3)))
++    centre = ladder_at + Vector((0.25, -10.0, 2.4))
++    pos = centre + Vector((0.9 * math.sin(w), 0.5 * math.sin(2 * w), 0.2 * math.sin(w + 0.9)))
++    aim = centre + Vector((0.5 * math.sin(w + 0.7), 40.0, 1.0 + 0.25 * math.sin(2 * w + 1.3)))
 +    return pos, aim
  
  START, LADDER_AT, PATH, LOOK = flight_plan()
@@ -69,7 +69,19 @@ index 653cb74..95aee06 100644
      ax, az = x + 1.8, z - 1.18
      arrow = [(-0.4, -0.38), (-0.26, -0.47), (0.18, 0.07), (0.3, -0.04), (0.4, 0.42), (-0.07, 0.37), (0.05, 0.26)]
      mesh_object("arrow", [(ax + a, y - 0.035, az + b) for a, b in arrow], [tuple(range(len(arrow)))], white)
-@@ -1880,11 +1898,9 @@ def main():
+@@ -1372,11 +1390,6 @@ def sea_slab(name, mat, ladder_at, low, high, resolution):
+     top = op(group, "ADD", top, op(group, "MULTIPLY", puffs(0.55), 1.0))
+     top = op(group, "ADD", top, cover)
+     top = op(group, "ADD", top, op(group, "MULTIPLY", op(group, "SUBTRACT", billow(0.9, 5), 0.5), 2.0))
+-    dx = op(group, "SUBTRACT", xyz.outputs["X"], ladder_at.x + 0.7)
+-    dy = op(group, "SUBTRACT", xyz.outputs["Y"], ladder_at.y + 0.3)
+-    near = op(group, "ADD", op(group, "POWER", op(group, "ABSOLUTE", dx), 2.0), op(group, "POWER", op(group, "ABSOLUTE", dy), 2.0))
+-    mound = op(group, "POWER", 2.718, op(group, "MULTIPLY", near, -1 / 9.0))
+-    top = op(group, "ADD", top, op(group, "MULTIPLY", mound, 5.0))
+     top = op(group, "MINIMUM", top, ladder_at.z - 1.35)
+     depth = op(group, "SUBTRACT", top, xyz.outputs["Z"])
+     density = op(group, "MULTIPLY", remap(group, depth, 0.0, 0.45), remap(group, xyz.outputs["Z"], low[2], low[2] + 1.0))
+@@ -1880,11 +1893,9 @@ def main():
      for obj in list(scene.collection.objects):
          if obj.type in ("CAMERA", "LIGHT"):
              bpy.data.objects.remove(obj)
@@ -81,7 +93,7 @@ index 653cb74..95aee06 100644
      sun_direction, sun_strength, sun_color = build_sky()
      before = set(scene.collection.objects)
      build_road()
-@@ -1894,11 +1910,6 @@ def main():
+@@ -1894,11 +1905,6 @@ def main():
      car = build_porsche()
      ground_set = [obj for obj in scene.collection.objects if obj not in before]
      layer, sea = build_clouds(START, LADDER_AT)
@@ -93,7 +105,7 @@ index 653cb74..95aee06 100644
      sun = lamp("sun", "SUN", (255, 146, 78), 3.0, angle=math.radians(0.7))
  
      soft = lamp("dash_fill", "AREA", (255, 206, 168), 1.5, car, (0.15, -0.55, 1.26), size=0.5)
-@@ -1944,7 +1955,7 @@ def main():
+@@ -1944,7 +1950,7 @@ def main():
      c.volume_max_steps = 384
      c.sample_clamp_indirect = 6.0
      finish()
@@ -102,7 +114,7 @@ index 653cb74..95aee06 100644
      previous = {}
  
      def turn(obj, quaternion):
-@@ -1974,10 +1985,6 @@ def main():
+@@ -1974,10 +1980,6 @@ def main():
          scene.view_settings.exposure = 0.0 if clear else 1.0
          PHASE[1].outputs[0].default_value = span(t, 8.75, 9.05) * (1 - span(t, 9.6, 10.25))
          CLOCK[1].outputs[0].default_value = t
@@ -113,7 +125,7 @@ index 653cb74..95aee06 100644
          warm = Vector(sun_color) * Vector((1.0, 0.95, 0.86))
          warm = warm / max(warm)
          cream = Vector((255, 232, 200)) / 255
-@@ -1985,9 +1992,6 @@ def main():
+@@ -1985,9 +1987,6 @@ def main():
          sun.data.energy = sun_strength + (4.2 - sun_strength) * high
          direction = sun_direction.lerp(Vector((0.74, -0.40, 0.54)).normalized(), high).normalized()
          sun.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
@@ -123,7 +135,7 @@ index 653cb74..95aee06 100644
          for obj in ground_set:
              obj.hide_render = t >= 11.6
          for obj in layer:
-@@ -1995,10 +1999,6 @@ def main():
+@@ -1995,10 +1994,6 @@ def main():
          for obj in sea:
              obj.hide_render = t < 11.2
          sea[-1].hide_render = t < 11.2 or pos.z < LADDER_AT.z - 12.4
