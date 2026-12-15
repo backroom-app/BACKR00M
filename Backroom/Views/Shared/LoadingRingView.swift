@@ -28,6 +28,8 @@ private struct GlassRing: View {
 
     var body: some View {
         ZStack {
+            Color.clear
+                .glassEffect(.clear, in: GlassBand(band: band))
             Circle()
                 .inset(by: band / 2)
                 .stroke(light, lineWidth: band)
@@ -37,6 +39,21 @@ private struct GlassRing: View {
                 .inset(by: band)
                 .stroke(.white.opacity(LoadingRing.innerRim), lineWidth: Design.Shared.loadingRingRim)
         }
+    }
+}
+
+private struct GlassBand: Shape {
+    let band: CGFloat
+
+    func path(in rect: CGRect) -> Path {
+        let center = CGPoint(x: rect.midX, y: rect.midY)
+        let outer = min(rect.width, rect.height) / 2
+        var path = Path()
+        path.addArc(center: center, radius: outer, startAngle: .zero, endAngle: .degrees(360), clockwise: false)
+        path.closeSubpath()
+        path.addArc(center: center, radius: max(0, outer - band), startAngle: .zero, endAngle: .degrees(360), clockwise: true)
+        path.closeSubpath()
+        return path
     }
 }
 
