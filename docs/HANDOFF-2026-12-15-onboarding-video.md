@@ -1,0 +1,30 @@
+# Handoff: onboarding video (Dec 15)
+
+## Read this first
+
+The onboarding video already exists as work in progress in the owner's render repo **`gliddd4/icon-render`**, not in this repo. A Dec 15 chat missed it and built a cruder scene from scratch (`brand/onboarding/stills/`, branch `claude/r4-onboarding`). That scene is not the video and must not replace it.
+
+- `v2/scene.py` (2,041 lines), `v2/ladder.py`, `v2/fetch.py` (downloads the plant, sky and texture assets), `v2/car/porsche.glb` (Porsche 911 with textures), `v2/frames.txt` (frames to render).
+- 37 commits, the newest f9ad663 (Nov 27): "Driver's-eye view: driver seat, looking down the lane, glance up at the sign, look right out the window". Before it: Porsche 911 instead of the old car, I-75 layout (grass median, far lanes, traffic, light poles, rumble strips), 6 pm light with a cumulus sky, rise facing down the road, puffy cloud sea, weathered timber ladder with charred ends, wooden door, glowing doorway.
+- Workflow `.github/workflows/video2.yml`: 4 shards on ubuntu-24.04, Python 3.11, `bpy==4.5.*`, `fonts-overpass`, `python v2/fetch.py assets`, then `python v2/scene.py <shard> 4`; frames are uploaded as artifacts `frames-0` to `frames-3` (jpg and exr).
+- The newest frames (run 45930642627, frames 30, 100, 182, 232) are still downloadable: `gh run download 45930642627 -R gliddd4/icon-render -n frames-<n>`. They show the wheel and dash, the overhead I-75 sign, the glance out the side window, and the aerial road view.
+- The sign still reads **BACKD00R, EXIT 00**. The app is Backroom again since Dec 8, so the sign text needs changing.
+
+## Access
+
+- This session attached `gliddd4/icon-render` read-only (`add_repo`): clone and `gh api` reads work, pushes are refused. The owner is moving the repo to the backroom-app account (TODO "Owner to do"), after which it can be pushed to.
+- Blender runs in a cloud session: `python3 -m venv bvenv && bvenv/bin/pip install bpy==5.2.6` works on Python 3.13. The v2 scene was written for bpy 4.5 on Python 3.11; try it on 5.2 first, else install Python 3.11.
+
+## What the Dec 15 chat did (branch `claude/r4-onboarding`)
+
+- cbde9e978: the cover-study wood material moved from `brand/onboarding/ladder.py` into `brand/onboarding/wood.py` (the ladder renders the same).
+- 13ba7e7bb: `brand/onboarding/stills/` (a new, simple scene: four stills highway, exit, ladder, door; sign in IBM Plex Mono) and TODO notes. Review page https://claude.ai/artifact/TRFhzQPpRobu5j7LVYdcub shows them. These duplicate the v2 work and look worse.
+- Owner answers via the manager (Dec 15): keep the door shot. IBM Plex Mono is only for the BACKROOM watermark (TODO, Personality), so the sign keeps a highway font (the v2 workflow installs Overpass).
+
+## Next (not confirmed by the owner yet; asked in the chat)
+
+1. Revert 13ba7e7bb on `claude/r4-onboarding` (a revert commit, no force push) and fix the TODO Onboarding lines to point at `gliddd4/icon-render` v2.
+2. Continue from `v2/scene.py`: sign text BACKD00R → BACKROOM (and EXIT 00), keep everything else.
+3. Render `v2/frames.txt` here and replace the review page with those frames, or a short draft video.
+4. Until the repo moves, keep the changed `v2/` files in a scratch copy and send the diff to the manager; push once the repo is in backroom-app.
+5. App side waits for an approved look: the video plays before the terms screen with Skip, silent.
