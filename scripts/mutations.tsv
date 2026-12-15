@@ -604,3 +604,7 @@ Backroom/Core/Shared/SongSwipe.swift	offset > reveal * 0.5 || travel > 100	offse
 Backroom/Core/Shared/HandIconSize.swift	size < plainFrom	size <= plainFrom	HandIconSizeTests	rule: Icons drawn big are plain SF Symbols from Now Playing's smallest transport size (owner, Dec 14)
 Backroom/Core/Album/AlbumHeaderLayout.swift	hasTallCover && animatedCoversOn && !isPlaylist	hasTallCover && animatedCoversOn	AlbumHeaderLayoutTests	conversion plant: album-header-layout
 Backroom/Core/Search/DescriptionSource.swift	From [Wikipedia](\(link.absoluteString))	From [Wiki](\(link.absoluteString))	DescriptionSourceTests	conversion plant: description-source order
+Backroom/Core/Comments/CommentWire.swift	if let endMs, endMs < startMs { return .endBeforeStart }	if let endMs, endMs < startMs - 1 { return .endBeforeStart }	CommentWireTests	edge: a comment's end is never before its start
+Backroom/Core/Comments/CommentWire.swift	return songs.count == 1 ? close.first : nil	return close.first	CommentWireTests	edge: two songs that fit the length ask the user instead of guessing
+Backroom/Core/Comments/CommentWire.swift	guard !pending.contains(where: { $0.clientKey == comment.clientKey }) else { return }	guard !pending.contains(where: { $0.clientKey == comment.clientKey && $0.tries > 0 }) else { return }	CommentWireTests	edge: a double tap queues one comment
+Backroom/Core/Comments/CommentWire.swift	case 401, 408, 429, 500...: return .keep	case 401, 408, 429: return .keep	CommentWireTests	edge: a refused comment is dropped, a busy server keeps it
