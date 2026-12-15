@@ -416,22 +416,24 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
-### artists (14 types)
+### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
 - AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:159`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### audioGone (2 types)
 
@@ -561,11 +563,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### nowPlaying (10 types)
 
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:242`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:244`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:58`, `Views/Shared/ExplicitBadge.swift:62`
 - FrameVideoSource: `Views/Shared/AnimatedCover.swift:206`
 - FrameVideoView: `Views/Shared/AnimatedCover.swift:304`
-- GridTile: `Views/Shared/StatsLook.swift:158`
+- GridTile: `Views/Shared/StatsLook.swift:160`
 - LibraryAlbumTile: `Views/Library/LibraryHome.swift:414`
 - LibraryArtistTile: `Views/Library/LibraryHome.swift:474`
 - LibraryPlaylistTile: `Views/Library/LibraryHome.swift:441`
