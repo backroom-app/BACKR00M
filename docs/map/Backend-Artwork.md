@@ -579,7 +579,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artwork (8 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:508`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
@@ -1005,7 +1005,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1152`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

@@ -691,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### storeID (3 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:496`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:495`
 - ApplePageCard: `Core/Search/ArtistPage.swift:9`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:7`
 

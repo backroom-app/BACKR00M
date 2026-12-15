@@ -28,8 +28,13 @@ struct OnlineArtistView: View {
     @State private var wikiBio: String?
 
     private var shownBio: String? {
-        guard let bio = page?.bio, !bio.isEmpty else { return nil }
-        return bio
+        DescriptionText.about(apple: page?.bio, wikipedia: wikiBio)
+    }
+
+    private var shownBioText: AttributedString {
+        let text = shownBio ?? ""
+        return (try? AttributedString(markdown: text, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+            ?? AttributedString(text)
     }
 
     @State private var similarExpanded = false
@@ -933,7 +938,7 @@ struct OnlineArtistView: View {
         ZStack {
             if hasFooterContent {
                 VStack(alignment: .leading, spacing: Design.Space.m) {
-                    if let bio = shownBio {
+                    if shownBio != nil {
                         HStack {
                             Text("About \(artist.name)")
                                 .font(.system(size: Design.TextSize.title3, weight: .bold))
@@ -945,7 +950,7 @@ struct OnlineArtistView: View {
                         }
                         .padding(.horizontal, Design.Page.side)
                         .padding(.top, Design.Page.sectionTop)
-                        Text(bio)
+                        Text(shownBioText)
                             .font(.system(size: Design.TextSize.footnote))
                             .foregroundStyle(.secondary)
                             .lineLimit(showFullBio ? nil : 3)
@@ -967,10 +972,6 @@ struct OnlineArtistView: View {
                     if let photoCredit {
                         factRow(label: "Photo", value: photoCredit)
                     }
-                    if let wikiBio {
-                        AlbumDescription(text: wikiBio)
-                            .padding(.horizontal, Design.Page.side)
-                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
@@ -988,7 +989,7 @@ struct OnlineArtistView: View {
 
     /// Footer renders when the page has a bio or any fact row to show.
     private var hasFooterContent: Bool {
-        if shownBio != nil || wikiBio != nil { return true }
+        if shownBio != nil { return true }
         if page?.bornFacts.born != nil || page?.bornFacts.from != nil { return true }
         return topGenre != nil || photoCredit != nil
     }

@@ -2,9 +2,9 @@
 
 Folder `Backroom/Views/Album`: 22 files, 96 types, 453 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Views-Shared (67), Core-Shared (47), Backend-Search (17), Backend-Library (15), Backend-Playback (13), Debug (12), Backend-State (9), Core-Downloads (8), Core-Models (8), Backend-Artwork (7), Backend-Downloads (7), Views-Library (7), Core-Library (6), Backend-Albums (5), Backend-Settings (5), Core-Album (5), Core-Search (5), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Tracker (1), Views-NowPlaying (1).
+Uses types from: Views-Shared (67), Core-Shared (47), Backend-Search (17), Backend-Library (15), Backend-Playback (13), Debug (12), Backend-State (9), Core-Downloads (8), Core-Models (8), Backend-Artwork (7), Backend-Downloads (7), Views-Library (7), Core-Library (6), Core-Search (6), Backend-Albums (5), Backend-Settings (5), Core-Album (5), Core-SongState (3), Views-Artist (3), Views-Onboarding (3), Backend-Work (2), Views-Settings (2), Views-Stats (2), App (1), Backend-Models (1), Backend-Support (1), Core-Tracker (1), Views-NowPlaying (1).
 
-Its types are used from: Views-Library (20), Views-Artist (6), Views-Settings (6), Debug (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Backend-State (2), Views-QueueTab (2), Views-Social (2), Views-Trackers (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
+Its types are used from: Views-Library (20), Views-Settings (6), Debug (5), Views-Artist (5), Views-NowPlaying (5), Views-Search (4), Views-Create (3), Views-History (3), Views-Shared (3), App (2), Backend-State (2), Views-QueueTab (2), Views-Social (2), Views-Trackers (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Playback (1), Views-Lyrics (1), Views-Stats (1).
 
 ## Files
 
@@ -142,9 +142,9 @@ Uses: AlbumBackdrop, CoverPicture, Covers, Design, DiscBackdropLayer, DiscBackdr
 
 Declared: `Views/Album/AlbumDetailPieces.swift:36`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 2, `Views/Artist/OnlineArtistView.swift` 1
+Used by 1 files: `Views/Album/AlbumDetailView.swift` 2
 
-Uses: AlbumMenuAction, AlbumQuality, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
+Uses: AlbumMenuAction, AlbumQuality, DescriptionText, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
 
 - `let text: String` (Views/Album/AlbumDetailPieces.swift:37)
 - `var body: some View` (Views/Album/AlbumDetailPieces.swift:72)
@@ -485,7 +485,7 @@ Declared: `Views/Album/AlbumDetailPieces.swift:150`
 
 Used by 6 files: `Views/Album/AlbumDetailView.swift` 4, `Views/Album/LocalAlbumView.swift` 5, `Views/Album/OnlineAlbumView.swift` 5, `Views/Create/CreateView.swift` 2, `Views/Library/OnlinePlaylistView.swift` 4, `Views/Library/PlaylistsView.swift` 3
 
-Uses: AlbumDescription, AlbumQuality, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
+Uses: AlbumDescription, AlbumQuality, DescriptionText, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
 
 - `let id: String` (Views/Album/AlbumDetailPieces.swift:151)
 - `let title: String` (Views/Album/AlbumDetailPieces.swift:152)
@@ -1035,7 +1035,7 @@ Declared: `Views/Album/AlbumDetailPieces.swift:9`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, Design, Design.Space, Design.TextSize, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
+Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, DescriptionText, Design, Design.Space, Design.TextSize, MusicBackend, Palette, PlayingMark, QualityPopover, TrailingSwipeMarker.View
 
 - `static let inkWidth: CGFloat` (Views/Album/AlbumDetailPieces.swift:17)
 - `static let inkHeight: CGFloat` (Views/Album/AlbumDetailPieces.swift:18)
@@ -1081,7 +1081,7 @@ Declared: `Views/Album/AlbumDetailPieces.swift:194`
 
 Used by 3 files: `Views/Library/FavoritesView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/PlaylistsView.swift` 1
 
-Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, QualityPopover, TrailingSwipeMarker.View
+Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, DescriptionText, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, QualityPopover, TrailingSwipeMarker.View
 
 - `init(content: (_ activeSourceID: String?, _ activeIsPlaying: Bool) -> Content)` (Views/Album/AlbumDetailPieces.swift:198)
 - `var body: some View` (Views/Album/AlbumDetailPieces.swift:202)
@@ -1092,7 +1092,7 @@ Declared: `Views/Album/AlbumDetailPieces.swift:168`
 
 Used by 1 files: `Views/Album/AlbumDetailView.swift` 1
 
-Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, TrailingSwipeMarker.View
+Uses: AlbumDescription, AlbumMenuAction, AlbumQuality, DescriptionText, Design, Design.Space, Design.TextSize, LosslessGlyph, MusicBackend, Palette, PlayingMark, TrailingSwipeMarker.View
 
 - `let quality: AlbumQuality` (Views/Album/AlbumDetailPieces.swift:169)
 - `var body: some View` (Views/Album/AlbumDetailPieces.swift:171)
@@ -2090,7 +2090,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### plain (3 types)
 
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
-- HTMLText: `Backend/Search/HTMLText.swift:8`
+- HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
 
 ### prepare (7 types)

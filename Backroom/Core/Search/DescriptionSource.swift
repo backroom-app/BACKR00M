@@ -23,7 +23,7 @@ enum DescriptionSource {
     static func note(wikipedia: WikipediaText?) -> String? {
         guard let wikipedia, !wikipedia.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
               let link = wikipedia.link else { return nil }
-        return "\(escaped(wikipedia.text))\n\nFrom [Wikipedia](\(link.absoluteString))"
+        return "\(escaped(wikipedia.text))\n\n[From Wikipedia](\(link.absoluteString))"
     }
 
     private static func escaped(_ text: String) -> String {

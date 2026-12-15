@@ -1,8 +1,8 @@
 # Backend-Search
 
-Folder `Backroom/Backend/Search`: 19 files, 50 types, 309 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Search (29), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
+Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Core-Shared (6), Backend-Artwork (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
 Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Views-History (4), Views-NowPlaying (4), Backend-Playback (3), Views-Social (3), App (2), Backend-Import (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Create (1), Views-Lyrics (1).
 
@@ -19,7 +19,6 @@ Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11
 - `Backend/Search/CatalogMerge.swift`: CatalogMerge (extension), CatalogMerge.Merged
 - `Backend/Search/CatalogProviders.swift`: AppleArtistPageFetch, Dictionary (extension), ITunesProvider, ITunesProvider.Endpoint, MusicVideoPlayer
 - `Backend/Search/DescriptionLookup.swift`: DescriptionLookup, WikipediaFind
-- `Backend/Search/HTMLText.swift`: HTMLText
 - `Backend/Search/PlaybackResolver.swift`: PlaybackResolver, PlaybackResolver.ResolveError
 - `Backend/Search/RecentSearches.swift`: RecentSearches
 - `Backend/Search/SavedMatches.swift`: SavedMatches
@@ -71,7 +70,7 @@ Declared: `Backend/Search/CatalogProviders.swift:190`
 
 Used by 2 files: `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/SearchService.swift` 1
 
-Uses: AddressCheck, AlbumTrackList, AppleArtistPage, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, HTMLText, ITunesProvider, ITunesProvider.Endpoint, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
+Uses: AddressCheck, AlbumTrackList, AppleArtistPage, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, ITunesProvider, ITunesProvider.Endpoint, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
 - `static func html(artistID: String) async -> String?` (Backend/Search/CatalogProviders.swift:191)
 - `static func fetch(artistID: String, artistName: String, parsed: (AppleArtistPage) -> Void) async -> (page: AppleArtistPage, scraped: Bool)` (Backend/Search/CatalogProviders.swift:197)
@@ -82,22 +81,22 @@ Uses: AddressCheck, AlbumTrackList, AppleArtistPage, ApplePageCard, ApplePageShe
 - `static func filled(_ raw: Any?, width: Int, height: Int) -> URL?` (Backend/Search/CatalogProviders.swift:295)
 - `static func parseArtistLogo(_ html: String) -> (template: URL?, height: Int?)` (Backend/Search/CatalogProviders.swift:301)
 - `static func parseBio(_ html: String) -> String?` (Backend/Search/CatalogProviders.swift:307)
-- `static func parseGenres(_ html: String) -> [String]` (Backend/Search/CatalogProviders.swift:315)
-- `static func jsonValue(after key: String, in html: String) -> Any?` (Backend/Search/CatalogProviders.swift:319)
-- `static func jsonText(after key: String, in html: String) -> Substring?` (Backend/Search/CatalogProviders.swift:324)
-- `static func headings(in html: String) -> [Heading]` (Backend/Search/CatalogProviders.swift:365)
-- `static func parseShelves(_ html: String) -> [ApplePageShelf]` (Backend/Search/CatalogProviders.swift:379)
-- `static func parseShelves(_ html: String, heads: [Heading]) -> [ApplePageShelf]` (Backend/Search/CatalogProviders.swift:383)
-- `static func topSongsSegment(_ html: String, heads: [Heading]) -> String` (Backend/Search/CatalogProviders.swift:399)
-- `static func parseTopSongs(_ page: String) -> [String]` (Backend/Search/CatalogProviders.swift:405)
-- `static func parseTopSongs(_ page: String, heads: [Heading]) -> [String]` (Backend/Search/CatalogProviders.swift:409)
-- `static func parseCards(_ seg: String) -> [ApplePageCard]` (Backend/Search/CatalogProviders.swift:432)
-- `static func cardStarts(in seg: String) -> [String.Index]` (Backend/Search/CatalogProviders.swift:485)
-- `static func cardSlice(at index: String.Index, starts: [String.Index], in seg: String) -> Substring` (Backend/Search/CatalogProviders.swift:490)
-- `static func storeID(from href: String) -> String?` (Backend/Search/CatalogProviders.swift:496)
-- `static func artwork(near window: String) -> URL?` (Backend/Search/CatalogProviders.swift:509)
-- `static func subtitle(near window: String) -> String?` (Backend/Search/CatalogProviders.swift:516)
-- `static func firstMatch(_ s: String, start: String, end: String) -> String?` (Backend/Search/CatalogProviders.swift:528)
+- `static func parseGenres(_ html: String) -> [String]` (Backend/Search/CatalogProviders.swift:314)
+- `static func jsonValue(after key: String, in html: String) -> Any?` (Backend/Search/CatalogProviders.swift:318)
+- `static func jsonText(after key: String, in html: String) -> Substring?` (Backend/Search/CatalogProviders.swift:323)
+- `static func headings(in html: String) -> [Heading]` (Backend/Search/CatalogProviders.swift:364)
+- `static func parseShelves(_ html: String) -> [ApplePageShelf]` (Backend/Search/CatalogProviders.swift:378)
+- `static func parseShelves(_ html: String, heads: [Heading]) -> [ApplePageShelf]` (Backend/Search/CatalogProviders.swift:382)
+- `static func topSongsSegment(_ html: String, heads: [Heading]) -> String` (Backend/Search/CatalogProviders.swift:398)
+- `static func parseTopSongs(_ page: String) -> [String]` (Backend/Search/CatalogProviders.swift:404)
+- `static func parseTopSongs(_ page: String, heads: [Heading]) -> [String]` (Backend/Search/CatalogProviders.swift:408)
+- `static func parseCards(_ seg: String) -> [ApplePageCard]` (Backend/Search/CatalogProviders.swift:431)
+- `static func cardStarts(in seg: String) -> [String.Index]` (Backend/Search/CatalogProviders.swift:484)
+- `static func cardSlice(at index: String.Index, starts: [String.Index], in seg: String) -> Substring` (Backend/Search/CatalogProviders.swift:489)
+- `static func storeID(from href: String) -> String?` (Backend/Search/CatalogProviders.swift:495)
+- `static func artwork(near window: String) -> URL?` (Backend/Search/CatalogProviders.swift:508)
+- `static func subtitle(near window: String) -> String?` (Backend/Search/CatalogProviders.swift:515)
+- `static func firstMatch(_ s: String, start: String, end: String) -> String?` (Backend/Search/CatalogProviders.swift:527)
 
 ### ApplePlaylist (struct)
 
@@ -215,7 +214,7 @@ Declared: `Backend/Search/AppleSearchSuggestions.swift:4`
 
 Used by 8 files: `App/BackroomApp.swift` 1, `Backend/Search/AlbumFactsStore.swift` 12, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 1, `Backend/Search/SearchService.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/Album/LocalAlbumView.swift` 3, `Views/Album/OnlineAlbumView.swift` 3
 
-Uses: AddressCheck, AppleSearchRanking, AppleStorefront, ArtistPhotoRules, HTMLText, ITunesProvider, ModuleRegistry, SearchQuery, Store, StorePolicy, Work
+Uses: AddressCheck, AppleSearchRanking, AppleStorefront, ArtistPhotoRules, DescriptionText, ITunesProvider, ModuleRegistry, SearchQuery, Store, StorePolicy, Work
 
 - `static let shared` (Backend/Search/AppleSearchSuggestions.swift:5)
 - `func suggestions(for rawQuery: String) async -> [String]` (Backend/Search/AppleSearchSuggestions.swift:29)
@@ -230,8 +229,8 @@ Uses: AddressCheck, AppleSearchRanking, AppleStorefront, ArtistPhotoRules, HTMLT
 - `nonisolated static func withTrackFallback(_ facts: AlbumFacts?, entry: [String: Any]) -> AlbumFacts?` (Backend/Search/AppleSearchSuggestions.swift:177)
 - `nonisolated static func headerLine(genre: String?, releaseDate: String?) -> String?` (Backend/Search/AppleSearchSuggestions.swift:186)
 - `nonisolated static func albumFacts(in data: Data) -> AlbumFacts?` (Backend/Search/AppleSearchSuggestions.swift:233)
-- `nonisolated static func notesMarkdown(_ html: String) -> String` (Backend/Search/AppleSearchSuggestions.swift:243)
-- `nonisolated static func artistFacts(in data: Data) -> (born: String?, from: String?)` (Backend/Search/AppleSearchSuggestions.swift:253)
+- `nonisolated static func notesMarkdown(_ html: String) -> String` (Backend/Search/AppleSearchSuggestions.swift:241)
+- `nonisolated static func artistFacts(in data: Data) -> (born: String?, from: String?)` (Backend/Search/AppleSearchSuggestions.swift:245)
 
 ### AppleSearchSuggestions.AlbumFacts (struct)
 
@@ -239,7 +238,7 @@ Declared: `Backend/Search/AppleSearchSuggestions.swift:110`
 
 Used by 3 files: `Backend/Search/AlbumFactsStore.swift` 10, `Views/Album/LocalAlbumView.swift` 3, `Views/Album/OnlineAlbumView.swift` 2
 
-Uses: AddressCheck, AppleSearchRanking, AppleStorefront, ArtistPhotoRules, HTMLText, ITunesProvider, ModuleRegistry, SearchQuery, Store, StorePolicy, Work
+Uses: AddressCheck, AppleSearchRanking, AppleStorefront, ArtistPhotoRules, DescriptionText, ITunesProvider, ModuleRegistry, SearchQuery, Store, StorePolicy, Work
 
 - `var headerLine: String?` (Backend/Search/AppleSearchSuggestions.swift:111)
 - `var notes: String?` (Backend/Search/AppleSearchSuggestions.swift:112)
@@ -360,23 +359,13 @@ Uses: ArtistPhotos, CatalogMerge, DescriptionSource, Store, StorePolicy, Wikiped
 - `static func album(title: String, artist: String) async -> String?` (Backend/Search/DescriptionLookup.swift:18)
 - `static func artist(_ name: String) async -> String?` (Backend/Search/DescriptionLookup.swift:26)
 
-### HTMLText (enum)
-
-Declared: `Backend/Search/HTMLText.swift:3`
-
-Used by 3 files: `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 7
-
-- `static func plain(_ fragment: String) -> String` (Backend/Search/HTMLText.swift:8)
-- `static func strippingTags(_ fragment: String) -> String` (Backend/Search/HTMLText.swift:12)
-- `static func decodingEntities(_ text: String) -> String` (Backend/Search/HTMLText.swift:20)
-
 ### ITunesProvider (struct)
 
 Declared: `Backend/Search/CatalogProviders.swift:6`
 
 Used by 9 files: `Backend/Artwork/AnimatedArtworkService.swift` 2, `Backend/Create/SocialSongFinder.swift` 1, `Backend/Import/ImportAppIcons.swift` 2, `Backend/Import/LibraryImporter.swift` 4, `Backend/Search/AppleSearchSuggestions.swift` 2, `Backend/Search/AppleStoreLookup.swift` 2, `Backend/Search/SearchService.swift` 3, `Debug/LaunchHooks.swift` 1, `Views/Social/SocialProfileCode.swift` 1
 
-Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
+Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
 - `let id` (Backend/Search/CatalogProviders.swift:7)
 - `static func results(_ endpoint: Endpoint, _ query: [String: String], what: String) async throws -> [[String: Any]]` (Backend/Search/CatalogProviders.swift:13)
@@ -399,7 +388,7 @@ Declared: `Backend/Search/CatalogProviders.swift:9`
 
 Used by: no other file.
 
-Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
+Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, MediaItem, ModuleRegistry, MusicVideoPlayer, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
 Cases: search, lookup
 
@@ -409,7 +398,7 @@ Declared: `Backend/Search/CatalogProviders.swift:177`
 
 Used by 3 files: `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/Shared/VideoHoldMenu.swift` 1
 
-Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, HTMLText, ITunesProvider, ITunesProvider.Endpoint, MediaItem, ModuleRegistry, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
+Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, ITunesProvider, ITunesProvider.Endpoint, MediaItem, ModuleRegistry, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
 - `static func play(id: String?) async` (Backend/Search/CatalogProviders.swift:181)
 
@@ -809,7 +798,7 @@ Extended in: `Backend/Search/CatalogMerge.swift:3`
 
 ### Dictionary (a system type)
 
-Extended in: `Backend/Search/CatalogProviders.swift:537`
+Extended in: `Backend/Search/CatalogProviders.swift:536`
 
 
 ### MediaItem (from Core-Models)
@@ -961,7 +950,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artwork (8 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:508`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
@@ -1338,12 +1327,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:17`
 
-### plain (3 types)
-
-- DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
-- HTMLText: `Backend/Search/HTMLText.swift:8`
-- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
-
 ### play (5 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
@@ -1550,13 +1533,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### storeID (3 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:496`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:495`
 - ApplePageCard: `Core/Search/ArtistPage.swift:9`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:7`
 
 ### subtitle (18 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
