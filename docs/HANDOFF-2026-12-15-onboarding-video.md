@@ -24,7 +24,7 @@ The onboarding video already exists as work in progress in the owner's render re
 ## Next (not confirmed by the owner yet; asked in the chat)
 
 1. Revert 13ba7e7bb on `claude/r4-onboarding` (a revert commit, no force push) and fix the TODO Onboarding lines to point at `gliddd4/icon-render` v2.
-2. Continue from `v2/scene.py`: sign text BACKD00R → BACKROOM (and EXIT 00), keep everything else.
+2. Continue from `v2/scene.py`: sign text BACKD00R → BACKROOM (and EXIT 00), and no ladder in the sky (owner, Dec 15: "when it is in the sky, no ladder"): in `main()` drop `build_ladder(ladder_root)` (line 1899) and the ladder-top flame and its light (`build_flame`, `firelight`, lines 1897-1898); `ladder_root` and `LADDER_AT` stay as the door's anchor and the cloud sea's centre, so keep them (rename later if wanted). Keep everything else.
 3. Render `v2/frames.txt` here and replace the review page with those frames, or a short draft video.
 4. Until the repo moves, keep the changed `v2/` files in a scratch copy and send the diff to the manager; push once the repo is in backroom-app.
 5. App side waits for an approved look: the video plays before the terms screen with Skip, silent.
