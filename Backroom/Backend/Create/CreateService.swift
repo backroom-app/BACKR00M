@@ -880,3 +880,9 @@ struct PastRecapRow: Decodable {
                      "plays": recap.plays, "time": String(recap.time.prefix(50))]]
     }
 }
+
+extension CreateService {
+    func rpc(_ name: String, body: [String: Any], signedIn: Bool = true) async throws -> Data {
+        try await call("rest/v1/rpc/\(name)", body: body, auth: signedIn)
+    }
+}
