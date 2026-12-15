@@ -436,11 +436,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureAddress: `Core/Artwork/PictureAddress.swift:4`
 - SearchLead: `Core/Search/SearchLead.swift:13`
 
-### shows (4 types)
+### shows (5 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### size (23 types)
