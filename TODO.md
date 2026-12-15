@@ -406,8 +406,9 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Onboarding (owner, Nov 26)
 - [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a Backroom interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to Backroom". Nothing in the app yet.
 - [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
+- [ ] (?) Four stills for approval before any animation (Dec 15, claude/r4-onboarding): `brand/onboarding/stills/` renders highway (passenger seat, Backroom EXIT 1 sign in IBM Plex Mono), exit (floating above the ramp), ladder (night above the clouds, the cover-study wood) and door (opened onto a warm room) with Blender 5.2 in a cloud session. Owner to approve or give notes; the app shows nothing until a look is approved (then the video, or the stills, play before the terms screen with Skip).
 - [x] App name: back to Backroom (Dec 8; the owner likes it more than BACKD00R). What's left is under "Backroom rename" above.
-- [ ] (?) The video's door shot ("the back door opens") was a play on BACKD00R. Keep the door, or change the shot to fit Backroom?
+- [x] The video's door shot stays (owner via the manager, Dec 15).
 
 ## Website (owner, Nov 25)
 - [ ] (?) Where Download points before release.
