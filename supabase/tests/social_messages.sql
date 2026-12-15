@@ -164,9 +164,9 @@ begin
   perform set_config('request.jwt.claims', json_build_object('sub', d, 'role', 'authenticated')::text, true);
   execute 'set local role authenticated';
   insert into public.messages (recipient, reaction, song_title, song_artist)
-    select e, '🔥', 'Saturn', 'SZA' from generate_series(1, 100);
+    select e, '🔥', 'Saturn ' || g, 'SZA' from generate_series(1, 100) g;
   begin
-    insert into public.messages (recipient, reaction, song_title, song_artist) values (e, '🔥', 'Saturn', 'SZA');
+    insert into public.messages (recipient, reaction, song_title, song_artist) values (e, '🔥', 'Saturn 101', 'SZA');
     raise exception 'FAIL: one friend put more than 100 reactions a day in someone''s Inbox';
   exception when check_violation then null;
   end;
