@@ -55,11 +55,11 @@ struct HistorySessionsTests {
         let listing = PlaySessions.listing(plays, headers: [gym, road], key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil), calendar: calendar)
         #expect(listing.titles[grouped[1].id] == HistoryText.day(grouped[1].start, calendar: calendar), "a saved session is titled by its date, not its album or playlist (owner, Dec 14)")
         #expect(listing.titles[grouped[0].id] == HistoryText.day(grouped[0].start, calendar: calendar), "a session with no saved name is titled by its date too")
-        #expect(listing.continued[grouped[2].id]?.hasPrefix("Resumed from Gym") == true, "a resumed session says where it came from")
+        #expect(listing.continued[grouped[2].id] == "Continued from \(HistoryText.shortDay(gym.startedAt)).", "a continued session says the date it came from")
         let orphan = saved(at(2, 9), at(2, 10), parent: UUID())
         let lost = PlaySessions.listing([Play(listenedArtist: "Queen", playedAt: at(2, 9, 30), heardSeconds: 200)], headers: [orphan],
                                         key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .newest, artist: nil))
-        #expect(lost.continued[orphan.id.uuidString] == "Resumed from an earlier session", "a resumed session whose start is gone says so")
+        #expect(lost.continued[orphan.id.uuidString] == "Continued from an earlier session.", "a resumed session whose start is gone says so")
         #expect(listing.continued[grouped[1].id] == nil, "a fresh session is not marked as resumed")
         let oldest = PlaySessions.listing(plays, headers: [gym, road], key: PlaySessions.Key(plays: 0, sessions: 0, current: nil, order: .oldest, artist: nil))
         #expect(oldest.sessions.map(\.id) == grouped.reversed().map(\.id), "Oldest turns the order around")
