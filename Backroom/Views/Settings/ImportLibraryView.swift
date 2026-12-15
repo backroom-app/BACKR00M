@@ -97,8 +97,10 @@ private struct ImportServiceView: View {
                         Button("Paste Playlist Link") { importLink() }
                             .buttonStyle(.universal)
                     }
-                    Button("Choose Export File") { chooseFiles() }
-                        .buttonStyle(.universal)
+                    if service.readsExportFile {
+                        Button("Choose Export File") { chooseFiles() }
+                            .buttonStyle(.universal)
+                    }
                 }
                 .disabled(reading || importer.isWorking)
             }
