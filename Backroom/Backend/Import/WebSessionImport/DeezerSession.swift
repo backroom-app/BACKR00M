@@ -1,5 +1,6 @@
 import WebKit
 
+@MainActor
 enum DeezerSession {
     private static let playlistCap = 300
 

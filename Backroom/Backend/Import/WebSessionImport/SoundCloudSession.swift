@@ -1,5 +1,6 @@
 import Foundation
 
+@MainActor
 enum SoundCloudSession {
     private static let pageCap = 60
     private static let playlistCap = 300
