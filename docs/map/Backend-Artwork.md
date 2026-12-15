@@ -299,7 +299,7 @@ Uses: AnimatedArtworkService, ArtworkCache, ArtworkDiary, ArtworkLimits, Artwork
 - `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (Backend/Artwork/Covers.swift:263)
 - `nonisolated static func runBakeSelfTestIfFlagged() async` (Backend/Artwork/Covers.swift:269)
 - `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (Backend/Artwork/Covers.swift:278)
-- `static func lockScreenStill(for song: MediaItem, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (Backend/Artwork/Covers.swift:304)
+- `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (Backend/Artwork/Covers.swift:304)
 - `static func prepareLockScreen(for song: MediaItem) async -> Bool` (Backend/Artwork/Covers.swift:312)
 - `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (Backend/Artwork/Covers.swift:316)
 - `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (Backend/Artwork/Covers.swift:323)
@@ -548,8 +548,8 @@ Used by 1 files: `Backend/Artwork/Covers.swift` 2
 Uses: ArtworkStore, CacheMisses, Design, Design.Shared, ImageKey, ImageOrigin, ImagePayload, ImageResult, ImageSource, ImageStore, MediaItem, MusicBackend, NowPlayingAnimatedArtwork, NowPlayingArtwork, SongCover, SongCover.Shown
 
 - `static let shared` (Backend/Artwork/NowPlayingArtwork.swift:80)
-- `func artwork(for track: MediaItem) -> MPMediaItemArtwork?` (Backend/Artwork/NowPlayingArtwork.swift:92)
-- `func prepare(for track: MediaItem) async -> Bool` (Backend/Artwork/NowPlayingArtwork.swift:105)
+- `func artwork(for track: MediaItem, cover: SongCover.Shown) -> MPMediaItemArtwork?` (Backend/Artwork/NowPlayingArtwork.swift:92)
+- `func prepare(for track: MediaItem) async -> Bool` (Backend/Artwork/NowPlayingArtwork.swift:104)
 
 ## Extensions here of types from elsewhere
 
@@ -913,7 +913,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:127`
 - FlightVideoPrewarm: `Views/NowPlaying/FlightVideo.swift:15`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:346`
-- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:105`
+- NowPlayingArtworkStore: `Backend/Artwork/NowPlayingArtwork.swift:104`
 - PageSwipeHaptic: `Views/Shared/SwipePager.swift:325`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:42`
 

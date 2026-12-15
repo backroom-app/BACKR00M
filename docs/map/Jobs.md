@@ -239,7 +239,7 @@ Used by 44 files: `App/BackroomApp.swift`, `App/ContentView.swift`, `Backend/Cre
 - Covers: `nonisolated static func albumChoices(key: String? = nil) -> [AlbumChoices]` (line 263); called from `Views/QueueTab/QueueFileRows.swift`, `Views/Settings/ArtworkManagerView.swift`
 - Covers: `nonisolated static func runBakeSelfTestIfFlagged() async` (line 269); called from `App/BackroomApp.swift`
 - Covers: `static func lockScreenMoving(for song: MediaItem, lyrics: Lyrics?, lyricsPending: Bool, at time: TimeInterval, playing: Bool) -> MPMediaItemAnimatedArtwork?` (line 278); called from `Backend/Playback/MusicBackend.swift`
-- Covers: `static func lockScreenStill(for song: MediaItem, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (line 304); called from `Backend/Playback/PlaybackCoordinator.swift`
+- Covers: `static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork?` (line 304); called from `Backend/Playback/PlaybackCoordinator.swift`
 - Covers: `static func prepareLockScreen(for song: MediaItem) async -> Bool` (line 312); called from `Backend/Playback/MusicBackend.swift`, `Backend/Playback/PlaybackCoordinator.swift`
 - Covers: `static func makeLyricVideo(for song: MediaItem, lyrics: Lyrics, duration: TimeInterval)` (line 316); called from `Backend/Lyrics/LyricLockScreenService.swift`, `Backend/Playback/MusicBackend.swift`
 - Covers: `static func keepLyricVideos(playing: MediaItem, next: MediaItem?)` (line 323); called from `Backend/Playback/MusicBackend.swift`
