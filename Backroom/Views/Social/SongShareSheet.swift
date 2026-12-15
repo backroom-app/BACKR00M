@@ -13,6 +13,7 @@ struct SongShareSheet: View {
     @State private var showsCode = false
     @State private var copied = false
     @State private var cover: UIImage?
+    @State private var sendKey = UUID().uuidString
     @FocusState private var typing: Bool
 
     private var link: URL? { ShareKit.songLink(item) }
@@ -133,7 +134,7 @@ struct SongShareSheet: View {
     private func sendNow() {
         let chosen = picked.compactMap { id in people.first { $0.id == id } }
         guard !chosen.isEmpty else { return }
-        SongOutbox.shared.send(item, to: chosen, text: draft.trimmingCharacters(in: .whitespacesAndNewlines))
+        SongOutbox.shared.send(item, to: chosen, text: draft.trimmingCharacters(in: .whitespacesAndNewlines), key: sendKey)
         Haptics.success()
         close()
     }
@@ -241,8 +242,10 @@ struct SongCodeCard: View {
 final class SongOutbox: ObservableObject {
     static let shared = SongOutbox()
     @Published private(set) var sent: [String: [SocialMessage]] = [:]
+    private var keys = SentKeys()
 
-    func send(_ item: MediaItem, to people: [SocialPerson], text: String) {
+    func send(_ item: MediaItem, to people: [SocialPerson], text: String, key: String) {
+        guard keys.first(key) else { return }
         for person in people {
             sent[person.id, default: []].append(SocialMessage(fromMe: true, text: text, time: "now", song: item))
         }

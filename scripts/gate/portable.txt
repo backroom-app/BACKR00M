@@ -331,6 +331,7 @@ scripts/tests/inbox-grouped.test.sh
 scripts/tests/settings-search.test.sh
 scripts/tests/social-picture-zoom.test.sh
 scripts/tests/spotify-setup-hidden.test.sh
+scripts/tests/social-send-once.test.sh
 scripts/tests/play-tap.test.sh
 scripts/one-start-path.sh
 scripts/tests/one-start-path.test.sh
