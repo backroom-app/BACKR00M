@@ -524,7 +524,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### range (3 types)
 
 - HistoryJump: `Views/History/HistorySessionPlays.swift:5`
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:109`
 - StatsDay: `Core/Stats/PlayStats.swift:108`
 
 ### readyAt (2 types)

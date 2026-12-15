@@ -1627,6 +1627,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:29`
 - SocialPush: `Views/Social/SocialView.swift:103`
 
+### camera (2 types)
+
+- ActionWheel: `Views/Album/AlbumActionRow.swift:229`
+- HistoryMapBubbles: `Views/History/HistoryMapPieces.swift:7`
+
 ### cancel (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
@@ -1664,7 +1669,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialPerson: `Views/Social/SocialSample.swift:30`
 - SongCommentAvatar: `Views/NowPlaying/SongCommentsViews.swift:142`
 - TileLabel: `Views/Shared/StatsLook.swift:205`
-- TrailPaint: `Views/History/HistoryMapView.swift:104`
+- TrailPaint: `Views/History/HistoryMapView.swift:116`
 
 ### content (10 types)
 
@@ -2494,7 +2499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### span (3 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:230`
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:105`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:106`
 - HistoryText: `Core/History/HistoryText.swift:43`
 
 ### status (8 types)

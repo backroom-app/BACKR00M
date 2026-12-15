@@ -238,7 +238,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### marks (3 types)
 
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:107`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
 - MapDays: `Core/History/MapDays.swift:70`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
 

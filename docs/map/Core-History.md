@@ -260,7 +260,7 @@ Cases: artist, album
 
 Declared: `Core/History/MapDays.swift:13`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 2
+Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 3
 
 Uses: MapColorBy, MapDays, MapTop, MediaItem, PlayHistoryEntry, TrailPoint
 
@@ -907,16 +907,16 @@ Uses: TrailFilter, TrailFix, TrailPoint
 
 ### TrailPoint (struct)
 
-Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:137`
+Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:149`
 
 Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapView, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, HistoryMapBar, HistoryMapBubbles, HistoryMapView, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, Palette, PlayHistory, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let latitude: Double` (Core/History/TrailFilter.swift:4)
 - `let longitude: Double` (Core/History/TrailFilter.swift:5)
 - `let at: Date` (Core/History/TrailFilter.swift:6)
-- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:138)
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:150)
 
 ### TrailRGB (struct)
 
@@ -1467,7 +1467,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### marks (3 types)
 
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:107`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:108`
 - MapDays: `Core/History/MapDays.swift:70`
 - ScreenSettle.Tick: `Core/Support/NamedScreen.swift:107`
 
@@ -1831,7 +1831,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### span (3 types)
 
 - ActionWheel: `Views/Album/AlbumActionRow.swift:230`
-- HistoryMapBar: `Views/History/HistoryMapPieces.swift:105`
+- HistoryMapBar: `Views/History/HistoryMapPieces.swift:106`
 - HistoryText: `Core/History/HistoryText.swift:43`
 
 ### stamp (6 types)

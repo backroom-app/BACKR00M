@@ -641,30 +641,30 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **HistoryMapBar** (`History/HistoryMapPieces.swift`)
 
-- spacing 8: `Design.Space.m` (line 113)
-- size 28: `Design.Map.barHandle` (line 130)
-- padding 16: `Design.Space.xl` (line 139)
-- corner 26: `Design.Map.barCorner` (line 140)
-- size 4: `Design.Map.barTrackHeight` (line 148)
-- size 6: `Design.Map.barMarkHeight` (line 154)
-- other 6: `Design.Map.barMarkHeight` (line 155)
-- size 14: `Design.Map.barHandleGrip` (line 169)
-- size 14: `Design.Map.barHandleGrip` (line 169)
-- size 28: `Design.Map.barHandle` (line 170)
-- size 28: `Design.Map.barHandle` (line 170)
+- spacing 8: `Design.Space.m` (line 114)
+- size 28: `Design.Map.barHandle` (line 131)
+- padding 16: `Design.Space.xl` (line 140)
+- corner 26: `Design.Map.barCorner` (line 141)
+- size 4: `Design.Map.barTrackHeight` (line 149)
+- size 6: `Design.Map.barMarkHeight` (line 155)
+- other 6: `Design.Map.barMarkHeight` (line 156)
+- size 14: `Design.Map.barHandleGrip` (line 170)
+- size 14: `Design.Map.barHandleGrip` (line 170)
+- size 28: `Design.Map.barHandle` (line 171)
+- size 28: `Design.Map.barHandle` (line 171)
 
 **HistoryMapBubble** (`History/HistoryMapPieces.swift`)
 
-- size 8: `Design.Map.bubbleArrow` (line 64)
-- size 8: `Design.Map.bubbleArrow` (line 64)
-- size 8: `Design.Map.bubbleArrow` (line 81)
-- size 8: `Design.Map.bubbleArrow` (line 81)
+- size 8: `Design.Map.bubbleArrow` (line 65)
+- size 8: `Design.Map.bubbleArrow` (line 65)
+- size 8: `Design.Map.bubbleArrow` (line 82)
+- size 8: `Design.Map.bubbleArrow` (line 82)
 
 **HistoryMapView** (`History/HistoryMapView.swift`)
 
-- other 5: `Design.Map.lineWidth` (line 49)
-- padding 16: `Design.Space.xl` (line 62)
-- padding 8: `Design.Space.m` (line 63)
+- other 5: `Design.Map.lineWidth` (line 52)
+- padding 16: `Design.Space.xl` (line 65)
+- padding 8: `Design.Space.m` (line 66)
 
 **HistorySessionPlays** (`History/HistorySessionPlays.swift`)
 
