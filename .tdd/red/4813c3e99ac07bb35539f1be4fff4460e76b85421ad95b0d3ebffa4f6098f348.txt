@@ -1,0 +1,21 @@
+test: scripts/tests/split-private-access.test.sh
+time: 2026-12-15T18:47:52Z
+tree: 7d33977898d4cf8f7e83035054b52ed6356d958e
+exit: 1
+failure:
+Backroom/Views/NowPlaying/NowPlayingView+BottomRow.swift:106: bottomRow is private but used in NowPlayingView+Layout.swift:68
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift:10: textWindowWidth is private but used in NowPlayingView+SongSwap.swift:31
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift:10: textWindowWidth is private but used in NowPlayingView.swift:498
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift:14: swipeTextGap is private but used in NowPlayingView+SongSwap.swift:31
+Backroom/Views/NowPlaying/NowPlayingView+Title.swift:14: swipeTextGap is private but used in NowPlayingView.swift:498
+Backroom/Views/NowPlaying/NowPlayingView.swift:122: commentsArtLift is private but used in NowPlayingView+Layout.swift:16
+Backroom/Views/NowPlaying/NowPlayingView.swift:123: commentsTitleLift is private but used in NowPlayingView+Title.swift:202
+Backroom/Views/NowPlaying/NowPlayingView.swift:124: commentsBubbleRoom is private but used in NowPlayingView+Layout.swift:50
+Backroom/Views/NowPlaying/NowPlayingView.swift:125: commentsOpenDrop is private but used in NowPlayingView+Layout.swift:43
+Backroom/Views/NowPlaying/NowPlayingView.swift:126: space is private but used in NowPlayingView+Layout.swift:15
+Backroom/Views/Search/SearchView+FeatureRow.swift:33: shownByID is private but used in SearchView+ResultsList.swift:125
+Backroom/Views/Search/SearchView.swift:77: rowInsets is private but used in SearchView+Genres.swift:38
+Backroom/Views/Search/SearchView.swift:77: rowInsets is private but used in SearchView+Recents.swift:74
+Backroom/Views/Search/SearchView.swift:77: rowInsets is private but used in SearchView+ResultsList.swift:49
+10 declaration(s) used across split files: drop private/fileprivate there (or move the use into the same file)
+FAIL split-private-access: a private member of Type.swift / Type+Part.swift is used from another file of that type (Swift allows private only inside one file)
