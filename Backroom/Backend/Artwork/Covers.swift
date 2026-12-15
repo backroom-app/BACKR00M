@@ -301,9 +301,9 @@ extension Covers {
         }
     }
 
-    static func lockScreenStill(for song: MediaItem, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork? {
+    static func lockScreenStill(for song: MediaItem, cover: Shown, lyrics: Lyrics?, at time: TimeInterval) -> MPMediaItemArtwork? {
         let still = LyricVideoStore.shared.stillArtwork(for: song, at: time, lyrics: lyrics)
-        let artwork = still ?? NowPlayingArtworkStore.shared.artwork(for: song)
+        let artwork = still ?? NowPlayingArtworkStore.shared.artwork(for: song, cover: cover)
         noteStill("static \(still != nil ? "still" : "store") \(song.id)")
         return artwork
     }
