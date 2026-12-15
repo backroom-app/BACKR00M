@@ -19,7 +19,47 @@ extension PlaybackCoordinator {
     }
 
     func playbackURL(for track: MediaItem, bypassPreload: Bool = false, localMatches: Bool = true,
-                             fromWeb: Bool = false) async throws -> URL {
+                     fromWeb: Bool = false) async throws -> URL {
+        var url = try await foundURL(for: track, bypassPreload: bypassPreload, localMatches: localMatches, fromWeb: fromWeb)
+        if url.isFileURL, !track.source.isLocalFile, !track.isMusicVideo, await Self.isPreviewFile(url, of: track) {
+            TouchLog.log("preview file refused for \(track.id)")
+            url = try await foundURL(for: track, bypassPreload: true, localMatches: false, fromWeb: true)
+        }
+        guard PreviewAudio.mayPlay(url, musicVideo: track.isMusicVideo) else {
+            TouchLog.log("preview stream refused for \(track.id)")
+            throw PreviewRefused()
+        }
+        PlayedSources.record(playedSource(of: track, at: url), for: track.id)
+        return url
+    }
+
+    nonisolated private static func isPreviewFile(_ url: URL, of track: MediaItem) async -> Bool {
+        guard let expected = track.duration, expected >= PreviewAudio.shortestFullSong else { return false }
+        let seconds = try? await AVURLAsset(url: url).load(.duration).seconds
+        return PreviewAudio.isPreviewLength(seconds, expected: expected)
+    }
+
+    private func playedSource(of track: MediaItem, at url: URL) -> PlayedSource {
+        if url.isFileURL { return PlayedSource(kind: .file, address: url) }
+        if track.isMusicVideo { return PlayedSource(kind: .musicVideo, address: url) }
+        switch track.source {
+        case .createTrack:
+            return PlayedSource(kind: .upload, address: url)
+        case .moduleTrack(let moduleID, _):
+            let name = ModuleRegistry.shared.installed.first { $0.moduleID == moduleID }?.name ?? moduleID
+            return PlayedSource(kind: .module(name: name), address: url)
+        case .catalogTrack where track.isTrackerStream:
+            return PlayedSource(kind: .tracker, address: url)
+        case .catalogTrack:
+            guard let module = ModuleRegistry.shared.playbackSource else { return PlayedSource(kind: .web, address: url) }
+            return PlayedSource(kind: .module(name: module.name), address: url)
+        case .localFile:
+            return PlayedSource(kind: .web, address: url)
+        }
+    }
+
+    private func foundURL(for track: MediaItem, bypassPreload: Bool, localMatches: Bool,
+                          fromWeb: Bool) async throws -> URL {
         if !fromWeb, let clean = CleanLibrary.shared.cleanURL(for: track.id) {
             return clean
         }

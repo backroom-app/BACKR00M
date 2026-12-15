@@ -5,12 +5,14 @@ protocol ListenerFacingError: Error {}
 struct PlayFailureReport: Equatable, Sendable {
     let notice: Notice
     let waitsForNetwork: Bool
+    var opensModules = false
 }
 
 enum PlainReason {
-    static func report(_ error: any Error, provider: String?, online: Bool?) -> PlayFailureReport? {
+    static func report(_ error: any Error, provider: String?, online: Bool?, fromModule: Bool = false) -> PlayFailureReport? {
         guard let notice = playFailure(error, provider: provider, online: online) else { return nil }
-        return PlayFailureReport(notice: notice, waitsForNetwork: online == false || isOffline(error))
+        let offline = online == false || isOffline(error)
+        return PlayFailureReport(notice: notice, waitsForNetwork: offline, opensModules: fromModule && !offline)
     }
 
     static func playFailure(_ error: any Error, provider: String?, online: Bool?) -> Notice? {

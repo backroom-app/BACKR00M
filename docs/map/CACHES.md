@@ -2,7 +2,7 @@
 
 Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/Store/Cache.swift`), the picture cache (`ImageStore`), and each `CacheMisses` rule (`Backroom/Core/Shared/StoreLookup.swift`) that says when a miss is tried again. Written from the code by `python3 scripts/code-map.py --write`; `python3 scripts/code-map.py --check` fails when it is out of date. Read from the declarations by patterns, not a compiler: sizes and ages are worked out from the numbers and constants they name, a freshness or save rule is shown as written, and what happens on a miss is read from the calls on the cache in its own file.
 
-41 caches, 16 miss rules.
+42 caches, 16 miss rules.
 
 ## Caches
 
@@ -19,13 +19,13 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | ArtistPages (Store `artistPages`) | `Backend/Search/SearchService.swift:409` | String → ArtistContent | 30 in memory | saved in Caches/ArtistPages, deleted after 30 days; fresh while `content.page != nil && content.partial != true && age < 30 minutes`; saved only when `content.hasData` | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | ArtistPhotos (Store `saved`) | `Backend/Search/ArtistPhotos.swift:11` | String → ArtistPhotoFind | 400 in memory | saved in Caches/ArtistPhotos, deleted after 180 days; fresh while `ArtistPhotoRules.isFresh(find.template, age: age)`; saved only when `ArtistPhotoRules.shouldSave($0.template)` | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | AudioEnvelopes (Shelf `cache`) | `Backend/Playback/AudioEnvelope.swift:36` | URL → AudioEnvelope | 512 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
-| AudioSpecs (Store `read`) | `Backend/AudioFiles/AudioSpecs.swift:16` | String → AudioSpecs | 200 in memory | memory only; never goes stale | worked out again by the caller and put back |
+| AudioSpecs (Store `read`) | `Backend/AudioFiles/AudioSpecs.swift:17` | String → AudioSpecs | 200 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | BackdropLuminances (Shelf `luminanceByKey`) | `Views/NowPlaying/BackdropEngine.swift:170` | String → Float | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | BackdropMeans (Shelf `meanByKey`) | `Views/NowPlaying/BackdropEngine.swift:178` | String → SIMD4<Float> | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | BackdropPalettes (Shelf `paletteByKey`) | `Views/NowPlaying/BackdropEngine.swift:121` | String → [SIMD4<Float>] | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | BackdropVerticalDeltas (Shelf `verticalDeltaByKey`) | `Views/NowPlaying/BackdropEngine.swift:130` | String → Float | 24 in memory, all dropped when full | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | BarArt (Shelf `barArt`) | `App/ContentView.swift:50` | String → UIImage | 3 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
-| CappedModules (Store `cappedModules`) | `Backend/Modules/ModuleRegistry.swift:400` | String → Bool | 1000 in memory | memory only; never goes stale | worked out again by the caller and put back |
+| CappedModules (Store `cappedModules`) | `Backend/Modules/ModuleRegistry.swift:396` | String → Bool | 1000 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | CoverColors (Store `store`) | `Backend/Library/CoverColors.swift:15` | String → CoverShade | 8000 in memory | saved in Caches/CoverColors, kept until its version changes; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | CoverLastFrames (Shelf `lastFrames`) | `Views/Shared/AnimatedCover.swift:195` | URL → CGImage | 4 in memory, least recent dropped first | memory only, until the app quits or it is dropped | worked out again by the caller and put back |
 | EmbeddedLyricLines (Store `embeddedLines`) | `Backend/Lyrics/LyricsService.swift:14` | String → [String]? | 50000 in memory | memory only; never goes stale | worked out again by the caller and put back |
@@ -36,6 +36,7 @@ Every cache in `Backroom/`: each `Store` and `Shelf` built (`Backroom/Backend/St
 | LocalArtistSections (Store `store`) | `Views/Artist/LocalArtistSections.swift:86` | String → LocalArtistSections | 40 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | Lyrics (Store `sheets`) | `Backend/Lyrics/LyricsService.swift:12` | String → Lyrics? | 300 in memory | saved in Caches/Lyrics, deleted after 30 days; fresh while `sheet != nil \|\| age < 30 minutes`; saved only when `!(sheet?.lines.isEmpty ?? true)` | worked out again by the caller and put back |
 | MotionRefusals (Store `refusals`) | `Backend/Artwork/AnimatedArtworkService.swift:213` | String → Bool | 200 in memory | saved in Caches/MotionRefusals, deleted after 7 days; fresh while `age < 7 days` | worked out again by the caller and put back |
+| PlayedSources (Store `played`) | `Backend/Playback/PlayedSources.swift:5` | String → PlayedSource | 200 in memory | memory only; never goes stale | worked out again by the caller and put back |
 | ResolvedMatches (Store `saved`) | `Backend/Search/PlaybackResolver.swift:30` | String → MediaItem | 400 in memory | saved in Caches/ResolvedMatches, deleted after 1 year; never goes stale | handed to `SavedMatches`, which decides |
 | SearchRanking (Store `snapshots`) | `Backend/Search/AppleSearchRanking.swift:62` | String → Snapshot | 30 in memory | memory only; never goes stale | loaded again by its `load:` (one load per key; a stale copy shows meanwhile) |
 | SearchResults (Store `searches`) | `Backend/Search/SearchService.swift:105` | String → SearchSnapshot | 20 in memory | memory only; fresh while `SearchRepeat.reuses(finished: snapshot.finished, age: age)` | worked out again by the caller and put back |
