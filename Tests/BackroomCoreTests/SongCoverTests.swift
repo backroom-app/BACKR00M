@@ -161,4 +161,26 @@ struct SongCoverTests {
                 "a song no longer in the library keeps the cover it had")
         #expect(SongCover.latest(held, in: { library[$0] }).title == held.title, "only the cover is taken from the library copy")
     }
+
+    @Test func mosaicShowsEachAlbumOnce() {
+        func track(_ id: String, album: String?, art: URL?) -> MediaItem {
+            MediaItem(id: id, title: id, artistName: "Artist", albumTitle: album, albumArtistName: nil,
+                      duration: 200, artworkURL: art, source: .localFile(fileURL: URL(fileURLWithPath: "/\(id).mp3")))
+        }
+        let a1 = track("a1", album: "Blue", art: folder.appendingPathComponent("a1.jpg"))
+        let a2 = track("a2", album: "Blue", art: folder.appendingPathComponent("a2.jpg"))
+        let b1 = track("b1", album: "Green", art: apple)
+        let b2 = track("b2", album: "Other Green", art: URL(string: "https://is1-ssl.mzstatic.com/image/thumb/Music/v4/aa/1.jpg/600x600bb.jpg")!)
+        let none = track("n", album: "Red", art: nil)
+        let c = track("c", album: "Red", art: folder.appendingPathComponent("c.jpg"))
+        let d = track("d", album: nil, art: folder.appendingPathComponent("d.jpg"))
+        let e = track("e", album: "", art: folder.appendingPathComponent("d.jpg"))
+        let f = track("f", album: "Pink", art: folder.appendingPathComponent("f.jpg"))
+        let g = track("g", album: "Gold", art: folder.appendingPathComponent("g.jpg"))
+        let picked = SongCover.mosaic([a1, a2, b1, b2, none, c, d, e, f, g]).map(\.id)
+        #expect(picked == ["a1", "b1", "c", "d"],
+                "two songs of one album with their own cover files show the album once, two sizes of one Apple cover show once, songs with no cover are skipped, and four is the most")
+        #expect(SongCover.mosaic([a1, a2]).map(\.id) == ["a1"], "a list from one album is one cover, never the same art twice")
+        #expect(SongCover.mosaic([]).isEmpty, "an empty list has no covers")
+    }
 }

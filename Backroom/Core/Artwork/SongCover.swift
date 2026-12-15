@@ -93,6 +93,23 @@ enum SongCover {
         songs.lazy.compactMap(\.artworkURL).first
     }
 
+    static func mosaic(_ songs: [MediaItem], most: Int = 4) -> [MediaItem] {
+        var albums = Set<String>()
+        var pictures = Set<String>()
+        var picked: [MediaItem] = []
+        for song in songs where picked.count < most {
+            guard let url = song.artworkURL else { continue }
+            let picture = url.isFileURL ? url.standardizedFileURL.path : PictureAddress.same(url).absoluteString
+            let title = (song.albumTitle ?? "").trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            let album = title.isEmpty ? nil : title + "\n" + song.coverArtist.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard !pictures.contains(picture), album.map({ !albums.contains($0) }) ?? true else { continue }
+            pictures.insert(picture)
+            if let album { albums.insert(album) }
+            picked.append(song)
+        }
+        return picked
+    }
+
     static func tag(_ cover: URL?) -> String {
         guard let cover else { return "none" }
         let identity = cover.isFileURL ? cover.lastPathComponent : PictureAddress.same(cover).absoluteString
