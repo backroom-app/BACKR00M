@@ -1,10 +1,10 @@
 # Core-Search
 
-Folder `Backroom/Core/Search`: 10 files, 29 types, 154 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (29), Views-Album (5), Views-Artist (5), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Views-Lyrics (1).
 
 ## Files
 
@@ -15,6 +15,8 @@ Its types are used from: Backend-Search (29), Views-Album (5), Views-Artist (5),
 - `Core/Search/CatalogIdentity.swift`: AlbumArtistTarget, AlbumEditions, CatalogMerge, LibraryTwin, LibraryTwin.Song, RecordingPick, RecordingPick.Result, RecordingPick.Song, SongVideoPairs
 - `Core/Search/CatalogRow.swift`: CatalogRow
 - `Core/Search/DescriptionSource.swift`: DescriptionSource, WikipediaText
+- `Core/Search/DescriptionText.swift`: DescriptionText
+- `Core/Search/HTMLText.swift`: HTMLText
 - `Core/Search/SearchLead.swift`: SearchLead, SearchLead.ShelfAlbum
 - `Core/Search/SearchRepeat.swift`: SearchRepeat
 - `Core/Search/SearchSwipeModel.swift`: SearchPullOutcome, SearchSwipeKind, SearchSwipeModel, SearchTapGuard, SearchTapGuardBox
@@ -241,6 +243,29 @@ Uses: WikipediaText
 - `static func isAlbum(inEntity data: Data, id: String, performer: String) -> Bool` (Core/Search/DescriptionSource.swift:50)
 - `static func englishTitle(inEntity data: Data, id: String) -> String?` (Core/Search/DescriptionSource.swift:55)
 - `static func summary(in data: Data) -> WikipediaText?` (Core/Search/DescriptionSource.swift:61)
+
+### DescriptionText (enum)
+
+Declared: `Core/Search/DescriptionText.swift:3`
+
+Used by 4 files: `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/CatalogProviders.swift` 2, `Views/Album/AlbumDetailPieces.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
+
+Uses: HTMLText
+
+- `static func markdown(fromHTML html: String) -> String` (Core/Search/DescriptionText.swift:6)
+- `static func hasTags(_ text: String) -> Bool` (Core/Search/DescriptionText.swift:16)
+- `static func shown(_ text: String?) -> String?` (Core/Search/DescriptionText.swift:20)
+- `static func about(apple: String?, wikipedia: String?) -> String?` (Core/Search/DescriptionText.swift:26)
+
+### HTMLText (enum)
+
+Declared: `Core/Search/HTMLText.swift:3`
+
+Used by 3 files: `Backend/Search/ArtistPhotos.swift` 1, `Backend/Search/CatalogProviders.swift` 7, `Core/Search/DescriptionText.swift` 1
+
+- `static func plain(_ fragment: String) -> String` (Core/Search/HTMLText.swift:8)
+- `static func strippingTags(_ fragment: String) -> String` (Core/Search/HTMLText.swift:12)
+- `static func decodingEntities(_ text: String) -> String` (Core/Search/HTMLText.swift:20)
 
 ### LibraryTwin (enum)
 
@@ -524,7 +549,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artwork (8 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:509`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:508`
 - AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:165`
 - LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:10`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:24`
@@ -823,6 +848,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover: `Core/Artwork/SongCover.swift:47`
 - TrackerArtistMatch: `Backend/Tracker/TrackerArtistMatch.swift:7`
 
+### plain (3 types)
+
+- DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
+- HTMLText: `Core/Search/HTMLText.swift:8`
+- ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+
 ### queue (11 types)
 
 - BackroomItem: `Views/MCUIHost/BackroomAccessories.swift:30`
@@ -866,13 +897,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### storeID (3 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:496`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:495`
 - ApplePageCard: `Core/Search/ArtistPage.swift:9`
 - ImportedSong: `Core/Import/LibraryImportFile.swift:7`
 
 ### subtitle (18 types)
 
-- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:516`
+- AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:515`
 - ApplePageCard: `Core/Search/ArtistPage.swift:5`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
