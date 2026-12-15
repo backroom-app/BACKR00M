@@ -2,9 +2,9 @@
 
 Folder `Backroom/Backend/History`: 14 files, 25 types, 177 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (67), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
+Uses types from: Core-History (69), Backend-SavedData (10), Backend-Library (6), Backend-Work (6), Core-Shared (6), Core-Stats (6), Core-Library (4), Backend-Playback (3), Backend-Settings (3), Backend-Store (3), Backend-State (2), Core-Models (2), Backend-Artwork (1), Core-Search (1), Views-Shared (1).
 
-Its types are used from: Views-History (20), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-State (1), Views-NowPlaying (1).
+Its types are used from: Views-History (21), Backend-Playback (3), Views-Settings (3), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-State (1), Views-NowPlaying (1).
 
 ## Files
 
@@ -214,13 +214,13 @@ Cases: complete, needs, broken
 
 Declared: `Backend/History/RoadPacks.swift:6`
 
-Used by 3 files: `Backend/History/PlaceLookupStore.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 4 files: `Backend/History/PlaceLookupStore.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadPacks, RoadPacks.Problem, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:7)
 - `private(set) var visits: [NetworkVisit]` (Backend/History/RoadPacks.swift:10)
-- `func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0)` (Backend/History/RoadPacks.swift:16)
+- `func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0, title: String? = nil)` (Backend/History/RoadPacks.swift:16)
 
 ### PlaceLookupStore (class)
 
@@ -228,7 +228,7 @@ Declared: `Backend/History/PlaceLookupStore.swift:5`
 
 Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 1
 
-Uses: ModSettings, NetworkActivity, PlaceLookup, SavedFile
+Uses: ModSettings, NetworkActivity, NetworkLedger, PlaceLookup, SavedFile
 
 - `static let shared` (Backend/History/PlaceLookupStore.swift:6)
 - `func name(latitude: Double, longitude: Double) async -> String?` (Backend/History/PlaceLookupStore.swift:10)
@@ -301,7 +301,7 @@ Declared: `Backend/History/RoadPacks.swift:25`
 
 Used by 2 files: `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 1
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 - `static let shared` (Backend/History/RoadPacks.swift:26)
 - `static let host` (Backend/History/RoadPacks.swift:30)
@@ -321,7 +321,7 @@ Declared: `Backend/History/RoadPacks.swift:35`
 
 Used by: no other file.
 
-Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
+Uses: DatabaseStore, HistoryStore, NetworkActivity, NetworkLedger, NetworkPath, NetworkVisit, OverpassRoads, PlaceNames, RecordingPick.Result, RoadLimits, RoadSegment, RoadTile, SavedFile, SavedFolder, Work
 
 Cases: busy, offline, failed
 
@@ -499,7 +499,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
-### at (20 types)
+### at (21 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
@@ -517,6 +517,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:300`
 - SpeedingMark: `Core/History/Speeding.swift:4`
 - TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
@@ -651,7 +652,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### host (7 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
@@ -805,7 +806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### month (2 types)
 
 - LibraryLedger: `Backend/History/LibraryLedger.swift:76`
-- NetworkLedger: `Core/History/NetworkLedger.swift:25`
+- NetworkLedger: `Core/History/NetworkLedger.swift:49`
 
 ### moved (7 types)
 
@@ -895,7 +896,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### purpose (3 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:13`
+- NetworkHost: `Core/History/NetworkLedger.swift:14`
 - NetworkVisit: `Core/History/NetworkLedger.swift:5`
 - RoadPacks: `Backend/History/RoadPacks.swift:31`
 

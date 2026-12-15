@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-570 values, 1538 uses.
+571 values, 1540 uses.
 
 ## Shared values
 
@@ -642,20 +642,20 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 **HistoryMapBar** (`History/HistoryMapPieces.swift`)
 
 - spacing 8: `Design.Space.m` (line 117)
-- size 28: `Design.Map.barHandle` (line 128)
-- padding 16: `Design.Space.xl` (line 146)
-- corner 26: `Design.Map.barCorner` (line 147)
-- size 4: `Design.Map.barTrackHeight` (line 173)
-- size 6: `Design.Map.barMarkHeight` (line 179)
-- other 6: `Design.Map.barMarkHeight` (line 180)
-- size 3: `Design.Map.speedingTickWidth` (line 187)
-- size 8: `Design.Map.speedingTickHeight` (line 187)
-- other 4: `Design.Map.barTrackHeight` (line 188)
-- other 8: `Design.Map.speedingTickHeight` (line 188)
-- size 14: `Design.Map.barHandleGrip` (line 202)
-- size 14: `Design.Map.barHandleGrip` (line 202)
-- size 28: `Design.Map.barHandle` (line 203)
-- size 28: `Design.Map.barHandle` (line 203)
+- size 28: `Design.Map.barHandle` (line 129)
+- padding 16: `Design.Space.xl` (line 147)
+- corner 26: `Design.Map.barCorner` (line 148)
+- size 4: `Design.Map.barTrackHeight` (line 174)
+- size 6: `Design.Map.barMarkHeight` (line 180)
+- other 6: `Design.Map.barMarkHeight` (line 181)
+- size 3: `Design.Map.speedingTickWidth` (line 188)
+- size 8: `Design.Map.speedingTickHeight` (line 188)
+- other 4: `Design.Map.barTrackHeight` (line 189)
+- other 8: `Design.Map.speedingTickHeight` (line 189)
+- size 14: `Design.Map.barHandleGrip` (line 203)
+- size 14: `Design.Map.barHandleGrip` (line 203)
+- size 28: `Design.Map.barHandle` (line 204)
+- size 28: `Design.Map.barHandle` (line 204)
 
 **HistoryMapBubble** (`History/HistoryMapPieces.swift`)
 
@@ -664,28 +664,33 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - size 8: `Design.Map.bubbleArrow` (line 82)
 - size 8: `Design.Map.bubbleArrow` (line 82)
 
+**HistoryMapSpeedTicks** (`History/HistoryMapPieces.swift`)
+
+- other 6: `Design.Map.speedingTickGap` (line 318)
+- other 12: `Design.Map.speedingTickLength` (line 319)
+- other 3: `Design.Map.speedingTickWidth` (line 329)
+
 **HistoryMapSpeedingCallout** (`History/HistoryMapPieces.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 219)
-- padding 12: `Design.Space.l` (line 230)
-- padding 8: `Design.Space.m` (line 231)
-- corner 12: `Design.Corner.card` (line 232)
-- padding 8: `Design.Space.m` (line 233)
+- spacing 2: `Design.Space.xxs` (line 220)
+- padding 12: `Design.Space.l` (line 231)
+- padding 8: `Design.Space.m` (line 232)
+- corner 12: `Design.Corner.card` (line 233)
+- padding 8: `Design.Space.m` (line 234)
 
 **NetworkActivityView** (`History/HistoryMapPieces.swift`)
 
-- spacing 2: `Design.Space.xxs` (line 247)
 - spacing 2: `Design.Space.xxs` (line 254)
-- spacing 2: `Design.Space.xxs` (line 272)
+- spacing 2: `Design.Space.xxs` (line 261)
+- spacing 2: `Design.Space.xxs` (line 277)
 
 **HistoryMapView** (`History/HistoryMapView.swift`)
 
-- other 5: `Design.Map.lineWidth` (line 61)
-- other 11: `Design.Map.speedingWidth` (line 66)
-- other 3: `Design.Map.speedingDash` (line 67)
-- other 3: `Design.Map.speedingDash` (line 67)
-- padding 16: `Design.Space.xl` (line 90)
-- padding 8: `Design.Space.m` (line 91)
+- other 5: `Design.Map.lineWidth` (line 62)
+- padding 16: `Design.Space.xl` (line 92)
+- padding 8: `Design.Space.m` (line 93)
+- other 44: `Design.Map.tapReach` (line 194)
+- other 44: `Design.Map.tapReach` (line 194)
 
 **HistorySessionPlays** (`History/HistorySessionPlays.swift`)
 

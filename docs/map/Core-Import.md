@@ -462,7 +462,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### host (7 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
@@ -691,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- NetworkLedger: `Core/History/NetworkLedger.swift:35`
+- NetworkLedger: `Core/History/NetworkLedger.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

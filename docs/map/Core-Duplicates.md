@@ -108,7 +108,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
-- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
@@ -201,7 +201,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:269`
-- NetworkLedger: `Core/History/NetworkLedger.swift:19`
+- NetworkLedger: `Core/History/NetworkLedger.swift:20`
 
 ### next (10 types)
 

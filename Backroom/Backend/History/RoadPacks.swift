@@ -13,9 +13,9 @@ final class NetworkActivity {
         visits = file.value ?? []
     }
 
-    func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0) {
-        visits = NetworkLedger.adding(NetworkVisit(host: host, purpose: purpose, requests: requests, bytes: bytes, at: Date()),
-                                      to: visits)
+    func record(host: String, purpose: String, requests: Int = 1, bytes: Int = 0, title: String? = nil) {
+        visits = NetworkLedger.adding(NetworkVisit(host: host, purpose: purpose, requests: requests, bytes: bytes, at: Date(),
+                                                   title: title), to: visits)
         file.save(visits)
     }
 }
@@ -28,7 +28,7 @@ final class RoadPacks {
         .appendingPathComponent("Roads", isDirectory: true))
 
     static let host = "overpass-api.de"
-    static let purpose = "Speed limits from OpenStreetMap"
+    static let purpose = "Speed-limit packs, by area"
     static let credit = "Speed limits © OpenStreetMap contributors"
     private static let largest = 40_000_000
 
@@ -76,23 +76,34 @@ final class RoadPacks {
         guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }
         problem = nil
         progress = (0, wanted.count)
+        var sent = 0
+        var bytes = 0
         defer { progress = nil }
         for (index, tile) in wanted.enumerated() {
-            guard !Task.isCancelled else { return }
-            switch await fetch(tile) {
+            guard !Task.isCancelled else { break }
+            let (result, size) = await fetch(tile)
+            sent += 1
+            bytes += size
+            switch result {
             case .success(let segments):
                 files.save(segments, as: Self.file(tile))
                 version += 1
                 progress = (index + 1, wanted.count)
             case .failure(let problem):
                 self.problem = problem
-                return
             }
+            if case .failure = result { break }
         }
+        let middle = wanted[wanted.count / 2]
+        let town = await Work.background(.utility) {
+            PlaceNames.nearest(latitude: middle.south + RoadTile.side / 2, longitude: middle.west + RoadTile.side / 2)
+        }
+        NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, requests: sent, bytes: bytes,
+                                      title: town.map { "Downloaded speed limits near \($0)" } ?? "Downloaded speed limits")
     }
 
-    private func fetch(_ tile: RoadTile) async -> Result<[RoadSegment], Problem> {
-        guard let url = URL(string: "https://\(Self.host)/api/interpreter") else { return .failure(.failed) }
+    private func fetch(_ tile: RoadTile) async -> (Result<[RoadSegment], Problem>, Int) {
+        guard let url = URL(string: "https://\(Self.host)/api/interpreter") else { return (.failure(.failed), 0) }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/x-www-form-urlencoded", forHTTPHeaderField: "Content-Type")
@@ -103,17 +114,16 @@ final class RoadPacks {
         do {
             answer = try await session.data(for: request)
         } catch {
-            NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose)
-            return .failure(error.isCancellation ? .failed : (NetworkPath.isOnline == false ? .offline : .failed))
+            return (.failure(error.isCancellation ? .failed : (NetworkPath.isOnline == false ? .offline : .failed)), 0)
         }
         let (data, response) = answer
-        NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, bytes: data.count)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard status != 429, status != 504 else { return .failure(.busy) }
-        guard (200..<300).contains(status), data.count <= Self.largest else { return .failure(.failed) }
+        guard status != 429, status != 504 else { return (.failure(.busy), data.count) }
+        guard (200..<300).contains(status), data.count <= Self.largest else { return (.failure(.failed), data.count) }
         let body = data
-        return await Work.background(.utility) {
+        let parsed: Result<[RoadSegment], Problem> = await Work.background(.utility) {
             (try? OverpassRoads.parse(body)).map { .success($0) } ?? .failure(.failed)
         }
+        return (parsed, data.count)
     }
 }

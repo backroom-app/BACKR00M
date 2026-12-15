@@ -373,10 +373,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:119`
 - SearchView: `Views/Search/SearchView.swift:78`
 
-### line (5 types)
+### line (6 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
+- NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -479,7 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### suggestionRowHeight (2 types)
 
-- Design.Search: `Core/Shared/Design.swift:473`
+- Design.Search: `Core/Shared/Design.swift:474`
 - SearchGlassModel: `Views/Search/SearchGlassModel.swift:30`
 
 ### track (17 types)

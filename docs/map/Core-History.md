@@ -1,10 +1,10 @@
 # Core-History
 
-Folder `Backroom/Core/History`: 22 files, 78 types, 366 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/History`: 22 files, 78 types, 370 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (3), Core-Library (2), Core-Models (2).
 
-Its types are used from: Backend-History (67), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Core-Library (1), Views-Shared (1).
+Its types are used from: Backend-History (69), Views-History (50), Backend-State (3), Backend-Library (2), Backend-Settings (2), Views-Settings (2), Views-Social (2), Core-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -386,36 +386,39 @@ Uses: HistorySchema, ItemDelta, ItemDelta.Insert, LibraryHeads, LibraryIndex, Li
 
 ### NetworkHost (struct)
 
-Declared: `Core/History/NetworkLedger.swift:11`
+Declared: `Core/History/NetworkLedger.swift:12`
 
 Used by: no other file.
 
 Uses: NetworkLedger, NetworkVisit
 
-- `let host: String` (Core/History/NetworkLedger.swift:12)
-- `let purpose: String` (Core/History/NetworkLedger.swift:13)
-- `let requests: Int` (Core/History/NetworkLedger.swift:14)
-- `let bytes: Int` (Core/History/NetworkLedger.swift:15)
+- `let host: String` (Core/History/NetworkLedger.swift:13)
+- `let purpose: String` (Core/History/NetworkLedger.swift:14)
+- `let requests: Int` (Core/History/NetworkLedger.swift:15)
+- `let bytes: Int` (Core/History/NetworkLedger.swift:16)
 
 ### NetworkLedger (enum)
 
-Declared: `Core/History/NetworkLedger.swift:18`
+Declared: `Core/History/NetworkLedger.swift:19`
 
-Used by 3 files: `Backend/History/RoadPacks.swift` 1, `Views/History/HistoryMapPieces.swift` 3, `Views/Settings/BackendSettingsView.swift` 1
+Used by 5 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/History/RoadPacks.swift` 1, `Views/History/HistoryMapPieces.swift` 4, `Views/History/HistoryMapView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: NetworkHost, NetworkVisit
 
-- `static let kept` (Core/History/NetworkLedger.swift:19)
-- `static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit]) -> [NetworkVisit]` (Core/History/NetworkLedger.swift:21)
-- `static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost]` (Core/History/NetworkLedger.swift:25)
-- `static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int` (Core/History/NetworkLedger.swift:35)
-- `static func size(_ bytes: Int) -> String` (Core/History/NetworkLedger.swift:39)
+- `static let kept` (Core/History/NetworkLedger.swift:20)
+- `static let placeNames` (Core/History/NetworkLedger.swift:21)
+- `static func adding(_ visit: NetworkVisit, to visits: [NetworkVisit], calendar: Calendar = .current) -> [NetworkVisit]` (Core/History/NetworkLedger.swift:23)
+- `static func title(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:37)
+- `static func line(_ visit: NetworkVisit) -> String` (Core/History/NetworkLedger.swift:43)
+- `static func month(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> [NetworkHost]` (Core/History/NetworkLedger.swift:49)
+- `static func total(_ visits: [NetworkVisit], now: Date, calendar: Calendar) -> Int` (Core/History/NetworkLedger.swift:59)
+- `static func size(_ bytes: Int) -> String` (Core/History/NetworkLedger.swift:63)
 
 ### NetworkVisit (struct)
 
 Declared: `Core/History/NetworkLedger.swift:3`
 
-Used by 2 files: `Backend/History/RoadPacks.swift` 3, `Views/History/HistoryMapPieces.swift` 1
+Used by 1 files: `Backend/History/RoadPacks.swift` 3
 
 Uses: NetworkHost, NetworkLedger
 
@@ -424,6 +427,7 @@ Uses: NetworkHost, NetworkLedger
 - `let requests: Int` (Core/History/NetworkLedger.swift:6)
 - `let bytes: Int` (Core/History/NetworkLedger.swift:7)
 - `let at: Date` (Core/History/NetworkLedger.swift:8)
+- `var title: String?` (Core/History/NetworkLedger.swift:9)
 
 ### OperationSummary (struct)
 
@@ -483,7 +487,7 @@ Used by 3 files: `Backend/History/PlaceLookupStore.swift` 1, `Backend/History/Se
 
 Declared: `Core/History/PlaceNames.swift:3`
 
-Used by 1 files: `Backend/History/SessionPlaceFinder.swift` 1
+Used by 2 files: `Backend/History/RoadPacks.swift` 1, `Backend/History/SessionPlaceFinder.swift` 1
 
 - `static let farthest: Double` (Core/History/PlaceNames.swift:4)
 - `static let metersPerDegree: Double` (Core/History/PlaceNames.swift:5)
@@ -715,7 +719,7 @@ Uses: LoadingRing.Point, OverpassRoads, RoadSegment, RoadTile, SpeedLimit, Trail
 
 Declared: `Core/History/RoadLimits.swift:23`
 
-Used by 1 files: `Backend/History/RoadPacks.swift` 3
+Used by 1 files: `Backend/History/RoadPacks.swift` 4
 
 Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailGeo, TrailPoint
 
@@ -729,7 +733,7 @@ Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadTile, SpeedLimit, TrailG
 
 Declared: `Core/History/RoadLimits.swift:123`
 
-Used by 2 files: `Backend/History/RoadPacks.swift` 7, `Views/History/HistoryMapView.swift` 3
+Used by 2 files: `Backend/History/RoadPacks.swift` 9, `Views/History/HistoryMapView.swift` 3
 
 Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, SpeedLimit, TrailGeo, TrailPoint
 
@@ -984,7 +988,7 @@ Uses: LoadingRing.Point, OverpassRoads, RoadLimits, RoadSegment, RoadTile, Trail
 
 Declared: `Core/History/Speeding.swift:12`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 2
+Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 3
 
 Uses: PlayHistoryEntry, SpeedLimit, SpeedingMark, TrailPoint
 
@@ -999,7 +1003,7 @@ Uses: PlayHistoryEntry, SpeedLimit, SpeedingMark, TrailPoint
 
 Declared: `Core/History/Speeding.swift:3`
 
-Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 1, `Views/History/HistoryMapView.swift` 3
+Used by 3 files: `Backend/History/PlayHistory.swift` 1, `Views/History/HistoryMapPieces.swift` 2, `Views/History/HistoryMapView.swift` 3
 
 Uses: PlayHistoryEntry, SpeedLimit, Speeding, TrailPoint
 
@@ -1072,17 +1076,17 @@ Uses: TrailFilter, TrailFix, TrailPoint
 
 ### TrailPoint (struct)
 
-Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:230`
+Declared: `Core/History/TrailFilter.swift:3`; extended: `Views/History/HistoryMapView.swift:248`
 
 Used by 5 files: `Backend/History/PlayHistory.swift` 2, `Backend/History/TrailStore.swift` 5, `Core/History/MapDays.swift` 6, `Core/History/RoadLimits.swift` 1, `Core/History/Speeding.swift` 2
 
-Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivityView, Palette, PlayHistory, RoadPacks, RoadTile, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
+Uses: AlbumBackdropBlur, Design, Design.Map, Design.Space, DownloadMenuSymbol, HistoryMapBar, HistoryMapBubbles, HistoryMapSpeedTicks, HistoryMapSpeedingCallout, HistoryMapView, HistoryMapView.Stroke, MapCameraClock, MapColorBy, MapDay, MapDays, MapScrub, MapSpan, MapTop, ModSettings, NetworkActivity, NetworkActivityView, NetworkLedger, Palette, PlayHistory, RoadPacks, RoadTile, SpeedTick, Speeding, SpeedingMark, Toast, TopBarMenu, TrailColor, TrailFilter, TrailFix, TrailGeo, TrailPaint, TrailRGB, TrailRecorder, TrailStore, TrailingSwipeMarker.View, Work
 
 - `let latitude: Double` (Core/History/TrailFilter.swift:4)
 - `let longitude: Double` (Core/History/TrailFilter.swift:5)
 - `let at: Date` (Core/History/TrailFilter.swift:6)
 - `var speed: Double?` (Core/History/TrailFilter.swift:7)
-- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:231)
+- `var coordinate: CLLocationCoordinate2D` (Views/History/HistoryMapView.swift:249)
 
 ### TrailRGB (struct)
 
@@ -1152,7 +1156,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### adding (3 types)
 
-- NetworkLedger: `Core/History/NetworkLedger.swift:21`
+- NetworkLedger: `Core/History/NetworkLedger.swift:23`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
 - SocialReports: `Core/Models/SocialReport.swift:50`
 
@@ -1197,7 +1201,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:97`
 - SessionHeader: `Core/History/ListeningSession.swift:61`
 
-### at (20 types)
+### at (21 types)
 
 - ChatLine: `Core/Models/ChatThreads.swift:30`
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
@@ -1215,6 +1219,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlace: `Core/History/ListeningSession.swift:25`
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
+- SpeedTick: `Views/History/HistoryMapPieces.swift:300`
 - SpeedingMark: `Core/History/Speeding.swift:4`
 - TrailFix: `Core/History/TrailFilter.swift:15`
 - TrailPoint: `Core/History/TrailFilter.swift:6`
@@ -1230,7 +1235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:40`
 - DuplicateFinder.Copy: `Core/Duplicates/DuplicateFinder.swift:8`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:10`
-- NetworkHost: `Core/History/NetworkLedger.swift:15`
+- NetworkHost: `Core/History/NetworkLedger.swift:16`
 - NetworkVisit: `Core/History/NetworkLedger.swift:7`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:110`
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
@@ -1515,7 +1520,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### host (7 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:12`
+- NetworkHost: `Core/History/NetworkLedger.swift:13`
 - NetworkVisit: `Core/History/NetworkLedger.swift:4`
 - NowPlayingHostMount: `Views/NowPlaying/NowPlayingHost.swift:41`
 - RoadPacks: `Backend/History/RoadPacks.swift:30`
@@ -1613,7 +1618,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleArtistPage: `Core/Search/ArtistPage.swift:49`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:269`
-- NetworkLedger: `Core/History/NetworkLedger.swift:19`
+- NetworkLedger: `Core/History/NetworkLedger.swift:20`
 
 ### kind (23 types)
 
@@ -1674,10 +1679,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenSettle: `Core/Support/NamedScreen.swift:133`
 - SpeedingMark: `Core/History/Speeding.swift:8`
 
-### line (5 types)
+### line (6 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:36`
 - CommentNoticeText: `Core/Comments/CommentNotice.swift:48`
+- NetworkLedger: `Core/History/NetworkLedger.swift:43`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - SearchView.LyricHit: `Views/Search/SearchView+Lyrics.swift:8`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
@@ -1716,7 +1722,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### month (2 types)
 
 - LibraryLedger: `Backend/History/LibraryLedger.swift:76`
-- NetworkLedger: `Core/History/NetworkLedger.swift:25`
+- NetworkLedger: `Core/History/NetworkLedger.swift:49`
 
 ### moved (7 types)
 
@@ -1924,7 +1930,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### purpose (3 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:13`
+- NetworkHost: `Core/History/NetworkLedger.swift:14`
 - NetworkVisit: `Core/History/NetworkLedger.swift:5`
 - RoadPacks: `Backend/History/RoadPacks.swift:31`
 
@@ -1970,7 +1976,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### requests (2 types)
 
-- NetworkHost: `Core/History/NetworkLedger.swift:14`
+- NetworkHost: `Core/History/NetworkLedger.swift:15`
 - NetworkVisit: `Core/History/NetworkLedger.swift:6`
 
 ### restoredFrom (2 types)
@@ -2074,7 +2080,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
 - MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
-- NetworkLedger: `Core/History/NetworkLedger.swift:39`
+- NetworkLedger: `Core/History/NetworkLedger.swift:63`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -2248,7 +2254,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ActivityScan: `Backend/Support/WorkActivity.swift:57`
 - LibraryImport: `Core/Library/LibraryArchive.swift:35`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:11`
-- NetworkLedger: `Core/History/NetworkLedger.swift:35`
+- NetworkLedger: `Core/History/NetworkLedger.swift:59`
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:34`
 - TidalLibrary.Page: `Core/Import/WebSession/TidalLibrary.swift:11`
 

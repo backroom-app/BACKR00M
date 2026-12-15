@@ -12,7 +12,7 @@ final class PlaceLookupStore {
         let key = PlaceLookup.key(latitude: latitude, longitude: longitude)
         if let kept = names[key] { return kept }
         let geocoded = await Self.geocode(latitude, longitude)
-        NetworkActivity.shared.record(host: "Apple", purpose: "Place names for your sessions")
+        NetworkActivity.shared.record(host: "Apple", purpose: NetworkLedger.placeNames)
         guard let found = geocoded, ModSettings.shared.placeLookup else { return nil }
         names[key] = found
         saved.save(names)

@@ -120,6 +120,7 @@ struct HistoryMapBar: View {
                 Spacer()
                 Toggle("Speeding", isOn: $speeding)
                     .font(.footnote)
+                    .tint(Palette.success)
                     .fixedSize()
             }
             GeometryReader { geometry in
@@ -242,6 +243,12 @@ struct NetworkActivityView: View {
         let hosts = NetworkLedger.month(activity.visits, now: Date(), calendar: .current)
         List {
             Section {
+                Text("Your route and listening never leave your phone. This is everything the map sent, and where.")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .listRowBackground(Color.clear)
+            }
+            Section {
                 ForEach(hosts, id: \.host) { host in
                     HStack {
                         VStack(alignment: .leading, spacing: Design.Space.xxs) {
@@ -264,14 +271,12 @@ struct NetworkActivityView: View {
                 }
             } header: {
                 Text("This Month")
-            } footer: {
-                Text("Your path and your listening never leave your iPhone. This is every request the map and session places sent, and where.")
             }
             Section {
                 ForEach(Array(activity.visits.prefix(NetworkActivityView.recent).enumerated()), id: \.offset) { _, visit in
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                        Text(visit.purpose)
-                        Text(Self.line(visit))
+                        Text(NetworkLedger.title(visit))
+                        Text(NetworkLedger.line(visit) + " · " + visit.at.formatted(.dateTime.month(.abbreviated).day()))
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }
@@ -288,10 +293,40 @@ struct NetworkActivityView: View {
     }
 
     static let recent = 30
+}
 
-    private static func line(_ visit: NetworkVisit) -> String {
-        let requests = visit.requests == 1 ? "1 request" : "\(visit.requests) requests"
-        let size = visit.bytes > 0 ? " · " + NetworkLedger.size(visit.bytes) : ""
-        return "\(requests) to \(visit.host)\(size) · \(visit.at.formatted(date: .abbreviated, time: .omitted))"
+struct SpeedTick {
+    let mark: SpeedingMark
+    let at: CLLocationCoordinate2D
+    let toward: CLLocationCoordinate2D
+}
+
+struct HistoryMapSpeedTicks: View {
+    let ticks: [SpeedTick]
+    let proxy: MapProxy
+    let camera: MapCameraClock
+
+    var body: some View {
+        _ = camera.tick
+        let lines = ticks.compactMap { tick -> (CGPoint, CGPoint)? in
+            guard let at = proxy.convert(tick.at, to: .local), let toward = proxy.convert(tick.toward, to: .local) else { return nil }
+            let dx = toward.x - at.x
+            let dy = toward.y - at.y
+            let length = (dx * dx + dy * dy).squareRoot()
+            guard length > 0 else { return nil }
+            let side = CGPoint(x: -dy / length, y: dx / length)
+            let gap = Design.Map.speedingTickGap
+            let end = gap + Design.Map.speedingTickLength
+            return (CGPoint(x: at.x + side.x * gap, y: at.y + side.y * gap), CGPoint(x: at.x + side.x * end, y: at.y + side.y * end))
+        }
+        return Canvas { context, _ in
+            var path = Path()
+            for (from, to) in lines {
+                path.move(to: from)
+                path.addLine(to: to)
+            }
+            context.stroke(path, with: .color(Palette.destructive),
+                           style: StrokeStyle(lineWidth: Design.Map.speedingTickWidth, lineCap: .round))
+        }
     }
 }

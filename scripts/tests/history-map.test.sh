@@ -49,12 +49,18 @@ grep -A3 -F '<key>UIBackgroundModes</key>' $PWD/Info.plist | grep -qF '<string>l
 grep -qF 'if mod.mapTilesAllowed { showMap = true } else { askingMapTiles = true }' $stats && grep -qF '.alert("Maps Load from Apple", isPresented: $askingMapTiles)' $stats || { print -r -- "FAIL the map opens without asking once before Apple map pictures load (owner OK, Dec 15)"; fail=1 }
 grep -qF 'static let host = "overpass-api.de"' $packs && grep -qF 'URL(string: "https://\(Self.host)/api/interpreter")' $packs || { print -r -- "FAIL speed limits come from somewhere other than the public Overpass server (no own hosting)"; fail=1 }
 grep -qF 'guard onCellular || NetworkPath.mayPreload(wifiOnly: true) else { return }' $packs || { print -r -- "FAIL speed limits download by themselves on cellular or in Low Data Mode"; fail=1 }
-grep -qF 'await packs.download(RoadTile.covering(points.filter { month.contains($0.at) }), onCellular: false)' $view || { print -r -- "FAIL the map does not fetch the past month's speed limits by itself (Wi-Fi only)"; fail=1 }
+grep -qF 'let recent = points.filter { month.contains($0.at) }' $view || { print -r -- "FAIL the map does not fetch the past month's speed limits by itself (Wi-Fi only)"; fail=1 }
 grep -qF 'Button { downloadShownArea() } label: {' $view && grep -qF 'Label("Download Speed Limits Here", menuIcon: DownloadMenuSymbol.name)' $view || { print -r -- "FAIL there is no way to download a region's speed limits ahead"; fail=1 }
-grep -qF 'NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, bytes: data.count)' $packs || { print -r -- "FAIL speed limit downloads are not counted in Network Activity"; fail=1 }
-grep -qF 'NetworkActivity.shared.record(host: "Apple", purpose: "Place names for your sessions")' $app/Backend/History/PlaceLookupStore.swift || { print -r -- "FAIL Apple place lookups are not counted in Network Activity"; fail=1 }
+grep -qF 'NetworkActivity.shared.record(host: Self.host, purpose: Self.purpose, requests: sent, bytes: bytes,' $packs || { print -r -- "FAIL speed limit downloads are not counted in Network Activity"; fail=1 }
+grep -qF 'NetworkActivity.shared.record(host: "Apple", purpose: NetworkLedger.placeNames)' $app/Backend/History/PlaceLookupStore.swift || { print -r -- "FAIL Apple place lookups are not counted in Network Activity"; fail=1 }
 grep -qF 'HistoryMapSpeedingCallout(mark: worst, miles: Self.miles)' $view && grep -qF 'Text(Speeding.text(mark, miles: miles))' $pieces || { print -r -- "FAIL the map has no \"82 in a 55\" callout (owner's mockup)"; fail=1 }
 grep -qF 'Toggle("Speeding", isOn: $speeding)' $pieces || { print -r -- "FAIL the range bar has no Speeding switch (owner's mockup)"; fail=1 }
 grep -qF 'Text(RoadPacks.credit)' $pieces || { print -r -- "FAIL speed limits are shown without the OpenStreetMap credit"; fail=1 }
 grep -qF 'NetworkActivityView()' $settings || { print -r -- "FAIL Settings has no Network Activity line (owner: requests per host and size)"; fail=1 }
+grep -qF 'HistoryMapSpeedTicks(ticks: ticks, proxy: proxy, camera: camera)' $view || { print -r -- "FAIL speeding is not short red ticks beside the path (owner's mockup)"; fail=1 }
+grep -qF '.onTapGesture { location in pick(near: location, proxy: proxy) }' $view || { print -r -- "FAIL tapping a speeding stretch does not call it out (owner's mockup)"; fail=1 }
+grep -qF 'Text("Your route and listening never leave your phone. This is everything the map sent, and where.")' $pieces || { print -r -- "FAIL Network Activity does not open with the mockup's line"; fail=1 }
+grep -qF 'Text(NetworkLedger.title(visit))' $pieces || { print -r -- "FAIL recent requests are not titled like the mockup (Looked up 3 place names, Downloaded speed limits near ...)"; fail=1 }
+grep -qF 'title: town.map { "Downloaded speed limits near \($0)" } ?? "Downloaded speed limits")' $packs || { print -r -- "FAIL a speed limit download is not one line in Network Activity"; fail=1 }
+grep -qF 'Task { await packs.download(RoadTile.covering(recent), onCellular: false) }' $view || { print -r -- "FAIL speed limits stop downloading when the map closes (owner: in the background)"; fail=1 }
 exit $fail
