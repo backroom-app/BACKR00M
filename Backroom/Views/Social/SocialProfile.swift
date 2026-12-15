@@ -188,7 +188,7 @@ struct SocialFindFriends: View {
     }
 
     private func row(_ person: SocialFriends.Person) -> some View {
-        let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
+        let shown = SocialPerson(name: person.name, color: ProfileColor.of(person.id).color, avatarPath: person.avatarPath)
         return HStack(spacing: Design.Space.l) {
             Button { push(.live(person)) } label: {
                 HStack(spacing: Design.Space.l) {
@@ -344,8 +344,24 @@ enum SocialListening {
     private static func share(title: String, artist: String) async {
         if let unsentGhost { await send(unsentGhost) }
         let account = CreateService.shared
-        guard account.socialUserID != nil, !ghostOn, !title.isEmpty, !artist.isEmpty else { return }
+        guard ListeningShare.sends(sharing: sharingOn, ghost: ghostOn, signedIn: account.socialUserID != nil,
+                                   title: title, artist: artist) else { return }
         try? await account.shareListening(title: title, artist: artist)
+    }
+
+    static var sharingOn: Bool {
+        FileDefaults.shared.string(forKey: ListeningShare.key).map { $0 == "on" } ?? ListeningShare.onByDefault
+    }
+
+    static func sharingChanged(_ on: Bool) {
+        let account = CreateService.shared
+        guard account.socialUserID != nil else { return }
+        if on, let track = MusicBackend.shared.player.currentTrack {
+            let title = track.title, artist = track.artistName
+            Task { await share(title: title, artist: artist) }
+        } else if !on {
+            Task { try? await account.clearListening() }
+        }
     }
 
     private struct GhostChange {
@@ -480,6 +496,11 @@ struct SocialProfilePage: View {
             if let id = profile.liveID {
                 ToolbarItem(placement: .topBarTrailing) {
                     SocialShareProfileButton(id: id, person: profile.person)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
+                    SocialReportMenu(person: profile.person, subject: "profile")
                 }
             }
         }
@@ -649,7 +670,7 @@ struct SocialSchoolPage: View {
             }
             .padding(.bottom, Design.Space.xxxl)
         }
-        .socialPageTitle(SocialSample.school, subtitle: "\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
+        .socialPageTitle(SocialSchoolName.shown, subtitle: "\(SocialSample.schoolSize) students · Week of \(SocialSample.week)")
     }
 }
 
@@ -672,6 +693,13 @@ extension View {
             .toolbar {
                 ToolbarItem(placement: .principal) { SocialPageTitle(title: title, subtitle: subtitle) }
             }
+    }
+}
+
+enum SocialSchoolName {
+    static var shown: String {
+        let picked = FileDefaults.shared.string(forKey: "socialSchool") ?? ""
+        return picked.isEmpty ? SocialSample.school : picked
     }
 }
 
@@ -795,7 +823,7 @@ struct SocialTop50Page: View {
             .padding(.top, Design.Space.s)
             .padding(.bottom, Design.Space.xxxl)
         }
-        .socialPageTitle("\(SocialSample.school.components(separatedBy: " ").first ?? SocialSample.school) Top 50",
+        .socialPageTitle("\(SocialSchoolName.shown.components(separatedBy: " ").first ?? SocialSchoolName.shown) Top 50",
                          subtitle: "Week of \(SocialSample.week) · updates Sunday")
     }
 }
@@ -823,7 +851,7 @@ struct SocialListenersPage: View {
             VStack(alignment: .leading, spacing: Design.Social.sectionGap) {
                 VStack(spacing: Design.Space.m) {
                     ArtistPhotoView(name: artist.name, size: 104)
-                    Text("\(SocialSample.school) listeners this week").font(.subheadline).foregroundStyle(Palette.secondaryText)
+                    Text("\(SocialSchoolName.shown) listeners this week").font(.subheadline).foregroundStyle(Palette.secondaryText)
                 }
                 .frame(maxWidth: .infinity)
                 ForEach(Array(artist.listeners.enumerated()), id: \.element.id) { index, listener in
@@ -851,7 +879,7 @@ struct SocialListenersPage: View {
             VStack(alignment: .leading, spacing: Design.Space.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(listener.person.name).font(.title3.weight(.bold)).foregroundStyle(.white)
-                        .opensProfile(listener.person)
+                        .opensProfile(listener.person, zoomsFromHere: false)
                     Spacer(minLength: 8)
                     Text("\(listener.plays) plays").font(.subheadline).foregroundStyle(Palette.secondaryText)
                 }

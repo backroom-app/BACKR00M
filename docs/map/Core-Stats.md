@@ -1,17 +1,16 @@
 # Core-Stats
 
-Folder `Backroom/Core/Stats`: 5 files, 20 types, 92 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Stats`: 4 files, 15 types, 73 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Library (2), Core-Models (2).
+Uses types from: Core-Models (1).
 
-Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (6), Views-Social (6), Backend-Support (3), Backend-Create (1).
+Its types are used from: Views-Stats (10), Backend-Library (7), Backend-History (5), Backend-Support (3), Views-Social (3), Backend-Create (1).
 
 ## Files
 
 - `Core/Stats/PlayStats.swift`: AlbumStats, ArtistStats, PlayStats, PlayedStats, PlayedStats (extension), SongStats, StatsDay, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 - `Core/Stats/StatsGraphHold.swift`: StatsGraphHold
 - `Core/Stats/WeeklyRecapCard.swift`: WeeklyRecapCard
-- `Core/Stats/WeeklyRecapData.swift`: WeeklyRecapData, WeeklyRecapData.Album, WeeklyRecapData.Artist, WeeklyRecapData.Sign, WeeklyRecapData.Track
 - `Core/Stats/WeeklyRecapNotice.swift`: PastRecap, PastRecaps, WeeklyRecapNotice
 
 ## Types
@@ -113,7 +112,7 @@ Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, StatsDay, Stat
 
 Declared: `Core/Stats/PlayStats.swift:99`
 
-Used by 3 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/RadioView.swift` 2, `Views/Stats/StatsGraph.swift` 6
+Used by 3 files: `Backend/History/StatsDaily.swift` 2, `Views/Stats/RadioView.swift` 1, `Views/Stats/StatsGraph.swift` 6
 
 Uses: AlbumStats, ArtistStats, MediaItem, PlayStats, PlayedStats, SongStats, StatsRanked, StatsSortMetric, StatsSummary, StatsWindow
 
@@ -200,7 +199,7 @@ Cases: days7, months1, months3, months6, months12, lifetime
 
 Declared: `Core/Stats/WeeklyRecapCard.swift:3`
 
-Used by 3 files: `Core/Stats/WeeklyRecapNotice.swift` 3, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialSample.swift` 2
+Used by 2 files: `Core/Stats/WeeklyRecapNotice.swift` 3, `Views/Social/SocialSample.swift` 2
 
 Cases: waiting, ready
 
@@ -209,70 +208,6 @@ Cases: waiting, ready
 - `static func of(started: Date, now: Date, calendar: Calendar = .current) -> WeeklyRecapCard` (Core/Stats/WeeklyRecapCard.swift:13)
 - `var title: String` (Core/Stats/WeeklyRecapCard.swift:19)
 - `var isReady: Bool` (Core/Stats/WeeklyRecapCard.swift:26)
-
-### WeeklyRecapData (struct)
-
-Declared: `Core/Stats/WeeklyRecapData.swift:3`
-
-Used by 2 files: `Backend/History/PlayHistory.swift` 2, `Views/Social/SocialRecapReveal.swift` 6
-
-Uses: MediaItem, PlayCount, PlayHistoryEntry
-
-- `let album: Album` (Core/Stats/WeeklyRecapData.swift:28)
-- `let tracks: [Track]` (Core/Stats/WeeklyRecapData.swift:29)
-- `let artists: [Artist]` (Core/Stats/WeeklyRecapData.swift:30)
-- `let sign: Sign?` (Core/Stats/WeeklyRecapData.swift:31)
-- `static func of(_ entries: [PlayHistoryEntry], week: DateInterval, calendar: Calendar = .current) -> WeeklyRecapData?` (Core/Stats/WeeklyRecapData.swift:33)
-- `static let trackCount` (Core/Stats/WeeklyRecapData.swift:39)
-- `static let artistCount` (Core/Stats/WeeklyRecapData.swift:40)
-
-### WeeklyRecapData.Album (struct)
-
-Declared: `Core/Stats/WeeklyRecapData.swift:4`
-
-Used by: not traced (another type has the same name).
-
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
-
-- `let title: String` (Core/Stats/WeeklyRecapData.swift:5)
-- `let artist: String` (Core/Stats/WeeklyRecapData.swift:6)
-- `let artworkURL: URL?` (Core/Stats/WeeklyRecapData.swift:7)
-- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:8)
-- `let seconds: TimeInterval` (Core/Stats/WeeklyRecapData.swift:9)
-
-### WeeklyRecapData.Artist (struct)
-
-Declared: `Core/Stats/WeeklyRecapData.swift:17`
-
-Used by: not traced (another type has the same name).
-
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
-
-- `let name: String` (Core/Stats/WeeklyRecapData.swift:18)
-- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:19)
-
-### WeeklyRecapData.Sign (struct)
-
-Declared: `Core/Stats/WeeklyRecapData.swift:22`
-
-Used by 1 files: `Views/Social/SocialRecapReveal.swift` 3
-
-Uses: MediaItem, PlayCount, PlayHistoryEntry
-
-- `let emoji: String` (Core/Stats/WeeklyRecapData.swift:23)
-- `let title: String` (Core/Stats/WeeklyRecapData.swift:24)
-- `let detail: String` (Core/Stats/WeeklyRecapData.swift:25)
-
-### WeeklyRecapData.Track (struct)
-
-Declared: `Core/Stats/WeeklyRecapData.swift:12`
-
-Used by: not traced (another type has the same name).
-
-Uses: MediaItem, PlayCount, PlayHistoryEntry, WeeklyRecapData.Sign
-
-- `let item: MediaItem` (Core/Stats/WeeklyRecapData.swift:13)
-- `let plays: Int` (Core/Stats/WeeklyRecapData.swift:14)
 
 ### WeeklyRecapNotice (struct)
 
@@ -293,6 +228,11 @@ Uses: PastRecap, PastRecaps, WeeklyRecapCard
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
+
+### adding (2 types)
+
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
+- SocialReports: `Core/Models/SocialReport.swift:38`
 
 ### albumTitle (8 types)
 
@@ -320,6 +260,34 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
 - StatsDay: `Core/Stats/PlayStats.swift:105`
 
+### artist (25 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:847`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:774`
+- SocialSong: `Views/Social/SocialSample.swift:39`
+- SongShown: `Core/SongState/SongState.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
 ### artistName (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:70`
@@ -336,24 +304,22 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
-### artists (16 types)
+### artists (14 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1809`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:77`
+- PlayHistory: `Backend/History/PlayHistory.swift:71`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
-- SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
-- SocialSample: `Views/Social/SocialSample.swift:202`
+- SocialRecap: `Views/Social/SocialSample.swift:98`
+- SocialSample: `Views/Social/SocialSample.swift:221`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### bar (2 types)
 
@@ -369,29 +335,9 @@ Names declared here that other types declare too. Check whether one of them alre
 ### days (4 types)
 
 - PlayStats: `Core/Stats/PlayStats.swift:115`
-- SocialRecap: `Views/Social/SocialSample.swift:74`
+- SocialRecap: `Views/Social/SocialSample.swift:93`
 - StatsDaily: `Backend/History/StatsDaily.swift:20`
 - StatsGraphView: `Views/Stats/StatsGraph.swift:8`
-
-### detail (12 types)
-
-- ActivityItem: `Backend/Support/WorkActivity.swift:35`
-- ActivityRow: `Backend/Support/WorkActivity.swift:206`
-- ActivityScan: `Backend/Support/WorkActivity.swift:61`
-- AlbumQuality.Row: `Backend/Albums/AlbumQuality.swift:7`
-- DuplicateText: `Views/QueueTab/DuplicatesView.swift:9`
-- HistorySongLine: `Views/History/HistorySongSection.swift:5`
-- HistorySongRow: `Views/History/HistoryPieces.swift:6`
-- OperationText: `Core/History/OperationText.swift:91`
-- PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
-- SocialSign: `Views/Social/SocialSample.swift:70`
-- StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
-
-### emoji (2 types)
-
-- SocialSign: `Views/Social/SocialSample.swift:68`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:23`
 
 ### empty (3 types)
 
@@ -413,30 +359,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongComment: `Views/NowPlaying/SongComments.swift:13`
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
-
-### item (21 types)
-
-- AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
-- ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
-- DatabaseStore.StoredEntry: `Backend/Library/DatabaseStore.swift:58`
-- FavoritesStore: `Backend/Library/FavoritesStore.swift:134`
-- HistorySongRow: `Views/History/HistoryPieces.swift:4`
-- HistorySongSection: `Views/History/HistorySongSection.swift:37`
-- ITunesProvider: `Backend/Search/CatalogProviders.swift:59`
-- LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
-- OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
-- PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:101`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
-- SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
-- SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
-- Song: `Backend/Models/Models.swift:64`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
-- SongShareSheet: `Views/Social/SongShareSheet.swift:6`
-- Toast: `Views/Shared/Toast.swift:26`
-- TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
-- UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
 ### merged (3 types)
 
@@ -462,14 +384,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
-- PlayedSources: `Backend/Playback/PlayedSources.swift:17`
+- ProfileColor: `Core/Models/ProfileColor.swift:8`
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
-- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:33`
 
 ### plan (4 types)
 
@@ -485,7 +405,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayedStats: `Core/Stats/PlayStats.swift:4`
 - SongStats: `Core/Stats/PlayStats.swift:63`
 
-### plays (15 types)
+### plays (12 types)
 
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
@@ -494,14 +414,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
-- SocialChartSong: `Views/Social/SocialSample.swift:149`
-- SocialListener: `Views/Social/SocialSample.swift:155`
-- SocialRecap: `Views/Social/SocialSample.swift:76`
-- SocialRecapTrack: `Views/Social/SocialSample.swift:59`
+- SocialChartSong: `Views/Social/SocialSample.swift:168`
+- SocialListener: `Views/Social/SocialSample.swift:174`
+- SocialRecap: `Views/Social/SocialSample.swift:95`
+- SocialRecapTrack: `Views/Social/SocialSample.swift:78`
 - StatsRanked: `Core/Stats/PlayStats.swift:95`
-- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:8`
-- WeeklyRecapData.Artist: `Core/Stats/WeeklyRecapData.swift:19`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:14`
 
 ### range (2 types)
 
@@ -513,7 +430,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:25`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:9`
 
-### seconds (12 types)
+### seconds (11 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
@@ -526,14 +443,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:103`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
-- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`
-
-### sign (4 types)
-
-- MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:94`
-- SocialRecap: `Views/Social/SocialSample.swift:80`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:163`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:31`
 
 ### start (24 types)
 
@@ -583,12 +492,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PastRecapRow.Payload: `Backend/Create/CreateService.swift:865`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
-- SocialChatSummary: `Views/Social/SocialSample.swift:35`
-- SocialListener: `Views/Social/SocialSample.swift:156`
+- SocialChatSummary: `Views/Social/SocialSample.swift:54`
+- SocialListener: `Views/Social/SocialSample.swift:175`
 - SocialMessage: `Views/Social/SocialChatPage.swift:8`
-- SocialNote: `Views/Social/SocialSample.swift:28`
-- SocialReaction: `Views/Social/SocialSample.swift:47`
-- SocialRecap: `Views/Social/SocialSample.swift:77`
+- SocialNote: `Views/Social/SocialSample.swift:47`
+- SocialReaction: `Views/Social/SocialSample.swift:66`
+- SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
 - SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
@@ -611,32 +520,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongStats: `Core/Stats/PlayStats.swift:62`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:74`
 
-### trackCount (4 types)
+### unsent (2 types)
 
-- CreateService.Drop: `Backend/Create/CreateService.swift:24`
-- OnlineAlbum: `Backend/Search/SearchProvider.swift:61`
-- OnlinePlaylist: `Backend/Search/ApplePlaylist.swift:11`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:39`
-
-### tracks (20 types)
-
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
-- AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
-- ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:508`
-- CreateService.Drop: `Backend/Create/CreateService.swift:22`
-- DeezerProfile: `Core/Import/ImportBatch.swift:64`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
-- LocalAlbum: `Backend/Library/MediaLibrary.swift:9`
-- LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
-- LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
-- LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
-- OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
-- ScanProgressList: `Core/Library/ScanProgressList.swift:27`
-- SearchService: `Backend/Search/SearchService.swift:366`
-- SocialRecap: `Views/Social/SocialSample.swift:78`
-- SocialRecapArtist: `Views/Social/SocialSample.swift:64`
-- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
-- SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
-- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
+- PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:47`
+- SocialReports: `Core/Models/SocialReport.swift:46`

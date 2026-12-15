@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/History`: 7 files, 21 types, 81 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (26), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Views-Album (3), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
+Uses types from: Core-History (26), Views-Shared (25), Core-Shared (15), Backend-History (14), Core-Models (5), Backend-Search (4), Backend-Playback (3), Backend-Work (3), Views-Album (3), Backend-Settings (2), Core-Library (2), Backend-Library (1), Backend-State (1), Views-Artist (1), Views-Library (1).
 
 Its types are used from: Views-Stats (3), Debug (1), Views-Library (1).
 
@@ -59,13 +59,13 @@ Uses: ArtworkView, Design, Design.Control, Design.Space, Design.Stats, HistorySe
 
 ### HistoryOutcomeAlert (enum)
 
-Declared: `Views/History/HistoryPieces.swift:80`
+Declared: `Views/History/HistoryPieces.swift:77`
 
 Used by 2 files: `Views/History/LibraryChangesView.swift` 1, `Views/History/PlaylistHistoryView.swift` 1
 
-Uses: ArtworkView, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
-- `static func title(_ outcome: HistoryStore.Outcome) -> String` (Views/History/HistoryPieces.swift:81)
+- `static func title(_ outcome: HistoryStore.Outcome) -> String` (Views/History/HistoryPieces.swift:78)
 
 ### HistorySessionPlays (struct)
 
@@ -123,13 +123,13 @@ Declared: `Views/History/HistoryPieces.swift:3`
 
 Used by 2 files: `Debug/CornersView.swift` 2, `Views/History/HistorySongSection.swift` 1
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistoryOutcomeAlert, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
 - `let item: MediaItem?` (Views/History/HistoryPieces.swift:4)
 - `let fallbackTitle: String` (Views/History/HistoryPieces.swift:5)
 - `var detail: String?` (Views/History/HistoryPieces.swift:6)
 - `var available` (Views/History/HistoryPieces.swift:7)
-- `var body: some View` (Views/History/HistoryPieces.swift:10)
+- `var body: some View` (Views/History/HistoryPieces.swift:9)
 
 ### HistorySongSection (struct)
 
@@ -251,25 +251,25 @@ Uses: ArtistPhotoView, Design, Design.Space, FilterPill, Palette, PickList, Pick
 
 ### ShowAllButton (struct)
 
-Declared: `Views/History/HistoryPieces.swift:70`
+Declared: `Views/History/HistoryPieces.swift:67`
 
 Used by 1 files: `Views/History/HistorySongSection.swift` 1
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View, UndoToasts
 
-- `let count: Int` (Views/History/HistoryPieces.swift:71)
-- `var expanded: Bool` (Views/History/HistoryPieces.swift:72)
-- `var body: some View` (Views/History/HistoryPieces.swift:74)
+- `let count: Int` (Views/History/HistoryPieces.swift:68)
+- `var expanded: Bool` (Views/History/HistoryPieces.swift:69)
+- `var body: some View` (Views/History/HistoryPieces.swift:71)
 
 ### UndoToasts (struct)
 
-Declared: `Views/History/HistoryPieces.swift:47`
+Declared: `Views/History/HistoryPieces.swift:44`
 
 Used by: no other file.
 
-Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, ModSettings, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View
+Uses: ArtworkView, HistoryOutcomeAlert, HistorySongRow, HistoryStore, MediaItem, PictureCardLook, ShowAllButton, SongLength, Toast, Toast.Action, TrailingSwipeMarker.View
 
-- `func body(content: Content) -> some View` (Views/History/HistoryPieces.swift:50)
+- `func body(content: Content) -> some View` (Views/History/HistoryPieces.swift:47)
 
 ### VersionRow (struct)
 
@@ -292,9 +292,9 @@ Uses: Design.List, HistoryOutcomeAlert, HistorySongAction, HistorySongLine, Hist
 
 ### View (a system type)
 
-Extended in: `Views/History/HistoryPieces.swift:64`
+Extended in: `Views/History/HistoryPieces.swift:61`
 
-- `func undoToasts() -> some View` (Views/History/HistoryPieces.swift:65)
+- `func undoToasts() -> some View` (Views/History/HistoryPieces.swift:62)
 
 ## Same name in several places
 
@@ -332,9 +332,37 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
+### artist (25 types)
+
+- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
+- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
+- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
+- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
+- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
+- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
+- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
+- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
+- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
+- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
+- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
+- ScrobbleItem: `Core/Models/MusicModels.swift:181`
+- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
+- SessionFilters: `Views/History/SessionsHeader.swift:4`
+- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
+- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:847`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:774`
+- SocialSong: `Views/Social/SocialSample.swift:39`
+- SongShown: `Core/SongState/SongState.swift:33`
+- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
+
 ### artistNames (2 types)
 
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:65`
 - SessionFilters: `Views/History/SessionsHeader.swift:6`
 
 ### available (2 types)
@@ -364,7 +392,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:71`
+- ShowAllButton: `Views/History/HistoryPieces.swift:68`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -405,7 +433,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - RevisionItems: `Core/History/HistoryModels.swift:57`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:141`
 
-### detail (12 types)
+### detail (11 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -416,9 +444,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistorySongRow: `Views/History/HistoryPieces.swift:6`
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
-- SocialSign: `Views/Social/SocialSample.swift:70`
-- StatsRow: `Views/Shared/StatsLook.swift:66`
-- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
+- SocialSign: `Views/Social/SocialSample.swift:89`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
 
 ### dimmed (3 types)
 
@@ -435,14 +462,20 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - HistorySongSection: `Views/History/HistorySongSection.swift:34`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:14`
-- ShowAllButton: `Views/History/HistoryPieces.swift:72`
+- ShowAllButton: `Views/History/HistoryPieces.swift:69`
 - SongComments: `Views/NowPlaying/SongComments.swift:85`
+
+### grouped (3 types)
+
+- InboxGroups: `Core/Models/InboxGroups.swift:29`
+- LibraryChangesView.ChangeDay: `Views/History/LibraryChangesView.swift:30`
+- SocialInbox: `Views/Social/SocialInbox.swift:30`
 
 ### icon (20 types)
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:193`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - ChangeCover: `Views/History/LibraryChangesView.swift:401`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:136`
 - FilterPill: `Views/History/SessionsHeader.swift:56`
@@ -455,7 +488,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
-- StatsRow: `Views/Shared/StatsLook.swift:64`
+- StatsRow: `Views/Shared/StatsLook.swift:62`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
 - UIImage: `Views/Shared/HandIcons.swift:94`, `Views/Shared/HandIcons.swift:99`
@@ -467,7 +500,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:383`
 - VocalSplitter: `Backend/Clean/CleanAudio.swift:166`
 
-### item (21 types)
+### item (20 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -479,28 +512,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinnedEntry: `Views/Library/LibraryHome.swift:83`
 - OfflineDownloadManager.DownloadBatchWrites.PendingRepair: `Backend/Library/OfflineDownloadManager.swift:524`
 - PlayHistoryEntry: `Core/Library/PlayHistoryList.swift:5`
-- SocialPlay: `Views/Social/SocialSample.swift:101`
-- SocialSentSongCard: `Views/Social/SongShareSheet.swift:257`
+- SocialPlay: `Views/Social/SocialSample.swift:120`
+- SocialSentSongCard: `Views/Social/SongShareSheet.swift:260`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:41`, `Core/Create/SocialSongFind.swift:76`
 - SocialSongFinder: `Backend/Create/SocialSongFinder.swift:23`
 - Song: `Backend/Models/Models.swift:64`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:6`
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
-- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
 ### items (20 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:327`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:257`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
@@ -516,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### label (25 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:657`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:654`
 - AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
 - AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
 - AlbumSort: `Core/Library/AlbumOrder.swift:11`
@@ -617,7 +649,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### preview (2 types)
 
 - HistorySongSection: `Views/History/HistorySongSection.swift:33`
-- SocialChatSummary: `Views/Social/SocialSample.swift:34`
+- SocialChatSummary: `Views/Social/SocialSample.swift:53`
 
 ### range (2 types)
 
@@ -638,13 +670,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
-- SocialChartRow: `Views/Social/SocialProfile.swift:694`
+- SocialChartRow: `Views/Social/SocialProfile.swift:722`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
 - SongPages: `Views/Shared/SongPages.swift:6`
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:143`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -659,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

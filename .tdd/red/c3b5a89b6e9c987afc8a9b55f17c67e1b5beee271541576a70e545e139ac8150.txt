@@ -1,0 +1,7 @@
+test: scripts/tests/inbox-grouped.test.sh
+time: 2026-12-15T12:35:49Z
+tree: d083fef4d3165230aad5207e727805c83123cc72
+exit: 1
+failure:
+FAIL Inbox shows one row per thing reacted to (InboxGroups), never one row per reaction (owner, Dec 8: no 200 alerts)
+FAIL a grouped row names the newest person and how many others

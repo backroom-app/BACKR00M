@@ -157,18 +157,36 @@ struct SocialSheetPush: ViewModifier {
 struct SocialProfileTap: ViewModifier {
     let person: SocialPerson
     var fromChat = false
-    @Environment(\.socialPush) private var push
+    var zoomsFromHere = true
+    @Environment(\.socialPush) private var pagePush
+    @Environment(\.socialZoom) private var zoom
+    @State private var anchor = "social-tap-" + UUID().uuidString
 
     func body(content: Content) -> some View {
-        content
+        anchored(content)
             .contentShape(Rectangle())
             .highPriorityGesture(TapGesture().onEnded { push(.person(person, fromChat: fromChat)) })
+    }
+
+    @ViewBuilder private func anchored(_ content: Content) -> some View {
+        if zoomsFromHere, let zoom {
+            content.albumZoomAnchor(id: anchor, in: zoom)
+        } else {
+            content
+        }
+    }
+
+    private var push: SocialPush {
+        guard zoomsFromHere, let zoom, zoom.canCover else { return pagePush }
+        return SocialPush { [anchor, person] page in
+            zoom.open(id: anchor, title: person.name, page: SocialPageHost(page: page))
+        }
     }
 }
 
 extension View {
-    func opensProfile(_ person: SocialPerson, fromChat: Bool = false) -> some View {
-        modifier(SocialProfileTap(person: person, fromChat: fromChat))
+    func opensProfile(_ person: SocialPerson, fromChat: Bool = false, zoomsFromHere: Bool = true) -> some View {
+        modifier(SocialProfileTap(person: person, fromChat: fromChat, zoomsFromHere: zoomsFromHere))
     }
 
     func pushesSocialPagesFromSheet() -> some View {
@@ -180,23 +198,25 @@ struct SocialFeed: View {
     @ObservedObject private var account = CreateService.shared
     @Environment(\.socialPush) private var push
     @State private var replying: SocialReply?
-    @State private var soon: SocialSoon?
+    @ObservedObject private var reports = SocialReportStore.shared
     @State private var live: [SocialNote] = []
     @State private var liveOwner: String?
 
     private var notes: [SocialNote] {
-        guard let me = account.socialUserID, liveOwner == me, !live.isEmpty else { return SocialSample.notes }
-        return live
+        guard let me = account.socialUserID, liveOwner == me, !live.isEmpty else { return SocialSample.notes.filter { !reports.hides($0.person) } }
+        return live.filter { !reports.hides($0.person) }
     }
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                SocialInboxArrow()
+                    .frame(maxWidth: .infinity)
                 if !notes.isEmpty {
-                    SocialNotesRow(notes: notes, onTap: { replying = .note($0) }, onSoon: { soon = $0 })
+                    SocialNotesRow(notes: notes, onTap: { replying = .note($0) })
                 }
                 LazyVStack(spacing: 0) {
-                    ForEach(SocialSample.chats) { chat in
+                    ForEach(SocialSample.chats.filter { !reports.hides($0.person) }) { chat in
                         Button { push(.chat(chat.person)) } label: { SocialChatRow(chat: chat) }
                             .buttonStyle(.plain)
                     }
@@ -204,10 +224,8 @@ struct SocialFeed: View {
                 .padding(.top, Design.Space.m)
             }
         }
-        .overlay(alignment: .top) { SocialInboxArrow() }
         .background(Color.black)
         .socialReply($replying)
-        .socialSoonSheet($soon)
         .task(id: account.socialUserID) { await loadLive() }
     }
 
@@ -220,7 +238,7 @@ struct SocialFeed: View {
         live = listens.compactMap { listen in
             guard let person = people.first(where: { $0.id == listen.userID }) else { return nil }
             let started = SocialFriends.date(listen.startedAt) ?? now
-            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color, live: person, avatarPath: person.avatarPath),
+            return SocialNote(person: SocialPerson(name: person.name, color: ProfileColor.of(person.id).color, live: person, avatarPath: person.avatarPath),
                               song: SocialSong(SocialFriends.Song(title: listen.title, artist: listen.artist)),
                               time: SocialFriends.ago(started, now: now))
         }
@@ -233,7 +251,6 @@ struct SocialInboxArrow: View {
 
     var body: some View {
         PagerArrow(icon: "chevron.up")
-            .padding(.top, Design.Page.side)
             .opacity(chrome.hidden ? 0 : 1)
             .animation(.easeOut(duration: HomeScrollFade.seconds), value: chrome.hidden)
             .allowsHitTesting(false)
@@ -244,7 +261,6 @@ struct SocialInboxArrow: View {
 struct SocialNotesRow: View {
     let notes: [SocialNote]
     let onTap: (SocialNote) -> Void
-    let onSoon: (SocialSoon) -> Void
     static let side: CGFloat = Design.Social.noteSide
     static let avatar: CGFloat = Design.Social.noteAvatar
     static let hang: CGFloat = Design.Social.noteHang
@@ -270,15 +286,16 @@ struct SocialNotesRow: View {
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
-                        Button("Add to Favorites", icon: FavoriteSymbol.action(false)) { onSoon(SocialSoon(title: "Add to Favorites")) }
-                        Button("Go to Artist", icon: "music.microphone") { onSoon(SocialSoon(title: note.song.artist)) }
+                        Button("Favorite", icon: FavoriteSymbol.action(false)) {
+                            SongMenu.run(.lookup { await SocialPlay.item(for: note.song) }) { LibraryState.shared.apply(.favoriteToggled($0)) }
+                        }
                         Button("Add to Playlist", icon: "text.badge.plus") {
                             Task { if let item = await SocialPlay.item(for: note.song) { AddToPlaylist.present([item]) } }
                         }
                         ShareLink(item: ShareText.card(note.song.title, note.song.artist)) {
                             Label("Share Song", icon: "square.and.arrow.up")
                         }
-                        Button("Report", icon: "exclamationmark.bubble", role: .destructive) { onSoon(SocialSoon(title: "Report")) }
+                        SocialReportMenu(person: note.person, subject: "note:" + note.song.title + " - " + note.song.artist)
                     }
                 }
             }
@@ -299,7 +316,7 @@ struct SocialChatRow: View {
                 Text(chat.person.name)
                     .font(.body)
                     .foregroundStyle(.white)
-                    .opensProfile(chat.person)
+                    .opensProfile(chat.person, zoomsFromHere: false)
                 Text(chat.preview)
                     .font(.subheadline)
                     .foregroundStyle(Palette.secondaryText)
@@ -317,24 +334,4 @@ struct SocialChatRow: View {
         .contentShape(Rectangle())
     }
 }
-struct SocialSoon: Identifiable {
-    let title: String
-    var id: String { title }
-}
-
-extension View {
-    func socialSoonSheet(_ soon: Binding<SocialSoon?>) -> some View {
-        sheet(item: soon) { item in
-            VStack(spacing: Design.Space.m) {
-                Text(item.title).font(.title2.weight(.bold)).foregroundStyle(.white)
-                Text("Coming in a later build").font(.subheadline).foregroundStyle(Palette.secondaryText)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, Design.Space.xxxl)
-            .fittedSheetHeights()
-            .preferredColorScheme(.dark)
-        }
-    }
-}
-
 #endif

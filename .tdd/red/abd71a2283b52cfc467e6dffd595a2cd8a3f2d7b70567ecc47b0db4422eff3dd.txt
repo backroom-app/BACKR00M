@@ -1,0 +1,7 @@
+test: scripts/tests/settings-search.test.sh
+time: 2026-12-15T12:35:49Z
+tree: d083fef4d3165230aad5207e727805c83123cc72
+exit: 1
+failure:
+FAIL Settings home keeps its search field above its groups, and searching narrows the pages to the ones holding that setting (owner, Dec 7: search + groups, account card on top)
+FAIL Settings has one switch between clean and explicit songs (owner, Dec 11: just add a toggle)

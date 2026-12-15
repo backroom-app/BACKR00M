@@ -1,0 +1,7 @@
+test: scripts/tests/spotify-setup-hidden.test.sh
+time: 2026-12-15T12:35:50Z
+tree: d083fef4d3165230aad5207e727805c83123cc72
+exit: 1
+failure:
+FAIL Credentials shows no Spotify client fields until Spotify is set up (owner, Dec 9: why is there a Spotify sign-in if I never used it)
+FAIL in its place one Set Up button, with the reason it is there and what it does
