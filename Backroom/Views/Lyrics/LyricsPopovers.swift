@@ -131,7 +131,7 @@ struct LyricOffsetPopoverView: View {
                     } label: {
                         Text(step == 0 ? "Reset" : String(format: "%+.1fs", step))
                     }
-                    .buttonStyle(PopoverStepButtonStyle())
+                    .buttonStyle(.glassPill)
                 }
             }
         }

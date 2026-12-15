@@ -1,15 +1,16 @@
 # Core-NowPlaying
 
-Folder `Backroom/Core/NowPlaying`: 3 files, 4 types, 13 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/NowPlaying`: 4 files, 5 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (3).
+Uses types from: Core-Shared (3), Core-Search (1).
 
-Its types are used from: Views-NowPlaying (3).
+Its types are used from: Views-NowPlaying (4).
 
 ## Files
 
 - `Core/NowPlaying/NowPlayingPlacement.swift`: NowPlayingPlacement
 - `Core/NowPlaying/ScrubSnap.swift`: ScrubSnap, ScrubSnap.Step
+- `Core/NowPlaying/TallCoverKey.swift`: TallCoverKey
 - `Core/NowPlaying/WaveformBars.swift`: WaveformBars
 
 ## Types
@@ -48,6 +49,16 @@ Used by: not traced (another type has the same name).
 - `let value: Double` (Core/NowPlaying/ScrubSnap.swift:5)
 - `let buzz: Bool` (Core/NowPlaying/ScrubSnap.swift:6)
 
+### TallCoverKey (enum)
+
+Declared: `Core/NowPlaying/TallCoverKey.swift:3`
+
+Used by 1 files: `Views/NowPlaying/NowPlayingView.swift` 1
+
+Uses: CatalogMerge
+
+- `static func of(album: String?, artist: String, disc: Int, animated: Bool) -> String` (Core/NowPlaying/TallCoverKey.swift:4)
+
 ### WaveformBars (enum)
 
 Declared: `Core/NowPlaying/WaveformBars.swift:3`
@@ -73,7 +84,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1671`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -88,6 +99,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:242`
 - MCUIArtworkSwipeArea: `Views/MCUIHost/MCUIMount.swift:385`
 - WaveformBars: `Core/NowPlaying/WaveformBars.swift:6`
+
+### of (11 types)
+
+- ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
+- BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CoverShade: `Core/Library/AlbumOrder.swift:73`
+- DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
+- InitialLetter: `Core/Shared/InitialLetter.swift:6`
+- SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
+- SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
+- SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
+- TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
+- WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 
 ### reach (2 types)
 
