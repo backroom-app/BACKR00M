@@ -188,7 +188,7 @@ struct SocialFindFriends: View {
     }
 
     private func row(_ person: SocialFriends.Person) -> some View {
-        let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
+        let shown = SocialPerson(name: person.name, color: ProfileColor.of(person.id).color, avatarPath: person.avatarPath)
         return HStack(spacing: Design.Space.l) {
             Button { push(.live(person)) } label: {
                 HStack(spacing: Design.Space.l) {
@@ -480,6 +480,11 @@ struct SocialProfilePage: View {
             if let id = profile.liveID {
                 ToolbarItem(placement: .topBarTrailing) {
                     SocialShareProfileButton(id: id, person: profile.person)
+                }
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                TopBarMenu(systemName: "ellipsis", label: "More") {
+                    SocialReportMenu(person: profile.person, subject: "profile", inTopBar: true)
                 }
             }
         }

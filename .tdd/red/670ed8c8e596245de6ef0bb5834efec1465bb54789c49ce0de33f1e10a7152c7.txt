@@ -1,0 +1,21 @@
+test: scripts/tests/profile-colors.test.sh
+time: 2026-12-15T12:17:36Z
+tree: bec15bfe680d062bdfe2009f8f3280cda62ab544
+exit: 1
+failure:
+Backroom/Views/Social/SocialSample.swift:168:    static let me = SocialPerson(name: "Alex Rivera", color: Color(hex: 0x636366))
+Backroom/Views/Social/SocialSample.swift:170:    static let nora = SocialPerson(name: "Nora Diaz", color: Color(hex: 0xB5683A))
+Backroom/Views/Social/SocialSample.swift:171:    static let eli = SocialPerson(name: "Eli Brooks", color: Color(hex: 0x4B6EAF))
+Backroom/Views/Social/SocialSample.swift:220:    static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
+Backroom/Views/Social/SocialSample.swift:221:    static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
+Backroom/Views/Social/SocialSample.swift:222:    static let priya = SocialPerson(name: "Priya Patel", color: Color(hex: 0x2E9E6B))
+Backroom/Views/Social/SocialSample.swift:223:    static let sam = SocialPerson(name: "Sam Okafor", color: Color(hex: 0x8E5BD6))
+Backroom/Views/Social/SocialSample.swift:224:    static let leo = SocialPerson(name: "Leo Martins", color: Color(hex: 0xC94F6D))
+Backroom/Views/Social/SocialSample.swift:225:    static let ava = SocialPerson(name: "Ava Kim", color: Color(hex: 0x3A9BB5))
+FAIL made-up profile pictures take Apple's system colors (ProfileColor), never hand-picked hex values (owner, Dec 15: 'AI colors')
+Backroom/Views/Social/SocialView.swift:223:            return SocialNote(person: SocialPerson(name: person.name, color: SocialSample.me.color, live: person, avatarPath: person.avatarPath),
+Backroom/Views/Social/SongShareSheet.swift:153:                .map { SocialPerson(name: $0.name, color: SocialSample.me.color, live: $0, avatarPath: $0.avatarPath) }
+Backroom/Views/Social/SocialProfile.swift:191:        let shown = SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath)
+Backroom/Views/Social/SocialSample.swift:137:        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath),
+FAIL a real person gets their own system color from their id (ProfileColor.of), not everyone the same gray
+FAIL ProfileColor draws with SwiftUI's system colors
