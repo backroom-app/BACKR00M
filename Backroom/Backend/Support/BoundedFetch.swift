@@ -11,8 +11,8 @@ enum BoundedFetch {
         await answer(for: request, limit: limit, onlyTooBigRefused: false).outcome.data
     }
 
-    static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer {
-        var intake = BoundedIntake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)
+    static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool, within: TimeInterval? = nil) async -> Answer {
+        var intake = BoundedIntake(limit: limit, onlyTooBigRefused: onlyTooBigRefused, within: within, from: Reader.now)
         guard BoundedIntake.isWebAddress(request.url) else {
             return Answer(outcome: .refused, status: nil, contentRange: nil)
         }
@@ -33,6 +33,8 @@ enum BoundedFetch {
     }
 
     private final class Reader: NSObject, URLSessionDataDelegate, Sendable {
+        static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
+
         private struct State {
             var intake: BoundedIntake
             var status: Int?
@@ -60,13 +62,13 @@ enum BoundedFetch {
             let accepted = state.withLock { state in
                 state.status = (response as? HTTPURLResponse)?.statusCode
                 state.contentRange = (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Range")
-                return state.intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength)
+                return state.intake.start(status: (response as? HTTPURLResponse)?.statusCode, expected: response.expectedContentLength, at: Self.now)
             }
             completionHandler(accepted ? .allow : .cancel)
         }
 
         func urlSession(_ session: URLSession, dataTask: URLSessionDataTask, didReceive data: Data) {
-            let kept = state.withLock { state in state.intake.add(data) }
+            let kept = state.withLock { state in state.intake.add(data, at: Self.now) }
             if !kept { dataTask.cancel() }
         }
 

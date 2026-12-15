@@ -96,7 +96,7 @@ for fn in currentHolders heldOutsideLibrary archivedNames listedArtworkFiles rem
 done
 need "$(body data $download)" 'await outcome(for: request, limit: limit).data' "ArtworkDownload.data and ArtworkDownload.outcome download in two different ways"
 fetch=$(body fetch $motion)
-need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "AnimatedArtworkService.fetch downloads with no byte limit"
+need "$fetch" 'await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)' "AnimatedArtworkService.fetch downloads with no byte limit"
 never "$fetch" 'URLSession' "AnimatedArtworkService.fetch downloads around the capped download"
 movie=$(body movieData $motion)
 need "$movie" 'fetch(remote, playlist: false, reads: &reads)' "a motion cover video downloads with no byte limit"

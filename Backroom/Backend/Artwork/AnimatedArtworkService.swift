@@ -669,7 +669,7 @@ final class AnimatedArtworkService {
         var request = URLRequest(url: url)
         request.allowsConstrainedNetworkAccess = false
         request.allowsExpensiveNetworkAccess = !reads.wifiOnly
-        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)
+        let outcome = await ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)
         guard let data = outcome.data else { return outcome }
         guard reads.took(data.count) else { return .refused }
         guard !data.isEmpty else { return .failed }

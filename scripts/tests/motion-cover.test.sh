@@ -36,16 +36,16 @@ times() {
 never "$(cat $motion)" 'AVAsset(url:' "a motion cover address is opened by AVFoundation outside the saved file, past the capped read"
 [[ $(times 'callAny(') -eq 1 ]] || { print -r -- "FAIL the module is asked for a motion cover outside askModule, with no time limit"; fail=1 }
 fetch=$(body fetch $motion)
-need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$fetch" 'ArtworkDownload.outcome(for: request, limit: reads.limit(playlist: playlist), onlyTooBigRefused: true, within: nil)' "a motion cover read is not capped at what the cover has left, or one that times out, is cancelled or gets a 4xx page is refused for a week"
 need "$fetch" 'guard reads.took(data.count) else { return .refused }' "a motion cover read does not count against the cover's total"
 need "$fetch" 'guard !data.isEmpty else { return .failed }' "an empty motion cover answer is refused for a week"
 download=$app/Backend/Artwork/ArtworkDownload.swift
 outcome=$(body answer $app/Backend/Support/BoundedFetch.swift)
-need "$outcome" 'var intake = BoundedIntake(limit: limit, onlyTooBigRefused: onlyTooBigRefused)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
+need "$outcome" 'var intake = BoundedIntake(limit: limit, onlyTooBigRefused: onlyTooBigRefused, within: within, from: Reader.now)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
 need "$outcome" 'Answer(outcome: intake.finish(failed: true, cancelled: true)' "a motion cover read cancelled before it starts is refused for a week"
 need "$outcome" 'let reader = Reader(intake)' "a motion cover read can't tell a size refusal from a stall, a cancel or a 4xx page"
-need "$(body outcome $download)" 'await BoundedFetch.answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused).outcome' "ArtworkDownload.outcome drops onlyTooBigRefused on the way to answer, so a motion cover read that times out, is cancelled or gets a 4xx page is refused for a week"
-need "$outcome" 'static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool) async -> Answer {' "BoundedFetch.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen"
+need "$(body outcome $download)" 'await BoundedFetch.answer(for: request, limit: limit, onlyTooBigRefused: onlyTooBigRefused, within: within).outcome' "ArtworkDownload.outcome drops onlyTooBigRefused on the way to answer, so a motion cover read that times out, is cancelled or gets a 4xx page is refused for a week"
+need "$outcome" 'static func answer(for request: URLRequest, limit: Int, onlyTooBigRefused: Bool, within: TimeInterval? = nil) async -> Answer {' "BoundedFetch.answer picks onlyTooBigRefused for a caller that does not say it, so a caller can drop it unseen"
 need "$(body pieces $motion)" 'files.count <= ArtworkLimits.motionPieces' "a motion cover's media playlist may list any number of files"
 need "$(body pieces $motion)" 'guard entries <= ArtworkLimits.motionPieces else { return nil }' "a motion cover's media playlist may list any number of entries of the same few files"
 never "$(cat $motion)" 'maxMovieFiles' "AnimatedArtworkService keeps its own piece limit next to ArtworkLimits"
