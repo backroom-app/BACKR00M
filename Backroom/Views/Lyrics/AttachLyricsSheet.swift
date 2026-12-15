@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 /// 3. Manually searching LRCLIB + QQ Music with custom Title / Artist fields
 struct AttachLyricsSheet: View {
     let track: MediaItem
+    let shown: Lyrics?
     let onAttached: (Lyrics) -> Void
+    let onUnpinned: () -> Void
 
     @Environment(\.dismiss) private var dismiss
     @State private var pastedText = ""
@@ -17,10 +19,16 @@ struct AttachLyricsSheet: View {
     @State private var isSearching = false
     @State private var showFileImporter = false
     @State private var errorMessage: Notice?
+    @State private var pinned: Bool
 
-    init(track: MediaItem, onAttached: @escaping (Lyrics) -> Void) {
+    init(track: MediaItem, shown: Lyrics? = nil,
+         onAttached: @escaping (Lyrics) -> Void,
+         onUnpinned: @escaping () -> Void = {}) {
         self.track = track
+        self.shown = shown
         self.onAttached = onAttached
+        self.onUnpinned = onUnpinned
+        _pinned = State(initialValue: LyricsService.lyricOverride(for: track) != nil)
         _searchTitle = State(initialValue: track.title)
         _searchArtist = State(initialValue: track.artistName)
     }
@@ -42,6 +50,16 @@ struct AttachLyricsSheet: View {
                     TextEditor(text: $pastedText)
                         .frame(minHeight: Design.Lyrics.attachLyricsEditorMinHeight)
                         .font(.system(size: Design.TextSize.footnote, design: .monospaced))
+                        .overlay(alignment: .topLeading) {
+                            if pastedText.isEmpty {
+                                Text("Paste lyrics")
+                                    .font(.system(size: Design.TextSize.footnote, design: .monospaced))
+                                    .foregroundStyle(Palette.secondaryText)
+                                    .padding(.top, Design.Space.m)
+                                    .padding(.leading, Design.Space.xs)
+                                    .allowsHitTesting(false)
+                            }
+                        }
                 }
 
                 ListActionSection {
@@ -124,8 +142,12 @@ struct AttachLyricsSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .hidesToolbarBackground()
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                ToolbarItem(placement: .topBarTrailing) {
+                    TopBarButton(systemName: FavoriteSymbol.state(pinned),
+                                 label: pinned ? "Unpin these lyrics" : "Always use these lyrics") {
+                        togglePin()
+                    }
+                    .disabled(!pinned && shown == nil)
                 }
             }
             .fileImporter(
@@ -146,6 +168,17 @@ struct AttachLyricsSheet: View {
         .toast($errorMessage)
         .fittedSheetHeights()
         .glassPresentationBackground()
+    }
+
+    private func togglePin() {
+        if pinned {
+            LyricsService.setLyricOverride(nil, for: track)
+            pinned = false
+            onUnpinned()
+        } else if let shown {
+            LyricsService.setLyricOverride(shown, for: track)
+            pinned = true
+        }
     }
 
     private func runManualSearch() {

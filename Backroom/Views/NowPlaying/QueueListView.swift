@@ -371,11 +371,8 @@ extension QueueHeaderOverlay {
     }
 
     private func clearHistoryButton() -> some View {
-        Button(action: onClearHistory) {
-            Label("Clear", icon: "trash")
-        }
-        .buttonStyle(.universalCompact)
-        .accessibilityLabel("Clear history")
+        subheadButton(icon: "trash", color: .white.opacity(0.85), action: onClearHistory)
+            .accessibilityLabel("Clear history")
     }
 
     // MARK: - Continue Playing list

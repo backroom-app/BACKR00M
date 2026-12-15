@@ -203,6 +203,9 @@ struct NowPlayingView: View {
     @State private var commitPreview: SwipePreview? = nil
     /// True once a commit fires until the settle finishes and gate resets.
     @State private var commitInFlight = false
+    @State private var poseWaitsForLoad = false
+    @State private var barRowWidth: CGFloat = 0
+    @StateObject private var restClock = PlaybackClock()
     @State private var commits = Newest()
     /// True while a cancelled release GLIDES home (keeps the drag layers
     /// mounted so the spring actually slides; without it the branch swap
@@ -638,7 +641,6 @@ struct NowPlayingView: View {
                 HStack(spacing: Design.Space.xl) {
                     if SongComments.enabled {
                         SongCommentCountButton(isOn: commentsOpen) { showPane(.comments) }
-                            .padding(.trailing, -Design.NowPlaying.nowPlayingViewTrailingPadding)
                             .disabled(currentTrack == nil)
                     }
                     // Favorite star for the CURRENT song (per-track, persisted).
@@ -1125,6 +1127,9 @@ struct NowPlayingView: View {
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.space)).minY } action: {
                 paneBottom = NowPlayingPlacement.paneBottom(barRowTop: $0)
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { barRowWidth = $0 }
+            .overlay { incomingBar }
+            .offset(x: barSlide)
             .padding(.top, commentsOpen ? Self.commentsOpenDrop : 0)
             .animation(.spring(response: 0.3, dampingFraction: 0.85), value: commentsOpen)
 
@@ -1216,6 +1221,10 @@ struct NowPlayingView: View {
 
     /// The tall cover: behind the UI, above the backdrop. Full-screen it fades into the backdrop at
     /// its bottom edge; with the queue/lyrics open it shrinks onto the (invisible) square slot's frame.
+    private static var statusBand: CGFloat {
+        (UIApplication.shared.appKeyWindow?.safeAreaInsets.top ?? 0) + Design.Space.xxxl
+    }
+
     @ViewBuilder private var tallCoverLayer: some View {
         if fullBleedActive, let tallCoverURL {
             GeometryReader { geo in
@@ -1227,6 +1236,11 @@ struct NowPlayingView: View {
                                nowPlaying: true)
                     .frame(width: r.width, height: r.height)
                     .clipped()
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [.black.opacity(0.45), .clear], startPoint: .top, endPoint: .bottom)
+                            .frame(height: Self.statusBand)
+                            .opacity(showQueue ? 0 : 1)
+                    }
                     // The fade dissolves as it shrinks (a solid layer's opacity animates, stops don't).
                     .mask {
                         ZStack {
@@ -1268,7 +1282,7 @@ struct NowPlayingView: View {
         .tipViewStyle(CenteredIconTipStyle())
         .tipBackground(Color.clear)
         .animation(.easeInOut(duration: 0.45), value: fullBleedActive)
-        .task(id: "\(currentTrack?.albumTitle ?? "")|\(currentTrack?.coverArtist ?? "")|\(modSettings.animatedCovers)") {
+        .task(id: TallCoverKey.of(album: currentTrack?.albumTitle, artist: currentTrack?.coverArtist ?? "", disc: currentTrack?.coverDisc ?? 1, animated: modSettings.animatedCovers)) {
             // The old cover stays until the next is known, then they crossfade (like the backdrop).
             var found: URL?
             if modSettings.animatedCovers, let track = currentTrack, let album = track.albumTitle, !album.isEmpty {
@@ -1470,6 +1484,7 @@ struct NowPlayingView: View {
                 // from the opposite side. Clear the flag only afterwards.
                 skipGate.dragX = 0
                 commitInFlight = false
+                poseWaitsForLoad = false
                 return
             }
             performTextSwap()
@@ -1559,12 +1574,18 @@ struct NowPlayingView: View {
             // to the plain swap, which crossfades the text.
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
                 guard commitInFlight, commits.holds(serial) else { return }
-                commitInFlight = false
-                commitPreview = nil
-                skipGate.dragDirection = nil
-                skipGate.dragging = false
-                skipGate.dragX = 0
+                guard SongLoading.shared.song == nil else {
+                    poseWaitsForLoad = true
+                    return
+                }
+                dropCommitPose()
             }
+        }
+        .onReceive(SongLoading.shared.$song) { loading in
+            guard loading == nil, poseWaitsForLoad else { return }
+            poseWaitsForLoad = false
+            guard commitInFlight else { return }
+            dropCommitPose()
         }
         // Pull-to-dismiss is handled ENTIRELY by the popup's own pan (the
         // skip layer's recognizer fails on vertical drags and hands the touch
@@ -1596,6 +1617,31 @@ struct NowPlayingView: View {
 
     /// Swap the mirrored text inside an animation so the old block slides out
     /// and the new one slides in (matching the popup bar's text animation).
+    private var barSlide: CGFloat {
+        guard dragMode else { return 0 }
+        return oldSlide * barRowWidth / (Self.textWindowWidth + Self.swipeTextGap)
+    }
+
+    @ViewBuilder private var incomingBar: some View {
+        if dragMode, barRowWidth > 0,
+           let dir = skipGate.dragDirection ?? skipGate.lastArmedDirection,
+           let next = commitInFlight ? commitPreview : (dir == .next ? swipeNext : swipePrevious) {
+            PlaybackBarRow(clock: restClock, duration: 0, isPlaying: false, onScrub: { _ in },
+                           songKey: "\(next.title)|\(next.artists)")
+                .offset(x: dir == .next ? barRowWidth : -barRowWidth)
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func dropCommitPose() {
+        poseWaitsForLoad = false
+        commitInFlight = false
+        commitPreview = nil
+        skipGate.dragDirection = nil
+        skipGate.dragging = false
+        skipGate.dragX = 0
+    }
+
     private func performTextSwap() {
         let newTitle = song.title
         let newArtists = artists
