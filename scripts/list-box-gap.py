@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 import os, pathlib, re, sys
 root = pathlib.Path(os.environ.get("AMR_GUARD_ROOT") or pathlib.Path(__file__).resolve().parent.parent) / "Backroom"
-exempt = {"AlbumActionRow.swift", "AlbumDetailView.swift"}
+exempt = {"AlbumActionRow.swift", "AlbumDetailView.swift", "AlbumDetailView+SongList.swift", "AlbumDetailView+Sections.swift"}
 bad = []
 for path in root.rglob("*.swift"):
     if "MCUI" in path.parts or path.name in exempt:

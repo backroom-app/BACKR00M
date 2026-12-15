@@ -1423,7 +1423,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1707,8 +1707,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
 - WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
-### landed (2 types)
+### landed (3 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView+LightPage.swift:9`
 - PageSwipeDrag: `Views/Shared/PageSwipeLanding.swift:164`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:88`
 
@@ -1961,8 +1962,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FreezeLog.Saved: `Debug/FreezeLog.swift:20`
 - SocialReportStore: `Views/Social/SocialReportStore.swift:8`
 
-### row (5 types)
+### row (6 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
 - SocialChartRow: `Views/Social/SocialProfile.swift:722`

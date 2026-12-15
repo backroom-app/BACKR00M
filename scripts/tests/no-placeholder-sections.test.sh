@@ -10,6 +10,6 @@ shells=$(awk 'FNR == 1 { left = 0 }
   { left-- }' $files)
 [[ -n $shells ]] && { print -r -- "An album or artist page draws gray skeleton cards for a section with no data (owner, Dec 11: sections show only with data):"; print -r -- "$shells"; fail=1 }
 for title in 'Music Videos' 'Featured On' 'You Might Also Like'; do
-  grep -n "catalogRail(title: \"$title\"" Backroom/Views/Album/AlbumDetailView.swift && { print -r -- "the album page always draws $title"; fail=1 }
+  grep -n "catalogRail(title: \"$title\"" Backroom/Views/Album/AlbumDetailView*.swift && { print -r -- "the album page always draws $title"; fail=1 }
 done
 exit $fail

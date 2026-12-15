@@ -21,7 +21,7 @@ fi
 [[ $favorites == *'marksFavorites: false'* ]] || { print -r -- "Favorites hides the per-row favorite star (every row is a favorite)"; fail=1 }
 accessory=$(awk '/^struct RowDownloadAccessory/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Album/AlbumRowDownloads.swift)
 [[ $accessory == *'if marksFavorite'*'RowFavoriteMark('* ]] || { print -r -- "Album rows draw the favorite star only when the page marks favorites (RowDownloadAccessory.marksFavorite)"; fail=1 }
-artwork=$(awk '/private func artwork\(light: Bool\)/ {on=1} on {print} on && /^    }/ {exit}' Backroom/Views/Album/AlbumDetailView.swift)
+artwork=$(awk '/func artwork\(light: Bool\)/ {on=1} on {print} on && /^    }/ {exit}' Backroom/Views/Album/AlbumDetailView+Header.swift)
 first=$(print -r -- "$artwork" | grep -nE 'if light|coverItems' | head -1)
 [[ $first == *coverItems* ]] || { print -r -- "The album header shows a list's grid cover (coverItems) from the first frame, the same picture as its Library tile"; fail=1 }
 mosaic=$(awk '/^struct MosaicArtworkView/ {on=1} on {print} on && /^}/ {exit}' Backroom/Views/Library/PlaylistsView.swift)

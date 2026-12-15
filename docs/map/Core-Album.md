@@ -29,7 +29,7 @@ Used by 1 files: `Views/Album/AlbumRowDownloads.swift` 4
 
 Declared: `Core/Album/AlbumHeaderLayout.swift:3`
 
-Used by 1 files: `Views/Album/AlbumDetailView.swift` 3
+Used by 1 files: `Views/Album/AlbumDetailView+Header.swift` 3
 
 Cases: square, fullBleed
 

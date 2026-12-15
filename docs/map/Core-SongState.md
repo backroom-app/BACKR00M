@@ -4,7 +4,7 @@ Folder `Backroom/Core/SongState`: 1 files, 7 types, 27 members (not private). Wr
 
 Uses types from: Core-Albums (1), Core-Downloads (1), Core-Library (1), Core-Models (1).
 
-Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2), Views-Search (2), Backend-State (1), Views-Library (1), Views-Shared (1).
+Its types are used from: Views-Album (6), Views-Artist (2), Views-NowPlaying (2), Views-Search (2), Backend-State (1), Views-Library (1), Views-Shared (1).
 
 ## Files
 
@@ -16,7 +16,7 @@ Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2)
 
 Declared: `Core/SongState/SongState.swift:3`
 
-Used by 12 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 3, `Views/Search/SearchView+Rows.swift` 1, `Views/Shared/ExplicitBadge.swift` 2
+Used by 15 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView+LightPage.swift` 1, `Views/Album/AlbumDetailView+Popular.swift` 1, `Views/Album/AlbumDetailView+Row.swift` 2, `Views/Album/AlbumDetailView+Sections.swift` 1, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView+FeatureRow.swift` 3, `Views/Search/SearchView+Rows.swift` 1, `Views/Shared/ExplicitBadge.swift` 2
 
 Uses: MediaItem, SongKey, TrackDownloadStatus, VersionDuplicates
 

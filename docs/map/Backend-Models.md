@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Models`: 2 files, 4 types, 42 members (not private). Wr
 
 Uses types from: Core-Shared (2), Backend-Albums (1), Backend-Downloads (1), Backend-Library (1), Core-Models (1).
 
-Its types are used from: Views-Album (1).
+Its types are used from: Views-Album (3).
 
 ## Files
 
@@ -40,7 +40,7 @@ Uses: AlbumQuality, AlbumSection, ListRowIDs, MediaItem, SongLength
 
 Declared: `Backend/Models/Models.swift:128`
 
-Used by 1 files: `Views/Album/AlbumDetailView.swift` 5
+Used by 3 files: `Views/Album/AlbumDetailView+LightPage.swift` 1, `Views/Album/AlbumDetailView+Sections.swift` 2, `Views/Album/AlbumDetailView+SongList.swift` 2
 
 Uses: AlbumQuality, ListRowIDs, MediaItem, SongLength
 
@@ -114,7 +114,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -148,8 +148,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:16`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:85`
 
-### header (5 types)
+### header (6 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView+Header.swift:81`
 - AlbumSection: `Backend/Models/Models.swift:132`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:68`
 - ListActionSection: `Views/Album/AlbumActionRow.swift:82`

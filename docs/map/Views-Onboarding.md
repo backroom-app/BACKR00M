@@ -234,7 +234,7 @@ Uses: Design, Design.Onboarding, Design.Space, FileDefaults, FirstLaunchView, La
 
 Declared: `Views/Onboarding/Tips.swift:90`
 
-Used by 1 files: `Views/Album/AlbumDetailView.swift` 2
+Used by 1 files: `Views/Album/AlbumDetailView+Subtitle.swift` 2
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrackSwipeTip, TrailingSwipeMarker.View
 
@@ -372,7 +372,7 @@ Uses: AppRouter, AppTab, Design, Design.Onboarding, Design.Space, LaunchHooks, M
 
 Declared: `Views/Onboarding/Tips.swift:83`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumSongRow.swift` 1
+Used by 2 files: `Views/Album/AlbumDetailView+Row.swift` 1, `Views/Album/AlbumSongRow.swift` 1
 
 Uses: AppTips, ArtistMenuTip, BarMotion, BarWatch, BarWatch.Fact, BarWatch.Move, BarWatch.Move.Spring, BottomStack, BottomStack.Layer, BottomStack.Memory, CenteredIconTipStyle, Design, Design.Onboarding, Design.Space, FileDefaults, LaunchHooks, LongPressTip, LyricMeaningTip, LyricsAttachTip, LyricsOffsetTip, LyricsReloadTip, LyricsStarTip, MiniBarFrame, MiniBarTip, MiniBarTipAnchor, ModSettings, NowPlayingSwipeTip, QualityTip, QueueSwipeTip, StatsSwipeTip, TipArea, TipCard, TipParking, TipRule, TouchLog, TrailingSwipeMarker.View
 

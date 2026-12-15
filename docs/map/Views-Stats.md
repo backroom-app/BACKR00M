@@ -237,8 +237,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:19`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:74`
 
-### rowsSwipe (2 types)
+### rowsSwipe (3 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView.swift:265`
 - HorizontalPageSwipe: `Views/Stats/HorizontalPageSwipe.swift:21`
 - HorizontalPageSwipe.Coordinator: `Views/Stats/HorizontalPageSwipe.swift:76`
 
