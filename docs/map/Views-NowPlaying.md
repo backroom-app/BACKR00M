@@ -1943,10 +1943,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:50`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:68`
 
-### color (8 types)
+### color (7 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
-- CoverTint: `Views/Shared/PictureCardLooks.swift:60`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
@@ -1963,12 +1962,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### commentWaveExpandedHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:292`
+- Design.NowPlaying: `Core/Shared/Design.swift:290`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:217`
 
 ### commentWaveHeight (2 types)
 
-- Design.NowPlaying: `Core/Shared/Design.swift:293`
+- Design.NowPlaying: `Core/Shared/Design.swift:291`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
 ### comments (2 types)
@@ -2532,9 +2531,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:56`
 - SongCommentRow: `Views/NowPlaying/SongCommentsViews.swift:387`
 
-### path (9 types)
+### path (10 types)
 
 - AvatarImage: `Views/Shared/AvatarImage.swift:4`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:147`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:13`
 - PictureCardShape: `Views/Shared/ArtworkView.swift:38`
 - SidesOnlyClip: `Views/Shared/SwipePager.swift:315`
@@ -2741,7 +2741,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:159`
+- ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
@@ -2967,11 +2967,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FittedMarquee: `Views/Library/LibraryListsView.swift:298`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:15`
 
-### width (7 types)
+### width (8 types)
 
 - BackdropBlurMask: `Views/NowPlaying/BackdropBlurMask.swift:35`
 - BackroomCodeCard: `Views/Social/SocialProfileCode.swift:37`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:6`
+- GlassRimRing: `Views/Shared/ArtworkView.swift:145`
 - LibraryAlbumCell: `Views/Library/LibraryListsView.swift:250`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:15`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:10`

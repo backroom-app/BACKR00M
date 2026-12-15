@@ -38,8 +38,6 @@ enum Design {
 
     enum Card {
         static let chipArt: CGFloat = 22
-        static let libraryTileArt: CGFloat = 48
-        static let libraryTileTint: CGFloat = 0.3
         static let recapArt: CGFloat = 64
         static let rowArt: CGFloat = 44
     }
@@ -446,7 +444,6 @@ enum Design {
     }
 
     enum Search {
-        static let genreGlassTint: CGFloat = 0.35
         static let chevronSize: CGFloat = 14
         static let featureSubtitleSize: CGFloat = 12.6
         static let featureTitleGap: CGFloat = 7
@@ -475,10 +472,7 @@ enum Design {
     }
 
     enum Shared {
-        static let pictureShadowFrom: CGFloat = 200
-        static let pictureShadowOpacity: CGFloat = 0.45
-        static let pictureShadowRadius: CGFloat = 16
-        static let pictureShadowY: CGFloat = 12
+        static let pictureGlassRim: CGFloat = 2
         static let watermarkTracking: CGFloat = 1.5
         static let albumHeaderArtSide: CGFloat = 254
         static let artworkBarPixels: CGFloat = 90
