@@ -198,7 +198,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -247,7 +247,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`

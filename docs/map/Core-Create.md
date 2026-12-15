@@ -191,7 +191,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
 - DeezerClient: `Backend/Import/DeezerClient.swift:7`
-- SocialProfilePage: `Views/Social/SocialProfile.swift:458`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:470`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 
 ### put (5 types)
@@ -317,7 +317,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:873`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

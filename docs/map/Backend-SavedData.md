@@ -329,7 +329,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`

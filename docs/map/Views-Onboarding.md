@@ -551,7 +551,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:776`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### message (21 types)
@@ -593,7 +593,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onClose (4 types)
 
-- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:32`
+- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:31`
 - TipCard: `Views/Onboarding/Tips.swift:184`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:134`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:78`
@@ -658,7 +658,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`

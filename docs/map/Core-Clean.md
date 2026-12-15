@@ -308,7 +308,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanBook: `Core/Clean/CleanRun.swift:84`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:59`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:106`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
 
@@ -393,7 +393,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### fades (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:830`
+- CleanMapRow: `Backend/Create/CreateService.swift:836`
 - CleanPlan: `Core/Clean/CleanPlan.swift:31`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:6`
 
@@ -618,7 +618,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`
@@ -689,7 +689,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### wordCount (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:831`
+- CleanMapRow: `Backend/Create/CreateService.swift:837`
 - CleanPlan: `Core/Clean/CleanPlan.swift:32`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:7`
 

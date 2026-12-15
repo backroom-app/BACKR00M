@@ -220,7 +220,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:696`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### rowID (2 types)

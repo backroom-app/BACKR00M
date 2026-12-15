@@ -530,7 +530,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listVersion (3 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:833`
+- CleanMapRow: `Backend/Create/CreateService.swift:839`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:9`
 - LibraryState: `Backend/State/LibraryState.swift:270`
 
@@ -539,7 +539,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FirstScan: `Core/Library/FirstScan.swift:6`
 - HistoryStore: `Backend/History/HistoryStore.swift:158`
 - LibraryFiles: `Backend/State/LibraryState.swift:780`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:47`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:48`
 
 ### make (6 types)
 
@@ -646,7 +646,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -699,7 +699,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryState: `Backend/State/LibraryState.swift:912`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:314`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -774,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`

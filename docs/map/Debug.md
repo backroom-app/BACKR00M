@@ -692,7 +692,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
-- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
+- PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:95`
 - PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
@@ -752,14 +752,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`
 
-### summary (5 types)
+### summary (4 types)
 
-- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:307`
 - LibraryOperation: `Core/History/HistoryModels.swift:97`
 - PlayStats: `Core/Stats/PlayStats.swift:114`

@@ -2771,7 +2771,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - GlassPillButtonStyle: `Views/Shared/UniversalButton.swift:45`
 - PlayCirclePressStyle: `Views/NowPlaying/PressStyles.swift:18`
 - PopoverStepButtonStyle: `Views/Shared/ArrowPopover.swift:27`
-- SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
+- SocialMoveLabel: `Views/Social/SocialProfile.swift:776`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
 ### markers (2 types)
@@ -2983,7 +2983,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### placeSubviews (3 types)
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:106`
-- SocialFlow: `Views/Social/SocialProfile.swift:923`
+- SocialFlow: `Views/Social/SocialProfile.swift:935`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:52`
 
 ### plain (3 types)
@@ -3269,7 +3269,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sizeThatFits (3 types)
 
 - PictureColumnInset: `Views/Shared/ArtworkView.swift:98`
-- SocialFlow: `Views/Social/SocialProfile.swift:915`
+- SocialFlow: `Views/Social/SocialProfile.swift:927`
 - SongCommentBubbleLane: `Views/NowPlaying/SongCommentsViews.swift:48`
 
 ### skipGate (5 types)
@@ -3384,7 +3384,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:873`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`

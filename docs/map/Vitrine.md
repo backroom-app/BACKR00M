@@ -192,7 +192,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### onClose (4 types)
 
-- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:32`
+- CoverEditButtons: `Views/Album/AlbumEditPieces.swift:31`
 - TipCard: `Views/Onboarding/Tips.swift:184`
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:134`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:78`

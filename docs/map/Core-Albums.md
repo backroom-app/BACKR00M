@@ -129,6 +129,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - AvatarPhoto: `Backend/Create/OwnAvatar.swift:6`
 - SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:5`
 
+### longestSeconds (2 types)
+
+- PlayShare: `Core/Models/PlayShare.swift:13`
+- SoundMatchLimits: `Core/Albums/SoundMatchLimits.swift:4`
+
 ### none (4 types)
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`

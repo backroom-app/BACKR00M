@@ -1,10 +1,10 @@
 # Core-Search
 
-Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Search`: 12 files, 31 types, 158 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (31), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Backend-Modules (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -151,7 +151,7 @@ Cases: apple, commons, tracker
 
 Declared: `Core/Search/ArtistPhotoRules.swift:15`
 
-Used by 4 files: `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/ArtistPhotos.swift` 17, `Backend/Search/SearchService.swift` 1, `Views/Artist/ArtistPhotoView.swift` 2
+Used by 4 files: `Backend/Search/AppleSearchSuggestions.swift` 1, `Backend/Search/ArtistPhotos.swift` 16, `Backend/Search/SearchService.swift` 1, `Views/Artist/ArtistPhotoView.swift` 2
 
 Uses: ArtistPhotoFind, ArtistPhotoKind
 
@@ -231,7 +231,7 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Search/DescriptionSource.swift:15`
 
-Used by 2 files: `Backend/Search/ArtistPhotos.swift` 5, `Backend/Search/DescriptionLookup.swift` 3
+Used by 2 files: `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/DescriptionLookup.swift` 3
 
 Uses: WikipediaText
 
@@ -239,10 +239,7 @@ Uses: WikipediaText
 - `static let foundStays: TimeInterval` (Core/Search/DescriptionSource.swift:17)
 - `static func isFresh(found: Bool, age: TimeInterval) -> Bool` (Core/Search/DescriptionSource.swift:19)
 - `static func note(wikipedia: WikipediaText?) -> String?` (Core/Search/DescriptionSource.swift:23)
-- `static func albumCandidates(inSearch data: Data, title: String) -> [String]` (Core/Search/DescriptionSource.swift:38)
-- `static func isAlbum(inEntity data: Data, id: String, performer: String) -> Bool` (Core/Search/DescriptionSource.swift:50)
-- `static func englishTitle(inEntity data: Data, id: String) -> String?` (Core/Search/DescriptionSource.swift:55)
-- `static func summary(in data: Data) -> WikipediaText?` (Core/Search/DescriptionSource.swift:61)
+- `static func moduleText(_ reply: [String: Any]?) -> WikipediaText?` (Core/Search/DescriptionSource.swift:38)
 
 ### DescriptionText (enum)
 
@@ -450,7 +447,7 @@ Uses: AlbumArtistTarget, AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin,
 
 Declared: `Core/Search/DescriptionSource.swift:3`
 
-Used by 2 files: `Backend/Search/ArtistPhotos.swift` 3, `Backend/Search/DescriptionLookup.swift` 1
+Used by 2 files: `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Search/DescriptionLookup.swift` 1
 
 Uses: DescriptionSource
 
@@ -913,16 +910,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:691`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
-
-### summary (5 types)
-
-- DescriptionSource: `Core/Search/DescriptionSource.swift:61`
-- LibraryLedger: `Backend/History/LibraryLedger.swift:307`
-- LibraryOperation: `Core/History/HistoryModels.swift:97`
-- PlayStats: `Core/Stats/PlayStats.swift:114`
-- ScreenFacts: `Debug/ScreenFacts.swift:13`
 
 ### template (2 types)
 

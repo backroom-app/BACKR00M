@@ -1,8 +1,8 @@
 # Core-Shared
 
-Folder `Backroom/Core/Shared`: 28 files, 75 types, 759 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Shared`: 29 files, 76 types, 762 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (40), Views-Library (38), Views-Settings (33), Views-Artist (29), Views-Search (29), Views-Onboarding (17), Views-History (15), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
+Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (62), Views-Social (41), Views-Library (38), Views-Settings (33), Views-Artist (29), Views-Search (29), Views-Onboarding (17), Views-History (15), Views-Stats (14), Backend-Artwork (11), Views-Lyrics (11), Views-Trackers (11), Views-Create (9), Views-QueueTab (8), Backend-History (6), Core-Library (6), Backend-Library (5), Backend-Search (5), Backend-Store (4), Backend-Create (3), Core-NowPlaying (3), Backend-LastFM (2), Backend-Lyrics (2), Backend-Models (2), Backend-Modules (2), Backend-Playback (2), Core-Create (2), Debug (2), Backend-Albums (1), Backend-Clean (1), Backend-Downloads (1), Backend-SavedData (1), Backend-Support (1), Core-Album (1), Core-Artwork (1), Core-Downloads (1), Core-History (1), Core-Playback (1), Core-Tracker (1), Views-MCUIHost (1), Vitrine (1).
 
 ## Files
 
@@ -22,6 +22,7 @@ Its types are used from: Views-Album (74), Views-NowPlaying (63), Views-Shared (
 - `Core/Shared/Hex.swift`: Sequence (extension)
 - `Core/Shared/InitialLetter.swift`: InitialLetter
 - `Core/Shared/LRUCache.swift`: LRUCache, LRUCache (extension), LRUCache.Eviction, LRUEntry (extension)
+- `Core/Shared/ListeningRow.swift`: ListeningRow
 - `Core/Shared/LoadingRing.swift`: LoadingRing, LoadingRing.Light, LoadingRing.Point, LoadingRing.Pose, LoadingRing.Transform
 - `Core/Shared/Notice.swift`: Notice, Notice.StringInterpolation
 - `Core/Shared/PagerPages.swift`: ListRowIDs, PagerPages
@@ -1170,6 +1171,16 @@ Uses: PagerPages
 
 - `static func distinct(_ ids: [String]) -> [String]` (Core/Shared/PagerPages.swift:16)
 
+### ListeningRow (enum)
+
+Declared: `Core/Shared/ListeningRow.swift:3`
+
+Used by 1 files: `Views/Social/SocialView.swift` 2
+
+- `static func notes<Note>(live: [Note]?, signedIn: Bool, samplesForSignedIn: Bool, samples: [Note]) -> [Note]` (Core/Shared/ListeningRow.swift:4)
+- `static let samplesForSignedIn` (Core/Shared/ListeningRow.swift:11)
+- `static let samplesForSignedIn` (Core/Shared/ListeningRow.swift:13)
+
 ### LoadingRing (enum)
 
 Declared: `Core/Shared/LoadingRing.swift:3`
@@ -1851,6 +1862,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
+### notes (4 types)
+
+- AppleSearchSuggestions.AlbumFacts: `Backend/Search/AppleSearchSuggestions.swift:112`
+- ListeningRow: `Core/Shared/ListeningRow.swift:4`
+- SocialNotesRow: `Views/Social/SocialView.swift:266`
+- SocialSample: `Views/Social/SocialSample.swift:254`
+
 ### of (16 types)
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
@@ -1983,12 +2001,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:8`
 - Design.Album: `Core/Shared/Design.swift:146`
 
-### seconds (12 types)
+### seconds (13 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
 - BarWatch.Move: `Core/Shared/BarMotion.swift:44`
 - HomeScrollFade: `Views/Library/LibraryView.swift:115`
+- PlayShare.Row: `Core/Models/PlayShare.swift:7`
 - PlayedStats: `Core/Stats/PlayStats.swift:5`
 - SongStats: `Core/Stats/PlayStats.swift:64`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:242`
@@ -2080,7 +2099,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:54`
 - ScreenPictures: `Debug/ScreenPictures.swift:23`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:9`
-- SocialListening: `Views/Social/SocialProfile.swift:311`
+- SocialListening: `Views/Social/SocialProfile.swift:312`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
 - TourController: `Views/Onboarding/Tour.swift:119`

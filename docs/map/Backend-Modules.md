@@ -1,10 +1,10 @@
 # Backend-Modules
 
-Folder `Backroom/Backend/Modules`: 7 files, 15 types, 106 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Modules`: 7 files, 15 types, 108 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1), Core-Search (1).
+Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Search (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1).
 
-Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (10), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -33,20 +33,20 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 - `func activate(_ module: Prepared) -> ModuleInfo` (Backend/Modules/ModuleEngine.swift:324)
 - `func discard(_ module: Prepared)` (Backend/Modules/ModuleEngine.swift:342)
 - `func prepare(script rawScript: String, sourceURL: URL) throws -> Prepared` (Backend/Modules/ModuleEngine.swift:346)
-- `func remove(moduleID: String)` (Backend/Modules/ModuleEngine.swift:454)
-- `func isInstalled(_ moduleID: String) -> Bool` (Backend/Modules/ModuleEngine.swift:478)
-- `static func unwrapModuleScript(_ script: String) -> String` (Backend/Modules/ModuleEngine.swift:482)
-- `func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleEngine.swift:556)
-- `func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult` (Backend/Modules/ModuleEngine.swift:561)
-- `func downloadURL(moduleID: String, trackID: String) async throws -> URL?` (Backend/Modules/ModuleEngine.swift:581)
-- `func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any?` (Backend/Modules/ModuleEngine.swift:595)
-- `static func settingValue(_ module: ModuleInfo, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:618)
-- `static func setSettingValue(_ value: String?, module: ModuleInfo, key: String)` (Backend/Modules/ModuleEngine.swift:622)
-- `static func moveSettings(moduleID: String, from old: URL, to new: URL)` (Backend/Modules/ModuleEngine.swift:635)
-- `static func adoptLegacySettings(_ installed: [ModuleInfo])` (Backend/Modules/ModuleEngine.swift:652)
-- `func text(moduleID: String, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:683)
-- `static func quality(in namespace: String?, declared: [ModuleSetting]) -> String` (Backend/Modules/ModuleEngine.swift:695)
-- `static func settings(from value: JSValue?) -> [ModuleSetting]` (Backend/Modules/ModuleEngine.swift:745)
+- `func remove(moduleID: String)` (Backend/Modules/ModuleEngine.swift:455)
+- `func isInstalled(_ moduleID: String) -> Bool` (Backend/Modules/ModuleEngine.swift:479)
+- `static func unwrapModuleScript(_ script: String) -> String` (Backend/Modules/ModuleEngine.swift:483)
+- `func searchTracks(moduleID: String, query: String, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleEngine.swift:557)
+- `func streamURL(moduleID: String, trackID: String) async throws -> ModuleStreamResult` (Backend/Modules/ModuleEngine.swift:562)
+- `func downloadURL(moduleID: String, trackID: String) async throws -> URL?` (Backend/Modules/ModuleEngine.swift:582)
+- `func callAny(moduleID: String, method name: String, args: [Any]) async throws -> Any?` (Backend/Modules/ModuleEngine.swift:596)
+- `static func settingValue(_ module: ModuleInfo, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:619)
+- `static func setSettingValue(_ value: String?, module: ModuleInfo, key: String)` (Backend/Modules/ModuleEngine.swift:623)
+- `static func moveSettings(moduleID: String, from old: URL, to new: URL)` (Backend/Modules/ModuleEngine.swift:636)
+- `static func adoptLegacySettings(_ installed: [ModuleInfo])` (Backend/Modules/ModuleEngine.swift:653)
+- `func text(moduleID: String, key: String) -> String?` (Backend/Modules/ModuleEngine.swift:684)
+- `static func quality(in namespace: String?, declared: [ModuleSetting]) -> String` (Backend/Modules/ModuleEngine.swift:696)
+- `static func settings(from value: JSValue?) -> [ModuleSetting]` (Backend/Modules/ModuleEngine.swift:746)
 - `static let webPolyfills` (Backend/Modules/ModuleHostScripts.swift:18)
 
 ### ModuleEngine.Prepared (struct)
@@ -61,7 +61,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleError, Mod
 
 ### ModuleError (enum)
 
-Declared: `Backend/Modules/ModuleEngine.swift:765`
+Declared: `Backend/Modules/ModuleEngine.swift:766`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 8
 
@@ -69,7 +69,7 @@ Uses: FileDefaults, KeychainStore, ListenerFacingError, Locked, ModuleEngine, Mo
 
 Cases: notInstalled, loadFailed, callFailed, methodMissing, noStream
 
-- `var errorDescription: String?` (Backend/Modules/ModuleEngine.swift:772)
+- `var errorDescription: String?` (Backend/Modules/ModuleEngine.swift:773)
 
 ### ModuleFetchReply (struct)
 
@@ -107,9 +107,9 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 
 Declared: `Backend/Modules/ModuleRegistry.swift:7`; extended: `Backend/Modules/ModuleSearchFanout.swift:11`
 
-Used by 18 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
+Used by 19 files: `App/BackroomApp.swift` 1, `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Lyrics/LyricsService.swift` 2, `Backend/Playback/MusicBackend.swift` 2, `Backend/Playback/PlaybackCoordinator+Engine.swift` 2, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/Playback/PlaybackCoordinator.swift` 2, `Backend/Search/ApplePlaylist.swift` 1, `Backend/Search/AppleSearchRanking.swift` 1, `Backend/Search/AppleSearchSuggestions.swift` 3, `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/DescriptionLookup.swift` 4, `Backend/Search/PlaybackResolver.swift` 1, `Backend/Search/SearchProvider.swift` 1, `Backend/Search/SearchService.swift` 3, `Views/Search/SearchView.swift` 1, `Views/Settings/ModulesView.swift` 6, `Views/Trackers/HomeExploreView.swift` 2
 
-Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, Work
+Uses: Covers, DefaultModules, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRole, ModuleRoles, ModuleSearchSection, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText, Work
 
 - `static let shared` (Backend/Modules/ModuleRegistry.swift:8)
 - `private(set) var installed: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:10)
@@ -126,16 +126,18 @@ Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine
 - `func webPage(_ path: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:269)
 - `func ampGet(_ pathAndQuery: String) async -> Data?` (Backend/Modules/ModuleRegistry.swift:273)
 - `func artistBio(_ name: String) async -> String?` (Backend/Modules/ModuleRegistry.swift:281)
-- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:285)
-- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:292)
-- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:296)
-- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:298)
-- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:302)
-- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:306)
-- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:323)
-- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:330)
-- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:404)
-- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:408)
+- `var describes: Bool` (Backend/Modules/ModuleRegistry.swift:285)
+- `func description(_ query: [String: Any]) async -> WikipediaText?` (Backend/Modules/ModuleRegistry.swift:287)
+- `func meanings(_ query: [String: Any]) async -> [[String: Any]]` (Backend/Modules/ModuleRegistry.swift:293)
+- `var searchSources: [ModuleInfo]` (Backend/Modules/ModuleRegistry.swift:300)
+- `var playbackSource: ModuleInfo?` (Backend/Modules/ModuleRegistry.swift:304)
+- `func isPlaybackSource(moduleID: String) -> Bool` (Backend/Modules/ModuleRegistry.swift:306)
+- `func tracks(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [ModuleTrack]` (Backend/Modules/ModuleRegistry.swift:310)
+- `func search(query: String, module: ModuleInfo, limit: Int = 25) async throws -> [MediaItem]` (Backend/Modules/ModuleRegistry.swift:314)
+- `func resolvePlaybackURL(for item: MediaItem) async throws -> URL` (Backend/Modules/ModuleRegistry.swift:331)
+- `func freshStreamURL(replacing dead: URL) async throws -> URL?` (Backend/Modules/ModuleRegistry.swift:338)
+- `func streamLinkFailed(_ url: URL)` (Backend/Modules/ModuleRegistry.swift:412)
+- `func clearStreamCache()` (Backend/Modules/ModuleRegistry.swift:416)
 - `func searchSections(query trimmed: String, sources: [ModuleInfo], limit: Duration = .seconds(12)) async -> (sections: [ModuleSearchSection], answered: Bool)?` (Backend/Modules/ModuleSearchFanout.swift:12)
 
 ### ModuleRegistry.CatalogEntry (struct)
@@ -144,7 +146,7 @@ Declared: `Backend/Modules/ModuleRegistry.swift:38`
 
 Used by 1 files: `Views/Settings/ModulesView.swift` 2
 
-Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader
+Uses: Covers, DefaultModules, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.FailedModule, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
 
 - `var id: String` (Backend/Modules/ModuleRegistry.swift:39)
 - `let name: String` (Backend/Modules/ModuleRegistry.swift:40)
@@ -159,7 +161,7 @@ Declared: `Backend/Modules/ModuleRegistry.swift:15`
 
 Used by: no other file.
 
-Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader
+Uses: Covers, DefaultModules, DescriptionSource, FileDefaults, LyricLookup, MediaItem, ModuleEngine, ModuleError, ModuleInfo, ModuleMoves, ModuleRank, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleStreamLinks, ModuleTrack, PlaybackCoordinator, PlaybackCoordinator.PlaybackError, SafeLog, SavedFile, Store, StorePolicy, StreamAssetLoader, WikipediaText
 
 - `var id: String` (Backend/Modules/ModuleRegistry.swift:16)
 - `let moduleID: String` (Backend/Modules/ModuleRegistry.swift:17)
@@ -365,7 +367,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
 - LastFMClient.LastFMError: `Backend/LastFM/LastFMClient.swift:18`
-- ModuleError: `Backend/Modules/ModuleEngine.swift:772`
+- ModuleError: `Backend/Modules/ModuleEngine.swift:773`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
@@ -499,7 +501,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Album: `Backend/Models/Models.swift:93`
 - DuplicateLibrary.Info: `Backend/Duplicates/DuplicateLibrary.swift:9`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:695`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:696`
 - QualityPopover: `Views/Album/AlbumDetailPieces.swift:169`
 
 ### reason (3 types)
@@ -514,7 +516,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryChunks: `Backend/History/HistoryChunks.swift:64`
 - ImageStore: `Backend/Artwork/ImageStore.swift:204`
 - LibraryState: `Backend/State/LibraryStateFiles.swift:17`
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:454`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:455`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:49`
 - OwnCopies: `Backend/Downloads/OwnCopies.swift:26`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:54`
@@ -562,7 +564,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
 - LibraryState: `Backend/State/LibraryState.swift:912`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:314`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
@@ -571,19 +573,19 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:745`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:746`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:85`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
 
 ### streamURL (2 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:561`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:562`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:14`
 
 ### tracks (21 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:651`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:510`
@@ -594,7 +596,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

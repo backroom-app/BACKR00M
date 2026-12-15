@@ -274,7 +274,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### settings (4 types)
 
-- ModuleEngine: `Backend/Modules/ModuleEngine.swift:745`
+- ModuleEngine: `Backend/Modules/ModuleEngine.swift:746`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:42`
 - ModuleOrigin: `Core/Modules/ModuleMoves.swift:85`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:23`
