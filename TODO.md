@@ -190,6 +190,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 ## Chrome (Dec 14, branch claude/bugs-chrome; phone checks in docs/maintainability-map/mac-owed.md)
 - [ ] Commit bd0b346 (Trackers on Library's grid) changed one setup line of scripts/tests/tile-grid-one-path.test.sh with no `Test-edit:` trailer, so tdd-check fails on it; no force push (manager, Dec 14): fix it when the branches are merged.
 - [ ] (?) Not done: the floating arrow (owner to say which screen) and the universal button's clipped press swell (needs the phone's "row unclip" log line).
+## Chrome fix round (Dec 15, branch claude/fix-chrome)
+- [ ] (?) Owner to check on phone (written on Linux; the IPA job compiles it): Trackers and Create show the big title in the top bar that fades out with its buttons when the page scrolls, and the bar never changes text size (#30, #32); Trackers' search bar stays pinned; Create's account button is on the right (#34); New Drop is half width and centered; your own drop opens on the Play side of the wheel, Share in the top bar shares the drop (title and songs), Edit opens an Edit Drop sheet (title, Upload Tracks, Save) (#19-20); Trackers artists and Create drops open and close with the album page's zoom (#13); play, pause, back and forward are plain SF Symbols everywhere; the loading ring is Liquid Glass; music-bar art has no edge line.
+- [ ] Waiting on other writers: Settings' account card should open `CreateView(inSheet: true)` (New Drop and Import Audio at the bottom of the sheet, #31; social); Queue should use `.fadingTitleBar("Queue")` (#30; nowplaying); the drop's Upload circle and docked Upload still use the share glyph `square.and.arrow.up` (AlbumDetailView; library).
+- [ ] (?) #28 "Liquid glass restored": which screen lost its glass is not known; owner to name it.
+
 ## Song row swipes (Dec 14, branch claude/build-dec14)
 - [ ] (?) Owner to check on phone (written on Linux, not compiled): song rows swipe left to add (Play After on albums and playlists, Add Back in playlist History, Recover in Deleted Songs) and right to delete (album, playlist, Deleted Songs, Up Next); one shared `songSwipeActions` (c51423a test, 46ba471 fix). On album pages inside a pager (artist section shelf, regular/deluxe) the page swipe may take a row's right swipe; checks in docs/maintainability-map/mac-owed.md.
 
