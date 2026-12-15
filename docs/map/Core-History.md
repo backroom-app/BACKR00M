@@ -752,8 +752,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationSummary: `Core/History/HistoryModels.swift:81`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:4`
 
-### after (2 types)
+### after (3 types)
 
+- LyricReload: `Core/Lyrics/LyricReload.swift:9`
 - PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
 - PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
 
@@ -1181,6 +1182,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlaceSteps.Failure: `Core/History/SessionPlaceSteps.swift:18`
 - SheetFit.Footer: `Core/Shared/SheetFit.swift:37`
 - SongCopies: `Backend/Duplicates/SongCopies.swift:9`
+- TallCoverKey: `Core/NowPlaying/TallCoverKey.swift:4`
 - TrackDownloadStatus: `Core/Downloads/AlbumDownloadSummary.swift:29`, `Core/Downloads/AlbumDownloadSummary.swift:34`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:13`
 

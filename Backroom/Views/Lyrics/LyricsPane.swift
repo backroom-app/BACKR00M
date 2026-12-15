@@ -27,7 +27,6 @@ struct LyricsPane: View {
     let track: MediaItem?
     @State private var lyricTips = TipGroup(.ordered) {
         LyricsReloadTip()
-        LyricsStarTip()
         LyricsOffsetTip()
         LyricsAttachTip()
     }
@@ -36,11 +35,11 @@ struct LyricsPane: View {
     /// Reports scroll edges so the parent's fade mask matches this pane's list.
     let onEdges: (Bool, Bool) -> Void
 
-    @State private var lyrics: Lyrics?
+    @State private var held: Lyrics?
+    @State private var heldFor: String?
     @State private var loading = false
     @State private var unreachable = false
-    /// True while a refresh is resolving all providers.
-    @State private var refreshing = false
+    @State private var reload = LyricReload.ready
     @State private var turns = Newest()
     @State private var atTop = true
     @State private var atBottom = false
@@ -55,7 +54,7 @@ struct LyricsPane: View {
     @State private var paneFrame: CGRect = .zero
     @State private var meaningAnchor: CGPoint = .zero
 
-    @State private var showAttachLyrics = false
+    @State private var attachFor: MediaItem?
     @State private var showOffsetPopover = false
     @State private var timingOffset: TimeInterval = 0
     @State private var lyricNow: TimeInterval = 0
@@ -82,6 +81,19 @@ struct LyricsPane: View {
         return best?.index
     }
 
+    private var lyrics: Lyrics? {
+        get { LyricReload.shows(held, heldFor: heldFor, current: track?.id) }
+        nonmutating set {
+            held = newValue
+            heldFor = track?.id
+        }
+    }
+
+    private func hold(_ sheet: Lyrics?, for owner: MediaItem) {
+        held = sheet
+        heldFor = owner.id
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // FIX(lyrics-badge): the "Synced"/"Word-synced" badge is gone —
@@ -96,19 +108,17 @@ struct LyricsPane: View {
                         attachButton
                     }
                     refreshButton
-                    if isOfflineTrack { starButton }
                 }
             }
             .padding(.top, Design.Lyrics.lyricsSubheadTop)
 
             content
         }
-        .sheet(isPresented: $showAttachLyrics) {
-            if let track {
-                AttachLyricsSheet(track: track) { attached in
-                    lyrics = attached
-                }
-            }
+        .sheet(item: $attachFor) { owner in
+            AttachLyricsSheet(track: owner,
+                              shown: LyricReload.shows(held, heldFor: heldFor, current: owner.id),
+                              onAttached: { attached in hold(attached, for: owner) },
+                              onUnpinned: { reloadAfterUnpin(owner) })
         }
         .popover(isPresented: $showOffsetPopover) {
             if let track {
@@ -132,9 +142,9 @@ struct LyricsPane: View {
     /// so each tap is a new text, not the same words from another source).
     /// The pick sticks for the session; star persists it across launches.
     private var refreshButton: some View {
-        TopBarButton(systemName: "arrow.clockwise", label: "Try different lyrics", look: .plain) {
-            guard let track else { return }
-            refreshing = true
+        TopBarButton(systemName: reload.symbol, label: "Try different lyrics", look: .plain) {
+            guard let track, reload != .looking else { return }
+            reload = .looking
             Task {
                 let ticket = turns.latest
                 let answer = await LyricsService.candidates(for: track)
@@ -147,54 +157,49 @@ struct LyricsPane: View {
                        LyricsService.lyricSimilarity($0, current) >= 0.9
                    }) {
                     let next = fresh[(i + 1) % fresh.count]
-                    lyrics = next
+                    hold(next, for: track)
                     LyricsService.adoptCandidate(next, for: track)
                     annotate(next, for: track)
                 } else if let first = fresh.first {
-                    lyrics = first
+                    hold(first, for: track)
                     LyricsService.adoptCandidate(first, for: track)
                     annotate(first, for: track)
                 }
-                refreshing = false
+                settle(LyricReload.after(sheets: fresh.count, unreachable: looked.unreachable))
             }
         }
-        .opacity(refreshing ? 0.4 : 1.0)
-        .disabled(track == nil || refreshing)
-        .anchoredTip(lyricTips.currentTip as? LyricsReloadTip, works: track != nil && !refreshing)
+        .accessibilityLabel(reload.label)
+        .id(reload.symbol)
+        .transition(.opacity)
+        .disabled(track == nil)
+        .anchoredTip(lyricTips.currentTip as? LyricsReloadTip, works: track != nil && reload != .looking)
     }
 
-    /// Star: pin the on-screen sheet for this track forever (e.g. the
-    /// unreleased version's words over the released version's). Tap again
-    /// to unpin and let the provider chain decide.
-    private var starButton: some View {
-        TopBarButton(systemName: isStarred ? "star.fill" : "star", label: isStarred ? "Unpin these lyrics" : "Always use these lyrics", look: .plain) {
-            guard let track, let shown = lyrics else { return }
-            if LyricsService.lyricOverride(for: track) != nil {
-                LyricsService.setLyricOverride(nil, for: track)
-                Task {
-                    let ticket = turns.latest
-                    let found = await LyricsService.outcome(for: track)
-                    if turns.holds(ticket) { show(found) }
-                }
-            } else {
-                LyricsService.setLyricOverride(shown, for: track)
+    private func settle(_ mark: LyricReload) {
+        withAnimation(.easeInOut(duration: 0.25)) {
+            reload = mark
+        } completion: {
+            guard reload == mark, mark.settles else { return }
+            withAnimation(.easeInOut(duration: 0.35).delay(1.2)) {
+                reload = .ready
             }
         }
-        .disabled(track == nil || lyrics == nil)
-        .anchoredTip(lyricTips.currentTip as? LyricsStarTip, works: track != nil && lyrics != nil)
+    }
+
+    private func reloadAfterUnpin(_ owner: MediaItem) {
+        Task {
+            let ticket = turns.latest
+            let found = await LyricsService.outcome(for: owner)
+            if turns.holds(ticket), owner.id == track?.id { show(found) }
+        }
     }
 
     private var isOfflineTrack: Bool { track?.localFileURL != nil }
 
-    private var isStarred: Bool {
-        guard let track else { return false }
-        return LyricsService.lyricOverride(for: track) != nil
-    }
-
     /// Attach custom lyrics (.lrc / .ttml file, clipboard paste, or manual query).
     private var attachButton: some View {
         TopBarButton(systemName: "paperclip", label: "Attach lyrics to this song", look: .plain) {
-            showAttachLyrics = true
+            attachFor = track
         }
         .disabled(track == nil)
         .anchoredTip(lyricTips.currentTip as? LyricsAttachTip, works: track != nil)
@@ -377,7 +382,7 @@ struct LyricsPane: View {
                 placeholder(unreachable ? "Couldn't load lyrics." : "No lyrics for this song.")
                 if track != nil {
                     Button {
-                        showAttachLyrics = true
+                        attachFor = track
                     } label: {
                         Label("Attach Lyrics…", icon: "paperclip")
                             .font(.system(size: Design.Lyrics.lyricsAttachLabelSize, weight: .semibold))
@@ -568,7 +573,7 @@ struct LyricsPane: View {
         }
         lyrics = nil
         selectedMeaning = nil
-        refreshing = false
+        reload = .ready
         timingOffset = LyricsService.timingOffset(for: track.id)
         loading = true
         unreachable = false

@@ -130,7 +130,7 @@ struct DotMenuButton: UIViewRepresentable {
             // Suggest Less have nothing behind them here yet.
             var strip: [UIMenuElement] = []
             if track != nil {
-                strip.append(UIAction(title: "Add", image: UIImage.icon(systemName: "plus.circle.fill")) { _ in
+                strip.append(UIAction(title: "Add to Playlist", image: UIImage.icon(systemName: "text.badge.plus")) { _ in
                     self.onAddToPlaylist() })
             }
             strip.append(UIAction(title: FavoriteSymbol.actionTitle(self.favorited),
