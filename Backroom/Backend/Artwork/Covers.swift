@@ -141,12 +141,26 @@ extension Covers {
         return AnimatedArtworkService.shared.motionAssetURL(for: song)
     }
 
-    static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil) async -> URL? {
-        await AnimatedArtworkService.shared.albumMotionVideo(albumTitle: albumTitle, artist: artist, type: type, storeID: storeID)
+    static func albumMotion(albumTitle: String, artist: String, type: String = "square", storeID: String? = nil,
+                            disc: Int? = nil) async -> URL? {
+        if discOwnsCover(albumTitle: albumTitle, artist: artist, disc: disc) { return nil }
+        return await AnimatedArtworkService.shared.albumMotionVideo(albumTitle: albumTitle, artist: artist, type: type, storeID: storeID)
     }
 
-    static func albumMotionNow(albumTitle: String, artist: String, type: String = "square") -> URL? {
-        AnimatedArtworkService.shared.cachedAlbumMotionVideo(albumTitle: albumTitle, artist: artist, type: type)
+    static func albumMotionNow(albumTitle: String, artist: String, type: String = "square", disc: Int? = nil) -> URL? {
+        if discOwnsCover(albumTitle: albumTitle, artist: artist, disc: disc) { return nil }
+        return AnimatedArtworkService.shared.cachedAlbumMotionVideo(albumTitle: albumTitle, artist: artist, type: type)
+    }
+
+    static func discOwnsCover(albumTitle: String, artist: String, disc: Int?) -> Bool {
+        guard let disc, disc > 1 else { return false }
+        let key = albumKey(title: albumTitle, artist: artist)
+        guard let album = LibraryState.shared.albums.values.first(where: { album in
+            album.tracks.first.flatMap { albumKey(for: $0) } == key
+        }) else { return false }
+        return DiscCover.ownsCover(disc: disc, tracks: album.tracks.map {
+            DiscCover.Track(disc: $0.coverDisc, cover: $0.artworkURL?.absoluteString)
+        })
     }
 
     static func forgetMotion(moduleID: String, servedMotion: Bool?) {

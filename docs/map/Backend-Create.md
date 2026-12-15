@@ -810,7 +810,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### store (3 types)
@@ -850,7 +850,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### tracks (18 types)
 
-- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:653`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
 - CreateService: `Backend/Create/CreateService.swift:508`

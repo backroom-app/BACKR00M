@@ -10,7 +10,7 @@ struct DescriptionSourceTests {
 
     @Test func wikipediaIsOnlyABottomNote() {
         let note = DescriptionSource.note(wikipedia: wiki("It has *stars*.", title: "More Chaos"))
-        #expect(note?.contains("From [Wikipedia](https://en.wikipedia.org/wiki/More_Chaos)") == true, "a small credit with a link")
+        #expect(note?.hasSuffix("\n\n[From Wikipedia](https://en.wikipedia.org/wiki/More_Chaos)") == true, "both words of From Wikipedia are the link")
         #expect(note?.contains("\\*stars\\*") == true, "plain text is not read as markdown")
         #expect(DescriptionSource.note(wikipedia: nil) == nil, "no Wikipedia text shows no note")
         #expect(DescriptionSource.note(wikipedia: wiki("  ")) == nil, "an empty Wikipedia text shows no note")

@@ -177,6 +177,7 @@ struct AlbumDetailView: View {
     /// before a data source exists; the shell swaps to real content the
     /// moment an array arrives.
     var popularSongs: [Song]? = nil
+    var coverItems: [MediaItem]? = nil
 
     init(album: Album,
          opensArtistPage: Bool = true,
@@ -211,7 +212,8 @@ struct AlbumDetailView: View {
         moreByAlbums: [RelatedAlbum] = [],
         otherVersions: [RelatedAlbum] = [],
         relatedDestination: ((RelatedAlbum) -> AnyView)? = nil,
-        popularSongs: [Song]? = nil) {
+        popularSongs: [Song]? = nil,
+        coverItems: [MediaItem]? = nil) {
         self.album = album
         self.opensArtistPage = opensArtistPage
         self.artistTarget = artistTarget
@@ -247,6 +249,7 @@ struct AlbumDetailView: View {
         self.otherVersions = otherVersions
         self.relatedDestination = relatedDestination
         self.popularSongs = popularSongs
+        self.coverItems = coverItems
         _songs = State(initialValue: Song.rows(album.songs))
         _tallURL = State(initialValue: ModSettings.shared.animatedCovers && onDeleteSong == nil
             ? Covers.albumMotionNow(albumTitle: album.title, artist: album.artists, type: "tall") : nil)
@@ -308,7 +311,7 @@ struct AlbumDetailView: View {
         if let editCart, dockOnEditSide {
             ToolbarItem(placement: .topBarTrailing) {
                 if let upload = editCart.onUpload {
-                    docked(0, TopBarButton(systemName: "square.and.arrow.up", label: "Upload", action: upload))
+                    docked(0, TopBarButton(systemName: "plus", label: "Upload", action: upload))
                 } else {
                     docked(0, TopBarButton(systemName: "photo", label: "Artwork", action: editCart.onArtwork))
                 }
@@ -373,6 +376,7 @@ struct AlbumDetailView: View {
     private func addAlbumToLibrary() {
         withAnimation(.snappy) { justAddedToLibrary = true }
         onAddAlbumToLibrary?()
+        Toast.show("Added \(name: album.title) to your Library", icon: "checkmark")
         Task {
             try? await Task.sleep(for: .seconds(1.2))
             withAnimation(.snappy) { justAddedToLibrary = false }
@@ -393,7 +397,7 @@ struct AlbumDetailView: View {
     private func flyerGlyph(_ slot: Int) -> some View {
         if dockOnEditSide {
             switch slot {
-            case 0: Image(icon: editCart?.onUpload == nil ? "photo" : "square.and.arrow.up")
+            case 0: Image(icon: editCart?.onUpload == nil ? "photo" : "plus")
             case 1: Image(icon: "pencil")
             default: Image(icon: "arrow.triangle.merge")
             }
@@ -938,8 +942,11 @@ struct AlbumDetailView: View {
                                    startPoint: .top, endPoint: .bottom)
                 }
                 .allowsHitTesting(false)
-            titleBlock(light: false)
-                .padding(.bottom, Design.Album.tallTitleBottom)
+            VStack(spacing: 0) {
+                titleBlock(light: false)
+                pillsRow
+            }
+            .padding(.bottom, Design.Album.tallTitleBottom)
         }
         .frame(width: width, height: total)
         .padding(.top, -(topBarBottom + Design.Album.albumScrollContentTop))
@@ -957,8 +964,8 @@ struct AlbumDetailView: View {
                     .frame(maxWidth: .infinity)
                     .overlay { shelfArrows }
                 titleBlock(light: light)
+                pillsRow
             }
-            pillsRow
             descriptionBlock
             fullDivider
                 // Reference divider 597.33; ours measured 598.67 with the
@@ -1260,7 +1267,7 @@ struct AlbumDetailView: View {
         let hide = dockingEditSide
         let edit = AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit).hiddenWhile(hide))
         if let upload = editCart.onUpload {
-            return WheelCart(left: AnyView(CircleActionButton(icon: "square.and.arrow.up", action: upload).hiddenWhile(hide)),
+            return WheelCart(left: AnyView(CircleActionButton(icon: "plus", action: upload).hiddenWhile(hide)),
                              center: edit, hidesSides: hide, hidesCenter: dockingEditSide)
         }
         return WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork).hiddenWhile(hide)),
@@ -1308,6 +1315,8 @@ struct AlbumDetailView: View {
         Group {
             if light {
                 coverImage
+            } else if let coverItems, !coverItems.isEmpty {
+                MosaicArtworkView(items: coverItems, size: ArtworkView.albumHeaderSide)
             } else {
                 coverImage
                     .animatedCover(album: isPlaylist ? nil : album.title, artist: album.artists,

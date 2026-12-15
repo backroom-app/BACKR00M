@@ -1,16 +1,15 @@
 # Core-Lyrics
 
-Folder `Backroom/Core/Lyrics`: 4 files, 5 types, 14 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Lyrics`: 3 files, 4 types, 9 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1).
 
-Its types are used from: Backend-Lyrics (3), Views-Lyrics (1), Views-Search (1).
+Its types are used from: Backend-Lyrics (3), Views-Search (1).
 
 ## Files
 
 - `Core/Lyrics/LRCParser.swift`: LRCParser
 - `Core/Lyrics/LyricMatch.swift`: Array (extension), LyricMatch, LyricSearchIndex
-- `Core/Lyrics/LyricReload.swift`: LyricReload
 - `Core/Lyrics/LyricSidecar.swift`: LyricSidecar
 
 ## Types
@@ -34,20 +33,6 @@ Used by: no other file.
 Uses: LyricSearchIndex
 
 - `static func fold(_ text: String) -> String` (Core/Lyrics/LyricMatch.swift:4)
-
-### LyricReload (enum)
-
-Declared: `Core/Lyrics/LyricReload.swift:3`
-
-Used by 1 files: `Views/Lyrics/LyricsPane.swift` 5
-
-Cases: ready, looking, found, none
-
-- `static func after(sheets: Int, unreachable: Bool) -> LyricReload` (Core/Lyrics/LyricReload.swift:9)
-- `var symbol: String` (Core/Lyrics/LyricReload.swift:13)
-- `var settles: Bool` (Core/Lyrics/LyricReload.swift:21)
-- `var label: String` (Core/Lyrics/LyricReload.swift:23)
-- `static func shows<Sheet>(_ sheet: Sheet?, heldFor holder: String?, current: String?) -> Sheet?` (Core/Lyrics/LyricReload.swift:31)
 
 ### LyricSearchIndex (struct)
 
@@ -84,11 +69,33 @@ Extended in: `Core/Lyrics/LyricMatch.swift:12`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### after (3 types)
+### label (25 types)
 
-- LyricReload: `Core/Lyrics/LyricReload.swift:9`
-- PlaylistChangeInput: `Core/History/HistoryModels.swift:141`
-- PlaylistEdit: `Core/Library/PlaylistBook.swift:6`
+- AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:657`
+- AlbumPageLink: `Views/Album/AlbumPageLink.swift:42`
+- AlbumQuality: `Backend/Albums/AlbumQuality.swift:10`
+- AlbumSort: `Core/Library/AlbumOrder.swift:11`
+- BackroomCodeCard: `Views/Social/SocialProfileCode.swift:34`
+- BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:99`
+- DownloadBatchSnapshot: `Core/Downloads/DownloadBatchSnapshot.swift:5`
+- FriendSymbol: `Views/Social/SocialProfile.swift:14`
+- HomePage.TopButton: `Core/Library/HomePage.swift:20`
+- ImageSource: `Backend/Artwork/ImageStore.swift:14`
+- LibrarySongSort: `Core/Library/LibraryLists.swift:6`
+- LyricSidecar: `Core/Lyrics/LyricSidecar.swift:4`
+- ModuleSetting: `Backend/Modules/ModuleModels.swift:26`
+- ModuleSetting.Option: `Backend/Modules/ModuleModels.swift:21`
+- OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:536`
+- OperationSummary: `Core/History/HistoryModels.swift:84`
+- PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:8`
+- RevisionDetailView: `Views/History/PlaylistHistoryView.swift:175`
+- SocialIconButton: `Views/Social/SocialProfile.swift:39`
+- SocialLinkBar: `Views/Social/SocialProfileCode.swift:183`
+- SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:32`
+- StatNumber: `Views/Shared/StatsLook.swift:5`
+- TopBarButton: `Views/Shared/ToolbarChrome.swift:109`
+- TopBarCheckmark: `Views/Shared/ToolbarChrome.swift:150`
+- TopBarMenu: `Views/Shared/ToolbarChrome.swift:140`
 
 ### matches (4 types)
 
@@ -104,18 +111,3 @@ Names declared here that other types declare too. Check whether one of them alre
 - FLACTags: `Core/AudioFiles/FLACTags.swift:58`
 - LRCParser: `Core/Lyrics/LRCParser.swift:4`
 - TTMLParser: `Backend/Lyrics/TTMLParser.swift:4`
-
-### shows (5 types)
-
-- ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
-- BottomStack: `Core/Shared/BottomStack.swift:51`
-- LoadingSong: `Core/Playback/PlaybackRules.swift:111`
-- LyricReload: `Core/Lyrics/LyricReload.swift:31`
-- SongLoading: `Backend/Playback/StartPlayback.swift:74`
-
-### symbol (4 types)
-
-- DockedDownloadButton: `Views/Album/AlbumRowDownloads.swift:59`
-- HomePage.TopButton: `Core/Library/HomePage.swift:30`
-- LyricReload: `Core/Lyrics/LyricReload.swift:13`
-- TourStep: `Views/Onboarding/Tour.swift:32`

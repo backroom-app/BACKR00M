@@ -238,16 +238,8 @@ final class AppleSearchSuggestions {
                           notes: raw.map(notesMarkdown).flatMap { $0.isEmpty ? nil : $0 })
     }
 
-    private nonisolated static let italicMark = "\u{E000}"
-
     nonisolated static func notesMarkdown(_ html: String) -> String {
-        let marked = html.replacingOccurrences(of: "</?(i|em)(\\s[^>]*)?>", with: italicMark, options: .regularExpression)
-            .replacingOccurrences(of: "<br\\s*/?>", with: "\n", options: .regularExpression)
-            .replacingOccurrences(of: "<[^>]+>", with: "", options: .regularExpression)
-        return HTMLText.decodingEntities(marked)
-            .replacingOccurrences(of: #"([\\*_\[\]`<])"#, with: #"\\$1"#, options: .regularExpression)
-            .replacingOccurrences(of: italicMark, with: "*")
-            .trimmingCharacters(in: .whitespacesAndNewlines)
+        DescriptionText.markdown(fromHTML: html)
     }
 
     nonisolated static func artistFacts(in data: Data) -> (born: String?, from: String?) {

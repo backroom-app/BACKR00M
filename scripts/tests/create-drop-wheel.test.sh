@@ -12,7 +12,7 @@ need $pieces 'static func drop\(.*\) -> AlbumEditCart' "one drop edit cart"
 need $pieces 'AlbumEditCart\(onEdit: onEdit, onArtwork: \{\}, onMerge: \{\}, startsOnEditSide: true, onUpload: onUpload\)' "a drop's wheel starts on the edit side"
 need $album 'else if let editCart, hasThirdButton \|\| editCart\.onUpload != nil \{' "a drop shows the wheel even with no third button"
 need $album 'if let upload = editCart\.onUpload \{' "a drop's edit side is Upload and Edit"
-need $album 'CircleActionButton\(icon: "square\.and\.arrow\.up", action: upload\)' "Upload sits on the drop's edit side"
+need $album 'CircleActionButton\(icon: "plus", action: upload\)' "Upload sits on the drop's edit side"
 need $wheel 'var right: AnyView\?' "a wheel side can hold two buttons"
 need $wheel 'shift: cart\.right == nil \? Self\.pairShift : 0' "a two-button side sits centered"
 exit $fail
