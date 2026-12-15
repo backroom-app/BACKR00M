@@ -21,10 +21,13 @@ struct SocialInbox: View {
             recapShown = true
         }
         guard recap.card.isReady else { return }
-        WeeklyRecapNotifier.remember(PastRecap(id: WeeklyRecapNotice.weekID(started: recap.weekStarted),
-                                               readyAt: recap.weekStarted, album: recap.song.title, artist: recap.song.artist,
-                                               plays: recap.plays, time: recap.time))
-        pastRecaps = WeeklyRecapNotifier.past
+        Task {
+            guard let data = await PlayHistory.shared.weeklyRecap(recap.week) else { return }
+            WeeklyRecapNotifier.remember(PastRecap(id: WeeklyRecapNotice.weekID(started: recap.weekStarted),
+                                                   readyAt: recap.weekStarted, album: data.album.title, artist: data.album.artist,
+                                                   plays: data.album.plays, time: HistoryText.duration(data.album.seconds)))
+            pastRecaps = WeeklyRecapNotifier.past
+        }
     }
 
     var body: some View {

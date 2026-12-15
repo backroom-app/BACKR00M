@@ -4,7 +4,7 @@ Folder `Backroom/Backend/History`: 11 files, 20 types, 145 members (not private)
 
 Uses types from: Core-History (51), Backend-SavedData (7), Core-Shared (6), Core-Stats (6), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1), Views-Social (1).
+Its types are used from: Views-History (14), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -222,7 +222,7 @@ Uses: ModSettings, PlaceLookup, SavedFile
 
 Declared: `Backend/History/PlayHistory.swift:7`
 
-Used by 6 files: `Backend/State/LibraryStateLists.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 7 files: `Backend/State/LibraryStateLists.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1
 
 Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, WeeklyRecapData, Work
 
@@ -392,7 +392,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:79`
-- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:159`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:161`
 - SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`

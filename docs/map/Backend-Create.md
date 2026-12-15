@@ -676,8 +676,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PastRecapRow: `Backend/Create/CreateService.swift:872`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
-- SocialRecapCard: `Views/Social/SocialInbox.swift:203`
-- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:14`
+- SocialRecapCard: `Views/Social/SocialInbox.swift:206`
+- SocialRecapReveal: `Views/Social/SocialRecapReveal.swift:21`
 - SocialSample: `Views/Social/SocialSample.swift:255`
 
 ### refresh (7 types)
@@ -839,7 +839,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchService: `Backend/Search/SearchService.swift:366`
 - SocialRecap: `Views/Social/SocialSample.swift:78`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:64`
-- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:134`
+- SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`
 - SpotifyLibrary: `Core/Import/WebSession/SpotifyLibrary.swift:41`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:29`
 
