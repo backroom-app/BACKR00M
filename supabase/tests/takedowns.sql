@@ -32,6 +32,24 @@ begin
   update public.tracks set removed_at = null, removed_reason = null where id = back;
   execute 'set local role service_role';
   select array_agg(k) into due from public.r2_purge_due(100) k where k like 'u/' || u || '/%';
+  if due is not null then
+    raise exception 'FAIL: files are handed out for deletion the day they are taken down: %', due;
+  end if;
+  execute 'reset role';
+  if exists (select 1 from public.r2_purge where key = 'u/' || u || '/back') then
+    raise exception 'FAIL: a restored track''s file stays queued for deletion';
+  end if;
+  update public.r2_purge set queued_at = now() - interval '29 days 23 hours' where key like 'u/' || u || '/%';
+  execute 'set local role service_role';
+  select array_agg(k) into due from public.r2_purge_due(100) k where k like 'u/' || u || '/%';
+  if due is not null then
+    raise exception 'FAIL: files taken down less than 30 days ago are handed out for deletion: %', due;
+  end if;
+  execute 'reset role';
+  passed := array_append(passed, 'a taken-down file waits 30 days before it is handed out for deletion'::text);
+  update public.r2_purge set queued_at = now() - interval '30 days 1 minute' where key like 'u/' || u || '/%';
+  execute 'set local role service_role';
+  select array_agg(k) into due from public.r2_purge_due(100) k where k like 'u/' || u || '/%';
   if due is distinct from array['u/' || u || '/taken'] then
     raise exception 'FAIL: the files due for deletion are % (only the taken-down track''s, not a restored or kept one)', due;
   end if;
