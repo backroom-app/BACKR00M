@@ -73,7 +73,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateView: `Views/Create/CreateView.swift:10`
 - DuplicateOverview: `Views/QueueTab/DuplicatesView.swift:56`
 
-### track (16 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`

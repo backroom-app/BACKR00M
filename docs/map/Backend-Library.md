@@ -1512,7 +1512,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:10`
 - SongVideoChoice: `Views/Album/SongVideoSwitch.swift:25`
 
-### track (16 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`

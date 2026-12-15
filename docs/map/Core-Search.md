@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6), Backend-Playback (5), Backend-Library (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (7), Backend-Playback (5), Backend-Library (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -27,7 +27,7 @@ Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6),
 
 Declared: `Core/Search/CatalogIdentity.swift:106`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 3, `Views/Album/OnlineAlbumView.swift` 1
+Used by 3 files: `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1
 
 Uses: AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, RecordingPick, RecordingPick.Result, SongVideoPairs
 
@@ -86,7 +86,7 @@ Uses: ApplePageCard, ApplePageShelf
 
 Declared: `Core/Search/ArtistPage.swift:3`
 
-Used by 3 files: `Backend/Search/CatalogProviders.swift` 3, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/OnlineArtistView.swift` 16
+Used by 6 files: `Backend/Search/CatalogProviders.swift` 3, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/OnlineArtistView+Albums.swift` 4, `Views/Artist/OnlineArtistView+Similar.swift` 2, `Views/Artist/OnlineArtistView+Videos.swift` 2, `Views/Artist/OnlineArtistView.swift` 8
 
 Uses: AppleArtistPage, ApplePageShelf
 
@@ -397,7 +397,7 @@ Cases: tabs, backEdge
 
 Declared: `Core/Search/SearchSwipeModel.swift:7`
 
-Used by 1 files: `Views/Search/SearchView.swift` 6
+Used by 2 files: `Views/Search/SearchView+PullToClose.swift` 5, `Views/Search/SearchView.swift` 1
 
 Uses: SearchPullOutcome, SearchSwipeKind, SearchTapGuard, SearchTapGuardBox
 
@@ -505,7 +505,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -537,9 +537,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules.CommonsImage: `Core/Search/ArtistPhotoRules.swift:74`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:38`
 
-### bannerURL (2 types)
+### bannerURL (3 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:18`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:24`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:405`
 
 ### begin (9 types)
@@ -835,6 +836,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - DotMenuButton: `Views/NowPlaying/PlaybackMenuContent.swift:63`
 - HTMLText: `Core/Search/HTMLText.swift:8`
 - ShelfItem: `Views/Album/OnlineAlbumView.swift:283`
+
+### pullOffset (2 types)
+
+- SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:31`
+- SearchView: `Views/Search/SearchView.swift:64`
 
 ### queue (12 types)
 

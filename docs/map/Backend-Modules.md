@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Modules`: 7 files, 15 types, 106 members (not private).
 
 Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1), Core-Search (1).
 
-Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Backend-Library (2), Views-Search (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
+Its types are used from: Backend-Search (9), Views-Settings (5), Backend-Artwork (4), Backend-Playback (4), Views-Search (3), Backend-Library (2), App (1), Backend-Lyrics (1), Views-Trackers (1).
 
 ## Files
 
@@ -200,7 +200,7 @@ Uses: FileDefaults, ModuleInfo, ModuleRank, ModuleRole
 
 Declared: `Backend/Modules/ModuleSearchFanout.swift:4`
 
-Used by 1 files: `Views/Search/SearchView.swift` 3
+Used by 2 files: `Views/Search/SearchView+Playback.swift` 1, `Views/Search/SearchView.swift` 2
 
 Uses: MediaItem, ModuleInfo, ModuleRegistry, SafeLog, Work
 
@@ -333,10 +333,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:40`
 - ModuleRole: `Backend/Modules/ModuleRoles.swift:16`
 
-### catalog (2 types)
+### catalog (3 types)
 
 - MediaItem: `Backend/Search/SearchProvider.swift:254`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:48`, `Backend/Modules/ModuleRegistry.swift:59`
+- SearchView: `Views/Search/SearchView.swift:52`
 
 ### defaultValue (2 types)
 
@@ -554,7 +555,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
-### search (9 types)
+### search (10 types)
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:796`
@@ -565,6 +566,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:14`
 
 ### settings (4 types)
 
@@ -578,7 +580,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:561`
 - ModuleStreamResult: `Backend/Modules/ModuleModels.swift:14`
 
-### tracks (20 types)
+### tracks (21 types)
 
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
@@ -595,6 +597,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`
+- SearchView.LyricIndex: `Views/Search/SearchView+Lyrics.swift:13`
 - SocialRecap: `Views/Social/SocialSample.swift:97`
 - SocialRecapArtist: `Views/Social/SocialSample.swift:83`
 - SocialRecapTracks: `Views/Social/SocialRecapReveal.swift:136`

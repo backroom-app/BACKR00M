@@ -228,7 +228,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PendingComment: `Core/Comments/CommentWire.swift:213`
 - VitrineLyricLine: `Vitrine/VitrineFullscreenPlayer.swift:26`
 
-### track (16 types)
+### track (17 types)
 
 - ArtistCatalogView.CatalogRow: `Views/Trackers/ArtistCatalogView.swift:73`
 - AttachLyricsSheet: `Views/Lyrics/AttachLyricsSheet.swift:9`
