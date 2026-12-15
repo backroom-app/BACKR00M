@@ -16,7 +16,7 @@ Its types are used from: Views-Album (3), Views-Artist (2), Views-NowPlaying (2)
 
 Declared: `Core/SongState/SongState.swift:3`
 
-Used by 11 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
+Used by 11 files: `Backend/State/LibraryStateShown.swift` 4, `Views/Album/AlbumDetailView.swift` 5, `Views/Album/AlbumRowDownloads.swift` 2, `Views/Album/AlbumSongRow.swift` 1, `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/NowPlaying/LNPopupSkipInstaller.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/Search/SearchView.swift` 4, `Views/Shared/ExplicitBadge.swift` 2
 
 Uses: MediaItem, SongKey, TrackDownloadStatus, VersionDuplicates
 
@@ -178,9 +178,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:289`
 - SongShown: `Core/SongState/SongState.swift:36`
 
-### library (3 types)
+### library (4 types)
 
 - OnlineArtist: `Views/Artist/ArtistShelves.swift:41`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:62`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:402`
 - SongShown.State: `Core/SongState/SongState.swift:22`
 

@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private).
 
 Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (18), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (22), Views-Album (17), Views-Settings (11), Views-Library (10), Views-Search (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -311,7 +311,7 @@ Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking,
 
 Declared: `Backend/Search/ArtistPhotos.swift:4`; extended: `Backend/Search/ArtistPhotos.swift:141`
 
-Used by 3 files: `Backend/Search/DescriptionLookup.swift` 2, `Views/Artist/ArtistPhotoView.swift` 3, `Views/Artist/OnlineArtistView.swift` 2
+Used by 3 files: `Backend/Search/DescriptionLookup.swift` 2, `Views/Artist/ArtistPhotoView.swift` 3, `Views/Artist/OnlineArtistView+About.swift` 2
 
 Uses: AppleArtistPageFetch, AppleSearchRanking, AppleSearchSuggestions, ArtistPageLink, ArtistPhotoFind, ArtistPhotoRules, BoundedFetch, CatalogMerge, Covers, DescriptionSource, HTMLText, SearchHTTP, Store, StorePolicy, TrackerArtistPhotos, WikipediaMiss, WikipediaText, Work
 
@@ -352,7 +352,7 @@ Uses: MediaItem, OnlineAlbum
 
 Declared: `Backend/Search/DescriptionLookup.swift:8`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1
+Used by 2 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 1
 
 Uses: ArtistPhotos, CatalogMerge, DescriptionSource, Store, StorePolicy, WikipediaFind, WikipediaText
 
@@ -396,7 +396,7 @@ Cases: search, lookup
 
 Declared: `Backend/Search/CatalogProviders.swift:177`
 
-Used by 3 files: `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/Shared/VideoHoldMenu.swift` 1
+Used by 3 files: `Views/Artist/AppleSeeAllViews.swift` 1, `Views/Artist/OnlineArtistView+Videos.swift` 2, `Views/Shared/VideoHoldMenu.swift` 1
 
 Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, ApplePageCard, ApplePageShelf, AppleSearchRanking, AppleSearchSuggestions, AppleStorefront, CatalogMerge, DescriptionText, HTMLText, ITunesProvider, ITunesProvider.Endpoint, MediaItem, ModuleRegistry, OnlineAlbum, OnlineVideo, SearchError, SearchHTTP, SearchProvider, SearchProviderID, StartPlayback
 
@@ -406,7 +406,7 @@ Uses: AddressCheck, AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, Apple
 
 Declared: `Backend/Search/SearchProvider.swift:55`; extended: `Views/Album/OnlineAlbumView.swift:339`
 
-Used by 11 files: `Backend/Search/ArtistAlbumIndex.swift` 10, `Backend/Search/CatalogMerge.swift` 3, `Backend/Search/CatalogProviders.swift` 6, `Backend/Search/SearchService.swift` 30, `Views/Album/AlbumActionMenu.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView.swift` 14, `Views/Library/LocalArtistCatalogView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView.swift` 5
+Used by 13 files: `Backend/Search/ArtistAlbumIndex.swift` 10, `Backend/Search/CatalogMerge.swift` 3, `Backend/Search/CatalogProviders.swift` 6, `Backend/Search/SearchService.swift` 30, `Views/Album/AlbumActionMenu.swift` 2, `Views/Artist/AppleSeeAllViews.swift` 2, `Views/Artist/LocalArtistSections.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 5, `Views/Artist/OnlineArtistView+TopSongs.swift` 1, `Views/Artist/OnlineArtistView.swift` 8, `Views/Library/LocalArtistCatalogView.swift` 6, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView.swift` 5
 
 Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetailView, AlbumDownloads, AlbumEditionKey, AlbumEditions, AlbumFactsStore, AlbumMenuAction, AlbumPresentation, AlbumShelf, AlbumShelfOrder, AlbumTrackList, AppleSearchSuggestions, AppleSearchSuggestions.AlbumFacts, ArtistCredits, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, DownloadMenuSymbol, ErrorNotice, LibraryAlbumIndex, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModuleRank, ModuleRegistry, MusicBackend, OnlineAlbumVersionsPage, OnlineAlbumView, OnlineArtist, OnlinePlaylist, OnlinePlaylistView, OnlineVideo, PagerArrows, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchService, ShareKit, ShareText, ShelfItem, ShelfPager, SongVideoChoice, StartPlayback, SwipePager, TouchLog, TrailingSwipeMarker.View, TransitionEndProbe, Work
 
@@ -431,7 +431,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetail
 
 Declared: `Backend/Search/SearchProvider.swift:96`; extended: `Views/Artist/ArtistShelves.swift:40`
 
-Used by 6 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView.swift` 3, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView.swift` 1
+Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView.swift` 1
 
 Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
 
@@ -448,7 +448,7 @@ Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, 
 
 Declared: `Backend/Search/ApplePlaylist.swift:4`
 
-Used by 4 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Search/SearchView.swift` 1
+Used by 4 files: `Views/Album/OnlineAlbumView.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Search/SearchView.swift` 1
 
 Uses: ApplePlaylist, ApplePlaylistStore, AppleSearchRanking, AppleStoreLookup, AppleStorefront, MediaItem, ModuleRegistry, Store, StorePolicy, Work
 
@@ -465,7 +465,7 @@ Uses: ApplePlaylist, ApplePlaylistStore, AppleSearchRanking, AppleStoreLookup, A
 
 Declared: `Backend/Search/SearchProvider.swift:106`
 
-Used by 3 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 2, `Views/Artist/OnlineArtistView.swift` 3
+Used by 4 files: `Backend/Search/CatalogProviders.swift` 2, `Backend/Search/SearchService.swift` 2, `Views/Artist/OnlineArtistView+Videos.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
 
 Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, AudioQuality, CacheMisses, CatalogMerge, Covers, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtist, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, Work
 
@@ -845,7 +845,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:111`
 - SearchProvider: `Backend/Search/SearchProvider.swift:160`
 
-### albums (12 types)
+### albums (13 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:4`
 - ArtistAppleReleases: `Views/Library/LocalArtistCatalogView.swift:35`
@@ -855,6 +855,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:27`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:11`
 - MediaLibrary: `Backend/Library/MediaLibrary.swift:93`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:20`
 - SearchService: `Backend/Search/SearchService.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:400`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:85`
@@ -932,9 +933,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:10`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:21`
 
-### bannerURL (2 types)
+### bannerURL (3 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:18`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:24`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:405`
 
 ### cached (10 types)
@@ -1274,7 +1276,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySessions.Key: `Core/History/PlaySessions.swift:26`
 - SessionFilters: `Views/History/SessionsHeader.swift:5`
 
-### page (13 types)
+### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
@@ -1282,6 +1284,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:68`
@@ -1312,10 +1315,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageKey: `Backend/Artwork/ImageStore.swift:42`
 - PictureAddress: `Core/Artwork/PictureAddress.swift:17`
 
-### play (5 types)
+### play (6 types)
 
 - BackroomController: `Views/MCUIHost/BackroomController.swift:77`
 - MusicVideoPlayer: `Backend/Search/CatalogProviders.swift:181`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:288`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:355`
 - SavedMatches: `Backend/Search/SavedMatches.swift:18`
 - SocialPlay: `Views/Social/SocialSample.swift:108`, `Views/Social/SocialSample.swift:124`
@@ -1595,6 +1599,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
 - SongComments: `Views/NowPlaying/SongComments.swift:86`
+
+### videos (2 types)
+
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:23`
+- SearchService.ArtistContent: `Backend/Search/SearchService.swift:401`
 
 ### warm (4 types)
 

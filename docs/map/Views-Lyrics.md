@@ -137,7 +137,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:133`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:77`
 
-### page (13 types)
+### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
@@ -145,6 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:68`

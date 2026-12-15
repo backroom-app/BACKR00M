@@ -53,7 +53,7 @@ Uses: CatalogMerge
 
 Declared: `Core/Artist/ArtistSectionOrder.swift:27`
 
-Used by 3 files: `Views/Artist/ArtistShelves.swift` 5, `Views/Artist/OnlineArtistView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
+Used by 3 files: `Views/Artist/ArtistShelves.swift` 5, `Views/Artist/OnlineArtistView+Albums.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1
 
 Uses: ArtistShelf, ArtistShelfPage
 
@@ -68,7 +68,7 @@ Uses: ArtistShelf, ArtistShelfPage
 
 Declared: `Core/Artist/ArtistSectionOrder.swift:3`
 
-Used by 2 files: `Views/Artist/ArtistShelves.swift` 1, `Views/Artist/OnlineArtistView.swift` 2
+Used by 2 files: `Views/Artist/ArtistShelves.swift` 1, `Views/Artist/OnlineArtistView+Albums.swift` 2
 
 Uses: ArtistSectionOrder, ArtistShelfPage
 

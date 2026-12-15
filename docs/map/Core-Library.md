@@ -1350,7 +1350,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DatabaseStore: `Backend/Library/DatabaseStore.swift:97`
 - SongKey: `Core/Library/SongKey.swift:19`
 
-### page (13 types)
+### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:56`
@@ -1358,6 +1358,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryJump: `Views/Library/LibraryJump.swift:6`
 - MeaningPages: `Views/Shared/PageSwipeLanding.swift:190`
 - MeaningSheet: `Views/Lyrics/LyricsPopovers.swift:6`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:25`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:402`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:481`
 - SocialPage: `Views/Social/SocialView.swift:68`
@@ -1568,7 +1569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
+- ArtistMotionHeader: `Views/Artist/ArtistMotionHeader.swift:9`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`

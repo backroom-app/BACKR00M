@@ -147,9 +147,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PendingComment: `Core/Comments/CommentWire.swift:214`
 - VitrineLyricLine: `Vitrine/VitrineFullscreenPlayer.swift:27`
 
-### isLoading (4 types)
+### isLoading (5 types)
 
 - ImageStore: `Backend/Artwork/ImageStore.swift:183`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:42`
 - SongComments: `Views/NowPlaying/SongComments.swift:99`
 - Store: `Backend/Store/Cache.swift:112`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:48`

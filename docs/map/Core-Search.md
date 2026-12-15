@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Album (6), Views-Artist (6), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (6), Backend-Library (4), Backend-Playback (4), Views-Search (3), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -86,7 +86,7 @@ Uses: ApplePageCard, ApplePageShelf
 
 Declared: `Core/Search/ArtistPage.swift:3`
 
-Used by 3 files: `Backend/Search/CatalogProviders.swift` 3, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/OnlineArtistView.swift` 16
+Used by 6 files: `Backend/Search/CatalogProviders.swift` 3, `Views/Artist/AppleSeeAllViews.swift` 4, `Views/Artist/OnlineArtistView+Albums.swift` 4, `Views/Artist/OnlineArtistView+Similar.swift` 2, `Views/Artist/OnlineArtistView+Videos.swift` 2, `Views/Artist/OnlineArtistView.swift` 8
 
 Uses: AppleArtistPage, ApplePageShelf
 
@@ -537,9 +537,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoRules.CommonsImage: `Core/Search/ArtistPhotoRules.swift:74`
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:38`
 
-### bannerURL (2 types)
+### bannerURL (3 types)
 
 - AppleArtistPage: `Core/Search/ArtistPage.swift:18`
+- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:24`
 - SearchService.ArtistContent: `Backend/Search/SearchService.swift:405`
 
 ### begin (9 types)

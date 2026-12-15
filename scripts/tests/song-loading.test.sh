@@ -20,7 +20,7 @@ rows=(
   Views/Album/AlbumSongRow.swift "album, playlist and Favorites rows"
   Views/Library/LibraryHome.swift "Library song rows"
   Views/Search/SearchView.swift "Search song rows"
-  Views/Artist/OnlineArtistView.swift "artist Top Songs"
+  Views/Artist/OnlineArtistView+TopSongs.swift "artist Top Songs"
   Views/Artist/AppleSeeAllViews.swift "Top Songs See All"
   Views/Stats/RadioView.swift "Stats song rows"
   Views/Social/SocialSample.swift "Social covers (notes, charts, profiles, Inbox, Messages)"
