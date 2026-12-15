@@ -1,6 +1,6 @@
 # Backend-Modules
 
-Folder `Backroom/Backend/Modules`: 7 files, 15 types, 105 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Modules`: 7 files, 15 types, 106 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Modules (7), Backend-Playback (3), Backend-Settings (3), Backend-Work (3), Core-Support (3), Backend-Store (2), Core-Models (2), Core-Shared (2), Backend-Artwork (1), Backend-Lyrics (1), Backend-SavedData (1), Backend-Support (1), Core-Playback (1), Core-Search (1).
 
@@ -85,9 +85,9 @@ Uses: ModuleEngine
 
 ### ModuleInfo (struct)
 
-Declared: `Backend/Modules/ModuleModels.swift:33`; extended: `Views/Settings/ModulesView.swift:240`
+Declared: `Backend/Modules/ModuleModels.swift:33`; extended: `Views/Settings/ModulesView.swift:228`
 
-Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 12, `Backend/Modules/ModuleRoles.swift` 4, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
+Used by 6 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/Modules/ModuleEngine.swift` 7, `Backend/Modules/ModuleRegistry.swift` 12, `Backend/Modules/ModuleRoles.swift` 8, `Backend/Modules/ModuleSearchFanout.swift` 1, `Backend/Search/PlaybackResolver.swift` 4
 
 Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModuleSetting.Option, ModuleStreamResult, ModuleTrack, ModulesScreen, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
@@ -101,7 +101,7 @@ Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassFi
 - `let sourceURL: URL` (Backend/Modules/ModuleModels.swift:41)
 - `let settings: [ModuleSetting]` (Backend/Modules/ModuleModels.swift:42)
 - `func hasCapability(_ capability: String) -> Bool` (Backend/Modules/ModuleModels.swift:44)
-- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:242)
+- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:230)
 
 ### ModuleRegistry (class)
 
@@ -168,7 +168,7 @@ Uses: Covers, DefaultModules, FileDefaults, LyricLookup, MediaItem, ModuleEngine
 
 ### ModuleRole (enum)
 
-Declared: `Backend/Modules/ModuleRoles.swift:3`; extended: `Views/Settings/ModulesView.swift:229`
+Declared: `Backend/Modules/ModuleRoles.swift:3`; extended: `Views/Settings/ModulesView.swift:217`
 
 Used by 1 files: `Backend/Modules/ModuleRegistry.swift` 1
 
@@ -184,16 +184,17 @@ Cases: catalog, streaming, lyrics, trackers
 
 Declared: `Backend/Modules/ModuleRoles.swift:26`
 
-Used by 4 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Modules/ModuleRegistry.swift` 5, `Views/Settings/ModulesView.swift` 5
+Used by 4 files: `Backend/Artwork/AnimatedArtworkService.swift` 1, `Backend/Library/OfflineDownloadManager.swift` 1, `Backend/Modules/ModuleRegistry.swift` 5, `Views/Settings/ModulesView.swift` 4
 
 Uses: FileDefaults, ModuleInfo, ModuleRank, ModuleRole
 
-- `static func isOn(_ moduleID: String, _ role: ModuleRole) -> Bool` (Backend/Modules/ModuleRoles.swift:34)
-- `static func setOn(_ on: Bool, moduleID: String, role: ModuleRole)` (Backend/Modules/ModuleRoles.swift:38)
-- `static func eligible(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo]` (Backend/Modules/ModuleRoles.swift:47)
-- `static func active(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo]` (Backend/Modules/ModuleRoles.swift:53)
-- `static func forget(_ moduleID: String)` (Backend/Modules/ModuleRoles.swift:57)
-- `static func setOrder(_ ids: [String], role: ModuleRole)` (Backend/Modules/ModuleRoles.swift:65)
+- `static func isOn(_ moduleID: String, _ role: ModuleRole) -> Bool` (Backend/Modules/ModuleRoles.swift:35)
+- `static func setOn(_ on: Bool, moduleID: String, role: ModuleRole)` (Backend/Modules/ModuleRoles.swift:39)
+- `static func eligible(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo]` (Backend/Modules/ModuleRoles.swift:48)
+- `static func listed(in installed: [ModuleInfo]) -> [ModuleInfo]` (Backend/Modules/ModuleRoles.swift:54)
+- `static func move(from offsets: [Int], to destination: Int, in installed: [ModuleInfo])` (Backend/Modules/ModuleRoles.swift:58)
+- `static func active(_ role: ModuleRole, in installed: [ModuleInfo]) -> [ModuleInfo]` (Backend/Modules/ModuleRoles.swift:69)
+- `static func forget(_ moduleID: String)` (Backend/Modules/ModuleRoles.swift:73)
 
 ### ModuleSearchSection (struct)
 
@@ -278,7 +279,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### active (3 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:53`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### albumArtistName (5 types)
@@ -378,7 +379,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:79`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
@@ -429,7 +430,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOn (5 types)
 
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
@@ -455,12 +456,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphView: `Views/Stats/StatsGraph.swift:9`
 - WorkSafeWords: `Core/Clean/WorkSafeWords.swift:74`
 
+### listed (2 types)
+
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:54`
+- RegistryPrune: `Core/Artwork/RegistryPrune.swift:9`
+
 ### moduleID (4 types)
 
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:35`
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:17`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:143`
+
+### move (7 types)
+
+- AlbumOrder.Slots: `Core/Library/AlbumOrder.swift:232`
+- ArtistSectionStore: `Views/Artist/ArtistShelves.swift:12`
+- BarWatch: `Core/Shared/BarMotion.swift:47`, `Core/Shared/BarMotion.swift:72`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:58`
+- PlaylistBook: `Core/Library/PlaylistBook.swift:62`
+- PlaylistStore: `Backend/Library/PlaylistStore.swift:84`
+- SocialChartSong: `Views/Social/SocialSample.swift:166`
 
 ### options (3 types)
 
@@ -511,7 +527,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### roles (2 types)
 
-- ModuleInfo: `Views/Settings/ModulesView.swift:242`
+- ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
 
 ### rows (21 types)
@@ -549,11 +565,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:20`
 - SearchProvider: `Backend/Search/SearchProvider.swift:156`
 - SearchService: `Backend/Search/SearchService.swift:126`
-
-### setOrder (2 types)
-
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:93`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:65`
 
 ### settings (4 types)
 

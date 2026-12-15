@@ -130,11 +130,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanPlanner: `Core/Clean/CleanPlan.swift:86`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
-### moving (4 types)
+### moving (5 types)
 
 - AlbumOrder: `Core/Library/AlbumOrder.swift:189`
 - ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:48`
 - LibraryPinList: `Core/Library/LibraryPinList.swift:72`
+- ModuleRank: `Core/Modules/ModuleRank.swift:45`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
 
 ### saved (11 types)

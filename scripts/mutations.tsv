@@ -630,3 +630,6 @@ Backroom/Core/Comments/CommentWire.swift	guard !pending.contains(where: { $0.cli
 Backroom/Core/Comments/CommentWire.swift	case 401, 408, 429, 500...: return .keep	case 401, 408, 429: return .keep	CommentWireTests	edge: a refused comment is dropped, a busy server keeps it
 Backroom/Core/Shared/HandIconSize.swift	!alwaysPlain.contains(name) && drawsHand(at: size)	drawsHand(at: size)	PlainTransportIconTests	review: play, back and forward are scribbled again
 Backroom/Core/Support/PushRules.swift	debug || receiptName == "sandboxReceipt"	debug	PushRulesTests	review: TestFlight registers with the production push server
+Backroom/Core/Modules/ModuleRank.swift	list.filter(members.contains)	members.sorted()	ModuleListOrderTests	a role's order is the list's order, so a drag decides which source plays first
+Backroom/Core/Modules/ModuleRank.swift	rest.insert(contentsOf: moved, at: min(before, rest.count))	rest.insert(contentsOf: moved, at: 0)	ModuleListOrderTests	a dragged module lands where it was dropped
+Backroom/Core/Modules/ModuleRank.swift	return kept + freshStreaming + fresh.filter { !streaming.contains($0) }	return freshStreaming + kept + fresh.filter { !streaming.contains($0) }	ModuleListOrderTests	the saved list comes first, so a drop is not undone by the default rank

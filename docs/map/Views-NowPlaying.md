@@ -1348,7 +1348,7 @@ Declared: `Views/NowPlaying/SongComments.swift:3`
 
 Used by 1 files: `Views/NowPlaying/SongCommentsViews.swift` 3
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
 - `var id: String` (Views/NowPlaying/SongComments.swift:4)
 - `var user: String` (Views/NowPlaying/SongComments.swift:5)
@@ -1433,7 +1433,7 @@ Declared: `Views/NowPlaying/SongComments.swift:70`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
 - `let id: String` (Views/NowPlaying/SongComments.swift:71)
 - `let token: Int` (Views/NowPlaying/SongComments.swift:72)
@@ -1444,7 +1444,7 @@ Declared: `Views/NowPlaying/SongComments.swift:58`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentFocus, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments, Toast
 
 - `let time: TimeInterval` (Views/NowPlaying/SongComments.swift:59)
 - `let comment: SongComment` (Views/NowPlaying/SongComments.swift:60)
@@ -1455,7 +1455,7 @@ Declared: `Views/NowPlaying/SongComments.swift:63`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentSamples, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentSamples, SongCommentSort, SongComments, Toast
 
 - `let parentID: String` (Views/NowPlaying/SongComments.swift:64)
 - `let replyID: String` (Views/NowPlaying/SongComments.swift:65)
@@ -1483,7 +1483,7 @@ Declared: `Views/NowPlaying/SongComments.swift:429`
 
 Used by: no other file.
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSort, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSort, SongComments, Toast
 
 - `static func comments(duration: TimeInterval) -> [SongComment]` (Views/NowPlaying/SongComments.swift:430)
 
@@ -1493,7 +1493,7 @@ Declared: `Views/NowPlaying/SongComments.swift:43`
 
 Used by 1 files: `Views/NowPlaying/SongCommentsViews.swift` 1
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongComments, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongComments, Toast
 
 Cases: top, newest, friends, timeline
 
@@ -1529,7 +1529,7 @@ Declared: `Views/NowPlaying/SongComments.swift:76`
 
 Used by 4 files: `Views/NowPlaying/LNPopupSkipInstaller.swift` 3, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 9, `Views/NowPlaying/SongCommentsViews.swift` 3
 
-Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, PendingComment, PlaybackCoordinator, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, Toast
+Uses: CommentAge, CommentRow, CommentSort, CommentSource, CommentTimeRule, CommentsService, MediaItem, MusicBackend, PendingComment, ResolvedSong, SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, Toast
 
 - `static let shared` (Views/NowPlaying/SongComments.swift:77)
 - `nonisolated static let enabled` (Views/NowPlaying/SongComments.swift:79)
@@ -2235,7 +2235,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOn (5 types)
 
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`

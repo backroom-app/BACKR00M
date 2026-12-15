@@ -744,7 +744,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### active (3 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:53`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### added (4 types)
@@ -1121,9 +1121,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:6`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:140`
 
-### listOrder (3 types)
+### listOrder (4 types)
 
 - ListeningSession: `Core/History/ListeningSession.swift:36`
+- ModuleRank: `Core/Modules/ModuleRank.swift:25`
 - PlayerSnapshot: `Core/History/ListeningSession.swift:89`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:10`
 

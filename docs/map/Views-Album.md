@@ -1444,7 +1444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### active (3 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:11`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:53`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:69`
 - SessionTracker: `Core/History/ListeningSession.swift:105`
 
 ### albumID (5 types)
@@ -2219,11 +2219,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - MessageBar: `Views/Shared/MessageBar.swift:6`
 - SocialSettingsSync: `Views/Social/SocialSettings.swift:50`
 - SongOutbox: `Views/Social/SongShareSheet.swift:247`
-
-### setOrder (2 types)
-
-- AlbumEditDraft: `Views/Album/AlbumEditPanel.swift:93`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:65`
 
 ### shade (5 types)
 

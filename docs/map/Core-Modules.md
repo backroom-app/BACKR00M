@@ -1,6 +1,6 @@
 # Core-Modules
 
-Folder `Backroom/Core/Modules`: 3 files, 8 types, 45 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Modules`: 3 files, 8 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Its types are used from: Backend-Modules (7), Backend-Lyrics (1), Backend-Search (1).
 
@@ -94,11 +94,15 @@ Uses: ModuleMoves, ModuleStreamLinks
 
 Declared: `Core/Modules/ModuleRank.swift:3`
 
-Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Modules/ModuleRoles.swift` 1, `Backend/Search/SearchProvider.swift` 1
+Used by 4 files: `Backend/Lyrics/LyricsService.swift` 1, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Modules/ModuleRoles.swift` 4, `Backend/Search/SearchProvider.swift` 1
 
 - `static let preferredPlayback` (Core/Modules/ModuleRank.swift:4)
 - `static func isYouTubeShaped(_ moduleID: String) -> Bool` (Core/Modules/ModuleRank.swift:6)
 - `static func ordered(_ installed: [String], saved: [String], streaming: Bool) -> [String]` (Core/Modules/ModuleRank.swift:11)
+- `static func listOrder(_ installed: [String], saved: [String], streaming: Set<String>) -> [String]` (Core/Modules/ModuleRank.swift:25)
+- `static func roleOrder(_ list: [String], members: Set<String>) -> [String]` (Core/Modules/ModuleRank.swift:32)
+- `static func legacyList(roleOrders: [[String]]) -> [String]` (Core/Modules/ModuleRank.swift:36)
+- `static func moving(_ list: [String], from offsets: [Int], to destination: Int) -> [String]` (Core/Modules/ModuleRank.swift:45)
 
 ### ModuleStreamLinks (struct)
 
@@ -170,7 +174,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:79`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:73`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:176`
 - NewestAnswerByKey: `Core/Work/Newest.swift:53`
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:53`
@@ -213,12 +217,27 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCodeCard: `Views/Social/SongShareSheet.swift:217`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
+### listOrder (4 types)
+
+- ListeningSession: `Core/History/ListeningSession.swift:36`
+- ModuleRank: `Core/Modules/ModuleRank.swift:25`
+- PlayerSnapshot: `Core/History/ListeningSession.swift:89`
+- SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:10`
+
 ### moduleID (4 types)
 
 - ModuleInfo: `Backend/Modules/ModuleModels.swift:35`
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:17`
 - ModuleSearchSection: `Backend/Modules/ModuleSearchFanout.swift:6`
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:143`
+
+### moving (5 types)
+
+- AlbumOrder: `Core/Library/AlbumOrder.swift:189`
+- ArtistSectionOrder: `Core/Artist/ArtistSectionOrder.swift:48`
+- LibraryPinList: `Core/Library/LibraryPinList.swift:72`
+- ModuleRank: `Core/Modules/ModuleRank.swift:45`
+- PageSlide: `Views/Shared/PageSwipeLanding.swift:19`
 
 ### offered (2 types)
 

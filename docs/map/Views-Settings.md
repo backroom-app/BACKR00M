@@ -213,7 +213,7 @@ Used by 1 files: `Views/Settings/BackendSettingsView.swift` 1
 Uses: Design, Design.List, Design.Space, DestructiveButton, ErrorNotice, GlassField, GlassFieldBox, ListActionSection, ModSettings, ModuleEngine, ModuleInfo, ModuleRegistry, ModuleRegistry.CatalogEntry, ModuleRole, ModuleRoles, ModuleSetting, ModulesView, SearchService.Section, TopBarButton, TrailingSwipeMarker.View
 
 - `init(onContentHeight: ((Double) -> Void)? = nil, focusRequest: Int = 0)` (Views/Settings/ModulesView.swift:25)
-- `var body: some View` (Views/Settings/ModulesView.swift:45)
+- `var body: some View` (Views/Settings/ModulesView.swift:38)
 
 ### ModulesView (struct)
 
@@ -329,13 +329,13 @@ Cases: analyzing, ready, trimming, trimmed, failed
 
 ### ModuleInfo (from Backend-Modules)
 
-Extended in: `Views/Settings/ModulesView.swift:240`
+Extended in: `Views/Settings/ModulesView.swift:228`
 
-- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:242)
+- `var roles: [ModuleRole]` (Views/Settings/ModulesView.swift:230)
 
 ### ModuleRole (from Backend-Modules)
 
-Extended in: `Views/Settings/ModulesView.swift:229`
+Extended in: `Views/Settings/ModulesView.swift:217`
 
 
 ### View (a system type)
@@ -458,7 +458,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### roles (2 types)
 
-- ModuleInfo: `Views/Settings/ModulesView.swift:242`
+- ModuleInfo: `Views/Settings/ModulesView.swift:230`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:42`
 
 ### site (3 types)
