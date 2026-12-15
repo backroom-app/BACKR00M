@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-557 values, 1459 uses.
+561 values, 1463 uses.
 
 ## Shared values
 
@@ -1521,7 +1521,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-39 values of its own (`Design.Shared`).
+43 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1546,16 +1546,23 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 **ArtworkLoader** (`Shared/ArtworkView.swift`)
 
-- constant 90: `Design.Shared.artworkBarPixels` (line 289)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 290)
-- constant 90: `Design.Shared.artworkBarPixels` (line 326)
+- constant 90: `Design.Shared.artworkBarPixels` (line 305)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 306)
+- constant 90: `Design.Shared.artworkBarPixels` (line 342)
 
 **ArtworkView** (`Shared/ArtworkView.swift`)
 
-- constant 254: `Design.Shared.albumHeaderArtSide` (line 157)
-- other 0.4: `Design.Shared.goneCoverOpacity` (line 172)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 247)
-- font 0.3: `Design.Shared.placeholderNoteShare` (line 252)
+- constant 254: `Design.Shared.albumHeaderArtSide` (line 173)
+- other 0.4: `Design.Shared.goneCoverOpacity` (line 188)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 263)
+- font 0.3: `Design.Shared.placeholderNoteShare` (line 268)
+
+**PictureShadow** (`Shared/ArtworkView.swift`)
+
+- other 200: `Design.Shared.pictureShadowFrom` (line 137)
+- other 0.45: `Design.Shared.pictureShadowOpacity` (line 140)
+- other 16: `Design.Shared.pictureShadowRadius` (line 141)
+- other 12: `Design.Shared.pictureShadowY` (line 141)
 
 **View** (`Shared/ArtworkView.swift`)
 

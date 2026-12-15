@@ -5,17 +5,21 @@ extension View {
         let side = max(width, height)
         return frame(width: width, height: height)
             .clipShape(RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .overlay { PictureGlass(side: side, fit: fit) }
+            .background { PictureShadow(side: side, fit: fit) }
     }
 }
 
-struct PictureGlass: View {
+struct PictureShadow: View {
     let side: CGFloat
     let fit: PictureFit
 
     var body: some View {
-        Color.clear
-            .glassEffect(.clear, in: RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous))
-            .allowsHitTesting(false)
+        if side >= Design.Shared.pictureShadowFrom {
+            RoundedRectangle(cornerRadius: Picture.corner(side, fit), style: .continuous)
+                .fill(.black)
+                .shadow(color: .black.opacity(Design.Shared.pictureShadowOpacity),
+                        radius: Design.Shared.pictureShadowRadius, y: Design.Shared.pictureShadowY)
+                .allowsHitTesting(false)
+        }
     }
 }
