@@ -401,3 +401,4 @@ scripts/tests/playlist-page-cover.test.sh
 scripts/tests/album-menu-edit.test.sh
 scripts/tests/album-plus-says.test.sh
 scripts/tests/inbox-stays-open.test.sh
+scripts/tests/artist-about-link-accent.test.sh
