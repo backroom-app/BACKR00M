@@ -1563,9 +1563,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialInboxState: `Views/Social/SocialView.swift:24`
 - SongShareSheet: `Views/Social/SongShareSheet.swift:7`
 
-### color (7 types)
+### color (8 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
+- CoverTint: `Views/Shared/PictureCardLooks.swift:60`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
@@ -2205,17 +2206,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### rowPitch (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:9`
-- Design.Album: `Core/Shared/Design.swift:144`
+- Design.Album: `Core/Shared/Design.swift:146`
 
 ### ruleLeading (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:7`
-- Design.Album: `Core/Shared/Design.swift:145`
+- Design.Album: `Core/Shared/Design.swift:147`
 
 ### ruleTrailing (2 types)
 
 - AlbumLightLayout: `Views/Album/AlbumLight.swift:8`
-- Design.Album: `Core/Shared/Design.swift:146`
+- Design.Album: `Core/Shared/Design.swift:148`
 
 ### save (10 types)
 
