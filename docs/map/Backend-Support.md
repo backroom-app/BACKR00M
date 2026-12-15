@@ -546,7 +546,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
 - SongComments: `Views/NowPlaying/SongComments.swift:94`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -589,7 +589,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
 - SongComments: `Views/NowPlaying/SongComments.swift:187`
 
-### detail (11 types)
+### detail (12 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -601,7 +601,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:70`
-- StatsRow: `Views/Shared/StatsLook.swift:64`
+- StatsRow: `Views/Shared/StatsLook.swift:66`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
 ### device (2 types)
 
@@ -702,7 +703,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
-- StatsRow: `Views/Shared/StatsLook.swift:62`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
 - UIImage: `Views/Shared/HandIcons.swift:94`, `Views/Shared/HandIcons.swift:99`
@@ -936,7 +937,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
-- StatsShareBar: `Views/Shared/StatsLook.swift:105`
+- StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
 ### size (23 types)

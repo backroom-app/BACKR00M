@@ -334,7 +334,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### art (4 types)
 
-- GridTile: `Views/Shared/StatsLook.swift:159`
+- GridTile: `Views/Shared/StatsLook.swift:161`
 - PictureCard: `Views/Shared/ArtworkView.swift:71`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:11`
@@ -365,7 +365,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingRow: `Views/Settings/SettingRow.swift:6`
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
-- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TileGridView: `Views/Shared/StatsLook.swift:147`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### download (5 types)
@@ -434,9 +434,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- GridTile: `Views/Shared/StatsLook.swift:155`
+- GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`
@@ -457,4 +457,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingsArtRow: `Views/Settings/SettingRow.swift:57`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:25`
 - SocialProfileHeader: `Views/Social/SocialProfile.swift:61`
-- StatsRow: `Views/Shared/StatsLook.swift:65`
+- StatsRow: `Views/Shared/StatsLook.swift:67`

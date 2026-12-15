@@ -2,7 +2,7 @@
 
 Folder `Backroom/Backend/Tracker`: 3 files, 3 types, 8 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Backend-Store (2), Core-Downloads (1), Core-Search (1), Core-Shared (1), Core-Support (1).
+Uses types from: Backend-Store (2), Core-Downloads (1), Core-Search (1), Core-Support (1).
 
 Its types are used from: Views-Trackers (3).
 
@@ -20,7 +20,7 @@ Declared: `Backend/Tracker/TrackerArtistMatch.swift:6`
 
 Used by 1 files: `Views/Trackers/TrackerArtistPhotos.swift` 1
 
-Uses: CatalogMerge, Design.Artist
+Uses: CatalogMerge
 
 - `static func pick(_ name: String, in artists: [Artist]) -> Artist?` (Backend/Tracker/TrackerArtistMatch.swift:7)
 
@@ -140,9 +140,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:86`
 - ArtistGroupAlbumChoice: `Views/Library/LocalArtistCatalogView.swift:108`
 - ArtistSectionHeader: `Views/Artist/ArtistSectionHeader.swift:16`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:239`
+- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
 - ContentView: `App/ContentView.swift:555`
-- GridTile: `Views/Shared/StatsLook.swift:155`
+- GridTile: `Views/Shared/StatsLook.swift:157`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:8`
 - MCUIFrame.Track: `Views/MCUIHost/MCUIFrame.swift:8`
 - OnlineAlbum: `Backend/Search/SearchProvider.swift:72`

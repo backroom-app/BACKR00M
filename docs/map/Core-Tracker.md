@@ -60,7 +60,7 @@ Uses: DownloadNames, MediaItem
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### seconds (11 types)
+### seconds (12 types)
 
 - AlbumStats: `Core/Stats/PlayStats.swift:73`
 - ArtistStats: `Core/Stats/PlayStats.swift:57`
@@ -73,3 +73,4 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsDay: `Core/Stats/PlayStats.swift:103`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:12`
 - TrackerRules: `Core/Tracker/TrackerRules+Text.swift:20`
+- WeeklyRecapData.Album: `Core/Stats/WeeklyRecapData.swift:9`

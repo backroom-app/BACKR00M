@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Trackers`: 5 files, 14 types, 49 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (14), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
+Uses types from: Core-Shared (11), Views-Shared (10), Core-Tracker (6), Backend-Tracker (3), Backend-Work (3), App (2), Backend-Playback (2), Core-Models (2), Views-Album (2), Views-Artist (2), Backend-Downloads (1), Backend-Modules (1), Backend-Settings (1), Backend-State (1), Debug (1), Views-Library (1), Views-Settings (1).
 
 Its types are used from: App (1), Backend-Library (1), Backend-Search (1), Backend-State (1), Views-Library (1).
 
@@ -22,7 +22,7 @@ Declared: `Views/Trackers/ArtistCatalogView.swift:12`
 
 Used by 3 files: `Views/Trackers/ArtistCatalogRegroup.swift` 15, `Views/Trackers/HomeExploreView.swift` 1, `Views/Trackers/TrackerSongs.swift` 2
 
-Uses: AlbumDownloads, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
+Uses: AlbumDownloads, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
 - `let artist: Artist` (Views/Trackers/ArtistCatalogView.swift:13)
 - `var jumpToEra: String?` (Views/Trackers/ArtistCatalogView.swift:17)
@@ -36,7 +36,7 @@ Declared: `Views/Trackers/ArtistCatalogView.swift:70`
 
 Used by: not traced (another type has the same name).
 
-Uses: AlbumDownloads, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
+Uses: AlbumDownloads, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
 - `let eraName: String` (Views/Trackers/ArtistCatalogView.swift:71)
 - `let coverURL: URL?` (Views/Trackers/ArtistCatalogView.swift:72)
@@ -50,7 +50,7 @@ Declared: `Views/Trackers/ArtistCatalogView.swift:80`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
+Uses: AlbumDownloads, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
 - `let eraName: String` (Views/Trackers/ArtistCatalogView.swift:81)
 - `let rows: [CatalogRow]` (Views/Trackers/ArtistCatalogView.swift:82)
@@ -62,7 +62,7 @@ Declared: `Views/Trackers/ArtistCatalogView.swift:372`
 
 Used by 1 files: `Views/Trackers/ArtistCatalogRegroup.swift` 4
 
-Uses: AlbumDownloads, ArtistCatalogView.EraDownloadConfirm, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
+Uses: AlbumDownloads, ArtistCatalogView.EraDownloadConfirm, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, SelectionMark, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
 - `let latest: CatalogRow` (Views/Trackers/ArtistCatalogView.swift:373)
 - `let older: [CatalogRow]` (Views/Trackers/ArtistCatalogView.swift:374)
@@ -152,7 +152,7 @@ Declared: `Views/Trackers/HomeExploreView.swift:14`
 
 Used by 1 files: `App/ContentView.swift` 1
 
-Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Artist, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, SettingsTopBarButton, TileGrid, TileGridView, TrailingSwipeMarker.View
+Uses: ArtistCatalogView, ArtistMenu, ArtworkView, BackendSettingsView, Design, Design.Space, Design.TextSize, Design.Trackers, ErrorNotice, GridTile, LaunchProbe, ModuleRegistry, SettingsTopBarButton, TileGrid, TileGridView, TrailingSwipeMarker.View
 
 - `var body: some View` (Views/Trackers/HomeExploreView.swift:33)
 
@@ -162,7 +162,7 @@ Declared: `Views/Trackers/ArtistCatalogView.swift:773`
 
 Used by: no other file.
 
-Uses: AlbumDownloads, ArtistCatalogView, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Artist, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
+Uses: AlbumDownloads, ArtistCatalogView, ArtistCatalogView.EraDownloadConfirm, ArtistCatalogView.VersionGroup, ArtistEraTitle, ArtistSectionHeader, ArtworkView, CatalogRegroup, CatalogRegroup.PlayableEraGroup, CatalogRegroupModel, Design, Design.Line, Design.Space, Design.TextSize, Design.Trackers, DownloadMenuSymbol, EraActionRow, ErrorNotice, LaunchProbe, LibraryState, MediaItem, ModSettings, NetworkPath, Palette, StartPlayback, TopBarButton, TrackerLinks, TrackerRules, TrackerSongs, TrackerTakes, TrailingSwipeMarker.View, Work
 
 - `let isOn: Bool` (Views/Trackers/ArtistCatalogView.swift:774)
 - `var body: some View` (Views/Trackers/ArtistCatalogView.swift:776)
@@ -183,7 +183,7 @@ Declared: `Views/Trackers/TrackerSongs.swift:5`
 
 Used by 2 files: `Views/Library/LibraryPins.swift` 1, `Views/Trackers/ArtistCatalogView.swift` 1
 
-Uses: ArtistCatalogView, CatalogRegroup, Design.Artist, MediaItem, TrackerLinks, TrackerRules, TrackerTakes, Work
+Uses: ArtistCatalogView, CatalogRegroup, MediaItem, TrackerLinks, TrackerRules, TrackerTakes, Work
 
 - `static let wantedWhenUnchecked` (Views/Trackers/TrackerSongs.swift:6)
 - `static let triedWhenUnchecked` (Views/Trackers/TrackerSongs.swift:7)
@@ -194,34 +194,6 @@ Uses: ArtistCatalogView, CatalogRegroup, Design.Artist, MediaItem, TrackerLinks,
 ## Same name in several places
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
-
-### artist (25 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:819`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:746`
-- SocialSong: `Views/Social/SocialSample.swift:20`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
 
 ### coverURL (2 types)
 
@@ -250,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
 - SongCommentCountButton: `Views/NowPlaying/SongCommentsViews.swift:5`
 
-### item (20 types)
+### item (21 types)
 
 - AlbumPageDestination: `Views/Album/AlbumPageLink.swift:55`
 - ArtistReleaseList.Entry: `Core/Artist/ArtistReleaseList.swift:7`
@@ -272,6 +244,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - Toast: `Views/Shared/Toast.swift:26`
 - TrackerSongs: `Views/Trackers/TrackerSongs.swift:10`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:227`
+- WeeklyRecapData.Track: `Core/Stats/WeeklyRecapData.swift:13`
 
 ### latest (4 types)
 
