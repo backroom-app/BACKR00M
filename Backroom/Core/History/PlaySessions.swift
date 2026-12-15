@@ -51,7 +51,7 @@ enum PlaySessions {
             titles[session.id] = HistoryText.day(session.start, calendar: calendar)
             if key.places, let header = session.header, let place = SessionCalendar.place(header) { places[session.id] = place }
             if let header = session.header,
-               let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }, places: key.places) {
+               let line = HistoryText.continued(header, parent: header.parent.flatMap { byID[$0] }) {
                 continued[session.id] = line
             }
         }

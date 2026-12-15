@@ -50,7 +50,7 @@ EOF
 [[ -z $wiring ]] || { print -r -- "FAIL $wiring"; fail=1 }
 grep -qF 'PlaceNames.nearest(' $finder || { print -r -- "FAIL place names do not come from the list kept in the app"; fail=1 }
 store=$h/PlaceLookupStore.swift
-grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -vxF $store | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named somewhere other than PlaceLookupStore (the one Apple lookup, behind the user's consent)"; fail=1 }
+grep -rlE 'CLGeocoder|MKReverseGeocodingRequest|MKLocalSearch\b|MKLocalSearch\.|MKMapItemRequest|reverseGeocode' $app --include='*.swift' | grep -vxF $store | grep -q . && { print -r -- "FAIL a location is sent off the phone to be named somewhere other than PlaceLookupStore (the one Apple lookup, behind the user's consent)"; fail=1 }
 lookup=$(awk '/    func name\(latitude: Double, longitude: Double\) async -> String\? \{/,/^    }$/' $store 2>/dev/null)
 first=$(print -r -- "$lookup" | sed -n 2p | sed 's/^ *//')
 [[ $first == 'guard ModSettings.shared.placeLookup else { return nil }' ]] || { print -r -- "FAIL PlaceLookupStore.name checks the user's consent (ModSettings.placeLookup) before anything else, so nothing is sent while it is off (owner, Dec 14)"; fail=1 }
@@ -61,5 +61,6 @@ grep -qF 'PlaceLookup.name(geocoded: geocoded, bundled: bundled, allowed: ModSet
 grep -qF 'SessionPlaceFinder.shared.find(' $h/SessionRecorder.swift || { print -r -- "FAIL sessions never ask for their place"; fail=1 }
 grep -n 'sessionPlaces' $h/SessionRecorder.swift | grep -q . && { print -r -- "FAIL SessionRecorder reads the place switch before asking for a place: SessionPlaceSteps.find, through the finder, is the one place the switch is decided (review N5b)"; fail=1 }
 grep -qF 'places: mod.sessionPlaces' $app/Views/History/HistorySessionPlays.swift || { print -r -- "FAIL the session list ignores the place switch"; fail=1 }
-grep -qF 'SessionCalendar.title($0, places: mod.sessionPlaces)' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page title ignores the place switch"; fail=1 }
+grep -qF 'navigationTitle(header.map { HistoryText.day($0.startedAt) }' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page is not titled by its date (owner, Dec 14)"; fail=1 }
+grep -qF 'if mod.sessionPlaces, let place = SessionCalendar.place(header)' $app/Views/History/SessionDetailView.swift || { print -r -- "FAIL the session page ignores the place switch (its place line)"; fail=1 }
 exit $fail

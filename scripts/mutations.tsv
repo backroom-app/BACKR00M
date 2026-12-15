@@ -615,3 +615,5 @@ Backroom/Core/Album/AlbumHeaderLayout.swift	max(width, titleBlockHeight)	width *
 Backroom/Core/Import/LibraryImportFile.swift	case soundcloud = "SoundCloud"	case soundcloud = "Amazon Music"	ImportServiceListTests	rule: Import Library brings playlists from other services (owner Dec 15: no Amazon Music)
 Backroom/Core/Import/LibraryImportFile.swift	var readsExportFile: Bool { self != .spotify && self != .youtubeMusic }	var readsExportFile: Bool { self != .spotify }	ImportSignInOnlyTests	owner Dec 15: YouTube Music imports without Google Takeout
 Backroom/Core/Artwork/DiscCover.swift	return mine != first.cover	return false	DiscCoverTests	owner #43: a disc with a different cover shows that disc's cover
+Backroom/Core/History/HistoryText.swift	guard header.parent != nil else { return nil }	guard header.parent == nil else { return nil }	SessionContinuedTextTests	a fresh session has no continued line
+Backroom/Core/Stats/WeeklyRecapData.swift	$0.playedAt < week.end && PlayCount.counts(heard($0)) }	$0.playedAt < week.end }	WeeklyRecapDataTests	rule: totals use counted plays only
