@@ -135,7 +135,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [x] Sharing Draft (https://claude.ai/artifact/9B5Ut2syN8afGjsThGpFqP; notes in its database, pages `sharing1` to `sharing3`): all picks made Dec 8 (the big-cover song preview, the profile preview in Messages; the manager chose for the owner: Send A, profile code B).
 - [ ] Not built yet: song links for uploads, real sending (Social messages backend, with the owner's OK), and bringing two iPhones together to share what's open (AirDrop; reported to work only from full-screen pages; needs two iPhones to test).
 - [ ] Link preview of the page when holding the profile link: needs the site hosted first (now the menu lifts the link bar itself).
-- [ ] GitHub Actions is blocked by billing (owner, Dec 8): no new IPA builds until it is fixed.
+- [x] GitHub Actions is blocked by billing (owner, Dec 8): fixed; IPA runs pass again (run 49460625935 on claude/build-dec14, Dec 15).
 
 ## Clean songs (Dec 8, branch claude/backroom-everyone-rated-songs-1txh49; docs/CLEAN-SONGS-SPEC.md, docs/HANDOFF-2026-12-08-clean-songs.md)
 - [x] iOS build passes on the IPA job on GitHub Actions (`.github/workflows/ipa.yml`, every push to this branch; run 48101712613 at ea4c2c26, three compile fixes). The owner's Mac was wiped Dec 8: no Mac builds or Mac-only tests.
