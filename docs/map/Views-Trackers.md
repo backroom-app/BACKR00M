@@ -209,7 +209,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:79`
+- CleanBook: `Core/Clean/CleanRun.swift:76`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`

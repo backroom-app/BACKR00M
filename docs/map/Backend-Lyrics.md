@@ -189,7 +189,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:58`
+- CleanBook: `Core/Clean/CleanRun.swift:56`
 - LibraryState: `Backend/State/LibraryState.swift:362`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
@@ -208,7 +208,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:118`
+- CleanRun: `Core/Clean/CleanRun.swift:115`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`

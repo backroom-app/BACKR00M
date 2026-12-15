@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- CleanRun: `Core/Clean/CleanRun.swift:110`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -251,9 +251,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryLists: `Core/Library/LibraryLists.swift:45`
 - ModuleRank: `Core/Modules/ModuleRank.swift:11`
 
-### plan (4 types)
+### plan (5 types)
 
-- CleanPlanner: `Core/Clean/CleanPlan.swift:42`
+- CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:47`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`

@@ -1548,7 +1548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- CleanRun: `Core/Clean/CleanRun.swift:110`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -1608,7 +1608,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:79`
+- CleanBook: `Core/Clean/CleanRun.swift:76`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -1792,7 +1792,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### message (21 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
@@ -2011,7 +2011,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### row (6 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:35`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
 - SocialChartRow: `Views/Social/SocialProfile.swift:722`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
@@ -2047,9 +2047,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AMRFileListDump: `App/BackroomApp.swift:308`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
-- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanBook: `Core/Clean/CleanRun.swift:40`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
-- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:47`
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`
@@ -2194,7 +2194,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:130`
+- CleanRun: `Core/Clean/CleanRun.swift:122`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
@@ -2216,7 +2216,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:116`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`

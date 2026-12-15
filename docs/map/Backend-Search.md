@@ -1048,7 +1048,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finished (4 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
-- CleanRun: `Core/Clean/CleanRun.swift:114`
+- CleanRun: `Core/Clean/CleanRun.swift:111`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 

@@ -127,7 +127,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### merged (3 types)
 
 - ArtistReleaseList: `Core/Artist/ArtistReleaseList.swift:10`
-- CleanPlanner: `Core/Clean/CleanPlan.swift:86`
+- CleanPlanner: `Core/Clean/CleanPlan.swift:91`
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:38`
 
 ### moving (5 types)
