@@ -141,3 +141,18 @@ enum CleanPlanner {
         return clear.isEmpty
     }
 }
+
+enum CleanPrune {
+    struct Plan: Equatable, Sendable {
+        let droppedIDs: Set<String>
+        let droppedFiles: Set<String>
+    }
+
+    static func plan(files: [String: String], libraryIDs: Set<String>, saved: (String) -> Bool) -> Plan {
+        guard !libraryIDs.isEmpty else { return Plan(droppedIDs: [], droppedFiles: []) }
+        let dropped = Set(files.keys.filter { !libraryIDs.contains($0) && !saved($0) })
+        let kept = Set(files.filter { !dropped.contains($0.key) }.values)
+        let gone = Set(files.filter { dropped.contains($0.key) }.values).subtracting(kept)
+        return Plan(droppedIDs: dropped, droppedFiles: gone)
+    }
+}
