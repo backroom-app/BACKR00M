@@ -511,7 +511,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### likes (4 types)
 
 - SongComment: `Views/NowPlaying/SongComments.swift:10`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:89`
 - SongComments: `Views/NowPlaying/SongComments.swift:179`
 - SoundCloudLibrary: `Core/Import/WebSession/SoundCloudLibrary.swift:79`
 
