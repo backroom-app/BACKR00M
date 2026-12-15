@@ -171,7 +171,7 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Crash opening a Kanye Essentials album (50): owner to send amr-crash.txt (Files › On My iPhone › Backroom).
 - [ ] (?) Defaults used until the owner says otherwise: dangerous buttons keep the warning triangle (13); disc selection is the album edit's disc picker (14); the not-counted History mark stays, smaller and gray, only on plays under 10 s (16); Library Artists 6 across (30).
 - [ ] Release: tracker data as a song source and for artist photos needs a license check (39); Wikimedia Commons photos only with free licenses and a credit (31).
-- [ ] Onboarding explains that Inbox opens by pulling down on Social or tapping the Library tab on Social (68).
+- [x] Onboarding explains that Inbox opens by pulling down on Social or tapping the Library tab on Social (68; Dec 15, claude/r3-bugs): a "Social and Inbox" tour step after Your Library, only in builds that show Social (`tour-inbox.test.sh`).
 - [ ] (?) Reactions: the two word reactions became 🚫 (was NO) and 🤯 (was 🧠⚡); owner may pick others (4).
 - [ ] (?) History: the List / Calendar / Graph switch and the calendar were dropped (the graph is behind Stats' chart button); say if the calendar should come back (19).
 - [ ] (?) The not-counted mark showing on every song (16) had no cause in the History rows (only the session page used its own 30 s rule, now fixed); if it still shows on every play, the phone's history file is needed.

@@ -61,10 +61,16 @@ extension TourStep {
             let frame = MiniBarFrame.shared.frame
             return TipRule.mayShow(target: frame, clear: TipArea.screen, works: player.currentTrack != nil) ? frame : nil
         }
+        let social: [TourStep] = HomePage.shown.contains(.social) ? [
+            TourStep(symbol: "person.2", title: "Social and Inbox",
+                     message: "Swipe left on Library for Social. Pull down on Social, or tap the Library tab while on Social, to open your Inbox.",
+                     action: { router.isPopupOpen = false; router.tab = .library }),
+        ] : []
         return [
             TourStep(symbol: "square.stack", title: "Your Library",
                      message: "Everything you add from Files lives here, sorted into albums, artists and playlists.",
                      action: { router.isPopupOpen = false; router.tab = .library }),
+        ] + social + [
             TourStep(symbol: "play.circle", title: "Now Playing",
                      message: "The bar above the tabs is your player. Swipe it to skip; tap it to open.",
                      spotlight: barFrame,
