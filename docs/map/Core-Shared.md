@@ -1581,6 +1581,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - Design.NowPlaying: `Core/Shared/Design.swift:291`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:216`
 
+### container (2 types)
+
+- PictureNest: `Core/Shared/Picture.swift:16`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:22`
+
 ### corner (3 types)
 
 - GlassRim: `Views/Shared/ArtworkView.swift:133`

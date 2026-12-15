@@ -1758,7 +1758,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:25`
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:39`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:101`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1136`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:343`
 - SongRow: `Views/Album/AlbumSongRow.swift:15`
 
 ### isPlaying (9 types)

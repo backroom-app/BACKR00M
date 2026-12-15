@@ -8,5 +8,8 @@ Backroom/Views/NowPlaying/PopupTransition+EarlyAnnounce.swift
 Backroom/Views/NowPlaying/PopupTransition+Morph.swift
 Backroom/Views/NowPlaying/PopupTransition+Tick.swift
 Backroom/Views/NowPlaying/PopupTransition.swift
+Backroom/Views/NowPlaying/SharedGlassController+Apply.swift
+Backroom/Views/NowPlaying/SharedGlassController+BarLift.swift
+Backroom/Views/NowPlaying/SharedGlassController+Clip.swift
 Backroom/Views/NowPlaying/SharedGlassController.swift
 Backroom/Views/Search/SearchView.swift

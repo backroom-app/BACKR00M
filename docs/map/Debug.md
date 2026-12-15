@@ -444,7 +444,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:147`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:141`
 - TouchLog: `Debug/TouchLog.swift:35`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:59`
 

@@ -1,6 +1,6 @@
 # Views-NowPlaying
 
-Folder `Backroom/Views/NowPlaying`: 45 files, 107 types, 855 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Views/NowPlaying`: 49 files, 107 types, 876 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Debug (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
@@ -45,6 +45,10 @@ Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug 
 - `Views/NowPlaying/PopupTransition.swift`: PopupTransitionProgress
 - `Views/NowPlaying/PressStyles.swift`: DimPressStyle, PlayCirclePressStyle, PlayerGlass, View (extension)
 - `Views/NowPlaying/QueueListView.swift`: LibraryState (extension), QueueHeaderOverlay, QueueHeaderOverlay (extension), QueueTab
+- `Views/NowPlaying/SharedGlassController+Apply.swift`: SharedGlassController (extension)
+- `Views/NowPlaying/SharedGlassController+BarLift.swift`: SharedGlassController (extension)
+- `Views/NowPlaying/SharedGlassController+Clip.swift`: SharedGlassController (extension)
+- `Views/NowPlaying/SharedGlassController+Debug.swift`: SharedGlassController (extension)
 - `Views/NowPlaying/SharedGlassController.swift`: SharedGlassController, UIView (extension)
 - `Views/NowPlaying/SongComments.swift`: SongComment, SongCommentFocus, SongCommentMoment, SongCommentReplyTarget, SongCommentSamples, SongCommentSort, SongComments
 - `Views/NowPlaying/SongCommentsViews.swift`: SongCommentAvatar, SongCommentBubble, SongCommentBubbleLane, SongCommentCountButton, SongCommentRow, SongCommentTail, SongCommentTimeButton, SongCommentsPane, View (extension)
@@ -189,7 +193,7 @@ Uses: AppleBackdropView, BackdropDump, Design, LaunchHooks, NativeBackdrop, Nati
 
 Declared: `Views/NowPlaying/ArtMorphController.swift:9`
 
-Used by 6 files: `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 3, `Views/NowPlaying/PopupTransition+Morph.swift` 3, `Views/NowPlaying/PopupTransition+Tick.swift` 7, `Views/NowPlaying/PopupTransition.swift` 6, `Views/NowPlaying/SharedGlassController.swift` 1
+Used by 6 files: `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 3, `Views/NowPlaying/PopupTransition+Morph.swift` 3, `Views/NowPlaying/PopupTransition+Tick.swift` 7, `Views/NowPlaying/PopupTransition.swift` 6, `Views/NowPlaying/SharedGlassController+Apply.swift` 1
 
 Uses: GlassMorph, PopupTransitionProgress
 
@@ -598,7 +602,7 @@ Uses: AMRFlightCover, Covers, FlightFramePump, FlightVideoPrewarm, FrameVideoSou
 
 Declared: `Views/NowPlaying/GlassMorph.swift:24`
 
-Used by 3 files: `Views/NowPlaying/ArtMorphController.swift` 2, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/SharedGlassController.swift` 15
+Used by 4 files: `Views/NowPlaying/ArtMorphController.swift` 2, `Views/NowPlaying/NativeMorphDriver.swift` 2, `Views/NowPlaying/SharedGlassController+Apply.swift` 13, `Views/NowPlaying/SharedGlassController+Debug.swift` 2
 
 Uses: Design
 
@@ -865,7 +869,7 @@ Uses: AlbumPresentation, ContentView, Design, Design.Control, Design.Space, Desi
 
 Declared: `Views/NowPlaying/NativeMorphDriver.swift:34`
 
-Used by 4 files: `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 1, `Views/NowPlaying/PopupTransition+Morph.swift` 4, `Views/NowPlaying/PopupTransition+Tick.swift` 4, `Views/NowPlaying/SharedGlassController.swift` 1
+Used by 4 files: `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 1, `Views/NowPlaying/PopupTransition+Morph.swift` 4, `Views/NowPlaying/PopupTransition+Tick.swift` 4, `Views/NowPlaying/SharedGlassController+Apply.swift` 1
 
 Uses: ArtMorphController, Covers, Design, Design.Shared, FlightVideoView, GlassMorph, LaunchHooks, MusicBackend, PopupTransitionProgress, SharedGlassController
 
@@ -1263,7 +1267,7 @@ Uses: AppRouter, LNPopupSkipGate, SkipAnchorView, SkipDragRecognizer, SkipSwipeA
 
 Declared: `Views/NowPlaying/PopupTransition.swift:55`; extended: `Views/NowPlaying/PopupTransition+ContentView.swift:8`, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift:8`, `Views/NowPlaying/PopupTransition+FlightLog.swift:7`, `Views/NowPlaying/PopupTransition+Morph.swift:8`, `Views/NowPlaying/PopupTransition+Tick.swift:8`
 
-Used by 10 files: `App/ContentView.swift` 6, `Views/NowPlaying/ArtMorphController.swift` 5, `Views/NowPlaying/ChoreographedBackdrop.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 13, `Views/NowPlaying/NowPlayingView.swift` 3, `Views/NowPlaying/SharedGlassController.swift` 29, `Views/NowPlaying/TransitionFrameCapture.swift` 5, `Views/NowPlaying/TransitionVisibility.swift` 2, `Views/Stats/StatsPageDots.swift` 1
+Used by 14 files: `App/ContentView.swift` 6, `Views/NowPlaying/ArtMorphController.swift` 5, `Views/NowPlaying/ChoreographedBackdrop.swift` 1, `Views/NowPlaying/FlightVideo.swift` 1, `Views/NowPlaying/NativeMorphDriver.swift` 13, `Views/NowPlaying/NowPlayingView.swift` 3, `Views/NowPlaying/SharedGlassController+Apply.swift` 4, `Views/NowPlaying/SharedGlassController+BarLift.swift` 5, `Views/NowPlaying/SharedGlassController+Clip.swift` 4, `Views/NowPlaying/SharedGlassController+Debug.swift` 2, `Views/NowPlaying/SharedGlassController.swift` 14, `Views/NowPlaying/TransitionFrameCapture.swift` 5, `Views/NowPlaying/TransitionVisibility.swift` 2, `Views/Stats/StatsPageDots.swift` 1
 
 Uses: ArtMorphController, ArtworkLoader, ChoreographedBackdrop, Design, Design.Shared, LaunchHooks, MusicBackend, NativeMorphDriver, SharedGlassController, TransitionFrameCapture
 
@@ -1406,35 +1410,56 @@ Cases: queue, history, lyrics, comments
 
 ### SharedGlassController (class)
 
-Declared: `Views/NowPlaying/SharedGlassController.swift:14`
+Declared: `Views/NowPlaying/SharedGlassController.swift:14`; extended: `Views/NowPlaying/SharedGlassController+Apply.swift:5`, `Views/NowPlaying/SharedGlassController+BarLift.swift:5`, `Views/NowPlaying/SharedGlassController+Clip.swift:5`, `Views/NowPlaying/SharedGlassController+Debug.swift:4`
 
 Used by 6 files: `Views/NowPlaying/NativeMorphDriver.swift` 4, `Views/NowPlaying/PopupTransition+EarlyAnnounce.swift` 2, `Views/NowPlaying/PopupTransition+FlightLog.swift` 2, `Views/NowPlaying/PopupTransition+Morph.swift` 1, `Views/NowPlaying/PopupTransition+Tick.swift` 10, `Views/NowPlaying/TransitionFrameCapture.swift` 2
 
 Uses: ArtMorphController, GlassMorph, NativeMorphDriver, PopupTransitionProgress
 
+- `func apply(progress p: CGFloat, dismissing: Bool, sheetTop: CGFloat)` (Views/NowPlaying/SharedGlassController+Apply.swift:6)
+- `func applyBarThrow(_ dy: CGFloat)` (Views/NowPlaying/SharedGlassController+BarLift.swift:57)
+- `func restoreBarThrow()` (Views/NowPlaying/SharedGlassController+BarLift.swift:76)
+- `func enforceGlassZOrder()` (Views/NowPlaying/SharedGlassController+BarLift.swift:114)
+- `static func sweepStaleGlass(in parent: UIView)` (Views/NowPlaying/SharedGlassController+BarLift.swift:165)
+- `func backdropBlurView() -> UIView?` (Views/NowPlaying/SharedGlassController+Clip.swift:6)
+- `func applyShapeClip(localRect local: CGRect, radius: CGFloat, squareBottom: Bool = false)` (Views/NowPlaying/SharedGlassController+Clip.swift:27)
+- `func localRect(_ rect: CGRect, in view: UIView) -> CGRect` (Views/NowPlaying/SharedGlassController+Clip.swift:75)
+- `func clearMasks()` (Views/NowPlaying/SharedGlassController+Clip.swift:88)
+- `func backdropAnchor() -> UIView?` (Views/NowPlaying/SharedGlassController+Clip.swift:103)
+- `func applyGlassOnly(_ strip: UIView)` (Views/NowPlaying/SharedGlassController+Clip.swift:120)
+- `func currentSheetTop() -> CGFloat` (Views/NowPlaying/SharedGlassController+Clip.swift:132)
+- `var liveCapsuleForDebug: CGRect` (Views/NowPlaying/SharedGlassController+Debug.swift:9)
+- `func debugBoxMeasure(p: CGFloat, sheet: CGRect) -> String` (Views/NowPlaying/SharedGlassController+Debug.swift:17)
+- `var debugContainerInfo: String` (Views/NowPlaying/SharedGlassController+Debug.swift:42)
+- `var debugMaskRect: CGRect?` (Views/NowPlaying/SharedGlassController+Debug.swift:78)
 - `static let shared` (Views/NowPlaying/SharedGlassController.swift:15)
+- `var container: UIView?` (Views/NowPlaying/SharedGlassController.swift:22)
+- `var effectView: UIVisualEffectView?` (Views/NowPlaying/SharedGlassController.swift:24)
 - `var glassViewForNative: UIView?` (Views/NowPlaying/SharedGlassController.swift:27)
+- `var cutoffRim: UIView?` (Views/NowPlaying/SharedGlassController.swift:32)
+- `var capsuleFrame: CGRect` (Views/NowPlaying/SharedGlassController.swift:33)
 - `var capsuleFrameForNative: CGRect` (Views/NowPlaying/SharedGlassController.swift:35)
-- `var liveCapsuleForDebug: CGRect` (Views/NowPlaying/SharedGlassController.swift:41)
-- `func captureRestCapsule()` (Views/NowPlaying/SharedGlassController.swift:52)
-- `static let barLiftedZPosition: CGFloat` (Views/NowPlaying/SharedGlassController.swift:95)
-- `var screenRectForNative: CGRect` (Views/NowPlaying/SharedGlassController.swift:100)
-- `private(set) var lastBeginFailure: String?` (Views/NowPlaying/SharedGlassController.swift:143)
-- `private(set) var lastDiag` (Views/NowPlaying/SharedGlassController.swift:145)
-- `func begin(progress: CGFloat)` (Views/NowPlaying/SharedGlassController.swift:147)
-- `func apply(progress p: CGFloat, dismissing: Bool, sheetTop: CGFloat)` (Views/NowPlaying/SharedGlassController.swift:309)
-- `func applyBarThrow(_ dy: CGFloat)` (Views/NowPlaying/SharedGlassController.swift:793)
-- `func restoreBarThrow()` (Views/NowPlaying/SharedGlassController.swift:812)
-- `func enforceGlassZOrder()` (Views/NowPlaying/SharedGlassController.swift:850)
-- `static let glassContainerTag` (Views/NowPlaying/SharedGlassController.swift:900)
-- `static func sweepStaleGlass(in parent: UIView)` (Views/NowPlaying/SharedGlassController.swift:905)
-- `func debugBoxMeasure(p: CGFloat, sheet: CGRect) -> String` (Views/NowPlaying/SharedGlassController.swift:985)
-- `func clearMasks()` (Views/NowPlaying/SharedGlassController.swift:1031)
-- `func end()` (Views/NowPlaying/SharedGlassController.swift:1040)
-- `var glassContainerView: UIView?` (Views/NowPlaying/SharedGlassController.swift:1081)
-- `var debugContainerInfo: String` (Views/NowPlaying/SharedGlassController.swift:1102)
-- `var isActive: Bool` (Views/NowPlaying/SharedGlassController.swift:1136)
-- `var debugMaskRect: CGRect?` (Views/NowPlaying/SharedGlassController.swift:1149)
+- `func captureRestCapsule()` (Views/NowPlaying/SharedGlassController.swift:46)
+- `var barHeight: CGFloat` (Views/NowPlaying/SharedGlassController.swift:63)
+- `var widthLatch: CGFloat` (Views/NowPlaying/SharedGlassController.swift:69)
+- `var barAppliedThrow: CGFloat` (Views/NowPlaying/SharedGlassController.swift:80)
+- `var barBaseZPosition: CGFloat?` (Views/NowPlaying/SharedGlassController.swift:86)
+- `var lastHostReorderAt: CFTimeInterval` (Views/NowPlaying/SharedGlassController.swift:88)
+- `static let barLiftedZPosition: CGFloat` (Views/NowPlaying/SharedGlassController.swift:89)
+- `var screenRect: CGRect` (Views/NowPlaying/SharedGlassController.swift:92)
+- `var screenRectForNative: CGRect` (Views/NowPlaying/SharedGlassController.swift:94)
+- `func currentCapsuleFrame() -> CGRect` (Views/NowPlaying/SharedGlassController.swift:105)
+- `private(set) var lastBeginFailure: String?` (Views/NowPlaying/SharedGlassController.swift:137)
+- `var lastDiag` (Views/NowPlaying/SharedGlassController.swift:139)
+- `func begin(progress: CGFloat)` (Views/NowPlaying/SharedGlassController.swift:141)
+- `static let glassContainerTag` (Views/NowPlaying/SharedGlassController.swift:305)
+- `weak var blurView: UIView?` (Views/NowPlaying/SharedGlassController.swift:310)
+- `var contentMask: CAShapeLayer?` (Views/NowPlaying/SharedGlassController.swift:311)
+- `var lastBoxTime: CFTimeInterval` (Views/NowPlaying/SharedGlassController.swift:314)
+- `func end()` (Views/NowPlaying/SharedGlassController.swift:316)
+- `var glassContainerView: UIView?` (Views/NowPlaying/SharedGlassController.swift:337)
+- `var glassOnlyHidden: [UIView]` (Views/NowPlaying/SharedGlassController.swift:341)
+- `var isActive: Bool` (Views/NowPlaying/SharedGlassController.swift:343)
 
 ### SkipAnchorView (class)
 
@@ -1906,10 +1931,10 @@ Extended in: `Views/NowPlaying/QueueListView.swift:527`
 
 ### UIView (a system type)
 
-Extended in: `Views/NowPlaying/SharedGlassController.swift:1152`
+Extended in: `Views/NowPlaying/SharedGlassController.swift:346`
 
-- `var musicBarCapsuleInWindow: CGRect?` (Views/NowPlaying/SharedGlassController.swift:1153)
-- `var musicBarCapsule: UIView?` (Views/NowPlaying/SharedGlassController.swift:1157)
+- `var musicBarCapsuleInWindow: CGRect?` (Views/NowPlaying/SharedGlassController.swift:347)
+- `var musicBarCapsule: UIView?` (Views/NowPlaying/SharedGlassController.swift:351)
 
 ### View (a system type)
 
@@ -1964,7 +1989,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController+Apply.swift:6`
 
 ### artSide (2 types)
 
@@ -2021,6 +2046,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:25`
 - Work: `Backend/Work/Work.swift:72`, `Backend/Work/Work.swift:81`
 
+### barHeight (3 types)
+
+- GlassField: `Views/Shared/ToolbarChrome.swift:226`
+- SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:63`
+
 ### bars (2 types)
 
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:19`
@@ -2034,7 +2065,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:147`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:141`
 - TouchLog: `Debug/TouchLog.swift:35`
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:59`
 
@@ -2140,6 +2171,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - BuildStamp: `App/BuildStamp.swift:4`
 - HistoryStore: `Backend/History/HistoryStore.swift:546`
 - ProgressBarView: `Views/NowPlaying/NowPlayingProgressBars.swift:20`
+
+### container (2 types)
+
+- PictureNest: `Core/Shared/Picture.swift:16`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:22`
 
 ### count (19 types)
 
@@ -2267,7 +2303,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaySession: `Core/History/PlaySessions.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:20`
 - SessionPlaceSteps.Wait: `Core/History/SessionPlaceSteps.swift:25`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1040`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:316`
 - SongComment: `Views/NowPlaying/SongComments.swift:13`
 - StatsDay: `Core/Stats/PlayStats.swift:102`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:13`
@@ -2384,7 +2420,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AnimatedArtworkBackground: `Views/NowPlaying/AnimatedArtworkBackground.swift:25`
 - AppleBackdropView: `Views/NowPlaying/AppleBackdropView.swift:39`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:101`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:1136`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:343`
 - SongRow: `Views/Album/AlbumSongRow.swift:15`
 
 ### isDeleted (4 types)

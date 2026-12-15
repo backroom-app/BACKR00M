@@ -868,7 +868,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
 - PlayHistoryList: `Core/Library/PlayHistoryList.swift:44`
-- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:309`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController+Apply.swift:6`
 
 ### arrange (2 types)
 

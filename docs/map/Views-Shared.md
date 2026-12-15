@@ -1805,10 +1805,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePager: `Views/Shared/SwipePager.swift:25`
 - Work: `Backend/Work/Work.swift:72`, `Backend/Work/Work.swift:81`
 
-### barHeight (2 types)
+### barHeight (3 types)
 
 - GlassField: `Views/Shared/ToolbarChrome.swift:226`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:63`
 
 ### big (2 types)
 

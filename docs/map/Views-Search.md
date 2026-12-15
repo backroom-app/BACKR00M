@@ -156,10 +156,11 @@ Extended in: `Views/Search/PullDownToOpen.swift:4`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### barHeight (2 types)
+### barHeight (3 types)
 
 - GlassField: `Views/Shared/ToolbarChrome.swift:226`
 - SearchGlassInput: `Views/Search/SearchGlassModel.swift:23`
+- SharedGlassController: `Views/NowPlaying/SharedGlassController.swift:63`
 
 ### cancel (8 types)
 
