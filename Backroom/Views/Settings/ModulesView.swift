@@ -28,14 +28,7 @@ struct ModulesScreen: View {
     }
 
     private var installedInOrder: [ModuleInfo] {
-        var seen = Set<String>()
-        var list: [ModuleInfo] = []
-        for role in ModuleRole.allCases {
-            for module in ModuleRoles.eligible(role, in: registry.installed) where seen.insert(module.moduleID).inserted {
-                list.append(module)
-            }
-        }
-        return list + registry.installed.filter { !seen.contains($0.moduleID) }
+        ModuleRoles.listed(in: registry.installed)
     }
 
     private var libraryEntries: [ModuleRegistry.CatalogEntry] {
@@ -165,12 +158,7 @@ struct ModulesScreen: View {
     }
 
     private func moveModules(from: IndexSet, to: Int) {
-        var ids = installedInOrder.map(\.moduleID)
-        ids.move(fromOffsets: from, toOffset: to)
-        for role in ModuleRole.allCases {
-            let roleIDs = Set(ModuleRoles.eligible(role, in: registry.installed).map(\.moduleID))
-            ModuleRoles.setOrder(ids.filter { roleIDs.contains($0) }, role: role)
-        }
+        ModuleRoles.move(from: Array(from), to: to, in: registry.installed)
         registry.rolesChanged()
     }
 

@@ -21,4 +21,34 @@ enum ModuleRank {
         }
         return kept + freshOrder
     }
+
+    static func listOrder(_ installed: [String], saved: [String], streaming: Set<String>) -> [String] {
+        let kept = once(saved.filter(installed.contains))
+        let fresh = installed.filter { !kept.contains($0) }
+        let freshStreaming = ordered(fresh.filter(streaming.contains), saved: [], streaming: true)
+        return kept + freshStreaming + fresh.filter { !streaming.contains($0) }
+    }
+
+    static func roleOrder(_ list: [String], members: Set<String>) -> [String] {
+        list.filter(members.contains)
+    }
+
+    static func legacyList(roleOrders: [[String]]) -> [String] {
+        once(Array(roleOrders.joined()))
+    }
+
+    private static func once(_ ids: [String]) -> [String] {
+        var seen = Set<String>()
+        return ids.filter { seen.insert($0).inserted }
+    }
+
+    static func moving(_ list: [String], from offsets: [Int], to destination: Int) -> [String] {
+        let picked = Set(offsets.filter(list.indices.contains))
+        guard !picked.isEmpty else { return list }
+        let moved = list.indices.filter(picked.contains).map { list[$0] }
+        let before = list.indices.filter { $0 < destination && !picked.contains($0) }.count
+        var rest = list.indices.filter { !picked.contains($0) }.map { list[$0] }
+        rest.insert(contentsOf: moved, at: min(before, rest.count))
+        return rest
+    }
 }

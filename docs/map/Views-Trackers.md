@@ -218,7 +218,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isOn (5 types)
 
-- ModuleRoles: `Backend/Modules/ModuleRoles.swift:34`
+- ModuleRoles: `Backend/Modules/ModuleRoles.swift:35`
 - MusicFolderWatchSwitch: `Core/Library/MusicFolderChange.swift:18`
 - ScreenPictures: `Debug/ScreenPictures.swift:18`
 - SelectionMark: `Views/Trackers/ArtistCatalogView.swift:774`
