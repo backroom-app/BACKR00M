@@ -2053,7 +2053,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### from (3 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:95`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:96`
 - ArtistMenu: `Views/Library/LibraryPins.swift:173`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:4`
 
@@ -2525,7 +2525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### progress (11 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:97`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:98`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:23`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:147`
 - MCUIMiniSwipe.Transition: `Views/MCUIHost/MCUIMount.swift:96`
@@ -2716,7 +2716,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### slots (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:149`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:150`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:60`
 - SlidingTopBarButtons: `Views/Shared/SwipePager.swift:482`
 
@@ -2729,7 +2729,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryState: `Backend/State/LibraryState.swift:312`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:13`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:44`
-- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:213`
+- RowDownloadAccessory: `Views/Album/AlbumRowDownloads.swift:214`
 - ShareKit: `Views/Shared/ShareKit.swift:39`
 - SocialChartSong: `Views/Social/SocialSample.swift:146`
 - SocialCover: `Views/Social/SocialSample.swift:288`
@@ -2844,7 +2844,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### target (3 types)
 
-- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:151`
+- AlbumDockFlight: `Views/Album/AlbumRowDownloads.swift:152`
 - PageSwipeLanding: `Views/Shared/PageSwipeLanding.swift:31`
 - ScreenRoute: `Core/Support/NamedScreen.swift:93`
 
@@ -2866,7 +2866,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### to (2 types)
 
-- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:96`
+- AlbumDockFlyer: `Views/Album/AlbumRowDownloads.swift:97`
 - PageSlide: `Views/Shared/PageSwipeLanding.swift:5`
 
 ### top (5 types)

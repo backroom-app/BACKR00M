@@ -63,7 +63,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
     case youtubeMusic = "YouTube Music"
     case tidal = "Tidal"
     case deezer = "Deezer"
-    case amazonMusic = "Amazon Music"
     case soundcloud = "SoundCloud"
 
     var id: String { rawValue }
@@ -75,7 +74,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         case .youtubeMusic: "1017492454"
         case .tidal: "913943275"
         case .deezer: "292738169"
-        case .amazonMusic: "510855668"
         case .soundcloud: "336353151"
         }
     }
@@ -121,11 +119,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
                 "Tap Import from Tidal and sign in on its page. Backroom reads your favorite tracks and playlists by itself and starts the import.",
                 "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
             ]
-        case .amazonMusic:
-            [
-                "Tap Import from \(rawValue), sign in to \(rawValue) on TuneMyMusic's page and export your playlists to a file. Backroom catches the file and starts the import.",
-                "Or export a CSV from tunemymusic.com or soundiiz.com yourself, save it to Files, and choose it with Choose Export File.",
-            ]
         }
     }
 
@@ -137,7 +130,6 @@ enum ImportService: String, CaseIterable, Identifiable, Sendable {
         case .soundcloud: .soundcloud
         case .tidal: .tidal
         case .deezer: .deezer
-        default: .tuneMyMusic
         }
     }
     var fallbackSite: WebImportSite? { self == .spotify ? .exportify : nil }
