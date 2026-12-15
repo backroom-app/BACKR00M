@@ -222,7 +222,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:147`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:145`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)

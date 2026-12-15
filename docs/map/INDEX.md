@@ -57,7 +57,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Core-Downloads](Core-Downloads.md) | `Backroom/Core/Downloads` | 6 | 15 | 40 | DownloadNames, AlbumDownloadPhase, DownloadJobSnapshot, TrackDownloadStatus, AlbumDownloadSummary, DownloadPlan |
 | [Core-Duplicates](Core-Duplicates.md) | `Backroom/Core/Duplicates` | 1 | 4 | 28 | DuplicateFinder |
 | [Core-History](Core-History.md) | `Backroom/Core/History` | 12 | 49 | 243 | PlaylistState, LibraryOperation, OperationText, SessionHeader, HistoryText, RevisionHeader |
-| [Core-Import](Core-Import.md) | `Backroom/Core/Import` | 9 | 28 | 125 | ImportedSong, ImportedList, LibraryImportFile, DeezerProfile, ImportMatch, ImportService |
+| [Core-Import](Core-Import.md) | `Backroom/Core/Import` | 9 | 28 | 126 | ImportedSong, ImportedList, LibraryImportFile, DeezerProfile, ImportMatch, ImportService |
 | [Core-Library](Core-Library.md) | `Backroom/Core/Library` | 27 | 59 | 242 | ArtistCredits, LibraryPin, SongKey, AlbumEditionKey, AlbumOrder, HomePage |
 | [Core-Lyrics](Core-Lyrics.md) | `Backroom/Core/Lyrics` | 3 | 4 | 9 | LyricSidecar, LRCParser, LyricSearchIndex, LyricMatch |
 | [Core-Models](Core-Models.md) | `Backroom/Core/Models` | 1 | 7 | 81 | MediaItem, LyricLine, ScrobbleItem, LyricWord, DefaultFalse, Lyrics |
@@ -92,7 +92,7 @@ Every type and every non-private function and property in `Backroom/`, by folder
 | [Views-Trackers](Views-Trackers.md) | `Backroom/Views/Trackers` | 5 | 14 | 49 | ArtistCatalogView, CatalogRegroup, TrackerSongs, CatalogRegroupModel, HomeExploreView, TrackerArtistPhotos |
 | [Vitrine](Vitrine.md) | `Backroom/Vitrine` | 3 | 6 | 47 | VitrineFullscreenPlayer, VitrineLyricLine, VitrineMotionLoader, VitrineNowPlayingHost, VitrineWordTiming, VitrineNowPlayingAdapter |
 
-497 files, 1437 types, 7688 members, 790 names declared in several places.
+497 files, 1437 types, 7689 members, 790 names declared in several places.
 
 ## Same name in several places, most first
 
@@ -125,7 +125,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `prepare` (7): AlbumBackdropBlur (`Views/Album/AlbumBackdrop.swift:157`), AnimatedArtworkService (`Backend/Artwork/AnimatedArtworkService.swift:127`), FlightVideoPrewarm (`Views/NowPlaying/FlightVideo.swift:15`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:346`), NowPlayingArtworkStore (`Backend/Artwork/NowPlayingArtwork.swift:104`), PageSwipeHaptic (`Views/Shared/SwipePager.swift:325`), SystemVolume (`Backend/Playback/SystemVolume.swift:42`)
 - `present` (7): AddToPlaylist (`Views/Library/PlaylistsView.swift:209`), FilePicker (`Views/Shared/FilePicker.swift:8`), FittedSheet (`Views/Shared/SheetHeights.swift:95`), HostedSheet (`Views/Shared/SheetHeights.swift:113`), ShareKit (`Views/Shared/ShareKit.swift:11` +1), SheetSpike (`Debug/LaunchHooks.swift:406`), TrackInfoPresenter (`Views/NowPlaying/PlaybackMenuContent.swift:254`)
 - `refresh` (7): ActivityFeed (`Backend/Support/WorkActivity.swift:263`), DuplicateLibrary (`Backend/Duplicates/DuplicateLibrary.swift:35`), Lantern (`Backend/Support/Lantern+Device.swift:93`), LocalAlbumPageModel (`Views/Album/LocalAlbumView.swift:124`), MCUIFeed (`Views/MCUIHost/MCUIFeed.swift:51`), MediaLibrary (`Backend/Library/MediaLibrary.swift:298`), OwnAvatar (`Backend/Create/OwnAvatar.swift:19`)
-- `rows` (7): AppleStoreLookup (`Backend/Search/AppleStoreLookup.swift:44`), CatalogRegroup (`Views/Trackers/ArtistCatalogRegroup.swift:34`), LibraryImportFile (`Core/Import/LibraryImportFile.swift:184`), LyricLookup (`Backend/Lyrics/LyricLookup.swift:26`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:41`), Song (`Backend/Models/Models.swift:66`), TrackNavMenuRows (`Views/MCUIHost/BackroomAccessories.swift:5`)
+- `rows` (7): AppleStoreLookup (`Backend/Search/AppleStoreLookup.swift:44`), CatalogRegroup (`Views/Trackers/ArtistCatalogRegroup.swift:34`), LibraryImportFile (`Core/Import/LibraryImportFile.swift:182`), LyricLookup (`Backend/Lyrics/LyricLookup.swift:26`), ModuleEngine (`Backend/Modules/ModuleEngine.swift:41`), Song (`Backend/Models/Models.swift:66`), TrackNavMenuRows (`Views/MCUIHost/BackroomAccessories.swift:5`)
 - `tracks` (7): ApplePlaylistStore (`Backend/Search/ApplePlaylist.swift:53`), CreateService (`Backend/Create/CreateService.swift:508`), DeezerProfile (`Core/Import/ImportBatch.swift:64`), ModuleRegistry (`Backend/Modules/ModuleRegistry.swift:306`), OnlineAlbumVersionsPage (`Views/Album/OnlineAlbumView.swift:249`), SearchService (`Backend/Search/SearchService.swift:366`), SpotifyLibrary (`Core/Import/WebSession/SpotifyLibrary.swift:41`)
 - `add` (6): ArtistCustomGroups (`Views/Library/LocalArtistCatalogView.swift:82`), ArtworkLimits.MotionShown (`Core/Artwork/ArtworkLimits.swift:61`), BoundedIntake (`Core/Shared/BoundedIntake.swift:28`), CacheBook (`Backend/Support/WorkActivity.swift:228`), PlaylistBook (`Core/Library/PlaylistBook.swift:50`), PlaylistStore (`Backend/Library/PlaylistStore.swift:64`)
 - `item` (6): FavoritesStore (`Backend/Library/FavoritesStore.swift:134`), ITunesProvider (`Backend/Search/CatalogProviders.swift:59`), SocialPlay (`Views/Social/SocialSample.swift:101`), SocialSongFind (`Core/Create/SocialSongFind.swift:41` +1), SocialSongFinder (`Backend/Create/SocialSongFinder.swift:23`), TrackerSongs (`Views/Trackers/TrackerSongs.swift:10`)
@@ -309,7 +309,7 @@ The number is how many types declare the name. Each folder's page lists every pl
 - `likes` (2): SongComments (`Views/NowPlaying/SongComments.swift:138`), SoundCloudLibrary (`Core/Import/WebSession/SoundCloudLibrary.swift:79`)
 - `lines` (2): LyricFileRead (`Backend/Lyrics/LyricFileRead.swift:4` +1), MeaningPages (`Views/Shared/PageSwipeLanding.swift:183`)
 - `listCover` (2): Covers (`Backend/Artwork/Covers.swift:35`), SongCover (`Core/Artwork/SongCover.swift:92`)
-- `lists` (2): ImportCapture (`Core/Import/ImportCapture.swift:20`), LibraryImportFile (`Core/Import/LibraryImportFile.swift:147`)
+- `lists` (2): ImportCapture (`Core/Import/ImportCapture.swift:20`), LibraryImportFile (`Core/Import/LibraryImportFile.swift:145`)
 - `localID` (2): DatabaseStore (`Backend/Library/DatabaseStore.swift:133`), SongKey (`Core/Library/SongKey.swift:28`)
 - `localURL` (2): OfflineDownloadManager (`Backend/Library/OfflineDownloadManager.swift:124`), StreamAssetLoader (`Backend/Playback/StreamAssetLoader.swift:44`)
 - `log` (2): SavedMoveLog (`Backend/SavedData/SavedFile.swift:34`), TouchLog (`Debug/TouchLog.swift:49`)
