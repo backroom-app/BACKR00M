@@ -1,0 +1,10 @@
+test: scripts/tests/social-report.test.sh
+time: 2026-12-15T12:17:36Z
+tree: bec15bfe680d062bdfe2009f8f3280cda62ab544
+exit: 1
+failure:
+FAIL Social menus do what they say: no 'Coming in a later build' sheet (owner, Dec 15: Report still said coming in a later build)
+FAIL a report is filed once (SocialReports.adding, keyed by what was reported) and kept in Social Reports.json until it can be sent
+FAIL holding a friend's note offers Report
+FAIL a profile's ••• offers Report
+FAIL someone you reported is hidden from your Social (notes and chats)

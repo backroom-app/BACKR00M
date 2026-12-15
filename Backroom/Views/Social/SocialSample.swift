@@ -6,6 +6,25 @@ enum SocialReference {
     static let decisions = "docs/social-decisions.md"
 }
 
+extension ProfileColor {
+    var color: Color {
+        switch self {
+        case .red: .red
+        case .orange: .orange
+        case .yellow: .yellow
+        case .green: .green
+        case .mint: .mint
+        case .teal: .teal
+        case .cyan: .cyan
+        case .blue: .blue
+        case .indigo: .indigo
+        case .purple: .purple
+        case .pink: .pink
+        case .gray: .gray
+        }
+    }
+}
+
 struct SocialPerson: Identifiable, Hashable {
     let name: String
     let color: Color
@@ -134,7 +153,7 @@ extension SocialSong {
 
 extension SocialProfile {
     init(live person: SocialFriends.Person) {
-        self.init(person: SocialPerson(name: person.name, color: SocialSample.me.color, avatarPath: person.avatarPath),
+        self.init(person: SocialPerson(name: person.name, color: ProfileColor.of(person.id).color, avatarPath: person.avatarPath),
                   knownFor: person.displayName != nil ? person.handle.map { "@\($0)" } ?? "" : "",
                   shared: [], sharedMore: 0,
                   favorites: (person.favorites ?? []).map(SocialSong.init),
@@ -165,10 +184,10 @@ struct SocialSchoolArtist: Identifiable {
 }
 
 enum SocialSample {
-    static let me = SocialPerson(name: "Alex Rivera", color: Color(hex: 0x636366))
+    static let me = SocialPerson(name: "Alex Rivera", color: ProfileColor.of("Alex Rivera").color)
     static let myFriends = 48
-    static let nora = SocialPerson(name: "Nora Diaz", color: Color(hex: 0xB5683A))
-    static let eli = SocialPerson(name: "Eli Brooks", color: Color(hex: 0x4B6EAF))
+    static let nora = SocialPerson(name: "Nora Diaz", color: ProfileColor.of("Nora Diaz").color)
+    static let eli = SocialPerson(name: "Eli Brooks", color: ProfileColor.of("Eli Brooks").color)
     static let friends: Set<SocialPerson> = [maya, jordan, priya, sam, leo, ava]
     static let school = "Westview High"
     static let schools = ["Westview High", "Lincoln High", "Oak Park High"]
@@ -217,12 +236,12 @@ enum SocialSample {
         ]),
     ]
 
-    static let maya = SocialPerson(name: "Maya Chen", color: Color(hex: 0x5E7CE2))
-    static let jordan = SocialPerson(name: "Jordan Reyes", color: Color(hex: 0xD9822B))
-    static let priya = SocialPerson(name: "Priya Patel", color: Color(hex: 0x2E9E6B))
-    static let sam = SocialPerson(name: "Sam Okafor", color: Color(hex: 0x8E5BD6))
-    static let leo = SocialPerson(name: "Leo Martins", color: Color(hex: 0xC94F6D))
-    static let ava = SocialPerson(name: "Ava Kim", color: Color(hex: 0x3A9BB5))
+    static let maya = SocialPerson(name: "Maya Chen", color: ProfileColor.of("Maya Chen").color)
+    static let jordan = SocialPerson(name: "Jordan Reyes", color: ProfileColor.of("Jordan Reyes").color)
+    static let priya = SocialPerson(name: "Priya Patel", color: ProfileColor.of("Priya Patel").color)
+    static let sam = SocialPerson(name: "Sam Okafor", color: ProfileColor.of("Sam Okafor").color)
+    static let leo = SocialPerson(name: "Leo Martins", color: ProfileColor.of("Leo Martins").color)
+    static let ava = SocialPerson(name: "Ava Kim", color: ProfileColor.of("Ava Kim").color)
 
     static let birds = SocialSong(title: "Birds of a Feather", artist: "Billie Eilish", colors: [Color(hex: 0x1D4E89), Color(hex: 0x9CC3E6)])
     static let notLikeUs = SocialSong(title: "Not Like Us", artist: "Kendrick Lamar", colors: [Color(hex: 0xECECEC), Color(hex: 0x111111)])
