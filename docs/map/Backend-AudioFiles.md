@@ -180,7 +180,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
 - PreviewRefused: `Core/Playback/PlayedSource.swift:51`
-- SearchError: `Backend/Search/SearchProvider.swift:175`
+- SearchError: `Backend/Search/SearchProvider.swift:176`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
 - StallError: `Core/Playback/StallWatch.swift:41`
 
@@ -268,7 +268,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricFileRead: `Backend/Lyrics/LyricFileRead.swift:9`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:45`
 - SoundCloudSession: `Backend/Import/WebSessionImport/SoundCloudSession.swift:57`
-- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:42`
+- SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:69`
 - StoreDisk: `Backend/Store/StoreDisk.swift:20`
 - TidalSession: `Backend/Import/WebSessionImport/TidalSession.swift:38`
 - WebSessionImport: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:122`

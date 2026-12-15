@@ -464,13 +464,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook.Limits: `Debug/ScreenPictureBook.swift:15`
 - ScreenPictureBook.Picture: `Debug/ScreenPictureBook.swift:20`
 
-### cancel (8 types)
+### cancel (9 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
 - AlbumDrawClock: `Views/Album/AlbumDrawClock.swift:30`
 - Debounce: `Core/Work/Debounce.swift:31`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:98`
 - KeyboardPeek: `Views/Search/PullDownToOpen.swift:241`
+- LibraryImporter: `Backend/Import/LibraryImporter.swift:76`
 - LyricVideoRenderer.CancellationHandle: `Backend/Artwork/LyricVideoRenderer.swift:700`
 - LyricVideoStore: `Backend/Artwork/LyricVideoStore.swift:468`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:630`

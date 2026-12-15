@@ -9,11 +9,14 @@ struct ExportifyImportSheet: View {
     @State private var handle = WebViewHandle()
     @State private var reading: String?
     @State private var lastToken: String?
+    @State private var checkingToken = false
+    @State private var nextToken: String?
 
-    private func finish(_ lists: [ImportedList]?) {
+    private func finish(_ lists: [ImportedList]?, why: Notice? = nil) {
+        checkingToken = false
         guard let lists else {
             reading = nil
-            Toast.show("Couldn't read your library. Close this and try the export file instead.")
+            Toast.show(why ?? site.readFailed)
             return
         }
         dismiss()
@@ -22,22 +25,35 @@ struct ExportifyImportSheet: View {
 
     private func readSpotify(_ token: String) {
         guard site == .spotify || site == .tidal, reading == nil, token != lastToken else { return }
+        guard !checkingToken else {
+            nextToken = token
+            return
+        }
         lastToken = token
+        checkingToken = true
         Task {
             if site == .tidal {
                 switch await TidalSession.read(token: token, progress: { reading = $0 }) {
-                case .anonymous: reading = nil
+                case .anonymous: checkNext()
                 case .failed: finish(nil)
                 case .lists(let lists): finish(lists)
                 }
                 return
             }
             switch await SpotifySession.read(token: token, progress: { reading = $0 }) {
-            case .anonymous: reading = nil
-            case .failed: finish(nil)
+            case .anonymous: checkNext()
+            case .failed(let why): finish(nil, why: why)
             case .lists(let lists): finish(lists)
             }
         }
+    }
+
+    private func checkNext() {
+        reading = nil
+        checkingToken = false
+        guard let token = nextToken else { return }
+        nextToken = nil
+        readSpotify(token)
     }
 
     private func readSoundCloud(_ auth: String, _ client: String) {

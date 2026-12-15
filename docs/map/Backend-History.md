@@ -590,7 +590,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### download (6 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:59`
-- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:170`, `Views/Settings/ExportifyImportView.swift:189`
+- ExportifyWebView.Catcher: `Views/Settings/ExportifyImportView.swift:186`, `Views/Settings/ExportifyImportView.swift:205`
 - OfflineDownloadManager: `Backend/Library/OfflineDownloadManager.swift:318`
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - RoadPacks: `Backend/History/RoadPacks.swift:72`
@@ -1030,7 +1030,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CreateService: `Backend/Create/CreateService.swift:93`
 - HistoryStore: `Backend/History/HistoryStore.swift:563`
-- SearchHTTP: `Backend/Search/SearchProvider.swift:205`
+- SearchHTTP: `Backend/Search/SearchProvider.swift:207`
 - TidalLibrary: `Core/Import/WebSession/TidalLibrary.swift:20`
 
 ### sessions (5 types)
