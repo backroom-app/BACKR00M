@@ -5,10 +5,12 @@ check=scripts/tests/listener-facing-error/adopters.py
 app=Backroom
 fail=0
 python3 $check $app || fail=1
-mkdir -p $tmpdir/good/Core/Playback $tmpdir/good/Backend/Playback
-cp $app/Core/Playback/PlainReason.swift $tmpdir/good/Core/Playback/
-cp $app/Backend/Playback/PlaybackCoordinator.swift $tmpdir/good/Backend/Playback/
-python3 $check $tmpdir/good > /dev/null || { print "FAIL: the two real files alone pass"; fail=1 }
+mkdir -p $tmpdir/good/Core/Playback $tmpdir/good/Backend/Playback $tmpdir/good/Backend/Modules
+for f in Core/Playback/PlainReason.swift Core/Playback/PlayedSource.swift Core/Playback/StallWatch.swift \
+  Backend/Playback/PlaybackCoordinator.swift Backend/Playback/PlayedSources.swift Backend/Modules/ModuleEngine.swift; do
+  cp $app/$f $tmpdir/good/$f
+done
+python3 $check $tmpdir/good > /dev/null || { print "FAIL: the real adopters alone pass"; fail=1 }
 for name planted in \
   extension 'extension URLError: ListenerFacingError {}' \
   struct 'struct UploadError: Error, ListenerFacingError { let words: String }' \
