@@ -533,7 +533,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:113`
 - ArtistPageLink: `Backend/Search/SearchService.swift:861`
 - ArtistPhotos: `Backend/Search/ArtistPhotos.swift:20`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:38`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:40`
 - BackdropTextures: `Views/NowPlaying/AppleBackdropView.swift:14`
 - ImageStore: `Backend/Artwork/ImageStore.swift:142`
 - SocialSongFind.Shelf: `Core/Create/SocialSongFind.swift:13`
@@ -564,7 +564,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
 - SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -608,7 +608,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
 - SongComments: `Views/NowPlaying/SongComments.swift:291`
 
-### detail (11 types)
+### detail (12 types)
 
 - ActivityItem: `Backend/Support/WorkActivity.swift:35`
 - ActivityRow: `Backend/Support/WorkActivity.swift:206`
@@ -620,7 +620,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - OperationText: `Core/History/OperationText.swift:91`
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:10`
 - SocialSign: `Views/Social/SocialSample.swift:89`
-- StatsRow: `Views/Shared/StatsLook.swift:64`
+- StatsRow: `Views/Shared/StatsLook.swift:66`
+- WeeklyRecapData.Sign: `Core/Stats/WeeklyRecapData.swift:25`
 
 ### device (2 types)
 
@@ -657,13 +658,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SoundCloudLibrary.PlaylistObject: `Core/Import/WebSession/SoundCloudLibrary.swift:21`
 - ZIPDirectory: `Core/Library/ZIPDirectory.swift:24`
 
-### failed (7 types)
+### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
 - CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
+- SchoolFinder: `Views/Social/SocialSchoolSearch.swift:8`
 - SessionPlaceSteps: `Core/History/SessionPlaceSteps.swift:93`
 - TrackerLinks.Saved: `Backend/Tracker/TrackerLinks.swift:7`
 
@@ -732,7 +734,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialIcon: `Views/Social/SocialProfile.swift:25`
 - SocialIconButton: `Views/Social/SocialProfile.swift:38`
 - SongSwipeAdd: `Views/Shared/ToolbarChrome.swift:56`
-- StatsRow: `Views/Shared/StatsLook.swift:62`
+- StatsRow: `Views/Shared/StatsLook.swift:64`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
 - UIImage: `Views/Shared/HandIcons.swift:96`, `Views/Shared/HandIcons.swift:101`
@@ -763,7 +765,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### keep (8 types)
 
-- Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
+- Covers: `Backend/Artwork/Covers.swift:184`, `Backend/Artwork/Covers.swift:192`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
@@ -772,7 +774,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SilenceScans: `Backend/AudioFiles/SilenceScans.swift:45`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:26`
 
-### kind (16 types)
+### kind (17 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -784,6 +786,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
@@ -908,7 +911,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:14`
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:6`
 - CatalogRegroup.PlayableEraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:22`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:192`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:182`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:26`
 - ModuleEngine: `Backend/Modules/ModuleEngine.swift:41`
 - SchoolFinder: `Views/Social/SocialSchoolSearch.swift:7`
@@ -977,12 +980,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomCodeImage: `Views/Social/SocialProfileCode.swift:123`
 - BackroomCodeSheetBody: `Views/Social/SocialProfileCode.swift:101`
-- StatsShareBar: `Views/Shared/StatsLook.swift:105`
+- StatsShareBar: `Views/Shared/StatsLook.swift:107`
 - StorageBreakdown.Row: `Backend/Support/StorageBreakdown.swift:30`
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -997,7 +1000,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -1049,7 +1052,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
-- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:253`
+- RowDownloadMark: `Views/Album/AlbumRowDownloads.swift:254`
 - SocialFriends.Friendship: `Backend/Create/SocialFriends.swift:44`
 
 ### subject (6 types)
@@ -1092,7 +1095,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### token (2 types)
 
 - PushDevices: `Backend/Support/PushDevices.swift:7`
-- SongCommentFocus: `Views/NowPlaying/SongComments.swift:63`
+- SongCommentFocus: `Views/NowPlaying/SongComments.swift:72`
 
 ### total (5 types)
 

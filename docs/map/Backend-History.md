@@ -1,10 +1,10 @@
 # Backend-History
 
-Folder `Backroom/Backend/History`: 11 files, 20 types, 144 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/History`: 11 files, 20 types, 145 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-History (51), Backend-SavedData (7), Core-Shared (6), Core-Stats (5), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Views-Shared (1).
+Uses types from: Core-History (51), Backend-SavedData (7), Core-Shared (6), Core-Stats (6), Backend-Library (4), Backend-Work (4), Core-Library (4), Backend-Store (3), Backend-Playback (2), Backend-Settings (2), Backend-State (2), Core-Models (2), Backend-Artwork (1), Views-Shared (1).
 
-Its types are used from: Views-History (14), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
+Its types are used from: Views-History (14), Views-Social (2), Views-Stats (2), Backend-Library (1), Backend-Playback (1), Backend-State (1), Views-NowPlaying (1), Views-Settings (1).
 
 ## Files
 
@@ -222,9 +222,9 @@ Uses: ModSettings, PlaceLookup, SavedFile
 
 Declared: `Backend/History/PlayHistory.swift:7`
 
-Used by 5 files: `Backend/State/LibraryStateLists.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 7 files: `Backend/State/LibraryStateLists.swift` 1, `Views/History/HistorySessionPlays.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/NowPlaying/NativeNowPlaying.swift` 1, `Views/Social/SocialInbox.swift` 1, `Views/Social/SocialRecapReveal.swift` 1, `Views/Stats/RadioView.swift` 1
 
-Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, Work
+Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, PlaySessions.Listing, PlayStats, SessionArtists, SessionHeader, StatsDaily, StatsWindow, WeeklyRecapData, Work
 
 - `static let shared` (Backend/History/PlayHistory.swift:8)
 - `private(set) var playsVersion` (Backend/History/PlayHistory.swift:10)
@@ -234,9 +234,10 @@ Uses: Covers, HistoryStore, PlayHistoryEntry, PlayHistoryStore, PlaySessions, Pl
 - `func clearRecentPlays()` (Backend/History/PlayHistory.swift:35)
 - `func albumPlays() -> [String: Int]` (Backend/History/PlayHistory.swift:39)
 - `func playStats(_ window: StatsWindow) async -> PlayStats` (Backend/History/PlayHistory.swift:50)
-- `func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry>` (Backend/History/PlayHistory.swift:59)
-- `func artistNames() async -> [String]` (Backend/History/PlayHistory.swift:65)
-- `func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)]` (Backend/History/PlayHistory.swift:71)
+- `func weeklyRecap(_ week: DateInterval) async -> WeeklyRecapData?` (Backend/History/PlayHistory.swift:59)
+- `func sessions(_ key: PlaySessions.Key) async -> PlaySessions.Listing<PlayHistoryEntry>` (Backend/History/PlayHistory.swift:65)
+- `func artistNames() async -> [String]` (Backend/History/PlayHistory.swift:71)
+- `func artists(in session: SessionHeader) async -> [(name: String, seconds: TimeInterval)]` (Backend/History/PlayHistory.swift:77)
 
 ### PlaylistDiff (struct)
 
@@ -377,25 +378,27 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### artistNames (2 types)
 
-- PlayHistory: `Backend/History/PlayHistory.swift:65`
+- PlayHistory: `Backend/History/PlayHistory.swift:71`
 - SessionFilters: `Views/History/SessionsHeader.swift:6`
 
-### artists (14 types)
+### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1800`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1809`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
-- PlayHistory: `Backend/History/PlayHistory.swift:71`
+- PlayHistory: `Backend/History/PlayHistory.swift:77`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
 - SocialRecap: `Views/Social/SocialSample.swift:98`
+- SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:162`
 - SocialSample: `Views/Social/SocialSample.swift:221`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
+- WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
 ### at (14 types)
 
@@ -449,7 +452,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SettingRow: `Views/Settings/SettingRow.swift:6`
 - SheetBottomStack: `Views/Shared/SheetHeights.swift:72`
 - SwipePager: `Views/Shared/SwipePager.swift:28`
-- TileGridView: `Views/Shared/StatsLook.swift:145`
+- TileGridView: `Views/Shared/StatsLook.swift:147`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
 ### days (4 types)
@@ -530,14 +533,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### items (20 types)
 
-- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:331`
+- AddToPlaylistSheet: `Views/Library/PlaylistsView.swift:327`
 - AppleSearchRanking.Snapshot: `Backend/Search/AppleSearchRanking.swift:54`
 - ChangeCover: `Views/History/LibraryChangesView.swift:400`
 - DeezerProfile.Page: `Core/Import/ImportBatch.swift:32`
 - EraActionRow: `Views/Album/AlbumActionRow.swift:50`
 - HistoryStore: `Backend/History/HistoryStore.swift:370`
 - LibraryLedger.Recorded: `Backend/History/LibraryLedger.swift:9`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:261`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:257`
 - OfflineDownloadManager.PendingBatch: `Backend/Library/OfflineDownloadManager.swift:537`
 - PickListPopover: `Views/Shared/ArrowPopover.swift:43`
 - PlaylistState: `Core/History/HistoryModels.swift:9`
@@ -566,7 +569,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -690,13 +693,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryStore: `Backend/History/HistoryStore.swift:343`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:169`
 
-### record (6 types)
+### record (7 types)
 
 - CleanLibrary: `Backend/Clean/CleanLibrary.swift:44`
 - FlightRecorder: `Debug/LaunchHooks.swift:528`
 - HistoryStore: `Backend/History/HistoryStore.swift:211`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:188`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:94`
+- PlayedSources: `Backend/Playback/PlayedSources.swift:13`
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:89`
 
 ### remove (15 types)
@@ -813,7 +817,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sessions (5 types)
 
 - HistoryStore: `Backend/History/HistoryStore.swift:32`
-- PlayHistory: `Backend/History/PlayHistory.swift:59`
+- PlayHistory: `Backend/History/PlayHistory.swift:65`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:24`
 - PlaySessions.Listing: `Core/History/PlaySessions.swift:33`
 - SessionIndex: `Core/History/ListeningSession.swift:84`

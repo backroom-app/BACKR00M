@@ -1,14 +1,15 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 6 files, 13 types, 91 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 94 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (22), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
 - `Core/Artwork/ArtworkLimits.swift`: ArtworkLimits, ArtworkLimits (extension), ArtworkLimits.MotionLeft, ArtworkLimits.MotionReads, ArtworkLimits.MotionShown
+- `Core/Artwork/DiscCover.swift`: DiscCover, DiscCover.Track
 - `Core/Artwork/FolderTrim.swift`: FolderTrim, FolderTrim.Entry
 - `Core/Artwork/PictureAddress.swift`: PictureAddress
 - `Core/Artwork/RegistryPrune.swift`: RegistryPrune
@@ -105,6 +106,23 @@ Uses: ArtworkLimits.MotionLeft, ArtworkLimits.MotionReads, BoundedIntake
 - `init(albumID: String)` (Core/Artwork/ArtworkLimits.swift:51)
 - `func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool` (Core/Artwork/ArtworkLimits.swift:55)
 - `mutating func add(album: String?, address: String?, storeID: String?)` (Core/Artwork/ArtworkLimits.swift:61)
+
+### DiscCover (enum)
+
+Declared: `Core/Artwork/DiscCover.swift:3`
+
+Used by 1 files: `Backend/Artwork/Covers.swift` 2
+
+- `static func ownsCover(disc: Int, tracks: [Track]) -> Bool` (Core/Artwork/DiscCover.swift:9)
+
+### DiscCover.Track (struct)
+
+Declared: `Core/Artwork/DiscCover.swift:4`
+
+Used by: not traced (another type has the same name).
+
+- `let disc: Int` (Core/Artwork/DiscCover.swift:5)
+- `let cover: String?` (Core/Artwork/DiscCover.swift:6)
 
 ### FolderTrim (enum)
 
@@ -255,7 +273,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### art (4 types)
 
-- GridTile: `Views/Shared/StatsLook.swift:159`
+- GridTile: `Views/Shared/StatsLook.swift:161`
 - PictureCard: `Views/Shared/ArtworkView.swift:71`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:56`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:11`
@@ -287,6 +305,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind: `Core/Create/SocialSongFind.swift:63`
 - SongCover.Facts: `Core/Artwork/SongCover.swift:41`
 
+### cover (8 types)
+
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
+- PlaySessions: `Core/History/PlaySessions.swift:108`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:256`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:219`
+- SongShown: `Core/SongState/SongState.swift:39`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
+
 ### date (3 types)
 
 - CommentAge: `Core/Comments/CommentWire.swift:197`
@@ -299,6 +328,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongCover.Shown: `Core/Artwork/SongCover.swift:12`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:143`
 
+### disc (5 types)
+
+- ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
+- SongShown: `Core/SongState/SongState.swift:38`
+
 ### file (7 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:69`
@@ -308,6 +345,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryFirstScreen: `Backend/Library/LibraryFirstScreen.swift:64`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:15`
 - SongDownload: `Backend/Playback/RangedDownload.swift:133`
+
+### first (2 types)
+
+- SentKeys: `Core/Models/SocialReport.swift:62`
+- SizePick: `Core/Artwork/SizePick.swift:11`
 
 ### fits (2 types)
 
@@ -341,9 +383,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ImageStore: `Backend/Artwork/ImageStore.swift:150`
 - SizePick: `Core/Artwork/SizePick.swift:7`
 
-### latest (4 types)
+### latest (5 types)
 
 - ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
 - SongCover: `Core/Artwork/SongCover.swift:82`
@@ -371,12 +414,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - Covers: `Backend/Artwork/Covers.swift:35`
 - SongCover: `Core/Artwork/SongCover.swift:92`
 
-### names (6 types)
+### names (7 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
+- InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
@@ -438,16 +482,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureAddress: `Core/Artwork/PictureAddress.swift:4`
 - SearchLead: `Core/Search/SearchLead.swift:13`
 
-### shows (4 types)
+### shows (5 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### size (23 types)
 
-- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
+- ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1153`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
@@ -462,7 +507,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:262`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

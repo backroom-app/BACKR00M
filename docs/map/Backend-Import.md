@@ -214,15 +214,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerSession: `Backend/Import/WebSessionImport/DeezerSession.swift:29`
 - YouTubeMusicSession: `Backend/Import/WebSessionImport/YouTubeMusicSession.swift:158`
 
-### isSignedIn (2 types)
+### isSignedIn (3 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:11`
 - CreateService: `Backend/Create/CreateService.swift:165`
 - SpotifySession: `Backend/Import/WebSessionImport/SpotifySession.swift:23`
 
 ### lists (3 types)
 
 - ImportCapture: `Core/Import/ImportCapture.swift:20`
-- LibraryImportFile: `Core/Import/LibraryImportFile.swift:155`
+- LibraryImportFile: `Core/Import/LibraryImportFile.swift:145`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:9`
 
 ### load (17 types)
@@ -230,7 +231,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumBackdropBlur: `Views/Album/AlbumBackdrop.swift:163`
 - ArtistLogo: `Backend/Search/SearchProvider.swift:132`
 - AudioEnvelope: `Backend/Playback/AudioEnvelope.swift:29`
-- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:42`
+- AudioSpecs: `Backend/AudioFiles/AudioSpecs.swift:44`
 - AvatarPicture: `Views/Shared/AvatarImage.swift:60`
 - Covers: `Backend/Artwork/Covers.swift:58`
 - HistoryChunks: `Backend/History/HistoryChunks.swift:18`, `Backend/History/HistoryChunks.swift:34`
@@ -240,7 +241,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SongComments: `Views/NowPlaying/SongComments.swift:136`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -266,8 +267,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - BackroomLink: `Core/Create/BackroomLink.swift:11`
 - DeezerClient: `Backend/Import/DeezerClient.swift:7`
-- SocialProfilePage: `Views/Social/SocialProfile.swift:442`
-- SocialSample: `Views/Social/SocialSample.swift:183`
+- SocialProfilePage: `Views/Social/SocialProfile.swift:458`
+- SocialSample: `Views/Social/SocialSample.swift:202`
 
 ### read (16 types)
 
@@ -293,13 +294,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageActivity: `Views/Album/AlbumPageHost.swift:13`
 - LibraryImporter: `Backend/Import/LibraryImporter.swift:56`
 - MusicFolderWatch: `Backend/Library/MusicFolderWatch.swift:10`
-- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1210`
+- PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:1263`
 
 ### run (13 types)
 
 - AMRFileListDump: `App/BackroomApp.swift:308`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
 - CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`

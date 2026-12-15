@@ -68,13 +68,13 @@ Uses: PageSwipeStart, ReorderLock, TouchLog, TrailingSwipeMarker, TrailingSwipeM
 
 ### RadioView (struct)
 
-Declared: `Views/Stats/RadioView.swift:60`
+Declared: `Views/Stats/RadioView.swift:56`
 
 Used by 1 files: `App/ContentView.swift` 1
 
 Uses: AddToPlaylist, AlbumStats, AppRouter, ArtistPageView, ArtistPhotoView, ArtistStats, ArtworkGridTile, ArtworkView, BackendSettingsView, Design, Design.Control, Design.Space, Design.Stats, Design.TextSize, HistoryJump, HistorySessionPlays, HistoryStore, LastFMClient, LibraryChangesView, LibraryState, LocalAlbum, LocalAlbumView, MediaItem, ModSettings, NativeDotsMenu, NotCountedMark, Notice, PageSwipeHaptic, PageSwipeState, PageTitleSwipe, PlayHistory, PlayHistoryEntry, SafeLog, SettingsTopBarButton, ShareKit, ShareText, SlidingPageTitle, SongStats, StartPlayback, StatNumberRow, StatsChromeState, StatsDay, StatsGraphKind, StatsGraphView, StatsPageDots, StatsSummary, StatsSwipeTip, StatsWindow, TileGrid, TileGridView, TopBarButton, TouchLog, TrailingSwipeMarker.View
 
-- `var body: some View` (Views/Stats/RadioView.swift:180)
+- `var body: some View` (Views/Stats/RadioView.swift:174)
 
 ### StatsChromeState (class)
 
@@ -102,7 +102,7 @@ Cases: overview, artists, albums, songs
 
 Declared: `Views/Stats/StatsGraph.swift:7`
 
-Used by 1 files: `Views/Stats/RadioView.swift` 2
+Used by 1 files: `Views/Stats/RadioView.swift` 1
 
 Uses: ArtistPhotoView, ArtworkView, Design, Design.Space, Design.Stats, Design.TextSize, PictureCardLook, PictureCardShape, ReorderLock, StatsDay, StatsGraphHold, StatsGraphKind, StatsLook, StatsRanked, StatsWindow, TopBarSize, TrailingSwipeMarker.View
 
@@ -165,7 +165,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictureBook: `Debug/ScreenPictureBook.swift:107`
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
-- ShowAllButton: `Views/History/HistoryPieces.swift:68`
+- ShowAllButton: `Views/History/HistoryPieces.swift:71`
 - SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
@@ -211,7 +211,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:7`
 - TourController: `Views/Onboarding/Tour.swift:97`
 
-### kind (16 types)
+### kind (17 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -223,6 +223,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
+- PlayedSource: `Core/Playback/PlayedSource.swift:13`
 - PlaylistHistoryChange: `Core/History/PlaylistHistoryChange.swift:5`
 - PlaylistHistoryModel.VersionLine: `Core/History/PlaylistHistoryModel.swift:8`
 - SearchSwipeModel: `Core/Search/SearchSwipeModel.swift:10`
