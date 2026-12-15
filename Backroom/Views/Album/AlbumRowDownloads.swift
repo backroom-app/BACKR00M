@@ -3,7 +3,7 @@ import SwiftUI
 @MainActor
 enum AlbumRowDownload {
     static func statuses(_ songs: [Song]) -> [TrackDownloadStatus] {
-        LibraryState.shared.shown(songs.compactMap(\.item)).map(\.download)
+        AlbumDownloads.statuses(songs.compactMap(\.item))
     }
 }
 
