@@ -140,7 +140,7 @@ private struct TrackInfoBody: View {
                     if let year = track.year {
                         LabeledContent("Year", value: String(year))
                     }
-                    LabeledContent("Source", value: track.sourceLabel)
+                    LabeledContent("Source", value: specs.source ?? track.sourceLabel)
                 }
             }
 
