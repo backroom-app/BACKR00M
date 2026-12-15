@@ -217,6 +217,7 @@ scripts/tests/one-sliding-title.test.sh
 scripts/tests/one-enclosing-scroll.test.sh
 scripts/tests/no-build-wait-loops.test.sh
 scripts/tests/tests-own-temp.test.sh
+scripts/tests/split-check.test.sh
 scripts/mcui-no-placeholder-fields.sh
 scripts/tests/mcui-no-placeholder-fields.test.sh
 scripts/tests/tdd-check.test.sh
