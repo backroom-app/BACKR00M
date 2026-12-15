@@ -701,7 +701,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### recap (8 types)
 
 - PastRecapRow: `Backend/Create/CreateService.swift:874`
-- PictureCardLook: `Views/Shared/PictureCardLooks.swift:37`
+- PictureCardLook: `Views/Shared/PictureCardLooks.swift:40`
 - SocialRecapAlbum: `Views/Social/SocialRecapReveal.swift:77`
 - SocialRecapCard: `Views/Social/SocialInbox.swift:208`
 - SocialRecapPodium: `Views/Social/SocialRecapReveal.swift:135`

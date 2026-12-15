@@ -817,9 +817,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryPinList: `Core/Library/LibraryPinList.swift:45`
 - LibraryPins: `Views/Library/LibraryPins.swift:19`
 
-### color (7 types)
+### color (8 types)
 
 - AlbumRowRule: `Views/Album/AlbumLight.swift:90`
+- CoverTint: `Views/Shared/PictureCardLooks.swift:60`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:299`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:16`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:30`
