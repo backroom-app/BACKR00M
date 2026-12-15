@@ -20,14 +20,26 @@ struct SocialReport: Codable, Hashable, Sendable, Identifiable {
     let reason: Reason
     let at: Date
     var sent = false
+    var title: String?
+    var artist: String?
 
-    init(person: String, subject: String, reason: Reason, at: Date) {
+    init(person: String, subject: String, reason: Reason, at: Date, title: String? = nil, artist: String? = nil) {
         id = SocialReports.key(person: person, subject: subject)
         self.person = person
         self.subject = subject
         self.reason = reason
         self.at = at
+        self.title = title
+        self.artist = artist
     }
+}
+
+struct SocialReportCall: Equatable, Sendable {
+    let key: String
+    let person: String
+    let reason: String
+    let title: String?
+    let artist: String?
 }
 
 enum SocialReports {
@@ -41,6 +53,23 @@ enum SocialReports {
 
     static func hides(person: String, in list: [SocialReport]) -> Bool {
         list.contains { $0.person == person }
+    }
+
+    static let songTextLimit = 300
+
+    static func call(for report: SocialReport) -> SocialReportCall? {
+        guard UUID(uuidString: report.person) != nil else { return nil }
+        let title = songText(report.title)
+        let artist = songText(report.artist)
+        let song = title != nil && artist != nil
+        return SocialReportCall(key: Hashing.sha256Hex(report.id), person: report.person,
+                                reason: report.reason.rawValue,
+                                title: song ? title : nil, artist: song ? artist : nil)
+    }
+
+    private static func songText(_ text: String?) -> String? {
+        guard let text = text?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
+        return String(String.UnicodeScalarView(text.unicodeScalars.prefix(songTextLimit)))
     }
 
     static func unsent(_ list: [SocialReport]) -> [SocialReport] {

@@ -430,10 +430,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SpotifySettings: `Backend/Search/SpotifySettings.swift:8`
 - SpotifySettings.Keys: `Backend/Search/SpotifySettings.swift:38`
 
-### close (6 types)
+### close (7 types)
 
 - AlbumPageCloser: `Views/Album/AlbumPageLink.swift:4`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:25`
+- PresentedSheets: `Views/Shared/PresentedSheets.swift:5`
 - SearchView: `Views/Search/SearchView.swift:46`
 - SessionTracker: `Core/History/ListeningSession.swift:177`
 - SocialInboxState: `Views/Social/SocialView.swift:24`
@@ -570,7 +571,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MusicVideoScreen: `Views/NowPlaying/MusicVideoScreen.swift:11`
 - PagerGate: `Views/Shared/SwipePager.swift:15`
 - SocialInboxState: `Views/Social/SocialView.swift:7`
-- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:219`
+- SocialLinkOpener: `Views/Social/SocialProfileCode.swift:218`
 - SocialPush: `Views/Social/SocialView.swift:101`
 - SocialRoute: `Views/Social/SocialView.swift:121`
 
@@ -694,7 +695,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

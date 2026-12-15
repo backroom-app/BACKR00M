@@ -169,7 +169,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 - LRUCache: `Core/Shared/LRUCache.swift:25`
-- SentKeys: `Core/Models/SocialReport.swift:60`
+- SentKeys: `Core/Models/SocialReport.swift:89`
 
 ### lockScreenLyrics (2 types)
 

@@ -227,7 +227,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -237,6 +237,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -353,10 +355,10 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:484`
+- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:19`
 - SongComments: `Views/NowPlaying/SongComments.swift:316`
 
 ### revert (2 types)

@@ -554,13 +554,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialMoveLabel: `Views/Social/SocialProfile.swift:764`
 - SolidGlassButtonStyle: `Views/Shared/UniversalButton.swift:16`
 
-### message (21 types)
+### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`

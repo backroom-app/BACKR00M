@@ -4,7 +4,7 @@ Folder `Backroom/Core/Comments`: 4 files, 33 types, 132 members (not private). W
 
 Uses types from: Core-Models (2).
 
-Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Views-Social (2).
+Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Views-Social (2), Core-Models (1).
 
 ## Files
 
@@ -19,7 +19,7 @@ Its types are used from: Views-NowPlaying (13), Backend-Comments (12), Views-Soc
 
 Declared: `Core/Comments/CommentWire.swift:188`
 
-Used by 1 files: `Views/NowPlaying/SongComments.swift` 2
+Used by 2 files: `Core/Models/InboxNotices.swift` 1, `Views/NowPlaying/SongComments.swift` 2
 
 Uses: CommentMarkerRow, CommentNames, CommentOutbox, CommentReplyRow, CommentRow, CommentSendOutcome, CommentSort, CommentSource, CommentTimeProblem, CommentTimeRule, MediaItem, PendingComment, PendingComment.NewSong, ResolvedSong
 
@@ -502,12 +502,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentMarkerRow: `Core/Comments/CommentWire.swift:166`
 - CommentNotice: `Core/Comments/CommentNotice.swift:12`
 
-### createdAt (5 types)
+### createdAt (6 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:19`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:7`
 
 ### date (3 types)
@@ -595,7 +596,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentSource: `Core/Comments/CommentWire.swift:7`
 - SavedFileFormat: `Backend/SavedData/SavedFile.swift:10`, `Backend/SavedData/SavedFile.swift:17`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -605,6 +606,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -618,7 +621,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### lengthMs (5 types)
 
-- CleanMapRow: `Backend/Create/CreateService.swift:828`
+- CleanMapRow: `Backend/Create/CreateService.swift:857`
 - CommentRecording: `Core/Comments/CommentVersions.swift:6`
 - CommentVersion: `Core/Comments/CommentVersions.swift:20`
 - PendingComment.NewSong: `Core/Comments/CommentWire.swift:218`
@@ -708,7 +711,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:19`
 - InboxGroup: `Core/Models/InboxGroups.swift:23`
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:257`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:251`
 
 ### outcome (5 types)
 
@@ -750,7 +753,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtworkCache: `Backend/Artwork/ArtworkCache.swift:39`
 - CommentMatchMemory: `Core/Comments/CommentMatch.swift:66`
-- CreateService: `Backend/Create/CreateService.swift:267`
+- CreateService: `Backend/Create/CreateService.swift:268`
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:128`
 - Lantern: `Backend/Support/Lantern+Device.swift:209`
 - LibraryWriter: `Backend/State/LibraryState.swift:74`
@@ -761,10 +764,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentRow: `Core/Comments/CommentWire.swift:86`
 - SongComment: `Views/NowPlaying/SongComments.swift:17`
 
-### seen (2 types)
+### seen (3 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:21`
 - CommentsService: `Backend/Comments/CommentsService.swift:66`
+- InboxNotice: `Core/Models/InboxNotices.swift:43`
 
 ### shownName (2 types)
 
@@ -806,6 +810,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
+### songArtist (3 types)
+
+- CommentNotice: `Core/Comments/CommentNotice.swift:15`
+- InboxNotice: `Core/Models/InboxNotices.swift:46`
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:8`
+
 ### songID (5 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:31`
@@ -814,10 +824,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - PendingComment: `Core/Comments/CommentWire.swift:206`
 - ResolvedSong: `Core/Comments/CommentWire.swift:141`
 
-### songTitle (2 types)
+### songTitle (4 types)
 
 - ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
 - CommentNotice: `Core/Comments/CommentNotice.swift:14`
+- InboxNotice: `Core/Models/InboxNotices.swift:45`
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`
 
 ### sources (2 types)
 
@@ -853,6 +865,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PendingComment: `Core/Comments/CommentWire.swift:213`
 - StallWatch: `Core/Playback/StallWatch.swift:16`
+
+### verb (2 types)
+
+- CommentNoticeText: `Core/Comments/CommentNotice.swift:40`
+- InboxNotices: `Core/Models/InboxNotices.swift:111`
 
 ### versions (12 types)
 

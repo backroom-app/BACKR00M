@@ -961,12 +961,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaylistBook: `Core/Library/PlaylistBook.swift:20`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:40`
 
-### createdAt (5 types)
+### createdAt (6 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:20`
 - CommentReplyRow: `Core/Comments/CommentWire.swift:124`
 - CommentRow: `Core/Comments/CommentWire.swift:91`
 - DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:19`
 - UserPlaylist: `Core/Library/UserPlaylist.swift:7`
 
 ### data (5 types)
@@ -1183,9 +1184,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 - LRUCache: `Core/Shared/LRUCache.swift:25`
-- SentKeys: `Core/Models/SocialReport.swift:60`
+- SentKeys: `Core/Models/SocialReport.swift:89`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -1195,6 +1196,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -1244,13 +1247,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LibraryWriter: `Backend/State/LibraryState.swift:72`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:21`
 
-### message (21 types)
+### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
@@ -1452,7 +1456,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -1607,10 +1611,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoritesStore: `Backend/Library/FavoritesStore.swift:26`
 - LibraryLists: `Core/Library/LibraryLists.swift:27`
 
-### songTitle (2 types)
+### songTitle (4 types)
 
 - ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
 - CommentNotice: `Core/Comments/CommentNotice.swift:14`
+- InboxNotice: `Core/Models/InboxNotices.swift:45`
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`
 
 ### sort (2 types)
 
@@ -1663,7 +1669,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`

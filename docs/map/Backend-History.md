@@ -400,10 +400,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
 
-### at (14 types)
+### at (15 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
+- InboxNotice: `Core/Models/InboxNotices.swift:42`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -455,8 +456,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - TileGridView: `Views/Shared/StatsLook.swift:147`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
-### days (4 types)
+### days (5 types)
 
+- InboxNotices: `Core/Models/InboxNotices.swift:84`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
 - StatsDaily: `Backend/History/StatsDaily.swift:20`
@@ -601,13 +603,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
 - SettingsSearch: `Views/Settings/BackendSettingsView.swift:521`
 
-### message (21 types)
+### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
 - CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
 - LongPressTip: `Views/Onboarding/Tips.swift:79`
 - LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
 - LyricsAttachTip: `Views/Onboarding/Tips.swift:72`

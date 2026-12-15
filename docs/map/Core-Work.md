@@ -75,6 +75,11 @@ Used by 1 files: `Backend/Work/Waits.swift` 1
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
+### call (2 types)
+
+- Debounce: `Core/Work/Debounce.swift:17`
+- SocialReports: `Core/Models/SocialReport.swift:60`
+
 ### cancel (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:49`
@@ -127,7 +132,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### run (13 types)
 
-- AMRFileListDump: `App/BackroomApp.swift:308`
+- AMRFileListDump: `App/BackroomApp.swift:305`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
 - CleanBook: `Core/Clean/CleanRun.swift:40`

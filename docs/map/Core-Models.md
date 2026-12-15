@@ -1,17 +1,20 @@
 # Core-Models
 
-Folder `Backroom/Core/Models`: 6 files, 19 types, 126 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Models`: 7 files, 28 types, 162 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Social (17), Backend-Playback (12), Core-Library (10), Views-NowPlaying (10), Views-Album (9), Backend-Library (8), Backend-Search (8), Backend-Artwork (7), Views-Library (7), Views-Search (7), Backend-Lyrics (6), Backend-State (6), Views-History (5), Views-Artist (4), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Create (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Comments (2), Core-Downloads (2), Core-Stats (2), Views-Trackers (2), Vitrine (2), Backend-Comments (1), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
+Uses types from: Core-Comments (1), Core-Shared (1).
+
+Its types are used from: Views-Social (20), Backend-Playback (12), Core-Library (10), Views-NowPlaying (10), Views-Album (9), Backend-Library (8), Backend-Search (8), Backend-Artwork (7), Views-Library (7), Views-Search (7), Backend-Create (6), Backend-Lyrics (6), Backend-State (6), Views-History (5), Views-Artist (4), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Comments (2), Core-Downloads (2), Core-Stats (2), Views-Trackers (2), Vitrine (2), Backend-Comments (1), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
 
 ## Files
 
 - `Core/Models/InboxGroups.swift`: InboxEvent, InboxEvent.Kind, InboxGroup, InboxGroups
+- `Core/Models/InboxNotices.swift`: InboxNotice, InboxNotice.Kind, InboxNoticeDay, InboxNoticeRow, InboxNoticeRow.CodingKeys, InboxNoticeRow.Message, InboxNoticeRow.Message.CodingKeys, InboxNotices
 - `Core/Models/ListeningShare.swift`: ListeningShare
 - `Core/Models/MusicModels.swift`: DefaultFalse, KeyedDecodingContainer (extension), LyricLine, LyricWord, Lyrics, MediaItem, MediaItem (extension), ScrobbleItem, TrackSource
 - `Core/Models/ProfileColor.swift`: ProfileColor
 - `Core/Models/SchoolSearch.swift`: SchoolPlace, SchoolSearch
-- `Core/Models/SocialReport.swift`: SentKeys, SocialReport, SocialReport.Reason, SocialReports
+- `Core/Models/SocialReport.swift`: SentKeys, SocialReport, SocialReport.Reason, SocialReportCall, SocialReports
 
 ## Types
 
@@ -80,6 +83,108 @@ Uses: InboxEvent, InboxGroup
 - `static func grouped(_ events: [InboxEvent]) -> [InboxGroup]` (Core/Models/InboxGroups.swift:29)
 - `static func names(_ first: String, others: Int) -> String` (Core/Models/InboxGroups.swift:45)
 - `static func alerts(before: Int, after: Int) -> Bool` (Core/Models/InboxGroups.swift:53)
+
+### InboxNotice (struct)
+
+Declared: `Core/Models/InboxNotices.swift:32`
+
+Used by 2 files: `Backend/Create/CreateService.swift` 1, `Views/Social/InboxNoticeRows.swift` 2
+
+Uses: CommentAge, InboxNoticeDay, InboxNoticeRow, InboxNoticeRow.Message, InboxNotices
+
+- `let id: Int` (Core/Models/InboxNotices.swift:39)
+- `let kind: Kind` (Core/Models/InboxNotices.swift:40)
+- `let person: String` (Core/Models/InboxNotices.swift:41)
+- `let at: Date` (Core/Models/InboxNotices.swift:42)
+- `let seen: Bool` (Core/Models/InboxNotices.swift:43)
+- `var stamp: String?` (Core/Models/InboxNotices.swift:44)
+- `var songTitle: String?` (Core/Models/InboxNotices.swift:45)
+- `var songArtist: String?` (Core/Models/InboxNotices.swift:46)
+
+### InboxNotice.Kind (enum)
+
+Declared: `Core/Models/InboxNotices.swift:33`
+
+Used by: not traced (another type has the same name).
+
+Uses: CommentAge, InboxNoticeDay, InboxNoticeRow, InboxNoticeRow.Message, InboxNotices
+
+Cases: reaction, friendRequest, friendAccept
+
+### InboxNoticeDay (struct)
+
+Declared: `Core/Models/InboxNotices.swift:49`
+
+Used by: no other file.
+
+Uses: CommentAge, InboxNotice, InboxNoticeRow, InboxNoticeRow.Message, InboxNotices
+
+- `let title: String` (Core/Models/InboxNotices.swift:50)
+- `let notices: [InboxNotice]` (Core/Models/InboxNotices.swift:51)
+- `var id: String` (Core/Models/InboxNotices.swift:52)
+
+### InboxNoticeRow (struct)
+
+Declared: `Core/Models/InboxNotices.swift:3`
+
+Used by 1 files: `Backend/Create/CreateService.swift` 2
+
+Uses: CommentAge, InboxNotice, InboxNoticeDay, InboxNotices
+
+- `let id: Int` (Core/Models/InboxNotices.swift:17)
+- `let kind: String` (Core/Models/InboxNotices.swift:18)
+- `let createdAt: String` (Core/Models/InboxNotices.swift:19)
+- `let seenAt: String?` (Core/Models/InboxNotices.swift:20)
+- `let actorID: String?` (Core/Models/InboxNotices.swift:21)
+- `let message: Message?` (Core/Models/InboxNotices.swift:22)
+
+### InboxNoticeRow.CodingKeys (enum)
+
+Declared: `Core/Models/InboxNotices.swift:24`
+
+Used by: not traced (another type has the same name).
+
+Uses: CommentAge, InboxNotice, InboxNoticeDay, InboxNoticeRow.Message, InboxNotices
+
+Cases: id, kind, message, createdAt, seenAt, actorID
+
+### InboxNoticeRow.Message (struct)
+
+Declared: `Core/Models/InboxNotices.swift:4`
+
+Used by: no other file.
+
+Uses: CommentAge, InboxNotice, InboxNoticeDay, InboxNotices
+
+- `let sender: String` (Core/Models/InboxNotices.swift:5)
+- `let reaction: String?` (Core/Models/InboxNotices.swift:6)
+- `let songTitle: String?` (Core/Models/InboxNotices.swift:7)
+- `let songArtist: String?` (Core/Models/InboxNotices.swift:8)
+
+### InboxNoticeRow.Message.CodingKeys (enum)
+
+Declared: `Core/Models/InboxNotices.swift:10`
+
+Used by: not traced (another type has the same name).
+
+Uses: CommentAge, InboxNotice, InboxNoticeDay, InboxNotices
+
+Cases: sender, reaction, songTitle, songArtist
+
+### InboxNotices (enum)
+
+Declared: `Core/Models/InboxNotices.swift:55`
+
+Used by 2 files: `Backend/Create/CreateService.swift` 2, `Views/Social/InboxNoticeRows.swift` 6
+
+Uses: CommentAge, InboxNotice, InboxNoticeDay, InboxNoticeRow, InboxNoticeRow.Message
+
+- `static func notices(from rows: [InboxNoticeRow]) -> [InboxNotice]` (Core/Models/InboxNotices.swift:56)
+- `static func unseen(_ notices: [InboxNotice]) -> [Int]` (Core/Models/InboxNotices.swift:75)
+- `static func people(_ notices: [InboxNotice]) -> [String]` (Core/Models/InboxNotices.swift:79)
+- `static func days(_ notices: [InboxNotice], now: Date, calendar: Calendar) -> [InboxNoticeDay]` (Core/Models/InboxNotices.swift:84)
+- `static func age(_ at: Date, now: Date, calendar: Calendar) -> String` (Core/Models/InboxNotices.swift:99)
+- `static func verb(_ kind: InboxNotice.Kind) -> String` (Core/Models/InboxNotices.swift:111)
 
 ### ListeningShare (enum)
 
@@ -196,7 +301,7 @@ Uses: Activity, AddressCheck, AlbumDownloads, AlbumEditionKey, AlbumEditions, Al
 
 Declared: `Core/Models/ProfileColor.swift:3`; extended: `Views/Social/SocialSample.swift:9`
 
-Used by 3 files: `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
+Used by 4 files: `Views/Social/InboxNoticeRows.swift` 1, `Views/Social/SocialProfile.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Social/SongShareSheet.swift` 1
 
 Uses: AvatarImage, ImportedSong, InitialPicture, MediaItem, PictureFit, SocialAvatar, SocialChartSong, SocialChatSummary, SocialCover, SocialFriends, SocialFriends.Person, SocialListener, SocialNote, SocialPerson, SocialPlay, SocialProfile, SocialReaction, SocialReactionDay, SocialRecap, SocialRecapArtist, SocialRecapTrack, SocialReference, SocialSample, SocialSchoolArtist, SocialSign, SocialSong, SocialSongFinder, SocialStamp, SocialStampView, StartPlayback, TrailingSwipeMarker.View, WeeklyRecapCard
 
@@ -249,14 +354,14 @@ Uses: DefaultFalse, LyricLine, LyricWord, MediaItem, TrackSource
 
 ### SentKeys (struct)
 
-Declared: `Core/Models/SocialReport.swift:59`
+Declared: `Core/Models/SocialReport.swift:88`
 
 Used by 1 files: `Views/Social/SongShareSheet.swift` 1
 
-Uses: SocialReport, SocialReport.Reason, SocialReports
+Uses: Hashing, SocialReport, SocialReport.Reason, SocialReportCall, SocialReports
 
-- `private(set) var keys: Set<String>` (Core/Models/SocialReport.swift:60)
-- `mutating func first(_ key: String) -> Bool` (Core/Models/SocialReport.swift:62)
+- `private(set) var keys: Set<String>` (Core/Models/SocialReport.swift:89)
+- `mutating func first(_ key: String) -> Bool` (Core/Models/SocialReport.swift:91)
 
 ### SocialReport (struct)
 
@@ -264,7 +369,7 @@ Declared: `Core/Models/SocialReport.swift:3`
 
 Used by 1 files: `Views/Social/SocialReportStore.swift` 7
 
-Uses: SentKeys, SocialReports
+Uses: Hashing, SentKeys, SocialReportCall, SocialReports
 
 - `let id: String` (Core/Models/SocialReport.swift:17)
 - `let person: String` (Core/Models/SocialReport.swift:18)
@@ -272,7 +377,9 @@ Uses: SentKeys, SocialReports
 - `let reason: Reason` (Core/Models/SocialReport.swift:20)
 - `let at: Date` (Core/Models/SocialReport.swift:21)
 - `var sent` (Core/Models/SocialReport.swift:22)
-- `init(person: String, subject: String, reason: Reason, at: Date)` (Core/Models/SocialReport.swift:24)
+- `var title: String?` (Core/Models/SocialReport.swift:23)
+- `var artist: String?` (Core/Models/SocialReport.swift:24)
+- `init(person: String, subject: String, reason: Reason, at: Date, title: String? = nil, artist: String? = nil)` (Core/Models/SocialReport.swift:26)
 
 ### SocialReport.Reason (enum)
 
@@ -280,25 +387,41 @@ Declared: `Core/Models/SocialReport.swift:4`
 
 Used by 1 files: `Views/Social/SocialReportStore.swift` 4
 
-Uses: SentKeys, SocialReports
+Uses: Hashing, SentKeys, SocialReportCall, SocialReports
 
 Cases: spam, harassment, inappropriate, other
 
 - `var title: String` (Core/Models/SocialReport.swift:7)
 
+### SocialReportCall (struct)
+
+Declared: `Core/Models/SocialReport.swift:37`
+
+Used by 1 files: `Backend/Create/CreateService.swift` 1
+
+Uses: Hashing, SentKeys, SocialReport, SocialReport.Reason, SocialReports
+
+- `let key: String` (Core/Models/SocialReport.swift:38)
+- `let person: String` (Core/Models/SocialReport.swift:39)
+- `let reason: String` (Core/Models/SocialReport.swift:40)
+- `let title: String?` (Core/Models/SocialReport.swift:41)
+- `let artist: String?` (Core/Models/SocialReport.swift:42)
+
 ### SocialReports (enum)
 
-Declared: `Core/Models/SocialReport.swift:33`
+Declared: `Core/Models/SocialReport.swift:45`
 
-Used by 1 files: `Views/Social/SocialReportStore.swift` 2
+Used by 1 files: `Views/Social/SocialReportStore.swift` 5
 
-Uses: SentKeys, SocialReport, SocialReport.Reason
+Uses: Hashing, SentKeys, SocialReport, SocialReport.Reason, SocialReportCall
 
-- `static func key(person: String, subject: String) -> String` (Core/Models/SocialReport.swift:34)
-- `static func adding(_ report: SocialReport, to list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:38)
-- `static func hides(person: String, in list: [SocialReport]) -> Bool` (Core/Models/SocialReport.swift:42)
-- `static func unsent(_ list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:46)
-- `static func marking(sent ids: Set<String>, in list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:50)
+- `static func key(person: String, subject: String) -> String` (Core/Models/SocialReport.swift:46)
+- `static func adding(_ report: SocialReport, to list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:50)
+- `static func hides(person: String, in list: [SocialReport]) -> Bool` (Core/Models/SocialReport.swift:54)
+- `static let songTextLimit` (Core/Models/SocialReport.swift:58)
+- `static func call(for report: SocialReport) -> SocialReportCall?` (Core/Models/SocialReport.swift:60)
+- `static func unsent(_ list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:75)
+- `static func marking(sent ids: Set<String>, in list: [SocialReport]) -> [SocialReport]` (Core/Models/SocialReport.swift:79)
 
 ### TrackSource (enum)
 
@@ -332,7 +455,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### adding (2 types)
 
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
-- SocialReports: `Core/Models/SocialReport.swift:38`
+- SocialReports: `Core/Models/SocialReport.swift:50`
 
 ### albumArtist (3 types)
 
@@ -375,10 +498,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchLead: `Core/Search/SearchLead.swift:44`
 - TopSongsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:18`
 
-### at (14 types)
+### at (15 types)
 
 - HistoryStore.UndoOffer: `Backend/History/HistoryStore.swift:16`
 - InboxEvent: `Core/Models/InboxGroups.swift:12`
+- InboxNotice: `Core/Models/InboxNotices.swift:42`
 - ItemDelta.Insert: `Core/History/HistoryModels.swift:14`
 - Lantern.Mark: `Backend/Support/Lantern.swift:53`
 - LibraryOperation: `Core/History/HistoryModels.swift:94`
@@ -391,6 +515,28 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionPlay: `Core/History/ListeningSession.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:21`
 - UndoLink: `Core/History/HistoryModels.swift:122`
+
+### call (2 types)
+
+- Debounce: `Core/Work/Debounce.swift:17`
+- SocialReports: `Core/Models/SocialReport.swift:60`
+
+### createdAt (6 types)
+
+- CommentNotice: `Core/Comments/CommentNotice.swift:20`
+- CommentReplyRow: `Core/Comments/CommentWire.swift:124`
+- CommentRow: `Core/Comments/CommentWire.swift:91`
+- DatabaseStore.MergeRecord: `Backend/Library/DatabaseStore.swift:51`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:19`
+- UserPlaylist: `Core/Library/UserPlaylist.swift:7`
+
+### days (5 types)
+
+- InboxNotices: `Core/Models/InboxNotices.swift:84`
+- PlayStats: `Core/Stats/PlayStats.swift:115`
+- SocialRecap: `Views/Social/SocialSample.swift:93`
+- StatsDaily: `Backend/History/StatsDaily.swift:20`
+- StatsGraphView: `Views/Stats/StatsGraph.swift:8`
 
 ### discNumber (4 types)
 
@@ -442,7 +588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### first (2 types)
 
-- SentKeys: `Core/Models/SocialReport.swift:62`
+- SentKeys: `Core/Models/SocialReport.swift:91`
 - SizePick: `Core/Artwork/SizePick.swift:11`
 
 ### genre (4 types)
@@ -460,8 +606,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### hides (2 types)
 
-- SocialReportStore: `Views/Social/SocialReportStore.swift:14`
-- SocialReports: `Core/Models/SocialReport.swift:42`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:15`
+- SocialReports: `Core/Models/SocialReport.swift:54`
 
 ### isExplicit (8 types)
 
@@ -492,9 +638,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 - LRUCache: `Core/Shared/LRUCache.swift:25`
-- SentKeys: `Core/Models/SocialReport.swift:60`
+- SentKeys: `Core/Models/SocialReport.swift:89`
 
-### kind (18 types)
+### kind (20 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
@@ -504,6 +650,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
 - InboxEvent: `Core/Models/InboxGroups.swift:9`
 - InboxGroup: `Core/Models/InboxGroups.swift:16`
+- InboxNotice: `Core/Models/InboxNotices.swift:40`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:18`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -544,6 +692,31 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:525`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
+### message (22 types)
+
+- ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
+- CreateService.APIError: `Backend/Create/CreateService.swift:38`
+- EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
+- HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
+- InboxNoticeRow: `Core/Models/InboxNotices.swift:22`
+- LongPressTip: `Views/Onboarding/Tips.swift:79`
+- LyricMeaningTip: `Views/Onboarding/Tips.swift:42`
+- LyricsAttachTip: `Views/Onboarding/Tips.swift:72`
+- LyricsOffsetTip: `Views/Onboarding/Tips.swift:65`
+- LyricsReloadTip: `Views/Onboarding/Tips.swift:51`
+- LyricsStarTip: `Views/Onboarding/Tips.swift:58`
+- MiniBarTip: `Views/Onboarding/Tips.swift:14`
+- NowPlayingSwipeTip: `Views/Onboarding/Tips.swift:21`
+- QualityTip: `Views/Onboarding/Tips.swift:93`
+- QueueSwipeTip: `Views/Onboarding/Tips.swift:35`
+- SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:154`
+- SocialMessageRow: `Views/Social/SocialChatPage.swift:130`
+- StatsSwipeTip: `Views/Onboarding/Tips.swift:100`
+- TipCard: `Views/Onboarding/Tips.swift:183`
+- TourStep: `Views/Onboarding/Tour.swift:47`
+- TrackSwipeTip: `Views/Onboarding/Tips.swift:86`
+
 ### names (8 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
@@ -554,6 +727,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
+
+### notices (3 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:62`
+- InboxNoticeDay: `Core/Models/InboxNotices.swift:51`
+- InboxNotices: `Core/Models/InboxNotices.swift:56`
 
 ### of (16 types)
 
@@ -584,17 +763,20 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentNotice: `Core/Comments/CommentNotice.swift:19`
 - InboxGroup: `Core/Models/InboxGroups.swift:23`
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:257`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:251`
 
-### people (3 types)
+### people (4 types)
 
-- CreateService: `Backend/Create/CreateService.swift:699`
+- CreateService: `Backend/Create/CreateService.swift:707`
 - InboxGroup: `Core/Models/InboxGroups.swift:18`
+- InboxNotices: `Core/Models/InboxNotices.swift:79`
 - SocialFaces: `Views/Social/SocialProfile.swift:634`
 
-### person (21 types)
+### person (24 types)
 
 - InboxEvent: `Core/Models/InboxGroups.swift:11`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:77`
+- InboxNotice: `Core/Models/InboxNotices.swift:41`
 - SocialAvatar: `Views/Social/SocialSample.swift:295`
 - SocialChatPage: `Views/Social/SocialChatPage.swift:44`
 - SocialChatSummary: `Views/Social/SocialSample.swift:52`
@@ -612,7 +794,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:63`
 - SocialRepliedCard: `Views/Social/SocialChatPage.swift:190`
 - SocialReport: `Core/Models/SocialReport.swift:18`
-- SocialReportMenu: `Views/Social/SocialReportStore.swift:30`
+- SocialReportCall: `Core/Models/SocialReport.swift:39`
+- SocialReportMenu: `Views/Social/SocialReportStore.swift:55`
 - SocialShareProfileButton: `Views/Social/SocialProfileCode.swift:21`
 - SongSendFace: `Views/Social/SongShareSheet.swift:164`
 
@@ -643,11 +826,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchView: `Views/Search/SearchView.swift:45`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:26`
 
-### reason (3 types)
+### reaction (2 types)
+
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:6`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:250`
+
+### reason (4 types)
 
 - ModuleRegistry.FailedModule: `Backend/Modules/ModuleRegistry.swift:19`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:16`
 - SocialReport: `Core/Models/SocialReport.swift:20`
+- SocialReportCall: `Core/Models/SocialReport.swift:40`
 
 ### remoteIDs (2 types)
 
@@ -679,11 +868,30 @@ Names declared here that other types declare too. Check whether one of them alre
 - StorageBreakdown: `Backend/Support/StorageBreakdown.swift:41`
 - TrackNavMenuRows: `Views/MCUIHost/BackroomAccessories.swift:5`
 
+### seen (3 types)
+
+- CommentNotice: `Core/Comments/CommentNotice.swift:21`
+- CommentsService: `Backend/Comments/CommentsService.swift:66`
+- InboxNotice: `Core/Models/InboxNotices.swift:43`
+
 ### sent (3 types)
 
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:27`
 - SocialReport: `Core/Models/SocialReport.swift:22`
 - SongOutbox: `Views/Social/SongShareSheet.swift:244`
+
+### songArtist (3 types)
+
+- CommentNotice: `Core/Comments/CommentNotice.swift:15`
+- InboxNotice: `Core/Models/InboxNotices.swift:46`
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:8`
+
+### songTitle (4 types)
+
+- ArchiveTitle: `Core/Library/ArchiveTitle.swift:12`
+- CommentNotice: `Core/Comments/CommentNotice.swift:14`
+- InboxNotice: `Core/Models/InboxNotices.swift:45`
+- InboxNoticeRow.Message: `Core/Models/InboxNotices.swift:7`
 
 ### source (6 types)
 
@@ -693,6 +901,16 @@ Names declared here that other types declare too. Check whether one of them alre
 - Lyrics: `Core/Models/MusicModels.swift:175`
 - MediaItem: `Core/Models/MusicModels.swift:30`
 - SocialSongFind: `Core/Create/SocialSongFind.swift:53`
+
+### stamp (7 types)
+
+- FreezeEntry: `Debug/FreezeEntry.swift:34`
+- HistoryText: `Core/History/HistoryText.swift:20`
+- InboxNotice: `Core/Models/InboxNotices.swift:44`
+- ScreenPictureBook: `Debug/ScreenPictureBook.swift:45`
+- SocialFriends: `Backend/Create/SocialFriends.swift:111`
+- SocialReaction: `Views/Social/SocialSample.swift:65`
+- SocialStampView: `Views/Social/SocialSample.swift:320`
 
 ### start (25 types)
 
@@ -729,7 +947,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - InboxEvent: `Core/Models/InboxGroups.swift:10`
 - InboxGroup: `Core/Models/InboxGroups.swift:17`
 - SocialReport: `Core/Models/SocialReport.swift:19`
-- SocialReportMenu: `Views/Social/SocialReportStore.swift:31`
+- SocialReportMenu: `Views/Social/SocialReportStore.swift:56`
 
 ### time (21 types)
 
@@ -742,7 +960,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -790,7 +1008,12 @@ Names declared here that other types declare too. Check whether one of them alre
 ### unsent (2 types)
 
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:47`
-- SocialReports: `Core/Models/SocialReport.swift:46`
+- SocialReports: `Core/Models/SocialReport.swift:75`
+
+### verb (2 types)
+
+- CommentNoticeText: `Core/Comments/CommentNotice.swift:40`
+- InboxNotices: `Core/Models/InboxNotices.swift:111`
 
 ### words (5 types)
 

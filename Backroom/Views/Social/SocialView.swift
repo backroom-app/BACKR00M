@@ -227,6 +227,7 @@ struct SocialFeed: View {
         .background(Color.black)
         .socialReply($replying)
         .task(id: account.socialUserID) { await loadLive() }
+        .task(id: account.socialUserID) { await SocialReportStore.shared.send() }
     }
 
     private func loadLive() async {
@@ -295,7 +296,8 @@ struct SocialNotesRow: View {
                         ShareLink(item: ShareText.card(note.song.title, note.song.artist)) {
                             Label("Share Song", icon: "square.and.arrow.up")
                         }
-                        SocialReportMenu(person: note.person, subject: "note:" + note.song.title + " - " + note.song.artist)
+                        SocialReportMenu(person: note.person, subject: "note:" + note.song.title + " - " + note.song.artist,
+                                         title: note.song.title, artist: note.song.artist)
                     }
                 }
             }

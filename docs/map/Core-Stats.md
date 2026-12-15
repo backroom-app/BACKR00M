@@ -297,7 +297,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### adding (2 types)
 
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:33`
-- SocialReports: `Core/Models/SocialReport.swift:38`
+- SocialReports: `Core/Models/SocialReport.swift:50`
 
 ### albumTitle (8 types)
 
@@ -372,8 +372,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsGraphHold: `Core/Stats/StatsGraphHold.swift:12`
 - WheelCart: `Views/Album/AlbumActionRow.swift:205`
 
-### days (4 types)
+### days (5 types)
 
+- InboxNotices: `Core/Models/InboxNotices.swift:84`
 - PlayStats: `Core/Stats/PlayStats.swift:115`
 - SocialRecap: `Views/Social/SocialSample.swift:93`
 - StatsDaily: `Backend/History/StatsDaily.swift:20`
@@ -456,10 +457,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - HistoryText: `Core/History/HistoryText.swift:30`
 - PlayedStats: `Core/Stats/PlayStats.swift:9`
 
-### notice (4 types)
+### notice (5 types)
 
 - CommentNoticeRow: `Views/Social/CommentNoticeRows.swift:40`
 - DownloadPlan: `Core/Downloads/DownloadPlan.swift:38`
+- InboxFriendRow: `Views/Social/InboxNoticeRows.swift:76`
 - PlayFailureReport: `Core/Playback/PlainReason.swift:6`
 - WeeklyRecapCard: `Core/Stats/WeeklyRecapCard.swift:7`
 
@@ -502,7 +504,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumSortKeys: `Core/Library/AlbumOrder.swift:118`
 - ListeningSession: `Core/History/ListeningSession.swift:41`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:28`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:866`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:895`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:14`
 - PlaySession: `Core/History/PlaySessions.swift:6`
 - PlaySessions.Key: `Core/History/PlaySessions.swift:23`
@@ -595,7 +597,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - MCUIFrame: `Views/MCUIHost/MCUIFrame.swift:56`
 - PanacheField: `Views/NowPlaying/PanacheDirect.swift:27`
 - PastRecap: `Core/Stats/WeeklyRecapNotice.swift:29`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:867`
+- PastRecapRow.Payload: `Backend/Create/CreateService.swift:896`
 - PausingClock: `Core/Create/PausingClock.swift:7`
 - PlaybackClock: `Backend/Playback/PlaybackClock.swift:5`
 - SocialChatSummary: `Views/Social/SocialSample.swift:54`
@@ -640,7 +642,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumDownloadIcon: `Views/Album/LocalAlbumView.swift:656`
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:92`
 - ApplePlaylistStore: `Backend/Search/ApplePlaylist.swift:53`
-- CreateService: `Backend/Create/CreateService.swift:510`
+- CreateService: `Backend/Create/CreateService.swift:518`
 - CreateService.Drop: `Backend/Create/CreateService.swift:22`
 - DeezerProfile: `Core/Import/ImportBatch.swift:64`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:20`
@@ -662,4 +664,4 @@ Names declared here that other types declare too. Check whether one of them alre
 ### unsent (2 types)
 
 - PastRecaps: `Core/Stats/WeeklyRecapNotice.swift:47`
-- SocialReports: `Core/Models/SocialReport.swift:46`
+- SocialReports: `Core/Models/SocialReport.swift:75`

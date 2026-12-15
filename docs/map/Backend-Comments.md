@@ -76,6 +76,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CommentsService: `Backend/Comments/CommentsService.swift:82`
 - SongComments: `Views/NowPlaying/SongComments.swift:92`
 
+### notices (3 types)
+
+- CommentsService: `Backend/Comments/CommentsService.swift:62`
+- InboxNoticeDay: `Core/Models/InboxNotices.swift:51`
+- InboxNotices: `Core/Models/InboxNotices.swift:56`
+
 ### page (14 types)
 
 - AlbumLookup: `Core/Library/AlbumLookup.swift:25`
@@ -118,16 +124,17 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (6 types)
 
 - CommentsService: `Backend/Comments/CommentsService.swift:106`
-- CreateService: `Backend/Create/CreateService.swift:484`
+- CreateService: `Backend/Create/CreateService.swift:485`, `Backend/Create/CreateService.swift:489`
 - PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
-- SocialReportStore: `Views/Social/SocialReportStore.swift:18`
+- SocialReportStore: `Views/Social/SocialReportStore.swift:19`
 - SongComments: `Views/NowPlaying/SongComments.swift:316`
 
-### seen (2 types)
+### seen (3 types)
 
 - CommentNotice: `Core/Comments/CommentNotice.swift:21`
 - CommentsService: `Backend/Comments/CommentsService.swift:66`
+- InboxNotice: `Core/Models/InboxNotices.swift:43`
 
 ### song (23 types)
 

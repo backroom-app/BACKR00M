@@ -327,6 +327,8 @@ scripts/tests/mosaic-motion.test.sh
 scripts/tests/resume-activates-session.test.sh
 scripts/tests/lock-screen-favorite.test.sh
 scripts/tests/inbox-arrow.test.sh
+scripts/tests/link-over-sheet.test.sh
+scripts/tests/inbox-live.test.sh
 scripts/tests/social-settings-menus.test.sh
 scripts/tests/social-report.test.sh
 scripts/tests/profile-colors.test.sh

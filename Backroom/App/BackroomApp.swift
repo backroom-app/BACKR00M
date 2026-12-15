@@ -186,9 +186,6 @@ struct BackroomApp: App {
         WindowGroup {
             app.modifier(TestRunScreen())
                 .background(LastTouch.Probe())
-                #if DEBUG
-                .modifier(SocialLinkAlert())
-                #endif
                 .onOpenURL { url in
                     #if DEBUG
                     if SocialLinkOpener.shared.open(url) { return }
