@@ -311,7 +311,7 @@ struct AlbumDetailView: View {
         if let editCart, dockOnEditSide {
             ToolbarItem(placement: .topBarTrailing) {
                 if let upload = editCart.onUpload {
-                    docked(0, TopBarButton(systemName: "square.and.arrow.up", label: "Upload", action: upload))
+                    docked(0, TopBarButton(systemName: "plus", label: "Upload", action: upload))
                 } else {
                     docked(0, TopBarButton(systemName: "photo", label: "Artwork", action: editCart.onArtwork))
                 }
@@ -397,7 +397,7 @@ struct AlbumDetailView: View {
     private func flyerGlyph(_ slot: Int) -> some View {
         if dockOnEditSide {
             switch slot {
-            case 0: Image(icon: editCart?.onUpload == nil ? "photo" : "square.and.arrow.up")
+            case 0: Image(icon: editCart?.onUpload == nil ? "photo" : "plus")
             case 1: Image(icon: "pencil")
             default: Image(icon: "arrow.triangle.merge")
             }
@@ -1267,7 +1267,7 @@ struct AlbumDetailView: View {
         let hide = dockingEditSide
         let edit = AnyView(ActionPill(icon: "pencil", title: "Edit", action: editCart.onEdit).hiddenWhile(hide))
         if let upload = editCart.onUpload {
-            return WheelCart(left: AnyView(CircleActionButton(icon: "square.and.arrow.up", action: upload).hiddenWhile(hide)),
+            return WheelCart(left: AnyView(CircleActionButton(icon: "plus", action: upload).hiddenWhile(hide)),
                              center: edit, hidesSides: hide, hidesCenter: dockingEditSide)
         }
         return WheelCart(left: AnyView(CircleActionButton(icon: "photo", action: editCart.onArtwork).hiddenWhile(hide)),
