@@ -242,10 +242,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricsService.GeniusMeanings.Referent: `Backend/Lyrics/LyricsService.swift:525`
 - MeaningContent: `Views/Lyrics/LyricsPopovers.swift:79`
 
-### outcome (4 types)
+### outcome (5 types)
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
+- CommentOutbox: `Core/Comments/CommentWire.swift:277`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 

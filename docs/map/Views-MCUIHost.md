@@ -563,7 +563,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
@@ -668,8 +668,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:66`
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
 
 ### track (15 types)
 

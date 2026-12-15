@@ -262,9 +262,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ExportifyImportSheet: `Views/Settings/ExportifyImportView.swift:5`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:122`
 
-### song (21 types)
+### song (22 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
+- CommentsService: `Backend/Comments/CommentsService.swift:13`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -286,10 +287,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongVideoSwitchButton: `Views/Album/SongVideoSwitch.swift:33`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:14`, `Backend/Playback/StartPlayback.swift:19`
 
-### songID (2 types)
+### songID (4 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:31`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:40`
+- PendingComment: `Core/Comments/CommentWire.swift:209`
+- ResolvedSong: `Core/Comments/CommentWire.swift:141`
 
 ### source (6 types)
 
@@ -320,5 +323,5 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReaction: `Views/Social/SocialSample.swift:66`
 - SocialRecap: `Views/Social/SocialSample.swift:96`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
-- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+- SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:88`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`

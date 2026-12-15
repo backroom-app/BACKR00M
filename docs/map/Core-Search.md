@@ -453,34 +453,6 @@ Names declared here that other types declare too. Check whether one of them alre
 - CatalogRow: `Core/Search/CatalogRow.swift:16`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:40`
 
-### artist (25 types)
-
-- AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:45`
-- AlbumSortKeys: `Core/Library/AlbumOrder.swift:115`
-- AppleCardsSeeAllView: `Views/Artist/AppleSeeAllViews.swift:97`
-- AppleSearchRanking: `Backend/Search/AppleSearchRanking.swift:251`
-- ArtistCatalogView: `Views/Trackers/ArtistCatalogView.swift:13`
-- ArtworkGridTile: `Views/Shared/StatsLook.swift:241`
-- DescriptionLookup: `Backend/Search/DescriptionLookup.swift:26`
-- ImportedSong: `Core/Import/LibraryImportFile.swift:5`
-- LibraryFirstScreen.Tile: `Backend/Library/LibraryFirstScreen.swift:9`
-- OnlineArtistView: `Views/Artist/OnlineArtistView.swift:17`
-- PastRecap: `Core/Stats/WeeklyRecapNotice.swift:27`
-- PastRecapRow.Payload: `Backend/Create/CreateService.swift:863`
-- PlaySessions.Key: `Core/History/PlaySessions.swift:27`
-- RecordingPick.Song: `Core/Search/CatalogIdentity.swift:273`
-- ScrobbleItem: `Core/Models/MusicModels.swift:181`
-- SearchLead.ShelfAlbum: `Core/Search/SearchLead.swift:7`
-- SessionFilters: `Views/History/SessionsHeader.swift:4`
-- SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
-- SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:847`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:774`
-- SocialSong: `Views/Social/SocialSample.swift:39`
-- SongShown: `Core/SongState/SongState.swift:33`
-- TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
-- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:126`
-
 ### artistID (5 types)
 
 - AlbumTrackList: `Backend/Search/SearchProvider.swift:93`
@@ -515,8 +487,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayHistory: `Backend/History/PlayHistory.swift:71`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:45`
 - SessionArtists: `Core/History/SessionArtists.swift:16`
-- SocialRecap: `Views/Social/SocialSample.swift:98`
-- SocialSample: `Views/Social/SocialSample.swift:221`
+- SocialRecap: `Views/Social/SocialSample.swift:79`
+- SocialSample: `Views/Social/SocialSample.swift:202`
 - Song: `Backend/Models/Models.swift:51`
 - StatsDay: `Core/Stats/PlayStats.swift:104`
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
@@ -613,10 +585,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - StoreKey: `Backend/Store/Cache.swift:4`
 - String: `Backend/Store/Cache.swift:8`
 
-### finish (9 types)
+### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:39`
 - CleanRun: `Core/Clean/CleanRun.swift:135`
+- CommentOutbox: `Core/Comments/CommentWire.swift:261`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:587`
@@ -704,7 +677,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:39`
 - LibraryState: `Backend/State/LibraryState.swift:268`
 
-### keys (7 types)
+### keys (6 types)
 
 - AppleSearchRanking.Order: `Backend/Search/AppleSearchRanking.swift:11`
 - AppleSearchRanking.Order.Positions: `Backend/Search/AppleSearchRanking.swift:23`
@@ -712,17 +685,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - FavoriteMove.Favorites: `Core/Library/FavoriteMove.swift:5`
 - FileDefaults: `Backend/Settings/FileDefaults.swift:61`
 - LRUCache: `Core/Shared/LRUCache.swift:25`
-- SentKeys: `Core/Models/SocialReport.swift:60`
 
-### kind (16 types)
+### kind (14 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:29`
 - AppDataRegistry.Change: `Backend/SavedData/AppDataRegistry.swift:24`
 - AppleSearchRanking.CatalogItem: `Backend/Search/AppleSearchRanking.swift:83`
 - ArtistPhotoFind: `Core/Search/ArtistPhotoRules.swift:12`
 - DownloadJobSnapshot.Failure: `Core/Downloads/DownloadJobSnapshot.swift:19`
-- InboxEvent: `Core/Models/InboxGroups.swift:9`
-- InboxGroup: `Core/Models/InboxGroups.swift:16`
 - LibraryOperation: `Core/History/HistoryModels.swift:93`
 - LibraryPin: `Core/Library/LibraryPinList.swift:16`
 - ModuleRegistry.CatalogEntry: `Backend/Modules/ModuleRegistry.swift:41`
@@ -752,16 +722,15 @@ Names declared here that other types declare too. Check whether one of them alre
 - SheetSpike: `Debug/LaunchHooks.swift:400`
 - SocialLinkBar: `Views/Social/SocialProfileCode.swift:182`
 - SocialProfileCodeCard: `Views/Social/SocialProfileCode.swift:71`
-- SongCodeCard: `Views/Social/SongShareSheet.swift:217`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:216`
 - WikipediaText: `Core/Search/DescriptionSource.swift:7`
 
-### matches (5 types)
+### matches (4 types)
 
 - ArtistCredit: `Core/Search/ArtistCredit.swift:28`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:181`
 - LibraryTwin: `Core/Search/CatalogIdentity.swift:220`
 - LyricSearchIndex: `Core/Lyrics/LyricMatch.swift:31`
-- SettingsSearch: `Views/Settings/BackendSettingsView.swift:521`
 
 ### members (2 types)
 
@@ -778,13 +747,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenLaunch: `Debug/ScreenLaunch.swift:71`
 - SearchTapGuard: `Core/Search/SearchSwipeModel.swift:65`
 
-### names (7 types)
+### names (6 types)
 
 - AlbumArtistsPopover: `Views/Album/AlbumArtistsPopover.swift:4`
 - ArtistCredit: `Core/Search/ArtistCredit.swift:4`
 - ArtistCredits: `Backend/Library/MediaLibrary.swift:58`, `Core/Library/ArtistCredits.swift:17`
 - ArtworkLimits.MotionLeft: `Core/Artwork/ArtworkLimits.swift:103`
-- InboxGroups: `Core/Models/InboxGroups.swift:45`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:119`
 - SessionArtists: `Core/History/SessionArtists.swift:32`
 
@@ -893,7 +861,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PictureCardLook: `Views/Shared/PictureCardLooks.swift:9`
 - SettingsArtRow: `Views/Settings/SettingRow.swift:54`
 - SettingsSongRow: `Views/Settings/SettingRow.swift:23`
-- SocialPageTitle: `Views/Social/SocialProfile.swift:679`
+- SocialPageTitle: `Views/Social/SocialProfile.swift:658`
 - TrackerRules: `Backend/Tracker/TrackerRules.swift:19`
 
 ### summary (5 types)

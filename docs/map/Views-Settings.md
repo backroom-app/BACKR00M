@@ -398,8 +398,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - RangedDownload: `Backend/Playback/RangedDownload.swift:72`
 - SongShown: `Core/SongState/SongState.swift:43`
 
-### handle (2 types)
+### handle (4 types)
 
+- CommentReplyRow: `Core/Comments/CommentWire.swift:116`
+- CommentRow: `Core/Comments/CommentWire.swift:78`
 - ExportifyWebView: `Views/Settings/ExportifyImportView.swift:123`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:11`
 

@@ -1,6 +1,6 @@
 # Backend-Duplicates
 
-Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 24 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Duplicates`: 2 files, 3 types, 25 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Backend-State (2), Backend-Albums (1), Backend-AudioFiles (1), Backend-Library (1), Backend-Settings (1), Backend-Work (1), Core-Duplicates (1), Core-Models (1), Debug (1), Views-Album (1).
 
@@ -33,11 +33,12 @@ Uses: AudioFileFormat, DatabaseStore, DuplicateFinder, EmptiedFolderPrompt, File
 - `var found: [DuplicateFinder.Group]` (Backend/Duplicates/DuplicateLibrary.swift:31)
 - `var archiveCount: Int` (Backend/Duplicates/DuplicateLibrary.swift:32)
 - `var archiveBytes: Int64` (Backend/Duplicates/DuplicateLibrary.swift:33)
-- `func refresh(offering: Bool = false)` (Backend/Duplicates/DuplicateLibrary.swift:35)
-- `func offerDismissed()` (Backend/Duplicates/DuplicateLibrary.swift:157)
-- `func keep(_ id: String)` (Backend/Duplicates/DuplicateLibrary.swift:162)
-- `func keepBest()` (Backend/Duplicates/DuplicateLibrary.swift:171)
-- `func archive(_ ids: [String])` (Backend/Duplicates/DuplicateLibrary.swift:176)
+- `func sweep()` (Backend/Duplicates/DuplicateLibrary.swift:35)
+- `func refresh(offering: Bool = false)` (Backend/Duplicates/DuplicateLibrary.swift:40)
+- `func offerDismissed()` (Backend/Duplicates/DuplicateLibrary.swift:162)
+- `func keep(_ id: String)` (Backend/Duplicates/DuplicateLibrary.swift:167)
+- `func keepBest()` (Backend/Duplicates/DuplicateLibrary.swift:176)
+- `func archive(_ ids: [String])` (Backend/Duplicates/DuplicateLibrary.swift:181)
 
 ### DuplicateLibrary.Info (struct)
 
@@ -71,7 +72,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archive (4 types)
 
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:43`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:176`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:181`
 - LibraryFiles: `Backend/State/LibraryState.swift:786`
 - LibraryState: `Backend/State/LibraryState.swift:859`
 
@@ -144,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -155,6 +156,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistAlbumGroup: `Views/Library/LocalArtistCatalogView.swift:19`
 - BoxRowPlace: `Views/Shared/ArtworkView.swift:6`
+- CommentSource: `Core/Comments/CommentWire.swift:14`
 - CoverShade: `Core/Library/AlbumOrder.swift:73`
 - DownloadFailure: `Core/Downloads/DownloadJobSnapshot.swift:7`
 - InitialLetter: `Core/Shared/InitialLetter.swift:6`
@@ -181,7 +183,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
