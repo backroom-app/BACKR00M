@@ -145,7 +145,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### point (2 types)

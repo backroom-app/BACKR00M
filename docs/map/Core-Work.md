@@ -107,7 +107,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### latest (5 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:376`
 - InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`

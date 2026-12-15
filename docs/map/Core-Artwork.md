@@ -386,7 +386,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### latest (5 types)
 
-- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:373`
+- ArtistCatalogView.VersionGroup: `Views/Trackers/ArtistCatalogView.swift:376`
 - InboxGroup: `Core/Models/InboxGroups.swift:20`
 - NewestAnswer: `Core/Work/Newest.swift:12`
 - NewestAnswerByKey: `Core/Work/Newest.swift:37`
@@ -434,7 +434,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PagerArrows: `Core/Album/AlbumShelf.swift:24`
 - PlaylistDiff: `Backend/History/PlaylistDiff.swift:9`
-- SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
+- SameRecordings: `Core/Albums/VersionDuplicates.swift:90`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:14`
 
 ### own (2 types)
