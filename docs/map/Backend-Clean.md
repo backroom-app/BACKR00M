@@ -1,10 +1,10 @@
 # Backend-Clean
 
-Folder `Backroom/Backend/Clean`: 5 files, 17 types, 66 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Backend/Clean`: 5 files, 17 types, 65 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Clean (20), Core-Models (3), Backend-Create (2), Backend-Work (2), Backend-Downloads (1), Backend-Duplicates (1), Backend-Library (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
+Uses types from: Core-Clean (20), Backend-Downloads (3), Core-Models (3), Backend-Create (2), Backend-Library (2), Backend-Work (2), Backend-Duplicates (1), Backend-Lyrics (1), Backend-Playback (1), Backend-SavedData (1), Backend-Settings (1), Backend-Support (1), Core-Albums (1), Core-Search (1), Core-Shared (1), Views-Shared (1).
 
-Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
+Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Settings (2), Backend-Library (1), Backend-State (1), Views-QueueTab (1), Views-Shared (1).
 
 ## Files
 
@@ -18,13 +18,13 @@ Its types are used from: Views-NowPlaying (4), Backend-Playback (2), Views-Setti
 
 ### CleanAccess (enum)
 
-Declared: `Backend/Clean/CleanLibrary.swift:96`
+Declared: `Backend/Clean/CleanLibrary.swift:106`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 2
 
-Uses: CleanBadge, CleanFade, CleanLibrary, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanBadge, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
 
-- `static var allowed: Bool` (Backend/Clean/CleanLibrary.swift:98)
+- `static var allowed: Bool` (Backend/Clean/CleanLibrary.swift:108)
 
 ### CleanAudio (enum)
 
@@ -50,53 +50,53 @@ Cases: unreadable, noModel, modelFailed
 
 ### CleanBadge (enum)
 
-Declared: `Backend/Clean/CleanLibrary.swift:89`
+Declared: `Backend/Clean/CleanLibrary.swift:99`
 
 Used by 1 files: `Views/Shared/ExplicitBadge.swift` 3
 
-Uses: CleanAccess, CleanFade, CleanLibrary, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanFade, CleanLibrary, CleanPrune, CleanRecord, Lantern, SavedFile
 
-- `static func letter(for id: String?) -> String` (Backend/Clean/CleanLibrary.swift:91)
+- `static func letter(for id: String?) -> String` (Backend/Clean/CleanLibrary.swift:101)
 
 ### CleanCandidate (struct)
 
-Declared: `Backend/Clean/CleanPipeline.swift:34`
+Declared: `Backend/Clean/CleanPipeline.swift:35`
 
 Used by: no other file.
 
-Uses: CleanAudio, CleanAudioError, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanJobs, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CleanText, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
-- `let row: CleanMapRow` (Backend/Clean/CleanPipeline.swift:35)
-- `let offset: Double` (Backend/Clean/CleanPipeline.swift:36)
+- `let row: CleanMapRow` (Backend/Clean/CleanPipeline.swift:36)
+- `let offset: Double` (Backend/Clean/CleanPipeline.swift:37)
 
 ### CleanFadeCheck (enum)
 
-Declared: `Backend/Clean/CleanPipeline.swift:209`
+Declared: `Backend/Clean/CleanPipeline.swift:222`
 
 Used by: no other file.
 
-Uses: CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFailure, CleanJobs, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CleanText, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
-- `static let longest` (Backend/Clean/CleanPipeline.swift:210)
-- `static func valid(_ fades: [CleanFade]) -> Bool` (Backend/Clean/CleanPipeline.swift:212)
+- `static let longest` (Backend/Clean/CleanPipeline.swift:223)
+- `static func valid(_ fades: [CleanFade]) -> Bool` (Backend/Clean/CleanPipeline.swift:225)
 
 ### CleanFailure (enum)
 
-Declared: `Backend/Clean/CleanPipeline.swift:3`
+Declared: `Backend/Clean/CleanPipeline.swift:4`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 2
 
-Uses: CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanJobs, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CleanText, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPipeline, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
 Cases: noFile, unreadable, noModel, splitFailed, noListener, nothingHeard, stopped
 
-- `var message: String` (Backend/Clean/CleanPipeline.swift:12)
+- `var message: String` (Backend/Clean/CleanPipeline.swift:13)
 
 ### CleanJobs (class)
 
 Declared: `Backend/Clean/CleanJobs.swift:7`
 
-Used by 4 files: `Backend/Clean/CleanPipeline.swift` 1, `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 3, `Views/Settings/BackendSettingsView.swift` 1
+Used by 3 files: `Backend/Playback/PlaybackCoordinator+Preload.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
 Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLibrary, CleanPipeline, CleanRun, CleanStep, Haptics, MediaItem, ModSettings, MusicBackend, VocalSplitter
 
@@ -107,18 +107,16 @@ Uses: AlbumDownloads, CacheMisses, CleanAccess, CleanBook, CleanFailure, CleanLi
 - `var isBusy: Bool` (Backend/Clean/CleanJobs.swift:19)
 - `func start(_ track: MediaItem, quiet: Bool = false) -> Bool` (Backend/Clean/CleanJobs.swift:22)
 - `func cleanAhead(_ track: MediaItem?)` (Backend/Clean/CleanJobs.swift:45)
-- `static func hasAudio(_ track: MediaItem) -> Bool` (Backend/Clean/CleanJobs.swift:58)
-- `static func audioFile(for track: MediaItem) -> URL?` (Backend/Clean/CleanJobs.swift:62)
-- `func clear(_ id: String)` (Backend/Clean/CleanJobs.swift:67)
-- `func setClean(_ on: Bool, for track: MediaItem)` (Backend/Clean/CleanJobs.swift:71)
+- `func clear(_ id: String)` (Backend/Clean/CleanJobs.swift:59)
+- `func setClean(_ on: Bool, for track: MediaItem)` (Backend/Clean/CleanJobs.swift:63)
 
 ### CleanLibrary (class)
 
 Declared: `Backend/Clean/CleanLibrary.swift:16`
 
-Used by 8 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
+Used by 9 files: `Backend/Clean/CleanJobs.swift` 2, `Backend/Clean/CleanPipeline.swift` 4, `Backend/Library/LibraryScanner.swift` 1, `Backend/Playback/PlaybackCoordinator+StreamURL.swift` 2, `Backend/State/LibraryStateShown.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingView+TitleActions.swift` 1, `Views/QueueTab/QueueTabView.swift` 1, `Views/Settings/BackendSettingsView.swift` 1
 
-Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanPrune, CleanRecord, Lantern, SavedFile
 
 - `static let shared` (Backend/Clean/CleanLibrary.swift:17)
 - `nonisolated static var folder: URL` (Backend/Clean/CleanLibrary.swift:19)
@@ -132,7 +130,8 @@ Uses: CleanAccess, CleanBadge, CleanFade, CleanRecord, Lantern, SavedFile
 - `func cleanURL(for id: String) -> URL?` (Backend/Clean/CleanLibrary.swift:62)
 - `func store(_ record: CleanRecord, for id: String)` (Backend/Clean/CleanLibrary.swift:67)
 - `func setPlayClean(_ on: Bool, for id: String)` (Backend/Clean/CleanLibrary.swift:72)
-- `func removeAll()` (Backend/Clean/CleanLibrary.swift:82)
+- `func prune(libraryIDs: Set<String>)` (Backend/Clean/CleanLibrary.swift:82)
+- `func removeAll()` (Backend/Clean/CleanLibrary.swift:92)
 
 ### CleanListener (enum)
 
@@ -172,16 +171,16 @@ Uses: CleanAudio, CleanAudioError, CleanFade, CleanPrint, DemucsLayout, RealFFT,
 
 ### CleanPipeline (enum)
 
-Declared: `Backend/Clean/CleanPipeline.swift:40`
+Declared: `Backend/Clean/CleanPipeline.swift:41`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 1
 
-Uses: CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanJobs, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CleanText, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
+Uses: AlbumDownloads, CleanAudio, CleanAudioError, CleanCandidate, CleanEvent, CleanFade, CleanFadeCheck, CleanFailure, CleanLibrary, CleanListener, CleanMapRow, CleanMixer, CleanPlan, CleanPlanner, CleanPrint, CleanPrintCompare, CleanRecord, CleanStep, CreateService, DatabaseStore, HeardWord, LyricLine, LyricsService, MediaItem, OfflineDownloadManager, RecordingPick.Result, SongCopies, StereoAudio, TimedLyricLine, VocalSplitter, Work, WorkSafeWords
 
-- `static let trustedAfter` (Backend/Clean/CleanPipeline.swift:41)
-- `static func titleKey(for track: MediaItem) -> String` (Backend/Clean/CleanPipeline.swift:43)
-- `static func run(_ track: MediaItem, send: (CleanEvent) -> Void) async throws -> CleanRecord` (Backend/Clean/CleanPipeline.swift:47)
-- `nonisolated static func matching(_ rows: [CleanMapRow], print: CleanPrint) -> [CleanCandidate]` (Backend/Clean/CleanPipeline.swift:147)
+- `static let trustedAfter` (Backend/Clean/CleanPipeline.swift:42)
+- `static func titleKey(for track: MediaItem) -> String` (Backend/Clean/CleanPipeline.swift:44)
+- `static func run(_ track: MediaItem, send: (CleanEvent) -> Void) async throws -> CleanRecord` (Backend/Clean/CleanPipeline.swift:48)
+- `nonisolated static func matching(_ rows: [CleanMapRow], print: CleanPrint) -> [CleanCandidate]` (Backend/Clean/CleanPipeline.swift:148)
 
 ### CleanRecord (struct)
 
@@ -189,7 +188,7 @@ Declared: `Backend/Clean/CleanLibrary.swift:4`
 
 Used by 2 files: `Backend/Clean/CleanPipeline.swift` 2, `Views/NowPlaying/CleanSongSheet.swift` 1
 
-Uses: CleanAccess, CleanBadge, CleanFade, CleanLibrary, Lantern, SavedFile
+Uses: AlbumDownloads, CleanAccess, CleanBadge, CleanFade, CleanLibrary, CleanPrune, Lantern, SavedFile
 
 - `var file: String` (Backend/Clean/CleanLibrary.swift:5)
 - `var fades: [CleanFade]` (Backend/Clean/CleanLibrary.swift:6)
@@ -253,7 +252,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### allowed (2 types)
 
-- CleanAccess: `Backend/Clean/CleanLibrary.swift:98`
+- CleanAccess: `Backend/Clean/CleanLibrary.swift:108`
 - DownloadReuse: `Core/Downloads/DownloadReuse.swift:4`
 
 ### book (2 types)
@@ -269,8 +268,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### clear (5 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:81`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:67`
+- CleanBook: `Core/Clean/CleanRun.swift:84`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:59`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
@@ -352,7 +351,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isBusy (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:38`
+- CleanBook: `Core/Clean/CleanRun.swift:40`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
@@ -364,7 +363,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### letter (2 types)
 
-- CleanBadge: `Backend/Clean/CleanLibrary.swift:91`
+- CleanBadge: `Backend/Clean/CleanLibrary.swift:101`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:14`
 
 ### listVersion (3 types)
@@ -375,7 +374,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### longest (4 types)
 
-- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:210`
+- CleanFadeCheck: `Backend/Clean/CleanPipeline.swift:223`
 - EmailCode: `Core/Create/EmailCode.swift:5`
 - SongLength: `Core/Shared/SongLength.swift:4`
 - TagText: `Core/Support/TagText.swift:4`
@@ -398,7 +397,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
@@ -422,7 +421,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
@@ -435,6 +434,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:10`
 - ModSettings: `Backend/Settings/ModSettings.swift:38`
 - ModSettings.Key: `Backend/Settings/ModSettings.swift:21`
+
+### prune (3 types)
+
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- PreloadStore: `Backend/Playback/PreloadStore.swift:46`
+- StoreDisk: `Backend/Store/StoreDisk.swift:45`
 
 ### read (16 types)
 
@@ -467,7 +472,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### removeAll (6 types)
 
-- CleanLibrary: `Backend/Clean/CleanLibrary.swift:82`
+- CleanLibrary: `Backend/Clean/CleanLibrary.swift:92`
 - LRUCache: `Core/Shared/LRUCache.swift:55`, `Core/Shared/LRUCache.swift:61`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:181`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:153`
@@ -487,14 +492,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### ring (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
 - Picture: `Core/Shared/Picture.swift:40`
 
 ### row (6 types)
 
 - AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:35`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
 - SocialChartRow: `Views/Social/SocialProfile.swift:722`
 - SocialFriends.Settings: `Backend/Create/SocialFriends.swift:75`
@@ -505,9 +510,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AMRFileListDump: `App/BackroomApp.swift:305`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
-- CleanBook: `Core/Clean/CleanRun.swift:40`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
-- CleanPipeline: `Backend/Clean/CleanPipeline.swift:47`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`
@@ -571,7 +576,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:122`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
@@ -601,8 +606,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanPlan: `Core/Clean/CleanPlan.swift:33`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:8`
-- CleanRun: `Core/Clean/CleanRun.swift:102`
-- CleanText: `Core/Clean/CleanRun.swift:171`
+- CleanRun: `Core/Clean/CleanRun.swift:105`
+- CleanText: `Core/Clean/CleanRun.swift:178`
 
 ### wordCount (3 types)
 

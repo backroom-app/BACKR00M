@@ -443,7 +443,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:110`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -479,7 +479,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
-- CleanRun: `Core/Clean/CleanRun.swift:127`
+- CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -557,7 +557,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### message (22 types)
 
 - ArtistMenuTip: `Views/Onboarding/Tips.swift:28`
-- CleanFailure: `Backend/Clean/CleanPipeline.swift:12`
+- CleanFailure: `Backend/Clean/CleanPipeline.swift:13`
 - CreateService.APIError: `Backend/Create/CreateService.swift:38`
 - EmptiedFolder: `Core/Library/LibraryArchive.swift:20`
 - HistoryStore.Outcome: `Backend/History/HistoryStore.swift:24`
@@ -644,7 +644,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:122`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
@@ -666,7 +666,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### steps (3 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:99`
+- CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
 

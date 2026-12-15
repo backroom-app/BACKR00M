@@ -98,7 +98,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### checked (2 types)
 
-- CleanText: `Core/Clean/CleanRun.swift:165`
+- CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
 
 ### codec (3 types)
@@ -110,7 +110,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
-- CleanText: `Core/Clean/CleanRun.swift:157`
+- CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`

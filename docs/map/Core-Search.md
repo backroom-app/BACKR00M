@@ -547,7 +547,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
-- CleanBook: `Core/Clean/CleanRun.swift:44`
+- CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
@@ -616,7 +616,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
-- CleanRun: `Core/Clean/CleanRun.swift:127`
+- CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -629,7 +629,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finished (4 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
-- CleanRun: `Core/Clean/CleanRun.swift:111`
+- CleanRun: `Core/Clean/CleanRun.swift:114`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 

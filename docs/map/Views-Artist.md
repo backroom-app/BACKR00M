@@ -533,7 +533,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`

@@ -388,7 +388,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:56`
+- CleanBook: `Core/Clean/CleanRun.swift:58`
 - LibraryState: `Backend/State/LibraryState.swift:365`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
@@ -415,7 +415,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### archivedInfo (2 types)
 
 - LibraryFiles: `Backend/State/LibraryFiles.swift:23`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:507`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:508`
 
 ### artistName (13 types)
 
@@ -480,7 +480,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### emptyArchive (2 types)
 
 - LibraryFiles: `Backend/State/LibraryFiles.swift:26`
-- LibraryScanner: `Backend/Library/LibraryScanner.swift:515`
+- LibraryScanner: `Backend/Library/LibraryScanner.swift:516`
 
 ### favorite (2 types)
 
@@ -811,7 +811,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:122`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`

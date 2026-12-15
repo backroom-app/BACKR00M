@@ -1,12 +1,12 @@
 # Core-Clean
 
-Folder `Backroom/Core/Clean`: 5 files, 18 types, 110 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Clean`: 5 files, 20 types, 116 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Its types are used from: Backend-Clean (20), Views-NowPlaying (4), Backend-Create (1).
 
 ## Files
 
-- `Core/Clean/CleanPlan.swift`: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine
+- `Core/Clean/CleanPlan.swift`: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, CleanPrune.Plan, HeardWord, TimedLyricLine
 - `Core/Clean/CleanPrint.swift`: CleanPrint, CleanPrintCompare, CleanPrintMatch
 - `Core/Clean/CleanRun.swift`: CleanBook, CleanEvent, CleanRun, CleanStep, CleanStepState, CleanText
 - `Core/Clean/DemucsLayout.swift`: DemucsLayout
@@ -16,31 +16,31 @@ Its types are used from: Backend-Clean (20), Views-NowPlaying (4), Backend-Creat
 
 ### CleanBook (struct)
 
-Declared: `Core/Clean/CleanRun.swift:33`
+Declared: `Core/Clean/CleanRun.swift:35`
 
 Used by 1 files: `Backend/Clean/CleanJobs.swift` 1
 
 Uses: CleanEvent, CleanRun, CleanStep, CleanStepState, CleanText
 
-- `private(set) var runs: [String: CleanRun]` (Core/Clean/CleanRun.swift:34)
-- `var isBusy: Bool` (Core/Clean/CleanRun.swift:38)
-- `func run(for id: String) -> CleanRun?` (Core/Clean/CleanRun.swift:40)
-- `func ring(_ step: CleanStep, of id: String) -> Double` (Core/Clean/CleanRun.swift:42)
-- `mutating func begin(_ id: String, quiet: Bool) -> Bool` (Core/Clean/CleanRun.swift:44)
-- `mutating func apply(_ event: CleanEvent, to id: String)` (Core/Clean/CleanRun.swift:56)
-- `mutating func succeeded(_ id: String)` (Core/Clean/CleanRun.swift:71)
-- `mutating func failed(_ id: String, _ message: String)` (Core/Clean/CleanRun.swift:76)
-- `mutating func clear(_ id: String)` (Core/Clean/CleanRun.swift:81)
+- `private(set) var runs: [String: CleanRun]` (Core/Clean/CleanRun.swift:36)
+- `var isBusy: Bool` (Core/Clean/CleanRun.swift:40)
+- `func run(for id: String) -> CleanRun?` (Core/Clean/CleanRun.swift:42)
+- `func ring(_ step: CleanStep, of id: String) -> Double` (Core/Clean/CleanRun.swift:44)
+- `mutating func begin(_ id: String, quiet: Bool) -> Bool` (Core/Clean/CleanRun.swift:46)
+- `mutating func apply(_ event: CleanEvent, to id: String)` (Core/Clean/CleanRun.swift:58)
+- `mutating func succeeded(_ id: String)` (Core/Clean/CleanRun.swift:74)
+- `mutating func failed(_ id: String, _ message: String)` (Core/Clean/CleanRun.swift:79)
+- `mutating func clear(_ id: String)` (Core/Clean/CleanRun.swift:84)
 
 ### CleanEvent (enum)
 
-Declared: `Core/Clean/CleanRun.swift:25`
+Declared: `Core/Clean/CleanRun.swift:26`
 
-Used by 1 files: `Backend/Clean/CleanPipeline.swift` 2
+Used by 1 files: `Backend/Clean/CleanPipeline.swift` 3
 
 Uses: CleanBook, CleanRun, CleanStep, CleanStepState, CleanText
 
-Cases: follow, start, progress, finish, unclear
+Cases: follow, prepend, start, progress, finish, unclear
 
 ### CleanFade (struct)
 
@@ -48,7 +48,7 @@ Declared: `Core/Clean/CleanPlan.swift:17`
 
 Used by 5 files: `Backend/Clean/CleanAudio.swift` 2, `Backend/Clean/CleanLibrary.swift` 1, `Backend/Clean/CleanListener.swift` 3, `Backend/Clean/CleanPipeline.swift` 1, `Backend/Create/CreateService.swift` 2
 
-Uses: CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `let start: Double` (Core/Clean/CleanPlan.swift:18)
 - `let end: Double` (Core/Clean/CleanPlan.swift:19)
@@ -61,7 +61,7 @@ Declared: `Core/Clean/CleanPlan.swift:36`
 
 Used by: no other file.
 
-Uses: CleanFade, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanPlan, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `let plan: CleanPlan` (Core/Clean/CleanPlan.swift:37)
 - `let agrees: Bool` (Core/Clean/CleanPlan.swift:38)
@@ -72,7 +72,7 @@ Declared: `Core/Clean/CleanPlan.swift:30`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 3
 
-Uses: CleanFade, CleanMapJoin, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlanner, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `var fades: [CleanFade]` (Core/Clean/CleanPlan.swift:31)
 - `var wordCount: Int` (Core/Clean/CleanPlan.swift:32)
@@ -82,9 +82,9 @@ Uses: CleanFade, CleanMapJoin, CleanPlanner, HeardWord, TimedLyricLine, WorkSafe
 
 Declared: `Core/Clean/CleanPlan.swift:41`
 
-Used by 2 files: `Backend/Clean/CleanListener.swift` 1, `Backend/Clean/CleanPipeline.swift` 3
+Used by 2 files: `Backend/Clean/CleanListener.swift` 1, `Backend/Clean/CleanPipeline.swift` 4
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, HeardWord, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPrune, HeardWord, TimedLyricLine, WorkSafeWords
 
 - `static let clearConfidence` (Core/Clean/CleanPlan.swift:42)
 - `static let unclearConfidence` (Core/Clean/CleanPlan.swift:43)
@@ -97,6 +97,9 @@ Uses: CleanFade, CleanMapJoin, CleanPlan, HeardWord, TimedLyricLine, WorkSafeWor
 - `static func union(_ a: [CleanFade], _ b: [CleanFade]) -> [CleanFade]` (Core/Clean/CleanPlan.swift:103)
 - `static func confirmed(_ fades: [CleanFade], heard: [HeardWord], pad: Double = 0.25) -> Bool` (Core/Clean/CleanPlan.swift:107)
 - `static func joined(_ plan: CleanPlan, theirs: [CleanFade], theirWords: Int, heard: [HeardWord], pad: Double = 0.25) -> CleanMapJoin` (Core/Clean/CleanPlan.swift:111)
+- `static let longestSharedFade` (Core/Clean/CleanPlan.swift:119)
+- `static let mostSharedFades` (Core/Clean/CleanPlan.swift:120)
+- `static func shareable(_ fades: [CleanFade], offset: Double, lengthMs: Int) -> [CleanFade]` (Core/Clean/CleanPlan.swift:122)
 
 ### CleanPrint (struct)
 
@@ -151,30 +154,52 @@ Uses: CleanPrint, CleanPrintCompare
 - `let bandGap: Double` (Core/Clean/CleanPrint.swift:55)
 - `let isSame: Bool` (Core/Clean/CleanPrint.swift:56)
 
+### CleanPrune (enum)
+
+Declared: `Core/Clean/CleanPlan.swift:145`
+
+Used by 1 files: `Backend/Clean/CleanLibrary.swift` 1
+
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+
+- `static func plan(files: [String: String], libraryIDs: Set<String>, saved: (String) -> Bool) -> Plan` (Core/Clean/CleanPlan.swift:151)
+
+### CleanPrune.Plan (struct)
+
+Declared: `Core/Clean/CleanPlan.swift:146`
+
+Used by: not traced (another type has the same name).
+
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, TimedLyricLine, WorkSafeWords
+
+- `let droppedIDs: Set<String>` (Core/Clean/CleanPlan.swift:147)
+- `let droppedFiles: Set<String>` (Core/Clean/CleanPlan.swift:148)
+
 ### CleanRun (struct)
 
-Declared: `Core/Clean/CleanRun.swift:98`
+Declared: `Core/Clean/CleanRun.swift:101`
 
 Used by 2 files: `Backend/Clean/CleanJobs.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 3
 
 Uses: CleanBook, CleanEvent, CleanStep, CleanStepState, CleanText
 
-- `private(set) var steps: [CleanStep]` (Core/Clean/CleanRun.swift:99)
-- `private(set) var states: [CleanStep: CleanStepState]` (Core/Clean/CleanRun.swift:100)
-- `private(set) var wordsFound: Int?` (Core/Clean/CleanRun.swift:101)
-- `private(set) var unclear: [Double]` (Core/Clean/CleanRun.swift:102)
-- `private(set) var failure: String?` (Core/Clean/CleanRun.swift:103)
-- `init(steps: [CleanStep] = CleanStep.full)` (Core/Clean/CleanRun.swift:105)
-- `var started: Bool` (Core/Clean/CleanRun.swift:109)
-- `var current: CleanStep?` (Core/Clean/CleanRun.swift:110)
-- `var finished: Bool` (Core/Clean/CleanRun.swift:111)
-- `func state(of step: CleanStep) -> CleanStepState` (Core/Clean/CleanRun.swift:113)
-- `mutating func follow(_ path: [CleanStep])` (Core/Clean/CleanRun.swift:115)
-- `mutating func start(_ step: CleanStep)` (Core/Clean/CleanRun.swift:122)
-- `mutating func finish(_ step: CleanStep, wordsFound found: Int? = nil)` (Core/Clean/CleanRun.swift:127)
-- `mutating func markUnclear(_ times: [Double])` (Core/Clean/CleanRun.swift:133)
-- `mutating func fail(_ message: String)` (Core/Clean/CleanRun.swift:137)
-- `func text(for step: CleanStep) -> String` (Core/Clean/CleanRun.swift:141)
+- `private(set) var steps: [CleanStep]` (Core/Clean/CleanRun.swift:102)
+- `private(set) var states: [CleanStep: CleanStepState]` (Core/Clean/CleanRun.swift:103)
+- `private(set) var wordsFound: Int?` (Core/Clean/CleanRun.swift:104)
+- `private(set) var unclear: [Double]` (Core/Clean/CleanRun.swift:105)
+- `private(set) var failure: String?` (Core/Clean/CleanRun.swift:106)
+- `init(steps: [CleanStep] = CleanStep.full)` (Core/Clean/CleanRun.swift:108)
+- `var started: Bool` (Core/Clean/CleanRun.swift:112)
+- `var current: CleanStep?` (Core/Clean/CleanRun.swift:113)
+- `var finished: Bool` (Core/Clean/CleanRun.swift:114)
+- `func state(of step: CleanStep) -> CleanStepState` (Core/Clean/CleanRun.swift:116)
+- `mutating func follow(_ path: [CleanStep])` (Core/Clean/CleanRun.swift:118)
+- `mutating func prepend(_ step: CleanStep)` (Core/Clean/CleanRun.swift:125)
+- `mutating func start(_ step: CleanStep)` (Core/Clean/CleanRun.swift:130)
+- `mutating func finish(_ step: CleanStep, wordsFound found: Int? = nil)` (Core/Clean/CleanRun.swift:135)
+- `mutating func markUnclear(_ times: [Double])` (Core/Clean/CleanRun.swift:141)
+- `mutating func fail(_ message: String)` (Core/Clean/CleanRun.swift:145)
+- `func text(for step: CleanStep) -> String` (Core/Clean/CleanRun.swift:149)
 
 ### CleanStep (enum)
 
@@ -184,7 +209,7 @@ Used by 3 files: `Backend/Clean/CleanJobs.swift` 1, `Backend/Clean/CleanPipeline
 
 Uses: CleanBook, CleanEvent, CleanRun, CleanStepState, CleanText
 
-Cases: mapFound, match, split, listen, check, find, fade, save
+Cases: download, mapFound, match, split, listen, check, find, fade, save
 
 - `var id: Int` (Core/Clean/CleanRun.swift:6)
 - `static let full: [CleanStep]` (Core/Clean/CleanRun.swift:8)
@@ -193,7 +218,7 @@ Cases: mapFound, match, split, listen, check, find, fade, save
 
 ### CleanStepState (enum)
 
-Declared: `Core/Clean/CleanRun.swift:92`
+Declared: `Core/Clean/CleanRun.swift:95`
 
 Used by 1 files: `Views/NowPlaying/CleanSongSheet.swift` 1
 
@@ -203,16 +228,15 @@ Cases: waiting, working, done
 
 ### CleanText (enum)
 
-Declared: `Core/Clean/CleanRun.swift:156`
+Declared: `Core/Clean/CleanRun.swift:165`
 
-Used by 2 files: `Backend/Clean/CleanPipeline.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 3
+Used by 1 files: `Views/NowPlaying/CleanSongSheet.swift` 2
 
 Uses: CleanBook, CleanEvent, CleanRun, CleanStep, CleanStepState
 
-- `static func found(_ count: Int) -> String` (Core/Clean/CleanRun.swift:157)
-- `static func checked(_ count: Int) -> String` (Core/Clean/CleanRun.swift:165)
-- `static let notSaved` (Core/Clean/CleanRun.swift:169)
-- `static func unclear(_ count: Int) -> String?` (Core/Clean/CleanRun.swift:171)
+- `static func found(_ count: Int) -> String` (Core/Clean/CleanRun.swift:166)
+- `static func checked(_ count: Int) -> String` (Core/Clean/CleanRun.swift:174)
+- `static func unclear(_ count: Int) -> String?` (Core/Clean/CleanRun.swift:178)
 
 ### DemucsLayout (enum)
 
@@ -241,7 +265,7 @@ Declared: `Core/Clean/CleanPlan.swift:3`
 
 Used by 2 files: `Backend/Clean/CleanListener.swift` 7, `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, TimedLyricLine, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, TimedLyricLine, WorkSafeWords
 
 - `let text: String` (Core/Clean/CleanPlan.swift:4)
 - `let start: Double` (Core/Clean/CleanPlan.swift:5)
@@ -254,7 +278,7 @@ Declared: `Core/Clean/CleanPlan.swift:10`
 
 Used by 1 files: `Backend/Clean/CleanPipeline.swift` 2
 
-Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, HeardWord, WorkSafeWords
+Uses: CleanFade, CleanMapJoin, CleanPlan, CleanPlanner, CleanPrune, HeardWord, WorkSafeWords
 
 - `let text: String` (Core/Clean/CleanPlan.swift:11)
 - `let start: Double` (Core/Clean/CleanPlan.swift:12)
@@ -292,7 +316,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### apply (7 types)
 
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:104`
-- CleanBook: `Core/Clean/CleanRun.swift:56`
+- CleanBook: `Core/Clean/CleanRun.swift:58`
 - LibraryState: `Backend/State/LibraryState.swift:365`
 - LyricsService.GeniusMeanings: `Backend/Lyrics/LyricsService.swift:575`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:143`
@@ -303,7 +327,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Activity: `Backend/Support/WorkActivity.swift:113`
 - ArtMorphController: `Views/NowPlaying/ArtMorphController.swift:53`
-- CleanBook: `Core/Clean/CleanRun.swift:44`
+- CleanBook: `Core/Clean/CleanRun.swift:46`
 - DragEdgeScroller: `Views/Library/LibraryAlbumOrdering.swift:249`
 - NativeMorphDriver: `Views/NowPlaying/NativeMorphDriver.swift:329`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:16`
@@ -313,13 +337,13 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### checked (2 types)
 
-- CleanText: `Core/Clean/CleanRun.swift:165`
+- CleanText: `Core/Clean/CleanRun.swift:174`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:17`
 
 ### clear (5 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:81`
-- CleanJobs: `Backend/Clean/CleanJobs.swift:67`
+- CleanBook: `Core/Clean/CleanRun.swift:84`
+- CleanJobs: `Backend/Clean/CleanJobs.swift:59`
 - PlayHistoryStore: `Backend/Library/PlayHistoryStore.swift:103`
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:82`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:67`
@@ -360,7 +384,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AppStorageSizes: `Backend/Support/StorageBreakdown.swift:117`
 - ArtworkStore.CoverRow: `Backend/Artwork/ArtworkStore.swift:576`
-- CleanRun: `Core/Clean/CleanRun.swift:110`
+- CleanRun: `Core/Clean/CleanRun.swift:113`
 - DuplicateFinder.Review: `Core/Duplicates/DuplicateFinder.swift:86`
 - LibraryPins: `Views/Library/LibraryPins.swift:21`
 - ListeningSession: `Core/History/ListeningSession.swift:49`
@@ -412,7 +436,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### failed (8 types)
 
 - CatalogRegroup.Inputs: `Views/Trackers/ArtistCatalogRegroup.swift:8`
-- CleanBook: `Core/Clean/CleanRun.swift:76`
+- CleanBook: `Core/Clean/CleanRun.swift:79`
 - LibraryImport: `Core/Library/LibraryArchive.swift:37`
 - OwnAvatar: `Backend/Create/OwnAvatar.swift:15`
 - PushDevices: `Backend/Support/PushDevices.swift:36`
@@ -424,14 +448,14 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:78`
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:41`
-- CleanRun: `Core/Clean/CleanRun.swift:103`
+- CleanRun: `Core/Clean/CleanRun.swift:106`
 - DownloadJobSnapshot: `Core/Downloads/DownloadJobSnapshot.swift:25`
 - OfflineDownloadManager.JobProgress: `Backend/Library/OfflineDownloadManager.swift:32`
 
 ### finish (10 types)
 
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:54`
-- CleanRun: `Core/Clean/CleanRun.swift:127`
+- CleanRun: `Core/Clean/CleanRun.swift:135`
 - CommentOutbox: `Core/Comments/CommentWire.swift:258`
 - FrameDriver: `Views/Shared/SwipePager.swift:373`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:94`
@@ -444,7 +468,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### finished (4 types)
 
 - AlbumOpenClock: `Views/Album/AlbumZoomPush.swift:42`
-- CleanRun: `Core/Clean/CleanRun.swift:111`
+- CleanRun: `Core/Clean/CleanRun.swift:114`
 - SearchRepeat: `Core/Search/SearchRepeat.swift:12`
 - SearchService.SearchSnapshot: `Backend/Search/SearchService.swift:87`
 
@@ -454,7 +478,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - AlbumPageDismissAction: `Views/Album/AlbumPageLink.swift:35`
 - AlbumPageRetirement: `Views/Album/AlbumPageHost.swift:33`
 - BottomStack: `Core/Shared/BottomStack.swift:94`
-- CleanRun: `Core/Clean/CleanRun.swift:115`
+- CleanRun: `Core/Clean/CleanRun.swift:118`
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
@@ -469,7 +493,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### found (7 types)
 
 - CacheMisses: `Core/Shared/StoreLookup.swift:75`
-- CleanText: `Core/Clean/CleanRun.swift:157`
+- CleanText: `Core/Clean/CleanRun.swift:166`
 - DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:31`
 - LibraryImporter.Summary: `Backend/Import/LibraryImporter.swift:10`
 - StartPlayback: `Backend/Playback/StartPlayback.swift:26`
@@ -492,7 +516,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### isBusy (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:38`
+- CleanBook: `Core/Clean/CleanRun.swift:40`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:19`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:12`
 
@@ -564,7 +588,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### offset (7 types)
 
-- CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
+- CleanCandidate: `Backend/Clean/CleanPipeline.swift:37`
 - CleanPrintCompare: `Core/Clean/CleanPrint.swift:67`
 - CleanPrintMatch: `Core/Clean/CleanPrint.swift:53`
 - LyricOffsetPopoverView: `Views/Lyrics/LyricsPopovers.swift:104`
@@ -577,17 +601,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanFade: `Core/Clean/CleanPlan.swift:21`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:63`
 
-### plan (5 types)
+### plan (6 types)
 
 - CleanMapJoin: `Core/Clean/CleanPlan.swift:37`
 - CleanPlanner: `Core/Clean/CleanPlan.swift:47`
+- CleanPrune: `Core/Clean/CleanPlan.swift:151`
 - DefaultModules: `Core/Modules/DefaultModules.swift:21`
 - ScanDiff: `Core/Library/ScanDiff.swift:15`
 - WeeklyRecapNotice: `Core/Stats/WeeklyRecapNotice.swift:16`
 
 ### ring (3 types)
 
-- CleanBook: `Core/Clean/CleanRun.swift:42`
+- CleanBook: `Core/Clean/CleanRun.swift:44`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:17`
 - Picture: `Core/Shared/Picture.swift:40`
 
@@ -596,9 +621,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - AMRFileListDump: `App/BackroomApp.swift:305`
 - BackdropDump: `Views/NowPlaying/NativeBackdrop.swift:127`
 - BackroomShareTile: `Views/Social/SongShareSheet.swift:195`
-- CleanBook: `Core/Clean/CleanRun.swift:40`
+- CleanBook: `Core/Clean/CleanRun.swift:42`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:15`
-- CleanPipeline: `Backend/Clean/CleanPipeline.swift:47`
+- CleanPipeline: `Backend/Clean/CleanPipeline.swift:48`
 - FrameDriver: `Views/Shared/SwipePager.swift:352`
 - PageSlideDriver: `Views/Shared/SwipePager.swift:155`
 - PausingClock: `Core/Create/PausingClock.swift:11`
@@ -620,7 +645,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:25`
 - CleanFade: `Core/Clean/CleanPlan.swift:18`
 - CleanJobs: `Backend/Clean/CleanJobs.swift:22`
-- CleanRun: `Core/Clean/CleanRun.swift:122`
+- CleanRun: `Core/Clean/CleanRun.swift:130`
 - FrameHitchMeter: `Debug/FrameHitchMeter.swift:40`
 - HeardWord: `Core/Clean/CleanPlan.swift:5`
 - ImageStore: `Backend/Artwork/ImageStore.swift:221`
@@ -644,12 +669,12 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActivityScan: `Backend/Support/WorkActivity.swift:58`
 - AlbumDownloadSummary: `Core/Downloads/AlbumDownloadSummary.swift:74`
-- CleanRun: `Core/Clean/CleanRun.swift:109`
+- CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
 ### state (10 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:113`
+- CleanRun: `Core/Clean/CleanRun.swift:116`
 - FavoriteSymbol: `Core/Shared/FavoriteSymbol.swift:2`
 - HistoryStore: `Backend/History/HistoryStore.swift:198`
 - NativeMorph: `Views/NowPlaying/NativeNowPlaying.swift:26`
@@ -662,7 +687,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### steps (3 types)
 
-- CleanRun: `Core/Clean/CleanRun.swift:99`
+- CleanRun: `Core/Clean/CleanRun.swift:102`
 - ImportService: `Core/Import/LibraryImportFile.swift:86`
 - TourController: `Views/Onboarding/Tour.swift:96`
 
@@ -670,8 +695,8 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - CleanPlan: `Core/Clean/CleanPlan.swift:33`
 - CleanRecord: `Backend/Clean/CleanLibrary.swift:8`
-- CleanRun: `Core/Clean/CleanRun.swift:102`
-- CleanText: `Core/Clean/CleanRun.swift:171`
+- CleanRun: `Core/Clean/CleanRun.swift:105`
+- CleanText: `Core/Clean/CleanRun.swift:178`
 
 ### version (15 types)
 
