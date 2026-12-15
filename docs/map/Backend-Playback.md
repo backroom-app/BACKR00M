@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Playback`: 18 files, 25 types, 168 members (not private
 
 Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Library (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), Core-Shared (2), App (1), Backend-History (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1).
 
-Its types are used from: Views-NowPlaying (23), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (24), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
@@ -108,7 +108,7 @@ Uses: Locked, PlaybackRules, Work
 
 Declared: `Backend/Playback/PlaybackClock.swift:4`
 
-Used by 8 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Lyrics/LyricsPane.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 8 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Lyrics/LyricsPane.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/NowPlaying/PopupBar.swift` 1, `Views/NowPlaying/QueueListView.swift` 1, `Views/NowPlaying/SongCommentsViews.swift` 2, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 - `var time: TimeInterval` (Backend/Playback/PlaybackClock.swift:5)
 - `private(set) var stampedAt` (Backend/Playback/PlaybackClock.swift:8)
@@ -338,7 +338,7 @@ Uses: BoundedFetch, DiskSpace, Locked, RangeTotal, RangedDownload, StreamAssetLo
 
 Declared: `Backend/Playback/StartPlayback.swift:59`
 
-Used by 4 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/Shared/LoadingRingView.swift` 3
+Used by 5 files: `Backend/Playback/PlaybackCoordinator.swift` 6, `Backend/State/LibraryStateShown.swift` 1, `Views/Album/AlbumSongRow.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 2, `Views/Shared/LoadingRingView.swift` 3
 
 Uses: CatalogMerge, LoadingSong, MediaItem, MusicBackend, PlaybackRules, SongVideoChoice, StartPlayback, Toast
 
@@ -495,7 +495,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### clock (10 types)
 
-- LyricsPane: `Views/Lyrics/LyricsPane.swift:34`
+- LyricsPane: `Views/Lyrics/LyricsPane.swift:33`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:51`
 - PlaybackBarRow: `Views/NowPlaying/NowPlayingProgressBars.swift:180`
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
@@ -660,7 +660,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeadLinkRecovery: `Backend/Playback/DeadLinkRecovery.swift:9`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:84`
 - LyricLockScreenService: `Backend/Lyrics/LyricLockScreenService.swift:20`
-- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1625`
+- MusicVideoScreen: `Views/NowPlaying/NowPlayingView.swift:1671`
 - PageTitleSwipe: `Views/Shared/SwipePager.swift:417`
 - ScrubSnap: `Core/NowPlaying/ScrubSnap.swift:23`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:48`
@@ -932,11 +932,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoading: `Backend/Playback/StartPlayback.swift:70`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:58`
 
-### shows (4 types)
+### shows (5 types)
 
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:55`
 - BottomStack: `Core/Shared/BottomStack.swift:51`
 - LoadingSong: `Core/Playback/PlaybackRules.swift:111`
+- LyricReload: `Core/Lyrics/LyricReload.swift:31`
 - SongLoading: `Backend/Playback/StartPlayback.swift:74`
 
 ### shuffled (3 types)

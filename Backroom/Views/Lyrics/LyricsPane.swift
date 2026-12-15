@@ -142,7 +142,7 @@ struct LyricsPane: View {
     /// so each tap is a new text, not the same words from another source).
     /// The pick sticks for the session; star persists it across launches.
     private var refreshButton: some View {
-        TopBarButton(systemName: reload.symbol, label: reload.label, look: .plain) {
+        TopBarButton(systemName: reload.symbol, label: "Try different lyrics", look: .plain) {
             guard let track, reload != .looking else { return }
             reload = .looking
             Task {
@@ -168,6 +168,7 @@ struct LyricsPane: View {
                 settle(LyricReload.after(sheets: fresh.count, unreachable: looked.unreachable))
             }
         }
+        .accessibilityLabel(reload.label)
         .id(reload.symbol)
         .transition(.opacity)
         .disabled(track == nil)
