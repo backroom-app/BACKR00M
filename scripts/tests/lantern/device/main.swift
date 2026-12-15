@@ -178,7 +178,7 @@ final class Phone {
         served(iat: now - 3600)
         expect(allowed, "a fresh pass allows the extras")
         let boot = Lantern.sinceBoot(), started = TestClock.boot
-        KeychainStore.rawSave("\(Int64(now)) \(boot - 7200) \(started)", account: "lantern.b")
+        KeychainStore.rawSave("\(Int64(now)) \(boot - 7200) \(started)\(idText(TestClock.bootID))", account: "lantern.b")
         expect(!allowed, "a clock that stood still while the phone kept running for 2 hours is refused")
         KeychainStore.rawSave("\(Int64(now)) \(boot - 120) \(started)\(idText(TestClock.bootID))", account: "lantern.b")
         expect(allowed, "2 minutes of running time, inside the 5-minute slack, is accepted")
