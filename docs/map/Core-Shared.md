@@ -1311,7 +1311,7 @@ Uses: Design, Design.List, Design.Shared, PictureFit, PictureNest
 
 Declared: `Core/Shared/Picture.swift:3`
 
-Used by 5 files: `Views/Settings/SettingRow.swift` 1, `Views/Shared/AnimatedCover.swift` 3, `Views/Shared/ArtworkView.swift` 4, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SocialSample.swift` 2
+Used by 5 files: `Views/Settings/SettingRow.swift` 1, `Views/Shared/AnimatedCover.swift` 3, `Views/Shared/ArtworkView.swift` 5, `Views/Shared/AvatarImage.swift` 2, `Views/Social/SocialSample.swift` 2
 
 Uses: Design, Design.List, Design.Shared, PictureNest
 
@@ -1996,7 +1996,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ArtistMotionHeader: `Views/Artist/OnlineArtistView.swift:1151`
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
-- ArtworkView: `Views/Shared/ArtworkView.swift:143`
+- ArtworkView: `Views/Shared/ArtworkView.swift:155`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
 - BigIcon: `Views/Shared/HandIcons.swift:40`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
