@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Search`: 18 files, 49 types, 306 members (not private).
 
 Uses types from: Core-Search (33), Backend-Store (18), Backend-Modules (9), Backend-Work (8), Core-Models (8), Core-Support (7), Backend-Artwork (5), Core-Shared (5), Backend-Library (4), Backend-Support (3), Backend-SavedData (2), Backend-Settings (2), Core-Import (2), Core-Library (2), Backend-Playback (1), Backend-State (1), Core-Modules (1), Debug (1), Views-Trackers (1).
 
-Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (17), Views-Settings (11), Views-Library (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
+Its types are used from: Views-Artist (22), Views-Search (21), Views-Album (19), Views-Settings (11), Views-Library (10), Debug (7), Backend-Artwork (4), Backend-Playback (4), Views-History (4), Views-NowPlaying (4), Views-Social (4), App (2), Backend-Import (2), Views-Create (2), Views-Shared (2), Backend-Create (1), Backend-Library (1), Views-Lyrics (1).
 
 ## Files
 
@@ -352,7 +352,7 @@ Uses: MediaItem, OnlineAlbum
 
 Declared: `Backend/Search/DescriptionLookup.swift:8`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 1
+Used by 2 files: `Views/Album/AlbumDetailView+SongList.swift` 1, `Views/Artist/OnlineArtistView+About.swift` 1
 
 Uses: ArtistPhotos, CatalogMerge, DescriptionSource, Store, StorePolicy, WikipediaFind, WikipediaText
 
@@ -431,7 +431,7 @@ Uses: AddToPlaylist, AddressCheck, AlbumArtistTarget, AlbumBackdrop, AlbumDetail
 
 Declared: `Backend/Search/SearchProvider.swift:96`; extended: `Views/Artist/ArtistShelves.swift:40`
 
-Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+Open.swift` 1
+Used by 7 files: `Backend/Search/SearchService.swift` 8, `Debug/LaunchHooks.swift` 1, `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Artist/OnlineArtistView+Similar.swift` 1, `Views/Artist/OnlineArtistView.swift` 2, `Views/NowPlaying/TrackDestination.swift` 2, `Views/Search/SearchView+Open.swift` 1
 
 Uses: AddressCheck, AlbumEditionKey, AlbumEditions, AlbumTrackList, ArtistLogo, ArtistPageLink, ArtistPageView, ArtistSectionOrder, ArtistSectionStore, ArtistSectionsSheet, ArtistShelf, AudioQuality, CacheMisses, CatalogMerge, Covers, Design.List, FileDefaults, LibraryAlbumIndex, MediaItem, ModuleRank, ModuleRegistry, OnlineAlbum, OnlineArtistView, OnlineVideo, ProviderHealth, SearchError, SearchHTTP, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, TrailingSwipeMarker.View, Work
 
@@ -713,7 +713,7 @@ Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking,
 
 Declared: `Backend/Search/SearchService.swift:10`
 
-Used by 35 files: `Debug/CornersView.swift` 15, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView.swift` 8, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumMergerView.swift` 4, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Create/CreateView.swift` 1, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 8, `Views/History/SessionDetailView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/Search/SearchView+Genres.swift` 1, `Views/Search/SearchView+Library.swift` 1, `Views/Search/SearchView+Lyrics.swift` 1, `Views/Search/SearchView+Recents.swift` 1, `Views/Search/SearchView+ResultsList.swift` 5, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Settings/DirectoryListingView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Settings/ModulesView.swift` 4, `Views/Settings/RoadmapView.swift` 2, `Views/Settings/TrimManagerView.swift` 3, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSchoolSearch.swift` 1, `Views/Social/SocialSettings.swift` 4
+Used by 37 files: `Debug/CornersView.swift` 15, `Debug/FreezeLog.swift` 1, `Debug/ScreenPictureSections.swift` 1, `Views/Album/AlbumActionRow.swift` 1, `Views/Album/AlbumDetailView+RowMenu.swift` 1, `Views/Album/AlbumDetailView+Sections.swift` 1, `Views/Album/AlbumDetailView+SongList.swift` 6, `Views/Album/AlbumEditPanel.swift` 2, `Views/Album/AlbumMergerView.swift` 4, `Views/Album/TagEditorPopoverView.swift` 2, `Views/Create/CreateView.swift` 1, `Views/Create/ReportSheet.swift` 2, `Views/History/HistorySongSection.swift` 1, `Views/History/LibraryChangesView.swift` 4, `Views/History/PlaylistHistoryView.swift` 8, `Views/History/SessionDetailView.swift` 4, `Views/Library/LocalArtistCatalogView.swift` 2, `Views/Library/PlaylistsView.swift` 1, `Views/Lyrics/AttachLyricsSheet.swift` 3, `Views/NowPlaying/PlaybackMenuContent.swift` 1, `Views/NowPlaying/TrackInfoPopoverView.swift` 4, `Views/Search/SearchView+Genres.swift` 1, `Views/Search/SearchView+Library.swift` 1, `Views/Search/SearchView+Lyrics.swift` 1, `Views/Search/SearchView+Recents.swift` 1, `Views/Search/SearchView+ResultsList.swift` 5, `Views/Settings/ArchiveView.swift` 1, `Views/Settings/ArtworkManagerView.swift` 1, `Views/Settings/BackendSettingsView.swift` 7, `Views/Settings/DirectoryListingView.swift` 3, `Views/Settings/ImportLibraryView.swift` 6, `Views/Settings/ModulesView.swift` 4, `Views/Settings/RoadmapView.swift` 2, `Views/Settings/TrimManagerView.swift` 3, `Views/Social/SocialProfile.swift` 4, `Views/Social/SocialSchoolSearch.swift` 1, `Views/Social/SocialSettings.swift` 4
 
 Uses: AlbumTrackList, AppleArtistPage, AppleArtistPageFetch, AppleSearchRanking, AppleSearchRanking.CatalogItem, AppleSearchSuggestions, AppleStoreLookup, ArtistPageLink, ArtistPhotoRules, CatalogMerge, Covers, ITunesProvider, MediaItem, ModuleRegistry, OnlineAlbum, OnlineArtist, OnlineVideo, ProviderHealth, RecordingPick.Result, SearchError, SearchLead, SearchProvider, SearchProviderID, SearchQuery, SearchRelevance, SearchRepeat, SearchService.ArtistContent, SearchService.SearchRow, SearchService.SearchSnapshot, SpotifyClient, SpotifySettings, Store, StoreLoad, StoreLookup, StorePolicy, Work, Work.DeadlinePassed
 

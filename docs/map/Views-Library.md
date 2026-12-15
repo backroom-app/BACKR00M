@@ -556,7 +556,7 @@ Uses: AddToPlaylist, AlbumDownloadIcon, AlbumOrder, AlbumSort, AlbumSortChoice, 
 
 Declared: `Views/Library/PlaylistsView.swift:217`
 
-Used by 4 files: `Views/Album/AlbumDetailView.swift` 1, `Views/History/LibraryChangesView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PinHistoryView.swift` 1
+Used by 4 files: `Views/Album/AlbumDetailView+Header.swift` 1, `Views/History/LibraryChangesView.swift` 1, `Views/Library/LibraryHome.swift` 2, `Views/Library/PinHistoryView.swift` 1
 
 Uses: AddToPlaylist, AddToPlaylistSheet, AlbumMenuAction, ArtworkView, Design, Design.Corner, Design.Library, Design.List, Design.Space, Design.TextSize, FavoriteSymbol, FavoritesView, HostedSheet, LibraryPin, LibraryPins, LibraryState, MediaItem, ModSettings, Palette, PlaylistDetailView, PlaylistHistoryView, PlaylistMenu, PlaylistsView, SearchService.Section, SongCover, SongListPage, TopBarButton, TopController, TrailingSwipeMarker.View
 
@@ -634,7 +634,7 @@ Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSo
 
 Declared: `Views/Library/LibraryPins.swift:108`
 
-Used by 2 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailView.swift` 2
+Used by 2 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/AlbumDetailView+AlbumMenu.swift` 2
 
 Uses: ArtistMenu, ArtistMenu.From, ArtistMenuPlace, ArtistPageLink, ArtistSongSource, FileDefaults, LibraryPin, LibraryPinList, LibraryPins, LibraryState, MediaItem, PinEditMode, PinManageMenuItems, PlaylistMenu, SavedFile, SearchService, StartPlayback, TrackerSongs, TrailingSwipeMarker.View
 

@@ -216,7 +216,7 @@ Uses: Activity, ActivityFeed, ActivityItem, ActivityKind, ActivityRow, ActivityS
 
 Declared: `Backend/Support/DebugSnapshot.swift:4`
 
-Used by 3 files: `Debug/LaunchHooks.swift` 1, `Debug/ScreenPictures.swift` 1, `Views/Album/AlbumDetailView.swift` 1
+Used by 3 files: `Debug/LaunchHooks.swift` 1, `Debug/ScreenPictures.swift` 1, `Views/Album/AlbumDetailView+Header.swift` 1
 
 Uses: DatabaseStore
 

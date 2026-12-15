@@ -751,8 +751,9 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReportStore: `Views/Social/SocialReportStore.swift:18`
 - SongComments: `Views/NowPlaying/SongComments.swift:308`
 
-### row (5 types)
+### row (6 types)
 
+- AlbumDetailView: `Views/Album/AlbumDetailView+Row.swift:9`
 - CleanCandidate: `Backend/Clean/CleanPipeline.swift:36`
 - HistorySessionPlays: `Views/History/HistorySessionPlays.swift:9`
 - SocialChartRow: `Views/Social/SocialProfile.swift:722`

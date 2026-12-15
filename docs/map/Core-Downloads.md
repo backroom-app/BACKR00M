@@ -4,7 +4,7 @@ Folder `Backroom/Core/Downloads`: 6 files, 15 types, 40 members (not private). W
 
 Uses types from: Core-Models (2), Core-Shared (1).
 
-Its types are used from: Backend-Library (8), Views-Album (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
+Its types are used from: Views-Album (10), Backend-Library (8), Backend-Downloads (5), Views-QueueTab (3), Backend-Playback (1), Backend-State (1), Backend-Tracker (1), Core-SongState (1), Core-Tracker (1).
 
 ## Files
 
@@ -31,7 +31,7 @@ Cases: idle, estimating, downloading, downloaded
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:47`
 
-Used by 3 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView.swift` 3, `Views/Album/AlbumRowDownloads.swift` 8
+Used by 5 files: `Backend/Downloads/Downloads.swift` 3, `Views/Album/AlbumDetailView+AlbumMenu.swift` 1, `Views/Album/AlbumDetailView+DockFlight.swift` 1, `Views/Album/AlbumDetailView+Wheel.swift` 1, `Views/Album/AlbumRowDownloads.swift` 8
 
 Uses: AlbumDownloadPhase, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem, TrackDownloadStatus
 
@@ -181,7 +181,7 @@ Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSna
 
 Declared: `Core/Downloads/AlbumDownloadSummary.swift:10`
 
-Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
+Used by 4 files: `Backend/Downloads/Downloads.swift` 4, `Core/SongState/SongState.swift` 3, `Views/Album/AlbumDetailView+Downloads.swift` 1, `Views/Album/AlbumRowDownloads.swift` 4
 
 Uses: AlbumDownloadPhase, AlbumDownloadSummary, AlbumDownloadTap, DownloadJobSnapshot, DownloadPlan, DownloadedVideos, MediaItem
 

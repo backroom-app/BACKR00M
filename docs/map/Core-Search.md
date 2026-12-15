@@ -4,7 +4,7 @@ Folder `Backroom/Core/Search`: 12 files, 31 types, 161 members (not private). Wr
 
 Uses types from: Core-Support (1).
 
-Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (6), Backend-Library (4), Backend-Playback (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
+Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (7), Backend-Library (4), Backend-Playback (4), Views-Search (4), Core-Import (2), Backend-Albums (1), Backend-Clean (1), Backend-Import (1), Backend-Modules (1), Backend-Tracker (1), Core-Artist (1), Core-Create (1), Core-NowPlaying (1), Views-Lyrics (1).
 
 ## Files
 
@@ -27,7 +27,7 @@ Its types are used from: Backend-Search (33), Views-Artist (9), Views-Album (6),
 
 Declared: `Core/Search/CatalogIdentity.swift:106`
 
-Used by 2 files: `Views/Album/AlbumDetailView.swift` 3, `Views/Album/OnlineAlbumView.swift` 1
+Used by 3 files: `Views/Album/AlbumDetailView+Artists.swift` 1, `Views/Album/AlbumDetailView.swift` 2, `Views/Album/OnlineAlbumView.swift` 1
 
 Uses: AlbumEditions, ArtistCredit, CatalogMerge, LibraryTwin, RecordingPick, RecordingPick.Result, SongVideoPairs
 
@@ -505,7 +505,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`

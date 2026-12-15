@@ -1,7 +1,7 @@
 import os, re, sys
 
 root = sys.argv[1]
-SONG_ROWS = ["Views/Album/AlbumDetailView.swift", "Views/History/HistorySongSection.swift",
+SONG_ROWS = ["Views/Album/AlbumDetailView+Row.swift", "Views/History/HistorySongSection.swift",
              "Views/Settings/ArchiveView.swift"]
 NOT_SONG_ROWS = {"Views/Settings/ModulesView.swift"}
 EXEMPT_FOLDERS = ("MCUI", "Chroma")

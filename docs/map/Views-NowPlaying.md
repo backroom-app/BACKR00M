@@ -1891,7 +1891,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView+Footer.swift:28`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -1906,6 +1906,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SwipePreview: `Views/NowPlaying/LNPopupSkipInstaller.swift:18`
 - UpNextRow: `Views/NowPlaying/UpNextList.swift:228`
 - WeeklyRecapData: `Core/Stats/WeeklyRecapData.swift:30`
+
+### artistsText (2 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView+Artists.swift:17`
+- UpNextList: `Views/NowPlaying/UpNextList.swift:15`
 
 ### attach (4 types)
 
@@ -2454,6 +2459,11 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - PopupBarMinimizationWatch: `Views/NowPlaying/PopupBar.swift:92`
 - PopupBarTransport: `Views/NowPlaying/PopupBar.swift:16`
+
+### modSettings (2 types)
+
+- AlbumDetailView: `Views/Album/AlbumDetailView.swift:150`
+- NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:121`
 
 ### morph (4 types)
 

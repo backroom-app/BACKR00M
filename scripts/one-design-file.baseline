@@ -1,4 +1,4 @@
-Backroom/Views/Album/AlbumDetailView.swift	static let tracking: CGFloat = -0.30
+Backroom/Views/Album/AlbumDetailView+Subtitle.swift	static let tracking: CGFloat = -0.30
 Backroom/Views/History/HistoryPieces.swift	HStack(spacing: 12) {
 Backroom/Views/History/HistoryPieces.swift	VStack(alignment: .leading, spacing: 2) {
 Backroom/Views/History/HistorySongSection.swift	.frame(width: 16)
