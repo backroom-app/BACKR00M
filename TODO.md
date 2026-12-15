@@ -12,6 +12,7 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
   - Keep it that way: a gate rule fails any non-MCUI Swift file over 1,000 lines.
 
 ## Friday Dec 18: connect agents to the real backend (owner, Dec 15)
+- [ ] Jev (comment moderation and reward checks) runs on SubQ (owner, Dec 15). No SubQ key yet; when there is one, store it as a server secret (never in the repo) and wire the moderation_events queue to it. Ads: concept only, not decided. Shazam-style audio matching is for duplicate detection.
 - [ ] No agent can reach Supabase or Cloudflare. Every migration, Edge Function and Worker so far was written and tested on a local database only; nothing can be applied, deployed or checked live. Give the cloud sessions access to the live Supabase project and Cloudflare account (credentials through the environment's network secrets, not the repo), then apply the pending migrations in order with the owner's OK and check the live state.
 
 ## Bug sweep (Dec 6, branch claude/weekly-usage-cleanup-5jsojs; docs/HANDOFF-2026-12-06-bug-sweep.md)
