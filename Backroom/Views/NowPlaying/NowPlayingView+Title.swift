@@ -92,7 +92,7 @@ extension NowPlayingView {
                             Color.clear
                                 .frame(width: min(titleWidth, Self.textWindowWidth), height: Design.NowPlaying.titleRowHeight)
                                 .allowsHitTesting(false)
-                                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
+                                .anchoredTip(isOpen && !showQueue ? npTips.currentTip as? NowPlayingSwipeTip : nil, arrowEdge: .bottom)
                         }
                     // The reference app's secondary controls ADD a fixed brightness to whatever is behind them
                     // Additive (plusLighter), like every translucent Now Playing control.
@@ -111,7 +111,7 @@ extension NowPlayingView {
                             Color.clear
                                 .frame(width: min(artistWidth, Self.textWindowWidth), height: Design.NowPlaying.artistRowHeight)
                                 .allowsHitTesting(false)
-                                .popoverTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
+                                .anchoredTip(isOpen && !showQueue ? npTips.currentTip as? ArtistMenuTip : nil, arrowEdge: .top)
                         }
                         // Tap the artist: the reference app's Go to Album / Go to Artist menu. Covers the text only.
                         .overlay(alignment: .topLeading) {

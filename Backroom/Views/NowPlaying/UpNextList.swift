@@ -245,7 +245,7 @@ struct UpNextRow: View {
                         Color.clear
                             .frame(width: Design.NowPlaying.upNextRowWidth, height: Design.NowPlaying.upNextRowHeightUpNextRow)
                             .allowsHitTesting(false)
-                            .popoverTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
+                            .anchoredTip(showSwipeTip ? QueueSwipeTip() : nil, arrowEdge: .top)
                     }
                 Text(artists)
                     .font(.system(size: Design.TextSize.footnote))
