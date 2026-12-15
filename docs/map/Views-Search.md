@@ -466,7 +466,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:53`
 - LibraryFiles: `Backend/State/LibraryState.swift:798`
-- LibraryState: `Backend/State/LibraryState.swift:922`
+- LibraryState: `Backend/State/LibraryState.swift:916`
 - LocalSearchIndex: `Backend/Library/LocalSearchIndex.swift:35`
 - ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:310`
 - MusicBackend: `Backend/Playback/MusicBackend.swift:9`

@@ -802,11 +802,6 @@ struct LibraryFiles: Sendable {
     let savedID: @MainActor @Sendable (MediaItem) -> String?
 }
 
-struct LibraryDuplicatePairs {
-    let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
-    let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
-}
-
 extension LibraryState {
     var isLoaded: Bool {
         _ = fields.albumIndexes
@@ -830,9 +825,8 @@ extension LibraryState {
     func chooseDiscCover(album: String, disc: Int, contentID: String?) async {
         await writer.files.discCover(album, disc, contentID)
     }
-
-    func writeDownloadRows(_ repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiring retiredIDs: Set<String>, reapplyingTagEdits: Bool) {
-        writer.files.downloadRows(repairs, retiredIDs, reapplyingTagEdits)
+    func writeDownloadRows(_ repairs: [OfflineDownloadManager.DownloadBatchWrites.PendingRepair], retiring: Set<String>, reapplyingTagEdits: Bool) {
+        writer.files.downloadRows(repairs, retiring, reapplyingTagEdits)
     }
 
     func songsOnceLoaded() async -> [MediaItem] {

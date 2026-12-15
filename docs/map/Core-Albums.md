@@ -1,15 +1,26 @@
 # Core-Albums
 
-Folder `Backroom/Core/Albums`: 2 files, 5 types, 23 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Albums`: 2 files, 6 types, 25 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Backend-Library (5), Backend-Albums (2), Backend-State (2), Backend-Clean (1), Core-SongState (1).
+Its types are used from: Backend-Library (6), Backend-State (3), Backend-Albums (2), Backend-Clean (1), Core-SongState (1).
 
 ## Files
 
 - `Core/Albums/SoundMatchLimits.swift`: SoundMatchLimits
-- `Core/Albums/VersionDuplicates.swift`: SameRecordings, VersionDuplicates, VersionDuplicates.Copy, VersionDuplicates.Entry
+- `Core/Albums/VersionDuplicates.swift`: LibraryDuplicatePairs, SameRecordings, VersionDuplicates, VersionDuplicates.Copy, VersionDuplicates.Entry
 
 ## Types
+
+### LibraryDuplicatePairs (struct)
+
+Declared: `Core/Albums/VersionDuplicates.swift:93`
+
+Used by 2 files: `Backend/Library/LibraryDisk.swift` 1, `Backend/State/LibraryState.swift` 2
+
+Uses: SameRecordings, VersionDuplicates
+
+- `let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Core/Albums/VersionDuplicates.swift:94)
+- `let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]` (Core/Albums/VersionDuplicates.swift:95)
 
 ### SameRecordings (struct)
 
@@ -17,7 +28,7 @@ Declared: `Core/Albums/VersionDuplicates.swift:86`
 
 Used by 3 files: `Backend/Library/LibraryAlbumIndex.swift` 1, `Backend/Library/MediaLibrary.swift` 1, `Backend/State/LibraryState.swift` 4
 
-Uses: VersionDuplicates
+Uses: LibraryDuplicatePairs, VersionDuplicates
 
 - `let groups: [[String]]` (Core/Albums/VersionDuplicates.swift:87)
 - `let copies: [String: [VersionDuplicates.Copy]]` (Core/Albums/VersionDuplicates.swift:88)
@@ -42,9 +53,9 @@ Used by 4 files: `Backend/Albums/AlbumVersions.swift` 3, `Backend/Albums/SoundMa
 
 Declared: `Core/Albums/VersionDuplicates.swift:3`
 
-Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 6, `Core/SongState/SongState.swift` 3
+Used by 4 files: `Backend/Library/LibraryAlbumIndex.swift` 15, `Backend/Library/MediaLibrary.swift` 12, `Backend/State/LibraryState.swift` 2, `Core/SongState/SongState.swift` 3
 
-Uses: SameRecordings
+Uses: LibraryDuplicatePairs, SameRecordings
 
 - `static func sameRecordings(_ entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool, same: (String, String) -> Bool) -> SameRecordings` (Core/Albums/VersionDuplicates.swift:17)
 - `static func copies(in groups: [[String]], entries: [Entry], release: [String: Int], titleBefore: (String, String) -> Bool) -> [String: [Copy]]` (Core/Albums/VersionDuplicates.swift:24)
@@ -58,7 +69,7 @@ Declared: `Core/Albums/VersionDuplicates.swift:12`
 
 Used by: not traced (another type has the same name).
 
-Uses: SameRecordings
+Uses: LibraryDuplicatePairs, SameRecordings
 
 - `let sourceID: String` (Core/Albums/VersionDuplicates.swift:13)
 - `let albumTitle: String` (Core/Albums/VersionDuplicates.swift:14)
@@ -69,7 +80,7 @@ Declared: `Core/Albums/VersionDuplicates.swift:4`
 
 Used by: not traced (another type has the same name).
 
-Uses: SameRecordings
+Uses: LibraryDuplicatePairs, SameRecordings
 
 - `let albumID: String` (Core/Albums/VersionDuplicates.swift:5)
 - `let albumTitle: String` (Core/Albums/VersionDuplicates.swift:6)
@@ -108,7 +119,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### copies (4 types)
 
-- LibraryState: `Backend/State/LibraryState.swift:847`
+- LibraryState: `Backend/State/LibraryState.swift:841`
 - SameRecordings: `Core/Albums/VersionDuplicates.swift:88`
 - SongShown.State: `Core/SongState/SongState.swift:25`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:24`
@@ -159,7 +170,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### sameRecordings (3 types)
 
 - LibraryFiles: `Backend/State/LibraryState.swift:782`
-- LibraryState: `Backend/State/LibraryState.swift:843`
+- LibraryState: `Backend/State/LibraryState.swift:837`
 - VersionDuplicates: `Core/Albums/VersionDuplicates.swift:17`
 
 ### sourceID (3 types)
@@ -176,3 +187,18 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleStreamLinks.Source: `Core/Modules/ModuleMoves.swift:144`
 - SongLoudness: `Backend/Playback/SongLoudness.swift:38`
 - VersionDuplicates.Entry: `Core/Albums/VersionDuplicates.swift:7`
+
+### versions (12 types)
+
+- AlbumVersions: `Backend/Albums/AlbumVersions.swift:14`
+- CatalogRegroup.EraGroup: `Views/Trackers/ArtistCatalogRegroup.swift:15`
+- CommentVersionShelf: `Core/Comments/CommentVersions.swift:32`
+- LibraryAlbumIndex: `Backend/Library/LibraryAlbumIndex.swift:42`
+- LibraryDuplicatePairs: `Core/Albums/VersionDuplicates.swift:94`
+- LibraryFiles: `Backend/State/LibraryState.swift:799`
+- LibraryMonth: `Core/History/HistoryModels.swift:135`
+- LibraryState: `Backend/State/LibraryState.swift:269`
+- MediaLibrary: `Backend/Library/MediaLibrary.swift:129`
+- MediaLibrary.DuplicateCandidates: `Backend/Library/MediaLibrary.swift:677`
+- OnlineAlbum: `Backend/Search/SearchProvider.swift:66`
+- SongComments: `Views/NowPlaying/SongComments.swift:112`

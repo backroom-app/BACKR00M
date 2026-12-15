@@ -41,11 +41,6 @@ final class LibraryState {
     }
 }
 
-struct LibraryDuplicatePairs {
-    let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
-    let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
-}
-
 enum SameRecording {
     static func check(_ a: String, _ aURL: URL, _ b: String, _ bURL: URL) async -> Bool { true }
 }

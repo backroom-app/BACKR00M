@@ -89,3 +89,8 @@ struct SameRecordings: Equatable, Sendable {
 
     static let none = SameRecordings(groups: [], copies: [:])
 }
+
+struct LibraryDuplicatePairs {
+    let versions: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
+    let unchecked: [(VersionDuplicates.Entry, VersionDuplicates.Entry)]
+}
