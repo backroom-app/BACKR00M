@@ -662,7 +662,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialGhost: `Views/Social/SocialProfile.swift:298`
 - StoreLoad: `Backend/Store/Cache.swift:45`
 - SystemVolume: `Backend/Playback/SystemVolume.swift:46`
-- TourController: `Views/Onboarding/Tour.swift:102`
+- TourController: `Views/Onboarding/Tour.swift:108`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:142`
 
 ### data (5 types)
@@ -748,7 +748,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### isMoving (2 types)
 
 - LyricVideoRenderer.Background: `Backend/Artwork/LyricVideoRenderer.swift:16`
-- TourController: `Views/Onboarding/Tour.swift:94`
+- TourController: `Views/Onboarding/Tour.swift:100`
 
 ### keep (8 types)
 
@@ -1063,7 +1063,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialListening: `Views/Social/SocialProfile.swift:311`
 - StatsDay: `Core/Stats/PlayStats.swift:101`
 - TimedLyricLine: `Core/Clean/CleanPlan.swift:12`
-- TourController: `Views/Onboarding/Tour.swift:113`
+- TourController: `Views/Onboarding/Tour.swift:119`
 
 ### subject (2 types)
 

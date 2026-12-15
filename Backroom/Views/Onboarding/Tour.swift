@@ -13,12 +13,18 @@ final class AppRouter: ObservableObject {
     @Published var tab: AppTab = LaunchHooks.tab ?? .library
     @Published var isPopupOpen = false
     let tappedAgain = PassthroughSubject<AppTab, Never>()
-    @Published var recapRequests = 0
+    @Published var recapPending = false
 
     func openRecap() {
         isPopupOpen = false
         tab = .library
-        recapRequests += 1
+        recapPending = true
+    }
+
+    func takeRecap() -> Bool {
+        guard recapPending else { return false }
+        recapPending = false
+        return true
     }
 
     func select(_ next: AppTab) {
