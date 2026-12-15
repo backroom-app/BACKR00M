@@ -72,7 +72,6 @@ struct DeezerGatewayTests {
         #expect(ImportService.deezer.steps.first?.contains("sign in") == true)
     }
 
-    /// Key order in JSONSerialization's output differs between Apple platforms and Linux; the gateway reads keys, not order.
     private func sameJSON(_ made: String?, _ wanted: String) -> Bool {
         guard let made, let a = try? JSONSerialization.jsonObject(with: Data(made.utf8)) as? NSDictionary,
               let b = try? JSONSerialization.jsonObject(with: Data(wanted.utf8)) as? NSDictionary else { return false }
