@@ -4,7 +4,7 @@ Folder `Backroom/Views/NowPlaying`: 37 files, 104 types, 722 members (not privat
 
 Uses types from: Core-Shared (49), Views-Shared (44), Backend-Playback (25), Core-Models (8), Backend-State (7), Backend-Work (7), Core-Comments (7), Debug (7), Backend-Artwork (6), Views-Onboarding (6), Views-Album (5), Backend-Clean (4), Backend-Search (4), Core-Clean (4), Core-NowPlaying (4), Views-Library (4), Backend-Library (3), Views-MCUIHost (3), Backend-Settings (2), Core-Library (2), Core-Playback (2), Core-SongState (2), Views-Artist (2), App (1), Backend-AudioFiles (1), Backend-Comments (1), Backend-History (1), Backend-Lyrics (1), Backend-Support (1), Views-Lyrics (1), Vitrine (1).
 
-Its types are used from: App (14), Views-MCUIHost (7), Views-Library (5), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
+Its types are used from: App (14), Views-MCUIHost (7), Views-Library (6), Debug (4), Views-Lyrics (2), Backend-Playback (1), Views-Album (1), Views-QueueTab (1), Views-Search (1), Views-Shared (1), Views-Stats (1).
 
 ## Files
 
@@ -1655,7 +1655,7 @@ Cases: localAlbum, onlineAlbum, localArtist, onlineArtist
 
 Declared: `Views/NowPlaying/TrackInfoPopoverView.swift:5`
 
-Used by 3 files: `Views/Album/LocalAlbumView.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 2
+Used by 4 files: `Views/Album/LocalAlbumView.swift` 1, `Views/Library/SongListPage.swift` 1, `Views/NowPlaying/NowPlayingView.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 2
 
 Uses: AudioSpecs, DatabaseStore, DatabaseStore.TagOverride, Design, Design.List, Design.TextSize, LibraryState, MediaItem, SearchService.Section, SwipePager, TrailingSwipeMarker.View
 
@@ -1806,7 +1806,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### artists (16 types)
 
 - Album: `Backend/Models/Models.swift:79`
-- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1809`
+- AlbumDetailView.RelatedAlbum: `Views/Album/AlbumDetailView.swift:1812`
 - LibraryState: `Backend/State/LibraryStateLists.swift:44`
 - LibraryTwin.Song: `Core/Search/CatalogIdentity.swift:215`
 - NowPlayingView: `Views/NowPlaying/NowPlayingView.swift:14`
@@ -2591,7 +2591,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### present (7 types)
 
-- AddToPlaylist: `Views/Library/PlaylistsView.swift:209`
+- AddToPlaylist: `Views/Library/PlaylistsView.swift:170`
 - FilePicker: `Views/Shared/FilePicker.swift:8`
 - FittedSheet: `Views/Shared/SheetHeights.swift:95`
 - HostedSheet: `Views/Shared/SheetHeights.swift:113`
@@ -2766,7 +2766,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

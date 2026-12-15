@@ -1334,7 +1334,7 @@ Uses: Design, Design.List, Design.Shared, PictureFit
 
 Declared: `Core/Shared/ShareText.swift:3`
 
-Used by 11 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Shared/ShareKit.swift` 1, `Views/Shared/VideoHoldMenu.swift` 1, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Stats/RadioView.swift` 1
+Used by 12 files: `Views/Album/AlbumActionMenu.swift` 2, `Views/Album/LocalAlbumView.swift` 1, `Views/Album/OnlineAlbumView.swift` 1, `Views/Create/CreateView.swift` 1, `Views/Library/OnlinePlaylistView.swift` 1, `Views/Library/SongListPage.swift` 1, `Views/Search/SearchView.swift` 2, `Views/Shared/ShareKit.swift` 1, `Views/Shared/VideoHoldMenu.swift` 1, `Views/Social/SocialRecapReveal.swift` 1, `Views/Social/SocialView.swift` 1, `Views/Stats/RadioView.swift` 1
 
 - `static func card(_ title: String, _ artist: String) -> String` (Core/Shared/ShareText.swift:4)
 - `static func album(_ title: String, _ artist: String, trackTitles: [String]) -> String` (Core/Shared/ShareText.swift:6)
@@ -1415,7 +1415,7 @@ Uses: SheetFit.BottomButtons, SheetFit.Fitter, SheetFit.Footer, SheetFit.Heights
 
 Declared: `Core/Shared/SongLength.swift:3`
 
-Used by 24 files: `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Models/Models.swift` 1, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Core/Tracker/TrackerRules+Text.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumPresentation.swift` 3, `Views/Album/AlbumRowDownloads.swift` 1, `Views/History/HistoryPieces.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/FavoritesView.swift` 2, `Views/Library/LibraryHome.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 2, `Views/NowPlaying/SongCommentsViews.swift` 7, `Views/QueueTab/DuplicatesView.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
+Used by 23 files: `Backend/Artwork/LyricClipRenderer.swift` 1, `Backend/Artwork/LyricVideoRenderer.swift` 1, `Backend/Create/CreateService.swift` 1, `Backend/History/SessionRecorder.swift` 1, `Backend/LastFM/LastFMClient.swift` 2, `Backend/Library/LibraryScanner.swift` 1, `Backend/Library/PlayHistoryStore.swift` 1, `Backend/Models/Models.swift` 1, `Backend/Modules/ModuleEngine.swift` 1, `Backend/Search/PlaybackResolver.swift` 2, `Core/Tracker/TrackerRules+Text.swift` 1, `Views/Album/AlbumDetailView.swift` 1, `Views/Album/AlbumPresentation.swift` 3, `Views/Album/AlbumRowDownloads.swift` 1, `Views/History/HistoryPieces.swift` 1, `Views/History/SessionDetailView.swift` 1, `Views/Library/LibraryHome.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/NowPlaying/CleanSongSheet.swift` 1, `Views/NowPlaying/NowPlayingProgressBars.swift` 2, `Views/NowPlaying/SongCommentsViews.swift` 7, `Views/QueueTab/DuplicatesView.swift` 1, `Vitrine/VitrineNowPlayingAdapter.swift` 1
 
 - `static let longest: TimeInterval` (Core/Shared/SongLength.swift:4)
 - `static func usable(_ seconds: TimeInterval?) -> TimeInterval?` (Core/Shared/SongLength.swift:6)
@@ -2029,7 +2029,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`

@@ -1,10 +1,10 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 7 files, 15 types, 94 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 95 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-Library (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
@@ -149,7 +149,7 @@ Used by: not traced (another type has the same name).
 
 Declared: `Core/Artwork/PictureAddress.swift:3`
 
-Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 3, `Views/Shared/ArtworkView.swift` 1
+Used by 5 files: `App/ContentView.swift` 1, `Backend/Artwork/ArtworkCache.swift` 6, `Backend/Artwork/Covers.swift` 1, `Core/Artwork/SongCover.swift` 4, `Views/Shared/ArtworkView.swift` 1
 
 - `static func same(_ url: URL) -> URL` (Core/Artwork/PictureAddress.swift:4)
 - `static func identity(_ url: URL?) -> String` (Core/Artwork/PictureAddress.swift:9)
@@ -181,7 +181,7 @@ Used by 1 files: `Backend/Artwork/ImageStore.swift` 3
 
 Declared: `Core/Artwork/SongCover.swift:3`
 
-Used by 4 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 2
+Used by 5 files: `Backend/Artwork/ArtworkStore.swift` 1, `Backend/Artwork/Covers.swift` 5, `Backend/Artwork/LyricVideoStore.swift` 1, `Backend/Artwork/NowPlayingArtwork.swift` 2, `Views/Library/PlaylistsView.swift` 1
 
 Uses: MediaItem, PictureAddress
 
@@ -191,7 +191,8 @@ Uses: MediaItem, PictureAddress
 - `static func latest(_ held: MediaItem, in library: (String) -> MediaItem?) -> MediaItem` (Core/Artwork/SongCover.swift:82)
 - `static func isCurrent(_ answer: URL, for shown: Shown) -> Bool` (Core/Artwork/SongCover.swift:87)
 - `static func listCover(_ songs: [MediaItem]) -> URL?` (Core/Artwork/SongCover.swift:92)
-- `static func tag(_ cover: URL?) -> String` (Core/Artwork/SongCover.swift:96)
+- `static func mosaic(_ songs: [MediaItem], most: Int = 4) -> [MediaItem]` (Core/Artwork/SongCover.swift:96)
+- `static func tag(_ cover: URL?) -> String` (Core/Artwork/SongCover.swift:113)
 
 ### SongCover.Art (enum)
 
@@ -512,7 +513,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LyricClipRenderer: `Backend/Artwork/LyricClipRenderer.swift:14`
 - LyricVideoRenderer: `Backend/Artwork/LyricVideoRenderer.swift:8`
 - MarqueeText: `Views/NowPlaying/MarqueeText.swift:14`
-- MosaicArtworkView: `Views/Library/PlaylistsView.swift:258`
+- MosaicArtworkView: `Views/Library/PlaylistsView.swift:219`
 - PanacheUniformBuffer: `Views/NowPlaying/PanacheDirect.swift:112`
 - RealFFT: `Backend/Clean/CleanAudio.swift:114`
 - ReorderDrag: `Views/Library/LibraryAlbumOrdering.swift:59`
@@ -524,7 +525,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### tag (2 types)
 
 - ActivityItem.Key: `Backend/Support/WorkActivity.swift:30`
-- SongCover: `Core/Artwork/SongCover.swift:96`
+- SongCover: `Core/Artwork/SongCover.swift:113`
 
 ### trim (2 types)
 
