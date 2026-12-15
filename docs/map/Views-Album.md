@@ -1599,9 +1599,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - TileGridView: `Views/Shared/StatsLook.swift:145`
 - TopBarMenu: `Views/Shared/ToolbarChrome.swift:141`
 
-### cover (7 types)
+### cover (8 types)
 
 - AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
 - PlaySessions: `Core/History/PlaySessions.swift:108`
 - SocialReactionRow: `Views/Social/SocialInbox.swift:231`
 - SongCodeCard: `Views/Social/SongShareSheet.swift:218`
@@ -1624,11 +1625,12 @@ Names declared here that other types declare too. Check whether one of them alre
 - AccessoryCircle: `Views/NowPlaying/PlaybackMenuContent.swift:53`
 - DownloadRing: `Views/Album/AlbumActionMenu.swift:148`
 
-### disc (4 types)
+### disc (5 types)
 
 - ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
 - ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
 - DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
 - SongShown: `Core/SongState/SongState.swift:38`
 
 ### dismantleUIView (2 types)
@@ -2057,7 +2059,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### pastedCover (3 types)
 
 - AlbumEdits: `Views/Album/AlbumEditPanel.swift:14`
-- Covers: `Backend/Artwork/Covers.swift:221`
+- Covers: `Backend/Artwork/Covers.swift:235`
 - ImageStore: `Backend/Artwork/ImageStore.swift:350`
 
 ### path (9 types)

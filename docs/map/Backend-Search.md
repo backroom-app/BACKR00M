@@ -1040,7 +1040,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - AlbumFactsStore: `Backend/Search/AlbumFactsStore.swift:127`
 - AppleArtistPageFetch: `Backend/Search/CatalogProviders.swift:197`
-- Covers: `Backend/Artwork/Covers.swift:207`
+- Covers: `Backend/Artwork/Covers.swift:221`
 
 ### file (7 types)
 

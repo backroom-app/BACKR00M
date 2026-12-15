@@ -1,14 +1,15 @@
 # Core-Artwork
 
-Folder `Backroom/Core/Artwork`: 6 files, 13 types, 91 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
+Folder `Backroom/Core/Artwork`: 7 files, 15 types, 94 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
 Uses types from: Core-Models (1), Core-Shared (1).
 
-Its types are used from: Backend-Artwork (22), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
+Its types are used from: Backend-Artwork (23), Views-Shared (2), App (1), Backend-Playback (1), Backend-State (1), Views-MCUIHost (1), Views-Social (1).
 
 ## Files
 
 - `Core/Artwork/ArtworkLimits.swift`: ArtworkLimits, ArtworkLimits (extension), ArtworkLimits.MotionLeft, ArtworkLimits.MotionReads, ArtworkLimits.MotionShown
+- `Core/Artwork/DiscCover.swift`: DiscCover, DiscCover.Track
 - `Core/Artwork/FolderTrim.swift`: FolderTrim, FolderTrim.Entry
 - `Core/Artwork/PictureAddress.swift`: PictureAddress
 - `Core/Artwork/RegistryPrune.swift`: RegistryPrune
@@ -105,6 +106,23 @@ Uses: ArtworkLimits.MotionLeft, ArtworkLimits.MotionReads, BoundedIntake
 - `init(albumID: String)` (Core/Artwork/ArtworkLimits.swift:51)
 - `func shows(album: String?, address: String?, storeID: String?, knownAlbumID: String? = nil) -> Bool` (Core/Artwork/ArtworkLimits.swift:55)
 - `mutating func add(album: String?, address: String?, storeID: String?)` (Core/Artwork/ArtworkLimits.swift:61)
+
+### DiscCover (enum)
+
+Declared: `Core/Artwork/DiscCover.swift:3`
+
+Used by 1 files: `Backend/Artwork/Covers.swift` 2
+
+- `static func ownsCover(disc: Int, tracks: [Track]) -> Bool` (Core/Artwork/DiscCover.swift:9)
+
+### DiscCover.Track (struct)
+
+Declared: `Core/Artwork/DiscCover.swift:4`
+
+Used by: not traced (another type has the same name).
+
+- `let disc: Int` (Core/Artwork/DiscCover.swift:5)
+- `let cover: String?` (Core/Artwork/DiscCover.swift:6)
 
 ### FolderTrim (enum)
 
@@ -286,6 +304,17 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialSongFind: `Core/Create/SocialSongFind.swift:63`
 - SongCover.Facts: `Core/Artwork/SongCover.swift:41`
 
+### cover (8 types)
+
+- AlbumZoomGrid: `Views/Album/AlbumZoomPush.swift:184`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:6`
+- PlaySessions: `Core/History/PlaySessions.swift:108`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:231`
+- SongCodeCard: `Views/Social/SongShareSheet.swift:218`
+- SongShown: `Core/SongState/SongState.swift:39`
+- VitrineFullscreenPlayer: `Vitrine/VitrineFullscreenPlayer.swift:128`
+- VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:15`
+
 ### date (2 types)
 
 - FolderTrim.Entry: `Core/Artwork/FolderTrim.swift:7`
@@ -296,6 +325,14 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtworkView: `Views/Shared/ArtworkView.swift:146`
 - SongCover.Shown: `Core/Artwork/SongCover.swift:12`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:143`
+
+### disc (5 types)
+
+- ArtworkStore.ArtworkDiscRecord: `Backend/Artwork/ArtworkStore.swift:24`
+- ArtworkStore.DiscArtworkOptions: `Backend/Artwork/ArtworkStore.swift:391`
+- DiscBackdropLayer: `Views/Album/AlbumBackdrop.swift:10`
+- DiscCover.Track: `Core/Artwork/DiscCover.swift:5`
+- SongShown: `Core/SongState/SongState.swift:38`
 
 ### file (7 types)
 
