@@ -108,12 +108,9 @@ final class ModuleRegistry: ObservableObject {
         ModuleEngine.adoptLegacySettings(installed)
         failedToLoad = failed
         applyTracker()
-        #if DEBUG
         installDefaults(installed: records.map(\.moduleID), hasModuleList: hasModuleList)
-        #endif
     }
 
-    #if DEBUG
     private var installingDefaults = false
 
     private func installDefaults(installed: [String], hasModuleList: Bool) {
@@ -130,7 +127,6 @@ final class ModuleRegistry: ObservableObject {
             }
         }
     }
-    #endif
 
     func installModule(from given: URL) async throws -> ModuleInfo {
         guard let url = ModuleMoves.admit(given.absoluteString) else {

@@ -526,7 +526,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchProviderID: `Backend/Search/SearchProvider.swift:13`
 - SocialFriends.Person: `Backend/Create/SocialFriends.swift:12`
 
-### errorDescription (8 types)
+### errorDescription (10 types)
 
 - CreateService.APIError: `Backend/Create/CreateService.swift:42`
 - FramedAudioCut.Unreadable: `Core/AudioFiles/FramedAudioCut.swift:6`
@@ -534,8 +534,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - ModuleError: `Backend/Modules/ModuleEngine.swift:772`
 - PlaybackCoordinator.PlaybackError: `Backend/Playback/PlaybackCoordinator.swift:17`
 - PlaybackResolver.ResolveError: `Backend/Search/PlaybackResolver.swift:44`
+- PreviewRefused: `Core/Playback/PlayedSource.swift:51`
 - SearchError: `Backend/Search/SearchProvider.swift:175`
 - SilenceTrimmer.TrimError: `Backend/AudioFiles/SilenceTrimmer.swift:240`
+- StallError: `Core/Playback/StallWatch.swift:41`
 
 ### expiry (2 types)
 
@@ -747,7 +749,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### report (3 types)
 
 - CreateService: `Backend/Create/CreateService.swift:482`
-- PlainReason: `Core/Playback/PlainReason.swift:11`
+- PlainReason: `Core/Playback/PlainReason.swift:12`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
 
 ### row (5 types)
@@ -859,7 +861,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - LocalAlbumPageModel.Snapshot: `Views/Album/LocalAlbumView.swift:17`
 - LocalArtistSection: `Views/Artist/LocalArtistSections.swift:10`
 - LocalArtistSections: `Views/Artist/LocalArtistSections.swift:25`
-- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:306`
+- ModuleRegistry: `Backend/Modules/ModuleRegistry.swift:302`
 - OnlineAlbumVersionsPage: `Views/Album/OnlineAlbumView.swift:249`
 - ScanProgressList: `Core/Library/ScanProgressList.swift:27`
 - SearchService: `Backend/Search/SearchService.swift:366`

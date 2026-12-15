@@ -12,6 +12,7 @@ struct AudioSpecs: Codable, Sendable {
     var peakDB: Float?
     var rmsDB: Float?
     var filePath: String?
+    var source: String?
 
     @MainActor private static let read = Store<String, AudioSpecs>(StorePolicy(
         name: "AudioSpecs",
@@ -22,6 +23,7 @@ struct AudioSpecs: Codable, Sendable {
     ))
 
     @MainActor static func key(for track: MediaItem) -> String {
+        if let played = PlayedSources.of(track.id) { return "played|\(track.id)|\(played.address.absoluteString)" }
         let length = track.duration.map { "\($0)" } ?? "-"
         switch track.source {
         case .localFile(let url):
@@ -47,7 +49,22 @@ struct AudioSpecs: Codable, Sendable {
     }
 
     @MainActor private static func inspect(_ track: MediaItem) async -> AudioSpecs {
+        let played = PlayedSources.of(track.id)
         var out = AudioSpecs()
+        out.source = played?.label
+        if let played, !track.source.isLocalFile {
+            if played.kind == .file {
+                var saved = track
+                saved.source = .localFile(fileURL: played.address)
+                var file = await inspect(saved)
+                file.source = played.label
+                return file
+            }
+            let ext = played.address.pathExtension.uppercased()
+            out.formatName = ext.isEmpty ? "\(played.label) Stream" : "\(played.label) Stream (\(ext))"
+            out.filePath = played.address.host
+            return out
+        }
         switch track.source {
         case .localFile(let url):
             out.filePath = url.path

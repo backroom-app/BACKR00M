@@ -82,4 +82,16 @@ struct PlainReasonTests {
             }
         }
     }
+
+    @Test func aModuleFailureOffersTheModulesScreen() {
+        let report = PlainReason.report(Said(errorDescription: "No full-length match for this track."), provider: "YouTube Music",
+                                        online: true, fromModule: true)
+        #expect(report == PlayFailureReport(notice: "YouTube Music isn't working right now. No full-length match for this track.",
+                                            waitsForNetwork: false, opensModules: true),
+                "the error names the module and the cause, and tapping it opens Modules (owner #44)")
+        #expect(PlainReason.report(URLError(.notConnectedToInternet), provider: "YouTube Music", online: true, fromModule: true)?.opensModules == false,
+                "being offline is not the module's fault")
+        #expect(PlainReason.report(URLError(.timedOut), provider: "Create", online: true)?.opensModules == false,
+                "an upload or a file has no module to fix")
+    }
 }
