@@ -27,13 +27,15 @@ struct AudioEnvelope: Sendable {
     }
 
     static func load(url: URL) async -> AudioEnvelope? {
-        if let hit = cache.value(url) { return hit }
+        let file = try? url.resourceValues(forKeys: [.contentModificationDateKey, .fileSizeKey])
+        let key = "\(url.path)|\(file?.contentModificationDate?.timeIntervalSince1970 ?? 0)|\(file?.fileSize ?? -1)"
+        if let hit = cache.value(key) { return hit }
         guard let env = await Work.background(.utility, { decode(url: url) }) else { return nil }
-        cache.put(env, for: url)
+        cache.put(env, for: key)
         return env
     }
 
-    private static let cache = Shelf<URL, AudioEnvelope>("AudioEnvelopes", limit: 512)
+    private static let cache = Shelf<String, AudioEnvelope>("AudioEnvelopes", limit: 512)
 
     private struct BandSplitter {
         private let lowCut: Float
