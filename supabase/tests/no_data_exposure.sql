@@ -23,14 +23,15 @@ declare
                                     'public.find_clean_maps(text,text,integer)', 'public.submit_clean_map(uuid,text,text,integer,text,jsonb,integer,integer)',
                                     'public.resolve_song(jsonb,text,text,integer)', 'public.comments_page(uuid,text,uuid,text,integer)', 'public.comment_replies(uuid,timestampwithtimezone,integer)', 'public.comment_counts(uuid[])', 'public.comment_markers(uuid,integer,integer)',
                                     'public.link_recording(uuid,jsonb)', 'public.post_comment(uuid,uuid,uuid,uuid,text,integer,integer,jsonb)', 'public.edit_comment(uuid,text,integer,integer)',
-                                    'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)'];
+                                    'public.delete_comment(uuid)', 'public.react_comment(uuid,text,boolean)', 'public.report_comment(uuid,text)',
+                                    'public.register_push_device(text,boolean)', 'public.remove_push_device(text)'];
   server_only text[] := array['public.entitlements', 'public.payments', 'public.expenses', 'public.account_closing', 'public.recaps',
                               'public.school_weeks', 'public.school_tracks', 'public.school_listeners', 'social_private.friend_request_log',
                               'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',
-                              'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges'];
+                              'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges', 'public.push_devices'];
   never_read text[] := array['public.payments', 'public.expenses', 'public.account_closing', 'social_private.friend_request_log',
                              'public.apple_transactions', 'public.apple_notices', 'public.lantern_devices', 'public.clean_maps', 'public.clean_map_votes',
-                             'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges'];
+                             'public.songs', 'public.song_aliases', 'public.recordings', 'public.recording_sources', 'public.song_redirects', 'public.comments', 'public.comment_reactions', 'public.comment_reports', 'public.moderation_events', 'public.contribution_events', 'public.comment_suspensions', 'public.song_merges', 'public.push_devices'];
   profile_card text[] := array['id', 'handle', 'display_name', 'avatar_key', 'profile_song', 'favorites', 'avatar_path'];
   profile_card_baseline text[] := '{}';
   cross_user_readable text[] := array['public.profiles'];
@@ -281,6 +282,7 @@ begin
   insert into public.payments (source, external_id, kind, gross_cents) values ('stripe', 'guard_' || v, 'monthly', 499);
   insert into public.expenses (category, amount_cents) values ('other', 1);
   insert into public.account_closing (user_id) values (w);
+  insert into public.push_devices (token, user_id) values (repeat('c3', 32), v);
   insert into public.songs (id, title, artist, created_by) values (v, 'Guard', 'Artist', v);
   insert into public.song_aliases (song_id, title_key) values (v, 'guard');
   insert into public.recordings (id, song_id) values (v, v);
