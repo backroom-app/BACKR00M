@@ -88,14 +88,37 @@ enum ArtworkStore {
 
     @discardableResult
     static func storeSlotArtwork(data: Data, key: String,
-                                 disc: Int, ext: String? = nil) -> URL? {
+                                 disc: Int, ext: String? = nil, holding: Bool = false) -> URL? {
         ensureFolderExists()
         let file = slotArtworkFile(key: key, disc: max(1, disc),
                                    contentID: stableHash(data),
                                    ext: ext ?? artworkFileExtension(for: data))
+        if holding { hold(file) }
         if FileManager.default.fileExists(atPath: file.path) { return file }
-        guard (try? data.write(to: file, options: .atomic)) != nil else { return nil }
+        guard (try? data.write(to: file, options: .atomic)) != nil else {
+            if holding { letGo([file]) }
+            return nil
+        }
         return file
+    }
+
+    private static let held = Locked<[String: Int]>([:])
+
+    static func hold(_ file: URL) {
+        held.withLock { $0[file.lastPathComponent, default: 0] += 1 }
+    }
+
+    static func letGo(_ files: [URL]) {
+        held.withLock { counts in
+            for name in files.map(\.lastPathComponent) {
+                guard let count = counts[name] else { continue }
+                counts[name] = count > 1 ? count - 1 : nil
+            }
+        }
+    }
+
+    static var heldNames: Set<String> {
+        Set(held.current.keys)
     }
 
     @discardableResult
@@ -461,6 +484,7 @@ enum ArtworkStore {
         var registry: [String: ArtworkAlbumRecord] = [:]
         var userFiles: [URL?] = []
         var assigned: Set<String> = []
+        var held: Set<String> = []
     }
 
     private static func fileNames(_ urls: [URL?]) -> Set<String> {
@@ -471,7 +495,7 @@ enum ArtworkStore {
     }
 
     static func removable(_ files: [URL], holders: CoverHolders, regenerating: Bool) -> [URL] {
-        var keep = fileNames(holders.userFiles)
+        var keep = fileNames(holders.userFiles).union(holders.held)
         if !regenerating {
             keep.formUnion(fileNames(holders.rows))
             for album in holders.registry.values {
@@ -513,6 +537,7 @@ enum ArtworkStore {
         holders.rows = entries.map(\.item.artworkURL)
         holders.registry = loadRegistry()
         holders.assigned = Set(loadChoices().discAssignments.values.flatMap(\.values))
+        holders.held = heldNames
         var user: [URL?] = DatabaseStore.loadTagOverrides().values.map { $0.customArtworkPath.map { URL(fileURLWithPath: $0) } }
         user += entries.filter { $0.item.localFileURL == nil }.map(\.item.artworkURL)
         user += outside.covers

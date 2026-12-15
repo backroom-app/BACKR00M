@@ -189,9 +189,15 @@ extension Covers {
         return ArtworkStore.storeFileArtwork(data: data, for: filePath)
     }
 
-    nonisolated static func keep(from remote: URL, album: String, disc: Int) async -> URL? {
+    nonisolated static func keep(from remote: URL, album: String, disc: Int, holding: Bool = false) async -> URL? {
         guard let data = await ArtworkStore.fetchRemoteArtwork(from: remote), !data.isEmpty else { return nil }
-        return await Work.background(.utility) { ArtworkStore.storeSlotArtwork(data: data, key: album, disc: disc) }
+        return await Work.background(.utility) {
+            ArtworkStore.storeSlotArtwork(data: data, key: album, disc: disc, holding: holding)
+        }
+    }
+
+    nonisolated static func letGo(_ files: [URL]) {
+        ArtworkStore.letGo(files)
     }
 
     nonisolated static func keepPicked(album title: String, disc: Int,

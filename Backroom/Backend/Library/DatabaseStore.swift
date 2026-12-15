@@ -468,6 +468,7 @@ enum DatabaseStore {
                 entries[key] = entry.with(item: entry.item.withArtwork(file))
             }
         }
+        Covers.letGo(Array(stored.values))
         lost += gone
         return planted
     }
@@ -530,7 +531,7 @@ enum DatabaseStore {
     private static func savedCover(_ remote: URL, sampleKey: String) async -> (URL, URL)? {
         let sample = loadEntries()[sampleKey]?.item
         let key = sample.flatMap(Covers.albumKey(for:)) ?? "singles"
-        guard let file = await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1) else {
+        guard let file = await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1, holding: true) else {
             return nil
         }
         return (remote, file)

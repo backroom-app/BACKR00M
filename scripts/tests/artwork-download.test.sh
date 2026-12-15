@@ -66,6 +66,15 @@ never "$cache$batches" 'plantCachedArtwork(stored' "DatabaseStore.cacheLibraryAr
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'FileManager.default.fileExists(atPath: $0.value.path)' "DatabaseStore points songs at a saved cover a Library scan has already deleted"
 need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'gone = stored.keys.filter { remote in kept[remote] == nil && entries.values.contains { $0.item.artworkURL == remote } }' "a cover a Library scan deleted between its save and its plant is dropped without a note (so its songs keep the web address for good), or is saved again when no song points at its address any more"
 need "$cache" 'if !first.lost.isEmpty, await saveCovers(byURL.filter { first.lost.contains($0.key) }).planted { planted = true }' "a cover a Library scan deleted between its save and its plant is not saved again, so its songs keep the web address for good"
+slot=$(body storeSlotArtwork $store)
+holdAt=$(print -r -- "$slot" | grep -nF 'if holding { hold(file) }' | head -1 | cut -d: -f1)
+existsAt=$(print -r -- "$slot" | grep -nF 'if FileManager.default.fileExists(atPath: file.path) { return file }' | head -1 | cut -d: -f1)
+[[ -n $holdAt && -n $existsAt && $holdAt -lt $existsAt ]] || { print -r -- "FAIL a Library cover is not held from the cleanup before it is written, so a cleanup that lists the folder after the write deletes it before its songs point at it"; fail=1 }
+need "$slot" 'guard (try? data.write(to: file, options: .atomic)) != nil else {' "a cover write that fails is not let go"
+need "$(body savedCover $app/Backend/Library/DatabaseStore.swift)" 'await Covers.keep(from: remote, album: key, disc: sample?.discNumber ?? 1, holding: true)' "a Library cover saved for planting is not held from the cleanup, so a cleanup between its save and its plant deletes it and its songs keep the web address"
+need "$(body plantCachedArtwork $app/Backend/Library/DatabaseStore.swift)" 'Covers.letGo(Array(stored.values))' "a Library cover held for planting is never let go, so the cleanup keeps it even after no song points at it"
+need "$(body removable $store)" 'var keep = fileNames(holders.userFiles).union(holders.held)' "the cover cleanup deletes covers saved for planting that no song points at yet"
+need "$(body currentHolders $store)" 'holders.held = heldNames' "the cover cleanup does not read which covers are held for planting"
 sweep=$(body removeUnreferencedArtwork $store)
 need "$sweep" 'DatabaseStore.holdingWrites {' "a Library scan lists and deletes unreferenced covers while a cover is being planted, so a song can point at a deleted cover file"
 need "$sweep" 'remove(removable(files, holders: currentHolders(besides: outside), regenerating: false))' "the unreferenced cover cleanup does not read the library rows and delete under the library write lock"
