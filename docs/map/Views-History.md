@@ -465,7 +465,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsRow: `Views/Shared/StatsLook.swift:64`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
-- UIImage: `Views/Shared/HandIcons.swift:96`, `Views/Shared/HandIcons.swift:101`
+- UIImage: `Views/Shared/HandIcons.swift:93`, `Views/Shared/HandIcons.swift:98`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
 ### isAvailable (3 types)
@@ -633,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:40`
+- BigIcon: `Views/Shared/HandIcons.swift:37`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`

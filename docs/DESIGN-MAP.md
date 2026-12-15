@@ -2,7 +2,7 @@
 
 Every padding, spacing, corner radius, font size and frame size in the app screens, from `Backroom/Core/Shared/Design.swift`. Written by `scripts/design-map.py --write`; the gate fails when it is out of date. The Now Playing port and Chroma keep their own numbers.
 
-559 values, 1505 uses.
+558 values, 1504 uses.
 
 ## Shared values
 
@@ -1646,7 +1646,7 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 
 ### Shared
 
-40 values of its own (`Design.Shared`).
+39 values of its own (`Design.Shared`).
 
 **PickList** (`Shared/ArrowPopover.swift`)
 
@@ -1714,10 +1714,6 @@ Every padding, spacing, corner radius, font size and frame size in the app scree
 - constant 29.9: `Design.NowPlaying.transportSkipFont` (line 4)
 - constant 49: `Design.NowPlaying.transportPauseFont` (line 4)
 - constant 43.3: `Design.NowPlaying.transportPlayFont` (line 4)
-
-**HandIcons** (`Shared/HandIcons.swift`)
-
-- other 28: `Design.Shared.calmIconFrom` (line 14)
 
 **InitialLetter** (`Shared/InitialLetter.swift`)
 

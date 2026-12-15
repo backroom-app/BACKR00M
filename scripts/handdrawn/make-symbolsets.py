@@ -7,7 +7,6 @@ import sys
 
 STYLES = {
     "HandDrawnB": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0),
-    "HandDrawnBig": dict(seed=11, layers=[(1.7, 55.0), (0.9, 18.0), (0.22, 5.0)], grow=1.0, calm=0.25),
 }
 LEFT = 1400.0
 HALF_STROKE = 4.5

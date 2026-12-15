@@ -2,7 +2,7 @@
 
 Folder `Backroom/Views/Shared`: 33 files, 121 types, 480 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Uses types from: Core-Shared (62), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Views-Library (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
+Uses types from: Core-Shared (60), Backend-Artwork (4), Backend-Work (4), Core-Library (4), Backend-Settings (3), Core-Models (3), Views-Album (3), Views-Onboarding (3), Backend-Playback (2), Backend-Search (2), Core-Artwork (2), Debug (2), Views-Library (2), Backend-Clean (1), Backend-Create (1), Core-Create (1), Core-SongState (1), Core-Support (1), Views-Artist (1), Views-NowPlaying (1), Views-Social (1), Views-Stats (1).
 
 Its types are used from: Views-Album (89), Views-Social (88), Views-NowPlaying (57), Views-Library (55), Views-Settings (34), Views-Search (29), Views-Artist (28), Views-Stats (26), Views-History (25), Debug (18), Views-QueueTab (17), Views-Create (10), Views-Lyrics (10), Views-Trackers (10), Views-MCUIHost (9), App (7), Backend-Playback (5), Views-Onboarding (4), Vitrine (4), Backend-Library (3), Backend-Artwork (1), Backend-Clean (1), Backend-History (1), Backend-Lyrics (1).
 
@@ -150,15 +150,15 @@ Uses: Design, Design.Shared, Palette, TrailingSwipeMarker.View
 
 ### BigIcon (struct)
 
-Declared: `Views/Shared/HandIcons.swift:38`
+Declared: `Views/Shared/HandIcons.swift:35`
 
 Used by 1 files: `Views/NowPlaying/NowPlayingView+Transport.swift` 3
 
-Uses: AlbumEditPanel.Tab, Design, Design.Shared, HandIconSize, HandIcons, TouchLog, TrailingSwipeMarker.View
+Uses: AlbumEditPanel.Tab, HandIconSize, HandIcons, TouchLog, TrailingSwipeMarker.View
 
-- `let name: String` (Views/Shared/HandIcons.swift:39)
-- `let size: CGFloat` (Views/Shared/HandIcons.swift:40)
-- `var body: some View` (Views/Shared/HandIcons.swift:42)
+- `let name: String` (Views/Shared/HandIcons.swift:36)
+- `let size: CGFloat` (Views/Shared/HandIcons.swift:37)
+- `var body: some View` (Views/Shared/HandIcons.swift:39)
 
 ### BoxRowPlace (enum)
 
@@ -426,12 +426,12 @@ Declared: `Views/Shared/HandIcons.swift:4`
 
 Used by 1 files: `App/BackroomApp.swift` 1
 
-Uses: AlbumEditPanel.Tab, BigIcon, Design, Design.Shared, HandIconSize, TouchLog, TrailingSwipeMarker.View
+Uses: AlbumEditPanel.Tab, BigIcon, HandIconSize, TouchLog, TrailingSwipeMarker.View
 
 - `static func asset(_ name: String) -> String?` (Views/Shared/HandIcons.swift:5)
 - `static func asset(_ name: String, drawnAt size: CGFloat) -> String?` (Views/Shared/HandIcons.swift:11)
-- `static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white, drawnAt size: CGFloat? = nil) -> UIImage?` (Views/Shared/HandIcons.swift:19)
-- `static func drawBackArrow()` (Views/Shared/HandIcons.swift:30)
+- `static func drawn(_ name: String, _ configuration: UIImage.SymbolConfiguration, color: UIColor = .white, drawnAt size: CGFloat? = nil) -> UIImage?` (Views/Shared/HandIcons.swift:16)
+- `static func drawBackArrow()` (Views/Shared/HandIcons.swift:27)
 
 ### Haptics (enum)
 
@@ -1619,10 +1619,10 @@ Uses: Design, Design.Control, Design.Shared, Design.Space, GlassField, GlassFiel
 
 ### Button (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:118`, `Views/Shared/ToolbarChrome.swift:170`
+Extended in: `Views/Shared/HandIcons.swift:115`, `Views/Shared/ToolbarChrome.swift:170`
 
-- `init(_ titleKey: LocalizedStringKey, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:119)
-- `init<S: StringProtocol>(_ title: S, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:124)
+- `init(_ titleKey: LocalizedStringKey, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:116)
+- `init<S: StringProtocol>(_ title: S, icon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/HandIcons.swift:121)
 - `init(_ titleKey: LocalizedStringKey, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:171)
 - `init<S: StringProtocol>(_ title: S, menuIcon name: String, role: ButtonRole? = nil, action: () -> Void)` (Views/Shared/ToolbarChrome.swift:176)
 
@@ -1634,10 +1634,10 @@ Extended in: `Views/Shared/Theme.swift:41`
 
 ### ContentUnavailableView (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:140`
+Extended in: `Views/Shared/HandIcons.swift:137`
 
-- `init(_ titleKey: LocalizedStringKey, icon name: String, description: Text? = nil)` (Views/Shared/HandIcons.swift:141)
-- `init<S: StringProtocol>(_ title: S, icon name: String, description: Text? = nil)` (Views/Shared/HandIcons.swift:152)
+- `init(_ titleKey: LocalizedStringKey, icon name: String, description: Text? = nil)` (Views/Shared/HandIcons.swift:138)
+- `init<S: StringProtocol>(_ title: S, icon name: String, description: Text? = nil)` (Views/Shared/HandIcons.swift:149)
 
 ### CoverPicture (from Backend-Artwork)
 
@@ -1656,29 +1656,29 @@ Extended in: `Views/Shared/SwipePager.swift:273`
 
 ### Image (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:48`, `Views/Shared/HandIcons.swift:66`
+Extended in: `Views/Shared/HandIcons.swift:45`, `Views/Shared/HandIcons.swift:63`
 
-- `init(icon name: String)` (Views/Shared/HandIcons.swift:49)
-- `init(icon name: String, drawnAt size: CGFloat)` (Views/Shared/HandIcons.swift:57)
-- `init(barIcon name: String)` (Views/Shared/HandIcons.swift:67)
-- `init(drawnIcon name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight, color: UIColor)` (Views/Shared/HandIcons.swift:75)
-- `init(menuIcon name: String, color: UIColor? = nil)` (Views/Shared/HandIcons.swift:83)
+- `init(icon name: String)` (Views/Shared/HandIcons.swift:46)
+- `init(icon name: String, drawnAt size: CGFloat)` (Views/Shared/HandIcons.swift:54)
+- `init(barIcon name: String)` (Views/Shared/HandIcons.swift:64)
+- `init(drawnIcon name: String, pointSize: CGFloat, weight: UIImage.SymbolWeight, color: UIColor)` (Views/Shared/HandIcons.swift:72)
+- `init(menuIcon name: String, color: UIColor? = nil)` (Views/Shared/HandIcons.swift:80)
 
 ### Label (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:107`, `Views/Shared/ToolbarChrome.swift:159`
+Extended in: `Views/Shared/HandIcons.swift:104`, `Views/Shared/ToolbarChrome.swift:159`
 
-- `init(_ titleKey: LocalizedStringKey, icon name: String)` (Views/Shared/HandIcons.swift:108)
-- `init<S: StringProtocol>(_ title: S, icon name: String)` (Views/Shared/HandIcons.swift:113)
+- `init(_ titleKey: LocalizedStringKey, icon name: String)` (Views/Shared/HandIcons.swift:105)
+- `init<S: StringProtocol>(_ title: S, icon name: String)` (Views/Shared/HandIcons.swift:110)
 - `init(_ titleKey: LocalizedStringKey, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:160)
 - `init<S: StringProtocol>(_ title: S, menuIcon name: String)` (Views/Shared/ToolbarChrome.swift:165)
 
 ### Menu (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:129`
+Extended in: `Views/Shared/HandIcons.swift:126`
 
-- `init(_ titleKey: LocalizedStringKey, icon name: String, content: () -> Content)` (Views/Shared/HandIcons.swift:130)
-- `init<S: StringProtocol>(_ title: S, icon name: String, content: () -> Content)` (Views/Shared/HandIcons.swift:135)
+- `init(_ titleKey: LocalizedStringKey, icon name: String, content: () -> Content)` (Views/Shared/HandIcons.swift:127)
+- `init<S: StringProtocol>(_ title: S, icon name: String, content: () -> Content)` (Views/Shared/HandIcons.swift:132)
 
 ### PrimitiveButtonStyle (a system type)
 
@@ -1694,16 +1694,16 @@ Extended in: `Views/Shared/UniversalButton.swift:31`, `Views/Shared/UniversalBut
 
 ### Tab (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:163`
+Extended in: `Views/Shared/HandIcons.swift:160`
 
-- `init(_ title: String, icon name: String, value: Value, content: () -> Content)` (Views/Shared/HandIcons.swift:164)
+- `init(_ title: String, icon name: String, value: Value, content: () -> Content)` (Views/Shared/HandIcons.swift:161)
 
 ### UIImage (a system type)
 
-Extended in: `Views/Shared/HandIcons.swift:95`
+Extended in: `Views/Shared/HandIcons.swift:92`
 
-- `static func icon(systemName name: String) -> UIImage?` (Views/Shared/HandIcons.swift:96)
-- `static func icon(systemName name: String, withConfiguration configuration: UIImage.Configuration?) -> UIImage?` (Views/Shared/HandIcons.swift:101)
+- `static func icon(systemName name: String) -> UIImage?` (Views/Shared/HandIcons.swift:93)
+- `static func icon(systemName name: String, withConfiguration configuration: UIImage.Configuration?) -> UIImage?` (Views/Shared/HandIcons.swift:98)
 
 ### View (a system type)
 
@@ -1971,7 +1971,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### drawn (2 types)
 
 - ArtistAlbumIndex: `Backend/Search/ArtistAlbumIndex.swift:48`
-- HandIcons: `Views/Shared/HandIcons.swift:19`
+- HandIcons: `Views/Shared/HandIcons.swift:16`
 
 ### enabled (8 types)
 
@@ -2175,7 +2175,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - StatsRow: `Views/Shared/StatsLook.swift:64`
 - StorageCategory: `Backend/Support/StorageBreakdown.swift:12`
 - Toast.Item: `Views/Shared/Toast.swift:20`
-- UIImage: `Views/Shared/HandIcons.swift:96`, `Views/Shared/HandIcons.swift:101`
+- UIImage: `Views/Shared/HandIcons.swift:93`, `Views/Shared/HandIcons.swift:98`
 - VersionRow: `Views/History/PlaylistHistoryView.swift:138`
 
 ### inset (2 types)
@@ -2278,7 +2278,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 ### listFirstBoxTop (2 types)
 
-- Design.Shared: `Core/Shared/Design.swift:488`
+- Design.Shared: `Core/Shared/Design.swift:487`
 - GlassField: `Views/Shared/ToolbarChrome.swift:228`
 
 ### load (17 types)
@@ -2728,7 +2728,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - ArtistPhotoView: `Views/Artist/ArtistPhotoView.swift:5`
 - ArtworkView: `Views/Shared/ArtworkView.swift:169`
 - BackdropLUT: `Views/NowPlaying/BackdropLUT.swift:71`
-- BigIcon: `Views/Shared/HandIcons.swift:40`
+- BigIcon: `Views/Shared/HandIcons.swift:37`
 - ChangeCover: `Views/History/LibraryChangesView.swift:402`
 - DuplicateText: `Views/QueueTab/DuplicatesView.swift:4`
 - FittedMarquee: `Views/Library/LibraryListsView.swift:297`
