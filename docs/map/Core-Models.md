@@ -2,7 +2,7 @@
 
 Folder `Backroom/Core/Models`: 6 files, 19 types, 126 members (not private). Written from the code by `python3 scripts/code-map.py --write`; the check fails when it is out of date. Paths are under `Backroom/`.
 
-Its types are used from: Views-Social (15), Core-Library (10), Backend-Library (8), Backend-Search (8), Views-Album (8), Backend-Artwork (7), Backend-Playback (7), Views-Library (7), Views-NowPlaying (7), Backend-Lyrics (6), Backend-State (6), Views-History (5), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Artist (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Create (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Downloads (2), Views-Search (2), Views-Trackers (2), Vitrine (2), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Stats (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
+Its types are used from: Views-Social (16), Core-Library (10), Backend-Library (8), Backend-Search (8), Views-Album (8), Backend-Artwork (7), Backend-Playback (7), Views-Library (7), Views-NowPlaying (7), Backend-Lyrics (6), Backend-State (6), Views-History (5), Views-MCUIHost (4), Backend-Clean (3), Backend-LastFM (3), Debug (3), Views-Artist (3), Views-Lyrics (3), Views-Settings (3), Views-Shared (3), App (2), Backend-Albums (2), Backend-AudioFiles (2), Backend-Create (2), Backend-Downloads (2), Backend-History (2), Backend-Modules (2), Core-Downloads (2), Views-Search (2), Views-Trackers (2), Vitrine (2), Backend-Duplicates (1), Backend-Import (1), Backend-Models (1), Backend-Settings (1), Core-Artwork (1), Core-Create (1), Core-History (1), Core-Import (1), Core-Lyrics (1), Core-Playback (1), Core-SongState (1), Core-Stats (1), Core-Tracker (1), Views-Create (1), Views-QueueTab (1), Views-Stats (1).
 
 ## Files
 
@@ -251,7 +251,7 @@ Uses: DefaultFalse, LyricLine, LyricWord, MediaItem, TrackSource
 
 Declared: `Core/Models/SocialReport.swift:59`
 
-Used by: no other file.
+Used by 1 files: `Views/Social/SongShareSheet.swift` 1
 
 Uses: SocialReport, SocialReport.Reason, SocialReports
 
@@ -380,8 +380,8 @@ Names declared here that other types declare too. Check whether one of them alre
 - SessionFilters: `Views/History/SessionsHeader.swift:4`
 - SocialFriends.Listen: `Backend/Create/SocialFriends.swift:85`
 - SocialFriends.Song: `Backend/Create/SocialFriends.swift:6`
-- SocialListenersPage: `Views/Social/SocialProfile.swift:840`
-- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:767`
+- SocialListenersPage: `Views/Social/SocialProfile.swift:847`
+- SocialSchoolArtistRow: `Views/Social/SocialProfile.swift:774`
 - SocialSong: `Views/Social/SocialSample.swift:39`
 - SongShown: `Core/SongState/SongState.swift:33`
 - TrackDestination: `Views/NowPlaying/TrackDestination.swift:44`
@@ -603,7 +603,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - InboxGroup: `Core/Models/InboxGroups.swift:23`
 - SocialFriends: `Backend/Create/SocialFriends.swift:219`
-- SocialReactionRow: `Views/Social/SocialInbox.swift:242`
+- SocialReactionRow: `Views/Social/SocialInbox.swift:247`
 
 ### people (3 types)
 
@@ -633,7 +633,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialReport: `Core/Models/SocialReport.swift:18`
 - SocialReportMenu: `Views/Social/SocialReportStore.swift:30`
 - SocialShareProfileButton: `Views/Social/SocialProfileCode.swift:21`
-- SongSendFace: `Views/Social/SongShareSheet.swift:163`
+- SongSendFace: `Views/Social/SongShareSheet.swift:164`
 
 ### picks (2 types)
 
@@ -700,7 +700,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:26`
 - SocialReport: `Core/Models/SocialReport.swift:22`
-- SongOutbox: `Views/Social/SongShareSheet.swift:243`
+- SongOutbox: `Views/Social/SongShareSheet.swift:244`
 
 ### source (5 types)
 

@@ -691,7 +691,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - ActionPill: `Views/Album/AlbumActionRow.swift:155`
 - AlbumMenuAction: `Views/Album/AlbumDetailPieces.swift:153`
-- BackroomShareTile: `Views/Social/SongShareSheet.swift:193`
+- BackroomShareTile: `Views/Social/SongShareSheet.swift:194`
 - ChangeCover: `Views/History/LibraryChangesView.swift:401`
 - CircleActionButton: `Views/Album/AlbumActionRow.swift:136`
 - FilterPill: `Views/History/SessionsHeader.swift:56`
@@ -937,7 +937,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Lantern.Ask: `Backend/Support/Lantern+Device.swift:26`
 - SocialReport: `Core/Models/SocialReport.swift:22`
-- SongOutbox: `Views/Social/SongShareSheet.swift:243`
+- SongOutbox: `Views/Social/SongShareSheet.swift:244`
 
 ### share (4 types)
 
