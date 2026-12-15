@@ -1,0 +1,12 @@
+test: scripts/tests/song-list-page.test.sh
+time: 2026-12-15T14:05:42Z
+tree: d2ca38b5060e84e9dd83c9548103d8d691c35118
+exit: 1
+failure:
+Favorites opens through SongListPage, never its own AlbumDetailView (one page for every song list)
+Playlist opens through SongListPage, never its own AlbumDetailView (one page for every song list)
+Backroom/Views/Library/SongListPage.swift holds the one song-list page (Favorites and playlists)
+Favorites hides the per-row favorite star (every row is a favorite)
+Album rows draw the favorite star only when the page marks favorites (RowDownloadAccessory.marksFavorite)
+The album header shows a list's grid cover (coverItems) from the first frame, the same picture as its Library tile
+The grid cover picks its covers through SongCover.mosaic (one cover per album, never the same art twice)
