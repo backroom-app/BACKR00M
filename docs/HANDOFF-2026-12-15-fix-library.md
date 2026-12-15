@@ -19,12 +19,14 @@ Branch `claude/fix-library` (from build-dec14 dc5c742e). Plan and spec: `docs/ow
 ## Left for the manager at merge
 - NowPlayingView: pass `disc: track.coverDisc` to both `Covers.albumMotion*` calls.
 - LibraryScanner: backend's `if !commitUpserts.isEmpty { await DuplicateLibrary.shared.sweep() }` after `ArtworkStore.removeUnreferencedArtwork()`.
-- ImportLibraryView (social): wrap Choose Export File in `if service.readsExportFile`.
 
 ## Not fixed
 - #77 red empty-Library buttons: conflicts with the newer rule (red = destructive only); the buttons follow the accent.
 - Matching hierarchy, community match sheet, Tune My Music, $2 import charge, App Store risk: features or decisions, not built.
 - Namespaced IDs: already `catalog.<provider>:` / `module.<id>:`.
+
+## Status
+- DONE sent to the manager at a924e967; Release build of a924e967 passed on GitHub. Choose Export File is hidden for Spotify and YouTube Music on this branch (social's OK). Chrome adds the recapPending jump in LibraryView on its branch. The Chroma tile look was cancelled by the owner.
 
 ## Next
 - Read the IPA, Gate and Release runs for the branch head (`gh api repos/backroom-app/BACKR00M/actions/runs?branch=claude/fix-library`), fix compile errors, then send "DONE library" to the manager.
