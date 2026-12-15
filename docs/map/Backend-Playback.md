@@ -4,7 +4,7 @@ Folder `Backroom/Backend/Playback`: 18 files, 25 types, 168 members (not private
 
 Uses types from: Core-Playback (10), Backend-Work (9), Core-Models (7), Backend-Settings (4), Core-Search (4), Backend-Artwork (3), Backend-Downloads (3), Backend-Library (3), Backend-Search (3), Core-Support (3), Views-Shared (3), Backend-Clean (2), Backend-Create (2), Backend-LastFM (2), Backend-Lyrics (2), Backend-Modules (2), Backend-SavedData (2), Backend-State (2), Backend-Support (2), Core-Library (2), Core-Shared (2), App (1), Backend-History (1), Core-Artwork (1), Core-Downloads (1), Core-Tracker (1), Views-Album (1), Views-NowPlaying (1).
 
-Its types are used from: Views-NowPlaying (23), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
+Its types are used from: Views-NowPlaying (24), Views-Album (13), Views-Library (12), Backend-Artwork (5), Backend-Library (5), Views-MCUIHost (5), Backend-Create (3), Backend-Modules (3), Backend-State (3), Views-History (3), App (2), Backend-History (2), Backend-Lyrics (2), Views-Artist (2), Views-Create (2), Views-Settings (2), Views-Shared (2), Views-Social (2), Views-Trackers (2), Backend-AudioFiles (1), Backend-Clean (1), Backend-Search (1), Debug (1), Views-Lyrics (1), Views-Onboarding (1), Views-Search (1), Views-Stats (1), Vitrine (1).
 
 ## Files
 
@@ -117,7 +117,7 @@ Used by 8 files: `Backend/Playback/PlaybackCoordinator.swift` 1, `Views/Lyrics/L
 
 Declared: `Backend/Playback/PlaybackCoordinator.swift:12`; extended: `Backend/Playback/PlaybackCoordinator+MissingTracks.swift:10`, `Backend/Playback/PlaybackCoordinator+QueueNeighbours.swift:10`, `Backend/Playback/PlaybackCoordinator+StreamURL.swift:10`
 
-Used by 19 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/History/SessionRecorder.swift` 4, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/MusicBackend.swift` 4, `Backend/Playback/PlaybackRules+RepeatMode.swift` 1, `Backend/State/LibraryMirrors.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/MCUIHost/BackroomAccessories.swift` 5, `Views/MCUIHost/BackroomController.swift` 3, `Views/MCUIHost/MCUIFeed.swift` 2, `Views/MCUIHost/MCUIFrame.swift` 3, `Views/MCUIHost/MCUIMount.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 7, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupBar.swift` 2
+Used by 20 files: `Backend/Artwork/AnimatedArtworkService.swift` 3, `Backend/History/SessionRecorder.swift` 4, `Backend/Lyrics/LyricLockScreenService.swift` 2, `Backend/Modules/ModuleRegistry.swift` 1, `Backend/Playback/MusicBackend.swift` 4, `Backend/Playback/PlaybackRules+RepeatMode.swift` 1, `Backend/State/LibraryMirrors.swift` 1, `Debug/LaunchHooks.swift` 1, `Views/Library/LibraryListsView.swift` 1, `Views/Library/LocalArtistCatalogView.swift` 1, `Views/MCUIHost/BackroomAccessories.swift` 5, `Views/MCUIHost/BackroomController.swift` 3, `Views/MCUIHost/MCUIFeed.swift` 2, `Views/MCUIHost/MCUIFrame.swift` 3, `Views/MCUIHost/MCUIMount.swift` 3, `Views/NowPlaying/NativeNowPlaying.swift` 7, `Views/NowPlaying/NowPlayingHost.swift` 1, `Views/NowPlaying/PlaybackMenuContent.swift` 3, `Views/NowPlaying/PopupBar.swift` 2, `Views/NowPlaying/SongComments.swift` 1
 
 Uses: AlbumDownloads, AlbumEditionKey, AlbumFactsStore, ArtworkLoader, AudioEnvelope, CacheMisses, CatalogMerge, CleanJobs, CleanLibrary, Covers, CreateService, DeadLinkRecovery, DownloadNames, FileDefaults, LaunchProbe, LibraryState, LibraryTwin, ListenClock, ListenerFacingError, LoadingSong, LyricLockScreenService, MediaItem, ModSettings, ModuleRegistry, NativeBackdrop, NetworkPath, OfflineDownloadManager, PlainReason, PlayCount, PlayHistoryStore, PlaybackClock, PlaybackRules, PlaybackRules.Engine, PlaybackSessionStore, PreloadStore, SafeLog, SavedPlaybackSession, ScrobbleService, SessionRecorder, SongCover.Shown, SongDownload, SongLoading, SongLoudness, StreamAssetLoader, SystemVolume, Toast, TrackerTakes, Work
 
@@ -501,7 +501,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackCoordinator: `Backend/Playback/PlaybackCoordinator.swift:29`
 - PopupBarProgressSink: `Views/NowPlaying/PopupBar.swift:128`
 - QueueHeaderOverlay: `Views/NowPlaying/QueueListView.swift:68`
-- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:355`
+- SongCommentTimeButton: `Views/NowPlaying/SongCommentsViews.swift:356`
 - SongCommentsPane: `Views/NowPlaying/SongCommentsViews.swift:149`
 - SongLength: `Core/Shared/SongLength.swift:20`
 - VitrineNowPlayingHost: `Vitrine/VitrineNowPlayingAdapter.swift:75`
@@ -522,7 +522,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
-- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -727,7 +727,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlaybackSessionStore: `Backend/Playback/PlaybackSessionStore.swift:65`
 - SavedFolder: `Backend/SavedData/SavedFolder.swift:70`
 - SearchGenres: `Views/Search/SearchGenres.swift:16`
-- SongComments: `Views/NowPlaying/SongComments.swift:119`
+- SongComments: `Views/NowPlaying/SongComments.swift:136`
 - SoundMatch: `Backend/Albums/SoundMatch.swift:247`
 - VitrineMotionLoader: `Vitrine/VitrineFullscreenPlayer.swift:56`
 - VitrineNowPlayingAdapter: `Vitrine/VitrineNowPlayingAdapter.swift:20`
@@ -945,9 +945,10 @@ Names declared here that other types declare too. Check whether one of them alre
 - PlayerSnapshot: `Core/History/ListeningSession.swift:92`
 - SavedPlaybackSession: `Backend/Playback/PlaybackSessionStore.swift:9`
 
-### song (21 types)
+### song (22 types)
 
 - BackroomLink: `Core/Create/BackroomLink.swift:23`
+- CommentsService: `Backend/Comments/CommentsService.swift:13`
 - ExplicitBadge: `Views/Shared/ExplicitBadge.swift:35`, `Views/Shared/ExplicitBadge.swift:39`
 - ITunesProvider: `Backend/Search/CatalogProviders.swift:143`
 - LibrarySongRow: `Views/Library/LibraryHome.swift:483`
@@ -1033,7 +1034,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:77`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
 
 ### track (15 types)
 

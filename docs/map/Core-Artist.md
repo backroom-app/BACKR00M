@@ -150,6 +150,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - SongLoudness: `Backend/Playback/SongLoudness.swift:59`
 - TrackerLinks: `Backend/Tracker/TrackerLinks.swift:21`
 
+### sources (2 types)
+
+- ArtistMenuPlace: `Core/Artist/ArtistSongSource.swift:14`
+- PendingComment.NewSong: `Core/Comments/CommentWire.swift:222`
+
 ### year (10 types)
 
 - AlbumEditDraft.Fields: `Views/Album/AlbumEditPanel.swift:47`

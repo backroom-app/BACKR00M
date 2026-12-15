@@ -456,12 +456,13 @@ Extended in: `Backend/Support/KeyWindow.swift:3`
 
 Names declared here that other types declare too. Check whether one of them already does what you need.
 
-### add (6 types)
+### add (7 types)
 
 - ArtistCustomGroups: `Views/Library/LocalArtistCatalogView.swift:82`
 - ArtworkLimits.MotionShown: `Core/Artwork/ArtworkLimits.swift:61`
 - BoundedIntake: `Core/Shared/BoundedIntake.swift:28`
 - CacheBook: `Backend/Support/WorkActivity.swift:228`
+- CommentOutbox: `Core/Comments/CommentWire.swift:256`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:50`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:64`
 
@@ -547,7 +548,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SearchGenres.Card: `Views/Search/SearchGenres.swift:7`
 - Shelf: `Backend/Store/Cache.swift:377`
 - ShowAllButton: `Views/History/HistoryPieces.swift:68`
-- SongComments: `Views/NowPlaying/SongComments.swift:94`
+- SongComments: `Views/NowPlaying/SongComments.swift:111`
 - StatsPageDots: `Views/Stats/StatsPageDots.swift:6`
 - StereoAudio: `Backend/Clean/CleanAudio.swift:11`
 - SwipePager: `Views/Shared/SwipePager.swift:19`
@@ -582,12 +583,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - FileDefaults: `Backend/Settings/FileDefaults.swift:67`
 - ZIPDirectory.Entry: `Core/Library/ZIPDirectory.swift:7`
 
-### delete (4 types)
+### delete (5 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:75`
 - KeychainStore: `Backend/Support/KeychainStore.swift:142`
 - PlaylistBook: `Core/Library/PlaylistBook.swift:38`
 - PlaylistStore: `Backend/Library/PlaylistStore.swift:58`
-- SongComments: `Views/NowPlaying/SongComments.swift:187`
+- SongComments: `Views/NowPlaying/SongComments.swift:291`
 
 ### detail (11 types)
 
@@ -649,10 +651,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - ScreenPictures: `Debug/ScreenPictures.swift:7`
 - SealedPlace: `Core/Store/SealedPlace.swift:4`
 
-### forget (9 types)
+### forget (10 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:157`
 - AnimatedArtworkService: `Backend/Artwork/AnimatedArtworkService.swift:292`
+- CommentsService: `Backend/Comments/CommentsService.swift:79`
 - Lantern: `Backend/Support/Lantern+Device.swift:157`
 - LibraryLedger: `Backend/History/LibraryLedger.swift:342`
 - ModuleRoles: `Backend/Modules/ModuleRoles.swift:57`
@@ -735,7 +738,7 @@ Names declared here that other types declare too. Check whether one of them alre
 
 - Covers: `Backend/Artwork/Covers.swift:170`, `Backend/Artwork/Covers.swift:178`
 - DuplicateFinder.Group: `Core/Duplicates/DuplicateFinder.swift:42`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:162`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:167`
 - ImportPlaylist: `Core/Import/ImportPlaylist.swift:14`
 - Lantern: `Backend/Support/Lantern+Device.swift:129`
 - ModuleStreamLinks: `Core/Modules/ModuleMoves.swift:163`
@@ -787,10 +790,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - TransitionFrameCapture: `Views/NowPlaying/TransitionFrameCapture.swift:93`
 - WebImportSite: `Core/Import/LibraryImportFile.swift:47`
 
-### outcome (4 types)
+### outcome (5 types)
 
 - ArtworkDownload: `Backend/Artwork/ArtworkDownload.swift:8`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:5`
+- CommentOutbox: `Core/Comments/CommentWire.swift:277`
 - LyricLookup: `Backend/Lyrics/LyricLookup.swift:46`
 - LyricsService: `Backend/Lyrics/LyricsService.swift:40`
 
@@ -827,7 +831,7 @@ Names declared here that other types declare too. Check whether one of them alre
 ### refresh (7 types)
 
 - ActivityFeed: `Backend/Support/WorkActivity.swift:263`
-- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:35`
+- DuplicateLibrary: `Backend/Duplicates/DuplicateLibrary.swift:40`
 - Lantern: `Backend/Support/Lantern+Device.swift:93`
 - LocalAlbumPageModel: `Views/Album/LocalAlbumView.swift:124`
 - MCUIFeed: `Views/MCUIHost/MCUIFeed.swift:51`
@@ -999,10 +1003,11 @@ Names declared here that other types declare too. Check whether one of them alre
 - CleanRun: `Core/Clean/CleanRun.swift:112`
 - SessionRecorder.Restored: `Backend/History/SessionRecorder.swift:155`
 
-### status (7 types)
+### status (8 types)
 
 - AlbumDownloads: `Backend/Downloads/Downloads.swift:12`
 - BoundedFetch.Answer: `Backend/Support/BoundedFetch.swift:6`
+- CommentRow: `Core/Comments/CommentWire.swift:84`
 - CreateService.APIError: `Backend/Create/CreateService.swift:39`
 - FMResponse: `Backend/LastFM/LastFMClient.swift:178`
 - KeychainStore.KeyUnavailable: `Backend/Support/KeychainStore.swift:7`
@@ -1040,7 +1045,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - SocialRecap: `Views/Social/SocialSample.swift:77`
 - SongComment: `Views/NowPlaying/SongComments.swift:12`
 - SongCommentBubble: `Views/NowPlaying/SongCommentsViews.swift:87`
-- SongCommentMoment: `Views/NowPlaying/SongComments.swift:51`
+- SongCommentMoment: `Views/NowPlaying/SongComments.swift:59`
 
 ### total (5 types)
 
@@ -1055,7 +1060,7 @@ Names declared here that other types declare too. Check whether one of them alre
 - DeezerGateway: `Core/Import/WebSession/DeezerGateway.swift:34`
 - Lantern.Pass: `Backend/Support/Lantern.swift:16`
 - SongComment: `Views/NowPlaying/SongComments.swift:5`
-- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:57`
+- SongCommentReplyTarget: `Views/NowPlaying/SongComments.swift:66`
 
 ### watch (8 types)
 

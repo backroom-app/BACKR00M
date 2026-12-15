@@ -147,11 +147,13 @@ Names declared here that other types declare too. Check whether one of them alre
 - ListenClock: `Core/Playback/ListenClock.swift:12`
 - SessionHeader: `Core/History/ListeningSession.swift:60`
 
-### report (3 types)
+### report (5 types)
 
+- CommentsService: `Backend/Comments/CommentsService.swift:65`
 - CreateService: `Backend/Create/CreateService.swift:482`
 - PlainReason: `Core/Playback/PlainReason.swift:11`
 - SavedFiles: `Backend/SavedData/SavedFile.swift:45`
+- SongComments: `Views/NowPlaying/SongComments.swift:308`
 
 ### shows (4 types)
 
