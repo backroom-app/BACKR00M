@@ -404,11 +404,11 @@ Done: BACKD00R is Backroom again (home-screen name BACKROOM, README, legal pages
 - [ ] (?) Prices discussed, not final: Free 1 GB; Local Pro ~$2.50/mo; Pro $4.99/mo or $39/yr, 50 GB; Student ~$24/yr; Lifetime $80, 75 GB. 500-song free limit may be outdated.
 
 ## Onboarding (owner, Nov 26)
-- [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a Backroom interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to Backroom". Nothing in the app yet.
-- [ ] Owner chose the cover study ladder (not 1:1; told about the copying risk). Owner refines after seeing a video.
-- [ ] (?) Four stills for approval before any animation (Dec 15, claude/r4-onboarding): `brand/onboarding/stills/` renders highway (passenger seat, Backroom EXIT 1 sign in IBM Plex Mono), exit (floating above the ramp), ladder (night above the clouds, the cover-study wood) and door (opened onto a warm room) with Blender 5.2 in a cloud session. Owner to approve or give notes; the app shows nothing until a look is approved (then the video, or the stills, play before the terms screen with Skip).
+- [ ] First launch video, plays by itself with Skip, silent for now (owner may make audio later). Real look, GTA 5 style Florida. Shots: from the passenger seat of a low black sports car on a highway at sunset; the look locks onto a Backroom interstate sign; the car takes the exit and starts floating; you phase out through the car into the sky; through the clouds into night to the ladder; the back door opens and grows into "Welcome to Backroom". Nothing in the app yet. Changed Dec 15 (owner): no ladder or door in the sky, no text; it ends on the sky and clouds, looping.
+- [ ] No ladder or door in the sky (owner, Dec 15; replaces the Nov 26 cover-study ladder pick and the kept door shot): still to drop from v2, see docs/HANDOFF-2026-12-15-onboarding-video.md. The video ends on the sky and clouds, looping, with no text (owner, Dec 15).
+- [ ] The video draft lives in `gliddd4/icon-render` (`v2/scene.py`, Porsche 911, I-75, rise, cloud sea, ladder, door; newest frames from run 45930642627); its sign still reads BACKD00R, and its sky part still has the ladder and the door the owner no longer wants (Dec 15: "when it is in the sky, no ladder", "Or door"). The Dec 15 stills in `brand/onboarding/stills/` duplicate it and are to be reverted. Next steps: docs/HANDOFF-2026-12-15-onboarding-video.md.
 - [x] App name: back to Backroom (Dec 8; the owner likes it more than BACKD00R). What's left is under "Backroom rename" above.
-- [x] The video's door shot stays (owner via the manager, Dec 15).
+- [x] The door shot goes (owner, Dec 15: no ladder or door in the sky; earlier relayed as kept).
 
 ## Website (owner, Nov 25)
 - [ ] (?) Where Download points before release.
