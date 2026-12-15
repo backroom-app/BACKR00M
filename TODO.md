@@ -5,6 +5,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 - [ ] (?) Build label says "unknown" in the app (Nov 30, build e9992ded): fixed in code (75a30976). Builds now write the commit and time after the app's info file is made, and `sign-install.sh` refuses an install without them. Owner to check the label after the next install.
 
+## Next round after the Dec 15 fix build: split big files (owner, Dec 15)
+- [ ] Break up every Swift file over 1,000 lines except Views/MCUI (Apple Now Playing port, left as is): AlbumDetailView (1980), PopupTransition (1653), NowPlayingView (1633), BackdropEngine (1618), PlaybackCoordinator (1540), SearchView (1493), OnlineArtistView (1209), SharedGlassController (1160). Split by feature into smaller files, no behaviour change; gate and Linux tests must pass unchanged before and after. Start only after the 7 fix branches are merged and the IPA is built (they edit these files).
+
 ## Friday Dec 18: connect agents to the real backend (owner, Dec 15)
 - [ ] No agent can reach Supabase or Cloudflare. Every migration, Edge Function and Worker so far was written and tested on a local database only; nothing can be applied, deployed or checked live. Give the cloud sessions access to the live Supabase project and Cloudflare account (credentials through the environment's network secrets, not the repo), then apply the pending migrations in order with the owner's OK and check the live state.
 
