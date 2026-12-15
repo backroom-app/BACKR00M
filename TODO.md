@@ -7,6 +7,9 @@ Built Nov 24 2026 from the Nov 23-24 chats. "(?)" means the owner hasn't confirm
 
 ## Next round after the Dec 15 fix build: split big files (owner, Dec 15)
 - [ ] Break up every Swift file over 1,000 lines except Views/MCUI (Apple Now Playing port, left as is): AlbumDetailView (1980), PopupTransition (1653), NowPlayingView (1633), BackdropEngine (1618), PlaybackCoordinator (1540), SearchView (1493), OnlineArtistView (1209), SharedGlassController (1160). Split by feature into smaller files, no behaviour change; gate and Linux tests must pass unchanged before and after. Start only after the 7 fix branches are merged and the IPA is built (they edit these files).
+  - Split well: one feature or type per file, named for what it holds (e.g. AlbumDetailView+Header.swift), each under ~400 lines, related pieces stay together; no grab-bag "Helpers"/"Misc" files.
+  - No regressions: a pure move, no logic, value or name changes in the same commit. Proof per file: a script checks that the set of declarations and each function body is byte-identical before and after (only their file changed); all Linux tests and the gate pass unchanged; the IPA compiles; the code map shows only moved symbols. One file per commit so any break is easy to revert.
+  - Keep it that way: a gate rule fails any non-MCUI Swift file over 1,000 lines.
 
 ## Friday Dec 18: connect agents to the real backend (owner, Dec 15)
 - [ ] No agent can reach Supabase or Cloudflare. Every migration, Edge Function and Worker so far was written and tested on a local database only; nothing can be applied, deployed or checked live. Give the cloud sessions access to the live Supabase project and Cloudflare account (credentials through the environment's network secrets, not the repo), then apply the pending migrations in order with the owner's OK and check the live state.
