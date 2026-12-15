@@ -269,6 +269,7 @@ scripts/tests/session-page.test.sh
 scripts/one-toast.sh
 scripts/tests/one-toast.test.sh
 scripts/tests/session-places.test.sh
+scripts/tests/history-map.test.sh
 scripts/tests/place-lookup-rules.test.sh
 scripts/tests/place-lookup-consent.test.sh
 scripts/tests/place-names-list.test.sh
