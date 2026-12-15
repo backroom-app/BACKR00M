@@ -144,8 +144,9 @@ struct SocialRecapTracks: View {
                     Text("\(index + 1)").font(.title.weight(.heavy)).foregroundStyle(.white).frame(width: Design.Social.rankWidth)
                     ArtworkView(url: track.item.artworkURL, size: Design.Card.recapArt)
                     VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                        Text(track.item.displayTitle).font(.headline).foregroundStyle(.white).lineLimit(1)
-                        Text("\(track.item.displayArtist) · \(track.plays) plays").font(.subheadline).seeThrough(Palette.trackNumber).lineLimit(1)
+                        TileLabel(text: track.item.displayTitle, font: .headline, color: .white)
+                        TileLabel(text: "\(track.item.displayArtist) · \(track.plays) plays", font: .subheadline, color: Palette.trackNumber)
+                            .blendMode(.plusLighter)
                     }
                 }
                 .contentShape(Rectangle())
@@ -217,8 +218,8 @@ struct SocialRecapPodium: View {
                 .seeThrough(Palette.trackNumber)
                 .frame(minWidth: Design.Album.dividerNumberWidth, alignment: .center)
             VStack(alignment: .leading, spacing: Design.Space.xxs) {
-                Text(artist.name).font(.body).foregroundStyle(.white).lineLimit(1)
-                Text("\(artist.plays) plays").font(.subheadline).seeThrough(Palette.trackNumber).lineLimit(1)
+                TileLabel(text: artist.name, font: .body, color: .white)
+                Text("\(artist.plays) plays").font(.subheadline).seeThrough(Palette.trackNumber)
             }
             Spacer(minLength: 0)
         }
